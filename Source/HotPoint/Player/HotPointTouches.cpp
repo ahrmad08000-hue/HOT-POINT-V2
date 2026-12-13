@@ -198,7 +198,13 @@ void HotPointTouches::AppliquerAuJoueur(const UWorld* Monde)
 		// la touche d'origine de cette liaison est notée la première fois qu'on la voit (avant tout déplacement)
 		const FKey Origine = GOrigines.FindOrAdd(Repere, Liaison.Key);
 		FKey Voulue = Origine;
-		if (!ActionDeVoiture(Action))
+		// Le FPS associe C à IA_Crouch. Chez nous C change la caméra.
+		// Respecter le choix du joueur (Ctrl par défaut) sans toucher à la manette.
+		if (bFPS && Action == TEXT("IA_Crouch") && !Origine.IsGamepadKey())
+		{
+			Voulue = Touche(TEXT("Accroupir"));
+		}
+		else if (!ActionDeVoiture(Action))
 		{
 			for (const FHotPointFonctionTouche& F : Fonctions())
 			{

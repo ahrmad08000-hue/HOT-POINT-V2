@@ -56,6 +56,7 @@ if "-VerifierFPS" in unreal.SystemLibrary.get_command_line():
         pc = unreal.GameplayStatics.get_player_controller(monde, 0)
         p = pc.get_controlled_pawn()
         cam = unreal.GameplayStatics.get_player_camera_manager(monde, 0)
+        log("posture accroupie=%d vitesse_max=%.0f" % (p.character_movement.is_crouching(), p.character_movement.max_walk_speed))
         log("FPS %s vitesse=%.1f distance_camera=%.1f chargeur=%d recharge=%.2f" % (
             p.get_name(), p.get_velocity().length(), (cam.get_camera_location() - p.get_actor_location()).length(),
             p.lire_balles_fps()[0], p.lire_balles_fps()[3]))
@@ -72,6 +73,8 @@ if "-VerifierFPS" in unreal.SystemLibrary.get_command_line():
         (0.1, photo("recharge")), (3.0, pose), (0.1, photo("retour")),
         (0.3, c("HotPoint.MenusPack.Touche Escape")), (2.0, photo("pause depuis la ville")),
         (1.0, c("HotPoint.MenusPack.Touche Escape")), (2.0, photo("retour en ville")),
+        (0.3, touche("LeftControl")), (0.6, pose),
+        (0.3, touche("LeftControl")), (0.6, pose),
     ]
 
 
