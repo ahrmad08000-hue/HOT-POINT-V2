@@ -1064,7 +1064,12 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	Super::ModifyCamera(DeltaTime, InOutPOV);
 	const APlayerController* PC = CameraOwner ? CameraOwner->GetOwningPlayerController() : nullptr;
 	ACharacter* Perso = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
-	if (Cast<AHotPointJoueurFPS>(Perso)) { return false; }
+	if (const auto* FPS = Cast<AHotPointJoueurFPS>(Perso))
+	{
+		const bool Premiere = HotPointReglages::VuePremierePersonne() || FPS->ViseFPS();
+		CacherLaTete(Perso, Premiere && CameraOwner->GetViewTarget() == Perso);
+		return false;
+	}
 	EcartViseur = -1.f;
 	AngleArme = -1.f;
 	EcartGuidon = -1.f;
