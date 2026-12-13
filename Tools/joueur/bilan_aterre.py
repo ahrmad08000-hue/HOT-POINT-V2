@@ -71,12 +71,14 @@ for nom, c in (("client1", c1), ("client2", c2)):
     role = re.search(r"MON ROLE : (\w+)", c)
     role = role.group(1) if role else "?"
     print("--- %s (%s)" % (nom, role))
+    ok("TJ1 RESEAU %s : FINI" % nom in c and "TJ1 RESEAU %s : ABANDON" % nom not in c, "mesure terminee")
     vus = re.findall(r"t\+([0-9.]+) VU victime \S+ : place \([^)]*\) ; etat (\S+) ; sante (\S+) ; geste '(\d+) ([^']*)' ; borne (\S+) ; pas bornes \S+ ; corps (\w+) ; cachee (\w+) ; camp moi (\S+) ; invite chez moi '([^']*)'", c)
     ok(vus, "releves de la victime : %d" % len(vus))
     ok(any(g == "1" for _, _, _, g, _, _, _, _, _, _ in vus), "la chute est jouee (geste 1 : %s)" % sorted(set(a for _, _, _, g, a, _, _, _, _, _ in vus if g == "1")))
     ok(any(g == "3" for _, _, _, g, _, _, _, _, _, _ in vus), "le ramper est joue (geste 3 : %s)" % sorted(set(a for _, _, _, g, a, _, _, _, _, _ in vus if g == "3")))
     ok(any(co == "True" for _, _, _, _, _, _, co, _, _, _ in vus), "le corps laisse a la mort est vu")
-    ok(vus and vus[-1][1] == "0", "a la fin : la victime debout (etat %s)" % (vus[-1][1] if vus else "?"))
+    ok(vus and float(vus[-1][0]) >= 96 and vus[-1][1] == "0" and float(vus[-1][2]) == 100
+       and vus[-1][7] == "False", "a la fin : la victime debout, visible et a 100 de sante")
     invites = set(i for *_, i in vus if i)
     if role == "VICTIME":
         ok(any(i.startswith("À TERRE") for i in invites), "bandeau a terre : %s" % next((i for i in invites if i.startswith("À TERRE")), "absent"))

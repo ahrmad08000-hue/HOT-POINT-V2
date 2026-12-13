@@ -150,7 +150,8 @@ def pas(monde, dt):
         log("t+%.1f fin des mesures" % t)
         log("FINI")
         unreal.unregister_slate_post_tick_callback(etat["h"])
-        cmd(monde, "quit")
+        # Le lanceur attend les deux fins. Une sortie immédiate enlèverait
+        # le témoin chez l'autre joueur avant sa dernière mesure.
 
 
 def victime_pas(monde, t, pc, moi, autre):
@@ -182,7 +183,9 @@ def victime_pas(monde, t, pc, moi, autre):
         cmd(monde, "HotPoint.ATerre.ToucheX 0")
     if t >= 73.0 and une_fois("p_mort"):
         photo(monde, t, "victime : hors de combat")
-    if t >= 80.0 and une_fois("p_retour"):
+    if t >= 80.0 and une_fois("p_reserve"):
+        photo(monde, t, "victime : ecran Retour en jeu")
+    if t >= 96.0 and une_fois("p_retour"):
         photo(monde, t, "victime : revenu")
 
 
@@ -201,8 +204,11 @@ def sauveteur_pas(monde, t, pc, moi, autre):
             moi.add_movement_input(unreal.Vector(v.x, v.y, 0.0), 1.0, False)
             return
         if etat["etape"] is None:
-            etat["etape"], etat["etape_t"] = "court", t
+            etat["etape"], etat["etape_t"] = "invite", t
             photo(monde, t, "sauveteur : invite relever")
+        elif etat["etape"] == "invite" and t >= etat["etape_t"] + 1.0:
+            # Laisser la capture finir avant de chronométrer la touche.
+            etat["etape"], etat["etape_t"] = "court", t
             log("t+%.1f SAUVETEUR : a %.0f cm ; invite '%s' ; je tiens E 2 s" % (t, distance(moi, autre), sonde("invite_de", moi)))
             cmd(monde, "HotPoint.ATerre.ToucheE 1")
         elif etat["etape"] == "court" and t >= etat["etape_t"] + 2.0:
