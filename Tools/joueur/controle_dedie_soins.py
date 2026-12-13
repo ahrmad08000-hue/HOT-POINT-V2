@@ -155,8 +155,13 @@ def pas(monde, dt):
                 cmd(monde, "HotPoint.Soins.H")
                 log("t+%.1f %s ; %s" % (t, texte % sante(moi), soins(moi)))
     else:
-        if 29.0 <= t < 29.6:
+        # Isoler la coupure du soin. Une balle à la hanche peut manquer à 13 m.
+        if t >= 28.1 and une_fois("visee"):
+            cmd(monde, "HotPoint.JoueurPack.Touche RightMouseButton tenir")
+        if 28.1 <= t < 29.6:
             regarder(pc, moi, autre)
+        if t >= 30.0 and une_fois("fin_visee"):
+            cmd(monde, "HotPoint.JoueurPack.Touche RightMouseButton lacher")
         if t >= 29.5 and une_fois("tir"):
             regarder(pc, moi, autre)
             cmd(monde, TIR)

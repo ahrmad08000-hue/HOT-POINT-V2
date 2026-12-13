@@ -79,6 +79,13 @@ def tic(dt):
                 presser("Shoot")
             if 9 <= t < 9.18:
                 presser("Reload")
+            if t > 11.6 and fois("viserFusil"):
+                commander("HotPoint.JoueurPack.Touche RightMouseButton tenir")
+            if t > 12.6 and fois("viseurFusil"):
+                commander("HotPoint.JoueurPack.MesureViseur fusil")
+                commander("shot showui")
+            if t > 12.8 and fois("finViseeFusil"):
+                commander("HotPoint.JoueurPack.Touche RightMouseButton lacher")
             if t >= 13 and fois("case"):
                 commander("HotPoint.JoueurPack.Arme 1")
             if 15 <= t < 15.18:
@@ -86,6 +93,7 @@ def tic(dt):
             if t > 15.5 and fois("viser"):
                 commander("HotPoint.JoueurPack.Touche RightMouseButton tenir")
             if t > 16.8 and fois("viseur"):
+                commander("HotPoint.JoueurPack.MesureViseur pistolet")
                 vue = pc.player_camera_manager.get_camera_location()
                 noter("FPS visee=%s case=%s camera=%s" % (pawn.vise_fps(), pawn.case_fps(), vue))
                 for objet in pawn.get_attached_actors():

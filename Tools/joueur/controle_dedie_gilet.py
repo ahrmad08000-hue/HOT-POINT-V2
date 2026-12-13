@@ -119,6 +119,10 @@ def pas(monde, dt):
         log("DEPART : mon pion = %s, l'autre = %s" % (moi.get_name(), autre.get_name()))
         return
     h = heure_serveur(monde)
+    if h is not None and h - etat["t0"] >= FIN_MAX and (moi is None or autre is None):
+        log("ABANDON : un joueur hors du champ en fin de mesure")
+        unreal.unregister_slate_post_tick_callback(etat["h"])
+        return
     if h is None or moi is None or autre is None:
         return
     t = h - etat["t0"]

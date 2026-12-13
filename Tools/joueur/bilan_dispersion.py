@@ -34,7 +34,7 @@ for l in lignes[1:]:
 
 joueur, serveur = lire(sys.argv[2] if len(sys.argv) > 2 else "journal_client1.log"), lire(sys.argv[3] if len(sys.argv) > 3 else "journal_dedie.log")
 J = re.compile(r"TJ1 RESEAU (?:joueur : TIR MODELE n (\d+) de \S+ \((\w+)\) : allure (\d+), visee (\d), dispersion ([0-9.]+) deg, trait a ([0-9.]+) deg du regard, direction \((-?[0-9.]+) (-?[0-9.]+) (-?[0-9.]+)\), "
-               r"camera a ([0-9.]+) deg du regard, la base visait a ([0-9.]+) deg du regard, recul \((-?[0-9.]+) (-?[0-9.]+)\)|\w+ : \[phase\] ([^\r\n]+)|joueur : TIR MODELE REFUSE CHEZ LE JOUEUR \(raison (\d+)\))")
+               r"camera a ([0-9.]+) deg du regard, (?:la base visait|entree) a ([0-9.]+) deg du regard, recul \((-?[0-9.]+) (-?[0-9.]+)\)|\w+ : \[phase\] ([^\r\n]+)|joueur : TIR MODELE REFUSE CHEZ LE JOUEUR \(raison (\d+)\))")
 phase, tirs, refus_joueur = "?", {}, []
 for m in J.finditer(joueur):
     if m.group(14):
@@ -106,6 +106,6 @@ for ph in phases:
 tous = list(tirs.values())
 if tous:
     print("--- camera et regard")
-    print("ecart entre la camera et le regard au moment du tir : au plus %.3f deg, en moyenne %.3f deg ; la base, elle, visait a %.3f deg du regard en moyenne (son hasard, remplace)" % (
+    print("ecart entre la camera et le regard au moment du tir : au plus %.3f deg, en moyenne %.3f deg ; direction initiale a %.3f deg du regard en moyenne" % (
         max(t["camera"] for t in tous), sum(t["camera"] for t in tous) / len(tous), sum(t["base"] for t in tous) / len(tous)))
     print("recul rendu par le modele : vertical de %.3f a %.3f deg" % (min(t["recul"][0] for t in tous), max(t["recul"][0] for t in tous)))

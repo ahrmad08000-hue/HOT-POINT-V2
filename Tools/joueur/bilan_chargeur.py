@@ -93,7 +93,7 @@ print("demandes de recharge traitees deux fois par le serveur a moins de 0,08 s 
 if registre:
     # le joueur contre le serveur : a chaque point de la sonde, le chargeur du fusil chez le joueur et dans le registre du serveur
     ecarts, points = 0, 0
-    for t, x in lignes("journal_client1.log", r"TJ1 RESEAU client1 : \[(cas \d[^\]]*)\] ([^:]*): munitions du joueur [^\r\n]*AMMOQuantity=(\d+)"):
+    for t, x in lignes("journal_client1.log", r"TJ1 RESEAU client1 : \[(cas \d[^\]]*)\] ([^:]*): munitions du joueur [^\r\n]*(?:AMMOQuantity|chargeur)=(\d+)"):
         avant_t = [r for r in registre if r[0] <= t + 0.3]
         if not avant_t:
             continue
