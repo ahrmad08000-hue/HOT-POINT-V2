@@ -24,6 +24,7 @@ def photo(nom):
     def f(monde):
         log("CAPTURE " + nom)
         cmd(monde, "HotPoint.Lanceur.Etat")
+        cmd(monde, "HotPoint.MenusPack.Etat")
         cmd(monde, "shot showui")
     return f
 
@@ -39,7 +40,8 @@ PLAN = [
     (0.7, photo("menu, REGLAGES tenu")),
     (0.3, c("HotPoint.Lanceur.Touche entree")),
     (2.0, photo("menu du pack ouvert depuis le titre (Reprendre, Reglages, Quitter)")),
-    (0.3, c("HotPoint.MenusPack.ClicSur Continue")),
+    # L'entrée du menu au clavier laisse la souris inactive hors écran.
+    (1.0, c("HotPoint.MenusPack.Touche Escape")),
     (2.0, photo("menu du pack ferme : le titre revient")),
     (0.5, c("HotPoint.Lanceur.Ouvrir 0")),
     (1.0, c("HotPoint.Lanceur.Touche")),
@@ -68,6 +70,8 @@ if "-VerifierFPS" in unreal.SystemLibrary.get_command_line():
         (0.1, touche("W lacher")), (0.3, touche("C")), (1.0, pose),
         (0.2, touche("LeftMouseButton")), (0.6, touche("R")), (0.8, pose),
         (0.1, photo("recharge")), (3.0, pose), (0.1, photo("retour")),
+        (0.3, c("HotPoint.MenusPack.Touche Escape")), (2.0, photo("pause depuis la ville")),
+        (1.0, c("HotPoint.MenusPack.Touche Escape")), (2.0, photo("retour en ville")),
     ]
 
 
