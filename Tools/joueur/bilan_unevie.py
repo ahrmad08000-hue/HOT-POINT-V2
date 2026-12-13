@@ -38,8 +38,8 @@ def ok(condition, texte):
 agonie = re.findall(r"HotPoint\.Sante\.AgonieS (\d+(?:\.\d+)?)", serveur)
 agonie_s = float(agonie[-1]) if agonie else 150.0
 print("--- serveur (agonie reglee a %.0f s)" % agonie_s)
-cible_m = re.search(r"notre sante de (\S+) est a zero : A TERRE \(agonie (\d+) s\) ; vie de la base ([0-9.]+)", serveur)
-ok(cible_m, "mise a terre ecrite par le serveur%s" % (" : %s, vie de la base laissee a %s" % (cible_m.group(1), cible_m.group(3)) if cible_m else ""))
+cible_m = re.search(r"notre sante de (\S+) est a zero : A TERRE \(agonie (\d+) s\) ; (?:vie de la base ([0-9.]+)|sante unique FPS)", serveur)
+ok(cible_m, "mise a terre ecrite par le serveur%s" % (" : %s, %s" % (cible_m.group(1), cible_m.group(3) or "sante unique FPS") if cible_m else ""))
 cible = cible_m.group(1) if cible_m else "?"
 vies = [(float(a), float(b)) for a, b in re.findall(r"VIE de %s : ([0-9.]+) -> ([0-9.]+)" % re.escape(cible), serveur)]
 print("  vies de la cible vues par le serveur : %s" % " ; ".join("%.0f->%.0f" % v for v in vies[:20]))

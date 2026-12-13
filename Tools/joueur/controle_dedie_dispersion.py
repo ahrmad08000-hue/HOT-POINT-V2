@@ -21,8 +21,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
-MAIN = "/Game/RPG_Engine/Character/Blueprints/Components/BP_MainComponent.BP_MainComponent_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "plan": None, "i": 0, "depuis": None, "cap": None}
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 
@@ -44,11 +43,12 @@ def touche(nom, mot=""):
 
 
 def etats(pion):
-    try:
-        texte = pion.get_component_by_class(unreal.load_class(None, MAIN)).get_editor_property("GameplayTagsContainer").export_text()
-    except Exception:
-        return []
-    return sorted(x.replace("CharacterStates.", "") for x in re.findall(r'TagName="([^"]+)"', texte) if "Effects." not in x and "SkillTree" not in x)
+    actifs = set()
+    if pion and pion.vise_fps():
+        actifs.add("Weapons.Aim")
+    if pion and pion.recharge_fps():
+        actifs.add("Weapons.Reload")
+    return actifs
 
 
 def dire(texte):

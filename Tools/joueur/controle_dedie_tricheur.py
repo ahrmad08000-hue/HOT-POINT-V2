@@ -16,8 +16,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
-MAIN = "/Game/RPG_Engine/Character/Blueprints/Components/BP_MainComponent.BP_MainComponent_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "plan": None, "i": 0, "depuis": None, "cap": None}
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 
@@ -38,29 +37,18 @@ def touche(nom, mot=""):
     return console(("HotPoint.JoueurPack.Touche %s %s" % (nom, mot)).strip())
 
 
-def composant(pion):
-    return pion.get_component_by_class(unreal.load_class(None, MAIN))
-
-
 def etats(pion):
-    try:
-        texte = composant(pion).get_editor_property("GameplayTagsContainer").export_text()
-    except Exception:
-        return []
-    return sorted(x.replace("CharacterStates.", "") for x in re.findall(r'TagName="([^"]+)"', texte) if "Effects." not in x and "SkillTree" not in x)
+    actifs = set()
+    if pion and pion.vise_fps():
+        actifs.add("Weapons.Aim")
+    if pion and pion.recharge_fps():
+        actifs.add("Weapons.Reload")
+    return actifs
 
 
 def munitions(pion):
-    try:
-        comp = composant(pion)
-        i = comp.get_editor_property("WeaponInHandsIndex")
-        armes = comp.get_editor_property("Weapons")
-        if isinstance(i, int) and 0 <= i < len(armes):
-            champs = re.findall(r"(\w*(?:ammo|quantity|clip)\w*?)_\d+_[0-9A-F]{32}=(-?[0-9.]+)", armes[i].export_text(), re.I)
-            return ";".join("%s=%s" % (c, v) for c, v in champs)[:160] + " ; MaxNumberOfBullets=%s" % comp.get_editor_property("MaxNumberOfBullets")
-    except Exception as e:
-        return "illisible (%s)" % str(e)[:60]
-    return "pas d'arme en main"
+    chargeur, capacite, reserve, progression = pion.lire_balles_fps()
+    return f"chargeur={chargeur}/{capacite} reserve={reserve} recharge={progression:.2f}"
 
 
 def dire(texte):
@@ -116,26 +104,20 @@ def remise_a_neuf():
     return [(0.5, touche("R")), (3.8, redresser), (0.2, point("chargeur remis a neuf"))]
 
 
-PORTES = [("HealthChanged - Server", 1000), ("SetHealthPoints - Server", 1000), ("DriverHealthChanged - Server", 1000), ("Start Health Regeneration - Server", 1000),
-          ("Heal Around - Server", 1000), ("RespawnPlayer - Server", 1), ("ActivateDeathState - Server", 1), ("Apply Damage Common - Server", 1000),
-          ("Receive Damage Common - Server", 1000), ("Receive Damage Shot  - Server", 1000), ("Blow Yourself Up - Server", 1000), ("ReplicateMoney - Server", 999999),
-          ("ReplicateSkillPoints - Server", 999), ("ReplicateLevelSystemValues - Server", 99), ("RemoveItem - Server", 1), ("SpawnItemsAfterDrop - Server", 1), ("SetNewPawnSpeed - Server", 5000),
-          ("Replicate TeleportController - Server", 100000), ("TransferCharacter - Server", 1)]
+# Entrées réelles de BP_BaseCharacter. La commande de développement passe par le pilote du jeu.
+PORTES = [(nom, 1) for nom in (
+    "ROS_ApplyDamage", "ROS_SetWalkSpeed", "ROS_ActorOffset", "Load_Transform",
+    "ROS_Aim", "ROS_Run", "ROS_RunSprint", "ROS_IsCrouched", "ROSPointToShootChange",
+    "ROS_AddToPlayersAliveMap", "ROS_AddToPlayersSpawnedArray", "ROS_SetPitch",
+)]
 
 
 def releve(pion):
-    """La vie, l'argent et la place d'un joueur du pack, tels que CETTE machine les voit"""
-    comp = composant(pion)
-
-    def lire(noms):
-        for n in noms:
-            try:
-                return "%s=%s" % (n, comp.get_editor_property(n))
-            except Exception:
-                continue
-        return "?"
     p = pion.get_actor_location()
-    return "vie %s ; argent %s ; place (%.0f %.0f %.0f)" % (lire(["HealthPoints", "Health"]), lire(["Money"]), p.x, p.y, p.z)
+    sac = unreal.HotPointPackJoueur.sac_vu_de(pion)
+    argent = re.search(r"argent (\d+)", sac)
+    return "vie %s ; argent %s ; place (%.0f %.0f %.0f)" % (
+        unreal.HotPointPackJoueur.sante_de(pion), argent[1] if argent else sac, p.x, p.y, p.z)
 
 
 def releve_de_tous(texte):

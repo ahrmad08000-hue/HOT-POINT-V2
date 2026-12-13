@@ -25,14 +25,13 @@ import time
 
 import unreal
 
-IN = "/Game/RPG_Engine/Inputs/"
+IN = "/Game/MultiplayerFPSKIT/Input/"
 LIGNE = unreal.SystemLibrary.get_command_line()
 ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
-CARTES = ("/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve", "/Game/RPG_Engine/Map/L_FeaturesOverview_WP.L_FeaturesOverview_WP")
-MAIN = "/Game/RPG_Engine/Character/Blueprints/Components/BP_MainComponent.BP_MainComponent_C"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
+CARTES = ("/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve",)
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 etat = {"t0": None, "fait": set(), "tenir": [], "erreurs": 0, "attente": 0.0, "avancer": False, "sous": None, "duree": 0.0, "lignes": 0, "vu": {}}
 actions = {}
 
@@ -70,18 +69,13 @@ def sante(pion):
     return v if v >= 0 else None
 
 
-def composant(pion):
-    classe = unreal.load_class(None, MAIN)
-    return pion.get_component_by_class(classe) if pion and classe else None
-
-
 def etats(pion):
-    comp = composant(pion)
-    try:
-        texte = comp.get_editor_property("GameplayTagsContainer").export_text()
-    except Exception:
-        return set()
-    return set(x.replace("CharacterStates.", "") for x in re.findall(r'TagName="([^"]+)"', texte) if "Effects." not in x)
+    actifs = set()
+    if pion and pion.vise_fps():
+        actifs.add("Weapons.Aim")
+    if pion and pion.recharge_fps():
+        actifs.add("Weapons.Reload")
+    return actifs
 
 
 def joueurs(monde):
@@ -103,14 +97,14 @@ def decrire(monde, quand):
             log("%s | %s : absent" % (quand, nom))
             continue
         l = p.get_actor_location()
-        comp = composant(p)
+        comp = p
         portes = [a.get_class().get_name() for a in p.get_attached_actors()]
         tir = unreal.load_class(None, "/Script/HotPoint.HotPointTirPack")
         if quand.startswith("t+2 ") and tir:
             log("%s | %s : composant de tir du serveur %s chez moi" % (quand, nom, "PRESENT" if p.get_components_by_class(tir) else "ABSENT"))
         log("%s | %s %s : place (%.0f ; %.0f ; %.0f), vitesse %.0f cm/s, notre sante %s, vie de la base %s, arme en main %s (indice %s), %d objet(s) accroche(s) %s, mise en joue %s, etats %s" % (
-            quand, nom, p.get_name(), l.x, l.y, l.z, p.get_velocity().length(), sante(p), lire(comp, "Health"), lire(comp, "WeaponInHandsActor_Ref"),
-            lire(comp, "WeaponInHandsIndex"), len(portes), sorted(set(portes)), lire(comp, "Aim Timeline Position"), sorted(etats(p))))
+            quand, nom, p.get_name(), l.x, l.y, l.z, p.get_velocity().length(), sante(p), lire(comp, "Health"), lire(comp, "SpawnedItem"),
+            p.case_fps(), len(portes), sorted(set(portes)), p.vise_fps(), sorted(etats(p))))
 
 
 def corps(monde, quand):
@@ -118,7 +112,7 @@ def corps(monde, quand):
     pc, moi, autre = moi_et_autre(monde)
     for nom, p in (("MOI", moi), ("L'AUTRE", autre)):
         for c in (p.get_components_by_class(unreal.SkeletalMeshComponent) if p else []):
-            if c.get_name() == "Body":
+            if c == p.mesh:
                 r = c.get_relative_transform()
                 rot = r.rotation.rotator()
                 log("%s | CORPS de %s : place relative (%.1f ; %.1f ; %.1f), rotation relative (%.1f ; %.1f ; %.1f)" % (
@@ -126,17 +120,7 @@ def corps(monde, quand):
 
 
 def balles(pion):
-    """Les balles du chargeur de l'arme en main, selon le pack de CETTE machine (None si illisible)."""
-    comp = composant(pion)
-    try:
-        i = lire(comp, "WeaponInHandsIndex")
-        armes = comp.get_editor_property("Weapons")
-        if isinstance(i, int) and 0 <= i < len(armes):
-            m = re.search(r"AMMOQuantity_\d+_[0-9A-F]{32}=(-?\d+)", armes[i].export_text())
-            return int(m.group(1)) if m else None
-    except Exception:
-        return None
-    return None
+    return pion.lire_balles_fps()[0] if pion else None
 
 
 def suivre_balles(monde, t):
@@ -166,7 +150,7 @@ def surveiller(monde, t):
     for nom, p in (("MOI", moi), ("L'AUTRE", autre)):
         if p is None:
             continue
-        comp = composant(p)
+        comp = p
         vb = lire(comp, "Health")
         v = sante(p)
         v = vb if v is None else v      # « VIE » = notre sante (une seule vie) ; celle de la base si le joueur n'en porte pas encore
@@ -272,7 +256,7 @@ def pas(monde, dt):
             return
         if not (moi is not None and autre is not None and lire(pc, "LoadingScreen") is None):
             return
-        imc = unreal.load_asset(IN + "IMC_RPG_Engine")
+        imc = unreal.load_asset(IN + "IMC_Player")
         for m in imc.get_editor_property("default_key_mappings").get_editor_property("mappings"):
             a = m.get_editor_property("action")
             if a:
@@ -307,11 +291,11 @@ def pas(monde, dt):
         decrire(monde, "t+12 apres la marche du client 2")
     if t >= 13.0 and une_fois("arme"):
         cmd(monde, "HotPoint.JoueurPack.Arme %d" % (1 if ROLE == "client1" else 0))    # client 1 : pistolet ; client 2 : fusil
-    if t >= 15.0 and une_fois("arme2") and lire(composant(moi), "WeaponInHandsIndex") in (None, -1):
+    if t >= 15.0 and une_fois("arme2") and moi.case_fps() in (None, -1):
         log("pas d'arme en main 2 s apres notre commande : second essai par la molette du pack")
         etat["molette"] = t
     if etat.get("molette") is not None:
-        etat["tenir"] = ["IA_Round_MouseWheel"] if t < etat["molette"] + 0.12 else []
+        etat["tenir"] = ["IA_MouseWheel"] if t < etat["molette"] + 0.12 else []
         if t >= etat["molette"] + 0.12:
             etat["molette"] = None
     if t >= 16.0 and une_fois("p16"):
@@ -329,7 +313,7 @@ def pas(monde, dt):
     # (A) t+20 a 22,2 : le client 1 tire au PISTOLET SUR le client 2, 8 appuis par seconde (l'autre sens, et le pistolet sur un
     #     joueur : 12 points par balle, pas assez de balles en 2,2 s pour le tuer)
     if 20.0 <= t < 22.2:
-        etat["tenir"] = ["IA_LeftMouseButton"] if (ROLE == "client1" and int(t * 16.0) % 2 == 0) else []
+        etat["tenir"] = ["IA_Shoot"] if (ROLE == "client1" and int(t * 16.0) % 2 == 0) else []
         if ROLE == "client1" and moi and autre:
             regarder(pc, moi, autre)
             if une_fois("tirpistolet"):
@@ -343,7 +327,7 @@ def pas(monde, dt):
     debut = 24.0
     if debut <= t < debut + 16.0:
         coup = int(t * 4.0) % 2 == 0
-        etat["tenir"] = (["IA_RightMouseButton"] + (["IA_LeftMouseButton"] if (coup or debut + 1.0 <= t < debut + 4.5) else [])) if ROLE == "client2" else []
+        etat["tenir"] = (["IA_Aim"] + (["IA_Shoot"] if (coup or debut + 1.0 <= t < debut + 4.5) else [])) if ROLE == "client2" else []
         if ROLE == "client2" and moi and autre:
             regarder(pc, moi, autre)
             if une_fois("tirfusil"):
@@ -362,7 +346,7 @@ def pas(monde, dt):
             cible = civil.get_actor_location() + unreal.Vector(0.0, 0.0, 20.0)
             pc.set_control_rotation(unreal.MathLibrary.find_look_at_rotation(pc.get_editor_property("player_camera_manager").get_camera_location(), cible))
             if t >= 43.0:
-                etat["tenir"] = ["IA_LeftMouseButton"] if int(t * 4.0) % 2 == 0 else []
+                etat["tenir"] = ["IA_Shoot"] if int(t * 4.0) % 2 == 0 else []
             for cle, quand in (("tc1", 43.0), ("tc2", 43.5), ("tc3", 44.0), ("tc4", 44.5), ("tc5", 45.0), ("tc6", 45.5)):
                 if t >= quand and une_fois(cle):
                     cmd(monde, "HotPoint.JoueurPack.TraceDuPack en visant le civil %s a %.1f m de moi" % (civil.get_name(), (civil.get_actor_location() - moi.get_actor_location()).length() / 100.0))
