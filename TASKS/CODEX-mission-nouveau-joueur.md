@@ -45,6 +45,60 @@ Tir décidé par le serveur (dégâts, chargeur, recharge, dispersion, file de t
 4. Faire jouer le créateur : note sur 20 du tir, du déplacement et du saut.
 5. Retirer l'ancien pack par la quarantaine ; mettre à jour `ETAT-DU-PROJET.md` et `TASKS/_JOURNAL.md`.
 
-## 6. Journal de la mission
+## 6. Première étape du 13/12/2026 — qui décide en réseau ?
 
-*(À tenir par Codex : date, ce qui est fait, preuve, ce qui reste.)*
+**Le serveur ne décide pas de tout.** Sur les armes à feu examinées, le PC du tireur choisit qui il touche et combien de points enlever. Le serveur applique ce résultat. Unreal contrôle le déplacement ordinaire, mais le pack laisse aussi passer une vitesse, un déplacement et une position proposés par le joueur.
+
+Lecture locale des graphes de `Content/MultiplayerFPSKIT/Blueprints` et des fonctions compilées des Blueprints, sans lancer le pack. Les numéros ci-dessous sont les indices d'export des fichiers reçus. Ils permettent de retrouver les liaisons contrôlées avant tout nouvel enregistrement.
+
+| Action | Preuve dans le pack fourni | Décision pour POINT CHAUD |
+|---|---|---|
+| Tir et rafales | `BP_BaseCharacter` 905 → 411, `IA_Shoot` appelle `BeginFire` côté joueur. 829 → 384 lance `Fire` de l'objet tenu. `BP_BaseAutomaticWeapon` et `BP_BaseShotgun` passent à `AC_Hitscan.BeginFire` puis `Trigger` en local. | Le PC joue le geste immédiatement. Le serveur refait et juge chaque tir. |
+| Cible et dégâts | Dans `AC_Hitscan`, les deux graphes d'effets envoient `HitActor` et le choix tête/corps à `ROS_ApplyDamage` (202, 234). Dans le personnage, 828 → 405 relie directement cible, montant, auteur et cause à `ApplyDamage`. Aucun recalcul entre les deux. `ReceiveAnyDamage` réduit ensuite `Health` (920 → 1735 → 1691). | Couper cette voie et la mort du pack. Seul un impact validé par le serveur modifie la santé. |
+| Chargeur et recharge | `IA_Reload` (895 → 576) appelle `AC_Hitscan.Reload`. Les branches locales changent `AmmoCount` et `MaxAmmo`. Les appels d'animation ne vérifient pas les réserves. | Le serveur tient les deux comptes et le délai. L'animation lit son résultat. |
+| Marche et saut | `BP_BaseCharacter` dérive de `Character`. `IA_Move` → `AddMovementInput` (626, 624), `IA_Jump` → `Jump` / `StopJumping` (390, 651). Le mouvement standard est prévu localement, simulé et corrigé par le serveur. | Conserver ce fonctionnement et tester les corrections sur serveur dédié. |
+| Exceptions au déplacement | `ROS_SetWalkSpeed` → `MT_SetWalkSpeed` → `MaxWalkSpeed` (821 → 485, 872 → 1696). La glissade relaie un décalage par `ROS_ActorOffset` → `MT_ActorOffset` → `K2_AddActorWorldOffset` (869, 866, 491). `Load_Transform` → `K2_SetActorTransform` (800 → 680). | Refuser les trois entrées brutes. Le serveur détermine vitesse, distance autorisée et lieu de retour. La sauvegarde locale ne replace jamais un joueur en ligne. |
+
+**Contrôle des appels.** Les fonctions compilées indiquent 33 appels vers le serveur sur `BP_BaseCharacter` et 2 sur `PC_Controller_MP`. Ce décompte concerne ces deux classes. Le nom seul ne suffit pas, par exemple `ROS_Slide` est local. Le filtre actuel `Reseau/HotPointPiloteReseau.h:29` et `.cpp:111` ne couvre que `/Game/RPG_Engine/`. Avant activation, couvrir aussi `/Game/MultiplayerFPSKIT/` et toute classe adaptée. Refus par défaut, autorisations distinctes par classe et fonction, aucune reprise automatique de `PortesServeurPack.csv`. Tester également les appels locaux sur l'hôte.
+
+- Camp, équipement et présence en jeu restent dans les règles de partie. Remplacer les demandes directes de création, de destruction et d'inscription dans les listes de joueurs par les actions autorisées du jeu.
+- Pour `ROS_Aim`, `ROS_Run*`, `ROS_IsCrouched` et les postures, recevoir la demande puis vérifier l'état du joueur. Conserver les états durables sur le serveur. Diffuser les effets et les animations après validation, sans leur donner le pouvoir de modifier les règles.
+- Lors des essais, vérifier qu'une demande refusée laisse position, santé, sac, équipe et munitions inchangés. Pour un tir honnête, exiger un seul décompte, aucune perte et aucun double dégât. Vérifier un retour en voiture et une arrivée tardive avec les mêmes états sur les deux écrans.
+
+## 7. Tableau de branchement prévu
+
+Une seule base à pied, la copie du nouveau personnage. Les noms C++ ci-dessous repèrent le code à conserver ou à adapter dans `Source/HotPoint/`. Les raccords ne sont pas encore réalisés.
+
+| Fonction de notre jeu | Entrée ou élément du nouveau joueur | Raccord à réaliser |
+|---|---|---|
+| Lancement, camps, apparition | `BP_BaseCharacter` et apparences d'équipe | Dans `Tools/Jouer.bat:51`, garder Ville Neuve et le titre, remplacer le mode **et** l'instance RPG. Adapter `AHotPointJeuGameMode`, son pion par défaut et `AHotPointControleurJoueur` qui attendent le prototype. Garder `AHotPointEtatJoueur`. Écarter le salon, le score, `ROS_SelectTeam` et `ROS_LoadoutData` de la démo. |
+| Présence du joueur, retour de voiture et réapparition | Prise de contrôle de `BP_BaseCharacter` | Remplacer le test du nom RPG de `EstPionDeLaBase` et les lectures de `ComposantDeLaBase`. Reprendre la pose des composants de `UHotPointJoueurPackSysteme::Tick` (4630–4800) une seule fois par pion. Rétablir les commandes à chaque reprise. |
+| Touches, regard et caméra | `IMC_Player`, `IA_Look`, `IA_FreeLook`, `IA_Menu` | Adapter `HotPointTouches`, `UHotPointRegardModifier`, `HotPointReglages` et `UHotPointChampDeVision`. Garder sensibilité, inversion, champ de vision et vues. Vérifier la vue de dos et les tenues avec `HotPointApparenceEtat`. |
+| Marche, course, position basse, saut, réception et franchissement | `IA_Move`, `IA_Run`, `IA_Crouch`, `IA_Jump`, `OnLanded`, `CharacterMovement` | `UHotPointEnduranceJoueur`, `PeutCourir`, `PeutAgir`, `SuivreDoubleSaut`, `SuivreFranchissement`. Contrôler aussi les états immobilisés et l'endurance côté serveur. |
+| Visée, recul, réticule | `IA_Aim`, `Aim`, `IA_LeanLeft/Right`, `AC_ProceduralRecoil` | `UHotPointTireurPersonnage` lit la posture et le regard. `UHotPointTirModele::ReticuleDeg` pilote le réticule. Un seul recul visuel. Le serveur borne l'origine du tir. |
+| Équiper, ranger, changer d'arme | `IA_PrimarySlot`, `IA_SecondarySlot`, `IA_MouseWheel`, `SwapWeapon`, `SpawnedItem` | Associer chaque objet autorisé à sa ligne `Armes` et `ModeleArme`. Le serveur vérifie le sac et l'emplacement. Retirer les créations libres `ROS_SpawnItem*`, `ROS_Granade` et les destructions `ROS_Destroy*`. |
+| Tir, cadence, rafales, dispersion et retard | `IA_Shoot`, `IA_FireMode`, `BeginFire` / `StopFire` | Raccorder le joueur, même si l'action vient de l'arme, à `TirerLocal` → `ServeurRecevoir` → `OnTirServeur` → `ServeurTirerDuModele` → `ServeurTirer`. Garder file de tirs, historique et obstacles. Pas de second tir par l'ancienne annonce. |
+| Chargeur, réserve et rechargement | `IA_Reload`, `PlayReloadAnim`, affichage de `AC_Hitscan` | `UHotPointMunitionsJoueur::ServerRecharger`, `ServeurDemanderRecharge`, `ServeurSuivre` et `ServeurTirer`. Une munition par coup, même avec plusieurs plombs. Interrompre au changement d'arme. |
+| Impacts, tête, voitures et chaleur | Effets visuels de `AC_Hitscan` et confirmation de touche | `FHotPointTete` et `Data/TirTete.csv` (×1,25 usuel, précision ×1,5, pompe ×1), `UHotPointSante::RecevoirDegats`, `IHotPointCibleBalle`, `ClientMarqueTouche`. Conserver le moteur cassé et `DeclarerTirSur` pour une seule hausse de chaleur par rafale. |
+| Vie unique, gilet et soins | Corps de `BP_BaseCharacter`, `IA_Interact` et touches de soins | `UHotPointSante` seule, `UHotPointArmure`, `UHotPointPriseGilet`, `UHotPointSoins`. Gilet de service selon le camp, prise sur policier selon les règles. Écarter les compteurs concurrents de `AC_HealthStamina`. |
+| À terre 2 min 30, relever, abandonner, mourir | Posture du personnage et commandes maintenues | `UHotPointBlessure`, `UHotPointATerrePack`, `ServeurRelever`, `ServeurAbandonner`, `SurMortDuJoueur`. Bloquer tir, saut et interactions incompatibles. |
+| Plaquer, menotter, délivrer, se rendre et arrêter | Interaction contextuelle et touches POINT CHAUD | `UHotPointATerrePack` sélectionne le geste, `UHotPointArrestation` et `UHotPointPrison` le valident. `SurArrestationConfirmee` compte une seule perte de vie. |
+| Sac, perte et poche sûre | Interaction avec les objets et équipement visible | `UHotPointSac` et `PerdreUneVie` gèrent chute ou saisie, munitions et gilet selon le camp. Garder la poche sûre du voleur et rétablir le kit au retour. |
+| Vol, montée et descente | `IA_Interact` redirigée avant `AC_Interaction` | `UHotPointConduitePack` contrôle distance, occupation, durée et camp. Police interdite de vol. Masquer corps et équipement, restituer caméra et commandes à pied à la sortie. Conduite gelée. |
+| Médecins, vies et réapparition | Reprise du même personnage ou possession du suivant | `UHotPointReanimation`, `UHotPointViesPartie`, `UHotPointReapparitionPartie`, `SurReapparitionPartie` et `RemettreSurPied`. Respecter le lieu du médecin ou le point sûr et la santé de retour. |
+| Écrans du joueur et pause | Remplacer `Create HUD` et les écrans de mort de la démo | Conserver `HotPointInterfaceJeu`, `HotPointMenuPause` et adapter `HotPointMenusPack` pour les états, vies, munitions, réserve et « Retour en jeu ». Vérifier aussi chez un joueur qui rejoint en cours de partie. |
+
+## 8. Méthode, preuves et suite
+
+Skills utilisés
+
+- `ue-networking` — suivi des demandes de tir et de déplacement jusqu'à la décision du serveur (§6).
+- `ue-networking-replication` — distinction entre exécution locale, client, serveur et diffusion des effets à partir des fonctions compilées (§6).
+- `ue-mcp` — éditeur 5.9 isolé sur le port local 18765, lecture avant écriture, vérification des broches et des propriétés, compilation et sauvegarde des trois fichiers de la copie.
+
+**Preuves locales**
+- Références locales sous `UE_5.9/Engine/Source/Runtime/` — `CoreUObject/Public/UObject/Script.h:144–162`, `Engine/Classes/GameFramework/Character.h:378,829`, `CharacterMovementComponent.h:2398–2448,2617`, `Actor.h:1756,1800` et `Engine/Classes/Kismet/GameplayStatics.h:506`. Règles de jeu aux §6, 12 et 18 de `GAME_DESIGN.md`. La décision du 13/12 remplace le choix de pack encore inscrit dans `ARCHITECTURE.md` §5.
+- Vérification dans l'éditeur de la copie — `BlueprintToolset.GetNodeInfos` sur 16 nœuds, dont les liaisons directes des dégâts, de la vitesse, du décalage et du placement. Les valeurs par défaut de `BP_BaseCharacter` activent la réplication du personnage et du mouvement. Les options qui ignorent les corrections ou donnent la position au client sont désactivées. Relevé enregistré dans `D:\Hot Point\A_trier\FPSMULTI-Codex-1312\Saved\controle-reseau.json`.
+- Copie de travail hors jeu dans `D:\Hot Point\A_trier\FPSMULTI-Codex-1312\Content\MultiplayerFPSKIT`. Seuls les 1 439 fichiers `.uasset` du dossier principal ont été copiés. Cartes de démonstration exclues. Mention supprimée dans la copie de `BP_BaseCharacter` (broche `InString`), `UI_MainMenu` et `UI_SingleMenu` (six champs texte). Les trois Blueprints ont recompilé sans erreur. `Tools/nettoyage/nettoyer_pack.py` a contrôlé 1 439 fichiers, zéro motif et zéro erreur. Comparaison SHA-256 avec les originaux, seuls ces trois fichiers diffèrent. Ne pas intégrer les menus de démonstration au jeu.
+- Prochain contrôle avant branchement — recenser les appels sur toutes les dépendances retenues, tester refus et actions honnêtes, puis les sept filtres et les 18 scénarios du §3. Aligner les sondes de `Tools/joueur/controle.ps1` avec le lanceur. Le relevé 5.9 signale déjà un délai trop court pour `aterre`. Vérifier le retour réel et préserver ce constat initial.
+- **Journal du 13/12 — en cours.** Analyse et tableau sur `agent/codex/nouveau-joueur`. Relecture indépendante du raccord côté jeu. Le lanceur Graphify local est indisponible, les dépendances ont été vérifiées directement dans le C++ et les Blueprints. Éditeur de la copie fermé. Jeu et pack original inchangés, aucune dépense. Aucun essai en partie ou sur serveur dédié à cette étape. La sensation reste à noter.
