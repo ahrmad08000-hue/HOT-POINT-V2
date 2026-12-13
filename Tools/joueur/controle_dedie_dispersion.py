@@ -129,13 +129,16 @@ for _bloc in range(3):
     for _ in range(10):
         PLAN += [(0.82, touche("LeftMouseButton", "tenir")), (0.18, touche("LeftMouseButton", "lacher"))]
     PLAN += [(0.8, touche("RightMouseButton", "lacher")), (1.0, redresser)] + recharger()
-# phase 3 : hanche en avancant (pas de cote), 40 tirs
+# phase 3 : hanche en avançant, 40 tirs. Le regard est à +90° du cap de la
+# route. Partir à gauche vers la voie libre. 3,95 s à 350 cm/s font 13,83 m,
+# avant le témoin à 18 m. L'ancien trajet de 9,5 s heurtait les obstacles.
 PLAN += phase("hanche en avancant")
-for _serie in range(4):
-    PLAN += [(0.3, touche("D" if _serie % 2 == 0 else "A", "tenir")), (1.2, dire_etats("en avancant"))]
-    PLAN += [(0.8, console(TIR)) for _ in range(10)]
-    PLAN += [(0.3, touche("D" if _serie % 2 == 0 else "A", "lacher")), (1.0, redresser)]
-    if _serie % 2 == 1:
+for _serie in range(10):
+    _sens = "A" if _serie % 2 == 0 else "D"
+    PLAN += [(0.3, touche(_sens, "tenir")), (0.6, dire_etats("en avancant"))]
+    PLAN += [(0.8, console(TIR)) for _ in range(4)]
+    PLAN += [(0.15, touche(_sens, "lacher")), (0.6, redresser)]
+    if _serie % 5 == 4:
         PLAN += recharger()
 # Les quatre phases demandent 160 coups, le kit en contient 150. Utiliser
 # deux dossiers finissant par _sol puis _air sur deux serveurs successifs.

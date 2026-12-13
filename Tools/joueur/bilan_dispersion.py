@@ -125,7 +125,7 @@ if dossier.endswith(("_sol", "_air")):
         if ph == "en l air":
             vert &= all(t["allure"] == 5 for t in groupe)
         if ph == "hanche en avancant":
-            vert &= any(t["allure"] in (1, 2) for t in groupe)
+            vert &= all(t["allure"] in (1, 2) for t in groupe)
     for n in communs:
         t, j = tirs[n], juges[n]
         vert &= j["juge"] and abs(t["disp"] - j["disp"]) <= 0.0015
