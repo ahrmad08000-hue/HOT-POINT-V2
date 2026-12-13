@@ -6,6 +6,7 @@
 
 | Fiche | Système | État |
 |---|---|---|
+| `CODEX-mission-nouveau-joueur.md` | remplacer le joueur à pied (pack RPG_Engine) par le nouveau système du créateur | mission de Codex, attend le pack |
 | `TJ1-joueur-rpg-engine.md` | joueur à pied (pack RPG_Engine) : saut, arme, visée, tir serveur | en cours ; attend l'essai du créateur |
 | `GRILLE-arme-visee-deplacement.md` | les 65 paramètres d'arme, visée, déplacement | référence |
 | `RECHERCHE-arme-fps-1511.md` | valeurs de référence des jeux de tir | référence |

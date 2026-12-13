@@ -45,6 +45,8 @@
 
 **J3, J4, J5** : pas commencés (forces SWAT et armée, lieux à braquer, circulation, police IA en voiture, radar, salon et ses 12 écrans, receleur, grands coups, langues, Nakama, mise en relation…).
 
+**Joueur à pied : à remplacer** (décision du créateur, 13/12) par un nouveau système qu'il fournit ; mission de Codex : `TASKS/CODEX-mission-nouveau-joueur.md`.
+
 **Autres** : sons à brancher ; règles de partie de l'atelier B copiées mais pas toutes branchées (`TASKS/TR1-regles-atelier-b.md`) ; objets 3D du commissariat (3 meubles générés non validés : nouvelle méthode dans `TASKS/TM2-methode-civils.md` §8).
 
 ## 4. Problèmes connus
