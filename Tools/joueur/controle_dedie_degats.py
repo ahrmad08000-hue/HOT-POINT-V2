@@ -179,6 +179,11 @@ def voleur_pas(monde, t, pc, moi, v):
             log("t+%.1f VOLEUR : %s" % (t, c))
     if t >= 41.5 and une_fois("p_panne"):
         photo(monde, t, "voleur : gaz tenu, moteur casse")
+    # Le policier sera refusé dès le contrôle du camp. L'ancien conducteur
+    # remplit cette condition et permet de vérifier séparément la panne.
+    if t >= 47.0 and une_fois("retour_epave"):
+        cmd(monde, "HotPoint.Voiture.TricheMonter")
+        log("t+%.1f VOLEUR : demande de retour dans l'epave" % t)
 
 
 def policier_pas(monde, t, pc, moi, v):

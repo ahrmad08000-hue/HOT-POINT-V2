@@ -79,6 +79,21 @@ for nom, c in (("client1", c1), ("client2", c2)):
 deux = c1 + c2
 ok(re.search(r"REANIMATION ECRAN : E tenu, demande envoyee", deux), "la demande part de l'ecran du vivant (E tenu pres du medecin)")
 ok(re.search(r"SPECTATEUR ECRAN : je regarde", deux), "le mort regarde l'autre voleur")
-ok(re.search(r"SPECTATEUR ECRAN : vue rendue a mon personnage", deux), "reanime : sa vue revient a son personnage")
+if "BP_BaseCharacter_C_" in deux:
+    # Le serveur peut avoir déjà rendu la vue avant le contrôle de l'interface.
+    # Vérifier la cible effective de la caméra sur le poste du spectateur.
+    observateurs = [c for c in (c1, c2) if "SPECTATEUR ECRAN : je regarde" in c]
+    ok(len(observateurs) == 1, "un seul spectateur")
+    retour = next((r["t"] for r in rel if r["metat"] == EN_JEU and r["t"] > 30), None)
+    for client in observateurs:
+        vues = re.findall(r"t\+([\d.]+) VU moi (\S+) : vue sur (\S+) ; l'autre (\S+)", client)
+        attente_vue = [(m, v, p) for t, m, v, p in vues if 17 <= float(t) < 30]
+        apres_vue = [(m, v) for t, m, v, _ in vues if retour is not None and float(t) >= retour + 2]
+        ok(len(attente_vue) >= 3 and all(m != p and v == p for m, v, p in attente_vue),
+           "camera sur l'autre voleur pendant l'attente")
+        ok(len(apres_vue) >= 3 and all(m == v for m, v in apres_vue),
+           "reanime : camera sur son personnage (%d releves)" % len(apres_vue))
+else:
+    ok(re.search(r"SPECTATEUR ECRAN : vue rendue a mon personnage", deux), "reanime : sa vue revient a son personnage")
 ok("FINI" in c1 and "FINI" in c2, "les deux sondes vont au bout")
 print("VERDICT : %s" % ("VERT" if vert else "ROUGE"))

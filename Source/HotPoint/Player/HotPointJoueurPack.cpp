@@ -1614,6 +1614,17 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : ATERRE deroule : le policier %s est pose a %.0f cm de la victime (t+%.1f)"), *Joueurs[1]->GetName(),
 				FVector::Dist(Joueurs[0]->GetActorLocation(), Joueurs[1]->GetActorLocation()), T);
 		}
+		// Sonde 7 uniquement. Le retour peut se faire à plus d'un kilomètre.
+		// Rapprocher le témoin après la réapparition pour observer le vrai corps
+		// répliqué. Garder la position et la santé attribuées par le jeu.
+		if (T >= 80.0 && !EtapesDeroule.Contains(70) && UHotPointPackJoueur::EtatSanteDe(Joueurs[0]) == 0 &&
+			UHotPointPackJoueur::SanteDe(Joueurs[0]) > 0 && !Joueurs[0]->IsHidden())
+		{
+			EtapesDeroule.Add(70);
+			const FVector Retour = Joueurs[0]->GetActorLocation();
+			Joueurs[1]->SetActorLocation(Retour + FVector(0, 400, 60), false, nullptr, ETeleportType::TeleportPhysics);
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : ATERRE temoin rapproche apres le retour (t+%.1f)"), T);
+		}
 		JournalATerreProchain -= DeltaTime;
 		if (T >= 12.0 && JournalATerreProchain <= 0.f)
 		{

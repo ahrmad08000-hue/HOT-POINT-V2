@@ -20,7 +20,7 @@ JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
 PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
-FIN = 99.0  # Mort vers 71 s, puis écran de retour de 10 à 20 s.
+FIN = 105.0  # Mort vers 71 s, écran de retour puis arrivée du témoin.
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "releve": 0.0, "role": None, "etape": None, "etape_t": 0.0}
 
 
@@ -120,6 +120,10 @@ def pas(monde, dt):
         log("DEPART : mon pion = %s, l'autre = %s" % (moi.get_name(), autre.get_name()))
         return
     h = heure_serveur(monde)
+    if h is not None and h - etat["t0"] >= FIN and (moi is None or autre is None):
+        log("ABANDON : les deux personnages ne sont pas revenus en fin de mesure")
+        unreal.unregister_slate_post_tick_callback(etat["h"])
+        return
     if h is None or moi is None or autre is None:
         return
     t = h - etat["t0"]

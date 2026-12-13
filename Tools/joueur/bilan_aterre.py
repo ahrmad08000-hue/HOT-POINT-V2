@@ -62,7 +62,7 @@ ok(re.search(r"ATERRE : abandon de %s REFUSE : un policier a" % re.escape(vic), 
 ab = re.search(r"ATERRE : abandon de %s REUSSI : mort apres ([0-9.]+) s" % re.escape(vic), serveur)
 ok(ab and 2.95 <= float(ab.group(1)) <= 3.3, "abandon loin du policier : %s" % (ab.group(0) if ab else "absent"))
 ok(re.search(r"TJ1 VIE : %s MORT \(abandon\)" % re.escape(vic), serveur), "mort comptee avec la cause « abandon »")
-ok(re.search(r"TJ1 VIE : %s REVIENT au depart" % re.escape(vic), serveur), "retour apres la mort")
+ok(re.search(r"TJ1 VIE : %s REVIENT (?:au depart|au point des regles de partie) : notre sante 100" % re.escape(vic), serveur), "retour apres la mort")
 caches = [int(c) for c in re.findall(r"ATERRE t\+[0-9.]+ \| victime \S+ : .*?, cache (\d)", serveur)]
 ok(1 in caches and caches[-1] == 0, "mort : cachee pour tous, puis visible au retour")
 ok("MORT DE LA BASE" not in serveur, "jamais de mort de la base")
