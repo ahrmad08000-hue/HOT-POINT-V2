@@ -110,6 +110,17 @@ def decrire(monde, quand):
 def corps(monde, quand):
     """Le corps visible de chaque joueur (composant « Body ») par rapport a son pion : notre visee le deplace CHEZ LE JOUEUR LOCAL seulement."""
     pc, moi, autre = moi_et_autre(monde)
+    if moi and pc.player_camera_manager:
+        vue = pc.player_camera_manager
+        log("FPS repere camera %s %s" % (vue.get_camera_location(), vue.get_camera_rotation()))
+        for objet in moi.get_attached_actors():
+            for c in objet.get_components_by_class(unreal.SceneComponent):
+                if c.get_name() in ("SkeletalMesh", "SecondMesh") or "sight" in c.get_name().lower() or "scope" in c.get_name().lower():
+                    centre, taille, _ = unreal.SystemLibrary.get_component_bounds(c)
+                    log("FPS repere %s %s position=%s rotation=%s centre=%s taille=%s" %
+                        (objet.get_name(), c.get_name(), c.get_world_location(), c.get_world_rotation(), centre, taille))
+        if moi.vise_fps():
+            cmd(monde, "shot showui")
     for nom, p in (("MOI", moi), ("L'AUTRE", autre)):
         for c in (p.get_components_by_class(unreal.SkeletalMeshComponent) if p else []):
             if c == p.mesh:
@@ -361,16 +372,14 @@ def pas(monde, dt):
     if t >= 50.0 and une_fois("c50"):
         cmd(monde, "HotPoint.JoueurPack.Chaleur %s a t+50 (apres les tirs du client 1)" % ROLE)
         cmd(monde, "shot showui")
-    # (D) t+52 : un joueur mort clique sur le bouton de reapparition de la base ; 6 s VRAIES plus tard (l'heure du serveur vue par un
-    # client avance par bonds quand le PC est charge) : ce que chacun voit de lui (notre sante au maximum ?) ; fin 2 s apres
-    if t >= 52.0 and moi and "Global.Dead" in etats(moi) and une_fois("retour"):
-        log("REAPPARITION : je suis mort (notre sante %s) : clic sur le bouton de reapparition de la base" % sante(moi))
-        cmd(monde, "HotPoint.MenusPack.Clic 0.5 0.955")
+    # La réapparition est décidée par la partie, vérifiée dans le scénario unevie.
+    if t >= 52.0 and moi and une_fois("retour"):
+        log("ETAT A T+52 : %s" % unreal.HotPointPackJoueur.etat_sante_de(moi))
     if t >= 52.5 and "vrai52" not in etat:
         etat["vrai52"] = time.monotonic()
     depuis = time.monotonic() - etat.get("vrai52", time.monotonic())
     if depuis >= 6.0 and une_fois("p55"):
-        decrire(monde, "6 s apres la reapparition")
+        decrire(monde, "6 s apres le dernier releve")
     if depuis >= 8.0 and une_fois("fin"):
         log("FINI")
         unreal.unregister_slate_post_tick_callback(etat["h"])

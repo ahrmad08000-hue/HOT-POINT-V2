@@ -37,7 +37,9 @@ def etats(pion):
         actifs.add("Weapons.Aim")
     if pion and pion.recharge_fps():
         actifs.add("Weapons.Reload")
-    return actifs
+    if pion and lire(pion, "IsDead"):
+        actifs.add("Global.Dead")
+    return sorted(actifs)
 
 
 def lire(o, nom):

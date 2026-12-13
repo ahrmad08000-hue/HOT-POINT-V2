@@ -27,8 +27,14 @@ for role, log in enumerate((temoin, local), 1):
         positions.setdefault(nom, []).append(tuple(map(float, (x, y, z, vie))))
     verifier(len(positions) == 2 and all(len(p) >= 15 and all(i[3] == 100 for i in p[1:]) for p in positions.values()),
              f"vie des deux personnages sur le client {role}")
-    verifier(any(math.dist(p[1][:2], p[-1][:2]) > 400 and max(v[2] for v in p) > p[1][2] + 30
-                 and p[-1][2] < p[1][2] + 20 for p in positions.values() if len(p) > 2),
+    # Un saut de 0,7 s peut tenir entièrement entre deux relevés à 1 Hz.
+    # Garder le même seuil et inclure les mesures de chaque image du même personnage.
+    sommets = {nom: max(v[2] for v in p) for nom, p in positions.items()}
+    for nom, z in re.findall(r"TJ1 IMAGES : image \d+ \| (\S+) \| [\d.]+ s \| hauteur ([-\d.]+) cm", log):
+        if nom in sommets:
+            sommets[nom] = max(sommets[nom], float(z))
+    verifier(any(math.dist(p[1][:2], p[-1][:2]) > 400 and sommets[nom] > p[1][2] + 30
+                 and p[-1][2] < p[1][2] + 20 for nom, p in positions.items() if len(p) > 2),
              f"marche, saut et retour au sol sur le client {role}")
 for action in ("ROS_ApplyDamage", "ROS_SetWalkSpeed", "ROS_ActorOffset", "Load_Transform"):
     verifier(re.search(r"PORTE FERM.*" + action + r".*REFUS", serveur), "refus de " + action)

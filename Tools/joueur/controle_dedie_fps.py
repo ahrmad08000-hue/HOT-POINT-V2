@@ -45,7 +45,7 @@ def tic(dt):
             etat["entrees"] = unreal.find_object(None, "/Engine/Transient.GameEngine_0:LocalPlayer_0.EnhancedInputLocalPlayerSubsystem_0")
             noter("DEPART FPS " + pawn.get_name())
         t = etat["temps"] - etat["debut"]
-        if 1 <= t < 6:
+        if 1 <= t < 10:
             etat["image"] = etat.get("image", 0) + 1
             for j in joueurs:
                 z = j.get_actor_location().z
