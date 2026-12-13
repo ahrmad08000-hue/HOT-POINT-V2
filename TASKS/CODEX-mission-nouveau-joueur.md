@@ -184,3 +184,22 @@ Skills utilisés
 - `V5_dispersion_sol` — 130 acceptés, deux écarts. Au 82 le serveur recale l'heure et au 95 il corrige l'état du joueur. Sur 40 tirs de déplacement, quatre étaient à l'arrêt. À 350 cm/s un trajet de 9,5 s dépassait l'espace libre. Raccourcir les allers-retours à 3,95 s vers l'avant de la voie et imposer les 40 tirs en mouvement. Conserver les protections et les seuils.
 - `V6_lanceur` — la mesure supplémentaire montre que C déclenchait aussi l'accroupissement du pack. Les 150 cm/s étaient la marche accroupie. Le contrôle renforcé détecte le conflit. `HotPointTouches.cpp` donne désormais à `IA_Crouch` la touche configurée pour s'accroupir (Ctrl par défaut) sur clavier. Vérifié dans `Engine/Source/Runtime/InputCore/Classes/InputCoreTypes.h`, `Engine/Plugins/EnhancedInput/Source/EnhancedInput/Public/InputMappingContext.h` et `Engine/Source/Runtime/Engine/Classes/GameFramework/NavMovementComponent.h`.
 - `V7_lanceur` — compilation réussie, huit contrôles verts, capture 9 examinée. Marche debout à 350 cm/s en première personne. C bascule les vues et Ctrl baisse puis relève le joueur. Commande du bilan renforcé — `python -I -B Tools/joueur/bilan_lanceur_fps.py V7_lanceur`.
+
+## 11. Bilan du joueur à essayer
+
+**Dispersion.** Pour la série au sol `V7_dispersion_sol`, le serveur juge et accepte 130 tirs sur 130. Les 40 tirs de déplacement sont réellement en mouvement. Aucun état, œil ni trait corrigé au sens du compteur du jeu. Le serveur a recalé dix heures. La concordance stricte ajoutée pendant cette mission donne **non** sur une seule différence. Le compteur passe de 8 à 9 au tir 43 et le 44 attend 0,134 s dans la file. Au tir 44, dispersion locale 0,308°, dispersion serveur 0,310°, écart de direction 0,00128°. Pour la série en vol `V4_dispersion_air`, 30 sur 30 et concordance stricte.
+
+Le bilan distingue désormais la précision de la prévision et les critères du jeu. Le premier diagnostic que j'avais ajouté exigeait 0,001° d'écart maximum même en cas de recalage. Il reste affiché. Pour le verdict, `TASKS/TJ1-joueur-rpg-engine.md` demande ±5 % par rapport à la table et le compte des yeux corrigés. `HotPointTirModele.cpp` compare les directions à 0,01°. Le rapport contrôle les deux côtés. Il accepte un écart au-delà du diagnostic initial seulement sur le deuxième tir en visée d'une paire dont l'heure a été corrigée et dans les deux limites du jeu. La ligne de `Data/ModeleArme.csv` prévoit 0° puis 0,25° + 0,06°. Les deux séries passent, les contre-exemples V3 en vol et V4 et V5 au sol échouent toujours. Aucun changement de la simulation ni des contrôles serveur pour ces mesures.
+
+**Réception et sécurité.** `V7_reception` passe aussi après correction du clavier. Contact puis retour debout à 0,35 s pour le joueur et 0,34 s pour le témoin. Quatre appels du pack refusés, les deux armes fonctionnent, les comptes de munitions concordent. Les captures 3 et 4 ont été examinées. Écart de visée mesuré 0,00°.
+
+**Série réseau du §3.** Essais sur serveur dédié avec deux clients, 100 ms et 1 % de pertes. Les preuves sont cumulées sur les versions de travail, pas toutes rejouées sur la dernière compilation. Dossiers de référence sous `Saved/Claude/TJ1` dans la copie de travail.
+
+| Famille | Dossiers |
+|---|---|
+| Tir et recharge | `V1_tir`, `V3_chargeur`, `V1_rafales`, `V7_dispersion_sol`, `V4_dispersion_air`, `V2_tete` |
+| Autorité serveur et réception | `FPS_tricheur`, `V7_reception` |
+| Vie, armure, sac | `V1_unevie`, `V4_aterre`, `FPS_perte`, `V2_reanimation`, `V2_gilet`, `V2_soins`, `V2_sac` |
+| Police et voitures | `V2_menottes`, `V2_plaquage`, `V2_vol`, `V3_degats` |
+
+Les deux parties de dispersion utilisent `-Deroule dispersion` avec des noms de dossier finissant par `_sol` puis `_air`. Utiliser `bilan_dispersion.py` sur chacun. Pour la réception, lire `bilan_fps.py` et `bilan_reception.py` pour les deux journaux clients. Le lanceur hors réseau se contrôle avec `-Script controle_lanceur -Dossier V7_lanceur -LigneEnPlus "-Titre -VerifierFPS"` puis `bilan_lanceur_fps.py V7_lanceur`.

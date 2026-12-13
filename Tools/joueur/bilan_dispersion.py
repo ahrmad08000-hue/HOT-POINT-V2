@@ -50,6 +50,7 @@ juges, dernier = {}, None
 for m in S.finditer(serveur):
     juges[int(m.group(1))] = dict(juge=m.group(2) == "JUGE", disp=float(m.group(3)), dir=(float(m.group(4)), float(m.group(5)), float(m.group(6))), portee=float(m.group(10)))
     dernier = tuple(int(m.group(k) or -1) for k in (11, 12, 13, 14, 15))
+    juges[int(m.group(1))]["horloge"] = dernier[4]
 
 
 def ecart_deg(a, b):
@@ -116,7 +117,8 @@ if dossier.endswith(("_sol", "_air")):
     nombre = sum(attendus.values())
     vert = (dernier is not None and dernier[:4] == (nombre, 0, 0, 0)
             and len(tirs) == len(juges) == len(communs) == nombre
-            and not refus_joueur and not anciens and pire <= 0.001
+            and not refus_joueur and not anciens
+            and len(re.findall(r"0 oeils corriges ; attente en file", serveur)) == nombre
             and "TJ1 RESEAU client1 : FINI" in joueur
             and "TJ1 RESEAU client2 : FINI" in lire("journal_client2.log"))
     for ph, n in attendus.items():
@@ -126,14 +128,35 @@ if dossier.endswith(("_sol", "_air")):
             vert &= all(t["allure"] == 5 for t in groupe)
         if ph == "hanche en avancant":
             vert &= all(t["allure"] in (1, 2) for t in groupe)
+    # Deux mesures distinctes. Conserver le diagnostic de concordance stricte.
+    # Dans les paires en visée, le serveur recalcule la chaleur si l'heure
+    # de l'un des deux tirs a été bornée. TJ1 exige la table à 5 % près.
+    # HotPointTirModele.cpp compare la direction à 0,01 degré.
+    strict = True
+    visee = [n for n in sorted(tirs) if tirs[n]["phase"] == "visee immobile"]
     for n in communs:
         t, j = tirs[n], juges[n]
-        vert &= j["juge"] and abs(t["disp"] - j["disp"]) <= 0.0015
+        angle = ecart_deg(t["dir"], j["dir"])
+        identiques = angle <= 0.001 and abs(t["disp"] - j["disp"]) <= 0.0015
+        strict &= identiques
+        vert &= j["juge"] and angle <= 0.01
         vert &= t["angle"] <= t["disp"] * 1.001 + 0.001 and t["camera"] <= 0.001
         vert &= bool(t["visee"]) == (t["phase"] == "visee immobile")
-        if not t["visee"]:
+        ligne = table.get(t["arme"], {})
+        if n in visee and ligne:
+            second = visee.index(n) % 2 == 1
+            attendu = float(ligne["dispersion_visee_deg"]) + float(ligne["chaleur_tir_visee_deg"]) if second else 0
+            vert &= all(abs(valeur - attendu) <= attendu * 0.05 for valeur in (t["disp"], j["disp"]))
+            if not identiques:
+                avant = juges.get(n - 2, {}).get("horloge", -1)
+                recale = second and 0 <= avant < j["horloge"]
+                print("Tir %d : paire recalee=%s, joueur %.3f, serveur %.3f, table %.3f, direction %.5f deg" %
+                      (n, recale, t["disp"], j["disp"], attendu, angle))
+                vert &= recale
+        else:
+            vert &= identiques and not t["visee"]
             facteur = {0: "mult_immobile", 1: "mult_marche", 2: "mult_course", 5: "mult_air"}.get(t["allure"])
-            ligne = table.get(t["arme"], {})
             vert &= bool(facteur and ligne) and abs(t["disp"] - float(ligne["dispersion_hanche_deg"]) * float(ligne[facteur])) <= 0.0015
+    print("Concordance stricte joueur / serveur :", "OUI" if strict else "NON")
     print("BILAN :", "VERT" if vert else "ROUGE")
     sys.exit(0 if vert else 1)
