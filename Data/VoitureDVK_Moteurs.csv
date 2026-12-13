@@ -1,0 +1,93 @@
+Name,cylindres,source
+car_002,4,vehicle_data\Vehicles\AE86\Physics\AE86_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_003,4,pas de fichier de physique : valeur par défaut du jeu
+Cotes_Legend,4,pas de fichier de physique : valeur par défaut du jeu
+Cotes_Phantom_Coupe,4,pas de fichier de physique : valeur par défaut du jeu
+Cotes_Phantom_Coupe_Z,4,pas de fichier de physique : valeur par défaut du jeu
+Cotes_Phantom_Hachi,4,pas de fichier de physique : valeur par défaut du jeu
+BosozokuScooter,4,pas de fichier de physique : valeur par défaut du jeu
+car_004,4,pas de fichier de physique : valeur par défaut du jeu
+car_005,4,pas de fichier de physique : valeur par défaut du jeu
+Dekotora_Truck,4,vehicle_data\Vehicles\Dekotora_Truck\Physics\Dekotora_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+DelrayVenom,10,vehicle_data\Vehicles\DelrayVenom\Physic\Viper_Physics_Component.json
+car_006,4,vehicle_data\Vehicles\FSO_Polonez\Physics\Polonez_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Foodtruck_01,4,vehicle_data\Vehicles\Foodtruck_01\Physics\Foodtruck_01_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Hauler_69,4,vehicle_data\Vehicles\Hauler_69\Physics\Hauler_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+HellFeather,8,vehicle_data\Vehicles\HellFeather\Physics\HellFeather_Physics_Component.json
+car_007,4,vehicle_data\Vehicles\Honda_Acty\Physics\Honda_Acty_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_008,4,vehicle_data\Vehicles\Honda_Acty_Camper\Physics\Honda_Acty_Camper_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_009,3,vehicle_data\Vehicles\Honda_Beat\Physics\Honda_Beat_Physics_Component.json
+car_010,4,vehicle_data\Vehicles\Honda_Civic_IV\Physics\Civic_IV_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_011,4,pas de fichier de physique : valeur par défaut du jeu
+car_012,4,vehicle_data\Vehicles\Honda_Civic_VI_Tiger\Physics\Civic_VI_Tiger_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_014,4,pas de fichier de physique : valeur par défaut du jeu
+car_015,6,vehicle_data\Vehicles\Honda_NSX\Physics\Honda_NSX_Physics_Component.json
+car_016,6,vehicle_data\Vehicles\Honda_NSX_NC1\Physics\Honda_NSX_NC1_Physics_Component.json
+car_013,4,vehicle_data\Vehicles\Honda_N_One\Physics\Honda_N_One_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_017,4,vehicle_data\Vehicles\Honda_S2000\Physics\Honda_S2000_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Honey_Badger,8,vehicle_data\Vehicles\Honey_Badger\Physics\Honey_Badger_Physics_Component.json
+car_018,6,vehicle_data\Vehicles\Hyundai_Inster\Physics\Inster_Physics_Component.json
+car_019,8,vehicle_data\Vehicles\Hyundai_Insteroid\Physics\Hyundai_Insteroid_Physics_Component.json
+car_020,6,vehicle_data\Vehicles\Hyundai_Ioniq\Physics\Ioniq_Physics_Component.json
+car_021,4,vehicle_data\Vehicles\Isuzu_100\Physics\Izusu100_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_022,4,pas de fichier de physique : valeur par défaut du jeu
+car_023,10,vehicle_data\Vehicles\Lexus_LFA\Physics\Lexus_LFA_Physics_Component.json
+car_032,4,vehicle_data\Vehicles\MItsubishi_Lancer_EvoVIII\Physics\Mitsubishi_Lancer_EVO_8_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_024,4,vehicle_data\Vehicles\Mazda_Miata\Physics\Mazda_Miata_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_025,4,vehicle_data\Vehicles\Mazda_Miata_NB\Physics\Mazda_Miata_NB_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_026,4,vehicle_data\Vehicles\Mazda_Miata_ND\Physics\Mazda_Miata_ND_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_027,3,vehicle_data\Vehicles\Mazda_RX7_FC\Physics\Mazda_RX7_FC_Physics_Component.json
+car_028,3,vehicle_data\Vehicles\Mazda_RX7_FD\Physics\Mazda_RX7_FD_Physics_Component.json
+car_029,3,vehicle_data\Vehicles\Mazda_RX8\Physics\Mazda_RX8_Physics_Component.json
+car_030,4,vehicle_data\Vehicles\Mitsubishi_Bus_Aero_Star\Physics\Mitsubishi_Fuso_Aero_Star_Bus_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_031,6,vehicle_data\Vehicles\Mitsubishi_GTO\Physics\Mitsubishi_GTO_Physics_Component.json
+car_044,4,vehicle_data\Vehicles\NIssan_Silvia_Qs\Physics\NIssan_Silvia_Qs_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_033,4,vehicle_data\Vehicles\Nissan_180SX_R\Physics\NIssan_180SX_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_034,4,vehicle_data\Vehicles\Nissan_180SX_X\Physics\NIssan_180SX_typeX_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_035,6,vehicle_data\Vehicles\Nissan_350Z\Physics\Nissan_350Z_Physics_Component.json
+car_036,6,vehicle_data\Vehicles\Nissan_370Z\Physics\Nissan_370Z_Physics_Component.json
+car_037,6,vehicle_data\Vehicles\Nissan_400Z\Physics\Nissan_400Z_Physics_Component.json
+car_038,4,vehicle_data\Vehicles\Nissan_Elgrand\Physics\Nissan_Elgrand_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_039,6,vehicle_data\Vehicles\Nissan_GTR_R35\Physics\Nissan_GTR_R35_Physics_Component.json
+car_040,6,vehicle_data\Vehicles\Nissan_Laurel_C35\Physics\Nissan_Laurel_C35_Physics_Component.json
+car_041,4,vehicle_data\Vehicles\Nissan_Micra\Physics\Nissan_Micra_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_042,4,vehicle_data\Vehicles\Nissan_Moco\Physics\Nissan_Moco_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_043,4,vehicle_data\Vehicles\Nissan_Primera_P12\Physics\nissan_primera_p12_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_045,4,vehicle_data\Vehicles\Nissan_Silvia_S14\Physics\NIssan_Silvia_S14_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_046,4,vehicle_data\Vehicles\Nissan_Silvia_S15\Physics\Nissan_Silvia_S15_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_047,6,vehicle_data\Vehicles\Nissan_Skyline_2000_GT_R\Physics\NIssan_2000_GT_R_Physics_Component.json
+car_048,6,vehicle_data\Vehicles\Nissan_Skyline_R34\Physics\Nissan_Skyline_R34_Physics_Component.json
+car_049,4,vehicle_data\Vehicles\Nissan_Stagea\Physics\Nissan_Stagea_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_050,4,vehicle_data\Vehicles\Nissan_Stagea_260RS\Physics\Nissan_Stagea_RS260Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_051,6,vehicle_data\Vehicles\Nissan_Z432\Physics\Z432_Physics_Component.json
+RoebuckJetstream,4,vehicle_data\Vehicles\RoebuckJetstream\Physics\BelAir_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+RoebuckStriker,4,vehicle_data\Vehicles\RoebuckStriker\Physics\RStriker_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Roebuck_Reaver_24,8,vehicle_data\Vehicles\Roebuck_Reaver_24\Physics\Reaver24_Physics_Component.json
+Roebuck_Reaver_69,8,vehicle_data\Vehicles\Roebuck_Reaver_69\Physics\Reaver_69_Physics_Component.json
+Semi_Trailer,4,pas de fichier de physique : valeur par défaut du jeu
+Stalion69,8,vehicle_data\Vehicles\Stalion69\Physics\Stalion_Physics_Component.json
+Stalion_25,8,vehicle_data\Vehicles\Stalion_25\Physics\Stallion25_Physics_Component.json
+car_052,4,pas de fichier de physique : valeur par défaut du jeu
+car_053,4,vehicle_data\Vehicles\Subaru_BRZ_II\Physics\BRZ_II_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_054,6,vehicle_data\Vehicles\Subaru_Impreza_Bugeye\Physics\Subaru_Impreza_Bugeye_Physics_Component.json
+car_055,4,vehicle_data\Vehicles\Subaru_Impreza_GR\Physics\Subaru_Impreza_GR_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_056,6,vehicle_data\Vehicles\Subaru_Impreza_GV\Physics\Subaru_Impreza_GV_Physics_Component.json
+car_057,4,vehicle_data\Vehicles\Suzuki_Jimny\Physics\Suzuki_JIMNY_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Taipan,8,vehicle_data\Vehicles\Taipan\Physics\Taipan_Physics_Component.json
+Thunderbolt_T40,8,vehicle_data\Vehicles\Thunderbolt_T40\Physics\T40_Physics_Component.json
+car_058,4,vehicle_data\Vehicles\Toyota_Crown\Physics\Toyota_Crown_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Vanquisher_TR,8,vehicle_data\Vehicles\Vanquisher_TR\Physics\Vanquisher_Physics_Component.json
+car_001,4,vehicle_data\Vehicles\AE85\Physics\AE85_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+Base,4,pas de fichier de physique : valeur par défaut du jeu
+GT86,4,vehicle_data\Vehicles\GT86\Physics\GT86_Physics_Component.json (cylindersNum absent : valeur par défaut du jeu)
+car_035_Skorpion,6,vehicle_data\Vehicles\Nissan_350Z_Skorpion\Physics\Nissan_350Z_Skorpion_Physics_Component.json
+Special,4,pas de fichier de physique : valeur par défaut du jeu
+Test,4,pas de fichier de physique : valeur par défaut du jeu
+car_059,4,pas de fichier de physique : valeur par défaut du jeu
+car_060,4,"clone de la ligne car_058 pour Kestrane_Rempart (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"
+car_061,4,"clone de la ligne car_038 pour Volute_Fanal (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"
+car_062,4,"clone de la ligne car_058 pour Embrun_Ambassade (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"
+car_063,4,"clone de la ligne car_038 pour Garrick_Alcove (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"
+car_064,4,"clone de la ligne car_043 pour Violane_Sprint (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"
+car_065,4,"clone de la ligne car_058 pour Kestrane_Mirador (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"
+car_066,4,"clone de la ligne car_058 pour Embrun_Horizon (pack CitySampleVehicles) : pas de fichier de physique, valeur par défaut du jeu"

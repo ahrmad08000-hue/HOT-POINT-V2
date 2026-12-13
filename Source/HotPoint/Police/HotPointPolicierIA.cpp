@@ -1,0 +1,488 @@
+// Un policier IA à pied : voir HotPointPolicierIA.h
+
+#include "Police/HotPointPolicierIA.h"
+#include "Police/HotPointPolice.h"
+#include "Piste/HotPointPiste.h"
+#include "Core/HotPointEtatJoueur.h"
+#include "Data/HotPointTablesJeu.h"
+#include "Player/HotPointPersonnage.h"
+#include "Prison/HotPointArrestation.h"
+#include "HotPoint.h"
+#include "CollisionQueryParams.h"
+#include "Engine/EngineTypes.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerState.h"
+#include "NavigationSystem.h"
+#include "Navigation/PathFollowingComponent.h"
+
+AHotPointPolicierIA::AHotPointPolicierIA()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	// un état de joueur (Core) : le camp Police, pour que la santé, le couteau et Heat le traitent comme un policier
+	bWantsPlayerState = true;
+	// sans cible fixée, le regard suit la marche du personnage
+	bSetControlRotationFromPawnOrientation = true;
+}
+
+const TCHAR* AHotPointPolicierIA::NomEtat(EHotPointEtatPolicier E)
+{
+	switch (E)
+	{
+	case EHotPointEtatPolicier::Arrivee: return TEXT("Arrivée");
+	case EHotPointEtatPolicier::Recherche: return TEXT("Recherche");
+	case EHotPointEtatPolicier::Reperage: return TEXT("Repérage");
+	case EHotPointEtatPolicier::Vu: return TEXT("Vu");
+	default: return TEXT("?");
+	}
+}
+
+UHotPointPolice* AHotPointPolicierIA::Central() const
+{
+	return UHotPointPolice::Get(this);
+}
+
+// ============================================================================================================
+// Prise en main du personnage
+// ============================================================================================================
+
+void AHotPointPolicierIA::OnPossess(APawn* Pion)
+{
+	Super::OnPossess(Pion);
+
+	bLigneValide = HotPointTablesJeu::TrouverPolice(Ligne);
+	if (!bLigneValide)
+	{
+		UE_LOG(LogHotPoint, Error, TEXT("Policier IA '%s' : ligne POLICE introuvable (Data/Police.csv) : valeurs par défaut"), *GetName());
+	}
+	AppliquerForce();
+	if (AHotPointEtatJoueur* EtatJoueur = GetPlayerState<AHotPointEtatJoueur>())
+	{
+		EtatJoueur->ServeurDefinirEquipe(EHotPointEquipe::Police);
+		EtatJoueur->SetIsABot(true);
+	}
+	else if (APlayerState* Simple = PlayerState)
+	{
+		Simple->SetIsABot(true);
+	}
+	bVitesseAppliquee = false;
+}
+
+void AHotPointPolicierIA::DefinirForce(EHotPointForce NouvelleForce, const FHotPointLigneForce& LigneDeLaForce)
+{
+	Force = NouvelleForce;
+	LigneForce = LigneDeLaForce;
+	bLigneForce = true;
+	bLigneCombatLue = false;
+	AppliquerForce();
+}
+
+void AHotPointPolicierIA::AppliquerForce()
+{
+	if (!bLigneForce)
+	{
+		return;
+	}
+	if (LigneForce.vue_distance_m > 0.f)
+	{
+		Ligne.vue_distance_m = LigneForce.vue_distance_m;
+	}
+	if (LigneForce.vue_angle_deg > 0.f)
+	{
+		Ligne.vue_angle_deg = LigneForce.vue_angle_deg;
+	}
+	if (LigneForce.marche_cm_s > 0.f)
+	{
+		Ligne.vitesse_marche_cm_s = LigneForce.marche_cm_s;
+	}
+	bVitesseAppliquee = false; // la marche est reprise à l'image suivante
+}
+
+void AHotPointPolicierIA::OnUnPossess()
+{
+	ClearFocus(EAIFocusPriority::Gameplay);
+	Super::OnUnPossess();
+}
+
+void AHotPointPolicierIA::AppliquerVitesse()
+{
+	AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(GetPawn());
+	if (!Perso || !Perso->EstLigneValide() || !bLigneValide)
+	{
+		return;
+	}
+	// le personnage relit sa vitesse dans SA ligne à chaque image : on lui donne une copie avec la marche des policiers
+	FHotPointLigneJoueur L = Perso->GetLigne();
+	const float Course = LireLigneCombat().course_cm_s;
+	L.vitesse_marche_cm_s = (bCourt && Course > 0.f) ? Course : Ligne.vitesse_marche_cm_s;
+	L.vitesse_course_cm_s = FMath::Max(L.vitesse_course_cm_s, L.vitesse_marche_cm_s);
+	Perso->AppliquerLigne(L);
+	bVitesseAppliquee = true;
+}
+
+void AHotPointPolicierIA::EndPlay(const EEndPlayReason::Type Raison)
+{
+	QuitterCombat();
+	if (Etat == EHotPointEtatPolicier::Vu && Cible.IsValid())
+	{
+		SignalerVu(false);
+	}
+	if (UHotPointPolice* Police = Central())
+	{
+		Police->SignalerDepart(this);
+	}
+	Super::EndPlay(Raison);
+}
+
+void AHotPointPolicierIA::Retirer()
+{
+	if (Etat == EHotPointEtatPolicier::Vu && Cible.IsValid())
+	{
+		SignalerVu(false);
+		Etat = EHotPointEtatPolicier::Arrivee;
+	}
+	Cible.Reset();
+	Jauge = 0.f;
+	StopMovement();
+	APawn* Pion = GetPawn();
+	UnPossess();
+	if (Pion)
+	{
+		Pion->Destroy();
+	}
+	Destroy();
+}
+
+// ============================================================================================================
+// La zone
+// ============================================================================================================
+
+void AHotPointPolicierIA::DefinirZone(const FVector& Centre, float RayonCm)
+{
+	const bool bMeme = bZoneConnue && Centre.Equals(ZoneCentre, 1.f) && FMath::IsNearlyEqual(RayonCm, ZoneRayonCm, 1.f);
+	ZoneCentre = Centre;
+	ZoneRayonCm = RayonCm;
+	bZoneConnue = true;
+	if (bMeme)
+	{
+		return;
+	}
+	// une nouvelle zone : s'il n'est pas dedans, il y retourne (sauf s'il est en train de repérer quelqu'un)
+	if ((Etat == EHotPointEtatPolicier::Arrivee || Etat == EHotPointEtatPolicier::Recherche) && !EstDansLaZone())
+	{
+		StopMovement();
+		PauseRestanteS = 0.f;
+		ChangerEtat(EHotPointEtatPolicier::Arrivee);
+	}
+}
+
+bool AHotPointPolicierIA::EstDansLaZone() const
+{
+	const APawn* Pion = GetPawn();
+	if (!Pion || !bZoneConnue)
+	{
+		return false;
+	}
+	return FVector::Dist2D(Pion->GetActorLocation(), ZoneCentre) <= FMath::Max(ZoneRayonCm, Ligne.arrivee_rayon_cm);
+}
+
+// ============================================================================================================
+// Image par image
+// ============================================================================================================
+
+void AHotPointPolicierIA::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime); // le regard (rotation de contrôle) : vers la cible fixée, sinon dans le sens de la marche
+	if (GetPawn() && HasAuthority())
+	{
+		Avancer(DeltaTime);
+	}
+}
+
+void AHotPointPolicierIA::Avancer(float DeltaS)
+{
+	if (!bVitesseAppliquee)
+	{
+		AppliquerVitesse();
+	}
+	Voir(DeltaS);
+	if (Etat == EHotPointEtatPolicier::Arrivee || Etat == EHotPointEtatPolicier::Recherche)
+	{
+		Marcher(DeltaS);
+	}
+	else if (Etat == EHotPointEtatPolicier::Vu && CombatPermis())
+	{
+		Combattre(DeltaS);
+	}
+	else if (APawn* Pion = GetPawn())
+	{
+		// arrêté face au bandit : le corps se tourne vers lui (le regard, lui, est déjà fixé dessus)
+		if (const AActor* C = Cible.Get())
+		{
+			const FVector Vers = C->GetActorLocation() - Pion->GetActorLocation();
+			if (!Vers.IsNearlyZero())
+			{
+				Pion->SetActorRotation(FRotator(0.f, Vers.Rotation().Yaw, 0.f));
+			}
+		}
+	}
+}
+
+void AHotPointPolicierIA::ChangerEtat(EHotPointEtatPolicier Nouveau)
+{
+	if (Nouveau == Etat)
+	{
+		return;
+	}
+	const EHotPointEtatPolicier Ancien = Etat;
+	Etat = Nouveau;
+
+	const bool bRegarde = Nouveau == EHotPointEtatPolicier::Reperage || Nouveau == EHotPointEtatPolicier::Vu;
+	const bool bRegardait = Ancien == EHotPointEtatPolicier::Reperage || Ancien == EHotPointEtatPolicier::Vu;
+	if (bRegarde && !bRegardait)
+	{
+		StopMovement();
+		if (AActor* C = Cible.Get())
+		{
+			SetFocus(C, EAIFocusPriority::Gameplay);
+		}
+	}
+	else if (!bRegarde && bRegardait)
+	{
+		ClearFocus(EAIFocusPriority::Gameplay);
+		PauseRestanteS = 0.f;
+	}
+	if (Ancien == EHotPointEtatPolicier::Vu && Nouveau != EHotPointEtatPolicier::Vu)
+	{
+		QuitterCombat();
+	}
+	if (Nouveau == EHotPointEtatPolicier::Vu)
+	{
+		SignalerVu(true);
+	}
+	else if (Ancien == EHotPointEtatPolicier::Vu)
+	{
+		SignalerVu(false);
+	}
+	UE_LOG(LogHotPoint, Verbose, TEXT("Policier IA '%s' : %s -> %s"), *GetName(), NomEtat(Ancien), NomEtat(Nouveau));
+}
+
+void AHotPointPolicierIA::SignalerVu(bool bVu)
+{
+	if (UHotPointPolice* Police = Central())
+	{
+		Police->SignalerVu(Cible.Get(), this, bVu);
+	}
+}
+
+// ============================================================================================================
+// Vision et jauge de repérage
+// ============================================================================================================
+
+bool AHotPointPolicierIA::EstUneCible(const APawn* Pion) const
+{
+	if (!Pion || Pion == GetPawn() || Pion->IsHidden() || Pion->GetAttachParentActor())
+	{
+		return false; // soi-même, ou quelqu'un caché dans une voiture
+	}
+	const AHotPointEtatJoueur* EtatCible = AHotPointEtatJoueur::De(Pion);
+	if (!EtatCible || !EtatCible->EstRecherche() || EtatCible->GetEquipe() == EHotPointEquipe::Police)
+	{
+		return false;
+	}
+	// menotté : l'affaire est faite (lot A)
+	const UHotPointArrestation* Arrestation = Pion->FindComponentByClass<UHotPointArrestation>();
+	return !Arrestation || !Arrestation->EstMenotte();
+}
+
+bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) const
+{
+	const APawn* Moi = GetPawn();
+	UWorld* Monde = GetWorld();
+	if (!Moi || !Pion || !Monde)
+	{
+		return false;
+	}
+
+	FVector Oeil;
+	FRotator Regard;
+	Moi->GetActorEyesViewPoint(Oeil, Regard);
+	const FVector Centre = Pion->GetActorLocation();
+	const FVector Vers = Centre - Oeil;
+	DistanceCmOut = static_cast<float>(Vers.Size());
+	if (DistanceCmOut > Ligne.vue_distance_m * 100.f || DistanceCmOut < 1.f)
+	{
+		return DistanceCmOut < 1.f; // collés : vu
+	}
+
+	// le cône : l'angle entre le regard et la direction du bandit (à plat : la hauteur ne compte pas)
+	const FVector RegardPlat = FVector(Regard.Vector().X, Regard.Vector().Y, 0.0).GetSafeNormal();
+	const FVector VersPlat = FVector(Vers.X, Vers.Y, 0.0).GetSafeNormal();
+	const double Cosinus = FVector::DotProduct(RegardPlat, VersPlat);
+	if (Cosinus < FMath::Cos(FMath::DegreesToRadians(static_cast<double>(Ligne.vue_angle_deg) * 0.5)))
+	{
+		return false;
+	}
+
+	// la ligne de vue : des yeux du policier aux yeux du bandit, puis à son centre ; le décor bloque, les personnages non
+	FCollisionQueryParams Requete(SCENE_QUERY_STAT(VuePolicier), true, Moi);
+	Requete.AddIgnoredActor(Pion);
+	FVector YeuxCible;
+	FRotator RegardCible;
+	Pion->GetActorEyesViewPoint(YeuxCible, RegardCible);
+	FHitResult Touche;
+	if (!Monde->LineTraceSingleByChannel(Touche, Oeil, YeuxCible, ECC_Visibility, Requete))
+	{
+		return true;
+	}
+	return !Monde->LineTraceSingleByChannel(Touche, Oeil, Centre, ECC_Visibility, Requete);
+}
+
+APawn* AHotPointPolicierIA::ChoisirCible(float& DistanceCmOut) const
+{
+	APawn* Meilleur = nullptr;
+	DistanceCmOut = 0.f;
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		float Distance = 0.f;
+		if (EstUneCible(*It) && PeutVoir(*It, Distance) && (!Meilleur || Distance < DistanceCmOut))
+		{
+			Meilleur = *It;
+			DistanceCmOut = Distance;
+		}
+	}
+	return Meilleur;
+}
+
+void AHotPointPolicierIA::Voir(float DeltaS)
+{
+	// la cible du moment, tant qu'elle est visible ; sinon, jauge à zéro, la plus proche des visibles
+	float Distance = 0.f;
+	bool bVisible = false;
+	if (APawn* Actuelle = Cast<APawn>(Cible.Get()))
+	{
+		bVisible = EstUneCible(Actuelle) && PeutVoir(Actuelle, Distance);
+	}
+	if (!bVisible && Jauge <= 0.f)
+	{
+		Cible = ChoisirCible(Distance);
+		bVisible = Cible.IsValid();
+	}
+
+	if (bVisible)
+	{
+		const float Temps = FMath::Max(0.05f, Ligne.TempsReperageS(Distance / 100.f));
+		Jauge = FMath::Min(1.f, Jauge + DeltaS / Temps);
+	}
+	else
+	{
+		Jauge = FMath::Max(0.f, Jauge - Ligne.reperage_baisse_par_s * DeltaS);
+	}
+
+	// 03.2 : un voleur vu (jauge pleine) est signalé au central, toutes les 2 s tant qu'il est vu (répétition de Signalements.csv)
+	if (bVisible && Jauge >= 1.f)
+	{
+		if (UHotPointPiste* Piste = UHotPointPiste::Get(this))
+		{
+			if (APawn* Vu = Cast<APawn>(Cible.Get()))
+			{
+				FHotPointSignalement S;
+				S.Source = TEXT("VU_POLICIER_IA");
+				S.Suspect = AHotPointEtatJoueur::De(Vu) ? static_cast<APlayerState*>(AHotPointEtatJoueur::De(Vu)) : Vu->GetPlayerState();
+				S.Position = Vu->GetActorLocation();
+				S.bEnVoiture = Vu->GetVelocity().Size2D() > 1000.f;
+				S.Emetteur = this;
+				if (S.Suspect)
+				{
+					Piste->ServeurSignaler(S);
+				}
+			}
+		}
+	}
+	if (Etat == EHotPointEtatPolicier::Vu)
+	{
+		if (Jauge <= 0.f)
+		{
+			// perdu de vue depuis assez longtemps : « plus vu », retour à la zone
+			ChangerEtat(EstDansLaZone() ? EHotPointEtatPolicier::Recherche : EHotPointEtatPolicier::Arrivee);
+			Cible.Reset();
+		}
+		return;
+	}
+	if (Jauge >= 1.f)
+	{
+		if (Etat != EHotPointEtatPolicier::Reperage)
+		{
+			ChangerEtat(EHotPointEtatPolicier::Reperage); // s'arrête et fixe, puis « vu » dans la foulée
+		}
+		ChangerEtat(EHotPointEtatPolicier::Vu);
+	}
+	else if (Jauge > 0.f)
+	{
+		ChangerEtat(EHotPointEtatPolicier::Reperage);
+	}
+	else if (Etat == EHotPointEtatPolicier::Reperage)
+	{
+		Cible.Reset();
+		ChangerEtat(EstDansLaZone() ? EHotPointEtatPolicier::Recherche : EHotPointEtatPolicier::Arrivee);
+	}
+}
+
+// ============================================================================================================
+// La marche : vers la zone, puis de point en point dedans
+// ============================================================================================================
+
+void AHotPointPolicierIA::Marcher(float DeltaS)
+{
+	if (!bZoneConnue)
+	{
+		return; // rien à chercher encore
+	}
+	if (Etat == EHotPointEtatPolicier::Arrivee && EstDansLaZone())
+	{
+		StopMovement();
+		PauseRestanteS = 0.f;
+		ChangerEtat(EHotPointEtatPolicier::Recherche);
+	}
+	if (GetMoveStatus() != EPathFollowingStatus::Idle)
+	{
+		return; // en chemin
+	}
+	PauseRestanteS -= DeltaS;
+	if (PauseRestanteS > 0.f)
+	{
+		return;
+	}
+
+	FVector But = ZoneCentre;
+	if (Etat == EHotPointEtatPolicier::Recherche)
+	{
+		// un point au hasard de la zone, atteignable à pied ; sans maillage de navigation, on attend
+		UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+		FNavLocation Point;
+		if (!Nav || !Nav->GetRandomReachablePointInRadius(ZoneCentre, FMath::Max(ZoneRayonCm, Ligne.arrivee_rayon_cm), Point))
+		{
+			PauseRestanteS = Ligne.recherche_pause_s;
+			return;
+		}
+		But = Point.Location;
+	}
+
+	const EPathFollowingRequestResult::Type Resultat = MoveToLocation(But, Ligne.arrivee_rayon_cm, true, true, true, false);
+	if (Resultat == EPathFollowingRequestResult::RequestSuccessful)
+	{
+		bADejaMarche = true;
+	}
+	else
+	{
+		// pas de chemin (pas de maillage, point hors carte) : on réessaie après la pause
+		PauseRestanteS = Ligne.recherche_pause_s;
+	}
+}
+
+void AHotPointPolicierIA::OnMoveCompleted(FAIRequestID RequestID, const FPathFollowingResult& Resultat)
+{
+	Super::OnMoveCompleted(RequestID, Resultat);
+	PauseRestanteS = Ligne.recherche_pause_s;
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Réserve</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.filtres{position:absolute;left:8px;top:84px;width:300px;height:916px;display:flex;flex-direction:column;gap:8px}
+.filtre{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;border-radius:4px;font:700 21px var(--titre);letter-spacing:1px;color:var(--texte2)}
+.filtre.actif{background:rgba(255,176,32,.14);color:#fff;box-shadow:inset 5px 0 0 var(--ambre)}
+.filtre .n{margin-left:auto;font:600 17px var(--corps);color:var(--texte3)}
+.milieu{position:absolute;left:316px;top:84px;width:1126px;height:916px;display:flex;flex-direction:column;gap:8px}
+.outils{display:flex;align-items:center;gap:10px;height:56px;padding:0 12px}
+.tri{display:flex;align-items:center;height:40px;padding:0 14px;border-radius:4px;font:700 18px var(--titre);letter-spacing:1px;color:var(--texte2);border:1px solid rgba(255,255,255,.15)}
+.tri.actif{background:#fff;color:#0B0F1A;border-color:#fff}
+.grille{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:0 12px 12px}
+.carte{position:relative;height:200px;border-radius:4px;background:rgba(11,15,26,.82);border:2px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 8px 6px}
+.carte .nom{font:600 15px var(--corps);text-align:center;line-height:1.15;color:var(--texte2)}
+.carte .val{position:absolute;left:8px;bottom:5px;font:700 17px var(--titre)}
+.carte .qte{position:absolute;right:8px;bottom:5px;font:700 19px var(--titre)}
+.carte .coin{position:absolute;left:6px;top:6px}
+.carte .coin2{position:absolute;right:6px;top:6px}
+.carte.chaud{border-color:rgba(255,122,61,.7);background:linear-gradient(180deg,rgba(255,122,61,.18),rgba(11,15,26,.85) 60%)}
+.carte.sel{border-color:var(--ambre);box-shadow:0 0 0 4px rgba(255,176,32,.25)}
+.carte.illegal{border-color:rgba(255,107,107,.7)}
+.carte .vis{height:70px;display:flex;align-items:center;justify-content:center}
+.fiche{position:absolute;right:0;top:84px;width:466px;height:916px;background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.cmp2{display:grid;grid-template-columns:1fr 90px 26px 90px;gap:8px 8px;align-items:center;font-size:17px}
+.cmp2 .h{font:700 15px var(--titre);letter-spacing:1px;color:var(--texte3)}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'RÉSERVE'}});
+const e=document.getElementById('e');
+const C=(v,nom,o)=>{o=o||{};return `<div class="carte${o.cl?' '+o.cl:''}">${o.coin?`<span class="coin">${o.coin}</span>`:''}${o.coin2?`<span class="coin2">${o.coin2}</span>`:''}<div class="vis">${v}</div><div class="nom">${nom}</div>${o.val?`<span class="val ${o.vc||''}">${o.val}</span>`:''}${o.q?`<span class="qte">${o.q}</span>`:''}</div>`;};
+const eq=`<span class="etiquette e-ambre" style="height:22px;font-size:14px">équipé</span>`;
+const kit=`<span class="etiquette e-propre" style="height:22px;font-size:14px">kit</span>`;
+const fl=n=>flammes(n,15);
+e.insertAdjacentHTML('beforeend',`
+<div class="filtres">
+ <div class="panneau" style="padding:8px">
+  <div class="filtre actif">${ic('coffre',24)}TOUT<span class="n">47</span></div>
+  <div class="filtre">${ic('cible',24)}ARMES<span class="n">6</span></div>
+  <div class="filtre">${ic('bouclier',24)}PROTECTION<span class="n">10</span></div>
+  <div class="filtre">${ic('soin',24)}SOINS<span class="n">17</span></div>
+  <div class="filtre">${ic('crochet',24)}OUTILS<span class="n">4</span></div>
+  <div class="filtre">${ic('cle',24)}OBJETS DE COUP<span class="n">2</span></div>
+  <div class="filtre" style="color:var(--chaleur)">${ic('flamme',24)}BUTIN CHAUD<span class="n chaud">3</span></div>
+  <div class="filtre" style="color:var(--rouge)">${ic('alerte',24)}ILLÉGAL<span class="n rouge">1</span></div>
+ </div>
+ <div class="panneau pc">
+  <div class="ligne"><span class="titre" style="font-size:20px">Places</span><span class="chiffre" style="font-size:24px">47 <span class="t3">/ 100</span></span></div>
+  <div class="barre" style="height:10px;margin-top:8px"><i style="width:47%;background:#fff"></i></div>
+  <div class="t3" style="font-size:15px;margin-top:8px">+10 places tous les 5 niveaux. Le kit de base ne compte pas.</div>
+ </div>
+ <div class="panneau pc" style="border-color:rgba(255,122,61,.45)">
+  <div class="ligne"><span class="titre chaud" style="font-size:20px">${ic('flamme',20)} Butin chaud</span>${fl(3)}</div>
+  <div class="t2" style="font-size:16px;margin-top:8px;line-height:1.3">3 objets rapportés de la partie. Plus ils sont chauds, plus le receleur prend de commission. Ils refroidissent d'une flamme par jour.</div>
+  <div class="bouton b-creux" style="margin-top:10px;width:100%;height:44px;font-size:19px">Aller au receleur ${ic('fleche',20)}</div>
+ </div>
+</div>
+
+<div class="milieu">
+ <div class="outils panneau">
+  <span class="t3" style="font:700 16px var(--titre);letter-spacing:1px">TRIER</span>
+  <span class="tri actif">VALEUR ▼</span><span class="tri">NIVEAU</span><span class="tri">RÉCENT</span><span class="tri">CATÉGORIE</span>
+  <span style="margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;width:250px;padding:0 12px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--texte3)">${ic('loupe',18)} Chercher…</span>
+  <span style="display:flex;align-items:center;gap:8px;color:var(--texte2);font-size:16px"><span class="touche">Maj</span>comparer</span>
+ </div>
+ <div class="grille">
+  ${C(ic('tableau',60,'#FFB020'),'Tableau « Les Pins »',{cl:'chaud',coin:fl(3),val:'2 100 $',vc:'sale'})}
+  ${C(arme('pompe',130),'Fusil à pompe « Bélier »',{val:'2 200 $',vc:'sale'})}
+  ${C(arme('mitraillette',120),'Mitraillette « Guêpe »',{coin2:eq,val:'1 600 $',vc:'sale'})}
+  ${C(ic('bijou',58,'#E7C55A'),'Collier en or',{cl:'chaud',coin:fl(3),val:'1 400 $',vc:'sale'})}
+  ${C(ic('gilet',60,'#2F9BFF'),'Gilet civil +50',{coin2:eq,val:'1 100 $',vc:'vert'})}
+  ${C(arme('pistolet_lourd',92),'Pistolet lourd « Taureau »',{cl:'sel',val:'900 $',vc:'sale',q:'×2'})}
+  ${C(ic('montre',56,'#E7C55A'),'Montre de luxe',{cl:'chaud',coin:fl(2),val:'650 $',vc:'sale'})}
+  ${C(ic('plaque',54,'#2F9BFF'),'Plaque renforcée +10',{val:'600 $',vc:'vert',q:'×3'})}
+  ${C(ic('crochet',54),'Crochets de précision',{coin2:`<span class="etiquette" style="height:22px;font-size:14px;background:rgba(231,197,90,.2);color:#E7C55A">poche sûre</span>`,val:'600 $',vc:'sale'})}
+  ${C(ic('gilet',60,'#8E99B0'),'Gilet civil +30',{val:'400 $',vc:'vert'})}
+  ${C(ic('soin',54,'#3DDC5A'),'Trousse de soins +60',{val:'350 $',vc:'vert'})}
+  ${C(ic('seringue',54,'#FFB020'),'Dose de relevage',{val:'250 $',vc:'vert',q:'×2'})}
+  ${C(ic('plaque',54,'#5FB4FF'),'Plaque de rechange',{val:'150 $',vc:'vert',q:'×4'})}
+  ${C(ic('crochet',54,'#C9D1E0'),'Crochets simples',{val:'150 $',vc:'sale'})}
+  ${C(ic('seringue',54,'#3DDC5A'),'Auto-injecteur +35',{val:'120 $',vc:'vert',q:'×5'})}
+  ${C(`<span class="chiffre" style="font-size:30px">LOURD</span>`,'Munitions lourdes (50)',{val:'150 $',vc:'sale',q:'×1'})}
+  ${C(ic('gilet',60,'#FF6B6B'),'Gilet de police récupéré · à repeindre',{cl:'illegal',coin:`<span class="etiquette e-danger" style="height:22px;font-size:14px">illégal</span>`,val:'+50',vc:'bleu'})}
+  ${C(ic('cle',54,'#C9D1E0'),'Badge d\'accès · entrepôt',{coin:`<span class="etiquette e-bleu" style="height:22px;font-size:14px">coup</span>`})}
+  ${C(ic('pdb',54,'#C9D1E0'),'Pied-de-biche',{val:'80 $',vc:'vert',q:'×2'})}
+  ${C(`<span class="chiffre" style="font-size:30px">LÉGER</span>`,'Munitions légères (36)',{val:'60 $',vc:'sale',q:'×4'})}
+  ${C(ic('pansement',54),'Pansement +15',{val:'40 $',vc:'vert',q:'×9'})}
+  ${C(arme('pistolet',80),'Pistolet « Furet 9 »',{coin2:kit,val:'gratuit',vc:'t3'})}
+  ${C(arme('couteau',120,'#C9D1E0'),'Couteau « Canif »',{coin2:kit,val:'gratuit',vc:'t3'})}
+  ${C(ic('voiture',56,'#FF7A3D'),'Tes 3 voitures sont au garage',{coin2:`${ic('fleche',18)}`})}
+ </div>
+</div>
+
+<div class="fiche">
+ <div class="pc" style="border-bottom:1px solid var(--bord)"><div class="ligne"><span class="titre" style="font-size:30px">Pistolet lourd « Taureau »</span></div><div class="t2">Arme · niveau 3 · tu en as 2</div></div>
+ <div style="height:170px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(217,164,65,.18),transparent 70%)">${arme('pistolet_lourd',240)}</div>
+ <div class="pc">
+  <div class="cmp2">
+   <span class="h"></span><span class="h" style="text-align:right">TAUREAU</span><span></span><span class="h" style="text-align:right">GUÊPE ✓</span>
+   <span class="t2">Dégâts par balle</span><span class="chiffre" style="text-align:right;font-size:22px">30</span><span class="vert">${ic('haut',20)}</span><span class="chiffre t3" style="text-align:right;font-size:22px">7</span>
+   <span class="t2">Cadence</span><span class="chiffre" style="text-align:right;font-size:22px">1,25/s</span><span class="rouge">${ic('bas',20)}</span><span class="chiffre t3" style="text-align:right;font-size:22px">10/s</span>
+   <span class="t2">Chargeur</span><span class="chiffre" style="text-align:right;font-size:22px">6</span><span class="rouge">${ic('bas',20)}</span><span class="chiffre t3" style="text-align:right;font-size:22px">30</span>
+   <span class="t2">Portée</span><span class="chiffre" style="text-align:right;font-size:22px">45 m</span><span class="vert">${ic('haut',20)}</span><span class="chiffre t3" style="text-align:right;font-size:22px">25 m</span>
+   <span class="t2 chaud" style="display:flex;align-items:center;gap:6px">${ic('flamme',16)} Chaleur</span><span class="chiffre" style="text-align:right;font-size:22px">+2/tir</span><span class="vert">${ic('haut',20)}</span><span class="chiffre t3" style="text-align:right;font-size:22px">+4/rafale</span>
+   <span class="t2">Valeur emportée</span><span class="chiffre" style="text-align:right;font-size:22px">900 $</span><span class="vert">${ic('haut',20)}</span><span class="chiffre t3" style="text-align:right;font-size:22px">1 600 $</span>
+  </div>
+  <div class="t2" style="font-size:16px;margin-top:12px;line-height:1.3">Mêmes munitions légères. Une rafale de Guêpe se signale plus loin qu'un tir de Taureau.</div>
+ </div>
+ <div class="pc" style="margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--bord)">
+  <div class="bouton b-ambre" style="height:54px">Équiper en arme 2</div>
+  <div class="bouton b-sale" style="height:54px">Revendre 1 · 180 $ sale</div>
+  <div class="t3" style="font-size:15px">Une arme se revend 20 % de son prix (marché noir).</div>
+ </div>
+</div>
+`);
+</script>
+</body></html>

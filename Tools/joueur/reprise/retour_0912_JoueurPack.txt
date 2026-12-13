@@ -1,0 +1,21 @@
+A remettre dans Source/HotPoint/Player/HotPointJoueurPack.cpp :
+1) apres #include "Player/HotPointJoueurPack.h" : #include "Salon/HotPointSalon.h"
+2) juste avant le bloc « if ((Deroule == 1 || Deroule == 51) && T >= 49.0 » (et y ajouter || Deroule == 52) :
+
+	// 05.7 bis (09/12) : déroulé 52 = le 1 avec une réserve : à t+5 le serveur donne au 1er joueur (voleur) argent et niveau 6 et lui
+	// achète un gilet, 2 lots de munitions légères et un pansement ; abattu à t+49, son choix de l'écran de retour doit lui être donné
+	if (Deroule == 52 && T >= 5.0 && !bJournalGilet && Joueurs.Num() >= 2)
+	{
+		bJournalGilet = true;
+		UHotPointSalons* Salons = UHotPointSalons::Get(this);
+		if (UHotPointSalon* Salon = Salons ? Salons->Assurer(Joueurs[0]->GetPlayerState()) : nullptr)
+		{
+			Salon->ServeurProfilNeuf();
+			Salon->ServeurDonnerArgent(5000, 5000);
+			Salon->ServeurDefinirNiveau(false, 6);
+			const bool b1 = Salon->ServeurAcheter(TEXT("GILET_CIVIL_1"));
+			const bool b2 = Salon->ServeurAcheter(TEXT("MUN_LEGER_V")) && Salon->ServeurAcheter(TEXT("MUN_LEGER_V"));
+			const bool b3 = Salon->ServeurAcheter(TEXT("SOIN_PANSEMENT"));
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : reserve de %s : gilet %d, munitions %d, pansement %d (t+%.1f)"), *Joueurs[0]->GetName(), b1, b2, b3, T);
+		}
+	}

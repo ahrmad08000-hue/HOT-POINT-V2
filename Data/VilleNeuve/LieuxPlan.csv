@@ -1,0 +1,39 @@
+Name,type,cible,recul_m,longueur_m,largeur_m,quartier,points_fouille,fouille_rapide_s,fouille_discrete_s,restock_s,nom_affiche
+BIJOUTERIE_1,BIJOUTERIE,-340:-450,1,10,8,CENTRE,4,3,10,600,Bijouterie du Centre
+BANQUE_1,BANQUE,-596:-103,1,37,38,CENTRE,6,3,12,900,Bank
+MAISON_1,MAISON,-40:-430,3,19,17,VIEILLE_VILLE,3,2,6,600,Maison des Résidences est
+MAISON_2,MAISON,-80:-520,3,19,17,VIEILLE_VILLE,3,2,6,600,Maison des Résidences ouest
+ARMURERIE_1,ARMURERIE,-280:380,1,11,25,FAUBOURG_GARE,4,2,8,600,Armurerie des Commerces
+SUPERETTE_1,SUPERETTE,-500:320,1,12,8,FAUBOURG_PORT,3,2,6,600,Supérette de nuit des Commerces ouest
+SUPERETTE_2,SUPERETTE,-20:-260,1,12,8,VIEILLE_VILLE,3,2,6,600,Supérette des Résidences
+SUPERETTE_3,SUPERETTE,-150:560,1,12,8,FAUBOURG_GARE,3,2,6,600,Supérette de la Cité ouest
+MAISON_4,MAISON,30:800,3,19,17,PARC_ARC,3,2,6,600,Immeuble de la Cité nord
+VILLA_1,VILLA,60:-230,6,19,17,VIEILLE_VILLE,6,3,10,900,Villa du collectionneur
+ARMURERIE_3,ARMURERIE,-500:850,1,11,25,PORT_NORD,4,2,8,600,Armurerie des Entrepôts
+ENTREPOT_2,ENTREPOT,-735:880,3,30,18,PORT,5,2,8,600,Entrepôt du Port
+BANQUE_INTERNATIONALE_1,BANQUE_INTERNATIONALE,-335:500,1,30,25,FAUBOURG_PORT,8,4,15,1200,Banque internationale des Affaires
+MUSEE_1,MUSEE,-180:745,8,60,45,PARC_ARC,,,,,Musée de la ville
+COMMISSARIAT_1,COMMISSARIAT,-140:350,3,30,20,FAUBOURG_GARE,,,,,Commissariat central
+BOUTIQUE_1,BOUTIQUE,-220:-340,1,12,8,CENTRE,,,,,Boutique du Centre
+PLANQUE_1,PLANQUE,-360:-550,1,8,8,CENTRE,,,,,Planque du Centre ouest
+PLANQUE_4,PLANQUE,-560:560,1,8,8,FAUBOURG_PORT,,,,,Planque de la Cité
+EXTRACTION_PORT,EXTRACTION,-780:850,1,10,10,,,,,,Point d'extraction du Port
+EXTRACTION_PLAGE,EXTRACTION,-600:-430,1,10,10,PLAGE,,,,,Point d'extraction de la Plage
+EXTRACTION_NORD,EXTRACTION,10:870,1,10,10,PARC_ARC,,,,,Point d'extraction de la rive nord
+TABAC_1,TABAC,-383.8:-299.0,1,12,9,CENTRE,,,,,Bar-tabac du Centre
+TABAC_3,TABAC,-719.1:725.3,1,12,9,PORT,,,,,Bar-tabac du Port
+BAR_1,BAR,-569.3:-321.7,1,12,9,CENTRE,,,,,Café du Centre
+BAR_2,BAR,-110:450,1,12,9,FAUBOURG_GARE,,,,,Café de la Cité
+PHARMACIE_1,PHARMACIE,-270.0:-222.2,1,13,10,CENTRE,,,,,Pharmacie du Centre
+PHARMACIE_2,PHARMACIE,-120:600,1,13,10,FAUBOURG_GARE,,,,,Pharmacie de la Cité
+BOULANGERIE_1,BOULANGERIE,-391.0:-100.4,1,10,9,CENTRE,,,,,Boulangerie du Centre est
+BOULANGERIE_3,BOULANGERIE,20.7:-200.6,1,10,9,VIEILLE_VILLE,,,,,Boulangerie des Résidences est
+BOULANGERIE_5,BOULANGERIE,-520:420,1,10,9,FAUBOURG_PORT,,,,,Boulangerie de la Cité
+SNACK_3,SNACK,-560:-450,1,10,9,PLAGE,,,,,Snack de la Plage
+TOUR_BUREAUX_1,TOUR_BUREAUX,-167.4:-449.1,1,30,24,CENTRE,,,,,Tour de bureaux du Centre
+TOUR_BUREAUX_2,TOUR_BUREAUX,-625.1:133.9,1,30,24,FAUBOURG_PORT,,,,,Tour de bureaux des Commerces
+PARKING_1,PARKING,-278.6:-615.4,1,40,30,CENTRE,,,,,Parking du Centre
+PARKING_2,PARKING,-410.2:444.8,1,40,30,FAUBOURG_PORT,,,,,Parking des Commerces
+MARCHE_1,MARCHE,-150:45,3,60,35,HALLES,4,2,8,600,Marché couvert des Halles
+GARE_1,GARE,10:520,3,120,45,GARE,3,2,8,600,Gare centrale
+SUPERETTE_4,SUPERETTE,-470:-230,1,12,8,CENTRE,3,2,6,600,Supérette du Centre

@@ -1,0 +1,14 @@
+{
+ "nom": "memoire",
+ "texte": "{\"resume\": \"Le gars en survêt bleu voulait des cartouches ; je l'ai envoyé balader.\"}",
+ "usage": {
+  "input_tokens": 600,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 30
+ },
+ "stop_reason": "end_turn",
+ "categorie": null,
+ "delai_premier_s": 0.8,
+ "morceau": 7
+}

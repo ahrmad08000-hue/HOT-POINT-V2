@@ -1,0 +1,257 @@
+// Personnalisation des joueurs (TP1) : construire les pièces d'un personnage chez un client. Voir HotPointAssemblage.h
+
+#include "Personnages/HotPointAssemblage.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "HotPoint.h"
+
+FName HotPointAssemblage::EtiquettePiece()
+{
+	return TEXT("HotPoint.Piece");
+}
+
+FName HotPointAssemblage::EtiquettePeau()
+{
+	return TEXT("HotPoint.Peau");
+}
+
+FName HotPointAssemblage::EtiquettePoils()
+{
+	return TEXT("HotPoint.Poils");
+}
+
+FLinearColor HotPointAssemblage::ValeursCheveux(uint8 Couleur)
+{
+	const TArray<FHotPointLigneCouleurCheveux> Couleurs = HotPointPersonnages::ToutesLesCouleursCheveux();
+	if (!Couleurs.IsValidIndex(Couleur))
+	{
+		return FLinearColor(0.02f, 0.018f, 0.016f, 1.f);
+	}
+	return FLinearColor(Couleurs[Couleur].r, Couleurs[Couleur].g, Couleurs[Couleur].b, 1.f);
+}
+
+FVector4f HotPointAssemblage::ValeursPeau(uint8 Peau)
+{
+	const TArray<FHotPointLignePeau> Peaux = HotPointPersonnages::ToutesLesPeaux();
+	if (!Peaux.IsValidIndex(Peau))
+	{
+		return FVector4f(1.f, 1.f, 1.f, 0.f);
+	}
+	const FHotPointLignePeau& Ligne = Peaux[Peau];
+	return FVector4f(Ligne.r, Ligne.g, Ligne.b, Ligne.melange);
+}
+
+TArray<USkeletalMeshComponent*> HotPointAssemblage::Pieces(const AActor* Acteur)
+{
+	TArray<USkeletalMeshComponent*> Resultat;
+	if (!Acteur)
+	{
+		return Resultat;
+	}
+	TArray<USkeletalMeshComponent*> Tous;
+	Acteur->GetComponents<USkeletalMeshComponent>(Tous);
+	for (USkeletalMeshComponent* Composant : Tous)
+	{
+		if (Composant && Composant->ComponentHasTag(EtiquettePiece()))
+		{
+			Resultat.Add(Composant);
+		}
+	}
+	return Resultat;
+}
+
+void HotPointAssemblage::PreparerMeneur(USkeletalMeshComponent* Meneur)
+{
+	if (!Meneur)
+	{
+		return;
+	}
+	static const TCHAR* CheminManny = TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple");
+	USkeletalMesh* Manny = LoadObject<USkeletalMesh>(nullptr, CheminManny);
+	if (Manny && Meneur->GetSkeletalMeshAsset() != Manny)
+	{
+		// même squelette (SK_Mannequin) : l'animation du personnage continue telle quelle
+		Meneur->SetSkeletalMeshAsset(Manny);
+	}
+}
+
+void HotPointAssemblage::PreparerMeneur(ACharacter* Personnage)
+{
+	PreparerMeneur(Personnage ? Personnage->GetMesh() : nullptr);
+}
+
+void HotPointAssemblage::Ajuster(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence)
+{
+	if (!Meneur)
+	{
+		return;
+	}
+	const FVector4f Peau = ValeursPeau(Apparence.Peau);
+	for (USkeletalMeshComponent* Piece : Pieces(Meneur->GetOwner()))
+	{
+		if (Piece->ComponentHasTag(EtiquettePeau()))
+		{
+			Piece->SetCustomPrimitiveDataVector4(0, FVector4(Peau));
+		}
+	}
+	// cheveux et barbe : la matière du pack (M_Hair_Master) a deux couleurs réglables, la racine et la pointe ; une matière
+	// dynamique par pièce (2 au plus par joueur), la racine un peu plus sombre
+	const FLinearColor Pointe = ValeursCheveux(Apparence.CouleurCheveux);
+	const FLinearColor Racine = Pointe * 0.6f;
+	for (USkeletalMeshComponent* Piece : Pieces(Meneur->GetOwner()))
+	{
+		if (!Piece->ComponentHasTag(EtiquettePoils()))
+		{
+			continue;
+		}
+		for (int32 Index = 0; Index < Piece->GetNumMaterials(); ++Index)
+		{
+			UMaterialInstanceDynamic* Dynamique = Cast<UMaterialInstanceDynamic>(Piece->GetMaterial(Index));
+			if (!Dynamique && Piece->GetMaterial(Index))
+			{
+				Dynamique = Piece->CreateDynamicMaterialInstance(Index);
+			}
+			if (Dynamique)
+			{
+				Dynamique->SetVectorParameterValue(TEXT("RootColor"), Racine);
+				Dynamique->SetVectorParameterValue(TEXT("TipColor"), Pointe);
+			}
+		}
+	}
+
+	// corpulence : posée sur le meneur, recopiée sur chaque pièce qui a ces morphs (jamais pendant la construction de l'acteur)
+	float Mince = 0.f;
+	float Fort = 0.f;
+	HotPointPersonnages::PoidsMorphs(Apparence.Corpulence, Mince, Fort);
+	Meneur->SetMorphTarget(HotPointPersonnages::NomMorphMince(), Mince);
+	Meneur->SetMorphTarget(HotPointPersonnages::NomMorphFort(), Fort);
+}
+
+void HotPointAssemblage::Ajuster(ACharacter* Personnage, const FHotPointApparence& Apparence)
+{
+	Ajuster(Personnage ? Personnage->GetMesh() : nullptr, Apparence);
+}
+
+void HotPointAssemblage::Retirer(USkeletalMeshComponent* Meneur)
+{
+	AActor* Proprietaire = Meneur ? Meneur->GetOwner() : nullptr;
+	if (!Proprietaire)
+	{
+		return;
+	}
+	for (USkeletalMeshComponent* Piece : Pieces(Proprietaire))
+	{
+		Proprietaire->RemoveInstanceComponent(Piece);
+		Piece->DestroyComponent();
+	}
+	Meneur->SetVisibility(true, false);
+}
+
+void HotPointAssemblage::Retirer(ACharacter* Personnage)
+{
+	Retirer(Personnage ? Personnage->GetMesh() : nullptr);
+}
+
+int32 HotPointAssemblage::Habiller(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence)
+{
+	AActor* Proprietaire = Meneur ? Meneur->GetOwner() : nullptr;
+	if (!Proprietaire || Proprietaire->GetNetMode() == NM_DedicatedServer)
+	{
+		return 0;
+	}
+
+	Retirer(Meneur);
+	int32 Nombre = 0;
+	for (const FHotPointLignePiece& Ligne : HotPointPersonnages::PiecesDe(Apparence))
+	{
+		// chargement immédiat : quelques pièces à l'arrivée d'un joueur (à passer en chargement en tâche de fond si l'à-coup se voit)
+		USkeletalMesh* Maillage = LoadObject<USkeletalMesh>(nullptr, *Ligne.maillage);
+		if (!Maillage)
+		{
+			UE_LOG(LogHotPoint, Warning, TEXT("TP1 : maillage introuvable pour la pièce %s : %s"), *Ligne.Nom.ToString(), *Ligne.maillage);
+			continue;
+		}
+
+		const FName Nom = MakeUniqueObjectName(Proprietaire, USkeletalMeshComponent::StaticClass(), FName(*FString::Printf(TEXT("Piece_%s"), *Ligne.emplacement.ToString())));
+		USkeletalMeshComponent* Piece = NewObject<USkeletalMeshComponent>(Proprietaire, Nom, RF_Transient);
+		Piece->ComponentTags.Add(EtiquettePiece());
+		Piece->SetSkeletalMeshAsset(Maillage);
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Piece->SetGenerateOverlapEvents(false);
+		Piece->bUseBoundsFromLeaderPoseComponent = true;
+		// vue par les autres (et son ombre) ; invisible pour son propriétaire, comme le mannequin : PrimitiveComponent.h:153-161
+		Piece->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
+		const TArray<FSkeletalMaterial>& Emplacements = Maillage->GetMaterials();
+		if (!Ligne.matiere.IsEmpty())
+		{
+			if (UMaterialInterface* Matiere = LoadObject<UMaterialInterface>(nullptr, *Ligne.matiere))
+			{
+				for (int32 Index = 0; Index < Emplacements.Num(); ++Index)
+				{
+					Piece->SetMaterial(Index, Matiere);
+				}
+			}
+			else
+			{
+				UE_LOG(LogHotPoint, Warning, TEXT("TP1 : matière introuvable pour la pièce %s : %s"), *Ligne.Nom.ToString(), *Ligne.matiere);
+			}
+		}
+		if (Ligne.peau == 1)
+		{
+			Piece->ComponentTags.Add(EtiquettePeau());
+			// la matière de peau, seulement dans les emplacements de peau (MatieresPeau.csv) : yeux, dents, sourcils gardent la leur
+			for (int32 Index = 0; Index < Emplacements.Num(); ++Index)
+			{
+				FHotPointLigneMatierePeau MatierePeau;
+				if (HotPointPersonnages::TrouverMatierePeau(Emplacements[Index].MaterialSlotName, MatierePeau))
+				{
+					if (UMaterialInterface* Matiere = LoadObject<UMaterialInterface>(nullptr, *MatierePeau.matiere))
+					{
+						Piece->SetMaterial(Index, Matiere);
+					}
+				}
+			}
+		}
+		if (Ligne.emplacement == HotPointPersonnages::EmplacementCheveux() || Ligne.emplacement == HotPointPersonnages::EmplacementBarbe())
+		{
+			Piece->ComponentTags.Add(EtiquettePoils());
+		}
+		Piece->SetupAttachment(Meneur);
+		Piece->RegisterComponent();
+		Proprietaire->AddInstanceComponent(Piece);
+		Piece->SetLeaderPoseComponent(Meneur, true);
+		++Nombre;
+	}
+	Ajuster(Meneur, Apparence);
+
+	if (Nombre > 0)
+	{
+		// le meneur n'est plus dessiné, mais ses os bougent toujours (sinon les pièces se figeraient)
+		Meneur->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Meneur->SetVisibility(false, false);
+	}
+	return Nombre;
+}
+
+bool HotPointAssemblage::AccrocherArme(ACharacter* Personnage, USceneComponent* Arme, FName Point)
+{
+	USkeletalMeshComponent* Meneur = Personnage ? Personnage->GetMesh() : nullptr;
+	FHotPointLignePointArme Ligne;
+	if (!Meneur || !Arme || !HotPointPersonnages::TrouverPointArme(Point, Ligne) || Meneur->GetBoneIndex(Ligne.os) == INDEX_NONE)
+	{
+		return false;
+	}
+	// l'os du mannequin (aucun point ajouté au squelette partagé SK_Mannequin), puis le décalage du tableau
+	Arme->AttachToComponent(Meneur, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Ligne.os);
+	Arme->SetRelativeLocationAndRotation(FVector(Ligne.x, Ligne.y, Ligne.z), FRotator(Ligne.tangage, Ligne.lacet, Ligne.roulis));
+	return true;
+}
+
+int32 HotPointAssemblage::Construire(ACharacter* Personnage, const FHotPointApparence& Apparence)
+{
+	return Habiller(Personnage ? Personnage->GetMesh() : nullptr, Apparence);
+}

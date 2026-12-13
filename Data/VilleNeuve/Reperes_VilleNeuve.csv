@@ -1,0 +1,73 @@
+Name,type,x_m,y_m,z_m,lacet_deg,notes
+CAMERA_JETEE_RACINE,CAMERA,-724.49,-37.92,4.84,187.3,caméra sur mât (CAMERA_LIEU)
+CAMERA_PONTON,CAMERA,-774.94,-57.35,0.3,187.3,caméra sur mât (CAMERA_LIEU)
+CAMERA_PHARE,CAMERA,-879.3,-59.26,1.8,7.3,caméra sur mât (CAMERA_LIEU)
+COFFRET_PHARE,COFFRET,-876.76,-63.37,-3.0,187.3,coupe les caméras de la jetée 120 s (E 6 s)
+GUETTEUR_PHARE,POSTE_DE_GUET,-888.97,-62.51,18.4,187.3,galerie du phare : vue à 80 m
+GUERITE_JETEE,GUERITE,-718.25,-47.31,0.0,187.3,policier IA posté quand le yacht est à quai
+YACHT_QUAI,YACHT,-804.84,-71.85,-7.39,187.3,le yacht du milliardaire à quai 12 min toutes les 40 min ; coffre du salon : 3 caisses de lingots
+YACHT_MOUILLAGE,YACHT,-773.64,-309.92,-7.39,187.3,"le yacht du milliardaire entre deux passages à quai (gardes à bord, hors d'atteinte)"
+AIRE_CHARGEMENT_YACHT,AIRE_CHARGEMENT,-712.03,-56.6,0.04,187.3,4 places pour charger les caisses de lingots (2 par coffre)
+PASSERELLE_YACHT,ACCES,-801.43,-66.98,-4.5,187.3,la seule entrée du yacht
+PONTON_YACHT,PONTON,-805.81,-64.26,-4.5,187.3,"ponton de 60 x 7,5 m ; zone privée"
+STATION,STATION_SERVICE,-434.31,840.87,0.0,0.0,commerce à braquer (V1)
+RESTAURANT,RESTAURANT_RAPIDE,-536.6,728.95,0.0,180.0,commerce à braquer (V1)
+STATION_2,STATION_SERVICE,-16.88,326.31,0.0,1.2,"commerce à braquer (V1), 2e station sur une grande route"
+COMMISSARIAT_1_COUR,COUR_COMMISSARIAT,-143.4,376.0,0.12,180.0,cour de 30 x 12 m ouverte sur la rue sans portail (T08c E8 ; TM3i D4) ; z : sol à cet endroit ; lacet : vers la rue
+COMMISSARIAT_1_COUR_ENTREE,COUR_COMMISSARIAT,-149.4,376.0,0.12,180.0,milieu de l'ouverture sur la rue (30 m ; bateau devant)
+COMMISSARIAT_1_COUR_MUR_BATIMENT,COUR_COMMISSARIAT,-143.4,361.0,0.12,90.0,"milieu du mur latéral du commissariat dans la cour (porte du vestiaire, TM3i) ; lacet : vers la cour"
+COMMISSARIAT_1_PLACE_1,PLACE_VOITURE_POLICE,-140.15,364.3,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_2,PLACE_VOITURE_POLICE,-140.15,366.9,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_3,PLACE_VOITURE_POLICE,-140.15,369.5,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_4,PLACE_VOITURE_POLICE,-140.15,372.1,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_5,PLACE_VOITURE_POLICE,-140.15,374.7,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_6,PLACE_VOITURE_POLICE,-140.15,377.3,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_7,PLACE_VOITURE_POLICE,-140.15,379.9,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_8,PLACE_VOITURE_POLICE,-140.15,382.5,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_9,PLACE_VOITURE_POLICE,-140.15,385.1,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_10,PLACE_VOITURE_POLICE,-140.15,387.7,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+TOUR_BUREAUX_1_TOIT,TOIT_ACCESSIBLE,-180.63,-451.47,25.14,69.0,porte de l'escalier sur le toit de la tour de bureaux
+TOUR_BUREAUX_2_TOIT,TOIT_ACCESSIBLE,-626.65,152.4,25.14,360.0,porte de l'escalier sur le toit de la tour de bureaux
+PARKING_1_ENTREE,PARKING,-279.39,-630.74,0.12,275.0,entrée du parking à étages (on y entre en voiture)
+PARKING_2_ENTREE,PARKING,-417.7,445.7,0.12,360.0,entrée du parking à étages (on y entre en voiture)
+PYLONE_RADIO,RELAIS_RADIO,40.31,-453.49,10.98,0.0,saboter le relais de la police (V1)
+CHATEAU_D_EAU,POSTE_DE_GUET,79.41,-462.34,15.13,0.0,point de vue
+BASILIQUE,MONUMENT,175.0,-575.0,26.0,121.5,"basilique de la colline (décor ; trésor plus tard, S13)"
+ARC,MONUMENT,-310.0,700.0,0.12,90.0,l'Arc de la place de l'Arc (décor)
+GRUE_PORT_1,GRUE,-829.07,930.35,0.0,182.0,poste de guet (V1)
+GRUE_PORT_2,GRUE,-822.32,851.14,0.0,186.6,poste de guet (V1)
+GRUE_PORT_3,GRUE,-813.12,771.14,0.0,186.6,poste de guet (V1)
+RAMPE_CASCADE_1,RAMPE_CASCADE,-525.0,-568.0,-3.34,122.7,"pied de la rampe ; lèvre à 12 m, 2.2 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; plage : vers le sud-est le long de la mer (fuite hors de la corniche)"
+RAMPE_CASCADE_2,RAMPE_CASCADE,-660.0,-345.0,-4.86,302.7,"pied de la rampe ; lèvre à 12 m, 2.2 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; plage : vers le nord-ouest (même fuite dans l'autre sens)"
+RAMPE_CASCADE_3,RAMPE_CASCADE,-255.0,860.0,0.0,37.6,"pied de la rampe ; lèvre à 10 m, 1.8 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; parc de l'Arc : du port vers la gare (raccourci hors des avenues)"
+RAMPE_CASCADE_4,RAMPE_CASCADE,-120.0,860.0,0.0,217.6,"pied de la rampe ; lèvre à 10 m, 1.8 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; parc de l'Arc : vers le port (13/11 soir : l'ancienne place sort de la carte)"
+PLACE_VOITURE_RARE_1,PLACE_VOITURE_RARE,-615.32,-158.69,0.0,163.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_2,PLACE_VOITURE_RARE,-575.8,-156.06,0.0,343.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_3,PLACE_VOITURE_RARE,-579.61,-169.12,0.0,163.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_4,PLACE_VOITURE_RARE,-563.9,-159.54,0.0,343.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_5,PLACE_VOITURE_RARE,-600.54,133.0,0.0,90.0,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_6,PLACE_VOITURE_RARE,-586.94,126.8,0.0,270.0,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_7,PLACE_VOITURE_RARE,-166.3,-428.96,0.0,158.9,pied d'une tour de bureaux ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_8,PLACE_VOITURE_RARE,-600.54,145.4,0.0,90.0,pied d'une tour de bureaux ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_9,PLACE_VOITURE_RARE,-649.44,381.01,0.12,273.1,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_10,PLACE_VOITURE_RARE,-359.38,673.46,0.12,256.6,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_11,PLACE_VOITURE_RARE,-343.52,239.16,0.12,15.2,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_12,PLACE_VOITURE_RARE,-620.9,657.73,0.12,172.5,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_13,PLACE_VOITURE_RARE,-572.65,126.11,0.12,72.9,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_14,PLACE_VOITURE_RARE,-388.74,450.14,0.12,270.0,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_15,PLACE_VOITURE_RARE,-540.1,511.98,0.0,0.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_16,PLACE_VOITURE_RARE,-505.54,273.42,0.0,90.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_17,PLACE_VOITURE_RARE,-491.94,639.22,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_18,PLACE_VOITURE_RARE,-634.3,226.98,0.0,0.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_19,PLACE_VOITURE_RARE,-396.94,566.28,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_20,PLACE_VOITURE_RARE,-651.7,498.38,0.0,180.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_21,PLACE_VOITURE_RARE,-491.94,385.02,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_22,PLACE_VOITURE_RARE,-396.94,355.48,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_23,PLACE_VOITURE_RARE,-491.94,180.42,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_24,PLACE_VOITURE_RARE,-600.54,573.2,0.0,90.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_25,PLACE_VOITURE_RARE,-586.94,443.0,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_26,PLACE_VOITURE_RARE,-396.94,175.68,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_27,PLACE_VOITURE_RARE,-453.3,498.38,0.0,180.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_28,PLACE_VOITURE_RARE,-586.94,288.0,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_29,PLACE_VOITURE_RARE,-410.54,274.88,0.0,90.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_30,PLACE_VOITURE_RARE,-347.9,511.98,0.0,0.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)

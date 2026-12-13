@@ -1,0 +1,10 @@
+Name,valeur,description
+prix_depart,750,"Prix de la 1re réanimation d'un voleur [$] : butin moyen d'un lieu de sécurité 2 (729 $ sur 6 lieux de tables/04/TypesLieux.csv), arrondi ; à comparer à EconomieCibles 950 / 1 850 (balance-check, fiche 02.30)"
+multiplicateur,2,"Le prix double à chaque réanimation du même voleur (750, 1 500, 3 000, 6 000)"
+duree_s,15,"Tenir E sur place [s] (GD §9 bis)"
+distance_m,3,"Distance au médecin pour commencer et tenir [m]"
+fermeture_s,180,"Le lieu se ferme après usage [s] (3 min)"
+fin_s,2400,"Aucune réanimation après cette heure de partie [s] (40:00, arrivée des militaires)"
+sante,50,"Santé du réanimé"
+medecins,3,"Médecins clandestins ouverts par partie, tirés parmi Data/VilleNeuve/Medecins_VilleNeuve.csv, un par secteur (NORD, OUEST, EST)"
+renfort_pct,30,"Bonus de renfort : +30 % d'expérience et d'argent au camp qui a le moins d'humains (à venir)"

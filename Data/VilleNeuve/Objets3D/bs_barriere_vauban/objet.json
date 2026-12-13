@@ -1,0 +1,81 @@
+{
+ "source": {
+  "id": 17425,
+  "titre": "Steel barricade",
+  "auteur": "Jonka",
+  "licence": "CC BY 4.0",
+  "url": "https://blendswap.com/blend/17425",
+  "fichier": "17425_barriere/extrait/kravallstaket.blend"
+ },
+ "attribution": "« Steel barricade » par Jonka, https://blendswap.com/blend/17425, CC BY 4.0, modifié",
+ "glb": "Data/VilleNeuve/Objets3D/bs_barriere_vauban/objet.glb",
+ "triangles": 2000,
+ "triangles_avant_allegement": 20404,
+ "sommets": 3624,
+ "dimensions_m": {
+  "x": 0.57,
+  "y": 2.434,
+  "z": 1.1
+ },
+ "avant": "+X",
+ "haut": "+Z",
+ "orientation": "+X : face avec le panneau rayé ; longueur selon Y",
+ "origine": "centre de la boîte en X et Y, base à z = 0",
+ "echelle_appliquee": 0.4435,
+ "rotation_z_deg": 90,
+ "materiaux": [
+  {
+   "nom": "barriere_vauban_acier",
+   "metal": 0.6,
+   "rugosite": 0.45,
+   "couleur": "#9A9EA2"
+  },
+  {
+   "nom": "barriere_vauban_panneau",
+   "metal": 0.0,
+   "rugosite": 0.5,
+   "couleur": "#C9590F",
+   "image": "bandes orange et rouges dessinées par le script (pas de texte)"
+  },
+  {
+   "nom": "barriere_vauban_panneau_dos",
+   "metal": 0.0,
+   "rugosite": 0.6,
+   "couleur": "#3A3B3C"
+  }
+ ],
+ "materiaux_dans_glb": [
+  "barriere_vauban_acier",
+  "barriere_vauban_panneau",
+  "barriere_vauban_panneau_dos"
+ ],
+ "retire": [
+  "Camera (camera)",
+  "Lamp (light)",
+  "Lamp.001 (light)",
+  "Plane (mesh)",
+  "Plane.001 (mesh)",
+  "Staket.001 (mesh)",
+  "Staket.002 (mesh)",
+  "Staket.003 (mesh)",
+  "Staket.004 (mesh)",
+  "faste1.001 (mesh)",
+  "faste1.002 (mesh)",
+  "faste1.003 (mesh)",
+  "faste1.004 (mesh)",
+  "faste2.001 (mesh)",
+  "faste2.002 (mesh)",
+  "faste2.003 (mesh)",
+  "faste2.004 (mesh)",
+  "varninsskylt.001 (mesh)",
+  "varninsskylt.002 (mesh)",
+  "varninsskylt.003 (mesh)",
+  "varninsskylt.004 (mesh)"
+ ],
+ "notes": [
+  "une seule barrière gardée (4 copies et le sol retirés) avec ses pieds, ses pattes et son panneau (pas de texte dessus)",
+  "barrière raccourcie : 7 barreaux retirés au milieu (1.24 m), les deux moitiés recollées ; écart des barreaux gardé (0.177 m)",
+  "panneau sans texte : bandes orange et rouges dessinées (645 x 85 px)"
+ ],
+ "preparation": "Tools/ville_neuve/blendswap_preparer.py (Blender 5.2, sans exécuter les scripts du fichier)"
+}

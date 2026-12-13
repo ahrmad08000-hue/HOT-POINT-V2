@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord — POINT CHAUD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23cde2fb' stroke-width='6'/%3E%3Cpath d='M16 5a11 11 0 0 1 10.5 14.3' fill='none' stroke='%23184f95' stroke-width='6'/%3E%3C/svg%3E">
+<!-- Tableau de bord du projet (T00d). Ouvert par Tools\Tableau_de_bord.bat ; les données viennent de
+     Saved/Tableau/donnees.js (écrit chaque minute par collecter.sh). Mode d'emploi : LISEZMOI.md. -->
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --surface-2: #f3f2ee;
+    --bord: rgba(11, 11, 11, 0.10);
+    --grille: #e1e0d9;
+    --encre: #0b0b0b;
+    --encre-2: #52514e;
+    /* Avancement : une seule teinte, du plus fait (foncé) au moins fait ; « à faire » = la piste. */
+    --fait: #184f95;
+    --valider: #2a78d6;
+    --encours: #86b6ef;
+    --afaire: #cde2fb;
+    --abandon: #c3c2b7;
+    /* Personnes (pastilles, toujours avec le nom écrit à côté). */
+    --ahrmad: #eb6834;
+    --ibrahim: #1baf7a;
+    --qg: #898781;
+    /* États réservés (toujours avec une icône et un mot). */
+    --bon: #0ca30c;
+    --attention: #fab219;
+    --critique: #d03b3b;
+    --ombre: 0 1px 2px rgba(11, 11, 11, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --surface-2: #232321;
+      --bord: rgba(255, 255, 255, 0.10);
+      --grille: #2c2c2a;
+      --encre: #f0efec;
+      --encre-2: #c3c2b7;
+      --fait: #9ec5f4;
+      --valider: #3987e5;
+      --encours: #1c5cab;
+      --afaire: #0d366b;
+      --abandon: #383835;
+      --ahrmad: #d95926;
+      --ibrahim: #199e70;
+      --qg: #898781;
+      --ombre: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #232321;
+    --bord: rgba(255, 255, 255, 0.10);
+    --grille: #2c2c2a;
+    --encre: #f0efec;
+    --encre-2: #c3c2b7;
+    --fait: #9ec5f4;
+    --valider: #3987e5;
+    --encours: #1c5cab;
+    --afaire: #0d366b;
+    --abandon: #383835;
+    --ahrmad: #d95926;
+    --ibrahim: #199e70;
+    --qg: #898781;
+    --ombre: none;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--encre);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+  h1, h2, h3, p { margin: 0; }
+  h2 { font-size: 18px; font-weight: 650; line-height: 1.3; }
+  h3 { font-size: 15px; font-weight: 650; }
+  .muet { color: var(--encre-2); }
+  .petit { font-size: 13px; }
+  .chiffres { font-variant-numeric: tabular-nums; }
+
+  /* En-tête */
+  .entete { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between; }
+  .sur-titre { font-size: 12px; font-weight: 650; letter-spacing: 0.14em; color: var(--encre-2); }
+  h1 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; margin-top: 2px; }
+  .sous-titre { margin-top: 4px; color: var(--encre-2); }
+  .voyant {
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+    padding: 8px 14px; border-radius: 999px; font-size: 14px;
+    background: var(--surface); border: 1px solid var(--bord); box-shadow: var(--ombre);
+  }
+  .voyant .point { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .voyant.vert .point { background: var(--bon); }
+  .voyant.orange .point { background: var(--attention); }
+  .voyant.rouge .point { background: var(--critique); }
+  .voyant .icone { font-weight: 700; }
+  .alerte {
+    display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 16px;
+    border-radius: 12px; background: var(--surface); border: 1px solid var(--bord);
+  }
+  .alerte::before { content: ""; width: 4px; align-self: stretch; border-radius: 2px; background: var(--attention); flex: none; }
+  .alerte.grave::before { background: var(--critique); }
+  .alerte.nouveautes::before { background: var(--fait); }
+  .derniers { margin-top: 6px; font-size: 13px; color: var(--encre-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  .derniers:empty { display: none; }
+  .dernier { display: inline-flex; align-items: center; gap: 6px; }
+  /* « nouveau » : bleu du fait, texte de la couleur de la page (contraste 8,1 en clair, 10,9 en sombre). */
+  .nouveau { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 650; line-height: 1.6; white-space: nowrap; vertical-align: 1px; background: var(--fait); color: var(--page); }
+
+  /* Cartes */
+  .carte {
+    background: var(--surface); border: 1px solid var(--bord); border-radius: 14px;
+    padding: 20px 22px; margin-top: 16px; box-shadow: var(--ombre);
+  }
+  .carte > h2 { margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .aide { color: var(--encre-2); margin: -8px 0 14px; font-size: 14px; }
+  .compteur {
+    font-size: 13px; font-weight: 650; min-width: 24px; padding: 1px 8px; border-radius: 999px; text-align: center;
+    background: var(--surface-2); border: 1px solid var(--bord);
+  }
+  .illisible {
+    margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font-size: 14px;
+    background: var(--surface-2); border-left: 4px solid var(--critique);
+  }
+  details > summary { cursor: pointer; color: var(--encre-2); font-size: 14px; }
+  details > summary:hover { color: var(--encre); }
+  :focus-visible { outline: 2px solid var(--valider); outline-offset: 2px; }
+
+  /* Avancement */
+  .avancement-haut { display: grid; grid-template-columns: 210px 1fr; gap: 28px; align-items: center; }
+  .anneau { position: relative; width: 210px; height: 210px; }
+  .anneau svg { width: 100%; height: 100%; display: block; }
+  .anneau .arc { fill: none; stroke-width: 16; }
+  .anneau .arc-fait { stroke: var(--fait); }
+  .anneau .arc-valider { stroke: var(--valider); }
+  .anneau .arc-reste { stroke: var(--afaire); }
+  .anneau-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .hero { font-size: 48px; line-height: 1; font-weight: 650; letter-spacing: -0.02em; }
+  .hero-legende { font-size: 13px; color: var(--encre-2); margin-top: 4px; }
+  .resume-ligne { color: var(--encre-2); margin-bottom: 14px; }
+  .lignes { display: grid; grid-template-columns: minmax(200px, 280px) 1fr auto; gap: 12px 16px; align-items: center; }
+  .ligne-nom { min-width: 0; line-height: 1.35; }
+  .ligne-nom .titre { font-weight: 600; }
+  .ligne-nom .periode { display: block; color: var(--encre-2); font-size: 13px; }
+  /* À gauche du chiffre, la place de l'étiquette de différence (elle ne pousse donc rien quand elle apparaît). */
+  .ligne-chiffre { text-align: right; white-space: nowrap; padding-left: 44px; }
+  .ligne-chiffre strong { font-weight: 650; }
+  .ligne-chiffre .chiffres { color: var(--encre-2); font-size: 13px; margin-left: 6px; }
+  .ligne-arret { grid-column: 2 / 4; margin-top: -6px; font-size: 13px; color: var(--encre-2); }
+  .barre { display: flex; gap: 2px; height: 14px; min-width: 120px; }
+  .barre .segment { flex: 1 1 0; min-width: 3px; }
+  /* Un état sans point ne prend aucune place, pas même l'espace de 2 px qui le précède ; il peut glisser jusqu'à zéro. */
+  .barre .segment.zero { min-width: 0; margin-left: -2px; }
+  .barre .segment:last-child, .barre .segment.bout { border-radius: 0 4px 4px 0; }
+  .seg-fait { background: var(--fait); }
+  .seg-a_valider { background: var(--valider); }
+  .seg-en_cours { background: var(--encours); }
+  .seg-pause { background: var(--attention); }
+  .seg-a_faire { background: var(--afaire); }
+  .barre .segment:hover, .barre .segment:focus-visible { filter: brightness(1.12); }
+  .sous-titre-carte { margin: 22px 0 12px; font-size: 15px; }
+  .legende { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; font-size: 13px; color: var(--encre-2); }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; }
+  .cle { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .tableau-chiffres { margin-top: 14px; }
+  .tableau-chiffres table { margin-top: 10px; }
+  /* Tâches en cours, sous chaque personne : remontées de 6 px vers leur personne. */
+  .sous-nom { padding-left: 17px; margin-top: -6px; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--encre-2); }
+  .sous-nom strong { color: var(--encre); font-weight: 600; }
+  .petite-barre { position: relative; display: flex; height: 8px; min-width: 120px; margin-top: -6px; border-radius: 0 4px 4px 0; background: var(--afaire); }
+  .petite-barre::before { content: ""; position: absolute; inset: -6px 0; }   /* zone de survol plus haute que la barre */
+  .petite-barre .segment { flex: 0 1 0; }
+  .petite-barre .seg-fait { border-radius: 0 4px 4px 0; }
+  .petite-barre:hover, .petite-barre:focus-visible { filter: brightness(1.12); }
+  /* Comme pour .ligne-chiffre : à gauche du chiffre, la place de l'étiquette « +2 cases », qui ne couvre pas la petite barre. */
+  .sous-chiffre { margin-top: -6px; padding-left: 68px; text-align: right; white-space: nowrap; font-size: 13px; color: var(--encre-2); }
+  .sous-chiffre strong { color: var(--encre); font-weight: 600; }
+  .sans-barre { grid-column: 2 / 4; margin-top: -6px; font-size: 13px; color: var(--encre-2); }
+
+  /* Animations (graphiques.js) : les barres et l'anneau glissent d'une lecture à l'autre en 0,8 s, départ rapide et
+     arrivée douce ; les chiffres défilent avec eux (même durée, même courbe, écrites aussi dans graphiques.js). */
+  .anime {
+    transition: flex-grow 1.2s cubic-bezier(.2, .8, .2, 1), stroke-dasharray 1.2s cubic-bezier(.2, .8, .2, 1),
+      stroke-dashoffset 1.2s cubic-bezier(.2, .8, .2, 1), transform 1.2s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  /* Effets de progression (coupés plus bas si l'ordinateur demande de réduire les animations) :
+     - les cartes apparaissent en glissant, l'une après l'autre, au premier dessin de la page ;
+     - un reflet balaie la partie faite des barres ; des rayures défilent sur ce qui est en cours ;
+     - une barre dont le % vient de monter s'illumine ; une barre à 100 % brille en continu ;
+     - l'anneau a une orbite qui tourne et une tête lumineuse au bout de l'avancement ;
+     - la courbe se trace de gauche à droite, son point du jour pulse ;
+     - des étincelles partent de l'anneau quand le % global monte. */
+  .entree > .carte { animation: carte-entre 0.7s cubic-bezier(.2, .8, .2, 1) both; }
+  .entree > .carte:nth-child(2) { animation-delay: 0.08s; }
+  .entree > .carte:nth-child(3) { animation-delay: 0.16s; }
+  .entree > .carte:nth-child(4) { animation-delay: 0.24s; }
+  .entree > .carte:nth-child(5) { animation-delay: 0.32s; }
+  .entree > .carte:nth-child(n+6) { animation-delay: 0.4s; }
+  @keyframes carte-entre { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+  .barre { position: relative; border-radius: 4px; overflow: hidden; }
+  .barre .segment { position: relative; overflow: hidden; }
+  .barre .seg-fait::after, .barre .seg-a_valider::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+    animation: reflet 3.6s ease-in-out 1.4s infinite;
+  }
+  @keyframes reflet { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+  .barre .seg-en_cours, .petite-barre .seg-fait {
+    background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 6px, transparent 6px 12px);
+    background-size: 17px 17px; animation: rayures 0.9s linear infinite;
+  }
+  @keyframes rayures { to { background-position: 17px 0; } }
+  .barre.monte { animation: monte 1.6s ease-out 0.4s 2; }
+  @keyframes monte { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 3px var(--afaire), 0 0 16px 2px var(--valider); } }
+  .barre.complete { box-shadow: 0 0 10px -2px var(--valider); }
+  .barre.complete .seg-fait::after { animation-duration: 2.4s; }
+
+  .anneau svg { overflow: visible; }
+  .anneau .arc-fait { filter: drop-shadow(0 0 5px var(--valider)); }
+  .anneau .orbite { fill: none; stroke: var(--valider); stroke-width: 1; stroke-dasharray: 2 7; opacity: 0.45;
+    transform-origin: 90px 90px; animation: orbite 24s linear infinite; }
+  @keyframes orbite { to { transform: rotate(360deg); } }
+  .anneau .tete { transform-origin: 90px 90px; }
+  .anneau .tete-point { fill: var(--page); stroke: var(--valider); stroke-width: 2.5; }
+  .anneau .tete-halo { fill: var(--valider); opacity: 0.35; transform-origin: 90px 20px; animation: halo 2s ease-out infinite; }
+  @keyframes halo { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(2.1); opacity: 0; } }
+  .etincelle { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%;
+    background: var(--c, var(--valider)); pointer-events: none; animation: etincelle 1.1s cubic-bezier(.15, .7, .3, 1) forwards; }
+  @keyframes etincelle { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(0.2); opacity: 0; } }
+
+  .voyant.vert .point { animation: vivant 2.4s ease-out infinite; }
+  @keyframes vivant { 0% { box-shadow: 0 0 0 0 var(--bon); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+  .etape.ici .ici-badge { animation: vivant-badge 2.4s ease-out infinite; }
+  @keyframes vivant-badge { 0% { box-shadow: 0 0 0 0 var(--valider); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entree > .carte, .barre .seg-fait::after, .barre .seg-a_valider::after, .barre .seg-en_cours, .petite-barre .seg-fait,
+    .barre.monte, .anneau .orbite, .anneau .tete-halo, .voyant.vert .point, .etape.ici .ici-badge,
+    .courbe-dessin .halo-fin { animation: none; }
+    .barre .seg-fait::after, .barre .seg-a_valider::after, .etincelle { display: none; }
+  }
+  .chiffre-vif { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+  /* Étiquette de différence (« +5 % », « +1 case ») : 10 s à gauche du chiffre qui a changé, hors du flux. */
+  .delta {
+    position: absolute; right: calc(100% + 6px); top: 50%; transform: translateY(-50%);
+    padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 650; line-height: 18px; letter-spacing: normal;
+    white-space: nowrap; background: var(--afaire); color: var(--fait); transition: opacity 0.3s ease-out;
+  }
+  .delta.baisse { background: var(--surface-2); color: var(--encre-2); }
+  .delta.part { opacity: 0; }
+  /* Dans l'anneau, au-dessus du pourcentage. */
+  .anneau .delta { right: auto; left: 50%; top: auto; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .anime, .delta { transition: none; }
+  }
+
+  /* Avancement au fil des jours */
+  .courbe-figure { position: relative; }
+  .courbe-dessin { display: block; width: 100%; }
+  .courbe-dessin .grille { stroke: var(--grille); stroke-width: 1; }
+  .courbe-dessin .axe, .courbe-dessin .objectif-texte { fill: var(--encre-2); font-size: 12px; }
+  .courbe-dessin .objectif { stroke: var(--encre-2); stroke-width: 1; stroke-dasharray: 4 4; }
+  .courbe-dessin .aire { fill: var(--fait); fill-opacity: 0.1; }
+  .courbe-dessin .trait { fill: none; stroke: var(--fait); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  /* Point de fin de rayon 5, entouré de 2 px de la couleur de la carte : le trait de 4 px passe à moitié sous le remplissage. */
+  .courbe-dessin .point-fin { fill: var(--fait); stroke: var(--surface); stroke-width: 4; paint-order: stroke; }
+  /* Le point du jour pulse ; la première fois, la courbe se trace (trait), puis l'aire et le point apparaissent. */
+  .courbe-dessin .halo-fin { fill: var(--valider); transform-box: fill-box; transform-origin: center; animation: halo 2s ease-out infinite; }
+  .se-trace .trait { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace 1.8s cubic-bezier(.4, 0, .2, 1) 0.3s forwards; }
+  .se-trace .aire { opacity: 0; animation: apparait 0.9s ease-out 1.6s forwards; }
+  .se-trace .point-fin, .se-trace .halo-fin, .se-trace .fin-texte { opacity: 0; animation: apparait 0.4s ease-out 2s forwards; }
+  .se-trace .halo-fin { animation: apparait 0.4s ease-out 2s forwards, halo 2s ease-out 2.4s infinite; }
+  .se-trace.en-attente * { animation-play-state: paused !important; }
+  @keyframes trace { to { stroke-dashoffset: 0; } }
+  @keyframes apparait { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .se-trace .trait, .se-trace .aire, .se-trace .point-fin, .se-trace .halo-fin, .se-trace .fin-texte { animation: none; opacity: 1; stroke-dashoffset: 0; }
+  }
+  .courbe-dessin .fin-texte { fill: var(--encre); font-size: 13px; font-weight: 650; }
+  .courbe-dessin .viseur { stroke: var(--encre-2); stroke-width: 1; }
+  /* Au plus 45 % de la courbe : il reste toujours la place d'un côté ou de l'autre du viseur. */
+  .bulle-courbe {
+    position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; max-width: min(260px, 45%);
+    padding: 7px 10px; border-radius: 8px; font-size: 13px;
+    background: var(--encre); color: var(--surface); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+  .bulle-courbe strong { font-weight: 650; }
+
+  /* Pastilles des personnes */
+  .personne { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .pastille { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--qg); }
+  .p-Ahrmad { background: var(--ahrmad); }
+  .p-Ibrahim { background: var(--ibrahim); }
+
+  /* En ce moment */
+  .postes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .poste { border: 1px solid var(--bord); border-radius: 12px; padding: 14px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .poste-titre { font-weight: 600; }
+  .poste-meta { font-size: 13px; color: var(--encre-2); margin-top: auto; }
+  .poste-branche { margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--encre-2); }
+  .poste-branche code { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  .poste-branche + .poste-meta { margin-top: 0; }
+  .poste details p { margin-top: 8px; font-size: 14px; color: var(--encre-2); white-space: pre-line; }
+  .branches { margin-top: 16px; font-size: 14px; }
+  .branches ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .etiquette { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--bord); color: var(--encre-2); white-space: nowrap; }
+  code { font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+  /* Prochaine étape */
+  .cible { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .cible strong { font-size: 16px; font-weight: 650; }
+  .arret-detail { margin-top: 6px; }
+  .arret-detail p { margin-top: 8px; font-size: 14px; color: var(--encre-2); max-width: 75ch; }
+  .reste { margin-top: 10px; }
+  .chaine { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 8px; }
+  .chaine li { display: flex; align-items: stretch; gap: 8px; }
+  .fleche { align-self: center; color: var(--encre-2); }
+  .etape-chaine { display: flex; flex-direction: column; gap: 3px; width: 168px; padding: 10px 12px; border: 1px solid var(--bord); border-radius: 10px; background: var(--surface-2); }
+  .etape-chaine .numero { display: flex; align-items: center; gap: 7px; font-weight: 650; }
+  .etape-chaine .titre { font-size: 13px; line-height: 1.35; }
+  .etape-chaine .qui { margin-top: auto; padding-top: 4px; font-size: 12px; color: var(--encre-2); }
+  .autres { margin-top: 12px; font-size: 14px; color: var(--encre-2); }
+  .autres strong { color: var(--encre); font-weight: 600; }
+  .a-finir { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--encre-2); line-height: 1.6; }
+  .a-finir strong { color: var(--encre); font-weight: 600; }
+  .pretes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .pretes li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; font-size: 14px; }
+  .pretes .liste { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .pretes .si { color: var(--encre-2); }
+  .demarrage { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--encre-2); white-space: nowrap; }
+  .demarrage .point { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--qg); }
+  .demarrage-prete { color: var(--encre); }
+  .demarrage-prete .point { background: var(--bon); }
+  .demarrage-prete_si .point { background: var(--attention); }
+
+  /* Ce qu'on attend de toi */
+  .attentes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .attentes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); }
+  .attentes .quand { font-size: 13px; color: var(--encre-2); }
+  .attentes .question { grid-column: 2; }
+  .attentes .quand, .attentes .question { overflow-wrap: anywhere; }
+  .bloquant { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; grid-row: span 2; align-self: start; }
+  .bloquant .point { width: 9px; height: 9px; border-radius: 50%; background: var(--critique); }
+  .non-bloquant { color: var(--encre-2); font-weight: 400; }
+  .non-bloquant .point { background: var(--qg); }
+
+  /* Tableaux */
+  .defile { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--encre-2); padding: 8px 10px; border-bottom: 1px solid var(--grille); }
+  td { padding: 10px; border-bottom: 1px solid var(--grille); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  th.num { text-align: right; }
+  .jalon-taches { margin-top: 6px; }
+  .jalon-taches + .jalon-taches { margin-top: 12px; }
+  .jalon-taches > summary { padding: 8px 0; font-size: 15px; color: var(--encre); font-weight: 600; }
+  .jalon-taches > summary .muet { font-weight: 400; }
+  .tache-titre { font-weight: 600; }
+  .tache-description, .tache-phrase { color: var(--encre-2); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tache-parts { font-size: 13px; color: var(--encre-2); margin-top: 2px; }
+  .etat { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 13px; }
+  .etat .marque { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .etat-fait .marque { background: var(--fait); }
+  .etat-a_valider .marque { background: var(--valider); }
+  .etat-en_cours .marque { background: var(--encours); }
+  .etat-pause .marque { background: var(--attention); }
+  .etat-a_faire .marque { background: var(--afaire); box-shadow: inset 0 0 0 1px var(--bord); }
+  .etat-abandonnee { color: var(--encre-2); }
+  .etat-abandonnee .marque { background: var(--abandon); }
+  .prochaine { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 650; color: var(--encre); }
+  tr.abandonnee td { color: var(--encre-2); }
+  tr.abandonnee .tache-titre { text-decoration: line-through; font-weight: 500; }
+
+  /* Dernières modifications */
+  .fil { list-style: none; margin: 0; padding: 0; }
+  .fil li { display: grid; grid-template-columns: 120px 120px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--grille); align-items: baseline; }
+  .fil li:last-child { border-bottom: none; }
+  .fil time { color: var(--encre-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .fil .message { min-width: 0; }
+  .fil .etiquette { margin-left: 8px; white-space: normal; overflow-wrap: anywhere; }
+
+  /* La vision */
+  .phrase { margin: 0 0 20px; padding: 14px 18px; border-left: 4px solid var(--fait); background: var(--surface-2); border-radius: 0 10px 10px 0; font-size: 16px; }
+  .etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .etape { border: 1px solid var(--bord); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+  .etape.ici { border-color: var(--valider); box-shadow: inset 0 0 0 1px var(--valider); }
+  .etape .quand { font-size: 13px; color: var(--encre-2); }
+  .etape .contenu { font-size: 13px; color: var(--encre-2); }
+  .ici-badge { align-self: flex-start; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; background: var(--fait); color: var(--page); }
+  .ou-en-est { margin-top: 16px; }
+  .ou-en-est ul { margin: 10px 0 0; padding-left: 20px; color: var(--encre-2); font-size: 14px; display: grid; gap: 6px; }
+
+  /* Bulle (survol et focus) */
+  .bulle {
+    position: fixed; z-index: 10; pointer-events: none; max-width: 280px;
+    padding: 7px 10px; border-radius: 8px; font-size: 13px;
+    background: var(--encre); color: var(--surface); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+  .vide { text-align: center; padding: 56px 20px; }
+  .vide > h2 { justify-content: center; }
+  .vide p + p { margin-top: 8px; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--encre-2); }
+
+  /* Fenêtre étroite (840 px ou moins) : les lignes des personnes (nom, barre de 120 px, chiffre et place de son
+     étiquette) ne tiendraient plus à côté de l'anneau, elles sortiraient de la carte. */
+  @media (max-width: 840px) {
+    .page { padding: 20px 16px 40px; }
+    .avancement-haut { grid-template-columns: 1fr; justify-items: center; }
+    /* Nom et chiffre sur une ligne, la barre dessous : « dense » remonte le chiffre à côté de son nom. */
+    .lignes { grid-template-columns: 1fr auto; grid-auto-flow: row dense; }
+    .lignes .ligne-nom { grid-column: 1; }
+    .lignes .ligne-chiffre { grid-column: 2; }
+    .lignes .barre { grid-column: 1 / 3; }
+    .ligne-arret { grid-column: 1 / 3; }
+    /* Une tâche sans barre prend toute la ligne : sinon « dense » remonterait le chiffre de la personne suivante à côté d'elle. */
+    .lignes .sous-nom { grid-column: 1; }
+    .lignes .sous-chiffre { grid-column: 2; }
+    .lignes .sous-nom.sans-chiffre, .lignes .petite-barre, .lignes .sans-barre { grid-column: 1 / 3; }
+    .fil li { grid-template-columns: 1fr; gap: 2px; }
+    .pretes li { grid-template-columns: 1fr; gap: 4px; }
+    .attentes li { grid-template-columns: minmax(0, 1fr); }
+    .attentes .bloquant { grid-row: auto; }
+    .attentes .question { grid-column: 1; }
+    .etape-chaine { width: 148px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="entete">
+    <div>
+      <p class="sur-titre">POINT CHAUD</p>
+      <h1>Tableau de bord du projet</h1>
+      <p class="sous-titre" id="sous-titre">Lecture des données…</p>
+      <p class="derniers" id="derniers"></p>
+    </div>
+    <div class="voyant" id="voyant" role="status" aria-live="polite"><span class="point"></span><span>…</span></div>
+  </header>
+  <div id="alertes"></div>
+  <div id="contenu"></div>
+  <footer>
+    D'après <code>TASKS/PRODUCTION-AAA/</code> (lots et ordre de construction), les fiches et les journaux de <code>TASKS/</code> (avant le 29/11 : <code>PROCEDURE.md</code> et <code>TASKS/_INDEX.md</code>), et l'historique GitHub.
+    La page se met à jour toute seule chaque minute, tant que la fenêtre « Tableau de bord - mise a jour » est ouverte.
+  </footer>
+</main>
+<div class="bulle" id="bulle" role="tooltip" hidden></div>
+<script src="analyse.js"></script>
+<script src="graphiques.js"></script>
+<script src="affichage.js"></script>
+<script>TableauAffichage.demarrer({ donnees: '../../Saved/Tableau/donnees.js', intervalleS: 60 });</script>
+</body>
+</html>

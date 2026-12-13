@@ -1,0 +1,15 @@
+Name,valeur,description
+xp_base,600,"XP pour passer du niveau 1 au 2 (L26)"
+xp_par_niveau,235,XP en plus à chaque niveau : de n à n+1 = 600 + 235 × (n - 1) ; niveau 12 = 19 525 XP ; niveau 30 = 112 810 XP (simulateur du 16/11 : ≈ 14 et ≈ 64 parties ; non vérifié)
+niveau_max,30,"Niveau le plus haut, par carrière"
+points_par_niveau,1,"Point de compétence par niveau gagné"
+niveau_deblocage_police,12,"Niveau du voleur qui débloque la carrière de policier"
+reputation_palier_xp,10000,"Après le niveau 30 : un palier de réputation tous les 10 000 XP"
+temps_xp_par_min,10,"Temps vivant en partie : 10 XP par minute"
+temps_xp_max,450,"… 450 XP au plus"
+victoire_bonus_pct,20,"Camp gagnant : +20 % de toute l'XP de la partie (socle D)"
+bonus_cumul_max_pct,60,"Les bonus s'additionnent, plafond +60 %"
+malus_mort_pct,5,"Policier : −5 % d'XP et de solde par voleur mort après sa mise à terre (L20)"
+malus_mort_plafond_pct,50,"… plafond −50 %"
+malus_insigne_des_mort,3,"À partir de la 3e mort : droit à l'insigne SWAT suspendu (L20)"
+meme_couple_par_partie,1,"Arrestations du même voleur par le même policier qui donnent de l'XP (le « par jour » du profil viendra avec le profil)"

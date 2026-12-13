@@ -1,0 +1,4 @@
+Name,valeur,description
+file_max_s,0.5,"Un tir en trop attend son tour au plus 0,5 s (0,5 s de tir en attente : 4 au fusil) ; au-delà, refusé"
+marge_cadence_pct,10,"Les tirs en file partent à la cadence de l'arme + 10 % (la file se vide après un paquet du réseau)"
+remontee_max_s,0.5,"Un tir est jugé à l'heure où il a été tiré, au plus 0,5 s avant son exécution (comme rembobinage_max_s de Tir.csv)"

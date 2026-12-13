@@ -1,0 +1,7 @@
+Name,valeur,explication
+duree_sortir_s,1.5,"sortir un conducteur : durée du maintien de E contre la portière (TC1 E21, décision S2 du 12/11 ; plus court que voler une voiture garée, 2 s : la portière n'est pas fermée à clé)"
+vitesse_arret_cm_s,195,"sortir un conducteur : seulement d'une voiture arrêtée, sous 7 km/h (la règle reste juste en réseau : rien ne s'attrape au vol)"
+vitesse_effacer_doublure_cm_s,280,"la doublure qui monte s'efface dès que la voiture dépasse 10 km/h (le joueur a déjà le volant)"
+vitesse_arret_geste_cm_s,250,"un geste du personnage (descendre, forcer…) s'arrête s'il va plus vite que la marche (il court)"
+siege_recul_cm,45,"le siège du conducteur : en arrière du volant de la voiture détaillée"
+siege_sous_volant_cm,25,"le siège du conducteur : sous le volant"

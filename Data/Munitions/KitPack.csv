@@ -1,0 +1,5 @@
+Name,genre,nombre,description
+LEGER,reserve,60,"Réserve de 9 mm du kit du pack (Tools/joueur/regler_pack_08_kit_depart.py : DA_Ammo_9mm_Casual 60)"
+LOURD,reserve,120,"Réserve de 7 mm du kit du pack (regler_pack_08_kit_depart.py : DA_Ammo_7mm_Casual 120)"
+FUSIL_ASSAUT,arme,-1,"Le fusil du kit, chargeur plein (Armes.csv : 30)"
+PISTOLET,arme,-1,"Le pistolet du kit, chargeur plein (Armes.csv : 12)"

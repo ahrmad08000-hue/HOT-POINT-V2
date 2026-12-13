@@ -1,0 +1,9 @@
+# Migration 5.9 — Tâche 7 : scripts Python de Tools/ (12/12)
+
+- Python d'Unreal 5.9 : 3.13.17 (`Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe`).
+- `git grep -l "ExecutePythonScript\|lancer_unreal" -- Tools` : 68 fichiers (ville neuve 24, PNJ 14, voitures 11, nettoyage 4, façades, intérieurs, personnages, style, commissariat, effets, police, perf, ambiances, arrestation, joueur).
+- `Tools/ville_neuve/test_outils.py` sous 3.13 : 4 essais OK.
+- Les 399 scripts `Tools/*.py` se lisent sous 3.13 (ast, avertissements de syntaxe comptés comme erreurs) : 0 erreur. Aucun module retiré de Python 3.12/3.13 importé (distutils, imp, cgi, audioop…).
+- Essai par famille, sans rien modifier : les 426 fonctions `unreal.X` / `unreal.X.y` des 175 scripts qui importent `unreal` vérifiées dans Unreal 5.9 (UnrealEditor-Cmd, lecture seule) : 421 présentes ; 5 absentes, aucune ne casse un script (fausse alerte « py », 3 appels protégés par hasattr, `UMGToolSet` en second chemin dans un try) ; 1 avertissement « périmé » (`TraceTypeQuery.TRACE_TYPE_QUERY1`, marche encore). Détail : `tache7_refs_resultat.json`.
+- Corrigé : 7 appels de l'ancienne bibliothèque Editor Scripting Utilities (périmée depuis 5.0) remplacés par les sous-systèmes 5.9, vérifiés dans les en-têtes : `StaticMeshEditorSubsystem.get_number_verts` (`StaticMeshEditor/Public/StaticMeshEditorSubsystem.h:492`), `StaticMesh.get_num_triangles` (`Engine/Classes/Engine/StaticMesh.h:2195`), `UnrealEditorSubsystem.get_editor_world` (`UnrealEditorSubsystem.h:50`), `EditorActorSubsystem.spawn_actor_from_class` (`EditorActorSubsystem.h:246`). Fichiers : commissariat_unreal.py, construire.py, importer_modeles.py, inspecter_packs_1211.py, extraire_vol1.py.
+- Pas vérifié : chaque script lancé en vrai (ils écrivent dans la carte et les fichiers) ; le seront à leur prochain usage.

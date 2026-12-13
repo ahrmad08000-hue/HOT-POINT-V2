@@ -1,0 +1,98 @@
+/* POINT CHAUD — maquette du salon (15/11). Prolonge le dessin officiel du QG (interface_officielle_1411). */
+:root{
+  --fond:#0B0F1A; --panneau:rgba(11,15,26,.72); --panneau-fort:rgba(11,15,26,.88);
+  --bord:rgba(255,255,255,.10); --creux:rgba(255,255,255,.22);
+  --texte:#FFFFFF; --texte2:#C9D1E0; --texte3:#8E99B0;
+  --bleu:#2F9BFF; --vert:#3DDC5A; --ambre:#FFB020; --rouge:#FF6B6B; --chaleur:#FF7A3D;
+  --sale:#D9A441;           /* seul ajout : l'argent sale (billet taché), entre ambre et brun */
+  --camp:var(--chaleur);     /* voleur = orange (GAME_DESIGN §2) ; police = bleu */
+  --titre:'Bahnschrift Condensed','Barlow Condensed',sans-serif;
+  --corps:'Bahnschrift','Barlow',system-ui,sans-serif;
+}
+body.police{--camp:var(--bleu)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--fond);color:var(--texte);font-family:var(--corps);font-size:18px;font-weight:400}
+.decor{position:absolute;inset:0;z-index:0}
+.decor.flou{filter:blur(7px) brightness(.5) saturate(.9);transform:scale(1.04)}
+.voile{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,15,26,.55),rgba(11,15,26,.15) 30%,rgba(11,15,26,.2) 70%,rgba(11,15,26,.75))}
+.ecran{position:absolute;inset:0;z-index:2}
+.abs{position:absolute}
+.titre{font-family:var(--titre);font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.chiffre{font-family:var(--titre);font-weight:700}
+.t2{color:var(--texte2)} .t3{color:var(--texte3)}
+.vert{color:var(--vert)} .ambre{color:var(--ambre)} .rouge{color:var(--rouge)} .bleu{color:var(--bleu)} .chaud{color:var(--chaleur)} .sale{color:var(--sale)}
+
+/* ---------- barre du haut (collée au bord) ---------- */
+.haut{position:absolute;left:0;top:0;width:1920px;height:76px;background:var(--panneau-fort);display:flex;align-items:stretch;z-index:10;border-bottom:1px solid var(--bord)}
+.logo{display:flex;align-items:center;gap:8px;padding:0 16px 0 14px;font:700 28px var(--titre);letter-spacing:.5px;white-space:nowrap}
+.logo svg{flex:none}
+.bascule{display:flex;align-items:center;gap:6px;padding:0 12px;border-left:1px solid var(--bord)}
+.pastille-camp{display:flex;align-items:center;gap:7px;height:42px;padding:0 12px;border-radius:4px;font:700 19px var(--titre);letter-spacing:1.2px;white-space:nowrap;border:2px solid transparent;color:var(--texte2)}
+.pastille-camp.actif{background:var(--camp);color:#0B0F1A}
+.pastille-camp.ferme{border:2px dashed rgba(255,255,255,.28);color:var(--texte3)}
+.pastille-camp small{font:600 15px var(--corps);letter-spacing:0;text-transform:none}
+.onglets{flex:1;display:flex;align-items:stretch;justify-content:center;gap:2px}
+.onglet{display:flex;align-items:center;padding:0 10px;font:700 20px var(--titre);letter-spacing:.8px;color:var(--texte2);position:relative;white-space:nowrap}
+.onglet.actif{color:#fff}
+.onglet.actif:after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:5px;background:var(--ambre);border-radius:2px 2px 0 0}
+.touche{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 7px;border-radius:4px;background:#fff;color:#0B0F1A;font:700 17px var(--titre)}
+.touche.creuse{background:rgba(11,15,26,.8);color:#fff;border:1px solid rgba(255,255,255,.6)}
+.droite-haut{display:flex;align-items:center;gap:14px;padding:0 14px 0 14px;border-left:1px solid var(--bord)}
+.niveau{display:flex;align-items:center;gap:10px}
+.hexa{flex:none;width:44px;height:48px;display:flex;align-items:center;justify-content:center;font:700 24px var(--titre);color:#0B0F1A;background:var(--camp);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.niv-txt{display:flex;flex-direction:column;gap:4px;width:132px}
+.niv-txt b{font:700 16px var(--titre);letter-spacing:.6px;white-space:nowrap}
+.barre{height:8px;background:var(--creux);border-radius:4px;overflow:hidden}
+.barre>i{display:block;height:100%;background:var(--camp);border-radius:4px}
+.argent{display:flex;align-items:center;gap:7px;font:700 24px var(--titre);white-space:nowrap}
+.argent small{display:block;font:600 14px var(--corps);color:var(--texte3);letter-spacing:.5px;line-height:1}
+.argent .col{display:flex;flex-direction:column;gap:2px}
+
+/* ---------- barre du bas ---------- */
+.bas{position:absolute;left:0;bottom:0;width:1920px;height:72px;background:var(--panneau-fort);display:flex;align-items:stretch;z-index:10;border-top:1px solid var(--bord)}
+.equipe-bas{display:flex;align-items:center;gap:8px;padding:0 16px}
+.membre{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px 0 6px;background:rgba(255,255,255,.06);border-radius:4px;font-weight:600;font-size:17px;white-space:nowrap}
+.membre .num{width:26px;height:26px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#0B0F1A;font:700 17px var(--titre)}
+.membre.vide{border:2px dashed rgba(255,255,255,.25);background:none;color:var(--texte3)}
+.aides{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;color:var(--texte2);font-size:17px}
+.aides span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.jouer{width:400px;display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(180deg,#FFC24A,#FFB020 55%,#F39A12);color:#0B0F1A;position:relative}
+.jouer b{font:700 40px var(--titre);letter-spacing:3px}
+.jouer small{display:block;font:600 15px var(--corps);letter-spacing:.3px}
+
+/* ---------- briques ---------- */
+.panneau{background:var(--panneau);border:1px solid var(--bord);border-radius:4px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bord)}
+.ph h3{margin:0;font:700 22px var(--titre);letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.pc{padding:14px 16px}
+.etiquette{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:3px;font:700 15px var(--titre);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.e-propre{background:rgba(61,220,90,.16);color:var(--vert)}
+.e-sale{background:rgba(217,164,65,.18);color:var(--sale)}
+.e-chaud{background:rgba(255,122,61,.18);color:var(--chaleur)}
+.e-ferme{background:rgba(255,255,255,.08);color:var(--texte3)}
+.e-danger{background:rgba(255,107,107,.16);color:var(--rouge)}
+.e-bleu{background:rgba(47,155,255,.16);color:var(--bleu)}
+.e-ambre{background:rgba(255,176,32,.16);color:var(--ambre)}
+.case{position:relative;background:rgba(11,15,26,.8);border:2px solid rgba(255,255,255,.18);border-radius:4px;display:flex;align-items:center;justify-content:center}
+.case.choisie{border-color:var(--ambre);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
+.case.vide{border-style:dashed;background:rgba(11,15,26,.45)}
+.case .qte{position:absolute;right:6px;bottom:3px;font:700 20px var(--titre)}
+.case .lbl{position:absolute;left:7px;top:5px;font:700 14px var(--titre);letter-spacing:1px;color:var(--texte3);text-transform:uppercase}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;border-radius:4px;font:700 21px var(--titre);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.b-ambre{background:var(--ambre);color:#0B0F1A}
+.b-creux{border:2px solid rgba(255,255,255,.4);color:#fff}
+.b-vert{background:var(--vert);color:#0B0F1A}
+.b-sale{background:var(--sale);color:#0B0F1A}
+.b-ferme{background:rgba(255,255,255,.08);color:var(--texte3)}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.segments{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.segments i{height:10px;border-radius:2px;background:var(--creux);display:block;overflow:hidden}
+.segments i.p{background:var(--chaleur)}
+.flammes{display:inline-flex;gap:2px;vertical-align:middle}
+.note{position:absolute;z-index:20;background:#FFB020;color:#0B0F1A;font:700 16px var(--corps);padding:6px 10px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:330px;line-height:1.25}
+.note:before{content:"MAQUETTE · ";font-family:var(--titre);letter-spacing:1px}
+/* camp police : le bleu remplace l'orange et l'ambre de sélection, pour savoir d'un coup d'œil où l'on est */
+body.police .onglet.actif:after{background:var(--bleu)}
+body.police .case.choisie,body.police .slot.choisie{border-color:var(--bleu);box-shadow:0 0 0 3px rgba(47,155,255,.25)}
+body.police .bouton.b-ambre{background:var(--bleu)}
+body.police .etiquette.e-ambre{background:rgba(47,155,255,.16);color:var(--bleu)}

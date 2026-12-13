@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Compétences du voleur</title>
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="arbre.css"><script src="commun.js"></script><script src="competences.js"></script>
+</head><body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'COMPÉTENCES'}});
+const e=document.getElementById('e');
+const pris={doigts:3,lynx:1,souffle:2};
+e.insertAdjacentHTML('beforeend', arbre('voleur',pris,9,'velours') + `
+<div class="detail">
+ <div class="pc" style="border-bottom:1px solid var(--bord);display:flex;align-items:center;justify-content:space-between">
+  <div><div class="t3" style="font-size:15px">POINTS À DÉPENSER</div><div class="chiffre ambre" style="font-size:56px;line-height:1">2</div></div>
+  <div style="text-align:right;font-size:16px" class="t2">6 utilisés · 8 gagnés<br>1 point par niveau<br><span class="t3">29 points au niveau 30</span></div>
+ </div>
+ <div class="pc" style="display:flex;gap:16px;align-items:center">
+  <div style="width:96px;height:96px;border-radius:50%;border:4px solid var(--ambre);display:flex;align-items:center;justify-content:center;background:#141A28;flex:none">${ic('personne',46)}</div>
+  <div><div class="titre" style="font-size:32px;letter-spacing:1px">Pas de velours</div><div class="t2">Crochetage · rangée 2</div><span class="etiquette e-ambre" style="margin-top:6px">disponible</span></div>
+ </div>
+ <div class="pc" style="padding-top:0">
+  <div style="font-size:19px;line-height:1.35">Accroupi, la jauge de repérage des policiers IA monte <b class="ambre">10 % moins vite</b> par rang.</div>
+  <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">
+   <div class="ligne" style="padding:8px 12px;background:rgba(255,176,32,.1);border-radius:4px"><span>Rang 1</span><span class="chiffre" style="font-size:22px">−10 %</span><span class="t3">1 point</span></div>
+   <div class="ligne" style="padding:8px 12px;background:rgba(255,255,255,.05);border-radius:4px"><span>Rang 2</span><span class="chiffre" style="font-size:22px">−20 %</span><span class="t3">1 point</span></div>
+  </div>
+  <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:17px">
+   <div class="ligne"><span class="t2">Niveau requis</span><span class="vert">${ic('check',16)} 6</span></div>
+   <div class="ligne"><span class="t2">Points dans Crochetage</span><span class="vert">${ic('check',16)} 4 / 3</span></div>
+   <div class="ligne"><span class="t2">Effet sur le tir</span><span class="t2">aucun</span></div>
+  </div>
+ </div>
+ <div class="pc"><div class="bouton b-ambre" style="width:100%;height:58px;font-size:24px">Prendre le rang 1 · 1 point</div></div>
+ <div class="pc" style="border-top:1px solid var(--bord)">
+  <div class="t3" style="font-size:15px;margin-bottom:6px">AU NIVEAU 30, PAR EXEMPLE</div>
+  <div style="display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--creux)"><i style="width:33.3%;background:#FF7A3D"></i><i style="width:31%;background:#FFB020;border-left:2px solid #0B0F1A"></i></div>
+  <div class="ligne" style="margin-top:6px;font-size:16px"><span class="chaud">Crochetage 15</span><span class="ambre">Force 14</span><span class="t3">Conduite 0</span></div>
+  <div class="t2" style="font-size:15px;margin-top:4px">29 points sur 45 : on choisit sa façon de voler, jamais tout.</div>
+ </div>
+ <div class="pc" style="border-top:1px solid var(--bord);margin-top:auto">
+  <div class="legende">
+   <span><i style="background:#FF7A3D"></i>Pris en entier</span>
+   <span><i style="border:4px solid #FF7A3D;background:#3A2418"></i>Commencé</span>
+   <span><i style="border:3px solid #FFB020"></i>Disponible</span>
+   <span><i style="border:2px dashed rgba(255,255,255,.3)"></i>Fermé</span>
+  </div>
+  <div style="margin-top:12px;font-size:15px;line-height:1.35" class="t2">${ic('insigne',16,'#2F9BFF')} Ta branche principale te suivra chez la police : <b>Crochetage</b> donne <b class="bleu">Œil du limier</b> rang 1 au policier.</div>
+  <div style="margin-top:8px;font-size:15px" class="t3">Remise à zéro : la première gratuite, puis 200 $ propres par point.</div>
+ </div>
+</div>`);
+</script>
+</body></html>

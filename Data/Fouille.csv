@@ -1,0 +1,2 @@
+Name,alarme_duree_s,alarme_portee_m,barre_vue_m,objectif_longueur_m,objectif_largeur_m,objectif_hauteur_m,objectif_ecart_m,test_positions_s,pied_de_biche_bonus_pct,actes_remise,braquage_bonus_pct,ouverture_m,mur_epaisseur_m,sol_epaisseur_m,mesure_police_m
+REGLAGES,180,100,20,0.9,0.6,1.0,1.5,0.5,25,BRAQUAGE_GERANT_REUSSI,0,3,0.2,0.1,50

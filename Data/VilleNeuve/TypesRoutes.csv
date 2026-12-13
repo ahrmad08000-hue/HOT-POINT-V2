@@ -1,0 +1,11 @@
+Name,voies_par_sens,largeur_voie_m,terre_plein_m,bande_arret_m,bord_m,bordure_m,sens_unique,vitesse_visee_kmh,rayon_min_m,rayon_long_min_m,pente_max_pct,degagement_m,revetement
+AUTOROUTE,3,4.0,4,3,1.5,0,0,300,600,1100,6,3,asphalte
+BOULEVARD,3,4.0,8,0,6.5,0.12,0,180,200,400,8,3,asphalte
+AVENUE,3,4.0,0,0,6,0.12,0,130,110,200,10,1,asphalte
+QUAI_HAUT,2,4.5,0,0,6,0.12,0,100,60,140,10,1,asphalte
+RUE,2,4.0,0,0,5,0.12,0,90,50,100,12,1,asphalte
+RUELLE,1,4.5,0,0,1.2,0.12,1,50,10,30,15,0.5,paves
+ROUTE,1,6.0,0,0,2,0,0,110,120,250,10,1,asphalte
+LACET,1,5.5,0,0,1.5,0,0,70,15,60,12,1,asphalte
+PISTE,1,6.0,0,0,0,0,0,60,20,40,15,1,terre
+GIRATOIRE,2,4.5,0,0,3,0.12,1,50,15,20,8,1,asphalte

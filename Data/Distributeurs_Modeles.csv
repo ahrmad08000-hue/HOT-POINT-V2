@@ -1,0 +1,9 @@
+Name,prefixes_porteur,forme,modeles,pivot_au_dessus_du_sol_cm,boite_l_cm,boite_p_cm,boite_h_cm,matieres
+BANQUE,BANQUE_1|AGENCE_,MURAL,/Game/ModularBank/Models/Props/SM_Atm,0,58,78,177,
+BANQUE_INTERNATIONALE,BANQUE_INTERNATIONALE_,MURAL,/Game/ATM_Cashmachines/Meshes/SM_ATM_window_03_gray|/Game/ATM_Cashmachines/Meshes/SM_ATM_window_04_gray,79,100,43,159,
+SUPERETTE,SUPERETTE_,MURAL,/Game/ATM_Cashmachines/Meshes/SM_ATM_window_03_gray|/Game/ATM_Cashmachines/Meshes/SM_ATM_window_03_green|/Game/ATM_Cashmachines/Meshes/SM_ATM_window_04_gray|/Game/ATM_Cashmachines/Meshes/SM_ATM_window_04_green,79,100,43,159,
+TABAC,TABAC_,MURAL,/Game/ATM_Cashmachines/Meshes/SM_ATM_window_04_gray|/Game/ATM_Cashmachines/Meshes/SM_ATM_window_04_green,79,85,43,159,
+TOUR_BUREAUX,TOUR_BUREAUX,BORNE,/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_02_gray|/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_02_black,0,70,106,210,
+HYPERMARCHE,HYPERMARCHE_|MARCHE_,BORNE,/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_02_gray|/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_02_black,0,70,106,210,
+STATION,STATION,BORNE,/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_01|/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_01_green,0,80,112,180,
+LIEU_PUBLIC,ARRET_|CORNICHE|PLACE_|GARE_,BORNE,/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_01|/Game/ATM_Cashmachines/Meshes/SM_ATM_machine_01_green,0,80,112,180,

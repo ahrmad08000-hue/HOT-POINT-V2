@@ -1,0 +1,2 @@
+Name,hote,port,jeton_octets,delai_reconnexion_s,reprises_replique,reprises_directeur,stt_modele,stt_repli,tts_principal,tts_foule
+RELAIS,127.0.0.1,18790,32,30,1,2,nvidia/parakeet-tdt-0.6b-v3,vosk-model-fr-0.22,kyutai/pocket-tts,piper/fr_FR-mls-medium

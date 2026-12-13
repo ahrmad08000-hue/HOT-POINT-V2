@@ -1,0 +1,11 @@
+Name,circulation,vitesse_kmh,poids_apparition,surface,source
+AUTOROUTE,1,110,1.0,Tarmac,Code de la route R413-2 : 110 km/h sur route a 2x2 voies separees par un terre-plein (voie rapide de la ville)
+BOULEVARD,1,50,1.6,Tarmac,Code de la route R413-3 : 50 km/h en agglomeration ; axe le plus charge (GTA V : grands axes denses)
+AVENUE,1,50,1.6,Tarmac,R413-3 : 50 km/h en agglomeration
+QUAI_HAUT,1,50,1.0,Tarmac,R413-3 : 50 km/h en agglomeration
+RUE,1,50,1.0,Tarmac,R413-3 : 50 km/h en agglomeration
+RUELLE,0,0,0,Curb,Aucune circulation : les ruelles restent les fuites a pied et en voiture des voleurs (GAME_DESIGN 17 ; ROB RUN)
+ROUTE,1,80,0.5,Tarmac,R413-2 : 80 km/h sur route a double sens sans separateur
+LACET,1,50,0.3,Tarmac,Virages de 15 a 60 m : la vitesse est tenue par le rayon (a_lat = adherence x 0.4 x g ; pack pile P)
+PISTE,0,0,0,Dirt,Aucune circulation sur la piste en terre (voitures de tourisme seulement)
+GIRATOIRE,1,30,0.2,Tarmac,Anneau de 15 a 20 m de rayon : vitesse tenue par le rayon ; 30 km/h au plus

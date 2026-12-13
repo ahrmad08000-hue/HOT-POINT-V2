@@ -1,0 +1,27 @@
+Name,camp,texte_fr,ecrans
+AST_VIES,TOUS,Tu as 4 vies : une mort ou une arrestation en coûte une.,ENTREE|SALON|RETOUR
+AST_BANDEAU,TOUS,En haut de l'écran : voleurs encore en jeu contre policiers debout.,ENTREE|SALON|RETOUR
+AST_FLASH_INFO,TOUS,Un flash info en haut de l'écran annonce chaque grand moment.,ENTREE|SALON|RETOUR
+AST_PHASES,TOUS,"Le SWAT entre à 20:00, l'armée à 30:00 ; à 44:00, elle arrête tous les voleurs.",ENTREE|SALON|RETOUR
+AST_SALON,TOUS,Rien ne s'achète en partie : tout se prépare au salon.,ENTREE|SALON|RETOUR
+AST_A_TERRE,VOLEURS,"À terre, tu as 2 min 30 : un allié te relève en 5 s.",ENTREE|SALON|RETOUR
+AST_MENOTTE,VOLEURS,"Menotté, tu as 90 s : un voleur peut te délivrer, et tu gardes tout.",ENTREE|SALON|RETOUR
+AST_PERTE,VOLEURS,"Mort ou arrêté, tu perds tout ce que tu portes, sauf la poche sûre.",ENTREE|SALON|RETOUR
+AST_AU_SOL,VOLEURS,"Mort, tout ce que tu portais reste au sol 4 min : ton équipe peut le reprendre.",ENTREE|SALON|RETOUR
+AST_RETOUR,VOLEURS,"Après une vie perdue, tu reprends dans ta réserve en 20 s ; le kit de base est gratuit.",ENTREE|SALON
+AST_EXTRACTION,VOLEURS,Rien n'est à toi avant l'extraction.,ENTREE|SALON|RETOUR
+AST_SORTIR,VOLEURS,"Extrais-toi pour garder ton butin : avant, tout peut se perdre.",ENTREE|SALON|RETOUR
+AST_DERNIER_CONVOI,VOLEURS,"Après 40:00, le dernier convoi paie 25 % de plus.",ENTREE|SALON|RETOUR
+AST_ALARME_SILENCIEUSE,VOLEURS,Une alarme silencieuse ne sonne pas : son boîtier passe au rouge.,ENTREE|SALON|RETOUR
+AST_PIEGES,VOLEURS,Chaque piège se voit : contourne-le ou coupe-le.,ENTREE|SALON|RETOUR
+AST_CHALEUR,VOLEURS,"Ta chaleur retombe si on te perd : change de rue, de voiture, de tenue.",ENTREE|SALON|RETOUR
+AST_PLANQUE,VOLEURS,"Une planque cache, pas longtemps : 3 min recherché et le quartier est signalé.",ENTREE|SALON|RETOUR
+AST_VOITURE_GAREE,VOLEURS,Une voiture garée volée déclenche son alarme.,ENTREE|SALON|RETOUR
+AST_RADAR,VOLEURS,"Le radar montre la police 20 s, mais elle sait qu'on la brouille.",ENTREE|SALON|RETOUR
+AST_SAC,VOLEURS,"Au-delà de 200 $, ton sac se voit.",ENTREE|SALON|RETOUR
+AST_ARRETER,POLICE,"Arrête plutôt que tuer : un voleur mort te coûte 5 %, une arrestation paie.",ENTREE|SALON
+AST_SAISIE,POLICE,Un policier ne vole rien : ce que tu ramasses est saisi pour ton camp.,ENTREE|SALON
+AST_LOI,POLICE,"Tu fais la loi : jamais recherché, mais tes balles ne blessent ni civil ni non-recherché.",ENTREE|SALON
+AST_VOITURE_POLICE,POLICE,"Tu conduis les voitures de police, jamais une voiture garée.",ENTREE|SALON
+AST_ALERTE_LIEU,POLICE,"Une alarme donne le lieu exact, pas le voleur : suis la piste.",ENTREE|SALON
+AST_APPAT,POLICE,Un menotté est un appât : ses complices viendront.,ENTREE|SALON

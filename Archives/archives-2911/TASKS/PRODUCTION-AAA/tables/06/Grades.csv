@@ -1,0 +1,9 @@
+Name,points_service,places_armoire,solde,nom
+GARDIEN,0,2,300,Gardien de la paix
+BRIGADIER,100,3,400,Brigadier
+BRIGADIER_CHEF,250,4,500,Brigadier-chef
+MAJOR,500,4,600,Major
+LIEUTENANT,900,5,700,Lieutenant
+CAPITAINE,1500,5,800,Capitaine
+COMMANDANT,2400,6,900,Commandant
+COMMISSAIRE,3600,6,1000,Commissaire

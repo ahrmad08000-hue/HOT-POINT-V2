@@ -1,0 +1,8 @@
+Name,vitesse_min_cm_s,vitesse_max_cm_s,cadence_min_pas_s,cadence_max_pas_s,portee_m,portee_pnj_m,volume_db,volume_soi_db,voix_max
+MARCHE,60,350,1.5,2.6,15,8,-7,-15,10
+COURSE,450,750,2.7,3.4,40,15,0,-10,10
+ACCROUPI,0,250,1.2,2,5,3,-15,-21,4
+RAMPE,0,120,1,1.6,3,2,-18,-23,4
+SAUT,0,0,0,0,15,8,-6,-13,4
+ATTERRISSAGE,0,0,0,0,40,15,0,-6,6
+MAINS,0,0,0,0,8,4,-6,-13,4

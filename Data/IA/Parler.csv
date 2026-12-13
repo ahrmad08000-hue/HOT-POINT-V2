@@ -1,0 +1,2 @@
+Name,portee_parler_m,portee_soustitres_m,portee_voix_m,texte_max_caracteres,tour_voix_max_s,phrase_min_intervalle_s,silence_fin_s,reponse_max_caracteres,memoire_echanges,aide_min_intervalle_s,passage_sonnet_echange,attente_max_s,premiere_phrase_max_s,voix_retard_max_s
+PARLER,7,7,15,200,15,3,30,168,4,10,4,4,3.5,1

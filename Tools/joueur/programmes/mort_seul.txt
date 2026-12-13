@@ -1,0 +1,19 @@
+6 | HotPoint.MenusPack.Memoriser | 
+0.5 | HotPoint.JoueurPack.EtatJoueur avant | avant
+0.5 | HotPoint.JoueurPack.Blesser 200 | 
+1.5 | HotPoint.JoueurPack.EtatJoueur 1,5 s apres la mort | mort_1s
+8.5 | HotPoint.JoueurPack.EtatJoueur 10 s apres | mort_10s
+0.2 | HotPoint.JoueurPack.Touche W tenir | 
+1.5 | HotPoint.JoueurPack.Touche W lacher | 
+0.2 | HotPoint.JoueurPack.Touche SpaceBar | 
+0.2 | HotPoint.JoueurPack.Touche E | 
+0.2 | HotPoint.JoueurPack.Touche Enter | 
+2 | HotPoint.JoueurPack.EtatJoueur 15 s apres, touches essayees (avancer, saut, E, entree) | mort_15s
+15 | HotPoint.JoueurPack.EtatJoueur 30 s apres | mort_30s
+0.3 | HotPoint.MenusPack.Clic 0.5 0.955 | 
+3 | HotPoint.JoueurPack.EtatJoueur 3 s apres un clic sur le bouton RESPAWN | apres_clic
+0.2 | HotPoint.JoueurPack.Touche W tenir | 
+1.5 | HotPoint.JoueurPack.Touche W lacher | 
+0.5 | HotPoint.JoueurPack.EtatJoueur apres avoir avance | releve
+0.3 | HotPoint.MenusPack.Remettre | 
+0.5 | quit | 

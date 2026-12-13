@@ -1,0 +1,6 @@
+Name,palier,delai_s,precision_mult,alerte_rayon_m,alerte_periode_s,traque_periode_s,traque_rayon_m,croissance_pied_m_s,croissance_voiture_m_s,rayon_max_m,perdu_apres_s,appels_max,appel_garde_s,fusion_s
+PALIER_1,1,20,2,0,0,0,0,0,0,0,0,0,0,0
+PALIER_2,2,10,1.5,0,0,0,0,0,0,0,0,0,0,0
+PALIER_3,3,5,1,100,10,0,0,0,0,0,0,0,0,0
+PALIER_4,4,2,0.5,100,10,5,10,0,0,0,0,0,0,0
+POINT_CHAUD,0,0,0,0,0,0,0,3,12,400,90,4,120,20

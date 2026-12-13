@@ -1,0 +1,6 @@
+Cle,Valeur,Explication
+retour_manette,1,"Vibrations de la manette (plugin DVKPresentation du PluginPackage du 01/11, fiche T02s) : 1 en marche, 0 coupées ; seulement pour la voiture que conduit le joueur de cette machine, et rien ne vibre sans manette branchée"
+force_manette,1.0,"Force des vibrations de la manette, de 0 (rien) à 1 (les réglages du paquet tels quels)"
+rig_mouvement_dynamique,1,"Rig de caméra du paquet (touche K de l'outil d'essai) : 1 le mouvement « monde ouvert » du paquet, 0 son mouvement classique"
+rig_secousses,1,"Rig de caméra du paquet (touche K) : 1 les secousses de la route dans les vues de l'habitacle et de la carrosserie, 0 sans secousses"
+table_cameras,Data/DVK/cameras_datatable.csv,"Supports de caméra de chaque voiture pour le rig (copie du paquet, noms des voitures du paquet), depuis le dossier du projet ; une voiture absente de la table garde les supports par défaut du plugin"

@@ -1,0 +1,30 @@
+Name,route,type,forme,points,coin_m,centre,demi_ns_m,demi_eo_m,angle_de,angle_a,decalage_m,decalage_fin_m,de_m,a_m,niveau,z_debut_m,z_m,z_fin_m,rampe_m,sortie,notes
+AV_EST,,ROUTE,LIGNE,-530:930|-280:930|-100:920|0:875|65:790|75:705,,,,,,,,,,,,,,,,,"route de campagne : du port à la gare, au bord des vignes (13/11 soir)"
+CORNICHE,,BOULEVARD,LIGNE,-449:-580|-488:-530|-578:-390|-623:-240|-644:-100|-648:-75,,,,,,,,,,,,,,,,,ceinture : bord de mer
+PONT_EMBOUCHURE,,BOULEVARD,LIGNE,-648:-75|-660:122,,,,,,,,,,,PONT,,,,,,
+BLVD_PORT,,BOULEVARD,LIGNE,-660:122|-675:400|-679:680|-680:780,,,,,,,,,,,,,,,,,
+BLVD_PORT_VIRAGE,,AVENUE,ARC,,,-530:780,150,150,270,360,,,,,,,,,,,
+QUAI_PORT,,RUE,LIGNE,-679:680|-780:740|-795:900|-700:935|-640:905,,,,,,,,,,,,,,,,,
+QUAI_OUEST,,QUAI_HAUT,FLEUVE,,,,,,,,-82,,515,1382,,,,,,,
+QUAI_EST,,QUAI_HAUT,FLEUVE,,,,,,,,82,,486,1382,,,,,,,
+AV_ILE_SUD_PONT_OUEST,AV_ILE_SUD,AVENUE,LIGNE,-310:-146.9|-310:-49.2,,,,,,,,,,,PONT,,,,,,
+AV_ILE_SUD,AV_ILE_SUD,AVENUE,LIGNE,-310:-49.2|-310:126.6,,,,,,,,,,,,,,,,,sur l'île
+AV_ILE_SUD_PONT_EST,AV_ILE_SUD,AVENUE,LIGNE,-310:126.6|-310:242.5,,,,,,,,,,,PONT,,,,,,
+AV_ILE_MILIEU_PONT_OUEST,AV_ILE_MILIEU,AVENUE,LIGNE,-125:-187|-125:-81,,,,,,,,,,,PONT,,,,,,
+AV_ILE_MILIEU,AV_ILE_MILIEU,AVENUE,LIGNE,-125:-81|-125:171,,,,,,,,,,,,,,,,,sur l'île
+AV_ILE_MILIEU_PONT_EST,AV_ILE_MILIEU,AVENUE,LIGNE,-125:171|-125:277,,,,,,,,,,,PONT,,,,,,
+AV_ILE_NORD_PONT_OUEST,AV_ILE_NORD,AVENUE,LIGNE,60:-126.7|60:-6.3,,,,,,,,,,,PONT,,,,,,
+AV_ILE_NORD,AV_ILE_NORD,AVENUE,LIGNE,60:-6.3|60:101,,,,,,,,,,,,,,,,,sur l'île
+AV_ILE_NORD_PONT_EST,AV_ILE_NORD,AVENUE,LIGNE,60:101|60:183.3,,,,,,,,,,,PONT,,,,,,
+PONT_POINTE_NORD,,AVENUE,LIGNE,225.9:-7.6|238:200,,,,,,,,,,,PONT,,,,,,
+ILE_OUEST,,QUAI_HAUT,ILE,,,,,,,,-28,,660,1046,,,,,,,
+ILE_EST,,QUAI_HAUT,ILE,,,,,,,,28,,660,1046,,,,,,,
+AV_CENTRE_NORD,,AVENUE,LIGNE,-175:-640|-100:-400|-140:-187,,,,,,,,,,,,,,,,,
+AV_RESIDENCES,,AVENUE,LIGNE,-449:-580|-386.6:-660|-175:-640,,,,,,,,,,,,,,,,,ceinture : du bord de mer au pied de la colline (13/11 soir : la suite au nord sort de la carte)
+AV_PORT_NORD,,AVENUE,LIGNE,-338:735|-280:930,,,,,,,,,,,,,,,,,
+ROUTE_COLLINE,,LACET,LIGNE,-175:-640|-80:-645|10:-605|50:-520|65:-400|100:-250|175:-120|225.9:-7.6,,,,,,,,,,,,,,,,,montée de la basilique : du pied de la colline à la pointe nord
+AV_ARC,,AVENUE,LIGNE,-310:242.5|-310:660,,,,,,,,,,,,,,,,,"grande avenue de l'Arc : tram, platanes"
+PLACE_ARC,,GIRATOIRE,ELLIPSE,,,-310:700,40,40,,,,,,,,,,,,,place de l'Arc
+BLVD_ARC_PORT,,BOULEVARD,LIGNE,-679:680|-350:700,,,,,,,,,,,,,,,,,du bord de mer à la place de l'Arc
+BLVD_GARE,,AVENUE,LIGNE,-270:700|-60:703|75:705,,,,,,,,,,,,,,,,,boulevard de la gare : place de l'Arc -> gare
+BLVD_NORD,,AVENUE,LIGNE,238:200|243.8:299.8|195:385|130:465|90:580|75:705,,,,,,,,,,,,,,,,,"le long du bord nord, derrière la gare"

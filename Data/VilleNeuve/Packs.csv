@@ -1,0 +1,57 @@
+Name,maillage,part,echelle,lacet_deg,collision,fab_fbx,taille_m,hauteur_m,teinte,source,note,matieres,fin_m,ombre
+VN_Mob_Lampadaire_double,/Game/CityStreets/Meshes/TrafficStreetLights/SM_StreetLight_02,1,1,90,,,,,,CityStreets,terre-pleins des avenues (24/10) ; tête vers -Y,,0,1
+VN_Mob_Corbeille,/Game/CityStreets/Meshes/StreetBin/SM_StreetTrashBin,1,1,0,,,,,,CityStreets,corbeilles du centre et des avenues,,250,1
+VN_Mob_Banc,/Game/CityStreets/Meshes/OutdoorBench/SM_OutdoorBench_02,1,1,0,,,,,,CityStreets,dossier côté -X : on s'assoit face à la rue,,250,1
+VN_Mob_Lampadaire_moderne,/Game/Mega_Street_Props_Pack/Street_Props_pack_V2/Meshes/SM_Lamp_1,1,1.5,90,,,,,,Mega_Street_Props_Pack,"S9 : cité / zone commerciale / activités / port / affaires ; 4,3 m x 1,5 = 6,4 m ; bras vers -Y tourné vers la rue",,400,1
+VN_Mob_Corbeille_moderne,/Game/Mega_Street_Props_Pack/Street_Props_Pack_V1/Mesh/SM_Trash,1,1,-90,,,,,,Mega_Street_Props_Pack,S9 : corbeilles hors du centre ancien,,200,0
+VN_Mob_Conteneur,/Game/Mega_Street_Props_Pack/Street_Props_Pack_V1/Mesh/SM_Trash_2,1,1,-90,,,,,,Mega_Street_Props_Pack,S9 : bac roulant à ordures (remplace la boîte) ; profondeur côté mur,,250,1
+VN_Mob_Abribus,/Game/Mega_Street_Props_Pack/Street_Props_Pack_V1/Mesh/SM_Bus_stop,1,1,-90,,,,,,Mega_Street_Props_Pack,S9 : abribus vitré (remplace la boîte) ; profondeur côté mur,,500,1
+VN_Mob_Abribus,/Game/Mega_Street_Props_Pack/Street_Props_Pack_V1/Mesh/SM_Bus_Stop_2,1,1,90,,,,,,Mega_Street_Props_Pack,S9 : second modèle (pivot de l'autre côté),,500,1
+VN_Mob_Jardiniere,/Game/Mega_Street_Props_Pack/Street_Props_Pack_V1/Mesh/SM_Flower_Pot,1,1,90,,,,,,Mega_Street_Props_Pack,"S9 : jardinière de 3,3 m le long du trottoir",,300,1
+VN_Mob_Banc_square,/Game/Mega_Street_Props_Pack/Street_Props_pack_V2/Meshes/SM_Bench_3,1,1,-90,,,,,,Mega_Street_Props_Pack,S9 : moitié des bancs du centre et du résidentiel,,250,1
+VN_Mob_Banc_square,/Game/Mega_Street_Props_Pack/Street_Props_pack_V2/Meshes/SM_Bench_4,1,1,-90,,,,,,Mega_Street_Props_Pack,,,250,1
+VN_Mob_Potelet_cite,/Game/Mega_Street_Props_Pack/Street_Props_pack_V2/Meshes/SM_Barrier_1,1,1,0,,,,,,Mega_Street_Props_Pack,S9 : potelets de béton de la cité (le potelet parisien reste au centre),,120,0
+VN_Mob_Arceau_velo,/Game/Mega_Street_Props_Pack/Street_Props_pack_V2/Meshes/SM_Bicycle_Stand_1,2,1,-90,,,,,,Mega_Street_Props_Pack,S9 (nouveau) : arceaux à vélos des rues commerçantes,,120,0
+VN_Mob_Arceau_velo,/Game/Mega_Street_Props_Pack/Street_Props_pack_V2/Meshes/SM_Bicycle_Stand_2,1,1,-90,,,,,,Mega_Street_Props_Pack,,,120,0
+VN_Mob_Sac_poubelle,/Game/CityStreets/Meshes/TrashProps/TrashBag/SM_Trashbag_01,1,1,0,,,,,,CityStreets,S9 (nouveau) : ruelles,,120,0
+VN_Mob_Sac_poubelle,/Game/CityStreets/Meshes/TrashProps/TrashBag/SM_Trashbag_02,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Sac_poubelle,/Game/CityStreets/Meshes/TrashProps/TrashBag/SM_Trashbag_03,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Sac_poubelle,/Game/CityStreets/Meshes/TrashProps/TrashBag/SM_Trashbag_04,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Cartons,/Game/CityStreets/Meshes/TrashProps/Cardboard/SM_Cardboard_Closed_1,1,1,0,,,,,,CityStreets,S9 (nouveau) : ruelles,,120,0
+VN_Mob_Cartons,/Game/CityStreets/Meshes/TrashProps/Cardboard/SM_Cardboard_Closed_2,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Cartons,/Game/CityStreets/Meshes/TrashProps/Cardboard/SM_Cardboard_Closed_3,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Cartons,/Game/CityStreets/Meshes/TrashProps/Cardboard/SM_Cardboard_Flat_1,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Cartons,/Game/CityStreets/Meshes/TrashProps/Cardboard/SM_Cardboard_Open_2,1,1,0,,,,,,CityStreets,,,120,0
+VN_Mob_Caisse,/Game/CityStreets/Meshes/TrashProps/PlasticCrate/SM_PlasticCrate,1,1,0,,,,,,CityStreets,S9 (nouveau) : caisses de livraison des ruelles,,120,0
+VN_Mob_Poubelle_metal,/Game/CityStreets/Meshes/TrashProps/MetalTrashCan/SM_MetalTrashCan,1,1,0,,,,,,CityStreets,S9 (nouveau) : ruelles,,120,0
+VN_Arbre_Chene_liege,/Game/DZ_Assets/DZ_Trees/Meshes/Cork_Oak/SM_Cork_Oak_1,1,0.85,0,,,,,,DZ_Assets,"S9 : chêne-liège (maquis provençal) : villas parcs cours résidentiel ; 15,7 m x 0,85",,,
+VN_Arbre_Pin_dz,/Game/DZ_Assets/DZ_Trees/Meshes/Pine/SM_Pine_1,1,0.65,0,,,,,,DZ_Assets,"S9 : pins des forêts proches ; 27,7 m x 0,65",,,
+VN_Arbre_Palmier_chine,/Game/DZ_Assets/DZ_Trees/Meshes/Windmill_Palm/SM_Windmill_Palm_1,1,0.45,0,,,,,,DZ_Assets,"S9 : palmier de Chine (Côte d'Azur) : un palmier sur quatre de la corniche ; 21,5 m x 0,45",,,
+VN_Arbre_Peuplier,/Game/DZ_Assets/DZ_Trees/Meshes/Aspen/SM_Columnar_Aspen_1,1,0.5,0,,,,,,DZ_Assets,S9 : tremble fastigié : arbres étroits de la cité (les barres restent visibles),,,
+VN_Pack_Conteneur_1,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#B23A2E,Fab (conteneur 20 pieds),"S9 : port : deux 20 pieds par emplacement de 12,2 m ; 7 couleurs (celles d'avant)",,,
+VN_Pack_Conteneur_2,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#2E5E9E,Fab (conteneur 20 pieds),,,,
+VN_Pack_Conteneur_3,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#3F7F4A,Fab (conteneur 20 pieds),,,,
+VN_Pack_Conteneur_4,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#D9822B,Fab (conteneur 20 pieds),,,,
+VN_Pack_Conteneur_5,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#8A8F95,Fab (conteneur 20 pieds),,,,
+VN_Pack_Conteneur_6,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#E3C14A,Fab (conteneur 20 pieds),,,,
+VN_Pack_Conteneur_7,,1,1,0,boite,Saved/Claude/S9/sources/conteneur/PK16_Shipping_Container_20ft.fbx,6.06,,#6B4A8E,Fab (conteneur 20 pieds),,,,
+VN_Pack_Bitte,,1,1,0,boite,Saved/Claude/S9/sources/bitte/PK01_Tee_Bollard_30t.fbx,,0.55,,Fab (bitte d'amarrage 30 t),S9 : quais du port tous les 20 m,,300,1
+VN_Arbre_Olivier,,1,1,0,,Saved/Claude/S9/sources/olivier/SM_ItalianTress_Olive.FBX,,6.5,,Fab (olivier),S9 : olivier (villas village parcs cours) ; 6.5 m,M_ItalianTress_Olivio_Foliage=feuillage:T_ItalianTress_Olive_D.PNG:T_ItalianTress_Olive_N.PNG;M_ItalianTress_Olivio_Tronco=opaque:T_ItalianTress_Olivio_Tronco_D.PNG:T_ItalianTress_Olivio_N.PNG,,
+VN_Arbre_Hetre,/Game/CityStreets/Meshes/Foliage/Trees/SM_BeechTree01,1,1,0,,,,,,CityStreets,S9 : hêtre (forêts : 30 % des feuillus ; comme la hêtraie de la Sainte-Baume),,,
+VN_Arbre_Hetre,/Game/CityStreets/Meshes/Foliage/Trees/SM_BeechTree02,1,1,0,,,,,,CityStreets,,,,
+VN_Arbre_Hetre,/Game/CityStreets/Meshes/Foliage/Trees/SM_BeechTree03,1,1,0,,,,,,CityStreets,,,,
+VN_Arbre_Arbuste,/Game/CityStreets/Meshes/Foliage/Bushes/Shrub/SM_Shrub01,1,1,0,traverse,,,,,CityStreets,"S9 (nouveau) : buissons des parcs, jardins et cours ; on les traverse (Forza Horizon)",,200,0
+VN_Arbre_Arbuste,/Game/CityStreets/Meshes/Foliage/Bushes/Shrub/SM_Shrub01_b,1,1,0,traverse,,,,,CityStreets,,,200,0
+VN_Mob_Herbe_rue,/Game/CityStreets/Meshes/Foliage/Grass/SM_Grass_Street_Edge,2,1,0,traverse,,,,,CityStreets,"S9 (nouveau) : herbes folles au pied des façades (cité, activités, port, village)",,70,0
+VN_Mob_Herbe_rue,/Game/CityStreets/Meshes/Foliage/Grass/SM_Grass_Street_Edge02,2,1,0,traverse,,,,,CityStreets,,,70,0
+VN_Mob_Herbe_rue,/Game/CityStreets/Meshes/Foliage/Grass/SM_Grass_Street_Edge03,2,1,0,traverse,,,,,CityStreets,,,70,0
+VN_Mob_Herbe_rue,/Game/CityStreets/Meshes/Foliage/Grass/SM_Grass_Street01,1,1,0,traverse,,,,,CityStreets,,,70,0
+VN_Mob_Herbe_rue,/Game/CityStreets/Meshes/Foliage/Grass/SM_GrassClump02,1,1,0,traverse,,,,,CityStreets,,,70,0
+VN_Arbre_Platane_pack,/Game/City/Assets/Foliage/MM00293-Tree_Kit/SM_MM00293-Tree_01,2,1,0,,,,,,City,"13/11 rue témoin : arbre d'avenue du pack City (Nanite, 12,6 m) à la place de notre platane (packs.ZONES_TEMOIN)",,,
+VN_Arbre_Platane_pack,/Game/City/Assets/Foliage/MM00293-Tree_Kit/SM_MM00293-Tree_02,2,1,0,,,,,,City,"11,2 m, plus étroit",,,
+VN_Arbre_Platane_pack,/Game/City/Assets/Foliage/MM00293-Tree_Kit/SM_MM00293-Tree_03_Var2,1,1,0,,,,,,City,"9,1 m (jeune arbre)",,,
+VN_Arbre_Feuillu_pack,/Game/CityStreets/Meshes/Foliage/Trees/SM_BeechTree01,1,1,0,,,,,,CityStreets,13/11 rue témoin : hêtres du pack à la place de nos feuillus,,,
+VN_Arbre_Feuillu_pack,/Game/CityStreets/Meshes/Foliage/Trees/SM_BeechTree02,1,1,0,,,,,,CityStreets,,,,
+VN_Arbre_Feuillu_pack,/Game/CityStreets/Meshes/Foliage/Trees/SM_BeechTree03,1,1,0,,,,,,CityStreets,,,,
+VN_Mob_Barriere_pack,/Game/Mega_Street_Props_Pack/Street_Props_Pack_V1/Mesh/SM_Fence_3,1,1,90,boite,,,,,Mega_Street_Props_Pack,"13/11 rue témoin : garde-corps de quai noir à 3 lisses (2,1 m x 0,81 m, long sur son x : +90°) à la place de notre boîte de 2 m ; solide (retient au bord de l'eau)",,250,0
+VN_Arbre_Palmier,/Game/DZ_Assets/DZ_Trees/Meshes/Coconut_Tree/SM_Coconut_Tree_1,1,0.5,0,,,,,,DZ_Assets,"13/11 (chef : ajouter le cocotier DZ) : cocotier du pack à la place de notre premier modèle de palmier (plage, corniche) ; 20,3 m x 0,5",,,

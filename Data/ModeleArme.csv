@@ -1,0 +1,9 @@
+Name,dispersion_hanche_deg,dispersion_visee_deg,mult_immobile,mult_marche,mult_course,mult_accroupi,mult_air,mult_air_visee,mult_glissade,passage_etat_s,chaleur_tir_hanche_deg,chaleur_max_hanche_deg,chaleur_tir_visee_deg,chaleur_max_visee_deg,retour_delai_s,retour_duree_s,premier_tir_apres_s,exposant,course_vers_tir_s,tir_en_sprint,recul_retour_pct,tolerance_visee_deg,tolerance_heure_s,tolerance_cadence_pct
+COUTEAU,0,0,1,1,1,1,1,1,1,0.2,0,0,0,0,0.12,0.3,0,1,0,1,0,30,0.5,10
+PISTOLET,2.5,0.5,1,1.5,3,0.75,4,2,2.5,0.2,0.6,6,0.15,1.5,0.12,0.3,0.25,1.5,0.12,0,80,30,0.5,10
+PISTOLET_LOURD,3,0.6,1,1.5,3,0.75,4,2,2.5,0.2,1.2,6,0.3,1.5,0.12,0.35,0.3,1.5,0.15,0,75,30,0.5,10
+MITRAILLETTE,3.5,0.6,1,1.4,2.5,0.75,4,2,2.2,0.2,0.3,7,0.08,1.5,0.12,0.35,0.3,1.5,0.18,0,65,30,0.5,10
+FUSIL_POMPE,2.5,1.5,1,1.3,2,0.8,3,1.5,2,0.2,0.8,4,0.4,2,0.15,0.4,0,1.5,0.2,0,70,30,0.5,10
+FUSIL_ASSAUT,3,0.25,1,1.5,3,0.75,5,2,2.5,0.2,0.4,8,0.06,1.2,0.12,0.4,0.3,1.5,0.21,0,65,30,0.5,10
+MITRAILLEUSE,4,0.6,1,1.6,3.5,0.7,5,2.5,2.5,0.25,0.35,9,0.1,1.8,0.15,0.5,0.35,1.5,0.3,0,60,30,0.5,10
+FUSIL_PRECISION,8,0,1,2,4,0.8,6,3,3,0.25,3,8,0.5,2,0.2,0.6,0.5,1.5,0.3,0,80,30,0.5,10

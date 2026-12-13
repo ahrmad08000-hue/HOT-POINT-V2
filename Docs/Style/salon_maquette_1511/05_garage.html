@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Garage</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.liste{position:absolute;left:8px;top:84px;width:430px;height:916px;background:var(--panneau);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.vt{display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center;height:76px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.vt b{display:block;font:700 21px var(--titre);letter-spacing:.5px;line-height:1.05}
+.vt small{color:var(--texte3);font-size:14px}
+.vt.sel{background:rgba(255,176,32,.12);box-shadow:inset 5px 0 0 var(--ambre)}
+.vt.ferme{opacity:.45}
+.scene{position:absolute;left:446px;top:84px;width:1000px;height:916px;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse at 50% 72%,rgba(255,122,61,.35),rgba(11,15,26,.2) 55%),linear-gradient(180deg,#1A1E2C,#0E111A)}
+.stats{position:absolute;right:0;top:84px;width:466px;height:916px;background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.st{display:grid;grid-template-columns:150px 1fr 50px;gap:10px;align-items:center;font-size:17px;margin-bottom:12px}
+.st .bb{height:10px;border-radius:5px;background:var(--creux);overflow:hidden}
+.st .bb i{display:block;height:100%;background:#fff;border-radius:5px}
+.teinte{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.2)}
+.teinte.sel{border-color:#fff;box-shadow:0 0 0 3px var(--ambre)}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'GARAGE'}});
+const e=document.getElementById('e');
+const V=(c,nom,sous,etat,cl)=>`<div class="vt${cl?' '+cl:''}">${voiture(c,86)}<div><b>${nom}</b><small>${sous}</small></div>${etat}</div>`;
+const lock=n=>`<span class="etiquette e-ferme">${ic('cadenas',13)} niv. ${n}</span>`;
+e.insertAdjacentHTML('beforeend',`
+<div class="liste">
+ <div class="ph"><h3>${ic('voiture',22,'#FF7A3D')}Tes voitures</h3><span class="t3" style="font-size:15px">3 sur 10</span></div>
+ ${V('#2F9BFF','Volute Vrille','voiture de départ · gratuite','<span class="etiquette e-propre">à toi</span>')}
+ ${V('#FF7A3D','Violane Riff','niveau 3 · 2 500 $','<span class="etiquette e-ambre">'+ic('check',13)+' choisie</span>','sel')}
+ ${V('#3DDC5A','Violane Tremolo','niveau 5 · 4 000 $','<span class="etiquette e-danger">à réparer</span>')}
+ ${V('#C9D1E0','Volute Rebond','niveau 8 · 7 000 $','<span class="chiffre rouge" style="font-size:20px">7 000 $</span>')}
+ ${V('#8E99B0','Volute Boucle','10 500 $',lock(11),'ferme')}
+ ${V('#8E99B0','Garrick Boucan','14 000 $',lock(14),'ferme')}
+ ${V('#8E99B0','Garrick Fournaise','19 000 $',lock(17),'ferme')}
+ ${V('#8E99B0','Embrun Frisson','24 000 $',lock(20),'ferme')}
+ ${V('#8E99B0','Violane Toccata','30 000 $',lock(24),'ferme')}
+ ${V('#8E99B0','Kestrane Alibi','38 000 $',lock(28),'ferme')}
+</div>
+
+<div class="scene">
+ <svg class="abs" style="left:0;top:0" width="1000" height="916"><ellipse cx="500" cy="700" rx="430" ry="70" fill="#141826" stroke="rgba(255,176,32,.6)" stroke-width="3"/><ellipse cx="500" cy="700" rx="360" ry="54" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/>
+ <rect x="60" y="230" width="880" height="420" fill="#2A3045" opacity=".55"/>${Array.from({length:22},(_,i)=>`<rect x="60" y="${236+i*19}" width="880" height="3" fill="#0E111A" opacity=".6"/>`).join('')}<rect x="60" y="226" width="880" height="8" fill="#FFB020" opacity=".8"/><text x="500" y="320" text-anchor="middle" font-family="Bahnschrift Condensed, sans-serif" font-weight="700" font-size="64" fill="none" stroke="#FF7A3D" stroke-width="2.5" letter-spacing="10" opacity=".55">GARAGE</text></svg>
+ <div class="abs" style="left:24px;top:22px"><div class="titre" style="font-size:52px;letter-spacing:2px;line-height:1">VIOLANE RIFF</div><div class="t2" style="font-size:19px">Compacte nerveuse · 4 places · la tienne depuis 6 parties</div></div>
+ <div class="abs" style="right:24px;top:28px;text-align:right"><div class="t3" style="font-size:15px">PLAQUE</div><div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:#F2F2F2;color:#0B0F1A;border-radius:4px;border-left:12px solid #2F55A8;font:700 26px var(--titre);letter-spacing:2px">PC · 472 · AH</div><div class="t3" style="font-size:14px;margin-top:4px">plaque dorée au seuil « Gros coups 3 »</div></div>
+ <div class="abs" style="left:90px;top:380px">${voiture('#FF7A3D',820,{bande:'#0B0F1A'})}</div>
+ <div class="abs" style="left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:12px">
+  <span class="t2" style="margin-right:6px">Peinture</span>
+  <span class="teinte sel" style="background:#FF7A3D"></span><span class="teinte" style="background:#2F9BFF"></span><span class="teinte" style="background:#3DDC5A"></span><span class="teinte" style="background:#FFB020"></span><span class="teinte" style="background:#E86BD0"></span><span class="teinte" style="background:#F2F2F2"></span><span class="teinte" style="background:#2B2F3A"></span><span class="teinte" style="background:#7A2E2E"></span>
+  <span class="t3" style="margin-left:8px;font-size:15px">gratuite · Q / D pour tourner</span>
+ </div>
+</div>
+
+<div class="stats">
+ <div class="ph"><h3>Sur la route</h3><span class="t3" style="font-size:14px">valeurs à régler (S17)</span></div>
+ <div class="pc">
+  <div class="st"><span class="t2">Vitesse de pointe</span><span class="bb"><i style="width:62%"></i></span><span class="chiffre" style="font-size:20px">6</span></div>
+  <div class="st"><span class="t2">Accélération</span><span class="bb"><i style="width:75%"></i></span><span class="chiffre" style="font-size:20px">7</span></div>
+  <div class="st"><span class="t2">Tenue de route</span><span class="bb"><i style="width:70%"></i></span><span class="chiffre" style="font-size:20px">7</span></div>
+  <div class="st"><span class="t2">Solidité</span><span class="bb"><i style="width:50%;background:#2F9BFF"></i></span><span class="chiffre" style="font-size:20px">5</span></div>
+  <div class="st" style="margin-bottom:0"><span class="t2">Turbo (Maj)</span><span class="bb"><i style="width:60%;background:#FFB020"></i></span><span class="chiffre" style="font-size:20px">5 s</span></div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>${ic('flamme',22,'#FF7A3D')}<span class="chaud">Ce qu'elle dit à la police</span></h3></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:10px;font-size:17px">
+  <div class="ligne"><span class="t2">Traceur GPS</span><span class="vert">${ic('check',16)} aucun</span></div>
+  <div class="ligne"><span class="t2">Couleur repérable</span><span class="ambre">orange vif</span></div>
+  <div class="t3" style="font-size:15px;line-height:1.3">Les sportives et les muscles ont un traceur : la police les repère toutes les 20 s tant que tu es dedans.</div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>${ic('bouclier',22,'#2F9BFF')}Assurance</h3></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:8px;font-size:17px">
+  <div class="ligne"><span class="t2">État</span><span class="vert">100 %</span></div>
+  <div class="ligne"><span class="t2">Détruite ou saisie</span><span>revient contre <b class="vert">250 $</b></span></div>
+  <div class="t3" style="font-size:15px">Une voiture volée pendant la partie n'est jamais gardée.</div>
+ </div>
+ <div class="pc" style="margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--bord)">
+  <div class="bouton b-ambre" style="height:56px">${ic('check',22)} Choisie pour la partie</div>
+  <div class="t3" style="font-size:15px;text-align:center">Elle t'attend garée à côté de ton point d'entrée.</div>
+ </div>
+</div>
+`);
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+Name,camp,xp,xp_pct,argent_propre,points_service,description
+BUTIN_EXTRAIT,VOLEUR,0.5,,,,Par $ extrait : 1 XP pour 2 $ (temps bonus compris)
+COUP_SANS_ALERTE,VOLEUR,,50,,,+50 % de l'XP de ce coup
+EXTRACTION,VOLEUR,300,,,,Première extraction réussie de la partie ; départ avec le convoi compris (L1)
+EXTRACTION_SUIVANTE,VOLEUR,100,,,,Chaque extraction suivante de la même partie qui dépose au moins extraction_suivante_min (Progression.csv) ; décision de la session Production (16/11) : à confirmer à l'essai
+ALLIE_DELIVRE,VOLEUR,200,,,,Allié menotté délivré à temps
+ALLIE_RELEVE,TOUS,75,,,,Allié ou collègue relevé
+POLICE_SEMEE_P2,VOLEUR,100,,,,Police semée au palier 2
+POLICE_SEMEE_P3,VOLEUR,200,,,,Police semée au palier 3
+POLICE_SEMEE_P4,VOLEUR,400,,,,Police semée au palier 4
+ARRESTATION,POLICE,400,,,10,Arrestation confirmée ; + ARRESTATION_PAR_PALIER × palier ; XP une fois par jour pour le même voleur (meme_couple_par_jour ; Progression.csv)
+ARRESTATION_PAR_PALIER,POLICE,100,,,,XP en plus par palier de chaleur du voleur arrêté (400 + 100 × palier)
+BUTIN_REPRIS,POLICE,0.5,,0.1,0.01,Par $ saisi : 1 XP pour 2 $ ; 10 % en argent propre ; 1 point par 100 $ ; valeur saisie = 100 % du sac de l'arrêté (M3)
+PRIME_RECHERCHE,POLICE,0.5,,1,,Par $ de prime touchée (B7) : la prime en argent propre partagée entre menotteur et gardiens ; la moitié en XP
+POURSUITE_GAGNEE,POLICE,300,,,,Poursuite gagnée
+SCENE_RELEVEE,POLICE,50,,,,Scène relevée
+CIVIL_SECOURU,POLICE,50,,,,Civil secouru
+APPEL_TRAITE,POLICE,0,,,1,Appel radio traité
+SOLDE,POLICE,,,,,Solde de fin de service par grade : lu dans Grades.csv (colonne solde)
+MORT_APRES_TERRE,POLICE,,-5,,,Voleur mis à terre par ce policier puis mort : XP et solde ; plafond -50 (malus_mort_plafond_pct ; Progression.csv) ; rien si ce policier a été mis à terre ou éliminé pendant l'agonie (L20)

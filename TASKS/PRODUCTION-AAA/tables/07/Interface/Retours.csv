@@ -1,0 +1,85 @@
+Name,image,son,vibration,source,delai_max_ms,coche
+PAS,,PAS:*,,GESTE,16,0
+SAUT,,PACK:souffle,,GESTE,16,0
+RECEPTION,léger tangage de la vue,PACK:choc des pieds,M,GESTE,16,0
+ECART,,PACK:tissu,L,GESTE,16,0
+GRIMPER,,PACK:mains sur le rebord,,GESTE,16,0
+ESSOUFFLE,« Essoufflé » ; barre vide,PACK:respiration forte,,GESTE,16,0
+SORTIR_ARME,case active,PACK:cuir et métal,L,GESTE,16,0
+VISER,point rouge sur la vitre ou hausse et guidon,PACK:frottement,,GESTE,16,0
+TIR,éclair ; recul de l'arme,PACK:tir (moins fort ; moins d'écho),M,GESTE,16,0
+TIR_POMPE,éclair ; recul de l'arme,PACK:tir du fusil à pompe (moins fort ; moins d'écho),TIR_POMPE,GESTE,16,0
+TIR_VIDE,« R Recharger » en rouge,PACK:clic à vide,L,GESTE,16,0
+RECHARGE,barre d'avancée,PACK:chargeur sorti puis rentré,L,GESTE,16,0
+TOUCHE_CORPS,marque blanche,PACK:impact mat,L,SERVEUR,100,0
+TOUCHE_GILET,marque bleue,GILET.IMPACT,L,SERVEUR,100,0
+GILET_BRISE,marque bleue éclatée,GILET.BRISE,M,SERVEUR,100,0
+MISE_A_TERRE,grande marque rouge ; « À TERRE » ; police : « Menotte-le : 2:30 »,CORPS.CHUTE,M,SERVEUR,100,0
+TIR_NON_ARME,« Suspect non armé : Intégrité − » (3 premières fois),,,SERVEUR,100,0
+DEGATS_RECUS,"arc rouge vers le tireur 1 s ; creux blanc 0,6 s",PACK:impact|PACK:souffle,M,SERVEUR,100,0
+BOUCLIER_BRISE,éclats bleus au bord,GILET.BRISE,F,SERVEUR,100,0
+VIE_BASSE,barre rouge sous 25,PACK:respiration lourde,,SERVEUR,100,0
+COUTEAU,marque,PACK:lame,M,SERVEUR,100,0
+RAMASSER,« +12 » sous les munitions,PACK:métal,L,SERVEUR,100,0
+SOIN,anneau ; « +15 » vert,PERSONNAGE.INJECTION,L,SERVEUR,100,0
+A_TERRE,écran à terre (B3),CORPS.CHUTE,F,SERVEUR,100,0
+RELEVER,anneau 5 s,PERSONNAGE.RELEVER,L,GESTE,16,0
+ABANDON,anneau 3 s (X),,L,GESTE,16,0
+MORT,carte « Mort » ; cran brisé ; « Tu as perdu… »,PACK:dernier souffle,F,SERVEUR,100,0
+REAPPARITION,fondu ; « Il te reste n vies »,,,SERVEUR,100,0
+ELIMINE,écran « Éliminé »,,F,SERVEUR,100,0
+RETOUR_CHOIX,case cochée,PACK:cuir et métal,L,GESTE,16,0
+RETOUR_REFUS,case grisée qui tremble ; « au-dessus du plafond »,,L,GESTE,16,0
+RETOUR_DEPART,fondu vers le point sûr,,M,SERVEUR,100,0
+PLAQUER,vue qui plonge,PACK:corps qui tombent,F,SERVEUR,100,0
+ETRE_PLAQUE,vue au sol ; anneau 10 s,PACK:choc|PACK:souffle,F,SERVEUR,100,0
+MENOTTER,anneau de la durée du serveur,MENOTTES.MENOTTAGE,P,GESTE,16,0
+MENOTTAGE_COUPE,anneau rouge « Interrompu »,MENOTTES.LIBERATION_FINI,M,SERVEUR,100,0
+MENOTTE,« MENOTTÉ 1:30 »,MENOTTES.MENOTTAGE_FINI,F,SERVEUR,100,0
+DELIVRER,anneau 5 s,MENOTTES.LIBERATION,L,GESTE,16,0
+SE_RENDRE,anneau 3 s (X),,L,GESTE,16,0
+ARRETE,carte « Arrêté » ; fil écrit « Suspect interpellé » (police),RADIO.GRESILLE,F,SERVEUR,100,0
+FOUILLER_CORPS,anneau ; « +n $ »,PERSONNAGE.FOUILLER,L,SERVEUR,100,0
+FOUILLE,anneau,TIROIR.OUVERT,L,GESTE,16,0
+BUTIN,« +350 $ » qui vole vers le sac,BILLETS.PRENDRE,L,SERVEUR,100,0
+CROCHETER,anneau ; « discret »,DEFAUT.CROCHETAGE,L,GESTE,16,0
+FORCER,anneau ; icône d'alarme,DEFAUT.FORCAGE_COUP,M,GESTE,16,0
+SAC_VISIBLE,icône de sac ; « RECHERCHÉ » si vu,A_DEMANDER:fermeture du sac,,SERVEUR,100,0
+VITRINE,éclats,CASSE:verre,M,SERVEUR,100,0
+BRAQUER_PNJ,mains levées,MONDE:sac ou objet qui tombe,,SERVEUR,100,0
+VOL_CIVIL,« +n $ » ; « Remarqué ! »,PNJ:pas qui fuient,L,SERVEUR,100,0
+TEMOIN,téléphone au-dessus du témoin,MONDE:bips du numéro composé,,SERVEUR,100,0
+PIEGE_VU,contour léger du laser ; de la caméra ; du boîtier,PIEGE.LASER|PIEGE.CAMERA,,GESTE,16,0
+PIEGE_COUPE,piège qui s'éteint,PIEGE.COUPE,L,SERVEUR,100,0
+ALARME,« La police sait : {lieu} » 5 s,ALARME.N1|ALARME.N2|ALARME.N3,F,SERVEUR,100,0
+ALARME_SILENCIEUSE,rien à l'écran ; seul le voyant du boîtier passe au rouge (L21),ALARME.SILENCIEUSE_BIP,,SERVEUR,100,0
+COFFRE_MINUTE,compte à rebours sur le coffre,BOITIER_CODE.BIP,,SERVEUR,100,0
+CHALEUR_PLUS,« +2 Tir »,,,SERVEUR,100,0
+PALIER,segment qui bat ; « Palier 3 : la ville est en alerte » ; scanner écrit (FC_SCAN_PALIER_*),RADIO.GRESILLE,M,SERVEUR,100,0
+RECHERCHE,badge rouge,,,SERVEUR,100,0
+REPERAGE,flèche qui se remplit vers le policier IA,,,SERVEUR,100,0
+VU,flèche pleine ; « VU »,POLICIER.SIFFLET,M,SERVEUR,100,0
+OUBLI,segment qui s'éteint ; scanner écrit « Piste perdue » (FC_PISTE_PERDUE),RADIO.GRESILLE,L,SERVEUR,100,0
+FIN_RECHERCHE,badge qui s'efface,,,SERVEUR,100,0
+MONTER_VOITURE,état du moteur,VOITURE:portière,L,GESTE,16,0
+VOL_VOITURE,état du moteur,VOITURE:alarme,M,SERVEUR,100,0
+CHOC,état du moteur,VOITURE:choc,DVK,SERVEUR,100,0
+MOTEUR_CASSE,« Moteur cassé »,VOITURE:toux et calage,F,SERVEUR,100,0
+HERSE,pneus en rouge,VOITURE:pneus qui éclatent,F,SERVEUR,100,0
+SIRENE,,VOITURE:sirène,,GESTE,16,0
+VOITURE_SAISIE,« Voiture saisie : sors ! »,VOITURE:portières de police,M,SERVEUR,100,0
+EXTRACTION_OUVERTE,flash info ; repères,SIG_INFO,L,SERVEUR,100,0
+EXTRACTION,anneau 30 s,MONDE:moteur du convoi,,SERVEUR,100,0
+EXTRACTION_COUPEE,anneau rouge « Policier en vue »,,M,SERVEUR,100,0
+EXTRAIT,« +4 250 $ extraits » ; balance qui bouge,VOITURE:portière,F,SERVEUR,100,0
+PARTIR_CONVOI,"« partir avec le convoi » (comment et quand : à décider, GD §19)",MONDE:convoi qui part,F,SERVEUR,100,0
+PHASE,flash info (B4),SIG_VAGUE_RENFORT|SIG_VAGUE_MENACE|SIG_BOUCLAGE,M,SERVEUR,100,0
+NOVICES,flash info (B4),SIG_INFO,,SERVEUR,100,0
+DEBUT,carte de l'objectif et 3 recherchés,SIG_DEPART,,SERVEUR,100,0
+FIN,écran de fin (lot 06),SIG_FIN,,SERVEUR,100,0
+RADAR,balayage ; mise à jour chaque seconde (L40),RADAR.BIP,L,SERVEUR,100,0
+BROUILLAGE,(police) « Brouillage détecté » ; quartier,RADIO.GRESILLE,L,SERVEUR,100,0
+ALERTE_LIEU,(police) fil écrit du central ; repère du lieu 60 s,RADIO.GRESILLE,L,SERVEUR,100,0
+INSIGNE_SWAT,« Tu passes SWAT »,ARMOIRE.OUVERTE,M,SERVEUR,100,0
+PING,repère 8 s,RADIO.PARLER,,GESTE,16,0
+INACTIF,« Inactif : retiré dans 90 s »,,M,SERVEUR,100,0

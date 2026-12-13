@@ -1,0 +1,28 @@
+Name,texte_fr,parametres,fil
+FC_ALERTE_N1,Alarme dans un commerce. Le lieu exact est sur vos écrans.,{lieu}|{quartier}|{il_y_a_s},CENTRAL
+FC_ALERTE_N2,Alarme dans une boutique protégée. Le lieu exact est sur vos écrans.,{lieu}|{quartier}|{il_y_a_s},CENTRAL
+FC_ALERTE_N3,"Alarme de haute sécurité. Toutes les unités, le lieu exact est sur vos écrans.",{lieu}|{quartier}|{il_y_a_s},CENTRAL
+FC_VOITURE_VOLEE,Vol de voiture signalé. Le véhicule est sur vos écrans.,{quartier}|{il_y_a_s},CENTRAL
+FC_PANNE,Panne suspecte signalée. Vérifiez le lieu.,{lieu}|{quartier}|{il_y_a_s},CENTRAL
+FC_ACTIVITE,Activité suspecte dans un immeuble. Quartier sur vos écrans.,{quartier},CENTRAL
+FC_RECHERCHE_VU,Suspect recherché en visuel. Position transmise.,{quartier}|{il_y_a_s},CENTRAL
+FC_PISTE_PERDUE,Piste perdue. Dernière position connue sur vos écrans.,{quartier},CENTRAL|SCANNER
+FC_A_TERRE,Suspect à terre. Menottez-le avant qu'il ne soit trop tard.,{quartier},CENTRAL
+FC_INTERPELLE,Suspect interpellé. Bon travail.,{quartier},CENTRAL
+FC_DELIVRANCE,Attention : un complice tente de libérer un suspect menotté.,{quartier},CENTRAL
+FC_DELIVRE,Le suspect a été libéré. Il est toujours recherché.,{quartier},CENTRAL
+FC_AGENT_A_TERRE,"Agent à terre. Unités proches, relevez-le.",{nom}|{quartier},CENTRAL
+FC_BROUILLAGE,"Brouillage détecté. Ils voient nos positions, restez mobiles.",{quartier}|{il_y_a_s},CENTRAL
+FC_EXTRACTION_SIGNALEE,Extraction signalée. Trois quartiers sur vos écrans.,{q1}|{q2}|{q3},CENTRAL
+FC_EXTRACTION_EN_COURS,Extraction en cours. Coupez-leur la route.,{quartier},CENTRAL
+FC_PRIORITE,"Priorité haute, toutes les unités.",,CENTRAL
+FC_CAMERA_LIEU,Caméra d'un commerce : suspect filmé. Le lieu exact est sur vos écrans.,{lieu}|{quartier}|{il_y_a_s},CENTRAL
+FC_CAMERA_CARREFOUR,Caméra de rue : suspect repéré.,{description}|{quartier}|{il_y_a_s},CENTRAL
+FC_COUP_DE_FEU,Coups de feu signalés.,{quartier}|{il_y_a_s},CENTRAL
+FC_RAFALE,Rafale signalée. Arme automatique.,{quartier}|{il_y_a_s},CENTRAL
+FC_TEMOIN,Un témoin appelle et décrit le suspect.,{description}|{quartier}|{il_y_a_s},CENTRAL
+FC_TRACEUR_SAC,Traceur de sac actif.,{quartier}|{il_y_a_s},CENTRAL
+FC_TRACEUR_VOITURE,Traceur de voiture actif.,{quartier}|{il_y_a_s},CENTRAL
+FC_SCAN_PALIER_2,Alerte de palier deux.,,SCANNER
+FC_SCAN_PALIER_3,Alerte de palier trois.,,SCANNER
+FC_SCAN_PALIER_4,Alerte de palier quatre.,,SCANNER

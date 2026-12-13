@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Équipement emporté</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.colonne{position:absolute;top:84px;bottom:80px;display:flex;flex-direction:column;gap:8px}
+.slot{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:4px;background:rgba(11,15,26,.8);border:2px solid rgba(255,255,255,.14);position:relative}
+.slot.choisie{border-color:var(--ambre);box-shadow:0 0 0 3px rgba(255,176,32,.2)}
+.slot .vis{width:120px;height:66px;flex:none;border-radius:4px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;position:relative}
+.slot .k{position:absolute;left:-2px;top:-2px;width:26px;height:24px;border-radius:3px 0 4px 0;background:#fff;color:#0B0F1A;font:700 16px var(--titre);display:flex;align-items:center;justify-content:center}
+.slot b{font:700 22px var(--titre);letter-spacing:.8px;display:block;line-height:1.05}
+.slot .s{color:var(--texte2);font-size:16px;margin-top:3px;display:block}
+.slot .px{margin-left:auto;text-align:right;white-space:nowrap}
+.grp{font:700 16px var(--titre);letter-spacing:2px;color:var(--texte3);margin:6px 2px 0}
+.sac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sac .case{height:118px;flex-direction:column;gap:4px}
+.sac .case .n{font:600 15px var(--corps);color:var(--texte2);text-align:center;line-height:1.1;padding:0 6px}
+.risque{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--bord);align-items:start}
+.risque:last-child{border-bottom:0}
+.risque .ri{width:44px;height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.risque b{font:700 20px var(--titre);letter-spacing:1px}
+.risque p{margin:2px 0 0;color:var(--texte2);font-size:16px;line-height:1.3}
+.arm{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:4px;border:2px solid transparent}
+.arm.eq{border-color:var(--ambre);background:rgba(255,176,32,.08)}
+.arm.vu{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.4)}
+.arm .v{width:100px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
+.cmp{display:grid;grid-template-columns:110px 1fr 70px;gap:6px 10px;align-items:center;font-size:16px}
+.cmp .bb{height:8px;background:var(--creux);border-radius:4px;position:relative}
+.cmp .bb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#fff}
+.cmp .bb u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ambre)}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'ÉQUIPEMENT'}});
+const e=document.getElementById('e');
+e.insertAdjacentHTML('beforeend',`
+<!-- colonne 1 : armes, protection, objets rapides -->
+<div class="colonne" style="left:8px;width:470px">
+ <div class="grp">ARMES · 2 AU PLUS, COUTEAU COMPRIS</div>
+ <div class="slot"><div class="vis"><span class="k">1</span>${arme('couteau',90,'#C9D1E0')}</div><div><b>Couteau « Canif »</b><span class="s">Kit de base · arme de repos, ne rend pas recherché</span></div><div class="px"><span class="etiquette e-propre">gratuit</span></div></div>
+ <div class="slot choisie"><div class="vis"><span class="k">2</span>${arme('mitraillette',100)}</div><div><b>Mitraillette « Guêpe »</b><span class="s">chargeur de 30 · munitions légères</span><span class="s chaud" style="display:flex;align-items:center;gap:5px">${ic('flamme',15)} +4 chaleur par rafale</span></div><div class="px"><div class="chiffre sale" style="font-size:22px">1 600 $</div><span class="t3" style="font-size:14px">argent sale</span></div></div>
+ <div class="grp">PROTECTION</div>
+ <div class="slot"><div class="vis">${ic('gilet',48,'#2F9BFF')}</div><div style="flex:1"><b>Gilet civil +50</b><span class="s">Plaque renforcée 1/5 · +10</span>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:6px">${ic('bouclier',18,'#2F9BFF')}<div style="width:180px;height:12px;background:var(--creux);border-radius:3px"><div style="width:60%;height:12px;background:#2F9BFF;border-radius:3px"></div></div><span class="chiffre" style="font-size:22px">60</span></div></div>
+   <div class="px"><div class="chiffre vert" style="font-size:22px">1 700 $</div><span class="t3" style="font-size:14px">propre</span></div></div>
+ <div class="grp">OBJETS RAPIDES</div>
+ <div class="slot"><div class="vis"><span class="k">G</span>${ic('plaque',40,'#2F9BFF')}<span class="qte" style="position:absolute;right:6px;bottom:2px;font:700 20px var(--titre)">1</span></div><div><b>Plaque de rechange</b><span class="s">+25 de bouclier en 3 s</span></div><div class="px"><div class="chiffre vert" style="font-size:22px">150 $</div></div></div>
+ <div class="slot"><div class="vis"><span class="k">H</span>${ic('soin',40)}</div><div><b>Soins (automatique)</b><span class="s">H prend le soin du sac qui ne gaspille rien</span></div></div>
+ <div class="grp">MUNITIONS</div>
+ <div class="slot"><div class="vis" style="flex-direction:column;gap:2px"><span class="chiffre" style="font-size:28px">36</span><span class="t3" style="font-size:14px">LÉGÈRES</span></div><div style="flex:1"><b>Réserve légère</b><span class="s">36 offertes · + une boîte de 36 pour 60 $</span></div><div class="px"><span class="etiquette e-propre">gratuit</span></div></div>
+ <div class="slot" style="opacity:.65"><div class="vis" style="flex-direction:column;gap:2px"><span class="chiffre" style="font-size:28px">0</span><span class="t3" style="font-size:14px">LOURDES</span></div><div style="flex:1"><b>Réserve lourde</b><span class="s">pour pompe, assaut, précision</span></div></div>
+</div>
+
+<!-- colonne 2 : personnage, sac, poche sûre -->
+<div class="colonne" style="left:488px;width:520px">
+ <div class="panneau" style="height:430px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 92%,rgba(255,122,61,.35),rgba(11,15,26,.8) 60%)">
+  <div class="abs" style="left:156px;top:14px">${perso('voleur',420)}</div>
+  <div class="abs" style="left:14px;top:12px"><div class="titre" style="font-size:22px">Ahrmad#4821</div><div class="t2" style="font-size:16px">Voleur · niveau 9</div></div>
+  <div class="abs" style="right:14px;top:14px;text-align:right"><div class="t3" style="font-size:14px">VIE</div><div class="chiffre vert" style="font-size:26px">100</div><div class="t3" style="font-size:14px;margin-top:4px">BOUCLIER</div><div class="chiffre bleu" style="font-size:26px">60</div><div class="t3" style="font-size:14px;margin-top:4px">ENDURANCE</div><div class="chiffre" style="font-size:26px">50</div></div>
+ </div>
+ <div class="panneau"><div class="ph"><h3>${ic('sac',22)}Sac à dos <span class="t3" style="font:600 18px var(--corps);letter-spacing:0">· 4 / 6 cases</span></h3><span class="t3" style="font-size:15px">l'argent ne prend pas de case</span></div>
+  <div class="pc"><div class="sac">
+   <div class="case">${ic('pansement',40,'#FFFFFF')}<span class="n">Pansement +15</span><span class="qte">×3</span></div>
+   <div class="case">${ic('seringue',40,'#3DDC5A')}<span class="n">Auto-injecteur +35</span><span class="qte">×2</span></div>
+   <div class="case">${ic('seringue',40,'#FFB020')}<span class="n">Dose de relevage</span><span class="qte">×1</span></div>
+   <div class="case">${ic('pdb',40,'#C9D1E0')}<span class="n">Pied-de-biche</span></div>
+   <div class="case vide"><span class="n t3">libre pour<br>le butin</span></div>
+   <div class="case vide"><span class="n t3">libre pour<br>le butin</span></div>
+  </div></div></div>
+ <div class="slot" style="border-color:#E7C55A;background:linear-gradient(90deg,rgba(231,197,90,.16),rgba(11,15,26,.8))"><div class="vis" style="width:80px">${ic('poche',40,'#E7C55A')}</div><div style="flex:1"><b style="color:#E7C55A">POCHE SÛRE</b><span class="s">Crochets de précision · revient toujours avec toi</span></div>${ic('crochet',34,'#FFFFFF')}</div>
+</div>
+
+<!-- colonne 3 : plafond et risque -->
+<div class="colonne" style="left:1018px;width:450px">
+ <div class="panneau"><div class="ph"><h3>Valeur emportée</h3><span class="chiffre" style="font-size:30px">4 740 <span class="t3" style="font-size:22px">/ 5 500 $</span></span></div>
+  <div class="pc">
+   <div style="display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--creux)">
+    <i style="width:29%;background:#D9A441"></i><i style="width:31%;background:#2F9BFF;border-left:2px solid #0B0F1A"></i><i style="width:3%;background:#5FB4FF;border-left:2px solid #0B0F1A"></i><i style="width:10%;background:#3DDC5A;border-left:2px solid #0B0F1A"></i><i style="width:13%;background:#C9D1E0;border-left:2px solid #0B0F1A"></i>
+   </div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:15px" class="t2"><span><b style="color:#D9A441">■</b> arme 1 600</span><span><b class="bleu">■</b> gilet 1 700</span><span><b style="color:#5FB4FF">■</b> G 150</span><span><b class="vert">■</b> soins 610</span><span><b style="color:#C9D1E0">■</b> outils 680</span></div>
+   <div class="ligne" style="margin-top:10px;font-size:16px"><span class="t2">Kit de base et voiture : hors plafond</span><span class="t3">niv. 10 → 6 000 $</span></div>
+  </div></div>
+ <div class="panneau"><div class="ph"><h3>${ic('alerte',22,'#FF6B6B')}Ce que tu risques</h3><span class="chiffre rouge" style="font-size:24px">4 740 $ en jeu</span></div>
+  <div class="pc" style="padding-top:2px">
+   <div class="risque"><div class="ri" style="background:rgba(61,220,90,.15)">${ic('check',26,'#3DDC5A')}</div><div><b class="vert">EXTRAIT</b><p>Tout revient dans ta réserve, plus ton butin en argent sale.</p></div></div>
+   <div class="risque"><div class="ri" style="background:rgba(255,176,32,.15)">${ic('menottes',26,'#FFB020')}</div><div><b class="ambre">ARRÊTÉ</b><p>Tu gardes tes 2 armes, ton gilet et sa plaque. Saisis : 90 % du butin, les soins, les outils, la plaque de rechange.</p></div></div>
+   <div class="risque"><div class="ri" style="background:rgba(255,107,107,.15)">${ic('sac',26,'#FF6B6B')}</div><div><b class="rouge">À TERRE ET TUÉ</b><p>Ton sac tombe et reste 4 min au sol : ton équipe peut le reprendre, un policier le saisit.</p></div></div>
+   <div class="risque"><div class="ri" style="background:rgba(255,107,107,.15)">${ic('horloge',26,'#FF6B6B')}</div><div><b class="rouge">PAS SORTI À 45:00</b><p>Tout ce que tu as emporté est perdu, sauf la poche sûre.</p></div></div>
+  </div></div>
+ <div class="panneau"><div class="ph"><h3>${ic('epingle',22,'#FF7A3D')}Au départ</h3><span class="t3" style="font-size:15px">point d'entrée tiré au hasard</span></div>
+  <div class="pc" style="display:flex;flex-direction:column;gap:8px">
+   <div class="ligne"><span class="t2">Chaleur</span><div style="display:flex;align-items:center;gap:10px;width:200px"><div style="flex:1">${chaleur(0)}</div><span class="chiffre" style="font-size:22px">0</span></div></div>
+   <div class="ligne"><span class="t2">Voiture posée à côté de toi</span><span style="display:flex;align-items:center;gap:6px">${ic('voiture',20,'#FF7A3D')}Violane Riff</span></div>
+   <div class="ligne"><span class="t2">Arme à feu sortie dehors</span><span class="chaud">= recherché</span></div>
+  </div></div>
+</div>
+
+<!-- colonne 4 : choisir l'arme 2 dans la réserve -->
+<div class="colonne" style="right:0;width:440px">
+ <div class="panneau" style="flex:1;display:flex;flex-direction:column;background:var(--panneau-fort)"><div class="ph"><h3>Arme 2 · ta réserve</h3><span class="t3" style="font-size:15px">Entrée · équiper</span></div>
+  <div class="pc" style="display:flex;flex-direction:column;gap:4px;padding-top:8px">
+   <div class="arm"><div class="v">${arme('pistolet',58)}</div><div style="flex:1"><b style="font:700 18px var(--titre);letter-spacing:.3px;white-space:nowrap">Pistolet « Furet 9 »</b><div class="t3" style="font-size:15px">kit de base</div></div><span class="etiquette e-propre">gratuit</span></div>
+   <div class="arm eq"><div class="v">${arme('mitraillette',92)}</div><div style="flex:1"><b style="font:700 18px var(--titre);letter-spacing:.3px;white-space:nowrap">Mitraillette « Guêpe »</b><div class="t3" style="font-size:15px">×1 · équipée</div></div>${ic('check',22,'#FFB020')}</div>
+   <div class="arm vu"><div class="v">${arme('pompe',100)}</div><div style="flex:1"><b style="font:700 18px var(--titre);letter-spacing:.3px;white-space:nowrap">Fusil à pompe « Bélier »</b><div class="t3" style="font-size:15px">×1 · 2 200 $</div></div></div>
+   <div class="arm"><div class="v">${arme('pistolet_lourd',64)}</div><div style="flex:1"><b style="font:700 18px var(--titre);letter-spacing:.3px;white-space:nowrap">Pistolet lourd « Taureau »</b><div class="t3" style="font-size:15px">×2 · 900 $</div></div></div>
+   <div class="arm" style="opacity:.6"><div class="v">${arme('assaut',100,'#8E99B0')}</div><div style="flex:1"><b style="font:700 18px var(--titre);letter-spacing:.3px;white-space:nowrap">Fusil d'assaut « Corsaire »</b><div class="t3" style="font-size:15px">marché noir · 3 800 $</div></div><span class="etiquette e-ferme">${ic('cadenas',14)} niv. 10</span></div>
+  </div>
+  <div style="margin-top:auto;border-top:1px solid var(--bord)" class="pc">
+   <div class="ligne" style="margin-bottom:10px"><span class="titre" style="font-size:18px">Bélier <span class="t3">contre</span> Guêpe</span><span style="font-size:16px;display:flex;align-items:center;gap:6px" class="t2"><i style="display:inline-block;width:4px;height:16px;background:var(--ambre)"></i> = Guêpe</span></div>
+   <div class="cmp">
+    <span class="t2">Dégâts / tir</span><span class="bb"><i style="width:80%"></i><u style="left:12%"></u></span><span class="chiffre vert" style="font-size:20px">8×7</span>
+    <span class="t2">Cadence</span><span class="bb"><i style="width:11%"></i><u style="left:100%"></u></span><span class="chiffre rouge" style="font-size:20px">1,1/s</span>
+    <span class="t2">Portée</span><span class="bb"><i style="width:33%"></i><u style="left:42%"></u></span><span class="chiffre rouge" style="font-size:20px">20 m</span>
+    <span class="t2">Chaleur</span><span class="bb"><i style="width:20%;background:#FF7A3D"></i><u style="left:40%"></u></span><span class="chiffre vert" style="font-size:20px">+2/tir</span>
+   </div>
+   <div class="ligne" style="margin-top:12px;font-size:16px"><span class="t2">Valeur emportée avec le Bélier</span><span class="chiffre ambre" style="font-size:22px">5 340 / 5 500 $</span></div>
+  </div>
+ </div>
+</div>
+`);
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+Name,metier,a_role,groupe_repliques
+GERANT_SUPERETTE,"gérant ou gérante de supérette",1,GERANT_SUPERETTE
+BURALISTE,"buraliste",1,BURALISTE
+BARMAN,"barman ou barmaid",1,BARMAN
+SERVEUR,"serveur ou serveuse en terrasse",0,SERVEUR
+PHARMACIEN,"pharmacien ou pharmacienne",1,PHARMACIEN
+CAISSIER_STATION,"caissier ou caissière de station-service",1,CAISSIER_STATION
+EQUIPIER_DRIVE,"équipier du restaurant rapide",0,EQUIPIER_DRIVE
+GUICHETIER,"guichetier ou guichetière de banque",1,GUICHETIER
+BIJOUTIER,"bijoutier ou bijoutière",1,BIJOUTIER
+ARMURIER,"armurier ou armurière",1,ARMURIER
+VENDEUR,"vendeur ou vendeuse de la boutique",0,VENDEUR
+GARAGISTE,"garagiste",0,GARAGISTE
+CLIENT,"client d'un commerce",0,CLIENT
+VIGILE,"vigile, garde de sécurité",0,VIGILE
+POLICIER_IA,"policier en patrouille",0,POLICIER_IA
+POLICIER_IA_POSTE,"policier en faction devant un lieu",0,POLICIER_IA_POSTE
+MILLIARDAIRE,"propriétaire du yacht",0,MILLIARDAIRE
+SAUVETEUR,"sauveteur de la plage",0,SAUVETEUR
+CENTRAL,"opérateur du central radio de la police",0,CENTRAL
+CIVIL_SANS_ABRI,"personne sans abri",0,SANS_ABRI
+CIVIL_TOURISTE,"touriste qui visite la ville",0,TOURISTE
+CIVIL_LIVREUR,"livreur pressé",0,LIVREUR
+CIVIL,"passant (registre et répliques tirés selon l'âge)",0,CIVIL_PAR_AGE

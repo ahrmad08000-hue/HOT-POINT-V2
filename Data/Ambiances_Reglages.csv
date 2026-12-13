@@ -1,0 +1,27 @@
+Name,valeur,notes
+cartes,L_VilleNeuve,cartes où les ambiances démarrent seules (séparées par |)
+dossier_sons,/Game/Sons/Ambiances,où Tools/ambiances/importer_unreal.py range les sons
+cible_lufs,-23,sonie de référence des sons préparés (EBU R 128) ; chaque son est ramené à ce niveau avant volume_db
+volume_general_db,0,volume de toutes les ambiances (console : HotPoint.Ambiance.Volume)
+fondu_zone_m,35,fondu d'un quartier à l'autre de part et d'autre du bord (≈ une demi-rue ; îlots de 58 à 120 m)
+mise_a_jour_s,0.1,calcul des gains 10 fois par seconde
+lissage_s,1.2,temps de réponse des volumes (un fond ne saute jamais)
+seuil_arret_db,-60,sous ce gain une boucle s'arrête (la voix est rendue)
+interieur_gain,0.3,la ville entendue dedans (-10,5 dB ; doc Unreal « Ambient Zones » : volume extérieur 0,5)
+interieur_passe_bas_hz,900,et sourde (L.A. Noire étouffe au-dessus de 1,2 kHz ; un mur coupe surtout les aigus)
+toit_gain,0.35,la pluie sur le toit quand on n'est pas au dernier étage
+altitude_vent_m,30,hauteur au-dessus de la rue où le vent est plein (toits)
+altitude_passe_bas_hz,2500,la rue entendue des toits (Prototype)
+reaction_rayon_m,120,rayon où la faune et la foule se taisent après un bruit fort
+reaction_duree_s,25,temps du silence (retour progressif)
+reaction_gain,0.1,niveau juste après le bruit (-20 dB)
+sondes_s,0.25,8 rayons horizontaux et 1 vers le haut tous les quarts de seconde (écho)
+sondes_portee_m,30,portée des rayons
+ruelle_largeur_m,9,deux murs opposés à moins de 9 m : ruelle
+rue_largeur_m,26,à moins de 26 m : rue bordée d'immeubles
+couvert_hauteur_m,16,un plafond à moins de 16 m dehors : sous un pont ou dans un tunnel
+echo_tenue_s,0.6,un écho doit tenir 0,6 s avant d'être appliqué (pas de clignotement)
+tonnerre_distance_min_m,400,
+tonnerre_distance_max_m,4000,le tonnerre arrive 1,2 à 12 s après l'éclair (343 m/s)
+cloche_intervalle_s,2.4,entre deux coups de cloche
+max_voix,14,voix des ambiances au plus (Unreal : 32 canaux par défaut ; les sons du jeu passent avant : priorité 0,6 et 0,4)

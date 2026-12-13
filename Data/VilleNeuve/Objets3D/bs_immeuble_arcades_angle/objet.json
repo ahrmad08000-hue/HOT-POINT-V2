@@ -1,0 +1,74 @@
+{
+ "source": {
+  "id": 27431,
+  "titre": "City Building Template with Colonnade",
+  "auteur": "Simon_M",
+  "licence": "CC0",
+  "url": "https://blendswap.com/blend/27431",
+  "fichier": "27431_arcades/City Building Template with Colonnade.blend"
+ },
+ "attribution": "CC0 : pas d'obligation de citer (merci quand même à l'auteur)",
+ "glb": "Data/VilleNeuve/Objets3D/bs_immeuble_arcades_angle/objet.glb",
+ "triangles": 19999,
+ "triangles_avant_allegement": 47699,
+ "sommets": 23160,
+ "dimensions_m": {
+  "x": 16.425,
+  "y": 16.317,
+  "z": 26.153
+ },
+ "avant": "+X",
+ "haut": "+Z",
+ "orientation": "+X : façade à arcades ; -Y : seconde façade à arcades (immeuble d'angle) ; +Y et -X : murs aveugles",
+ "origine": "centre de la boîte en X et Y, base à z = 0",
+ "echelle_appliquee": 1.0,
+ "rotation_z_deg": 90,
+ "materiaux": [
+  {
+   "nom": "immeuble_arcades_angle_murs",
+   "metal": 0.0,
+   "rugosite": 0.85,
+   "couleur": "#E8D9BC"
+  },
+  {
+   "nom": "immeuble_arcades_angle_toit",
+   "metal": 0.0,
+   "rugosite": 0.9,
+   "couleur": "#D9C7A5"
+  },
+  {
+   "nom": "immeuble_arcades_angle_piliers",
+   "metal": 0.0,
+   "rugosite": 0.8,
+   "couleur": "#EFE6D2"
+  },
+  {
+   "nom": "immeuble_arcades_angle_vitres",
+   "metal": 0.0,
+   "rugosite": 0.12,
+   "couleur": "#2C3640"
+  },
+  {
+   "nom": "immeuble_arcades_angle_cadres",
+   "metal": 0.0,
+   "rugosite": 0.5,
+   "couleur": "#F2EFE8"
+  }
+ ],
+ "materiaux_dans_glb": [
+  "immeuble_arcades_angle_cadres",
+  "immeuble_arcades_angle_murs",
+  "immeuble_arcades_angle_piliers",
+  "immeuble_arcades_angle_toit",
+  "immeuble_arcades_angle_vitres"
+ ],
+ "retire": [
+  "Camera.002 (camera)",
+  "Plane.001 (mesh)",
+  "building (mesh)"
+ ],
+ "notes": [
+  "couleurs neutres prévues pour être teintées par la carte ; pas de coordonnées de texture d'origine"
+ ],
+ "preparation": "Tools/ville_neuve/blendswap_preparer.py (Blender 5.2, sans exécuter les scripts du fichier)"
+}

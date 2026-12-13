@@ -1,0 +1,4 @@
+# Banques faites par Tools/sons_voitures/construire_banques.py a partir du pack du createur (PACK_CONDUITE\SONS) :
+# hors Git, comme les packs (ARCHITECTURE.md section 1) ; on les refait sur chaque PC avec cet outil.
+*
+!.gitignore

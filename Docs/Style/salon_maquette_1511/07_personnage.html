@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Personnage</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.cats{position:absolute;left:8px;top:84px;width:290px;height:916px;background:var(--panneau);border:1px solid var(--bord);border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.cat{display:flex;align-items:center;gap:12px;height:54px;padding:0 12px;border-radius:4px;font:700 21px var(--titre);letter-spacing:1px;color:var(--texte2)}
+.cat.actif{background:rgba(255,176,32,.14);color:#fff;box-shadow:inset 5px 0 0 var(--ambre)}
+.cat .n{margin-left:auto;font:600 15px var(--corps);color:var(--texte3)}
+.sep{font:700 14px var(--titre);letter-spacing:2px;color:var(--texte3);padding:10px 12px 2px}
+.podium{position:absolute;left:306px;top:84px;width:640px;height:916px;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse at 50% 88%,rgba(255,122,61,.4),rgba(11,15,26,.3) 50%),linear-gradient(180deg,rgba(26,30,44,.9),rgba(14,17,26,.95))}
+.droite{position:absolute;right:0;top:84px;width:966px;height:916px;display:flex;flex-direction:column;gap:8px}
+.tg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.it{position:relative;height:132px;border-radius:4px;background:rgba(11,15,26,.8);border:2px solid rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.it .nom{font:600 14px var(--corps);color:var(--texte2);text-align:center;line-height:1.1}
+.it.sel{border-color:var(--ambre);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
+.it.ferme{opacity:.5}
+.it .c{position:absolute;right:5px;top:5px}
+.rec{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rc{position:relative;height:150px;border-radius:4px;background:rgba(11,15,26,.8);border:2px solid rgba(231,197,90,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+.rc.ferme{border:2px dashed rgba(255,255,255,.2)}
+.rc .nom{font:700 16px var(--titre);letter-spacing:.4px;text-align:center;line-height:1.05}
+.rc .s{font-size:14px;color:var(--texte3);text-align:center;line-height:1.1}
+.carac{display:grid;grid-template-columns:150px repeat(5,1fr) 30px;gap:5px;align-items:center;font-size:17px;margin-bottom:16px}
+.carac i{height:12px;border-radius:2px;background:var(--creux);display:block}
+.carac i.on{background:var(--chaleur)}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'PERSONNAGE'}});
+const e=document.getElementById('e');
+const T=(c,nom,src,cl,coin)=>`<div class="it${cl?' '+cl:''}">${coin?`<span class="c">${coin}</span>`:''}${ic('haut_v',56,c)}<div class="nom">${nom}</div><span class="t3" style="font-size:14px">${src}</span></div>`;
+const R=(icone,coul,nom,s,ferme,prog)=>`<div class="rc${ferme?' ferme':''}">${ic(icone,50,ferme?'#5A6378':coul)}<div class="nom" style="${ferme?'color:var(--texte3)':''}">${nom}</div><div class="s">${s}</div>${prog!==undefined?`<div class="barre" style="width:80%;height:6px;margin-top:2px"><i style="width:${prog}%;background:#E7C55A"></i></div>`:''}</div>`;
+const carac=(nom,n,t)=>`<div class="carac"><span class="t2">${nom}</span>${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}<span class="chiffre" style="font-size:20px;text-align:right">${n}</span></div>`;
+e.insertAdjacentHTML('beforeend',`
+<div class="cats">
+ <div class="sep">TENUE</div>
+ <div class="cat">${ic('tete',24)}TÊTE<span class="n">7</span></div>
+ <div class="cat actif">${ic('haut_v',24)}HAUT<span class="n">9</span></div>
+ <div class="cat">${ic('bas_v',24)}BAS<span class="n">6</span></div>
+ <div class="cat">${ic('chaussure',24)}CHAUSSURES<span class="n">5</span></div>
+ <div class="cat">${ic('masque',24)}MASQUE<span class="n">4</span></div>
+ <div class="cat">${ic('montre',24)}ACCESSOIRES<span class="n">8</span></div>
+ <div class="sep">RÉCOMPENSES</div>
+ <div class="cat">${ic('tatouage',24,'#E7C55A')}TATOUAGES<span class="n">2</span></div>
+ <div class="cat">${ic('plaqueauto',24,'#E7C55A')}PLAQUES<span class="n">1</span></div>
+ <div class="cat" style="opacity:.55">${ic('brassard',24)}BRASSARDS<span class="n">police</span></div>
+ <div class="sep">CORPS</div>
+ <div class="cat">${ic('personne',24)}PEAU ET TAILLE<span class="n">1 seule fois</span></div>
+ <div style="margin-top:auto;padding:10px;border-radius:4px;background:rgba(255,122,61,.1);font-size:15px;line-height:1.3" class="t2">${ic('flamme',16,'#FF7A3D')} Change de haut après un coup : la police cherche la tenue signalée et te repère <b class="chaud">2 fois moins vite</b>.</div>
+</div>
+
+<div class="podium">
+ <svg class="abs" style="left:0;top:0" width="640" height="916"><ellipse cx="320" cy="842" rx="230" ry="40" fill="#141826" stroke="rgba(255,176,32,.6)" stroke-width="3"/></svg>
+ <div class="abs" style="left:126px;top:62px">${perso('voleur',800)}</div>
+ <div class="abs" style="left:16px;top:14px"><div class="titre" style="font-size:30px">Ahrmad#4821</div><div class="t2">Voleur · niveau 9 · « Fantôme » en vue</div></div>
+ <div class="abs" style="left:376px;top:520px;width:64px;height:64px;border-radius:32px;border:3px solid #E7C55A;background:rgba(11,15,26,.75);display:flex;align-items:center;justify-content:center">${ic('tatouage',34,'#E7C55A')}</div>
+ <div class="abs" style="left:448px;top:530px;font:600 15px var(--corps);color:#E7C55A;width:130px">Hirondelle<br><span class="t3">avant-bras</span></div>
+ <div class="abs" style="right:16px;top:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="touche" style="height:30px">F2</span><span class="t3" style="font-size:14px;text-align:right">montrer ton profil<br>en partie</span></div>
+ <div class="abs" style="left:0;right:0;bottom:14px;text-align:center" class="t3"><span class="t3" style="font-size:15px">Q / D tourner · molette zoom</span></div>
+</div>
+
+<div class="droite">
+ <div class="panneau"><div class="ph"><h3>${ic('haut_v',22)}Haut</h3><span class="t3" style="font-size:15px">les tenues n'ont aucun effet sur le jeu</span></div>
+  <div class="pc"><div class="tg">
+   ${T('#2B2F3A','Blouson + sweat','porté','sel',ic('check',18,'#FFB020'))}
+   ${T('#FF7A3D','Sweat orange','boutique')}
+   ${T('#2F6FD6','Survêtement bleu','boutique')}
+   ${T('#3E4A2F','Veste kaki','contrat')}
+   ${T('#7A2E2E','Doudoune rouge','niveau 10','ferme',ic('cadenas',16,'#8E99B0'))}
+   ${T('#E86BD0','Chemise à fleurs','niveau 15','ferme',ic('cadenas',16,'#8E99B0'))}
+  </div></div></div>
+
+ <div class="panneau"><div class="ph"><h3>${ic('tatouage',22,'#E7C55A')}<span style="color:#E7C55A">Récompenses visibles</span></h3><span class="t3" style="font-size:15px">gagnées aux seuils du profil · rien ne s'achète</span></div>
+  <div class="pc"><div class="rec">
+   ${R('menottes','#E7C55A','Chaîne brisée','tatouage · Casier 2')}
+   ${R('tatouage','#E7C55A','Hirondelle','tatouage · Cavale 3')}
+   ${R('plaqueauto','#E7C55A','Plaque argentée','plaque · Gros coups 2')}
+   ${R('plaqueauto','#E7C55A','Plaque dorée','Gros coups 3 · 41 200 / 60 000 $',true,69)}
+   ${R('etoile','#E7C55A','Étoile du fantôme','Discrétion 4 · 62 / 100 vols',true,62)}
+  </div></div></div>
+
+ <div class="panneau" style="flex:1;display:grid;grid-template-columns:1fr 330px">
+  <div style="border-right:1px solid var(--bord)"><div class="ph"><h3>${ic('personne',22)}Profil</h3><span class="t3" style="font-size:15px">rempli par tes actes</span></div>
+   <div class="pc" style="padding-top:12px">
+    ${carac('Casier',2)}${carac('Gros coups',2)}${carac('Violence',1)}${carac('Loyauté',4)}${carac('Cavale',3)}${carac('Discrétion',3)}
+   </div></div>
+  <div><div class="ph"><h3>Titres</h3></div>
+   <div class="pc" style="display:flex;flex-direction:column;gap:10px;font-size:16px">
+    <div class="t2">Un seul porteur par ville, perdu dès que quelqu'un fait mieux.</div>
+    <div class="ligne"><span>${ic('trophee',18,'#E7C55A')} Fantôme</span><span class="t3">n°4 · 62 vols</span></div>
+    <div class="ligne"><span class="t3">${ic('trophee',18)} Chef de la ville</span><span class="t3">n°31</span></div>
+    <div class="ligne"><span class="t3">${ic('trophee',18)} Terreur de la ville</span><span class="t3">—</span></div>
+    <div style="margin-top:8px;padding:10px;border-radius:4px;background:rgba(231,197,90,.1);color:#E7C55A;font-size:15px;line-height:1.3">Prochain seuil : Gros coups 3 → plaque dorée, encore 18 800 $ extraits.</div>
+   </div></div>
+ </div>
+</div>
+`);
+</script>
+</body></html>

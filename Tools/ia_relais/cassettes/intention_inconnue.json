@@ -1,0 +1,14 @@
+{
+ "nom": "intention_inconnue",
+ "texte": "{\"replique\": \"Tiens, prends tout.\", \"geste\": \"DANSE\", \"intention\": \"DONNER\"}",
+ "usage": {
+  "input_tokens": 900,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 2500,
+  "output_tokens": 45
+ },
+ "stop_reason": "end_turn",
+ "categorie": null,
+ "delai_premier_s": 0.8,
+ "morceau": 7
+}

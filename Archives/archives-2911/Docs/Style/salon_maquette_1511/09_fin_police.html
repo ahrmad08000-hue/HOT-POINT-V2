@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Fin de partie — policier</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.bandeau{position:absolute;left:0;top:76px;width:1920px;height:164px;display:grid;grid-template-columns:600px 1fr 470px;background:linear-gradient(90deg,rgba(47,155,255,.28),rgba(11,15,26,.9) 40%,rgba(11,15,26,.9));border-bottom:1px solid var(--bord)}
+.k{position:absolute;top:248px;height:552px;background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.l{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:17px}
+.l:last-child{border-bottom:0}
+.l .m{margin-left:auto;font:700 22px var(--titre);white-space:nowrap}
+.arr{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:4px;background:rgba(255,255,255,.04);margin-bottom:8px}
+.arr .av{width:64px;height:64px;border-radius:4px;overflow:hidden;background:#1B2233;display:flex;justify-content:center;align-items:flex-start}
+.eqp{position:absolute;left:8px;right:8px;top:808px;height:192px;display:grid;grid-template-columns:repeat(4,1fr) 470px;gap:8px}
+.mb{background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;gap:12px;padding:12px;overflow:hidden}
+.mb .av{width:90px;height:168px;border-radius:4px;overflow:hidden;background:#1B2233;display:flex;justify-content:center;align-items:flex-start;flex:none}
+.etat{font:700 22px var(--titre);letter-spacing:1.5px}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'police',bas:false,haut:{policeOuverte:true,sansOnglets:'Fin de service · Ville · 45:00',niveau:7,grade:'BRIGADIER',xp:'1 878 / 2 300 XP',xpPct:82,propre:'5 861'}});
+const e=document.getElementById('e');
+const mb=(type,num,coul,nom,etat,ec,lignes)=>`<div class="mb"><div class="av">${perso(type,330)}</div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:8px"><span class="membre" style="height:auto;padding:0;background:none"><span class="num" style="background:${coul}">${num}</span></span><b style="font-size:19px">${nom}</b></div><span class="etat" style="color:${ec}">${etat}</span>${lignes}</div></div>`;
+const A=(type,nom,detail,etat,ec)=>`<div class="arr"><div class="av">${perso(type,180)}</div><div><b style="font-size:19px">${nom}</b><div class="t3" style="font-size:15px">${detail}</div></div><span class="etiquette ${ec}">${etat}</span></div>`;
+e.insertAdjacentHTML('beforeend',`
+<div class="bandeau">
+ <div style="display:flex;align-items:center;gap:18px;padding:0 24px">
+  <div style="width:96px;height:96px;border-radius:50%;background:var(--bleu);display:flex;align-items:center;justify-content:center">${ic('insigne',58,'#0B0F1A')}</div>
+  <div><div class="titre bleu" style="font-size:60px;line-height:.95;letter-spacing:3px">FIN DE SERVICE</div><div class="t2" style="font-size:19px">2 arrestations confirmées · 2 106 $ de butin repris</div></div>
+ </div>
+ <div style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 30px">
+  <div class="ligne"><span class="titre" style="font-size:30px;letter-spacing:2px">LES VOLEURS L'EMPORTENT</span><span class="t2">sans bonus de victoire, tout le reste est gardé</span></div>
+  <div style="display:flex;height:34px;border-radius:4px;overflow:hidden;font:700 20px var(--titre)">
+   <div style="width:56.4%;background:var(--chaleur);color:#0B0F1A;display:flex;align-items:center;padding:0 12px;gap:8px">${ic('masque',20)} 9 450 $ extraits</div>
+   <div style="flex:1;background:var(--bleu);color:#0B0F1A;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;gap:8px">7 300 $ saisis et primes ${ic('insigne',20)}</div>
+  </div>
+ </div>
+ <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 20px;border-left:1px solid var(--bord)">
+  <div class="ligne"><span class="t2">Ta part du total police</span><span class="chiffre" style="font-size:28px">3 106 $</span></div>
+  <div class="ligne"><span class="t2">Meilleur policier</span><span class="chiffre bleu" style="font-size:28px">TOI</span></div>
+ </div>
+</div>
+
+<div class="k" style="left:8px;width:460px">
+ <div class="ph"><h3>${ic('menottes',22,'#2F9BFF')}Arrestations</h3><span class="chiffre bleu" style="font-size:28px">2</span></div>
+ <div class="pc">
+  ${A('cagoule','Nox','palier 3 · menotté 39:40 · 486 $ saisis','CONFIRMÉE','e-bleu')}
+  ${A('survet','Vipère <span class="chaud" style="font-size:15px">n°1 des recherchés</span>','palier 4 · 1 620 $ saisis · prime 900 $','CONFIRMÉE','e-bleu')}
+  ${A('voleuse','Kali','palier 2 · libérée par un voleur à 0:12','ANNULÉE','e-danger')}
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);font-size:16px;line-height:1.35" class="t2"><span class="t2">Une arrestation ne compte qu'à la fin des 2 min 30 : garder le menotté rapporte, le laisser seul est un pari.</span></div>
+</div>
+
+<div class="k" style="left:476px;width:500px">
+ <div class="ph"><h3>${ic('etoile',22,'#2F9BFF')}Expérience</h3><span class="chiffre bleu" style="font-size:28px">+3 928</span></div>
+ <div class="pc" style="padding-top:2px">
+  <div class="l"><span class="t2">Nox · 400 + 100 par palier</span><span class="m">700</span></div>
+  <div class="l"><span class="t2">Vipère · 400 + 100 par palier</span><span class="m">800</span></div>
+  <div class="l"><span class="t2 chaud">Prime du n°1 · moitié en XP</span><span class="m chaud">450</span></div>
+  <div class="l"><span class="t2">Butin repris · 1 XP pour 2 $</span><span class="m">1 053</span></div>
+  <div class="l"><span class="t2">Poursuite gagnée</span><span class="m">300</span></div>
+  <div class="l"><span class="t2">Collègue relevé · 2 scènes relevées</span><span class="m">175</span></div>
+  <div class="l"><span class="t2">Temps de service · 45 min</span><span class="m">450</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);background:linear-gradient(90deg,rgba(47,155,255,.18),transparent)">
+  <div class="ligne"><div style="display:flex;align-items:center;gap:12px"><div class="hexa" style="width:58px;height:62px;font-size:30px">7</div><div><div class="titre bleu" style="font-size:30px;line-height:1">NIVEAU 7 !</div><div class="t2" style="font-size:16px">+1 point de compétence</div></div></div><div style="text-align:right;font-size:16px" class="t2">Rangée 2 ouverte : zone serrée,<br>herses, plaques ajustées…</div></div>
+  <div class="barre" style="height:12px;margin-top:12px"><i style="width:82%;background:var(--bleu)"></i></div>
+  <div class="ligne t3" style="font-size:14px;margin-top:4px"><span>1 878 / 2 300 XP</span><span>niveau 8</span></div>
+ </div>
+</div>
+
+<div class="k" style="left:984px;width:440px">
+ <div class="ph"><h3>${ic('billet',22,'#3DDC5A')}Solde et primes</h3><span class="chiffre vert" style="font-size:28px">+1 061 $</span></div>
+ <div class="pc" style="padding-top:2px">
+  <div class="l"><span class="t2">Solde de service · brigadier</span><span class="m">400 $</span></div>
+  <div class="l"><span class="t2">Prime de Vipère · partagée à 2</span><span class="m chaud">450 $</span></div>
+  <div class="l"><span class="t2">Part des saisies · 10 %</span><span class="m">211 $</span></div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>${ic('insigne',22,'#E7C55A')}<span style="color:#E7C55A">Points de service</span></h3><span class="chiffre" style="font-size:26px;color:#E7C55A">+54</span></div>
+ <div class="pc">
+  <div class="ligne" style="font-size:17px"><span>Brigadier</span><span class="t3">Brigadier-chef à 250</span></div>
+  <div class="barre" style="height:12px;margin-top:8px"><i style="width:74%;background:#E7C55A"></i></div>
+  <div class="t3" style="font-size:15px;margin-top:6px">186 / 250 · arrestations 20, butin 21, aides 4, appels 9</div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord)">
+  <div class="ligne"><span class="t2">Budget du commissariat</span><span class="chiffre" style="font-size:22px">66 406 <span class="t3">/ 100 000 $</span></span></div>
+  <div class="barre" style="height:10px;margin-top:8px"><i style="width:66%;background:var(--bleu)"></i></div>
+  <div class="t3" style="font-size:14px;margin-top:6px">Tes saisies y ajoutent 2 106 $. À 100 000 $ : « opération du soir », solde ×1,5 pendant 1 h pour toute la police.</div>
+ </div>
+</div>
+
+<div class="k" style="right:8px;width:470px">
+ <div class="ph"><h3>${ic('radio',22,'#2F9BFF')}Ton service</h3></div>
+ <div class="pc" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  <div style="padding:12px;border-radius:4px;background:rgba(255,255,255,.05)"><div class="t3" style="font-size:14px">APPELS TRAITÉS</div><div class="chiffre" style="font-size:36px">9</div></div>
+  <div style="padding:12px;border-radius:4px;background:rgba(255,255,255,.05)"><div class="t3" style="font-size:14px">POURSUITES GAGNÉES</div><div class="chiffre" style="font-size:36px">1</div></div>
+  <div style="padding:12px;border-radius:4px;background:rgba(255,255,255,.05)"><div class="t3" style="font-size:14px">TIRS SUR UN « À INTERPELLER »</div><div class="chiffre vert" style="font-size:36px">0</div></div>
+  <div style="padding:12px;border-radius:4px;background:rgba(255,255,255,.05)"><div class="t3" style="font-size:14px">CIVILS SECOURUS</div><div class="chiffre" style="font-size:36px">2</div></div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>${ic('trophee',22,'#E7C55A')}<span style="color:#E7C55A">Récompenses</span></h3></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:10px">
+  <div class="l" style="border:0;padding:0">${ic('brassard',30,'#E7C55A')}<div><b>Brassard « Traque »</b><div class="t3" style="font-size:14px">Traque 2 · brassard bleu</div></div><span class="m etiquette e-ambre" style="margin-left:auto">nouveau</span></div>
+  <div class="l" style="border:0;padding:0">${ic('insigne',30,'#8E99B0')}<div><b>Intégrité 3</b><div class="t3" style="font-size:14px">aucun tir injustifié · 9 / 10 services</div></div><span class="m t3" style="margin-left:auto">bientôt</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);font-size:15px;line-height:1.35"><span class="t2">Sans arrestation, un service rapporte quand même le solde, le temps de service, les appels et l'aide aux collègues (environ 1 000 XP).</span></div>
+</div>
+
+<div class="eqp">
+ ${mb('policier','1','#2F9BFF','Toi','2 ARRESTATIONS','#2F9BFF','<span class="t2" style="font-size:15px">+3 928 XP · +1 061 $</span><span class="t3" style="font-size:14px">meilleur policier</span>')}
+ ${mb('policiere','2','#FFB020','Loïc_P','1 ARRESTATION','#2F9BFF','<span class="t2" style="font-size:15px">+2 640 XP · +872 $</span><span class="t3" style="font-size:14px">a gardé Vipère avec toi</span>')}
+ <div class="mb" style="flex-direction:column;justify-content:center;gap:6px"><div class="etat t2" style="font-size:20px">${ic('groupe',22,'#2F9BFF')} 5 POLICIERS IA</div><div class="t3" style="font-size:15px;line-height:1.3">Ils tenaient les places vides. Leurs saisies comptent pour le camp, pas pour toi.</div></div>
+ <div class="mb" style="border-style:dashed;align-items:center;justify-content:center;color:var(--texte3)">Place libre</div>
+ <div style="display:flex;flex-direction:column;gap:8px">
+  <div class="bouton" style="height:88px;font-size:30px;letter-spacing:3px;background:var(--bleu);color:#0B0F1A">REPRENDRE LE SERVICE ${ic('fleche',28)}</div>
+  <div style="display:flex;gap:8px"><div class="bouton b-creux" style="flex:1">Commissariat</div><div class="bouton b-creux" style="flex:1">Compétences</div></div>
+ </div>
+</div>
+<div class="bas" style="height:64px"><div class="aides"><span><span class="touche">Entrée</span>Reprendre le service</span><span><span class="touche">Échap</span>Commissariat</span><span><span class="touche">C</span>Compétences (1 point)</span><span><span class="touche">F2</span>Profil</span></div></div>
+`);
+</script>
+</body></html>

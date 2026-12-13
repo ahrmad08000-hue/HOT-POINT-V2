@@ -1,0 +1,11 @@
+Name,modele,effort,reflexion,max_tokens,delai_s,priorite
+REACTION,AUCUN,,,0,0,0
+REPLIQUE_COURTE,claude-haiku-5-5,low,disabled,120,3.5,1
+CONVERSATION,claude-sonnet-5-5,low,between_tools,120,3.5,2
+CENTRAL,claude-haiku-5-5,low,disabled,120,3.5,3
+AIDE,claude-haiku-5-5,low,disabled,120,3.5,4
+DIRECTEUR,claude-sonnet-5-5,low,adaptive,2000,30,5
+MODERATION,claude-haiku-5-5,low,disabled,40,5,6
+MEMOIRE,claude-haiku-5-5,low,disabled,60,10,7
+LOT_REPLIQUES,claude-haiku-5-5,medium,adaptive,2000,86400,8
+DEFAUT,claude-haiku-5-5,low,disabled,120,3.5,9

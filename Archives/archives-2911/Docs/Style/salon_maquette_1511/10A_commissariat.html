@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Commissariat — accueil police</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.nom{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
+.nom .p{display:flex;align-items:center;gap:8px;background:var(--panneau-fort);padding:5px 12px;border-radius:4px;font-weight:600;font-size:19px}
+.nom .p .num{width:24px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#0B0F1A;font:700 16px var(--titre)}
+.col-g{position:absolute;left:0;top:76px;width:450px;display:flex;flex-direction:column;gap:8px}
+.col-d{position:absolute;right:0;top:76px;width:460px;display:flex;flex-direction:column;gap:8px}
+.rech{display:grid;grid-template-columns:30px 60px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bord)}
+.rech:last-child{border-bottom:0}
+.rech .av{width:60px;height:60px;border-radius:4px;overflow:hidden;background:#2A1E19;display:flex;justify-content:center;align-items:flex-start}
+.grade{display:grid;grid-template-columns:34px 1fr 70px 46px;gap:8px;align-items:center;height:34px;font-size:16px;padding:0 8px;border-radius:3px}
+.grade.moi{background:rgba(47,155,255,.18);box-shadow:inset 4px 0 0 var(--bleu)}
+.armoire{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.armoire .case{height:84px;flex-direction:column;gap:2px}
+.armoire .case .n{font:600 14px var(--corps);color:var(--texte2)}
+.gros{position:absolute;right:0;bottom:0;width:460px;background:var(--panneau-fort);border-top:1px solid var(--bord);border-left:1px solid var(--bord);border-radius:4px 0 0 0}
+.eq-g{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:22px;height:60px;padding:0 18px;background:var(--panneau-fort);border-top:1px solid var(--bord);border-right:1px solid var(--bord);border-radius:0 4px 0 0;color:var(--texte2);font-size:17px}
+.eq-g span{display:flex;align-items:center;gap:8px}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'police',flou:false,bas:false,podium:960,haut:{policeOuverte:true,onglet:'COMMISSARIAT',niveau:7,grade:'BRIGADIER',xp:'1 878 / 2 300 XP',xpPct:82,propre:'5 861'}});
+const e=document.getElementById('e');
+const R=(n,type,nom,pal,prime)=>`<div class="rech"><span class="chiffre" style="font-size:28px;color:${n===1?'#FF7A3D':'#C9D1E0'}">${n}</span><div class="av">${perso(type,170)}</div><div><b style="font-size:19px">${nom}</b><div style="display:flex;align-items:center;gap:6px">${flammes(pal,15)}<span class="t3" style="font-size:14px">${n===1?'en ligne · ta ville':'en ligne'}</span></div></div><span class="chiffre chaud" style="font-size:26px">${prime}</span></div>`;
+const G=(ic_,nom,ps,places,moi)=>`<div class="grade${moi?' moi':''}">${ic('insigne',22,moi?'#2F9BFF':'#5A6378')}<span style="${moi?'font-weight:600':'color:var(--texte2)'}">${nom}</span><span class="t3" style="text-align:right">${ps}</span><span class="chiffre" style="text-align:right;font-size:18px">${places}</span></div>`;
+e.insertAdjacentHTML('beforeend',`
+<div class="abs" style="left:620px;top:340px">${perso('policiere',540)}</div>
+<div class="abs" style="left:1080px;top:340px">${perso('policier',540,{teintes:{peau:'#F0C3A0',ombrePeau:'#D4A07C'}})}</div>
+<div class="abs" style="left:775px;top:168px">${perso('policier',760)}</div>
+<div class="nom" style="left:752px;top:290px"><div class="p"><span class="num" style="background:#FFB020">2</span>Loïc_P <span class="t3">niv. 11</span></div><span class="etiquette" style="background:var(--vert);color:#0B0F1A">✓ prêt</span></div>
+<div class="nom" style="left:1212px;top:290px"><div class="p"><span class="num" style="background:#3DDC5A">3</span>Sam <span class="t3">niv. 3</span></div><span class="etiquette" style="background:var(--ambre);color:#0B0F1A">à l'armoire</span></div>
+<div class="nom" style="left:960px;top:112px"><div class="p" style="font-size:22px"><span class="num" style="background:#2F9BFF">1</span>Ahrmad#4821 <span class="t3">brigadier</span></div></div>
+
+<div class="col-g">
+ <div class="panneau" style="background:#0E1320;border-color:rgba(255,122,61,.45)"><div class="ph"><h3>${ic('cible',22,'#FF7A3D')}<span class="chaud">Les plus recherchés</span></h3><span class="t3" style="font-size:15px">prime au policier qui arrête</span></div>
+  <div class="pc" style="padding-top:2px;padding-bottom:4px">
+   ${R(1,'survet','Vipère',4,'2 300 $')}
+   ${R(2,'voleur','Rézo_77',3,'1 450 $')}
+   ${R(3,'cagoule','Nox',2,'900 $')}
+  </div></div>
+ <div class="panneau" style="background:#0E1320"><div class="ph"><h3>${ic('insigne',22,'#2F9BFF')}Grades</h3><span class="t3" style="font-size:15px">points de service · places d'armoire</span></div>
+  <div class="pc" style="padding:8px 10px;display:flex;flex-direction:column;gap:2px">
+   ${G(0,'Gardien de la paix','0',2)}
+   ${G(0,'Brigadier','100',3,true)}
+   <div style="padding:2px 8px 6px 50px"><div class="barre" style="height:6px"><i style="width:74%;background:#E7C55A"></i></div><span class="t3" style="font-size:14px">186 / 250 points de service</span></div>
+   ${G(0,'Brigadier-chef','250',4)}
+   ${G(0,'Major','500',4)}
+   ${G(0,'Lieutenant','900',5)}
+   ${G(0,'Capitaine','1 500',5)}
+   ${G(0,'Commandant','2 400',6)}
+   ${G(0,'Commissaire','3 600',6)}
+  </div></div>
+</div>
+
+<div class="col-d">
+ <div class="panneau" style="background:#0E1320"><div class="ph"><h3>${ic('coffre',22,'#2F9BFF')}Armoire à matériel</h3><span class="etiquette e-bleu">3 / 3 places</span></div>
+  <div class="pc" style="display:flex;flex-direction:column;gap:8px">
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+    <div class="case" style="height:70px"><span class="lbl">1</span>${arme('couteau',70,'#C9D1E0')}</div>
+    <div class="case choisie" style="height:70px"><span class="lbl">2</span>${arme('pompe',90)}</div>
+    <div class="case" style="height:70px"><span class="lbl">Gilet</span>${ic('gilet',36,'#2F9BFF')}<span class="qte">100</span></div>
+   </div>
+   <div class="armoire">
+    <div class="case">${ic('herse',36,'#FFFFFF')}<span class="n">Herse</span><span class="qte">×2</span></div>
+    <div class="case">${ic('barrage',36,'#FFFFFF')}<span class="n">Barrage</span><span class="qte">×1</span></div>
+    <div class="case">${ic('soin',34,'#3DDC5A')}<span class="n">Trousse</span><span class="qte">×1</span></div>
+    <div class="case vide">${ic('cadenas',22,'#8E99B0')}<span class="n t3">brigadier-chef</span></div>
+    <div class="case vide">${ic('cadenas',22,'#8E99B0')}<span class="n t3">lieutenant</span></div>
+    <div class="case vide">${ic('cadenas',22,'#8E99B0')}<span class="n t3">commandant</span></div>
+   </div>
+   <div class="t2" style="font-size:15px;line-height:1.3">Ce que tu as acheté revient à l'armoire à chaque réapparition : la police ne perd pas son matériel, elle risque son temps.</div>
+  </div></div>
+ <div class="panneau" style="background:#0E1320"><div class="ph"><h3>${ic('billet',22,'#3DDC5A')}Budget du jour</h3><span class="t3" style="font-size:15px">commun à toute la police</span></div>
+  <div class="pc">
+   <div class="ligne"><span class="chiffre" style="font-size:30px">66 406 <span class="t3" style="font-size:20px">/ 100 000 $</span></span><span class="t3" style="font-size:15px">remis à zéro à 6 h</span></div>
+   <div class="barre" style="height:12px;margin-top:8px"><i style="width:66%;background:var(--bleu)"></i></div>
+   <div class="t2" style="font-size:15px;margin-top:8px">Alimenté par les saisies. Plein : « opération du soir », solde ×1,5 pendant 1 h.</div>
+  </div></div>
+ <div class="panneau" style="background:#0E1320"><div class="pc" style="display:flex;gap:12px;align-items:center">${ic('crochet',34,'#FF7A3D')}<div style="font-size:16px;line-height:1.3"><b>Il faut un voleur pour attraper un voleur</b><div class="t2">Ton voleur est crocheteur : <span class="bleu">Œil du limier</span> rang 1 offert.</div></div></div></div>
+</div>
+
+<div class="eq-g"><span><span class="touche">Échap</span>Menu</span><span><span class="touche">T</span>Inviter</span><span><span class="touche">F2</span>Profil</span><span><span class="touche">Tab</span>Armoire</span></div>
+
+<div class="gros">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 14px 0">
+  <div style="height:52px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 21px var(--titre);letter-spacing:1.3px;border:2px solid rgba(255,255,255,.3);color:var(--texte2)">${ic('masque',20)} VOLEUR · niv. 14</div>
+  <div style="height:52px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 21px var(--titre);letter-spacing:1.3px;background:var(--bleu);color:#0B0F1A">${ic('insigne',20)} POLICIER</div>
+ </div>
+ <div class="ligne" style="padding:12px 16px 0"><span class="t2">Prise de service · 7 contre 7</span><span class="t2">place libre : 3 sur 7</span></div>
+ <div style="margin:12px 14px 14px;height:96px;border-radius:4px;background:linear-gradient(180deg,#5FB4FF,#2F9BFF 55%,#1F7FDB);color:#0B0F1A;display:flex;align-items:center;justify-content:space-between;padding:0 20px"><b style="font:700 46px var(--titre);letter-spacing:3px">SERVICE</b><div style="text-align:right"><div style="font:700 19px var(--titre);letter-spacing:1px">ÉQUIPE 2/3 PRÊTE</div><div style="font:600 15px var(--corps)">Entrée · file 0:18</div></div></div>
+</div>
+`);
+</script>
+</body></html>

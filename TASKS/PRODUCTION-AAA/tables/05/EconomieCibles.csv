@@ -1,0 +1,5 @@
+Name,niveau_min,niveau_max,butin_pris_equipe,equipe_moyenne,part_extraite_pct,contrats,kit_complet,kit_retour,vies_perdues,fin_sans_convoi_pct,kit_complet_perdu_pct,revenu_kit_base_pct,consommables,voiture_rang,destruction_pct,radar_frequence
+BANDE_A,1,5,950,2.5,55,150,180,50,1.2,30,75,60,20,2,30,0
+BANDE_B,6,11,1850,2.5,55,150,275,80,1.2,30,75,60,30,4,30,0
+BANDE_C,12,19,3300,2.5,55,150,495,140,1.2,30,75,60,50,6,30,0.05
+BANDE_D,20,30,5200,2.5,55,150,700,210,1.2,30,75,60,60,8,30,0.1

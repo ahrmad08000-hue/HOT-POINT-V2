@@ -1,0 +1,27 @@
+Name,camp,texte
+AST_01,TOUS,Tu as 4 vies : une mort ou une arrestation en coûte une.
+AST_02,TOUS,En haut de l'écran : voleurs encore en jeu contre policiers debout.
+AST_03,TOUS,Un flash info en haut de l'écran annonce chaque grand moment.
+AST_04,TOUS,"Le SWAT entre à 20:00, l'armée à 30:00 ; à 44:00, elle arrête tous les voleurs."
+AST_05,TOUS,Rien ne s'achète en partie : tout se prépare au salon.
+AST_06,VOLEUR,"À terre, tu as 2 min 30 : un allié te relève en 5 s."
+AST_07,VOLEUR,"Menotté, tu as 90 s : un voleur peut te délivrer, et tu gardes tout."
+AST_08,VOLEUR,"Mort ou arrêté, tu perds tout ce que tu portes, sauf la poche sûre."
+AST_09,VOLEUR,"Mort, tout ce que tu portais reste au sol 4 min : ton équipe peut le reprendre."
+AST_10,VOLEUR,"Après une vie perdue, tu reprends dans ta réserve en 20 s ; le kit de base est gratuit."
+AST_11,VOLEUR,Rien n'est à toi avant l'extraction.
+AST_12,VOLEUR,"Extrais-toi pour garder ton butin : avant, tout peut se perdre."
+AST_13,VOLEUR,"Après 40:00, le dernier convoi paie 25 % de plus."
+AST_14,VOLEUR,Une alarme silencieuse ne sonne pas : son boîtier passe au rouge.
+AST_15,VOLEUR,Chaque piège se voit : contourne-le ou coupe-le.
+AST_16,VOLEUR,"Ta chaleur retombe si on te perd : change de rue, de voiture, de tenue."
+AST_17,VOLEUR,"Une planque cache, pas longtemps : 3 min recherché et le quartier est signalé."
+AST_18,VOLEUR,Une voiture garée volée déclenche son alarme.
+AST_19,VOLEUR,"Le radar montre la police 20 s, mais elle sait qu'on la brouille."
+AST_20,VOLEUR,"Au-delà de 200 $, ton sac se voit."
+AST_21,POLICE,"Arrête plutôt que tuer : un voleur mort te coûte 5 %, une arrestation paie."
+AST_22,POLICE,Un policier ne vole rien : ce que tu ramasses est saisi pour ton camp.
+AST_23,POLICE,"Tu fais la loi : jamais recherché, mais tes balles ne blessent ni civil ni non-recherché."
+AST_24,POLICE,"Tu conduis les voitures de police, jamais une voiture garée."
+AST_25,POLICE,"Une alarme donne le lieu exact, pas le voleur : suis la piste."
+AST_26,POLICE,Un menotté est un appât : ses complices viendront.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Salon — planche d'ensemble</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+body{background:#0B0F1A}
+.tete{position:absolute;left:0;top:0;width:1920px;height:118px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--bord);background:linear-gradient(90deg,rgba(255,122,61,.22),rgba(11,15,26,0) 45%,rgba(47,155,255,.18))}
+.grille{position:absolute;left:16px;top:134px;width:1888px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px 14px}
+.v{display:flex;flex-direction:column;gap:6px}
+.v img{width:100%;aspect-ratio:16/9;border-radius:4px;border:2px solid rgba(255,255,255,.15);display:block}
+.v.reco img{border:4px solid var(--ambre);box-shadow:0 0 0 4px rgba(255,176,32,.25)}
+.v b{font:700 24px var(--titre);letter-spacing:1px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.v b i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;padding:0 6px;border-radius:4px;background:#fff;color:#0B0F1A;font-size:19px}
+.v.pol b i{background:var(--bleu)}
+.v span{color:var(--texte2);font-size:17px;line-height:1.2}
+</style></head>
+<body>
+<div class="tete">
+ <div><div class="titre" style="font-size:52px;letter-spacing:3px;line-height:1"><span style="color:#FF7A3D">POINT CHAUD</span> · LE SALON</div><div class="t2" style="font-size:22px">Maquette complète du 15/11 · 14 écrans · voleur puis police</div></div>
+ <div style="text-align:right"><div class="etiquette e-ambre" style="height:34px;font-size:20px">Conseil : accueil A</div><div class="t3" style="font-size:18px;margin-top:6px">dessin officiel de l'interface prolongé</div></div>
+</div>
+<div class="grille">
+ <div class="v reco"><img src="images/01A_accueil.png"><b><i>1A</i>ACCUEIL A</b><span>Le héros au centre, l'équipe autour</span></div>
+ <div class="v"><img src="images/01B_accueil.png"><b><i>1B</i>ACCUEIL B</b><span>Le menu en colonne</span></div>
+ <div class="v"><img src="images/01C_accueil.png"><b><i>1C</i>ACCUEIL C</b><span>La planque vivante</span></div>
+ <div class="v"><img src="images/02_equipement.png"><b><i>2</i>ÉQUIPEMENT</b><span>Armes, gilet, sac, poche sûre, risque</span></div>
+ <div class="v"><img src="images/03_reserve.png"><b><i>3</i>RÉSERVE</b><span>Tout ce qu'on possède, trier, comparer</span></div>
+ <div class="v"><img src="images/04A_boutique.png"><b><i>4A</i>BOUTIQUE</b><span>Propre chez Dédé, sale au marché noir</span></div>
+ <div class="v"><img src="images/04B_receleur.png"><b><i>4B</i>RECELEUR</b><span>Cote du jour, butin chaud, blanchiment</span></div>
+ <div class="v"><img src="images/05_garage.png"><b><i>5</i>GARAGE</b><span>La voiture qui t'attend en partie</span></div>
+ <div class="v"><img src="images/06_competences.png"><b><i>6</i>COMPÉTENCES</b><span>Crochetage, conduite, force</span></div>
+ <div class="v"><img src="images/07_personnage.png"><b><i>7</i>PERSONNAGE</b><span>Tenues, tatouages, plaques, profil</span></div>
+ <div class="v"><img src="images/08_fin_voleur.png"><b><i>8</i>FIN · VOLEUR</b><span>Butin, XP, chaleur, prime</span></div>
+ <div class="v pol"><img src="images/09_fin_police.png"><b><i>9</i>FIN · POLICIER</b><span>Arrestations, solde, grade</span></div>
+ <div class="v pol"><img src="images/10A_commissariat.png"><b><i>10A</i>COMMISSARIAT</b><span>Recherchés, grades, armoire, budget</span></div>
+ <div class="v pol"><img src="images/10B_competences_police.png"><b><i>10B</i>COMPÉTENCES</b><span>Enquête, poursuite, intervention</span></div>
+ <div class="v" style="justify-content:center;gap:12px;padding:16px;border-radius:4px;background:rgba(255,255,255,.04)">
+  <b style="font-size:26px">À DÉCIDER</b>
+  <span style="font-size:19px;color:#fff">1. Quelle disposition d'accueil : A, B ou C ?</span>
+  <span style="font-size:19px;color:#fff">2. Une note sur 20 de l'ensemble.</span>
+  <span>Règles proposées : fiche TL2.</span>
+ </div>
+</div>
+</body></html>

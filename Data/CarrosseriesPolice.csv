@@ -1,0 +1,13 @@
+Name,nom,livree,feux,motif_feux,sirene_patrouille,sirene_poursuite
+car_039,Kestrane_Verdict,intercepteur,barre,quadruple flash,wail,yelp
+car_048,Kestrane_Vigie,patrouille,barre,double flash,deux_tons,yelp
+car_031,Kestrane_Cordon,patrouille,barre,alterné lent,wail,deux_tons
+car_028,Volute_Schuss,patrouille,barre,quadruple flash,yelp,phaser
+car_015,Embrun_Furet,patrouille,barre,double flash,deux_tons,phaser
+car_037,Embrun_Fauve,intercepteur,barre,stroboscope,wail,phaser
+car_023,Embrun_Masque,banalisee,gyrophare_magnetique,stroboscope,yelp,phaser
+DelrayVenom,Garrick_Molosse,intercepteur,barre,triple flash,wail,yelp
+Stalion69,Violane_Fanfare,classique,gyrophare_central,rotation,mecanique,mecanique
+car_053,Volute_Quadrille,patrouille,barre,alterné,deux_tons,yelp
+car_059,Kestrane_Sentinelle,patrouille,barre,double flash,deux_tons,yelp
+car_060,Kestrane_Rempart,patrouille,barre,quadruple flash,wail,yelp

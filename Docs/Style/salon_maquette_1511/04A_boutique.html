@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Marché : boutique et marché noir</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.sous{position:absolute;left:0;top:76px;width:1920px;height:56px;display:flex;align-items:stretch;gap:2px;padding-left:8px;background:rgba(11,15,26,.8);border-bottom:1px solid var(--bord);z-index:5}
+.so{display:flex;align-items:center;gap:10px;padding:0 20px;font:700 20px var(--titre);letter-spacing:1.2px;color:var(--texte2);position:relative}
+.so.actif{color:#fff}
+.so.actif:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:4px;background:#fff}
+.marchand{position:absolute;top:140px;width:700px;height:860px;background:var(--panneau);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.mh{display:flex;align-items:center;gap:14px;height:86px;padding:0 16px;border-bottom:1px solid var(--bord);overflow:hidden;position:relative}
+.mh .av{width:70px;height:70px;border-radius:4px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;background:#1B2233;flex:none}
+.mh b{display:block;font:700 28px var(--titre);letter-spacing:1.5px;line-height:1}
+.art{display:grid;grid-template-columns:64px 1fr 92px 110px;align-items:center;gap:12px;height:63px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.art .v{display:flex;align-items:center;justify-content:center;height:50px}
+.art b{font:700 20px var(--titre);letter-spacing:.4px;display:block;line-height:1.05}
+.art small{color:var(--texte3);font-size:14px}
+.art .p{text-align:right;font:700 22px var(--titre)}
+.art.ferme{opacity:.5}
+.art.sel{background:rgba(255,176,32,.12);box-shadow:inset 5px 0 0 var(--ambre)}
+.achat{position:absolute;right:0;top:140px;width:494px;height:860px;background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'MARCHÉ'}});
+const e=document.getElementById('e');
+const st=(t,c)=>`<span class="etiquette ${c}" style="justify-self:end">${t}</span>`;
+const A=(v,nom,niv,prix,coul,etat,o)=>`<div class="art${o||''}"><div class="v">${v}</div><div><b>${nom}</b><small>niveau ${niv}</small></div><div class="p ${coul}">${prix}</div>${etat}</div>`;
+const pos=n=>st('×'+n,'e-ferme'), ferme=n=>st(ic('cadenas',13)+' niv. '+n,'e-ferme'), neuf=st('nouveau','e-ambre');
+e.insertAdjacentHTML('beforeend',`
+<div class="sous">
+ <span class="so actif">${ic('billet',22,'#3DDC5A')} BOUTIQUE <span class="t3" style="font:600 15px var(--corps)">argent propre</span></span>
+ <span class="so actif">${ic('sale',22,'#D9A441')} MARCHÉ NOIR <span class="t3" style="font:600 15px var(--corps)">argent sale</span></span>
+ <span class="so">${ic('bijou',22,'#FF7A3D')} RECELEUR <span class="etiquette e-chaud" style="height:22px">3</span></span>
+ <span class="so">${ic('horloge',22)} BLANCHIMENT <span class="t3" style="font:600 15px var(--corps)">1 tranche en cours</span></span>
+ <span style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-right:16px;color:var(--texte2);font-size:16px">${ic('info',18)} Tout se prépare ici : rien ne s'achète pendant la partie</span>
+</div>
+
+<div class="marchand" style="left:8px">
+ <div class="mh"><div class="av">${perso('survet',230)}</div><div style="flex:1"><b>CHEZ DÉDÉ</b><span class="t2">Quincaillerie et pharmacie de la cité · paie en propre</span></div><span class="etiquette e-propre">PROPRE</span></div>
+ ${A(ic('gilet',40,'#8E99B0'),'Gilet civil léger +30',2,'400 $','vert',pos(1))}
+ ${A(ic('gilet',40,'#2F9BFF'),'Gilet civil +50',6,'1 100 $','vert',pos(1))}
+ ${A(ic('gilet',40,'#5A6378'),'Gilet lourd +70',11,'2 600 $','vert',ferme(11),' ferme')}
+ ${A(ic('plaque',38,'#5FB4FF'),'Plaque de rechange +25',4,'150 $','vert',pos(4))}
+ ${A(ic('plaque',38,'#2F9BFF'),'Plaque renforcée +10',8,'600 $','vert',pos(3))}
+ ${A(ic('pansement',38),'Pansement +15',1,'40 $','vert',pos(9))}
+ ${A(ic('seringue',38,'#3DDC5A'),'Auto-injecteur +35',4,'120 $','vert',pos(5))}
+ ${A(ic('seringue',38,'#FFB020'),'Dose de relevage',6,'250 $','vert',pos(2))}
+ ${A(ic('soin',38,'#3DDC5A'),'Trousse de soins +60',9,'350 $','vert',neuf,' sel')}
+ ${A(ic('pdb',38,'#C9D1E0'),'Pied-de-biche',1,'80 $','vert',pos(2))}
+ ${A(ic('masque',38,'#C9D1E0'),'Tenues et masques',1,'→','t2',st('Personnage','e-ferme'))}
+ ${A(ic('voiture',38,'#FF7A3D'),'Voitures',1,'→','t2',st('Garage','e-ferme'))}
+</div>
+
+<div class="marchand" style="left:716px">
+ <div class="mh" style="background:linear-gradient(90deg,rgba(217,164,65,.12),transparent)"><div class="av">${perso('cagoule',230)}</div><div style="flex:1"><b>LE GARAGISTE</b><span class="t2">Arrière-boutique du port · paie en sale</span></div><span class="etiquette e-sale">SALE</span></div>
+ ${A(arme('pistolet_lourd',54),'Pistolet lourd « Taureau »',3,'900 $','sale',pos(2))}
+ ${A(arme('mitraillette',60),'Mitraillette « Guêpe »',5,'1 600 $','sale',pos(1))}
+ ${A(arme('pompe',62),'Fusil à pompe « Bélier »',7,'2 200 $','sale',pos(1))}
+ ${A(arme('assaut',62,'#8E99B0'),'Fusil d’assaut « Corsaire »',10,'3 800 $','sale',ferme(10),' ferme')}
+ ${A(arme('precision',62,'#8E99B0'),'Fusil de précision « Faucon »',14,'5 200 $','sale',ferme(14),' ferme')}
+ ${A(arme('mitrailleuse',62,'#8E99B0'),'Mitrailleuse « Marteau »',18,'7 500 $','sale',ferme(18),' ferme')}
+ ${A('<span class="chiffre" style="font-size:18px">LÉGER</span>','Munitions légères (36)',1,'60 $','sale',pos(4))}
+ ${A('<span class="chiffre" style="font-size:18px">LOURD</span>','Munitions lourdes (50)',5,'150 $','sale',pos(1))}
+ ${A(ic('crochet',38,'#C9D1E0'),'Crochets simples',2,'150 $','sale',pos(1))}
+ ${A(ic('crochet',38),'Crochets de précision',7,'600 $','sale',pos(1))}
+ ${A(ic('disqueuse',38,'#8E99B0'),'Disqueuse',12,'2 400 $','sale',ferme(12),' ferme')}
+ ${A(ic('crochet',38,'#8E99B0'),'Crochets électroniques',15,'1 800 $','sale',ferme(15),' ferme')}
+</div>
+
+<div class="achat">
+ <div class="pc" style="border-bottom:1px solid var(--bord)"><span class="etiquette e-ambre">nouveau au niveau 9</span><div class="titre" style="font-size:32px;margin-top:6px">Trousse de soins +60</div><div class="t2">Soin · Chez Dédé · argent propre</div></div>
+ <div style="height:200px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(61,220,90,.18),transparent 70%)">${ic('soin',140,'#3DDC5A')}</div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:8px;font-size:17px">
+  <div class="ligne"><span class="t2">Effet</span><span>+60 de vie en 8 s, à genoux</span></div>
+  <div class="ligne"><span class="t2">Prend</span><span>1 case du sac</span></div>
+  <div class="ligne"><span class="t2">Arrêté</span><span class="ambre">saisie</span></div>
+  <div class="ligne"><span class="t2">Extrait</span><span class="vert">revient dans ta réserve</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);display:flex;flex-direction:column;gap:10px">
+  <div class="ligne"><span class="t2">Quantité</span><span style="display:flex;align-items:center;gap:10px"><span class="touche creuse">−</span><span class="chiffre" style="font-size:28px">1</span><span class="touche creuse">+</span></span></div>
+  <div class="ligne"><span class="t2">Argent propre après l'achat</span><span class="chiffre vert" style="font-size:24px">2 890 $</span></div>
+  <div class="bouton b-vert" style="height:60px;font-size:26px">Acheter · 350 $</div>
+  <div class="t3" style="font-size:15px">Au niveau 10 : fusil d'assaut au marché noir et 500 $ de plafond en plus.</div>
+ </div>
+</div>
+`);
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+Name,valeur,description
+commission_base_pct,20,Commission du receleur et du blanchiment sans flamme (%)
+commission_par_flamme_pct,5,Commission en plus par flamme du butin ou de l'argent (%)
+commission_max_pct,40,Commission au plus (% ; 4 flammes)
+filiere_specialisee_points,2,Points de commission en moins dans la filière spécialisée de la famille
+receleur_part_sale_pct,30,Part du prix du receleur payée en argent sale froid (0 flamme) ; le reste en propre (fiche 05 B8 ; session Production 16/11 : à confirmer à l'essai)
+secondes_par_500,60,Temps de blanchiment pour 500 $ (s ; temps du serveur ; tourne joueur déconnecté)
+tranche_max,2000,Argent sale confié au plus par tranche ($)
+tranches_simultanees,2,Tranches en cours à la fois
+compteur_vitesse_pct,15,Vitesse de blanchiment en plus par compteur de billets (%)
+compteur_max,3,Compteurs de billets au plus
+flamme_perte_par_jour,1,Flammes perdues par jour en réserve
+flammes_max,4,Flammes au plus sur un objet ou un billet
+flamme_forcer,1,Flamme en plus si le butin est pris en forçant (alarme)
+perquisitions_par_jour,1,Perquisitions par jour (une filière tirée au hasard)
+perquisition_annonce_min,10,Annonce « surveillée » avant la fermeture (min)
+perquisition_duree_min,20,Durée de la fermeture (min ; tranches gelées et jamais saisies)
+cote_amplitude_pct,30,Cote du jour de chaque famille tirée entre -30 % et +30 % (%)
+cote_baisse_vente_pct,10,Baisse de la cote à chaque vente du même objet par le même joueur (%)
+cote_baisse_max_pct,30,Baisse au plus due aux ventes (%)
+cote_remontee_min,30,Temps pour que la baisse due aux ventes revienne (min)
+heure_du_jour,6,Heure du tirage de la cote et des filières ouvertes (heure du serveur)
+filieres_ouvertes,2,Filières ouvertes par jour (sur 3)
+graine,0,Graine du tirage (0 = hasard ; autre nombre = toujours le même tirage pour les essais)

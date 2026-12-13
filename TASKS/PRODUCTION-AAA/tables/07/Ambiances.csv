@@ -1,0 +1,46 @@
+Name,genre,sons,volume_db,zones,heures,fondu_h,meteo,lieu,usages,source,distance_min_m,distance_max_m,intervalle_min_s,intervalle_max_s,hauteur_min,hauteur_max,passe_bas_hz,reaction,max_simultanes,notes
+LIT_CENTRE_JOUR,LIT,A_Lit_Ville_Tram,-8,CENTRE|AFFAIRES,6.5-21.5,1,SEC,DEHORS,,,,,,,,,,0,1,circulation et passants du centre (enregistrement de rue avec tramway)
+LIT_COMMERCES_JOUR,LIT,A_Lit_Ville_Pont,-9,COMMERCES|ACTIVITES|PORT,7-20.5,1,SEC,DEHORS,,,,,,,,,,0,1,"grands axes : voitures, trains de fret, passants"
+LIT_RESIDENTIEL_JOUR,LIT,A_Lit_Ville_Parc,-8,RESIDENTIEL|VILLAS|VILLAGE|PARC|CITE|CHAMPS|FORET,6.5-20.5,1,SEC,DEHORS,,,,,,,,,,1,1,oiseaux et voitures au loin ; les oiseaux se taisent après un coup de feu
+LIT_CITE_FOND,LIT,A_Lit_Ville_Pont,-17,CITE,*,1,SEC,DEHORS,,,,,,,,,1200,0,1,le boulevard derrière les barres
+LIT_HORS,LIT,A_Lit_Ville_Tram,-11,HORS,6.5-21.5,1,SEC,DEHORS,,,,,,,,,,0,1,entre les quartiers (avenues et carrefours)
+LIT_NUIT_VILLE,LIT,A_Lit_Ville_Pont,-17,CENTRE|AFFAIRES|COMMERCES|CITE|RESIDENTIEL|PORT|ACTIVITES|HORS,21.5-6.5,1,SEC,DEHORS,,,,,,,,,1200,0,1,la nuit : la ville gronde au loin
+LIT_PLAGE_FOULE,LIT,A_Lit_Enfants,-16,PLAGE,10-19.5,1,SOLEIL,DEHORS,,,,,,,,,2500,1,1,plage animée par beau temps
+LIT_CIGALES_CAMPAGNE,LIT,A_Lit_Cigales,-9,VILLAS|VILLAGE|PARC|CHAMPS|FORET,10-19.5,1.5,SOLEIL,DEHORS,,,,,,,,,,0,1,cigales de Provence (fabriquées : Tools/ambiances/synthese.py)
+LIT_CIGALES_VILLE,LIT,A_Lit_Cigales,-21,RESIDENTIEL|CITE|PLAGE,11-19,1.5,SOLEIL,DEHORS,,,,,,,,,,0,1,quelques pins et platanes
+LIT_GRILLONS,LIT,A_Lit_Grillons,-11,VILLAS|VILLAGE|PARC|CHAMPS|FORET|RESIDENTIEL,21-5.5,1,SEC,DEHORS,,,,,,,,,,0,1,nuit d'été : grillons et grillon d'Italie (fabriqués)
+LIT_PLUIE,LIT,A_Lit_Pluie_Proche,-6,,*,1,PLUIE,DEHORS,,,,,,,,,,0,1,la pluie qui tombe autour
+LIT_PLUIE_VILLE,LIT,A_Lit_Ville_Pluie,-9,CENTRE|AFFAIRES|COMMERCES|RESIDENTIEL|CITE|PORT|ACTIVITES|HORS,*,1,HUMIDE,DEHORS,,,,,,,,,,0,1,pneus sur chaussée mouillée
+LIT_ORAGE,LIT,A_Lit_Orage,-6,,*,1,ORAGE,DEHORS,,,,,,,,,,0,1,orage enregistré (pluie et tonnerre)
+LIT_ORAGE_LOIN,LIT,A_Lit_Pluie_Tonnerre,-12,,*,1,ORAGE,PARTOUT,,,,,,,,,1800,0,1,grondements lointains ; aussi entendus dedans
+LIT_VENT,LIT,A_Lit_Vent,-12,,*,1,VENT,DEHORS,,,,,,,,,,0,1,vent et feuilles : plus fort sous les nuages et sur les toits
+LIT_VENT_FROID,LIT,A_Lit_Vent_Froid,-15,PLAGE|PORT|HORS,*,1,BROUILLARD,DEHORS,,,,,,,,,,0,1,brouillard : souffle froid du large
+LIT_SOUS_PONT,LIT,A_Lit_Vent_Tunnel,-14,,*,1,,COUVERT,,,,,,,,,,0,1,sous un pont ou dans le tunnel : courant d'air
+POINT_MER,POINT,A_Lit_Mer_Ressac_01|A_Lit_Mer_Ressac_02,-3,,*,1,,DEHORS,,COTE,25,320,,,,,,0,1,vagues sur la plage (fabriquées) au point de côte le plus proche
+POINT_MER_LARGE,POINT,A_Lit_Mer_Large,-6,,*,1,,DEHORS,,COTE,120,900,,,,,,0,1,la mer entendue de la ville
+POINT_PORT,POINT,A_Lit_Port_Clapot,-4,,*,1,,DEHORS,,PORT,8,140,,,,,,0,1,clapot contre les quais (fabriqué)
+POINT_FLEUVE,POINT,A_Lit_Eau_*,-12,,*,1,,DEHORS,,FLEUVE,15,110,,,,,,0,1,l'eau qui coule le long des quais du fleuve
+POINT_BARRAGE,POINT,A_Lit_Eau_07|A_Lit_Eau_01,0,,*,1,,DEHORS,,BARRAGE,25,350,,,0.8,0.8,,0,1,"déversoir du barrage (plus grave : vitesse 0,8)"
+POINT_AUTOROUTE,POINT,A_Lit_Ville_Pont,-5,,*,1,,DEHORS,,AUTOROUTE,40,650,,,,,900,0,1,grondement de la voie rapide (comme City Sample)
+POINT_STADE,POINT,A_Lit_Enfants,-7,,10-18,1,SEC,DEHORS,,REPERE:CITY_STADE,12,160,,,,,,1,1,les jeunes au city-stade
+POINT_STADE_SOIR,POINT,A_Lit_Supporters,-9,,18-21.5,1,SEC,DEHORS,,REPERE:CITY_STADE,15,200,,,,,,1,1,match du soir au city-stade avec ses spectateurs
+POINT_RELAIS,POINT,A_Lit_Relais,-12,,*,1,,DEHORS,,REPERE:RELAIS_RADIO,3,45,,,,,,0,1,bourdonnement du relais radio
+POINT_YACHT,POINT,A_Lit_Cale,-11,,*,1,,DEHORS,,MARINE:YACHT,6,70,,,,,,0,1,groupe électrogène des yachts
+PONC_STADE,PONCTUEL,A_Ponc_Joie_*,-8,,10-20.5,1,SEC,DEHORS,,REPERE:CITY_STADE,10,180,25,70,0.95,1.05,,1,1,but au city-stade
+PONC_CHANTIER,PONCTUEL,/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Anvil_Hit_1_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Anvil_Hit_3_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Anvil_Hit_5_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Anvil_Hit_7_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Nail_Gun_1_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Nail_Gun_2_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Nail_Gun_3_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Saw_1_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Saw_2_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Pneumatic_Wrench_1_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Pneumatic_Wrench_2_Cue|/Game/Interact_Sound_Effects/Industry_Tools/CUE/IT_Banging_A_Nail_Cue,-4,,7.5-17.5,0.5,SEC,DEHORS,,REPERE:GRUE,15,220,2,7,0.92,1.04,,0,2,chantier au pied des grues (sons du pack Interact_Sound_Effects ; jamais les marteaux du forçage)
+PONC_MOTO,PONCTUEL,A_Ponc_Moto,-5,CITE|CENTRE|VILLAGE|RESIDENTIEL|COMMERCES,7-1,1,,DEHORS,,,40,180,35,90,1.05,1.35,,0,1,scooter qui démarre et s'éloigne
+PONC_PERRUCHES,PONCTUEL,A_Ponc_Perruches_*,-9,PARC|VILLAS|RESIDENTIEL|CENTRE,7-20,1,SEC,DEHORS,,,20,80,25,80,0.97,1.05,,1,1,perruches des parcs (comme à Marseille ou Nice)
+PONC_APPLAUDISSEMENTS,PONCTUEL,A_Ponc_Applaudissements_*,-13,CENTRE|PLAGE,17-23,1,SEC,DEHORS,,,60,180,90,240,0.97,1.03,,1,1,un musicien de rue applaudi
+PONC_ASCENSEUR,PONCTUEL,A_Ponc_Ascenseur,-13,,*,1,,DEDANS,BUREAU|TOUR_BUREAUX|BANQUE|BANQUE_INTERNATIONALE|COMMISSARIAT|CITE|AFFAIRES,,5,20,40,120,1,1,,0,1,l'ascenseur de l'immeuble
+PONC_TELE_BUT,PONCTUEL,A_Ponc_Tele_But_*,-12,,11-1,1,,DEDANS,BAR|TABAC,,3,10,60,200,1,1,,0,1,but à la télévision du bar-tabac
+INT_GRANDE_SURFACE,LIT,A_Lit_Galerie,-5,,8-21,0.25,,DEDANS,HYPERMARCHE|CONCESSION,,,,,,,,,0,1,foule d'une grande surface
+INT_BOUTIQUE,LIT,A_Lit_Galerie,-15,,8-21,0.25,,DEDANS,BOUTIQUE|SUPERETTE|PHARMACIE|BOULANGERIE|BIJOUTERIE|RESTAURANT_RAPIDE,,,,,,,,,0,1,quelques clients
+INT_BAR,LIT,A_Lit_Galerie,-14,,7-1,0.25,,DEDANS,BAR|TABAC|SNACK,,,,,,,,1800,0,1,brouhaha du bar
+INT_BAR_TELE,LIT,A_Lit_Bar_Tele,-16,,11-1,0.25,,DEDANS,BAR|TABAC,,,,,,,,,0,1,match à la télévision (passe-bande de poste)
+INT_MACHINES,LIT,A_Lit_Machines,-15,,*,1,,DEDANS,ENTREPOT|PARKING|STATION_SERVICE|CONCESSION|HYPERMARCHE|BUREAU|TOUR_BUREAUX|BANQUE|BANQUE_INTERNATIONALE|COMMISSARIAT,,,,,,,,,0,1,ventilation et machines
+INT_LOGEMENT,LIT,A_Lit_Machines,-25,,*,1,,DEDANS,LOGEMENT|PLANQUE|VILLAS|VILLAGE|MAISON,,,,,,,,700,0,1,frigo et chauffe-eau (très bas)
+INT_PLUIE_METAL,LIT,A_Lit_Pluie_Toit_Metal,-4,,*,1,PLUIE,DEDANS,TOIT_METAL,,,,,,,,,0,1,pluie sur un toit de tôle
+INT_PLUIE_BOIS,LIT,A_Lit_Pluie_Toit_Bois,-6,,*,1,PLUIE,DEDANS,TOIT_BOIS,,,,,,,,,0,1,pluie sur les tuiles
+INT_PLUIE_BETON,LIT,A_Lit_Pluie_Proche,-18,,*,1,PLUIE,DEDANS,TOIT_BETON,,,,,,,,1500,0,1,pluie contre les fenêtres
+TONNERRE,TONNERRE,A_Ponc_Tonnerre_*,-2,,*,1,,PARTOUT,,,,,,,0.9,1.1,,0,3,un coup après chaque éclair vu
+CLOCHE,CLOCHE,A_Ponc_Cloche,-3,,7-21,0,,DEHORS,,BATIMENT:EGLISE,40,1100,,,0.997,1.003,,0,1,l'église sonne les heures (cloche fabriquée)

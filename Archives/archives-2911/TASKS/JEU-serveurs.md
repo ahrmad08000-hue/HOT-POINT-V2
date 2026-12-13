@@ -1,0 +1,60 @@
+# Serveurs et hébergement : ce qu'on retient de ROB RUN, et notre méthode (07/11)
+
+> Demande du créateur (07/11) : comprendre comment ROB RUN gère autant de serveurs, sans le copier, pour imaginer mieux. Fait par la session d'origine : relevé des **noms de fichiers** du jeu installé seulement (rien ouvert, rien lancé : le jeu a EasyAntiCheat, l'analyser en marche risque de bannir le compte du créateur), puis recherche web publique faite par ChatGPT (Codex, lecture seule).
+
+## Ce que montrent les fichiers de ROB RUN (noms seulement)
+- Moteur **Unity** (UnityPlayer.dll, IL2CPP : GameAssembly.dll, global-metadata.dat), pas Unreal : son code n'est pas transposable.
+- Réseau : **enet.dll** (transport UDP) ; services : **Epic Online Services** (EOSSDK) et Steam ; anti-triche **EasyAntiCheat** ; son Wwise ; plantages Sentry ; Burst (calcul en masse).
+- Les serveurs (combien de joueurs, découpage) sont chez eux, pas dans le jeu installé.
+
+## Décisions de la coordinatrice (« Décider soi-même »)
+1. **Garder notre modèle** : 15 joueurs par serveur, le serveur décide (comme Unreal le prévoit). ROB RUN a eu au lancement erreurs de connexion et latence, attribuées à des attaques DDoS : prévoir une protection DDoS dès le choix de l'hébergeur.
+2. **Hébergement à essayer en premier : Edgegap** (paiement à l'usage, environ 0,14 $/h pour 2 vCPU, rien à l'arrêt, extension Unreal, Europe), **PlayFab** en second. Hathora a fermé. AWS GameLift et Agones : plus lourds pour nous.
+3. **Réseau d'Unreal** : réplication standard d'abord, avec pertinence (distance), mise en sommeil des objets immobiles (déjà fait par la fouille : 96 points endormis sur 100) et fréquence basse pour le décor ; Replication Graph seulement si la mesure le demande ; Iris plus tard (encore expérimental en 5.8).
+4. **Comptes Epic Online Services** (gratuit) pour les comptes joueurs et la recherche de parties, comme ROB RUN.
+5. **Argent et comptes** : créer un compte d'hébergement, payer, c'est au créateur (garde-fou). À lui proposer au moment du premier essai en ligne (T09), avec le coût mesuré.
+
+## Recherche complète (ChatGPT, 07/11, sources datées)
+
+# Recherche au 7 novembre 2026
+
+## A — ROB RUN
+
+**Le chiffre « des milliers » ne prouve pas qu’un seul serveur accueille des milliers de joueurs.** La page Steam décrit ROB RUN comme un jeu « featuring thousands of players », mais ne donne pas de capacité maximale par serveur. SteamDB recensait un pic de **64 828 joueurs simultanés le 6 novembre** : c’est le total du jeu sur Steam, pas celui d’une partie ou d’un monde. [Page Steam — sortie le 4 novembre 2026](https://store.steampowered.com/app/4262460/ROB_RUN/) ; [SteamDB — données consultées le 7 novembre 2026](https://steamdb.info/app/4262460/charts/).
+
+**Le jeu distingue des régions et des serveurs, mais les documents publics ne décrivent pas leur architecture interne.** Le 4 novembre, Kefir annonçait deux régions, EU et East US, au moins un nouveau serveur par jour dans chacune, et l’ouverture automatique d’autres serveurs selon la charge. Le jeu présente aussi des districts sur sa carte globale. Cela décrit l’organisation visible du jeu, mais ne dit pas si la carte est techniquement répartie entre plusieurs processus ou machines. [Annonce Steam de Kefir — 4 novembre 2026](https://steamcommunity.com/app/4262460).
+
+**Le netcode et l’hébergeur ne sont pas publiquement établis par les éléments trouvés.** Les noms de fichiers que vous avez relevés peuvent indiquer des bibliothèques présentes dans le client, mais ils ne révèlent ni qui fait autorité en jeu, ni l’usage de la prédiction côté client, ni l’hébergeur. Je n’ai trouvé ni annonce de Kefir, ni interview ou offre d’emploi publique qui précise ces choix. Le [portail de carrière de Kefir](https://kefirgames.com/v1/job) ne publie pas ici d’offre technique exploitable sur ROB RUN — page consultée le 7 novembre 2026.
+
+**Les problèmes réseau du lancement, eux, ont été reconnus par Kefir.** Le 7 novembre, un développeur a attribué erreurs de connexion, latence et autres problèmes à des attaques DDoS répétées, et a reconnu que le lancement ne s’était pas déroulé comme espéré. Le centre d’aide de Kefir documente aussi des erreurs de connexion au serveur et des problèmes de chargement. Ces publications attestent de problèmes signalés, mais ne permettent pas d’évaluer leur fréquence ni leur cause dans chaque cas. [Annonce du développeur sur Steam — 7 novembre 2026](https://steamcommunity.com/app/4262460/discussions/0/564798618066946675/) ; [aide ROB RUN — page consultée le 7 novembre 2026](https://kefirgames.helpshift.com/hc/en/14-rob-run/section/140-troubleshooting-and-support/).
+
+## B — Options d’hébergement pour notre jeu
+
+Les prix ci-dessous sont des **tarifs publiés consultés le 7 novembre 2026**, pas une estimation de facture garantie. Le coût réel dépendra surtout du nombre de serveurs lancés, de leur taille, de leur durée de vie et du trafic.
+
+| Option | Prix, gratuité et Europe | UE5, prise en main |
+|---|---|---|
+| **Edgegap** | Edge Cloud : **0,00115 $ par vCPU-minute**, soit environ **0,138 $/h à 2 vCPU** ou **0,276 $/h à 4 vCPU**, plus le trafic sortant. Pas de coût compute à l’arrêt. Essai gratuit : un déploiement à la fois, limité à 60 minutes. Plus de 615 lieux annoncés. | Intégration Unreal publiée. Option la plus accessible ici pour lancer à la demande, mais la taille maximale publiée d’un déploiement est 4 vCPU. [Tarifs](https://edgegap.com/resources/pricing) et [intégration Unreal](https://edgegap.com/integration/unreal-engine) — consultés le 7 novembre 2026. |
+| **Hathora** | **À écarter :** Edgegap indique que Hathora a fermé sa plateforme d’orchestration de serveurs. | Pas une option actuelle. [Avis de migration d’Edgegap](https://edgegap.com/migration/hathora) — consulté le 7 novembre 2026. |
+| **AWS GameLift Servers** | Prix à l’usage selon région et type de machine; calcul à la seconde, avec une minute minimum. Le tarif exact varie : le tableau officiel est dynamique. Certaines instances récentes incluent le trafic réseau. Régions européennes, notamment Francfort et Irlande. | SDK et plugin Unreal 5 disponibles. Solide mais plus complexe à configurer pour un débutant seul. [Tarifs](https://aws.amazon.com/gamelift/servers/pricing/instance-pricing/), [régions](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/gamelift-regions.html) et [annonce du plugin UE5 — 13 avril 2023](https://aws.amazon.com/about-aws/whats-new/2023/04/amazon-gamelift-unreal-engine-5/). |
+| **Agones sur Kubernetes** | Agones est gratuit et open source; vous payez les machines, le stockage et le réseau du cloud choisi. Il n’a pas de tarif horaire propre. L’Europe dépend du fournisseur et du cluster que vous déployez. | Compatible avec tout serveur fonctionnant sous Linux, mais demande Docker, Kubernetes et de l’exploitation système. Le moins adapté à un développeur seul qui débute. [Documentation Agones](https://www.agones.dev/site/docs/overview/) — consultée le 7 novembre 2026. |
+| **PlayFab Multiplayer Servers** | Facturation par heure de VM et par trafic. Exemple officiel : **0,252 $/h** pour une VM D2v2 en Europe de l’Ouest. L’évaluation comprend 750 heures de cœurs Dasv4 en Europe du Nord, avec limites de capacité. Les serveurs peuvent être lancés à la demande. | Guide de serveur Unreal Linux et intégration UE 5.7+ annoncée; vérifier le bundle avec UE 5.8. Gestion plus guidée qu’Agones, mais il faut apprendre la configuration PlayFab. [Facturation](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/servers/billing-for-thunderhead), [serveur Unreal Linux](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/servers/server-sdks/unreal-gsdk/setting-up-a-linux-dedicated-server-on-playfab), [bundle UE — 2 avril 2026](https://playfab.com/) ; consultés le 7 novembre 2026. |
+
+**Pour notre besoin, Edgegap est le choix de départ le plus simple à chiffrer**, car le coût du calcul s’arrête quand le serveur est inactif et le tarif dépend directement des vCPU. PlayFab mérite un essai en parallèle si la capacité gratuite en Europe du Nord convient. AWS est une option sérieuse, mais la tarification et l’intégration demandent davantage de réglages. Les tarifs publiés ne permettent pas de garantir lequel sera le moins cher une fois la charge et le trafic mesurés.
+
+### Réplication Unreal 5.8 pour 15 joueurs et beaucoup d’objets
+
+- **Autorité du serveur :** le modèle d’Unreal considère le serveur comme l’état vrai du jeu. Les clients en reçoivent une approximation. Votre choix — le serveur décide — correspond à ce modèle. [Documentation des serveurs dédiés UE 5.8 — consultée le 7 novembre 2026](https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine?lang=en-US).
+- **Iris :** système de réplication facultatif conçu pour améliorer l’échelle, la charge serveur et les mondes avec davantage d’objets. Mais Epic le marque encore **expérimental** dans la documentation UE 5.8 : je ne le choisirais pas sans essais ciblés. [Présentation d’Iris — UE 5.8](https://dev.epicgames.com/documentation/unreal-engine/introduction-to-iris-in-unreal-engine?lang=en-US).
+- **Replication Graph :** conçu pour réduire le travail de réplication dans les jeux avec beaucoup de joueurs et d’acteurs. Epic donne l’exemple de Fortnite avec 100 joueurs et environ 50 000 acteurs répliqués. Il faudra l’organiser selon votre monde; ce n’est pas un réglage magique. [Documentation — UE 5.8](https://dev.epicgames.com/documentation/en-us/unreal-engine/replication-graph-in-unreal-engine).
+- **Pertinence :** un acteur n’est envoyé qu’aux connexions pour lesquelles il compte, par exemple selon la distance, la visibilité ou son propriétaire. C’est un moyen direct d’éviter d’envoyer tous les objets à tous les joueurs. [Documentation — UE 5.8](https://dev.epicgames.com/documentation/unreal-engine/actor-relevancy-in-unreal-engine).
+- **Dormance :** les objets répliqués qui changent rarement peuvent dormir; le serveur cesse alors de les traiter pour la réplication jusqu’à leur réveil. Epic la recommande comme optimisation importante quand beaucoup d’acteurs changent peu. [Documentation — UE 5.8](https://dev.epicgames.com/documentation/unreal-engine/actor-network-dormancy-in-unreal-engine?lang=en-US).
+- **Fréquence de réplication :** `NetUpdateFrequency` règle à quelle fréquence chaque acteur est considéré pour l’envoi. Les objets de décor peuvent généralement être actualisés moins souvent que les joueurs. C’est une fréquence par acteur, pas le taux global de simulation du serveur. [Flux de réplication — UE 5.8](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine?lang=en-US).
+
+## Recommandation en 5 étapes
+
+1. **Construire un serveur dédié UE 5.8 minimal** et vérifier localement 15 clients. La procédure Epic demande un projet C++ et une compilation serveur; vérifiez tôt les contraintes de votre version d’UE et de votre chaîne de build Linux. [Guide Epic — UE 5.8, consulté le 7 novembre 2026](https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine?lang=en-US).
+2. **Réduire d’abord le trafic** avec la pertinence, la dormance des objets statiques et une fréquence basse pour les acteurs peu importants. Garder le serveur seul responsable des règles et de l’état partagé.
+3. **Créer un premier déploiement Edgegap en Europe**, avec 2 vCPU comme point de départ à mesurer, et utiliser l’essai gratuit pour valider le cycle de démarrage et de connexion. Le calcul ci-dessus est un tarif, pas une estimation de performance.
+4. **Lancer et arrêter les instances selon les parties réellement disponibles**, puis mesurer CPU, mémoire, trafic et latence avec 15 joueurs et une scène chargée. Mettre des limites de dépense et contrôler le coût réseau.
+5. **Choisir le système de réplication après mesure :** rester sur la réplication standard si elle tient la charge; comparer Replication Graph si le coût de tri des acteurs domine. Évaluer Iris séparément, car Epic le qualifie encore d’expérimental dans UE 5.8.

@@ -1,0 +1,62 @@
+Name,cassable,maillages,forme,rayon_m,perte_pct,perte_max_kmh,masse_kg,envol,eclats,couleur_eclats,retour_s,son,valeur,note
+ARBRE_PLATANE,1,SM_VN_Arbre_Platane|SM_MM00293-Tree_01|SM_MM00293-Tree_02|SM_MM00293-Tree_03_Var2,poteau,0.35,12,25,600,1.05,6,#5A4630,180,wood_crash_designed,,grand arbre des avenues : le plus freinant ; rayon du tronc multiplié par l'échelle de l'arbre
+ARBRE_FEUILLU,1,SM_VN_Arbre_Feuillu|SM_BeechTree01|SM_BeechTree02|SM_BeechTree03,poteau,0.25,10,20,300,1.1,5,#4E6B2E,180,wood_crash_designed,,
+ARBRE_CONIFERE,1,SM_VN_Arbre_Conifere|SM_Pine_1,poteau,0.25,10,20,300,1.1,5,#2F4A2A,180,wood_crash_designed,,forêts des collines
+ARBRE_PIN,1,SM_VN_Arbre_Pin,poteau,0.25,10,20,300,1.1,5,#3B4F2A,180,wood_crash_designed,,
+ARBRE_PALMIER,1,SM_VN_Arbre_Palmier|SM_VN_Arbre_Palmier_2|SM_VN_Arbre_Palmier_3|SM_Windmill_Palm_1|SM_Coconut_Tree_1,poteau,0.22,8,16,250,1.1,4,#6B5A3A,180,wood_crash_designed,,
+LAMPADAIRE,1,SM_VN_Mob_Lampadaire|SM_Lamp_1,poteau,0.15,7,15,150,1.15,5,#2F3437,180,metal_crash_designed,,fonte à trois lanternes ; S9 : lampadaire moderne (Mega Street Props) des quartiers modernes, même famille (l'essai de la casse longe une rangée de LAMPADAIRE)
+LAMPADAIRE_DOUBLE,1,SM_StreetLight_02,poteau,0.18,7,15,180,1.15,5,#2F3437,180,metal_crash_designed,,terre-pleins (pack City Streets)
+FEU,1,SM_VN_Mob_Feu,poteau,0.12,6,12,60,1.2,4,#2F3437,180,metal_crash_designed,,
+PANNEAU,1,SM_VN_Mob_Panneau_rond|SM_VN_Mob_Panneau_triangle|SM_VN_Mob_Panneau_octogone,poteau,0.06,4,8,15,1.3,3,#F0F0EC,180,metal_crash_designed,,
+POTELET,1,SM_VN_Mob_Potelet|SM_Barrier_1,poteau,0.1,3,6,20,1.3,3,#2F3437,180,metal_crash_designed,,
+BORNE,1,SM_VN_Mob_Borne,poteau,0.18,6,12,80,1.2,4,#C8362B,180,metal_crash_designed,,poteau d'incendie
+CORBEILLE,1,SM_StreetTrashBin|SM_Trash,boite,,3,5,15,1.35,4,#2F5A3C,180,plastic_crash_designed,,pack City Streets
+CONTENEUR,1,SM_VN_Mob_Conteneur|SM_Trash_2,boite,,5,10,60,1.25,4,#2F5A3C,180,plastic_crash_designed,,
+BANC,1,SM_OutdoorBench_02|SM_Bench_3|SM_Bench_4,boite,,4,8,40,1.25,4,#8A6240,180,wood_crash_designed,,pack City Streets
+JARDINIERE,1,SM_VN_Mob_Jardiniere|SM_Flower_Pot,boite,,6,12,150,1.15,6,#8A5A3C,180,stone_crash_designed,,
+TERRASSE,1,SM_VN_Mob_Terrasse,boite,,3,6,30,1.3,5,#8A6240,180,wood_crash_designed,,tables et chaises de café
+ABRIBUS,1,SM_VN_Mob_Abribus|SM_Bus_stop|SM_Bus_Stop_2,boite,,8,18,250,1.05,8,#9FB8C4,180,glass_crash_designed,,
+SCOOTER,1,SM_VN_Mob_Scooter,boite,,5,10,110,1.2,4,#2F3437,180,plastic_crash_designed,,scooters garés
+TRANSAT,1,SM_VN_Mob_Transat,boite,,1,3,8,1.4,2,#8A6240,180,wood_crash_designed,,plage
+PARASOL,1,SM_VN_Mob_Parasol_1|SM_VN_Mob_Parasol_2|SM_VN_Mob_Parasol_3,poteau,0.05,1,2,6,1.4,2,#F0F0EC,180,wood_crash_designed,,plage : seul le mât compte
+VITRE_TOUR,1,,vitre,,0,0,20,0,6,#BFD8E6,180,glass_crash_designed,,vitres des tours vitrées (Vitres.csv de la session carte) : balles, coude (E), voiture ; aucune perte de vitesse (le mur arrête la voiture)
+VITRE_RDC,1,,vitre,,0,0,20,0,8,#BFD8E6,180,glass_crash_designed,,fenêtres des rez-de-chaussée
+VITRE_VITRINE,1,,vitre,,0,0,40,0,12,#BFD8E6,180,glass_crash_designed,,vitrines de commerce : brisée à pied par un joueur = crime VITRE_BRISEE (fiche TM3e) ; même règle que la vitrine de bijouterie des intérieurs
+GENS_PLAGE,0,SM_VN_Mob_Baigneur_1|SM_VN_Mob_Baigneur_2|SM_VN_Mob_Baigneur_3|SM_VN_Mob_Allonge_1|SM_VN_Mob_Allonge_2,boite,,0,0,70,0,0,,180,,,des personnes : jamais cassées (on les traverse comme aujourd'hui)
+SERVIETTE,0,SM_VN_Mob_Serviette_1|SM_VN_Mob_Serviette_2|SM_VN_Mob_Serviette_3|SM_VN_Mob_Serviette_4|SM_VN_Mob_Serviette_5|SM_VN_Mob_Serviette_6,boite,,0,0,1,0,0,,180,,,à plat sur le sable
+POSTE_SECOURS,0,SM_VN_Mob_Poste_secours,boite,,0,0,2000,0,0,,180,,,un bâtiment
+ARBRE_CHENE_LIEGE,1,SM_Cork_Oak_1,poteau,0.3,12,25,500,1.05,6,#5A4630,180,wood_crash_designed,,S9 : chêne-liège du pack DZ_Assets (villas parcs cours résidentiel)
+ARBRE_OLIVIER,1,SM_ItalianTress_Olive,poteau,0.18,8,16,250,1.1,4,#6E7A4A,180,wood_crash_designed,,S9 : olivier fourni (Fab) : villas village parcs cours
+ARCEAU_VELO,1,SM_Bicycle_Stand_1|SM_Bicycle_Stand_2,boite,,2,4,25,1.3,3,#2F3437,180,metal_crash_designed,,S9 : Mega Street Props (rues commerçantes)
+SAC_POUBELLE,1,SM_Trashbag_01|SM_Trashbag_02|SM_Trashbag_03|SM_Trashbag_04,boite,,1,2,5,1.4,2,#2A2A2A,180,plastic_crash_designed,,S9 : City Streets (ruelles)
+CARTONS,1,SM_Cardboard_Closed_1|SM_Cardboard_Closed_2|SM_Cardboard_Closed_3|SM_Cardboard_Flat_1|SM_Cardboard_Open_2,boite,,1,2,3,1.4,2,#B08A5A,180,plastic_crash_designed,,S9 : City Streets (ruelles)
+CAISSE,1,SM_PlasticCrate,boite,,1,3,4,1.4,2,#3A6A9A,180,plastic_crash_designed,,S9 : City Streets (ruelles)
+POUBELLE_METAL,1,SM_MetalTrashCan,boite,,2,4,12,1.35,3,#7A7E80,180,metal_crash_designed,,S9 : City Streets (ruelles)
+_intervalle_perte_s,,,,,,,,,,,,,0.3,une perte de vitesse au plus toutes les 0,3 s (les objets touchés entre-temps cassent quand même)
+_perte_max_pct_par_s,,,,,,,,,,,,,30,au plus 30 % de la vitesse perdus sur une seconde : on est ralenti mais jamais arrêté
+_retour_distance_m,,,,,,,,,,,,,100,un objet revient seulement si aucun joueur n'est à moins de 100 m (les policiers IA et les civils ne comptent pas)
+_confirmation_s,,,,,,,,,,,,,2,chez l'invité : un objet cassé chez lui que le serveur ne confirme pas revient après 2 s
+_debris_max,,,,,,,,,,,,,40,objets qui volent à la fois
+_eclats_max,,,,,,,,,,,,,120,petits morceaux à la fois
+_debris_duree_s,,,,,,,,,,,,,6,temps de vol d'un objet avant qu'il disparaisse
+_eclats_duree_s,,,,,,,,,,,,,3,
+_debris_distance_m,,,,,,,,,,,,,250,rien ne vole plus loin de la caméra (l'objet disparaît seulement)
+_envol_max_ms,,,,,,,,,,,,,70,vitesse maximale d'un objet qui vole (252 km/h)
+_marge_bas_m,,,,,,,,,,,,,0.35,le bas de la boîte de la voiture descend de 35 cm (les roues)
+_case_m,,,,,,,,,,,,,8,côté des cases de la grille
+_secousse_echelle,,,,,,,,,,,,,1,secousse de caméra du conducteur à chaque perte de vitesse (0 : coupée) ; à juger par le créateur à son essai
+_secousse_pleine_kmh,,,,,,,,,,,,,15,perte de vitesse qui donne la secousse entière (plus petite : en proportion ; plus grande : plafond)
+_secousse_duree_s,,,,,,,,,,,,,0.25,durée d'une secousse (elle s'éteint vite)
+_secousse_frequence_hz,,,,,,,,,,,,,16,
+_secousse_tangage_deg,,,,,,,,,,,,,0.5,la caméra pique d'avant en arrière d'au plus 0,5° (secousse entière)
+_secousse_roulis_deg,,,,,,,,,,,,,0.35,
+_secousse_hauteur_cm,,,,,,,,,,,,,1.5,
+_vitre_maintien_s,,,,,,,,,,,,,1,E maintenu 1 s pour casser une vitre au coude ou à la crosse (comme Payday 2)
+_vitre_proche_m,,,,,,,,,,,,,2,la vitre se casse au coude à moins de 2 m des yeux
+_vitre_crime_distance_m,,,,,,,,,,,,,20,une vitrine cassée par une balle tirée à pied à moins de 20 m est un crime (au-delà : balle perdue)
+_son_variantes,,,,,,,,,,,,,8,variantes de sons chargées par famille (sur 50), réparties de 001 à 050
+_son_distance_m,,,,,,,,,,,,,60,un son de casse s'entend à plein sur 5 m puis baisse jusqu'à 60 m
+_son_simultanes,,,,,,,,,,,,,6,au plus 6 sons de casse à la fois (les plus faibles coupés) : 30 sapins d'un coup ne font pas 30 sons
+_solide_rayon_m,,,,,,,,,,,,,12,à pied, les objets intacts à moins de 12 m d'un joueur deviennent solides (des boîtes qui ne bloquent que les personnages)
+_solide_max,,,,,,,,,,,,,256,au plus 256 boîtes à la fois par machine
+GARDE_CORPS,0,SM_Fence_3,boite,,0,0,40,0,0,,180,,,13/11 rue témoin : garde-corps de quai du pack Mega (à la place de nos boîtes BARRIERE) : solide, il retient voitures et piétons au bord de l'eau, jamais cassé

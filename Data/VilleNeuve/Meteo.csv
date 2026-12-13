@@ -1,0 +1,6 @@
+Name,poids,nuages,densite_nuages,brume,soleil,ciel,pluie,humidite,eclairs,duree_min_h,duree_max_h,exposition,gris
+SOLEIL,5,-0.15,1.0,0.0026,1.0,1.0,0,0,0,4,10,0,0
+NUAGEUX,3,0.35,1.2,0.008,0.5,0.75,0,0,0,2,5,-0.5,0.55
+PLUIE,2,0.6,1.5,0.018,0.22,0.5,0.7,1,0,1.5,4,-1.1,0.9
+ORAGE,1,0.8,1.8,0.025,0.12,0.35,1,1,1,1,2.5,-1.7,1
+BROUILLARD,1,0.25,1.0,0.09,0.4,0.7,0,0.3,0,1,3,-0.3,0.6

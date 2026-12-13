@@ -1,0 +1,33 @@
+Name,valeur,description
+xp_base,600,XP pour passer du niveau 1 au niveau 2 (L26)
+xp_par_niveau,235,XP en plus à chaque niveau : de n à n+1 = 600 + 235 × (n - 1) ; niveau 12 = 19 525 XP ; niveau 30 = 112 810 XP (simulateur du 16/11 : ≈ 14 et ≈ 64 parties ; non vérifié)
+niveau_max,30,Niveau le plus haut de chaque carrière (voleur et policier séparés)
+points_par_niveau,1,Points de compétence gagnés à chaque niveau du 2 au 30 (29 en tout)
+niveau_deblocage_police,12,Niveau du voleur qui débloque la carrière de policier (à baisser si la police humaine manque)
+reputation_palier_xp,10000,XP par palier de réputation après le niveau 30 (récompenses visibles seulement)
+temps_xp_par_min,10,XP par minute vivante en partie ; rien si retiré pour inactivité (L11)
+temps_xp_max,450,XP de temps au plus par partie
+extraction_suivante_min,200,Dépôt minimal ($) pour que les extractions suivantes de la partie donnent l'XP de EXTRACTION_SUIVANTE (Experience.csv) ; le seuil du sac visible (Sac.csv)
+victoire_bonus_pct,20,Bonus du camp gagnant sur toute l'XP de la partie (socle D) ; égalité : aucun bonus
+bonus_cumul_max_pct,60,Bonus d'XP additionnés (jamais multipliés) : plafond total
+malus_mort_pct,5,XP et solde retirés au policier par voleur mis à terre par lui puis mort (L20)
+malus_mort_plafond_pct,50,Malus de mort au plus par partie (L20)
+malus_insigne_des_mort,3,À partir de cette mort de voleur dans une partie : droit à l'insigne SWAT suspendu et Intégrité en baisse (L20)
+malus_insigne_suspension_h,24,Durée de la suspension du droit à l'insigne (heures ; L20)
+remise_zero_gratuites,1,Remises à zéro des compétences offertes (la première)
+remise_zero_prix_point,200,Prix des remises suivantes par point remis ($ propres)
+heritage_rangs,1,Rang offert au policier par la branche du voleur la plus remplie (B4) ; jamais retiré
+meme_couple_par_jour,1,Arrestations du même voleur par le même policier qui donnent de l'XP chaque jour (anti-entente)
+prime_par_extraction,250,Prime du voleur gagnée à chaque extraction réussie ($ ; L2)
+prime_max,5000,Prime du voleur au plus ($ ; L2) ; remise à 0 à l'arrestation confirmée ; inchangée par une mort
+prime_butin_min,500,Prime versée seulement si le voleur portait au moins ce butin au menottage ($ ; L2)
+prime_palier_min,3,Ou s'il était au moins à ce palier de chaleur (L2)
+prime_palier_fenetre_s,120,Fenêtre du palier : secondes avant le menottage (L2)
+prime_groupe_jours,30,Jamais versée entre deux comptes qui ont joué dans le même groupe depuis ces jours (L2)
+primes_par_jour_policier,3,Primes versées au plus par jour à un policier (L2)
+recherches_presents,3,Plus fortes primes de la partie montrées aux deux camps à l'arrivée (socle C)
+prime_major_n1_pct,150,Prime touchée pour le n°1 des recherchés présents (% de la prime ; socle C)
+prime_major_n23_pct,125,Prime touchée pour les n°2 et n°3 (% de la prime ; socle C)
+flammes_seuils,250|750|1250|2000,Prime pour 1 | 2 | 3 | 4 flammes ($)
+rang_exact_max,100,Rang de la semaine écrit « n°X » jusqu'à ce rang ; au-delà « Top X % »
+partie_moyenne_xp,1750,Partie moyenne de référence d'un joueur seul avant le niveau 30 (L29 ; simulateur du 16/11) : non vérifié ; à mesurer sur 20 parties

@@ -1,0 +1,4 @@
+Name,age_min,age_max,registres
+CIVIL_JEUNE,0,25,courant|familier|argot
+CIVIL_ADULTE,26,59,soutenu|courant|familier
+CIVIL_AGE,60,120,soutenu|courant

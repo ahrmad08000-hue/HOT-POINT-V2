@@ -1,0 +1,14 @@
+Name,fort_cm,mince_cm,avant
+pelvis,3.0,1.0,0.5
+spine_01,5.5,1.5,1.0
+spine_02,4.5,1.2,0.8
+spine_03,3.0,1.0,0.4
+spine_04,2.2,0.8,0.2
+spine_05,1.6,0.6,0
+neck_01,1.2,0.4,0
+neck_02,0.6,0.2,0
+clavicle,1.2,0.5,0
+upperarm,1.8,0.8,0
+lowerarm,1.0,0.5,0
+thigh,2.6,1.0,0
+calf,1.2,0.6,0

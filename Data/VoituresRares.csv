@@ -1,0 +1,6 @@
+Name,valeur,explication
+nombre_par_partie,10,"voitures rares posées à chaque partie, sur les 30 places de la carte : une par famille de lieux d'abord (villas, concession, port de plaisance, tours de bureaux, zone commerciale, résidentiel), puis une deuxième ; décision de la fiche TC1 E19 (07/11, validée par la coordinatrice) d'après GTA Online « Exotic Exports » (10 voitures à trouver dans la ville, renouvelées)"
+type_place,PLACE_VOITURE_RARE,"type des repères de Data/VilleNeuve/Reperes_VilleNeuve.csv (posés par la carte, PLACE_VOITURE_RARE_1 à 30)"
+type_voiture,CIVILE_SPORT,"ligne de Data/Vehicules.csv (vie de la voiture) ; ni police ni bandit"
+graine,0,"0 : tirage au hasard à chaque partie ; un autre nombre : toujours le même tirage (essais)"
+hauteur_pose_cm,60,"posée à cette hauteur au-dessus du sol, elle s'y pose (comme les voitures de la cour du commissariat)"

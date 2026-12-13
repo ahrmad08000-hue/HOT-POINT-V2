@@ -1,0 +1,25 @@
+Name,cinematique,plan,image,duree_s,travelling_pct,travelling_sens,cadrage,texte_cle,moment_musique
+OUV_1,OUVERTURE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_OUV_1_ville_colline.png,5,8,DROITE,de la colline vers le port,CIN_OUV_1,CINEMATIQUES
+OUV_2,OUVERTURE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_OUV_2_cibles.png,4.5,8,AVANT,vers la vitrine (gauche),CIN_OUV_2,CINEMATIQUES
+OUV_3,OUVERTURE,3,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_OUV_3_voleur_ruelle.png,5,8,AVANT,du voleur vers la voiture de police au fond,CIN_OUV_3,CINEMATIQUES
+OUV_4,OUVERTURE,4,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_OUV_4_forces.png,4.5,8,AVANT,vers la colonne du SWAT,CIN_OUV_4,CINEMATIQUES
+OUV_5,OUVERTURE,5,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_OUV_5_course_convoi.png,4,8,DROITE,suit la course vers le fourgon,CIN_OUV_5,CINEMATIQUES
+OUV_6,OUVERTURE,6,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_OUV_6_ville_vide.png,5,0,FIXE,immobile ; fondu au noir puis écran titre,CIN_OUV_6|MENU_TITRE_JEU,CINEMATIQUES
+DEB_VOL_1,DEBUT_VOLEUR,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_DEB_VOL_1_equipe_voiture.png,4,8,AVANT,bas et à gauche (tours en haut à droite),CIN_DEB_VOL_1,CINEMATIQUES
+DEB_VOL_2,DEBUT_VOLEUR,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_DEB_VOL_2_mains_sac.png,4,8,AVANT,bas (tours en haut à droite),CIN_DEB_VOL_2,CINEMATIQUES
+DEB_VOL_3,DEBUT_VOLEUR,3,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_DEB_VOL_3_toit_vue.png,4,8,GAUCHE,"à gauche, vers la vitrine dorée (basilique trop ressemblante à droite)",CIN_DEB_VOL_3,CINEMATIQUES
+DEB_POL_1,DEBUT_POLICE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_DEB_POL_1_sortie_commissariat.png,4,8,AVANT,à gauche (tours à droite),CIN_DEB_POL_1,CINEMATIQUES
+DEB_POL_2,DEBUT_POLICE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_DEB_POL_2_ceinture.png,4,8,GAUCHE,de la radio vers les menottes,CIN_DEB_POL_2,CINEMATIQUES
+DEB_POL_3,DEBUT_POLICE,3,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_DEB_POL_3_suv_avenue.png,4,8,AVANT,vers le véhicule et son gyrophare,CIN_DEB_POL_3,CINEMATIQUES
+FIN_VOL_VICT_1,FIN_VOLEURS_VICTOIRE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_VOL_VICT_1_corniche.png,4,8,DROITE,glisse avec la voiture,CIN_FIN_VOL_VICT,CINEMATIQUES
+FIN_VOL_VICT_2,FIN_VOLEURS_VICTOIRE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_VOL_VICT_2_convoi.png,4,8,ARRIERE,bas (petites tours au loin),CIN_VICTOIRE|CIN_SOMME_EXTRAITE,CINEMATIQUES
+FIN_VOL_DEF_1,FIN_VOLEURS_DEFAITE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_VOL_DEF_1_menotte.png,4,8,AVANT,à gauche (immeubles peu français et tours à droite),CIN_FIN_VOL_DEF,CINEMATIQUES
+FIN_VOL_DEF_2,FIN_VOLEURS_DEFAITE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_VOL_DEF_2_scelles.png,4,8,AVANT,vers les étagères,CIN_DEFAITE|CIN_SOMME_SAISIE,CINEMATIQUES
+FIN_VOL_EGAL_1,FIN_VOLEURS_EGALITE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_VOL_DEF_1_menotte.png,4,8,AVANT,à gauche (immeubles peu français et tours à droite),CIN_FIN_EGALITE,CINEMATIQUES
+FIN_VOL_EGAL_2,FIN_VOLEURS_EGALITE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_VOL_DEF_2_scelles.png,4,8,AVANT,vers les étagères,CIN_EGALITE,CINEMATIQUES
+FIN_POL_VICT_1,FIN_POLICE_VICTOIRE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_POL_VICT_1_sacs_saisis.png,4,8,AVANT,bas (tours en haut à gauche),CIN_FIN_POL_VICT,CINEMATIQUES
+FIN_POL_VICT_2,FIN_POLICE_VICTOIRE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_POL_VICT_2_suspects.png,4,8,GAUCHE,glisse le long du banc,CIN_VICTOIRE|CIN_SOMME_SAISIE,CINEMATIQUES
+FIN_POL_DEF_1,FIN_POLICE_DEFAITE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_POL_DEF_1_convoi_fuit.png,4,8,ARRIERE,vers la mer ; bas,CIN_FIN_POL_DEF,CINEMATIQUES
+FIN_POL_DEF_2,FIN_POLICE_DEFAITE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_POL_DEF_2_central_alertes.png,4,8,AVANT,vers la carte des alertes,CIN_DEFAITE|CIN_SOMME_EXTRAITE,CINEMATIQUES
+FIN_POL_EGAL_1,FIN_POLICE_EGALITE,1,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_POL_DEF_1_convoi_fuit.png,4,8,ARRIERE,vers la mer ; bas,CIN_FIN_EGALITE,CINEMATIQUES
+FIN_POL_EGAL_2,FIN_POLICE_EGALITE,2,Saved/Claude/PRODUCTION-AAA/elevenlabs/cinematiques/CIN_FIN_POL_DEF_2_central_alertes.png,4,8,AVANT,vers la carte des alertes,CIN_EGALITE,CINEMATIQUES

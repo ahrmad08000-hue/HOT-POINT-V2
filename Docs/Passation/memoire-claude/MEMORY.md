@@ -1,0 +1,47 @@
+- [Tri du 29/11](hotpoint-tri-2911.md) — Git sain, Tools/enregistrer.py, archives-2911, quarantaine_2911, quota LFS dépassé
+- [Pièges de l'outillage](hotpoint-outillage-pieges.md) — pièges Git, compilation, Unreal sans fenêtre, MCP, captures, encodages (à lire avant un outil inconnu)
+- [Deux ateliers de code](hotpoint-deux-ateliers-1511.md) — atelier A (ce dossier) et B (HotPoint_B) ; le chef intègre ; faire lire un message à une session occupée
+- [File d'Unreal](file-unreal-lire-a-la-main.md) — lire la file à la main avant chaque Unreal
+- [Joueur : vue et arme](hotpoint-joueur-vue-arme-1511.md) — caméra tenue par le corps, arme redressée sur le regard
+- [Joueur du pack en réseau](hotpoint-joueur-reseau-1511.md) — essai serveur dédié + 2 clients, tir décidé par le serveur, pièges
+- [Packs « nouve »](hotpoint-packs-nouve-1311.md) — RPG_Engine = base du joueur ; autres packs de tir et civils
+- [Conduite : DriftVehicleKit](hotpoint-conduite-v2-pack.md) — base de la conduite (20/20, gelée)
+- [Ville neuve](hotpoint-ville-neuve-tm3.md) — carte 1,5 km² par programme, plan validé
+- [Exploration des packs](hotpoint-exploration-packs-1311.md) — catalogues lus sans Unreal
+- [Chaîne des civils](hotpoint-pnj-chaine-civils.md) — TRELLIS.2, nettoyage, contrôle
+- [Intérieurs](hotpoint-interieurs-tm3i.md) — style, vitrines, budget d'images
+- [Outils Graphify et Patch](outils-graphify-patch.md) — carte du code ; Patch peu utile
+- [Skills du projet](skills-projet-1511.md) — 23 skills Unreal 5.8 dans .claude/skills
+- [ElevenLabs](elevenlabs-abonnement.md) — Starter, jamais de dépassement, lire l'usage avant chaque lot
+- [ChatGPT (Codex)](chatgpt-codex-disponible.md) — offert pour générer et chercher
+- [BlendSwap](blendswap-mcp.md) — téléchargements un par un
+- [MCP pour Unreal](createur-mcp-unreal.md) — écrire dans Unreal par le MCP (port 18765), pas par scripts sans fenêtre
+- [Préférences du créateur](createur-preferences.md) — AZERTY, CarX Street, notes sur 20
+- [Verdicts du créateur](createur-verdict-conduite-style.md) — toutes ses notes et remarques (conduite, joueur, arme, salon)
+- [Méthode avant essais](createur-methode-avant-essais.md) — fiable à 100 %, méthode écrite, une mise en œuvre, mesure
+- [Décider soi-même](createur-decider-soi-meme.md) — trancher d'après de vrais jeux
+- [Juger ses suggestions](createur-juger-ses-suggestions.md) — verdict franc, mieux, ce que je fais
+- [Réflexion par décision](createur-reflexion-par-decision.md) — abus, vécu du perdant, identité
+- [Dire quoi faire](createur-dire-quoi-faire.md) — finir par « Ce que vous devez faire »
+- [Parler peu](createur-parler-peu.md) — mots-clés, détail dans la fiche
+- [Cycle complet](createur-cycle-complet-systemes.md) — 12 étapes par système
+- [Assets fournis](createur-assets-fournis-integrer.md) — intégrer seulement, aucune provenance
+- [Assets sans essai](createur-assets-sans-essai.md) — ses packs marchent, pas d'essai du pack
+- [Décor depuis ses packs](createur-decor-depuis-packs.md) — ciel, arbres, routes pris dans ses packs
+- [Utile avant décoratif](createur-utile-avant-decoratif.md) — entrées, cachettes, lieux à braquer d'abord
+- [Façades](createur-immeubles-facades.md) — kit local, couleurs vives, sans balcon
+- [Animations par reciblage](createur-animations-reciblage.md) — IK Rig, Mixamo avec son accord
+- [Direction artistique](createur-direction-artistique.md) — dessin animé stylisé et mûr, menus noir et or
+- [Images de sa vision](createur-images-vision.md) — 8 images cibles (Saved/Claude/Style)
+- [Croquis avant de construire](createur-croquis-avant-construction.md) — 3-4 croquis d'abord
+- [Style des personnages](createur-style-personnages.md) — jamais réalistes
+- [Civils](createur-pnj-civils.md) — diversité, objets volables
+- [Comme un vrai criminel](createur-comme-vrai-criminel.md) — tout PNJ peut être volé, braqué, frappé
+- [Carte vivante](createur-carte-vivante.md) — chaque élément volable ou utile
+- [Musique et sons](createur-musique.md) — il délègue ; aucune voix ; mesurer avant d'envoyer
+- [Conduite : références](donnees-conduite-references.md) — chiffres de Forza, GT7, Assetto
+- [Puissance 60 %](createur-puissance-60pc.md) — pendant qu'il joue : continuer, Unreal/Blender bridés à 60 % des cœurs, priorité basse
+- [Objets 3D : validation](createur-objets3d-validation.md) — 3 images ChatGPT validées avant trellis.cpp ; modernes, affinés, échelle PNJ
+- [Objets 3D : style A validé](createur-objets3d-style-a-valide.md) — mobilier commissariat, sérieux, échelle PNJ
+- [Migration 5.9](migration-59-reprise.md) — T4 verte le 12/12, reprise à la tâche 8 ; parade au plantage Nanite ; moteur dans C:\Users\Ahramd\Epic Games\UE_5.9
+- [Une seule copie](createur-une-seule-copie.md) — pas de sauvegarde complète en double du projet

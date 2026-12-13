@@ -1,0 +1,18 @@
+6 | HotPoint.MenusPack.Memoriser | 
+0.5 | HotPoint.JoueurPack.Chaleur depart | chaleur_depart
+0.2 | HotPoint.JoueurPack.Arme 1 | 
+2.2 | HotPoint.JoueurPack.Touche LeftMouseButton | 
+0.6 | HotPoint.JoueurPack.Chaleur apres un tir de pistolet | chaleur_pistolet
+0.2 | HotPoint.JoueurPack.Arme 0 | 
+2.2 | HotPoint.JoueurPack.Touche LeftMouseButton tenir | 
+0.7 | HotPoint.JoueurPack.Touche LeftMouseButton lacher | 
+0.4 | HotPoint.JoueurPack.Chaleur apres une rafale de fusil | chaleur_rafale_1
+1.4 | HotPoint.JoueurPack.Touche LeftMouseButton tenir | 
+0.5 | HotPoint.JoueurPack.Touche LeftMouseButton lacher | 
+0.4 | HotPoint.JoueurPack.Chaleur apres une deuxieme rafale | chaleur_rafale_2
+1.4 | HotPoint.JoueurPack.Touche LeftMouseButton tenir | 
+0.5 | HotPoint.JoueurPack.Touche LeftMouseButton lacher | 
+0.4 | HotPoint.JoueurPack.Chaleur apres une troisieme rafale | chaleur_rafale_3
+8 | HotPoint.JoueurPack.Chaleur huit secondes plus tard sans tirer | chaleur_attente
+0.3 | HotPoint.MenusPack.Remettre | 
+0.5 | quit | 

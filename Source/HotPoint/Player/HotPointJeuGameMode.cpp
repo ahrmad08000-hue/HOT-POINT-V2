@@ -1,0 +1,44 @@
+// Mode de jeu du prototype : voir HotPointJeuGameMode.h
+
+#include "Player/HotPointJeuGameMode.h"
+#include "Player/HotPointPersonnage.h"
+#include "Core/HotPointEtatJoueur.h"
+#include "Player/HotPointControleurJoueur.h"
+#include "Police/HotPointCommissariat.h"
+#include "Police/HotPointPolice.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/Pawn.h"
+
+AHotPointJeuGameMode::AHotPointJeuGameMode()
+{
+	PlayerControllerClass = AHotPointControleurJoueur::StaticClass();
+	DefaultPawnClass = AHotPointPersonnage::StaticClass();
+	PlayerStateClass = AHotPointEtatJoueur::StaticClass();
+}
+
+void AHotPointJeuGameMode::RestartPlayer(AController* NouveauJoueur)
+{
+	// T08c E11 : un agent IA ne réapparaît jamais au point de départ de la carte
+	if (UHotPointPolice* Police = UHotPointPolice::Get(this))
+	{
+		if (Police->ServeurRemplacerAgent(NouveauJoueur))
+		{
+			return;
+		}
+	}
+	// T08c E2 et E3 : un policier humain (ré)apparaît au commissariat, protégé
+	const AHotPointEtatJoueur* Etat = NouveauJoueur ? NouveauJoueur->GetPlayerState<AHotPointEtatJoueur>() : nullptr;
+	UHotPointCommissariat* Commissariat = UHotPointCommissariat::Get(this);
+	FTransform Point;
+	if (Etat && NouveauJoueur->IsPlayerController() && Etat->GetEquipe() == EHotPointEquipe::Police && Commissariat && Commissariat->ChoisirReapparition(Point))
+	{
+		RestartPlayerAtTransform(NouveauJoueur, Point);
+		if (APawn* Pion = NouveauJoueur->GetPawn())
+		{
+			Commissariat->ServeurProteger(Pion);
+			return;
+		}
+		// l'apparition au commissariat a échoué (point bloqué) : le choix du moteur, pour ne jamais laisser un policier sans personnage
+	}
+	Super::RestartPlayer(NouveauJoueur);
+}

@@ -1,0 +1,248 @@
+# Hot Point - fichiers que Git ne doit jamais enregistrer
+
+# Fichiers generes par Unreal (recrees automatiquement)
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Fichiers de Visual Studio / Rider / VS Code (regeneres)
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+
+# Symboles de debogage et paquets
+*.pdb
+*.apk
+*.ipa
+
+# Systeme
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Securite : jamais de cles ni de mots de passe dans le depot
+.env
+*.env
+*.key
+*.pem
+*.pfx
+
+# Reglages propres au PC (ARCHITECTURE.md section 1) : jamais dans Git
+.mcp.json
+.claude/*
+!.claude/skills/
+!.claude/CLAUDE.md
+!.claude/settings.json
+
+# Fichiers generes par l empaquetage Windows (ordre d ouverture des fichiers)
+Build/Windows/FileOpenOrder/
+
+# Fichiers de travail du plugin planning-with-files (AGENTS.md section 9) et de superpowers
+.planning/
+task_plan.md
+findings.md
+progress.md
+.superpowers/
+
+# Packs d'assets (licences : Docs/Licences/LISTE.md) : hors du depot (ARCHITECTURE.md section 1)
+Content/Modular_Police/
+Content/Soldier_03/
+Content/InfimaGames/
+Content/More Assets/
+Content/*.url
+Content/*.rar
+Content/__ExternalActors__/Modular_Police/
+Content/__ExternalActors__/Soldier_03/
+Content/__ExternalObjects__/Modular_Police/
+Content/__ExternalObjects__/Soldier_03/
+
+# Plugins ecartes par le QG en attendant une decision (incompatibles ou non prevus)
+_A_TRIER/
+
+# City Streets - Modular Pack (carte de remplacement, 24/10)
+Content/CityStreets/
+Content/__ExternalActors__/CityStreets/
+Content/__ExternalObjects__/CityStreets/
+# 06/11 : pack fourni par le créateur (D:\Hot Point\Assette), hors Git comme les autres packs ; copie à la main chez Ibrahim
+Content/QAPoliceStation/
+Content/__ExternalActors__/QAPoliceStation/
+Content/__ExternalObjects__/QAPoliceStation/
+# 07/11 : packs fournis par le créateur (D:\Hot Point\Assette\DEMANDE), hors Git comme les autres packs ; copie à la main chez Ibrahim
+Content/StorePropsCollection/
+Content/ModularBank/
+Content/Vendors_And_Customers/
+Content/ATM_Cashmachines/
+Content/BankHeistBundlePack/
+Content/__ExternalActors__/ModularBank/
+Content/__ExternalObjects__/ModularBank/
+Content/__ExternalActors__/BankHeistBundlePack/
+Content/__ExternalObjects__/BankHeistBundlePack/
+# 08/11 : packs fournis par le créateur (D:\Hot Point\Assette\DEMANDE\suite demande), hors Git comme les autres packs ; copie à la main chez Ibrahim
+Content/Crime_Scenes/
+Content/IRAP/
+Content/Crash_and_Smash-Designed/
+Content/Interact_Sound_Effects/
+Content/YI_Luggage/
+Content/__ExternalActors__/Crime_Scenes/
+Content/__ExternalObjects__/Crime_Scenes/
+Content/__ExternalActors__/IRAP/
+Content/__ExternalObjects__/IRAP/
+Content/__ExternalActors__/YI_Luggage/
+Content/__ExternalObjects__/YI_Luggage/
+# 11/11 : carte du code de Graphify (refaite en 30 s par graphify extract . --code-only --no-gitignore)
+graphify-out/
+# 11-12/11 : packs du créateur (Fab du 06/11, téléchargements importés par S9, archives extraites le 12/11), hors Git comme les autres ; copie à la main sur un autre PC
+Content/DZ_Assets/
+Content/__ExternalActors__/DZ_Assets/
+Content/__ExternalObjects__/DZ_Assets/
+Content/Mega_Street_Props_Pack/
+Content/__ExternalActors__/Mega_Street_Props_Pack/
+Content/__ExternalObjects__/Mega_Street_Props_Pack/
+Content/RoadMarkings/
+Content/__ExternalActors__/RoadMarkings/
+Content/__ExternalObjects__/RoadMarkings/
+Content/StylizedMaterials/
+Content/__ExternalActors__/StylizedMaterials/
+Content/__ExternalObjects__/StylizedMaterials/
+Content/Fab_VilleNeuve/
+Content/__ExternalActors__/Fab_VilleNeuve/
+Content/__ExternalObjects__/Fab_VilleNeuve/
+Content/Calysto/
+Content/__ExternalActors__/Calysto/
+Content/__ExternalObjects__/Calysto/
+Content/CarInteractAnimations_VOL1/
+Content/__ExternalActors__/CarInteractAnimations_VOL1/
+Content/__ExternalObjects__/CarInteractAnimations_VOL1/
+Content/EasyGameUI/
+Content/__ExternalActors__/EasyGameUI/
+Content/__ExternalObjects__/EasyGameUI/
+Content/First_Aid_Health_Kit/
+Content/__ExternalActors__/First_Aid_Health_Kit/
+Content/__ExternalObjects__/First_Aid_Health_Kit/
+Content/City/
+Content/__ExternalActors__/City/
+Content/__ExternalObjects__/City/
+# 12/11 (soir) : 5 packs du créateur (D:\Hot Point\Assette demande 12.11), hors Git comme les autres
+Content/HQ_ResidentialHouse/
+Content/__ExternalActors__/HQ_ResidentialHouse/
+Content/__ExternalObjects__/HQ_ResidentialHouse/
+Content/Gun_Shop/
+Content/__ExternalActors__/Gun_Shop/
+Content/__ExternalObjects__/Gun_Shop/
+Content/TPSFPSCharacterSystemV2/
+# S16 (14/11) : pack de tir multijoueur du créateur (FPSMultiplayerTemplate6), copie telle quelle, hors Git
+Content/FPS/
+Content/__ExternalActors__/TPSFPSCharacterSystemV2/
+Content/__ExternalObjects__/TPSFPSCharacterSystemV2/
+# Session Joueur (14/11, TJ1) : pack RPG_Engine du créateur, base du joueur à pied (ARCHITECTURE.md §5), copie hors Git
+Content/RPG_Engine/
+Content/__ExternalActors__/RPG_Engine/
+Content/__ExternalObjects__/RPG_Engine/
+# Session Joueur (14/11, TJ1) : pack de menus du createur (Ultimate Menu System), copie hors Git ; corrections : Tools/joueur/menus_*.py
+Content/UltimateMenu/
+Content/FluidFlux/
+Content/__ExternalActors__/FluidFlux/
+Content/__ExternalObjects__/FluidFlux/
+Content/HM_Warehouse/
+Content/__ExternalActors__/HM_Warehouse/
+Content/__ExternalObjects__/HM_Warehouse/
+# 13/11 : pack de police IA du créateur (voitures de police, poursuite, sirènes, circulation), hors Git comme les autres
+Content/PoliceAI/
+Content/__ExternalActors__/PoliceAI/
+Content/__ExternalObjects__/PoliceAI/
+# 13/11 : voitures détaillées du créateur (police, taxi, 3 berlines à portes séparées), hors Git
+Content/Vehicles_Vol1/
+
+# S16 (13/11) : prises de GameAnimationSample et du CMC Shooter (glissade, ragdoll, franchissement, prises d'arrestation,
+# rigs de caméra, pieds collés au sol, composants de référence) : hors Git, listes dans Saved/Claude/S16/prises
+Content/Blueprints/
+Content/Characters/UEFN_Mannequin/
+Content/Audio/Foley/
+Content/Audio/DefaultAttenuation.uasset
+Content/Input/IA_Move.uasset
+Content/Input/IA_Interact.uasset
+Content/Misc/SandboxAnimCurveCompressionSettings.uasset
+Content/Widgets/WidgetData/
+# 13/11 : Good SKY (gratuit, bibliothèque Fab du créateur), ciel du jeu choisi par le créateur, hors Git comme les autres packs
+Content/GoodSkyV3/
+Content/__ExternalActors__/GoodSkyV3/
+Content/__ExternalObjects__/GoodSkyV3/
+
+# Pack de sons d armes du créateur (plugin Modern_Weapons_AIO, S8, 13/11) : contenu hors Git, code dans Git
+Plugins/Modern_Weapons_AIO/Content/
+
+# 14/11 : [FREE STARTED PACK] AAA Modular Mercenary System (Waveforce Studio, bibliotheque Fab du createur), hors Git comme les autres packs
+Content/Mercenary_Male_WaveforceStudio/
+Content/__ExternalActors__/Mercenary_Male_WaveforceStudio/
+Content/__ExternalObjects__/Mercenary_Male_WaveforceStudio/
+
+# 14/11 : packs ajoutes par le createur avec le lanceur Epic (bibliotheque Fab), hors Git comme les autres packs ; tri propose dans TASKS/BILAN-1411-pour-le-QG.md
+Content/Interaction/
+Content/__ExternalActors__/Interaction/
+Content/__ExternalObjects__/Interaction/
+Content/Deko_MatrixDemo/
+Content/__ExternalActors__/Deko_MatrixDemo/
+Content/__ExternalObjects__/Deko_MatrixDemo/
+Content/Construction_VOL1/
+Content/__ExternalActors__/Construction_VOL1/
+Content/__ExternalObjects__/Construction_VOL1/
+Content/Construction_VOL2/
+Content/__ExternalActors__/Construction_VOL2/
+Content/__ExternalObjects__/Construction_VOL2/
+Content/FC_Coastal_Landscape/
+Content/__ExternalActors__/FC_Coastal_Landscape/
+Content/__ExternalObjects__/FC_Coastal_Landscape/
+Content/FreeAnimationLibrary/
+Content/__ExternalActors__/FreeAnimationLibrary/
+Content/__ExternalObjects__/FreeAnimationLibrary/
+Content/SampleAnimationPack/
+Content/__ExternalActors__/SampleAnimationPack/
+Content/__ExternalObjects__/SampleAnimationPack/
+Content/Free_Idle_Animation_Pack_anim/
+Content/__ExternalActors__/Free_Idle_Animation_Pack_anim/
+Content/__ExternalObjects__/Free_Idle_Animation_Pack_anim/
+Content/FreeAnimationsPack2/
+Content/__ExternalActors__/FreeAnimationsPack2/
+Content/__ExternalObjects__/FreeAnimationsPack2/
+Content/FreeSampleAnimationSet/
+Content/__ExternalActors__/FreeSampleAnimationSet/
+Content/__ExternalObjects__/FreeSampleAnimationSet/
+Content/MoStreetProps/
+Content/__ExternalActors__/MoStreetProps/
+Content/__ExternalObjects__/MoStreetProps/
+Content/Modern_Gas_Station/
+Content/__ExternalActors__/Modern_Gas_Station/
+Content/__ExternalObjects__/Modern_Gas_Station/
+Content/QuantumCharacter/
+Content/__ExternalActors__/QuantumCharacter/
+Content/__ExternalObjects__/QuantumCharacter/
+Content/StylizedBridge/
+Content/__ExternalActors__/StylizedBridge/
+Content/__ExternalObjects__/StylizedBridge/
+Content/Uniblocks/
+Content/__ExternalActors__/Uniblocks/
+Content/__ExternalObjects__/Uniblocks/
+Content/Nanite_Plants_Sample_Collection/
+Content/__ExternalActors__/Nanite_Plants_Sample_Collection/
+Content/__ExternalObjects__/Nanite_Plants_Sample_Collection/
+# fichiers poses a la racine par le lanceur
+/Readme.txt
+/Construction_VOL1.png
+/Construction_VOL2.png
+
+# caches de Python (29/11)
+__pycache__/
+*.pyc
+# 07.29 : images du lanceur lues sur le disque ; hors du depot tant que le quota des gros fichiers (LFS) est depasse
+Data/Images/

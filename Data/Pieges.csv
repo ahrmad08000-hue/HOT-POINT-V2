@@ -1,0 +1,4 @@
+Name,valeur,description
+sommeil_m,150,"Un piège n'est envoyé qu'aux joueurs à moins de 150 m (distance de pertinence réseau)"
+visite_s,600,"Une alerte par lieu et par visite : un lieu ne redonne l'alerte qu'après ce délai"
+forcer_delai_s,0,"Alarme silencieuse forcée : alerte tout de suite (crochetée : delai_s de Dispositifs.csv, 20 s)"

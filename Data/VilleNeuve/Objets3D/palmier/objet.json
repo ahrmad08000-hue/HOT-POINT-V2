@@ -1,0 +1,25 @@
+{
+ "image": "D:\\Hot Point\\HotPoint\\Saved\\Claude\\TM3\\trellis2\\palmier\\rgba.png",
+ "type": "1024_cascade",
+ "resolution": 1024,
+ "graine": 42,
+ "sommets": 176535,
+ "faces": 147356,
+ "texture": 2048,
+ "boite": [
+  [
+   -0.3361,
+   -0.5002,
+   -0.3188
+  ],
+  [
+   0.3154,
+   0.4976,
+   0.3202
+  ]
+ ],
+ "secondes_chargement": 52,
+ "secondes_generation": 63,
+ "secondes_total": 77,
+ "vram_pic_go": 3.0
+}

@@ -1,0 +1,10 @@
+Name,debut_s,description
+MISE_EN_PLACE,-20,"Écran de départ : carte, groupe, vies, 3 plus recherchés ; personne ne bouge (fiche 01 B1)"
+POLICE,0,"Acte 1 : la police ; 7 places tenues dès 0:00 (socle A, L12)"
+SWAT,1200,"Acte 2 : le SWAT entre en ville (20:00, créateur 15/11)"
+ARMEE,1800,"Acte 3 : l'armée (30:00, créateur 15/11)"
+EXTRACTION_CONTINUE,2100,"Extraction ouverte jusqu'à la fin, partir avec le convoi permis (35:00, L1, L31)"
+CONVOI,2400,"Dernier convoi : extraction +25 % (40:00, Sac.csv extraction_bonus_pct)"
+BOUCLAGE,2640,"Bouclage : l'armée arrête les voleurs, hors des 7 places (44:00, L15)"
+BILAN,2700,"Fin et bilan : tout s'arrête (45:00)"
+FERMEE,2760,"Fermeture : résultats envoyés, serveur remis à neuf (60 s de bilan)"

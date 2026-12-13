@@ -1,0 +1,25 @@
+# Index des fiches (29/11)
+
+État du projet et attentes : `TASKS/_JOURNAL.md`. Plan complet du jeu : `TASKS/PRODUCTION-AAA/` (lire `LISEZMOI.md`, puis `90_ORDRE-DE-CONSTRUCTION.md`). Fiches anciennes : `TASKS/_ARCHIVES.md` (ne pas lire d'office).
+
+## Fiches vivantes
+
+| Fiche | Système | État |
+|---|---|---|
+| `TJ1-joueur-rpg-engine.md` | joueur à pied (pack RPG_Engine) : saut, arme, visée, tir serveur | en cours ; attend l'essai du créateur |
+| `GRILLE-arme-visee-deplacement.md` | les 65 paramètres d'arme, visée, déplacement | référence |
+| `RECHERCHE-arme-fps-1511.md` | valeurs de référence des jeux de tir | référence |
+| `AUDIT-joueur-etat-1511.md` | état des 65 paramètres au 15/11 | référence |
+| `TM5-ville-neuve-carte-unique.md` | la Ville Neuve seule carte ; ancienne ville retirée (06/12) | faite ; quarantaine en attente du GO |
+| `T02-voiture-reseau.md` | banc de non-régression réseau des voitures | à garder |
+| `TL2-salon-maquette.md` | maquette du salon (20/20) | faite, à construire |
+| `DIRECTION-SONORE.md`, `RECHERCHE-musique-1511.md` | musique et bruitages | sons en partie faits, rien de branché |
+| `ASSETS-A-FOURNIR.md` | assets demandés au créateur | attend ses choix |
+| `IDEES-CREATEUR-1511-pour-le-QG.md` | idées du créateur à faire écrire par le QG | à transmettre |
+| `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
+
+Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.
+
+## Méthode
+
+`_METHODE.md` (comment raisonner), `_CYCLE_COMPLET.md` (les 12 étapes d'un système), `_MODELE_TACHE.md` (modèle de fiche), `CONSIGNE.md` (comment on travaille).

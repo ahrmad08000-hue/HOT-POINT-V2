@@ -1,0 +1,39 @@
+Name,type,carte,x_m,y_m,z_m,lacet_deg,longueur_m,largeur_m,points_fouille,fouille_rapide_s,fouille_discrete_s,restock_s,nom_affiche
+BIJOUTERIE_1,BIJOUTERIE,L_VilleNeuve,-328.0,-456.2,0.0,157,10,8,4,3,10,600,Bijouterie du Centre
+BANQUE_1,BANQUE,L_VilleNeuve,-592.6,-97.0,0.0,90,37,38,6,3,12,900,Bank
+MAISON_1,MAISON,L_VilleNeuve,-40.8,-429.9,1.7,146,19,17,3,2,6,600,Maison des Résidences est
+MAISON_2,MAISON,L_VilleNeuve,-79.4,-520.9,1.7,168,19,17,3,2,6,600,Maison des Résidences ouest
+ARMURERIE_1,ARMURERIE,L_VilleNeuve,-278.5,381.7,0.0,180,11,25,4,2,8,600,Armurerie des Commerces
+SUPERETTE_1,SUPERETTE,L_VilleNeuve,-516.7,342.2,0.0,-0,12,8,3,2,6,600,Supérette de nuit des Commerces ouest
+SUPERETTE_2,SUPERETTE,L_VilleNeuve,-20.8,-265.2,0.0,-137,12,8,3,2,6,600,Supérette des Résidences
+SUPERETTE_3,SUPERETTE,L_VilleNeuve,-142.7,565.5,0.0,-90,12,8,3,2,6,600,Supérette de la Cité ouest
+MAISON_4,MAISON,L_VilleNeuve,32.0,801.0,0.5,35,19,17,3,2,6,600,Immeuble de la Cité nord
+VILLA_1,VILLA,L_VilleNeuve,61.1,-226.1,0.0,108,19,17,6,3,10,900,Villa du collectionneur
+ARMURERIE_3,ARMURERIE,L_VilleNeuve,-474.8,850.0,0.0,180,11,25,4,2,8,600,Armurerie des Entrepôts
+ENTREPOT_2,ENTREPOT,L_VilleNeuve,-740.7,882.8,0.0,-10,30,18,5,2,8,600,Entrepôt du Port
+BANQUE_INTERNATIONALE_1,BANQUE_INTERNATIONALE,L_VilleNeuve,-343.8,478.7,0.0,90,30,25,8,4,15,1200,Banque internationale des Affaires
+MUSEE_1,MUSEE,L_VilleNeuve,-182.8,749.8,0.0,-89,60,45,,,,,Musée de la ville
+COMMISSARIAT_1,COMMISSARIAT,L_VilleNeuve,-139.4,346.0,0.0,180,30,20,,,,,Commissariat central
+BOUTIQUE_1,BOUTIQUE,L_VilleNeuve,-217.6,-340.4,0.0,72,12,8,,,,,Boutique du Centre
+PLANQUE_1,PLANQUE,L_VilleNeuve,-359.3,-544.7,0.0,68,8,8,,,,,Planque du Centre ouest
+PLANQUE_4,PLANQUE,L_VilleNeuve,-575.7,557.1,0.0,180,8,8,,,,,Planque de la Cité
+EXTRACTION_PORT,EXTRACTION,L_VilleNeuve,-771.1,849.0,0.0,-175,10,10,,,,,Point d'extraction du Port
+EXTRACTION_PLAGE,EXTRACTION,L_VilleNeuve,-589.6,-424.6,0.0,31,10,10,,,,,Point d'extraction de la Plage
+EXTRACTION_NORD,EXTRACTION,L_VilleNeuve,14.7,875.8,0.0,-133,10,10,,,,,Point d'extraction de la rive nord
+TABAC_1,TABAC,L_VilleNeuve,-383.8,-299.0,0.0,154,12,9,,,,,Bar-tabac du Centre
+TABAC_3,TABAC,L_VilleNeuve,-719.5,725.6,0.0,-121,12,9,,,,,Bar-tabac du Port
+BAR_1,BAR,L_VilleNeuve,-564.2,-323.6,0.0,-25,12,9,,,,,Café du Centre
+BAR_2,BAR,L_VilleNeuve,-121.9,451.4,0.0,-0,12,9,,,,,Café de la Cité
+PHARMACIE_1,PHARMACIE,L_VilleNeuve,-270.0,-222.2,0.0,150,13,10,,,,,Pharmacie du Centre
+PHARMACIE_2,PHARMACIE,L_VilleNeuve,-123.1,590.5,0.0,90,13,10,,,,,Pharmacie de la Cité
+BOULANGERIE_1,BOULANGERIE,L_VilleNeuve,-391.0,-100.4,0.0,55,10,9,,,,,Boulangerie du Centre est
+BOULANGERIE_3,BOULANGERIE,L_VilleNeuve,23.9,-211.2,0.0,-67,10,9,,,,,Boulangerie des Résidences est
+BOULANGERIE_5,BOULANGERIE,L_VilleNeuve,-519.1,428.7,0.0,-90,10,9,,,,,Boulangerie de la Cité
+SNACK_3,SNACK,L_VilleNeuve,-567.5,-458.1,0.0,33,10,9,,,,,Snack de la Plage
+TOUR_BUREAUX_1,TOUR_BUREAUX,L_VilleNeuve,-167.4,-449.1,0.0,69,30,24,,,,,Tour de bureaux du Centre
+TOUR_BUREAUX_2,TOUR_BUREAUX,L_VilleNeuve,-619.7,140.9,0.0,-0,30,24,,,,,Tour de bureaux des Commerces
+PARKING_1,PARKING,L_VilleNeuve,-280.7,-615.8,0.0,-85,40,30,,,,,Parking du Centre
+PARKING_2,PARKING,L_VilleNeuve,-432.7,445.7,0.0,-0,40,30,,,,,Parking des Commerces
+MARCHE_1,MARCHE,L_VilleNeuve,-176.7,66.8,0.0,-75,60,35,4,2,8,600,Marché couvert des Halles
+GARE_1,GARE,L_VilleNeuve,57.5,541.0,0.0,19,120,45,3,2,8,600,Gare centrale
+SUPERETTE_4,SUPERETTE,L_VilleNeuve,-477.8,-239.5,0.0,-108,12,8,3,2,6,600,Supérette du Centre

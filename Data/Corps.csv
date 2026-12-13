@@ -1,0 +1,4 @@
+Name,nom,saut_cm_s,gravite,gravite_descente,controle_en_l_air,freinage_chute_cm_s2,boost_controle,raison
+ORIGINE,d origine,-1,-1,1,-1,-1,-1,Les valeurs du pack telles quelles (relevees par le banc : aucune ligne a regler ici)
+ENTRE_DEUX,entre-deux,571,1.39,1.2,0.25,600,-1,Sommet a 1.2 m en 0.42 s ; descente x1.2 ; entre le pack et la cible
+CIBLE,cible,555,1.57,1.4,0.2,300,-1,Rapport RECHERCHE-arme-fps-1511 par.2 : sommet a 1.0 m en 0.36 s ; descente x1.4 ; 0.66 s en l air (Pittman GDC 2016 ; CS2 0.76 s)

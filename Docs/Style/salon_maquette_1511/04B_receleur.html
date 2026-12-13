@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Marché : receleur et blanchiment</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.sous{position:absolute;left:0;top:76px;width:1920px;height:56px;display:flex;align-items:stretch;gap:2px;padding-left:8px;background:rgba(11,15,26,.8);border-bottom:1px solid var(--bord);z-index:5}
+.so{display:flex;align-items:center;gap:10px;padding:0 20px;font:700 20px var(--titre);letter-spacing:1.2px;color:var(--texte2);position:relative}
+.so.actif{color:#fff}
+.so.actif:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:4px;background:#fff}
+.bloc{position:absolute;top:140px;height:860px;background:var(--panneau);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.cote{display:grid;grid-template-columns:40px 1fr 120px 84px;align-items:center;gap:10px;height:46px;padding:0 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.cote b{font:700 19px var(--titre);letter-spacing:.5px}
+.fil{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:4px;background:rgba(255,255,255,.05);border:2px solid transparent}
+.fil.sel{border-color:var(--ambre);background:rgba(255,176,32,.08)}
+.fil.ferme{opacity:.6}
+.vente{display:grid;grid-template-columns:76px 1fr 200px;gap:14px;align-items:center;padding:12px;border-radius:4px;background:rgba(255,122,61,.08);border:1px solid rgba(255,122,61,.35)}
+.calc{font:600 16px var(--corps);color:var(--texte2)}
+.tranche{padding:12px;border-radius:4px;background:rgba(255,255,255,.05)}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',haut:{onglet:'MARCHÉ'}});
+const e=document.getElementById('e');
+const tend=(v)=>{const h=v>0?'#3DDC5A':'#FF6B6B'; return `<svg width="120" height="30" viewBox="0 0 120 30"><path d="${v>0?'M2 24 L20 20 L38 22 L56 14 L74 16 L92 8 L118 4':'M2 6 L20 10 L38 8 L56 16 L74 14 L92 22 L118 26'}" stroke="${h}" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>`;};
+const V=(v,nom,base,f,cote,com,prix)=>`<div class="vente"><div style="width:76px;height:76px;border-radius:4px;background:rgba(11,15,26,.7);display:flex;align-items:center;justify-content:center">${v}</div><div><div class="titre" style="font-size:22px;letter-spacing:.5px">${nom}</div><div style="display:flex;align-items:center;gap:8px;margin-top:2px">${flammes(f,16)}<span class="calc">${base} × cote ${cote} × (1 − ${com})</span></div></div><div style="text-align:right"><div class="chiffre sale" style="font-size:30px">${prix}</div><div class="bouton b-sale" style="height:36px;font-size:17px;padding:0 14px">Vendre</div></div></div>`;
+e.insertAdjacentHTML('beforeend',`
+<div class="sous">
+ <span class="so">${ic('billet',22,'#3DDC5A')} BOUTIQUE</span>
+ <span class="so">${ic('sale',22,'#D9A441')} MARCHÉ NOIR</span>
+ <span class="so actif">${ic('bijou',22,'#FF7A3D')} RECELEUR <span class="etiquette e-chaud" style="height:22px">3</span></span>
+ <span class="so actif">${ic('horloge',22)} BLANCHIMENT</span>
+ <span style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-right:16px;color:var(--texte2);font-size:16px">${ic('horloge',18)} Cote du jour : change dans 4 h 12</span>
+</div>
+
+<!-- receleur -->
+<div class="bloc" style="left:8px;width:470px">
+ <div class="ph"><h3>${ic('cible',22,'#FFB020')}Cote du jour</h3><span class="t3" style="font-size:15px">par catégorie</span></div>
+ <div class="pc" style="padding-top:4px">
+  <div class="cote">${ic('bijou',26,'#E7C55A')}<b>Bijoux</b>${tend(1)}<span class="chiffre vert" style="font-size:22px;text-align:right">+18 %</span></div>
+  <div class="cote">${ic('montre',26,'#E7C55A')}<b>Montres</b>${tend(1)}<span class="chiffre vert" style="font-size:22px;text-align:right">+6 %</span></div>
+  <div class="cote">${ic('tableau',26,'#FFB020')}<b>Tableaux</b>${tend(-1)}<span class="chiffre rouge" style="font-size:22px;text-align:right">−12 %</span></div>
+  <div class="cote">${ic('telephone',26,'#C9D1E0')}<b>Électronique</b>${tend(-1)}<span class="chiffre rouge" style="font-size:22px;text-align:right">−20 %</span></div>
+  <div class="cote">${ic('lingot',26,'#E7C55A')}<b>Lingots</b>${tend(1)}<span class="chiffre vert" style="font-size:22px;text-align:right">+2 %</span></div>
+  <div class="cote">${ic('voiture',26,'#C9D1E0')}<b>Pièces auto</b>${tend(1)}<span class="chiffre vert" style="font-size:22px;text-align:right">+9 %</span></div>
+  <div class="cote" style="border-bottom:0">${ic('cible',26,'#C9D1E0')}<b>Armes en trop</b><span class="t3" style="font-size:15px">fixe</span><span class="chiffre" style="font-size:22px;text-align:right">20 %</span></div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>Filières</h3><span class="t3" style="font-size:15px">2 ouvertes sur 3</span></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:8px">
+  <div class="fil sel">${ic('bijou',30,'#E7C55A')}<div style="flex:1"><b class="titre" style="font-size:20px">Le bijoutier</b><div class="t3" style="font-size:15px">bijoux, montres · commission −2 pts</div></div><span class="etiquette e-propre">ouvert</span></div>
+  <div class="fil">${ic('voiture',30,'#C9D1E0')}<div style="flex:1"><b class="titre" style="font-size:20px">La casse auto</b><div class="t3" style="font-size:15px">pièces, électronique</div></div><span class="etiquette e-propre">ouvert</span></div>
+  <div class="fil ferme">${ic('tableau',30,'#8E99B0')}<div style="flex:1"><b class="titre" style="font-size:20px">La galerie-bar</b><div class="t3" style="font-size:15px">tableaux · perquisition</div></div><span class="etiquette e-danger">fermé 12:40</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);font-size:15px;line-height:1.35" class="t2"><span class="t2">La police peut perquisitionner une filière pendant 20 min : elle ferme, et une autre ouvre.</span></div>
+</div>
+
+<div class="bloc" style="left:486px;width:700px">
+ <div class="ph"><h3>${ic('flamme',22,'#FF7A3D')}<span class="chaud">Vendre ton butin chaud</span></h3><span class="t3" style="font-size:15px">payé en argent sale</span></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:10px">
+  ${V(ic('tableau',50,'#FFB020'),'Tableau « Les Pins »','2 100 $',3,'0,88','35 %','1 201 $')}
+  ${V(ic('bijou',50,'#E7C55A'),'Collier en or','1 400 $',3,'1,18','33 %','1 107 $')}
+  ${V(ic('montre',50,'#E7C55A'),'Montre de luxe','650 $',2,'1,06','28 %','496 $')}
+ </div>
+ <div class="pc" style="border-top:1px solid var(--bord)">
+  <div class="titre" style="font-size:20px;margin-bottom:8px">La chaleur fixe la commission</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center">
+   <div class="tranche">${flammes(1,16)}<div class="chiffre" style="font-size:26px">25 %</div></div>
+   <div class="tranche">${flammes(2,16)}<div class="chiffre" style="font-size:26px">30 %</div></div>
+   <div class="tranche" style="box-shadow:inset 0 0 0 2px #FF7A3D">${flammes(3,16)}<div class="chiffre chaud" style="font-size:26px">35 %</div></div>
+   <div class="tranche">${flammes(4,16)}<div class="chiffre" style="font-size:26px">40 %</div></div>
+  </div>
+  <div class="t2" style="font-size:16px;margin-top:10px;line-height:1.3">Un objet perd une flamme par jour passé dans ta réserve. Vendre le même objet fait baisser sa cote de 10 % ; elle remonte en 30 min.</div>
+  <div class="ligne" style="margin-top:12px"><span class="t2">Tout vendre maintenant</span><span class="chiffre sale" style="font-size:30px">2 804 $</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:4px;background:rgba(47,155,255,.1);font-size:16px;line-height:1.3">${ic('info',22,'#2F9BFF')}<span>Les tableaux sont à −12 % aujourd'hui et la galerie-bar est fermée : garder le tableau un jour lui fait perdre une flamme (30 %) et la cote peut remonter.</span></div>
+  <div class="bouton b-sale" style="height:58px;font-size:24px">Tout vendre · 2 804 $ sale</div>
+ </div>
+</div>
+
+<!-- blanchiment -->
+<div class="bloc" style="right:0;width:726px;background:var(--panneau-fort)">
+ <div class="ph"><h3>${ic('horloge',22)}Blanchiment</h3><span class="t3" style="font-size:15px">sale → propre · tourne même hors ligne</span></div>
+ <div class="pc" style="display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:10px;border-bottom:1px solid var(--bord)">
+  <div class="tranche" style="text-align:center">${ic('sale',40,'#D9A441')}<div class="t3" style="font-size:15px">TU CONFIES</div><div class="chiffre sale" style="font-size:44px;line-height:1">2 000 $</div><div class="t3" style="font-size:14px">dont 800 $ encore chauds ${flammes(2,13)}</div></div>
+  <div style="display:flex;justify-content:center">${ic('fleche',40,'#FFFFFF')}</div>
+  <div class="tranche" style="text-align:center;background:rgba(61,220,90,.08)">${ic('billet',40,'#3DDC5A')}<div class="t3" style="font-size:15px">TU RÉCUPÈRES</div><div class="chiffre vert" style="font-size:44px;line-height:1">1 520 $</div><div class="t3" style="font-size:14px">commission 24 % · dans 3 min 29</div></div>
+ </div>
+ <div class="pc">
+  <div class="ligne"><span class="t2">Montant de la tranche</span><span class="t3" style="font-size:15px">2 000 $ au plus</span></div>
+  <div style="position:relative;height:30px;margin-top:8px"><div style="position:absolute;left:0;right:0;top:12px;height:8px;border-radius:4px;background:var(--creux)"></div><div style="position:absolute;left:0;width:100%;top:12px;height:8px;border-radius:4px;background:var(--sale)"></div><div style="position:absolute;right:-6px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 0 0 4px rgba(217,164,65,.4)"></div></div>
+  <div class="ligne" style="margin-top:8px;font-size:16px"><span class="t2">Commission : 20 % pour l'argent froid, jusqu'à 40 % pour le plus chaud</span></div>
+  <div class="bouton b-sale" style="width:100%;height:58px;margin-top:12px;font-size:24px">Confier au bijoutier · 2 000 $</div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>En cours</h3><span class="t3" style="font-size:15px">2 tranches à la fois</span></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:8px">
+  <div class="tranche"><div class="ligne"><span>${ic('bijou',20,'#E7C55A')} Le bijoutier · 1 200 $ → <b class="vert">960 $</b></span><span class="chiffre ambre" style="font-size:24px">2:24</span></div><div class="barre" style="height:10px;margin-top:8px"><i style="width:40%;background:var(--vert)"></i></div></div>
+  <div class="tranche" style="border:2px dashed rgba(255,255,255,.2);background:none;color:var(--texte3);text-align:center;padding:16px">Place libre</div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);display:flex;align-items:center;gap:14px">
+  ${ic('billet',40,'#C9D1E0')}<div style="flex:1"><div class="titre" style="font-size:20px">Compteur de billets · 1 / 3</div><div class="t3" style="font-size:15px">+15 % de vitesse chacun · 800 $ propres</div></div><div class="bouton b-creux" style="height:42px">Acheter</div>
+ </div>
+ <div class="pc" style="padding-top:0"><div style="display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.3" class="t2">${ic('alerte',18,'#FFB020')}<span>Une filière peut être perquisitionnée par la police : la tranche en attente est alors saisie. Tu es prévenu au dépôt.</span></div></div>
+</div>
+`);
+</script>
+</body></html>

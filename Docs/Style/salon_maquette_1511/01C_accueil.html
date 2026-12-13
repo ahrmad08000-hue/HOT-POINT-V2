@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Accueil C — la planque vivante</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.spot{position:absolute;width:250px;height:62px;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:var(--panneau-fort);border:2px solid rgba(255,255,255,.25);border-radius:4px;padding:8px 14px 8px 8px;white-space:nowrap;z-index:5}
+.spot .ic{width:44px;height:44px;border-radius:4px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.spot b{display:block;font:700 22px var(--titre);letter-spacing:1.3px;line-height:1}
+.spot span.s{display:block;color:var(--texte2);font-size:16px;margin-top:3px}
+.spot.actif{border-color:var(--ambre);box-shadow:0 0 0 4px rgba(255,176,32,.25),0 0 30px rgba(255,176,32,.35)}
+.pt{position:absolute;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25);z-index:4}
+.pt.a{background:var(--ambre);box-shadow:0 0 0 6px rgba(255,176,32,.35)}
+.jouerC{position:absolute;right:0;bottom:0;width:470px;background:var(--panneau-fort);border-left:1px solid var(--bord);border-top:1px solid var(--bord);border-radius:4px 0 0 0;padding:12px 14px 14px;z-index:6}
+.eqC{position:absolute;left:0;bottom:0;display:flex;gap:6px;padding:10px 12px;background:var(--panneau-fort);border-top:1px solid var(--bord);border-right:1px solid var(--bord);border-radius:0 4px 0 0;z-index:6}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',flou:false,bas:false,podium:900,sansMeubles:true,haut:{sansOnglets:'Clique un objet de la planque, ou A / E pour passer de l\'un à l\'autre'}});
+const e=document.getElementById('e');
+// objets de la planque, dessinés sur le décor
+let o=`<svg class="abs" style="left:0;top:0;z-index:1" width="1920" height="1080" viewBox="0 0 1920 1080">`;
+// tableau en liège : le plan du coup
+o+=`<rect x="34" y="200" width="270" height="250" rx="6" fill="#8A5A34"/><rect x="46" y="212" width="246" height="226" fill="#C08A55"/>`;
+const ph=[[60,226],[150,240],[226,224],[86,330],[200,334],[140,388]];
+ph.forEach(([x,y],i)=>{o+=`<rect x="${x}" y="${y}" width="58" height="44" fill="${['#F2E6CC','#DDE6F2','#F2D8CC'][i%3]}" transform="rotate(${[-4,3,-2,5,-3,2][i]} ${x+29} ${y+22})"/><circle cx="${x+29}" cy="${y+4}" r="4" fill="#E5283A"/>`;});
+o+=`<path d="M89 230 L179 244 L255 228 M179 244 L115 334 L229 338 L169 392 L115 334" stroke="#E5283A" stroke-width="2.5" fill="none"/>`;
+// râtelier et établi
+o+=`<rect x="34" y="520" width="280" height="170" rx="4" fill="#3A2E2A"/>`;
+for(let y=534;y<680;y+=16) for(let x=46;x<304;x+=16) o+=`<circle cx="${x}" cy="${y}" r="2" fill="#241C1A"/>`;
+o+=`<g fill="#C9D1E0" opacity=".9"><path d="M60 560 h80 v8 h-80z M70 568 h14 l4 18 h-12z"/><path d="M170 560 h110 v7 h-110z M200 567 h12 l5 22 h-11z"/><path d="M60 620 h46 v10 h-26 l3 18 h-12 l-3-18 h-8z"/><path d="M140 640 l40 -30 l6 6 l-40 30z"/><path d="M220 610 h12 v60 h-12z M212 610 h28 v8 h-28z"/></g>`;
+o+=`<rect x="24" y="720" width="320" height="22" fill="#5A3B26"/><rect x="36" y="742" width="16" height="138" fill="#3A2716"/><rect x="316" y="742" width="16" height="138" fill="#3A2716"/>`;
+o+=`<rect x="60" y="682" width="70" height="38" rx="4" fill="#2B2F3A"/><rect x="150" y="694" width="110" height="26" rx="4" fill="#6A4630"/><rect x="270" y="700" width="50" height="20" rx="3" fill="#2F9BFF" opacity=".8"/>`;
+// coffre-fort
+o+=`<rect x="380" y="700" width="170" height="180" rx="10" fill="#4A5266"/><rect x="394" y="714" width="142" height="152" rx="6" fill="#5E6780"/><circle cx="466" cy="790" r="30" fill="#3A4152"/><circle cx="466" cy="790" r="18" fill="#C9D1E0"/><rect x="500" y="770" width="10" height="40" rx="4" fill="#C9D1E0"/>`;
+// penderie
+o+=`<rect x="590" y="560" width="8" height="320" fill="#2A2530"/><rect x="760" y="560" width="8" height="320" fill="#2A2530"/><rect x="584" y="556" width="190" height="8" fill="#2A2530"/>`;
+[['#7A2E2E',600],['#2F6FD6',640],['#3E4A2F',680],['#ECE6DA',716]].forEach(([c,x])=>{o+=`<path d="M${x+10} 566 L${x+10} 576 M${x} 580 L${x+20} 580 L${x+30} 600 L${x+26} 720 L${x-6} 720 L${x-10} 600 Z" fill="${c}" stroke="#111" stroke-width="1"/>`;});
+// table du receleur
+o+=`<rect x="1150" y="770" width="230" height="16" fill="#4A3A30"/><rect x="1162" y="786" width="12" height="94" fill="#2A1E19"/><rect x="1356" y="786" width="12" height="94" fill="#2A1E19"/>`;
+o+=`<rect x="1170" y="728" width="90" height="42" rx="3" fill="#1B2233"/><rect x="1176" y="734" width="78" height="30" fill="#3DDC5A" opacity=".55"/><rect x="1290" y="748" width="24" height="22" rx="3" fill="#111"/>`;
+for(let i=0;i<4;i++) o+=`<rect x="${1322+i*3}" y="${758-i*8}" width="44" height="8" rx="2" fill="${i%2?'#D9A441':'#B98A33'}"/>`;
+// garage : rideau à moitié levé et voiture
+o+=`<rect x="1420" y="400" width="500" height="480" fill="#12151F"/><rect x="1420" y="400" width="500" height="200" fill="#5E6780"/>`;
+for(let y=410;y<600;y+=18) o+=`<rect x="1420" y="${y}" width="500" height="3" fill="#4A5266"/>`;
+o+=`<rect x="1420" y="596" width="500" height="10" fill="#FFB020"/>`;
+o+=`</svg>`;
+e.insertAdjacentHTML('beforeend', o + `
+<div class="abs" style="left:1440px;top:660px;z-index:2">${voiture('#FF7A3D',560,{bande:'#0B0F1A'})}</div>
+<div class="abs" style="left:770px;top:228px;z-index:3">${perso('voleur',700)}</div>
+
+<svg class="abs" style="left:0;top:0;z-index:4" width="1920" height="1080"><path d="M330 181 L250 250" stroke="#0B0F1A" stroke-width="7" stroke-linecap="round"/><path d="M330 181 L250 250" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="250" cy="250" r="13" fill="#FFFFFF" opacity=".3"/><circle cx="250" cy="250" r="7" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="2"/><path d="M330 511 L230 600" stroke="#0B0F1A" stroke-width="7" stroke-linecap="round"/><path d="M330 511 L230 600" stroke="#FFB020" stroke-width="3" stroke-linecap="round"/><circle cx="230" cy="600" r="13" fill="#FFB020" opacity=".3"/><circle cx="230" cy="600" r="7" fill="#FFB020" stroke="#0B0F1A" stroke-width="2"/><path d="M705 462 L680 620" stroke="#0B0F1A" stroke-width="7" stroke-linecap="round"/><path d="M705 462 L680 620" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="680" cy="620" r="13" fill="#FFFFFF" opacity=".3"/><circle cx="680" cy="620" r="7" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="2"/><path d="M455 682 L465 760" stroke="#0B0F1A" stroke-width="7" stroke-linecap="round"/><path d="M455 682 L465 760" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="465" cy="760" r="13" fill="#FFFFFF" opacity=".3"/><circle cx="465" cy="760" r="7" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="2"/><path d="M1235 702 L1220 760" stroke="#0B0F1A" stroke-width="7" stroke-linecap="round"/><path d="M1235 702 L1220 760" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="1220" cy="760" r="13" fill="#FFFFFF" opacity=".3"/><circle cx="1220" cy="760" r="7" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="2"/><path d="M1655 502 L1640 720" stroke="#0B0F1A" stroke-width="7" stroke-linecap="round"/><path d="M1655 502 L1640 720" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="1640" cy="720" r="13" fill="#FFFFFF" opacity=".3"/><circle cx="1640" cy="720" r="7" fill="#FFFFFF" stroke="#0B0F1A" stroke-width="2"/></svg>
+<div class="spot" style="left:330px;top:150px"><div class="ic">${ic('crochet',28,'#FFB020')}</div><div><b>COMPÉTENCES</b><span class="s">Le plan du coup · 2 points</span></div></div>
+<div class="spot actif" style="left:330px;top:480px"><div class="ic">${ic('sac',28,'#FFB020')}</div><div><b>ÉQUIPEMENT</b><span class="s">L'établi · 4 740 / 5 500 $</span></div></div>
+<div class="spot" style="left:580px;top:400px"><div class="ic">${ic('haut_v',28,'#FFFFFF')}</div><div><b>PERSONNAGE</b><span class="s">La penderie · nouveau</span></div></div>
+<div class="spot" style="left:330px;top:620px"><div class="ic">${ic('coffre',28,'#FFFFFF')}</div><div><b>RÉSERVE</b><span class="s">Le coffre · 47 objets</span></div></div>
+<div class="spot" style="left:1110px;top:640px"><div class="ic">${ic('telephone',28,'#FFFFFF')}</div><div><b>MARCHÉ</b><span class="s">Le receleur · bijoux +18 %</span></div></div>
+<div class="spot" style="left:1530px;top:440px"><div class="ic">${ic('voiture',28,'#FFFFFF')}</div><div><b>GARAGE</b><span class="s">Violane Riff · en état</span></div></div>
+
+<div class="abs panneau" style="right:0;top:76px;width:380px;background:var(--panneau-fort);border-color:rgba(255,122,61,.45)"><div class="ph"><h3>${ic('flamme',22,'#FF7A3D')}<span class="chaud">Ta prime</span></h3><span class="chiffre chaud" style="font-size:30px">1 450 $</span></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:6px"><div class="ligne"><span class="t2">Rang des recherchés</span><span class="chiffre" style="font-size:22px">n°2</span></div><div class="ligne"><span class="t2">Butin chaud à écouler</span>${flammes(3,18)}</div><div class="ligne"><span class="t2">Blanchiment 1 200 $</span><span class="chiffre ambre" style="font-size:22px">2:24</span></div></div></div>
+
+<div class="eqC">
+ <span class="membre"><span class="num" style="background:#FF7A3D">1</span>Toi <span class="vert">${ic('check',16)}</span></span>
+ <span class="membre"><span class="num" style="background:#2F9BFF">2</span>Ibra_51 <span class="vert">${ic('check',16)}</span></span>
+ <span class="membre"><span class="num" style="background:#FFB020">3</span>Nox <span class="t3" style="font-size:15px">son sac…</span></span>
+ <span class="membre vide">${ic('plus',16)} Inviter</span>
+</div>
+<div class="jouerC">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+  <div class="cc" style="height:50px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 21px var(--titre);letter-spacing:1.3px;background:var(--chaleur);color:#0B0F1A">${ic('masque',20)} VOLEUR</div>
+  <div style="height:50px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed rgba(255,255,255,.3);color:var(--texte3);line-height:1.05"><span style="display:flex;align-items:center;gap:6px;font:700 19px var(--titre);letter-spacing:1px">${ic('cadenas',16)} POLICIER</span><span style="font:600 14px var(--corps)">encore 3 niveaux</span></div>
+ </div>
+ <div style="margin-top:10px;height:92px;border-radius:4px;background:linear-gradient(180deg,#FFC24A,#FFB020 55%,#F39A12);color:#0B0F1A;display:flex;align-items:center;justify-content:space-between;padding:0 20px"><b style="font:700 56px var(--titre);letter-spacing:5px">JOUER</b><div style="text-align:right"><div style="font:700 19px var(--titre);letter-spacing:1px">VILLE · 7 CONTRE 7</div><div style="font:600 15px var(--corps)">Entrée · file 0:42</div></div></div>
+</div>
+<div class="note" style="left:640px;top:1030px">Disposition C — la planque vivante (GTA Online, Payday 2)</div>
+`);
+</script>
+</body></html>

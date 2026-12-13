@@ -1,0 +1,241 @@
+// L'interface de jeu à pied, À NOUS (session Joueur, 14/11 ; GAME_DESIGN.md §18 ; dessin officiel du QG copié dans
+// Docs/Style/interface_officielle_1411 : c'est lui qui fait foi). Demande du créateur : « exploite les bordures des écrans au maximum ».
+//   - Un seul écran dessiné par notre code (Slate), posé sur le jeu : bouclier et vie en bas à gauche, endurance en bas au centre,
+//     munitions et cases d'armes en bas à droite, boussole en haut au centre, mini-carte ronde et quartier en haut à droite, viseur.
+//     Chaque bloc est ancré à son bord et mis à l'échelle de la hauteur de l'écran (dessin de 1600 × 900) : 1600 × 900 comme 3440 × 1440.
+//   - AUCUNE FAUSSE DONNÉE : un bloc sans vraie valeur n'est pas dessiné (pas de gilet : pas de barre bleue ; équipe, chrono, argent :
+//     pas encore branchés sur ce joueur, donc absents). La CHALEUR est branchée depuis le 15/11 (notre état de joueur, le serveur décide).
+//   - Les valeurs viennent d'un ADAPTATEUR (FHotPointEtatInterface, rempli par LireLaBase) : aujourd'hui il lit le joueur du pack
+//     RPG_Engine (sa vie, son arme en main, ses compteurs de munitions) et notre endurance ; l'interface du pack est repliée.
+//     Si la base du joueur change, seul l'adaptateur est à réécrire. Choix de méthode conseillé par le chef (14/11), retenu.
+//   - Polices : le dessin demande Barlow et Barlow Condensed ; elles ne sont pas dans le projet : on prend Roboto et Roboto Bold
+//     Condensed du moteur (les plus proches déjà là), en attendant l'accord du créateur pour les ajouter.
+// Jeux de référence du dessin : Fortnite, Apex Legends, Call of Duty: Warzone, The Finals (GAME_DESIGN.md §18).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Styling/SlateBrush.h"
+#include "Subsystems/LocalPlayerSubsystem.h"
+#include "UI/HotPointEcranCorps.h"
+#include "HotPointInterfaceJeu.generated.h"
+
+class SWidget;
+class UMaterialInstanceDynamic;
+class UUserWidget;
+class APawn;
+
+/** Tout ce que l'interface affiche, à un instant ; rempli par l'adaptateur de la base du joueur */
+struct FHotPointEtatInterface
+{
+	bool bValide = false;
+
+	float Vie = 0.f;
+	float VieMax = 100.f;
+	/** Le gilet porté : BouclierMax = 0 sans gilet (pas de barre) */
+	float Bouclier = 0.f;
+	float BouclierMax = 0.f;
+
+	/** Endurance : ReserveEndurance = 0 si notre jeu ne la tient pas pour ce joueur (pas de barre) */
+	float Endurance = 0.f;
+	float ReserveEndurance = 0.f;
+	bool bEssouffle = false;
+	/** Opacité de la barre d'endurance (elle disparaît 2 s après être revenue pleine) */
+	float EnduranceVisible = 0.f;
+
+	bool bArmeEnMain = false;
+	int32 Chargeur = 0;
+	int32 ChargeurMax = 0;
+	int32 Reserve = 0;
+	/** Avancée du rechargement de 0 à 1 ; négative hors rechargement */
+	float Rechargement = -1.f;
+	/** Les cases d'armes : 0 = arme longue (touche 1), 1 = arme de poing (touche 2) ; -1 : aucune en main */
+	int32 CaseActive = -1;
+	int32 NombreArmes = 0;
+	/** Grenades : négatif si la valeur n'est pas connue (pas de case) */
+	int32 Grenades = -1;
+
+	/** Famille de l'arme en main : 0 aucune, 1 arme longue, 2 arme de poing (forme du réticule) */
+	int32 Famille = 0;
+	/** Dispersion du tir à cet instant [degrés] (Data/Armes_Tir.csv) : elle ouvre et referme le réticule */
+	float DispersionDeg = 0.f;
+	/** Vrai si l'ouverture vient du modèle d'arme : elle est alors dessinée à l'échelle vraie de l'écran (champ de vision du moment) */
+	bool bReticuleDuModele = false;
+	float ChampDeg = 90.f;
+	bool bVisee = false;
+	/** En visée dans le viseur de l'arme (vue à la première personne) : le réticule est caché */
+	bool bDansLeViseur = false;
+	/** Marque de touche : 1 au moment où un tir porte, 0 quand elle a disparu */
+	float MarqueTouche = 0.f;
+	/** La dernière marque est une touche à la tête (jugée par le serveur) : dessinée en rouge */
+	bool bMarqueTete = false;
+
+	/** L'invite d'une action (« E (maintenir) — Voler la voiture ») ; vide : rien. Avancée du maintien de 0 à 1, négative : pas de barre */
+	FString Invite;
+	float InviteAvancee = -1.f;
+	/** 07.8, 07.9 : la carte d'état du corps (à terre, plaqué, menotté, un geste sur moi) ; 07.10 : les étiquettes des corps */
+	FHotPointEcranCorps Corps;
+	TArray<FHotPointEtiquetteCorps> Etiquettes;
+
+	/** 01.1 : le bandeau de la partie sous la boussole, calculé depuis l'heure du serveur (le même chez tous) ; vide hors partie */
+	FString Chrono;
+	FString MomentTexte;
+	FString Prochain;
+	/** Le compteur des camps (« VOLEURS 5/7 », « POLICE 7/7 ») ; négatif : pas encore connu */
+	int32 VoleursEnJeu = -1;
+	int32 VoleursPlaces = 7;
+	int32 PoliceDebout = -1;
+	int32 PolicePlaces = 7;
+	/** 01.3 : ses vies, envoyées par le serveur sur son canal privé ; négatif : pas encore connues */
+	int32 Vies = -1;
+	int32 ViesMax = 4;
+	/** 01.3 : bandeau « DERNIÈRE VIE » (annonce DERNIERE_VIE reçue du serveur) : secondes restantes */
+	float DerniereVieS = 0.f;
+	/** 07.6 : la balance (dollars extraits par les voleurs contre compteur de la police), lue sur le compteur répliqué */
+	int32 BalanceVoleurs = 0;
+	int32 BalancePolice = 0;
+	/** 07.7 : le flash info à l'écran (un seul) et la file des suivants (3 au plus) */
+	bool bFlash = false;
+	FString FlashTitre, FlashTexte, FlashCartouche, FlashHeure;
+	FLinearColor FlashCouleur = FLinearColor::White;
+	float FlashReste = 0.f, FlashTotal = 0.f, FlashAge = 0.f;
+	TArray<FString> FileTitres, FileTextes, FileCartouches, FileHeures;
+	TArray<FLinearColor> FileCouleurs;
+	TArray<float> FileDurees;
+	int32 AnnoncesVues = 0;
+	/** Le canal de partie lu la dernière fois (un nouveau canal : rien de l'ancien n'est rejoué) */
+	TWeakObjectPtr<const UObject> CanalVu;
+	int32 DernieresViesRecues = 0;
+
+	// 07.20 bis : l'écran « Retour en jeu : choisis dans ta réserve » (règle et vérification : le serveur, 05.7 bis ; minuteur : 01.4 bis)
+	bool bRetour = false;
+	/** Secondes avant la réapparition d'office, avant que « Valider » prenne effet */
+	float RetourReste = 0.f;
+	float RetourValiderDans = 0.f;
+	bool bRetourValide = false;
+	/** Les lignes : un article emportable de sa réserve, le nombre possédé, coché ou non (le kit de base, toujours donné, n'est pas une ligne) */
+	TArray<FName> RetourArticles;
+	TArray<FString> RetourNoms;
+	TArray<int32> RetourNb;
+	TArray<int32> RetourPrix;
+	/** Durée totale de l'écran (ouverture → réapparition d'office) */
+	float RetourTotal = 20.f;
+	TArray<bool> RetourCoches;
+	int32 RetourCurseur = 0;
+	int32 RetourValeur = 0;
+	int32 RetourPlafond = 0;
+	FString RetourMessage;
+	bool bRetourRetenu = false;
+	/** Fondu de sortie de l'écran (≤ 2 s, fiche 07 (q)) */
+	float RetourFondu = 0.f;
+	/** Après un choix fait ici : le temps laissé au serveur pour répondre avant que l'écran ne recopie son choix retenu */
+	float RetourAttente = 0.f;
+
+	/** 02.30 (GD §9 bis) : voleur mort en attente de réanimation : l'écran (prix, médecins, qui il regarde) ; tout vient du serveur */
+	bool bAttenteReanimation = false;
+	/** GD §9 bis : les médecins clandestins sur la mini-carte (voleurs seulement) : position [cm] et état (0 ouvert, 1 occupé, 2 fermé) */
+	TArray<FVector> MedecinsCarte;
+	TArray<uint8> MedecinsCarteEtat;
+	/** Les mêmes, placés sur la mini-carte : décalage depuis son centre, en part du diamètre (au-delà de 0,5 : posés sur le bord) */
+	TArray<FVector2f> MedecinsCarteOff;
+	/** Un complice attend une réanimation : les médecins ressortent sur la carte */
+	bool bComplicesAttendent = false;
+	/** GD §9 bis « RENFORT » : son bonus [%] (0 : aucun), décidé par le serveur */
+	int32 RenfortPct = 0;
+	bool bReanimationFinie = false;
+	bool bOnMeReanime = false;
+	int32 ReanimationPrix = 0;
+	FString ReanimationRegarde;
+	TArray<FString> ReanimationMedecins;
+	/** Sa demande de réanimation envoyée (E tenu près d'un médecin) */
+	bool bReanimationDemandee = false;
+	/** Sa vue suivait un autre joueur (spectateur) : secondes restantes pour rendre la caméra de son personnage au retour */
+	bool bVueSpectateur = false;
+	float VueRetourS = 0.f;
+
+	/** Banc d'essai du corps : le nom du réglage de saut en service (vide : rien à afficher) */
+	FString ReglageCorps;
+	/** L'interrupteur du modèle d'arme (F7) : « nouveau, avec dispersion » ou « ancien » ; vide sans le modèle */
+	FString ReglageTir;
+	/** 29/11 : au volant, la conduite en service (F12 : nouvelle ou d'avant) ; vide à pied */
+	FString ReglageConduite;
+
+	/** Le joueur conduit une de nos voitures : boussole, carte, chaleur, vie et gilet restent ; cases d'armes, munitions, réticule et
+	 *  endurance sont retirés (le tableau de bord de la voiture garde son coin, en bas à droite) */
+	bool bAuVolant = false;
+
+	/** Cap de la vue [degrés, 0 = nord (axe X du monde), 90 = est] */
+	float Cap = 0.f;
+	/** Cap du personnage, pour la flèche de la mini-carte */
+	float CapPerso = 0.f;
+	FString Quartier;
+	/** La chaleur du joueur (0 à 100, 4 paliers de 25) : -1 tant que ce joueur n'a pas notre état de joueur (pas de barre) */
+	float Chaleur = -1.f;
+	bool bCarte = false;
+	/** En visée par la hausse et le guidon (arme sans viseur monté) : aucun point à l'écran, le guidon est le réticule */
+	bool bViseurMecanique = false;
+};
+
+UCLASS()
+class UHotPointInterfaceJeu : public ULocalPlayerSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	static UHotPointInterfaceJeu* De(const UWorld* Monde);
+
+	/** Appelé à chaque image par UHotPointJoueurPackSysteme : pose ou retire l'écran, lit les valeurs */
+	void MettreAJour(float DeltaTime);
+
+	const FHotPointEtatInterface& GetEtat() const { return Etat; }
+	const FSlateBrush* GetPinceauCarte() const { return Etat.bCarte ? &PinceauCarte : nullptr; }
+
+	virtual void Deinitialize() override;
+
+private:
+	void Poser();
+	void Retirer();
+	/** L'adaptateur : lit le joueur de la base (pack RPG_Engine) */
+	void LireLaBase(APawn* Pion, float DeltaTime);
+	void ReplierInterfaceDeLaBase();
+	void ReplierHorlogeDuCiel();
+	void PreparerCarte();
+	void LireQuartiers();
+
+	TSharedPtr<SWidget> Ecran;
+	FHotPointEtatInterface Etat;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> MatiereCarte;
+
+	FSlateBrush PinceauCarte;
+	/** Les états des croix des médecins déjà écrits au journal (une ligne par changement) */
+	FString MedecinsCarteJournal;
+	FVector2D OrigineCarteCm = FVector2D::ZeroVector;
+	float CoteCarteCm = 0.f;
+	bool bCarteCherchee = false;
+
+	TWeakObjectPtr<UUserWidget> CompteurChargeur;
+	TWeakObjectPtr<UUserWidget> CompteurReserve;
+	TWeakObjectPtr<UUserWidget> CompteurGrenades;
+	TWeakObjectPtr<UObject> ComposantBase;
+	TWeakObjectPtr<APawn> PionLu;
+
+	TArray<TPair<FString, TArray<FVector2D>>> Quartiers;
+	bool bQuartiersLus = false;
+
+	/** Les tirs du joueur local : recul de la caméra, dispersion, marque de touche (nos règles : Data/Armes_Tir.csv) */
+	void SuivreLesTirs(class APlayerController* PC, APawn* Pion, float DeltaTime);
+
+	int32 ChargeurAvant = -1;
+	int32 IndiceAvant = -2;
+	/** Les marques de touche du serveur déjà vues (-1 : pas encore lues ; la première lecture ne dessine rien) */
+	int32 MarquesVues = -1;
+	FName LigneArme;
+	float DispersionTirs = 0.f;
+	int32 NumeroTir = 0;
+
+	float ProchainRangement = 0.f;
+	float PleineDepuis = 0.f;
+	int32 DerniereCase = -2;
+};

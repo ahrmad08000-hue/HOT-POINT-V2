@@ -1,0 +1,9 @@
+Name,taille,soin,prix,sur_place,duree_manger_s,modele
+CAFE,PETIT,10,1,0,1.6,/Game/StorePropsCollection/StaticMeshes/OfficeSmallProps/SM_Cup1
+CANETTE,PETIT,10,1,0,1.6,/Game/StorePropsCollection/StaticMeshes/GroceryPack/StaticMeshes/SM_Soda
+CROISSANT,PETIT,10,1,0,1.6,/Game/StorePropsCollection/StaticMeshes/GroceryPack/StaticMeshes/SM_Bread2
+BARRE,PETIT,10,1,0,1.6,/Game/StorePropsCollection/StaticMeshes/GroceryPack/StaticMeshes/SM_ChocolateBar
+SANDWICH,MOYEN,25,2,0,1.6,/Game/StorePropsCollection/StaticMeshes/GroceryPack/StaticMeshes/SM_BaguettePackage
+PIZZA,MOYEN,25,2,0,1.6,/Game/Vendors_And_Customers/Props/Food/StaticMesh_PizzaSlice
+ASSIETTE,REPAS,50,4,1,1.6,/Game/Vendors_And_Customers/Props/Dishes/StaticMesh_Plate
+MENU,REPAS,50,4,1,1.6,/Game/Vendors_And_Customers/Props/Food/StaticMesh_Burger

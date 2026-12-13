@@ -1,0 +1,18 @@
+# Graphify (11/11) : seulement notre code ; ni packs, ni binaires, ni fichiers générés
+Content/
+Saved/
+Intermediate/
+Binaries/
+DerivedDataCache/
+Build/
+Plugins/*/Intermediate/
+Plugins/*/Binaries/
+.planning/
+graphify-out/
+*.uasset
+*.umap
+*.csv
+*.json
+*.glb
+*.fbx
+*.blend

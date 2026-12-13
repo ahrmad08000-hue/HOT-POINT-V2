@@ -1,0 +1,242 @@
+Name,cues,volume_db,portee_m,portee_pleine_m,hauteur_min,hauteur_max,ecoute,repeter_s,retard_s,puis,max_simultanes,occlusion,usage
+DEFAUT.CROCHETAGE,Key_Interact_*,-4,4,1,0.93,1.07,ACTEUR,0.7,0,,2,0,crochetage de toute cible (fouille T06a lot 3 : entendu par le bandit seul)
+DEFAUT.CROCHETAGE_FINI,Key_Interact_*,-2,6,1,0.93,1.07,TOUS,0,0,.OUVERTURE,2,0,serrure qui cède puis ouverture de la même cible
+DEFAUT.FORCAGE_COUP,IT_Interact_Tool_*,3,60,3,0.95,1.05,TOUS,0,0.12,,3,1,coup de pied-de-biche joué avec chaque bruit de forçage (60 m : bruit_forcage_m de Distributeurs.csv)
+PORTE.OUVERTE,Door_5_Open_*,0,20,2,0.95,1.05,TOUS,0,0,,3,1,porte intérieure en bois (défaut de toutes les portes ; AHotPointPorte)
+PORTE.FERMEE,Door_5_Close_*,0,20,2,0.95,1.05,TOUS,0,0,,3,1,porte intérieure en bois (défaut ; AHotPointPorte)
+PORTE.VERROUILLEE,Door_5_Force_*,0,10,1,0.95,1.05,TOUS,0,0,,2,1,poignée secouée d'une porte fermée à clé
+PORTE.FORCAGE,Door_5_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,pied-de-biche sur une porte en bois (bruit de forçage 60 m : Distributeurs.csv)
+PORTE.FORCAGE_FINI,IT_Hammering_Wood_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,la serrure saute (bois)
+PORTE.CROCHETAGE_FINI,Key_Interact_*,-2,6,1,0.93,1.07,TOUS,0,0,,2,0,serrure de porte qui cède (la porte s'ouvre ensuite par son état)
+PORTE_AVANT.OUVERTE,Door_4_Open_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte vitrée de commerce ou d'agence (Ouvertures.csv PORTE_AVANT ; T06c ; TB1)
+PORTE_AVANT.FERMEE,Door_4_Close_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte vitrée de commerce
+PORTE_AVANT.VERROUILLEE,Door_4_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte vitrée fermée (commerce fermé la nuit)
+PORTE_AVANT.FORCAGE,Door_4_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte vitrée forcée
+PORTE_AVANT.FORCAGE_FINI,IT_Hammer_Hit,3,60,3,0.95,1.05,TOUS,0,0,,3,1,cadre métallique qui cède
+PORTE_AVANT.CARILLON,,0,15,2,1,1,TOUS,0,0,,2,1,clochette de la porte d'un commerce (T06c S5) : muette jusqu'au carillon demandé (DEMANDES-ASSETS partie commerces)
+PORTE_SERVICE.OUVERTE,Door_8_Open_*,0,30,2,0.95,1.05,TOUS,0,0,,3,1,porte de service métallique (Ouvertures.csv PORTE_SERVICE)
+PORTE_SERVICE.FERMEE,Door_8_Close_*,0,30,2,0.95,1.05,TOUS,0,0,,3,1,porte de service métallique
+PORTE_SERVICE.VERROUILLEE,Door_8_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte de service fermée
+PORTE_SERVICE.FORCAGE,Door_8_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte de service forcée (banque B18 ; commerces fermés)
+PORTE_SERVICE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,serrure métallique qui saute
+PORTE_RESERVEE.OUVERTE,Door_3_Open_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte réservée du commissariat et porte privée de banque (T08c E9 : Door_3)
+PORTE_RESERVEE.FERMEE,Door_3_Close_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte réservée (T08c E9)
+PORTE_RESERVEE.VERROUILLEE,Door_3_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte réservée fermée
+PORTE_RESERVEE.FORCAGE,Door_3_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte réservée forcée
+PORTE_RESERVEE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,serrure électrique qui cède
+PORTE_RESERVEE.BADGE,Computer_Button,0,8,1,1,1,TOUS,0,0,,2,0,bip du lecteur de badge (T08c E9)
+PORTE_BLINDEE.OUVERTE,Door_10_Open_*,0,40,3,0.97,1.03,TOUS,0,0,,2,1,porte blindée et porte ronde des coffres (TB1 B18 ; la plus lourde mesurée : Door_10)
+PORTE_BLINDEE.FERMEE,Door_10_Close_*,0,40,3,0.97,1.03,TOUS,0,0,,2,1,porte blindée qui se referme
+PORTE_BLINDEE.VERROUILLEE,Door_10_Force_*,0,12,1,0.97,1.03,TOUS,0,0,,2,1,porte blindée fermée
+PORTE_BLINDEE.DEVERROUILLEE,IT_Anvil_Hit_*,3,50,3,0.95,1.05,TOUS,0,0,,2,1,fin de temporisation ou de perçage : les pênes sautent (TB1) ; la porte pivote ensuite par son état OUVERTE
+PORTE_BLINDEE.FORCAGE,Door_10_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte blindée attaquée
+PORTE_BLINDEE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,serrure blindée qui saute
+PORTE_CELLULE.OUVERTE,Door_6_Open_*,0,35,2,0.95,1.05,TOUS,0,0,,3,1,porte de cellule du commissariat (T08c E12)
+PORTE_CELLULE.FERMEE,Door_6_Close_*,0,35,2,0.95,1.05,TOUS,0,0,,3,1,porte de cellule qui claque
+PORTE_CELLULE.VERROUILLEE,Door_6_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte de cellule fermée
+PORTE_CELLULE.FORCAGE,Door_6_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte de cellule forcée (sauvetage)
+PORTE_CELLULE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,serrure de cellule qui saute
+PORTE_MAISON.OUVERTE,Door_7_Open_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte d'entrée de maison (bois massif et serrure)
+PORTE_MAISON.FERMEE,Door_7_Close_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte d'entrée de maison
+PORTE_MAISON.VERROUILLEE,Door_7_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte de maison fermée à clé
+PORTE_MAISON.FORCAGE,Door_7_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte de maison forcée
+PORTE_MAISON.FORCAGE_FINI,IT_Hammering_Wood_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,la serrure saute (bois)
+PORTE_APPARTEMENT.OUVERTE,Door_2_Open_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte palière d'immeuble et de bureau
+PORTE_APPARTEMENT.FERMEE,Door_2_Close_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,porte palière
+PORTE_APPARTEMENT.VERROUILLEE,Door_2_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte palière fermée
+PORTE_APPARTEMENT.FORCAGE,Door_2_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte palière forcée
+PORTE_APPARTEMENT.FORCAGE_FINI,IT_Hammering_Wood_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,la serrure saute (bois)
+PORTE_LEGERE.OUVERTE,Door_9_Open_*,0,15,1,0.95,1.05,TOUS,0,0,,3,1,porte légère : toilettes ; cabine du yacht ; placard à balais
+PORTE_LEGERE.FERMEE,Door_9_Close_*,0,15,1,0.95,1.05,TOUS,0,0,,3,1,porte légère
+PORTE_LEGERE.VERROUILLEE,Door_9_Force_*,0,10,1,0.95,1.05,TOUS,0,0,,2,1,porte légère fermée
+PORTE_LEGERE.FORCAGE,Door_9_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte légère forcée
+PORTE_LEGERE.FORCAGE_FINI,IT_Hammering_Wood_*,3,50,3,0.95,1.05,TOUS,0,0,,3,1,la serrure saute
+PORTE_VIEILLE.OUVERTE,Door_1_Open_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,vieille porte qui grince : planque ; entrepôt ; cave
+PORTE_VIEILLE.FERMEE,Door_1_Close_*,0,25,2,0.95,1.05,TOUS,0,0,,3,1,vieille porte
+PORTE_VIEILLE.VERROUILLEE,Door_1_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,vieille porte fermée
+PORTE_VIEILLE.FORCAGE,Door_1_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,vieille porte forcée
+PORTE_VIEILLE.FORCAGE_FINI,IT_Hammering_Wood_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,la serrure saute (bois)
+PORTE_GARAGE.OUVERTE,,0,30,3,1,1,TOUS,0,0,,2,1,porte de garage (Ouvertures.csv PORTE_GARAGE) : muette jusqu'au son du rideau métallique demandé (DEMANDES-ASSETS partie commerces ; partie S7)
+PORTE_GARAGE.FERMEE,,0,30,3,1,1,TOUS,0,0,,2,1,porte de garage : muette jusqu'au son du rideau métallique demandé (DEMANDES-ASSETS partie commerces ; partie S7)
+PORTE_GARAGE.VERROUILLEE,Door_10_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,porte de garage fermée (métal lourd)
+PORTE_GARAGE.FORCAGE,Door_10_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,porte de garage forcée
+PORTE_GARAGE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,serrure de garage qui saute
+RIDEAU.OUVERTE,,0,40,3,1,1,TOUS,0,0,,2,1,rideau de fer de commerce (Ouvertures.csv RIDEAU ; T06c S5) : muet jusqu'au son demandé (DEMANDES-ASSETS partie commerces)
+RIDEAU.FERMEE,,0,40,3,1,1,TOUS,0,0,,2,1,rideau de fer : muet jusqu'au son demandé (DEMANDES-ASSETS partie commerces)
+GRILLE.OUVERTE,Door_11_Open_*,0,30,2,0.95,1.05,TOUS,0,0,.GRINCE,3,1,grille de nuit de la banque (TB1 B18 : Door_N_Squeak) ; portail ; porte de cour
+GRILLE.GRINCE,Door_11_Squeak_*,0,25,2,0.95,1.05,TOUS,0,0.15,,3,1,grincement de la grille qui pivote
+GRILLE.FERMEE,Door_11_Close_*,0,30,2,0.95,1.05,TOUS,0,0,,3,1,grille ou portail qui se referme
+GRILLE.VERROUILLEE,Door_6_Force_*,0,12,1,0.95,1.05,TOUS,0,0,,2,1,grille cadenassée secouée
+GRILLE.FORCAGE,Door_6_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,grille forcée
+GRILLE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,,3,1,cadenas qui saute
+GRILLE.CROCHETAGE_FINI,Key_Interact_*,-2,6,1,0.93,1.07,TOUS,0,0,,2,0,cadenas crocheté
+CAISSE.FORCAGE,Door_4_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,caisse forcée (fouille T06a : un numéro de porte par type de point)
+CAISSE.FORCAGE_FINI,IT_Hammer_Hit,3,60,3,0.95,1.05,TOUS,0,0,.OUVERTURE,3,1,le tiroir-caisse cède
+CAISSE.OUVERTURE,Stove_Small_Drawer_*,0,10,1,0.95,1.05,TOUS,0,0.15,.BUTIN,3,1,tiroir-caisse qui s'ouvre (T06c S5 ; T06a lot 3)
+CAISSE.BUTIN,Paper_Moving_*,0,8,1,0.92,1.08,TOUS,0,0.35,,3,0,billets pris dans la caisse
+COFFRE.FORCAGE,Door_10_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,coffre-fort forcé (fouille T06a)
+COFFRE.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,.OUVERTURE,3,1,la porte du coffre cède
+COFFRE.OUVERTURE,Door_10_Open_*,0,15,1,0.95,1.05,TOUS,0,0.15,.BUTIN,3,1,petite porte blindée du coffre
+COFFRE.BUTIN,Paper_Moving_*|CATI_Interact_*,0,8,1,0.92,1.08,TOUS,0,0.35,,3,0,liasses et objets pris
+RESERVE.FORCAGE,Door_5_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,réserve forcée (fouille T06a)
+RESERVE.FORCAGE_FINI,IT_Hammering_Wood_*,3,60,3,0.95,1.05,TOUS,0,0,.OUVERTURE,3,1,le loquet saute
+RESERVE.OUVERTURE,Cabinet_Door_Open_*,0,10,1,0.95,1.05,TOUS,0,0.15,.BUTIN,3,1,placard de la réserve (T06a lot 3 : Cabinet_Door_Open)
+RESERVE.BUTIN,CATI_Interact_*,0,8,1,0.92,1.08,TOUS,0,0.35,,3,0,marchandise prise
+RATELIER.FORCAGE,Door_6_Force_*,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,râtelier d'armes forcé (armurerie ; fouille T06a)
+RATELIER.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,.OUVERTURE,3,1,le cadenas du râtelier saute
+RATELIER.OUVERTURE,Cabinet_Door_Open_*,0,10,1,0.95,1.05,TOUS,0,0.15,.BUTIN,3,1,armoire métallique du râtelier
+RATELIER.BUTIN,IT_Interact_Tool_*,0,10,1,0.95,1.05,TOUS,0,0.35,,3,0,armes prises (métal)
+DISTRIBUTEUR.FORCAGE,Door_9_Force_1|Door_9_Force_2|Door_9_Force_3,0,30,3,0.95,1.05,TOUS,1.1,0,.FORCAGE_COUP,3,1,distributeur forcé : poignée (Distributeurs.csv son_forcage : Door_9_Force_1..3) puis coup de marteau
+DISTRIBUTEUR.FORCAGE_COUP,IT_Hammer_1|IT_Hammer_2,3,60,3,0.95,1.05,TOUS,0,0.12,,3,1,coup de marteau sur le distributeur (Distributeurs.csv son_forcage : IT_Hammer_1..2)
+DISTRIBUTEUR.FORCAGE_FINI,IT_Anvil_Hit_*,3,60,3,0.95,1.05,TOUS,0,0,.OUVERTURE,3,1,la façade du distributeur cède
+DISTRIBUTEUR.OUVERTURE,Computer_CD_Open_*,0,8,1,0.95,1.05,TOUS,0,0.15,.BILLETS,3,1,la cassette de billets sort
+DISTRIBUTEUR.BILLETS,Paper_Flipping_1|Paper_Flipping_2|Paper_Flipping_3,0,6,1,0.95,1.05,TOUS,0,0.3,,3,0,billets qui sortent (Distributeurs.csv son_billets repris tel quel)
+DISTRIBUTEUR.TOUCHE,Phone_Button_1|Phone_Button_2|Phone_Button_3|Phone_Button_4|Phone_Button_5|Phone_Button_6,0,5,1,1,1,TOUS,0,0,,3,0,touches du clavier (Distributeurs.csv son_touches repris tel quel)
+DISTRIBUTEUR.BIP,Phone_Beep_1,0,6,1,1,1,TOUS,0,0,,2,0,bip d'accord (Distributeurs.csv son_bip)
+DISTRIBUTEUR.REFUS,Dishwasher_Beep_2,0,6,1,1,1,TOUS,0,0,,2,0,bip de refus (Distributeurs.csv son_refus)
+BOITIER_CODE.TOUCHE,Phone_Button_*,0,5,1,1,1,TOUS,0,0,,3,0,boîtier à code de la banque (TB1 B18 : Phone_Button_1..24)
+BOITIER_CODE.BIP,Phone_Beep_1,2,15,1,1,1,TOUS,0,0,,2,1,bip de la temporisation de 90 s ; une fois par seconde (TB1 B18)
+BOITIER_CODE.ACCEPTE,Camera_Beep_*,0,8,1,1,1,TOUS,0,0,,2,0,code accepté
+BOITIER_CODE.REFUS,Dishwasher_Beep_*,0,8,1,1,1,TOUS,0,0,,2,0,code refusé
+PERCEUSE.POSE,IT_Interact_Tool_*,0,15,1,0.95,1.05,TOUS,0,0,,2,1,perceuse posée sur la porte des coffres (TB1 B12)
+PERCEUSE.MARCHE,IT_Pneumatic_Wrench_*,0,25,3,0.97,1.03,TOUS,1.2,0,,2,1,perçage (25 m comme la perceuse de Payday 2) ; IT_Pneumatic_Wrench : la demande d'un son de perceuse est retirée le 11/11 (couvert par le pack)
+PERCEUSE.PANNE,IT_Socket_Wench,0,25,2,0.95,1.05,TOUS,0,0,,2,1,perceuse bloquée (TB1 B12)
+PERCEUSE.RELANCE,IT_Wrench_Rotation_*,0,20,2,0.95,1.05,TOUS,0,0,,2,1,perceuse relancée
+PERCEUSE.FINI,IT_Pneumatic_Wrench_*,2,25,3,1.05,1.1,TOUS,0,0,,2,1,le foret traverse (dernier tour de la perceuse)
+COFFRE_INDIVIDUEL.OUVERTURE,Cabinet_Door_Open_*,0,10,1,0.95,1.05,TOUS,0,0.15,.BUTIN,3,1,coffre individuel de la banque (TB1 B18 : Cabinet_Door_Open)
+COFFRE_INDIVIDUEL.FERMEE,Cabinet_Door_Close_*,0,10,1,0.95,1.05,TOUS,0,0,,3,1,coffre individuel refermé
+BUREAU.OUVERTURE,Stove_Small_Drawer_*,0,8,1,0.95,1.05,TOUS,0,0.15,.BUTIN,3,1,tiroir du bureau du directeur (TB1)
+BUREAU.BUTIN,Paper_Interact_*,0,6,1,0.92,1.08,TOUS,0,0.35,,3,0,clés et papiers pris dans le tiroir
+CAISSE_ENREGISTREUSE.TOUCHE,Switch_*,0,6,1,0.97,1.03,TOUS,0,0,,3,0,touches de caisse (TM3i S9 : Switch)
+CAISSE_ENREGISTREUSE.BIP,Computer_Button,0,8,1,1,1,TOUS,0,0,,2,0,bip de caisse (T06c S5 : Computer_Button)
+CAISSE_ENREGISTREUSE.TIROIR,Stove_Small_Drawer_*,0,10,1,0.95,1.05,TOUS,0,0,,3,1,tiroir-caisse (T06c S5 : Stove_Small_Drawer)
+ETALAGE.PRENDRE,CATI_Interact_*,0,6,1,0.92,1.08,TOUS,0,0,,3,0,article pris ou volé à l'étalage (T06c S5 : CATI)
+ETUI.PRENDRE,CATI_Interact_*,0,8,1,0.92,1.08,TOUS,0,0,,2,0,arme prise dans l'étui du gérant (T06c S5 : CATI)
+ALIMENT.PRENDRE,Food_*,0,5,1,0.95,1.05,TOUS,0,0,,3,0,aliment acheté ou pris (commerces)
+MANGER.BOUCHEE,Chewing_*,0,4,1,0.95,1.05,TOUS,0,0,,2,0,bouchée (T06c S5 : Chewing)
+BOIRE.GORGEE,Drinking_*,0,4,1,0.95,1.05,TOUS,0,0,,2,0,gorgée (T06c S5 : Drinking)
+VAISSELLE.EMPILER,Dishes_Plates_Stack_*,0,15,2,0.95,1.05,TOUS,0,0,,3,1,tasses et assiettes du café (T06c S5 ; TM3i S9 : Dishes)
+ENREGISTREUR.CONSULTER,VHS_Forwarding_Tape_Loop,0,8,1,1,1,TOUS,2.8,0,,2,1,enregistreur vidéo consulté par un policier (T06c : 3 s)
+ENREGISTREUR.REMBOBINER,VHS_Forwarding_Tape,0,8,1,1,1,TOUS,0,0,,2,1,bande rembobinée
+ENREGISTREUR.BOUTON,VHS_Button_*,0,6,1,0.97,1.03,TOUS,0,0,,3,0,bouton de l'enregistreur
+ENREGISTREUR.BIP,VHS_Beep,-4,6,1,1,1,TOUS,0,0,,2,0,bip de l'enregistreur
+ENREGISTREUR.EJECTER,VHS_Ejecting_Tape,0,8,1,1,1,TOUS,0,0,,2,1,cassette saisie
+ENREGISTREUR.INSERER,VHS_Inserting_Tape,0,8,1,1,1,TOUS,0,0,,2,1,cassette remise
+ENREGISTREUR.MANIPULER,VHS_Interact_*,0,6,1,0.95,1.05,TOUS,0,0,,3,0,enregistreur manipulé
+ENREGISTREUR.CASSER,IT_Hammer_*,0,30,2,0.95,1.05,TOUS,0.45,0,,3,1,enregistreur cassé à coups (T06c : Maj + E ; 2 s)
+CHAISE.GLISSER,Chair_Sliding_*,0,12,1,0.95,1.05,TOUS,0,0,,3,1,chaise poussée (TM3i S9)
+TABLE.POUSSER,Table_Moving_*,0,12,1,0.95,1.05,TOUS,0,0,,3,1,table poussée (TM3i S9)
+ARMOIRE.OUVERTE,Cabinet_Door_Open_*,0,10,1,0.95,1.05,TOUS,0,0,,3,1,armoire et placard (TM3i S9 ; armoire du commissariat T08c E4)
+ARMOIRE.FERMEE,Cabinet_Door_Close_*,0,12,1,0.95,1.05,TOUS,0,0,,3,1,armoire et placard refermés
+TIROIR.OUVERT,Stove_Small_Drawer_*,0,8,1,0.95,1.05,TOUS,0,0,,3,1,tiroir ouvert
+TIROIR.FERME,Stove_Small_Drawer_*,0,8,1,0.9,1,TOUS,0,0,,3,1,tiroir refermé
+CLE.PRENDRE,Key_Interact_*,-4,5,1,0.93,1.07,TOUS,0,0,,2,0,clé prise (clé du coffre donnée sous la menace ; T06c A9)
+FRIGO.OUVERT,Refrigerator_Door_Open_*,0,10,1,0.95,1.05,TOUS,0,0,,3,1,porte de frigo (TM3i S9)
+FRIGO.FERME,Refrigerator_Door_Close_*,0,12,1,0.95,1.05,TOUS,0,0,,3,1,porte de frigo refermée
+FRIGO.BOURDONNE,Refrigerator_Buzzing_*,-4,6,1,1,1,TOUS,0,0,,2,1,bourdonnement des frigos (TM3i S9 : fond sonore de la supérette)
+MICRO_ONDES.OUVERT,Microwave_Door_Open_*,0,8,1,0.95,1.05,TOUS,0,0,,2,1,micro-ondes (cuisine ; café)
+MICRO_ONDES.FERME,Microwave_Door_Close_*,0,8,1,0.95,1.05,TOUS,0,0,,2,1,micro-ondes refermé
+MICRO_ONDES.BIP,Microwave_Beep,0,8,1,1,1,TOUS,0,0,,2,0,touche du micro-ondes
+MICRO_ONDES.SONNERIE,Microwave_Bell,0,10,1,1,1,TOUS,0,0,,2,1,fin de cuisson
+MICRO_ONDES.MARCHE,Microwave_Running_15sec|Microwave_Running_20sec|Microwave_Running_25sec|Microwave_Running_30sec|Microwave_Running_35sec|Microwave_Running_40sec|Microwave_Running_45sec|Microwave_Running_50sec|Microwave_Running_55sec|Microwave_Running_60sec,-4,8,1,1,1,TOUS,0,0,,1,1,cuisson (une durée tirée de 15 à 60 s)
+GRILLE_PAIN.ABAISSER,Toaster_Down_*,0,8,1,0.95,1.05,TOUS,0,0,,2,1,grille-pain
+GRILLE_PAIN.LEVIER,Toaster_Lever_*,0,8,1,0.95,1.05,TOUS,0,0,,2,1,levier du grille-pain
+GRILLE_PAIN.SAUTE,Toaster_Up_*,0,10,1,0.95,1.05,TOUS,0,0,,2,1,les tartines sautent
+LAVE_VAISSELLE.BIP,Dishwasher_Beep_*,0,8,1,1,1,TOUS,0,0,,2,0,lave-vaisselle
+LAVE_VAISSELLE.OUVERT,Dishwasher_Door_Open,0,10,1,0.95,1.05,TOUS,0,0,,2,1,porte du lave-vaisselle
+LAVE_VAISSELLE.OUVERT_PLEIN,Dishwasher_Door_Open_Loaded|Dishwasher_Door_Open_Loaded_2,0,10,1,0.95,1.05,TOUS,0,0,,2,1,porte du lave-vaisselle chargé
+LAVE_VAISSELLE.FERME,Dishwasher_Door_Close_*,0,10,1,0.95,1.05,TOUS,0,0,,2,1,lave-vaisselle refermé
+LAVE_VAISSELLE.FERME_PLEIN,Dishwasher_Door_Close_Loaded|Dishwasher_Door_Close_Loaded_2,0,10,1,0.95,1.05,TOUS,0,0,,2,1,lave-vaisselle chargé refermé
+LAVE_VAISSELLE.CHARGER,Dishwasher_Load_*,0,10,1,0.95,1.05,TOUS,0,0,,2,1,vaisselle rangée
+LAVE_VAISSELLE.MARCHE,Dishwasher_Working_Short_*|Dishwasher_Working_Long_*,-4,8,1,1,1,TOUS,0,0,,1,1,lavage en cours (cuisine du café ; restaurant)
+CUISINIERE.CLIC,Stove_Clicking,0,6,1,0.97,1.03,TOUS,0,0,,2,0,bouton de la cuisinière
+CUISINIERE.ALLUMAGE,Stove_Gas_Ignite,0,8,1,0.97,1.03,TOUS,0,0,,2,1,allumage du gaz
+CUISINIERE.GAZ,Stove_Gas_Working_*,0,4,1,1,1,TOUS,0,0,,1,1,flamme de gaz
+CUISINIERE.CUISSON,Stove_Cooking,0,8,1,1,1,TOUS,0,0,,1,1,friture et cuisson
+CUISINIERE.FOUR_OUVERT,Stove_Door_Open_*,0,8,1,0.95,1.05,TOUS,0,0,,2,1,porte du four
+CUISINIERE.FOUR_FERME,Stove_Door_Close_*,0,8,1,0.95,1.05,TOUS,0,0,,2,1,porte du four refermée
+ROBINET.EAU,Sink_Water_*,0,10,1,1,1,TOUS,0,0,,2,1,évier et lavabo
+TELE.ALLUMER,TV_Turning_On,0,15,1,1,1,TOUS,0,0,,2,1,télé allumée
+TELE.BOUTON,TV_Button_*,0,6,1,0.97,1.03,TOUS,0,0,,3,0,bouton de télé ou télécommande
+TELE.NEIGE,TV_Noise|Tv_Noise_*,-8,12,1,1,1,TOUS,0,0,,1,1,neige de la télé
+TELE.MARCHE,TV_Woking_Noise,-4,8,1,1,1,TOUS,0,0,,1,1,sifflement d'une vieille télé allumée
+ORDINATEUR.TAPER,Computer_Keyboard_Typing_*,0,8,1,0.97,1.03,TOUS,0,0,,2,0,clavier (bureaux ; commissariat)
+ORDINATEUR.PIRATAGE,Computer_Keyboard_Typing_*,0,8,1,0.97,1.03,TOUS,3,0,,2,0,piratage de la porte des cellules (T08c : zone de piratage) ; rejoué tant qu'il dure
+ORDINATEUR.CLIC,Computer_Mouse_Click_*,0,4,1,0.97,1.03,TOUS,0,0,,3,0,souris
+ORDINATEUR.BOUTON,Computer_Button,0,6,1,1,1,TOUS,0,0,,2,0,bouton d'ordinateur
+ORDINATEUR.LECTURE,Computer_Readout,0,8,1,1,1,TOUS,0,0,,2,1,données qui défilent (piratage réussi)
+ORDINATEUR.VENTILATEUR,Computer_Noise_*,-6,4,1,1,1,TOUS,0,0,,1,1,ventilateur d'ordinateur
+ORDINATEUR.LECTEUR_OUVERT,Computer_CD_Open_*,0,6,1,0.97,1.03,TOUS,0,0,,2,1,tiroir du lecteur
+ORDINATEUR.LECTEUR_FERME,Computer_CD_Close_*,0,6,1,0.97,1.03,TOUS,0,0,,2,1,tiroir du lecteur refermé
+ORDINATEUR.LECTEUR_BOUTON,Computer_CD_Button,0,4,1,1,1,TOUS,0,0,,2,0,bouton du lecteur
+ORDINATEUR.LECTEUR_TOURNE,Computer_CD_Clicking,0,4,1,1,1,TOUS,0,0,,1,0,disque qui tourne
+INTERRUPTEUR.CLIC,Switch_*,0,6,1,0.97,1.03,TOUS,0,0,,3,0,interrupteur (lumières des intérieurs)
+LAMPE_TORCHE.BOUTON,Flashlight_Button_*,0,5,1,0.97,1.03,TOUS,0,0,,2,0,lampe torche allumée ou éteinte
+BRIQUET.ALLUMER,Lighter_Switch_*,0,5,1,0.97,1.03,TOUS,0,0,,2,0,briquet (civils qui fument)
+BRIQUET.FLAMME,Lighter_Fire_Loop,0,3,1,1,1,TOUS,0.9,0,,1,0,flamme du briquet
+BRIQUET.MANIPULER,Lighter_Interact,0,4,1,0.97,1.03,TOUS,0,0,,2,0,briquet manipulé
+TELEPHONE.SONNE,Phone_Ringing_*,0,25,2,1,1,TOUS,0,0,,2,1,téléphone qui sonne (commissariat ; commerces)
+TELEPHONE.DECROCHER,Phone_Landline,0,6,1,0.97,1.03,TOUS,0,0,,2,0,combiné décroché
+TELEPHONE.RACCROCHER,Phone_Hang_Up_*,0,8,1,0.97,1.03,TOUS,0,0,,2,0,combiné raccroché
+TELEPHONE.TOUCHE,Phone_Button_*,0,4,1,1,1,TOUS,0,0,,3,0,numéro composé (témoin qui appelle la police ; T04b)
+TELEPHONE.BIP,Phone_Beep_1,0,4,1,1,1,TOUS,0,0,,2,0,bip du téléphone
+TELEPHONE.APPEL,Phone_Calling_*,0,2,1,1,1,ACTEUR,0,0,,1,0,tonalité d'appel dans l'écouteur (celui qui appelle seul)
+TELEPHONE.EN_LIGNE,Phone_On_Line,0,2,1,1,1,ACTEUR,0,0,,1,0,tonalité de ligne dans l'écouteur
+TELEPHONE.COUPE,Phone_Disconnect_*,-6,2,1,1,1,ACTEUR,0,0,,1,0,ligne coupée dans l'écouteur
+TELEPHONE.PARASITES,Phone_Signal_Interference,-6,2,1,1,1,ACTEUR,0,0,,1,0,parasites dans l'écouteur
+TELEPHONE.VIBRE,Phone_Vibration_*,0,4,1,1,1,TOUS,0,0,,2,0,portable qui vibre
+TELEPHONE.PHOTO,Phone_Photo_*,0,6,1,1,1,TOUS,0,0,,2,0,photo prise au portable (témoin)
+TELEPHONE.POSER,Phone_Put_*,0,4,1,0.97,1.03,TOUS,0,0,,2,0,portable posé
+RADIO.PARLER,Radio_Interact_*,0,12,1,0.97,1.03,TOUS,0,0,,2,1,radio de la police : déclic d'un message (policiers IA et joueurs)
+RADIO.GRESILLE,Radio_Interference_*,0,10,1,1,1,TOUS,0,0,,2,1,grésillement de radio
+APPAREIL_PHOTO.PHOTO,Camera_Shoot_*,0,12,1,0.98,1.02,TOUS,0,0,,3,1,photo d'une pièce à conviction (scène de crime T04c)
+APPAREIL_PHOTO.BIP,Camera_Beep_*,0,6,1,1,1,TOUS,0,0,,2,0,bip de mise au point
+APPAREIL_PHOTO.ZOOM,Camera_Zoom_*,0,4,1,1,1,TOUS,0,0,,2,0,zoom de l'objectif
+APPAREIL_PHOTO.MANIPULER,Camera_Interact_*,0,4,1,0.97,1.03,TOUS,0,0,,2,0,appareil manipulé
+DOCUMENTS.FEUILLETER,Paper_Flipping_*,0,6,1,0.95,1.05,TOUS,0,0,,3,0,dossiers feuilletés (commissariat ; bureaux)
+DOCUMENTS.TOURNER,Paper_Turning_*,0,5,1,0.95,1.05,TOUS,0,0,,3,0,page tournée
+DOCUMENTS.MANIPULER,Paper_Interact_*,0,5,1,0.95,1.05,TOUS,0,0,,3,0,papiers pris ou posés
+DOCUMENTS.FROISSER,Paper_Crumpling,0,6,1,0.95,1.05,TOUS,0,0,,2,0,papier froissé
+DOCUMENTS.DECHIRER,Paper_Tearing_Fast|Paper_Tearing_Slow,0,8,1,0.95,1.05,TOUS,0,0,,2,0,papier déchiré (preuve détruite)
+BILLETS.COMPTER,Paper_Flipping_*,0,5,1,0.95,1.05,TOUS,0,0,,3,0,billets comptés (blanchiment)
+BILLETS.PRENDRE,Paper_Moving_*,0,6,1,0.92,1.08,TOUS,0,0,,3,0,liasses prises (banque B18 ; butin)
+MENOTTES.POSER,IT_Socket_Wench,-2,10,1,0.95,1.05,TOUS,0,0,,2,0,menottes qui se referment : cliquet (arrestation T08a) ; remplacé par le bruit des menottes demandé (DEMANDES-ASSETS partie arrestation)
+MENOTTES.LIBERATION,Key_Interact_*,-4,6,1,0.93,1.07,TOUS,0.7,0,,2,0,un voleur libère un menotté (maintien ; T08a)
+MENOTTES.LIBERATION_FINI,IT_Socket_Wench,-4,8,1,1.05,1.12,TOUS,0,0,,2,0,menottes ouvertes
+MENOTTES.MENOTTAGE,Key_Interact_*,-8,8,1,0.93,1.07,TOUS,1.0,0,,2,0,un policier menotte (maintien de la durée du menottage : 8 s ; 6 s au mieux ; L5) : cliquetis rejoué toute la durée ; état rendu par le pion menotté (DonnerEtatSonore)
+MENOTTES.MENOTTAGE_FINI,IT_Socket_Wench,-2,10,1,0.95,1.05,TOUS,0,0,,2,0,les menottes se referment (cliquet) ; remplacé par le bruit des menottes demandé (DEMANDES-ASSETS partie arrestation)
+PERSONNAGE.RELEVER_FINI,CATI_Interact_*,-6,8,1,0.92,1.08,TOUS,0,0,,2,0,le blessé est relevé (T05a ; S5)
+PERSONNAGE.INJECTION,Flashlight_Button_*,-4,6,1,0.85,0.95,TOUS,0,0,,2,0,dose de relevage injectée : déclic de l'auto-injecteur (S5 ; IRAP Revive_Injection)
+INDICE.RELEVE,CATI_Interact_*,-8,25,1,0.92,1.08,TOUS,0,0,.RELEVE_FINI,2,0,un policier met les douilles sous scellés (événement serveur à la fin du E de 2 s ; T04c I14) : sachet manipulé puis fermé ; 25 m (demande de S4)
+INDICE.RELEVE_FINI,Paper_Crumpling,-6,25,1,0.95,1.05,TOUS,0,0.3,,2,0,le sachet de scellés se ferme (suite de INDICE.RELEVE ; T04c I14)
+INDICE.RAMASSE,Key_Interact_*,-6,25,1,1.05,1.15,TOUS,0,0,.RAMASSE_FINI,2,0,un bandit ramasse ses douilles (événement serveur à la fin du E de 1 s ; T04c I14) : petites pièces de métal puis en poche ; 25 m (demande de S4)
+INDICE.RAMASSE_FINI,CATI_Interact_*,-6,25,1,0.92,1.08,TOUS,0,0.25,,2,0,douilles mises en poche (suite de INDICE.RAMASSE ; T04c I14)
+RUBAN.CASSE,Paper_Tearing_Fast,-2,25,1,0.95,1.05,TOUS,0,0,,2,1,quelqu'un traverse le ruban de police : plastique arraché (événement serveur ; T04c I14) ; 25 m (demande de S4)
+PERSONNAGE.RELEVER,CATI_Interact_*,0,8,1,0.92,1.08,TOUS,0.8,0,,2,0,un allié relève un blessé (maintien ; T05a)
+PERSONNAGE.FOUILLER,CATI_Interact_*,0,8,1,0.92,1.08,TOUS,0.8,0,,2,0,corps fouillé (maintien ; T06c)
+PERSONNAGE.FOUILLER_FINI,CATI_Interact_*,0,8,1,0.92,1.08,TOUS,0,0,,2,0,objet pris sur le corps
+BOMBE_PEINTURE.PULVERISER,IT_Spray,-8,10,1,0.95,1.05,TOUS,0,0,,2,0,caméra masquée à la bombe (Distributeurs.csv son_masquer) ; tag ; IT_Spray en attendant le son de bombe demandé (DEMANDES-ASSETS partie distributeurs)
+ATELIER.MARTEAU,IT_Hammer_*,0,40,2,0.95,1.05,TOUS,0,0,,3,1,bruit d'atelier et de garage (TM3i)
+ATELIER.CLOU,IT_Banging_A_Nail,0,40,2,0.95,1.05,TOUS,0,0,,2,1,clou planté
+ATELIER.BOIS,IT_Hammering_Wood_*,0,40,2,0.95,1.05,TOUS,0,0,,3,1,coups sur du bois
+ATELIER.CLOUEUSE,IT_Nail_Gun_*,0,40,2,0.97,1.03,TOUS,0,0,,2,1,cloueuse
+ATELIER.CLOUEUSE_ARMER,IT_Nail_Gun_Interact,0,10,1,0.97,1.03,TOUS,0,0,,2,0,cloueuse rechargée
+ATELIER.SCIE,IT_Saw_*,-2,50,3,0.97,1.03,TOUS,0,0,,2,1,scie
+ATELIER.CLE,IT_Wrench_Rotation_*,0,15,1,0.97,1.03,TOUS,0,0,,2,1,clé qui tourne
+ATELIER.CLIQUET,IT_Socket_Wench,0,15,1,0.97,1.03,TOUS,0,0,,2,1,clé à cliquet
+ATELIER.PNEUMATIQUE,IT_Pneumatic_Wrench_*,-2,40,3,0.97,1.03,TOUS,0,0,,2,1,clé pneumatique du garage
+ATELIER.ENCLUME,IT_Anvil_Hit_*,0,40,2,0.95,1.05,TOUS,0,0,,3,1,coups sur du métal
+ATELIER.OUTIL,IT_Interact_Tool_*,0,15,1,0.95,1.05,TOUS,0,0,,3,1,outil pris ou posé
+ATELIER.PEINTURE,IT_Spray,-6,15,1,0.97,1.03,TOUS,0,0,,2,1,pistolet à peinture de la carrosserie (TM3i)
+ALARME.N1,,0,150,5,1,1,TOUS,0,0,,2,1,sonnerie d'un lieu N1 (contact de porte ; lot 07 B9 ; lot 04) : muet jusqu'au son fourni par le créateur ; 150 m
+ALARME.N2,,3,200,8,1,1,TOUS,0,0,,2,1,sirène de boutique d'un lieu N2 (lot 07 B9 ; lot 04) : muet jusqu'au son fourni par le créateur ; 200 m
+ALARME.N3,,6,300,10,1,1,TOUS,0,0,,2,1,cloche de banque d'un lieu N3 (lot 07 B9 ; lot 04) : muet jusqu'au son fourni par le créateur ; 300 m
+ALARME.SILENCIEUSE_BIP,,-10,2,0.5,1,1,TOUS,0,0,,2,0,petit bip du boîtier d'alarme silencieuse à 2 m (L21 : rien à l'écran du voleur) : muet jusqu'au son fourni par le créateur
+PIEGE.LASER,,-10,6,1,1,1,TOUS,0,0,,4,1,bourdon des faisceaux laser en boucle (lot 04 ; lot 07 B9) : muet jusqu'au son fourni par le créateur ; 6 m
+PIEGE.CAMERA,,-8,8,1,0.97,1.03,TOUS,0,0,,3,1,moteur d'une caméra qui pivote (lot 04 ; lot 07 B9) : muet jusqu'au son fourni par le créateur ; 8 m
+PIEGE.COUPE,,-4,4,1,0.97,1.03,TOUS,0,0,,2,0,déclic d'un piège coupé ; le bourdon cesse (lot 04 ; lot 07 B6) : muet jusqu'au son fourni par le créateur ; 4 m
+RADAR.BIP,,-6,3,1,1,1,ACTEUR,0,0,,1,0,bip du boîtier radar chez le porteur (socle F ; lot 07 B6) : muet jusqu'au son fourni par le créateur
+CORPS.CHUTE,,0,15,2,0.95,1.05,TOUS,0,0,,3,1,chute du corps mis à terre (lot 07 B6) : muet jusqu'au son fourni par le créateur ; 15 m
+GILET.IMPACT,,0,20,2,0.95,1.05,TOUS,0,0,,4,1,balle sur la plaque du gilet (lot 07 B6 TOUCHE_GILET) : muet jusqu'au son fourni par le créateur ; 20 m
+GILET.BRISE,,2,25,2,0.95,1.05,TOUS,0,0,,3,1,plaque du gilet qui casse (lot 07 B6 GILET_BRISE et BOUCLIER_BRISE) : muet jusqu'au son fourni par le créateur ; 25 m
+POLICIER.SIFFLET,,0,40,5,0.97,1.03,TOUS,0,0,,2,1,coup de sifflet du policier qui te voit (lot 07 B6 VU ; P1) : muet jusqu'au son fourni par le créateur ; 40 m

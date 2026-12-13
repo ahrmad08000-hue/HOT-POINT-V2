@@ -1,0 +1,32 @@
+/* arbres de compétences */
+.branche{position:absolute;top:84px;width:470px;height:916px;background:var(--panneau);border:1px solid var(--bord);border-radius:4px}
+.bh{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--bord);background:rgba(11,15,26,.6)}
+.bh .chiffre{white-space:nowrap}
+.bh b{display:block;font:700 28px var(--titre);letter-spacing:2px;line-height:1}
+.bh span{display:block;color:var(--texte2);font-size:16px}
+.liens{position:absolute;left:0;top:0}
+.porte{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:#0E1320;border:1px solid rgba(255,255,255,.14);font-size:14px;color:var(--texte3);white-space:nowrap;z-index:2}
+.porte.ok{color:var(--texte2)}
+.noeud{position:absolute;width:200px;transform:translate(-50%,-42px);display:flex;flex-direction:column;align-items:center;z-index:3}
+.noeud .rond{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#141A28;border:3px solid rgba(255,255,255,.2);position:relative}
+.noeud.maitrise{transform:translate(-50%,-50px)}
+.noeud.maitrise .rond{width:100px;height:100px;border-radius:22px;transform:rotate(45deg)}
+.noeud.maitrise .rond>svg{transform:rotate(-45deg)}
+.noeud.plein .rond{background:var(--c);border-color:var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
+.noeud.partiel .rond{border-color:var(--c);border-width:5px;background:color-mix(in srgb,var(--c) 22%,#141A28)}
+.noeud.dispo .rond{border-color:var(--ambre);border-width:4px;box-shadow:0 0 0 5px rgba(255,176,32,.18)}
+.noeud.ferme .rond{border-style:dashed;background:#0E121C}
+.noeud.sel .rond{box-shadow:0 0 0 6px #fff,0 0 30px rgba(255,255,255,.4)}
+.noeud .cad{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:13px;background:#232A3A;display:flex;align-items:center;justify-content:center}
+.noeud.maitrise .cad{transform:rotate(-45deg)}
+.pips{display:flex;gap:4px;margin-top:8px;height:8px}
+.pips i{width:18px;height:6px;border-radius:2px;background:var(--creux)}
+.pips i.on{background:var(--c)}
+.noeud.maitrise .pips{margin-top:16px}
+.nn{font:700 19px var(--titre);letter-spacing:.6px;margin-top:4px;white-space:nowrap}
+.nc{font-size:14px;color:var(--texte3)}
+.noeud.ferme .nn{color:var(--texte3)}
+.detail{position:absolute;right:0;top:84px;width:466px;height:916px;background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.legende{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:15px;color:var(--texte2)}
+.legende span{display:flex;align-items:center;gap:8px}
+.legende i{width:20px;height:20px;border-radius:50%;display:inline-block;flex:none}

@@ -1,0 +1,8 @@
+Name,valeur,description
+portee_m,150,Distance des forces de l'ordre montrées autour du porteur (m)
+duree_s,20,Durée d'affichage sur la mini-carte du porteur et de son groupe (s)
+rafraichi_s,1,Mise à jour des positions pendant l'effet (s ; L40 ; seule source)
+allumage_s,1,Maintien de la touche d'objet pour l'allumer (s)
+emportes_max,1,Radars emportés au plus par joueur et par partie (écran de retour compris ; un radar trouvé ne compte pas)
+delai_groupe_s,120,Délai entre deux radars d'un même groupe (s ; radar trouvé compris)
+largage_objets,RADAR_POLICE;BROUILLEUR,Objets possibles dans la caisse du largage (un au hasard ; code du brouilleur au lot 04 : non vérifié)

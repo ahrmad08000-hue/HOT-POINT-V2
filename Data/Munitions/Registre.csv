@@ -1,0 +1,2 @@
+Name,valeur,description
+tolerance_recharge_pct,10,"La recharge finit chez le serveur à 90 % de rechargement_s (Armes.csv) : marge du retard du réseau (le premier tir après une recharge honnête n'est jamais refusé)"

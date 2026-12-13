@@ -1,0 +1,385 @@
+lieu,type_lieu,nom,x_m,y_m,z_m,lacet_deg,notes
+TABAC_ESSAI_1,TABAC,COMPTOIR,-2.500,1.000,0.000,0.0,"place du gérant, face à l'entrée, à moins de 8 m de l'entrée (menacer l'employé)"
+TABAC_ESSAI_1,TABAC,CAISSE,-1.250,2.180,1.110,0.0,objectif de la fouille ; on la force côté salle
+TABAC_ESSAI_1,TABAC,BOUTON_ALARME,-1.550,1.300,0.800,180.0,"sous le comptoir, côté gérant"
+TABAC_ESSAI_1,TABAC,ARME_GERANT,-3.900,0.630,0.950,0.0,"étui posé derrière le comptoir, visible depuis l'entrée : plein ou vide, il montre si le gérant est armé (session commerces, T06c O11 ; S13)"
+TABAC_ESSAI_1,TABAC,PRESENTOIR_1,-1.000,1.600,1.110,0.0,café : à portée de main du client
+TABAC_ESSAI_1,TABAC,PRESENTOIR_2,-1.000,1.200,1.110,0.0,canette : à portée de main du client
+TABAC_ESSAI_1,TABAC,PRESENTOIR_3,-1.000,0.800,1.110,0.0,barre : à portée de main du client
+TABAC_ESSAI_1,TABAC,PRESENTOIR_4,-1.000,0.400,1.110,0.0,sandwich : à portée de main du client
+TABAC_ESSAI_1,TABAC,CLIENT_1,-0.450,2.150,0.000,180.0,"au comptoir, devant la caisse"
+TABAC_ESSAI_1,TABAC,CLIENT_2,-0.450,1.000,0.000,180.0,au comptoir
+TABAC_ESSAI_1,TABAC,FILE_1,1.100,2.150,0.000,180.0,attente
+TABAC_ESSAI_1,TABAC,PORTE_ENTREE,4.400,-3.600,0.000,0.0,"porte vitrée de 1,40 m (C2)"
+TABAC_ESSAI_1,TABAC,PORTE_SERVICE,-4.400,4.450,0.000,180.0,"à l'arrière, 1,10 m (C2) ; fuite du gérant"
+TABAC_ESSAI_1,TABAC,PORTE,-4.400,4.450,0.000,180.0,objectif de la fouille : porte crochetée quand c'est fermé (la porte de service)
+TABAC_ESSAI_1,TABAC,BUREAU,-3.200,-3.600,0.000,0.0,"arrière-boutique, pièce privée"
+TABAC_ESSAI_1,TABAC,COFFRE_BUREAU,-3.880,-5.050,0.000,90.0,objectif de la fouille : la recette quand c'est fermé (devant du coffre)
+TABAC_ESSAI_1,TABAC,STOCK,-3.730,2.150,1.600,0.0,objectif de la fouille : cartouches sans marque (présentoir au-dessus du meuble arrière)
+TABAC_ESSAI_1,TABAC,RIDEAU,4.500,0.100,0.000,0.0,rideau de fer de la vitrine et de la porte (dehors) ; ne baisse que vide (S2)
+TABAC_ESSAI_1,TABAC,PANNEAU,4.500,-3.250,1.500,0.0,"horaires, sur la porte (dehors)"
+TABAC_ESSAI_1,TABAC,CAMERA,-1.680,5.480,3.150,-45.0,"au plafond, vers le comptoir et l'entrée"
+TABAC_ESSAI_1,TABAC,CAMERA_ENTREE,4.150,-3.600,3.050,0.0,"au-dessus de l'entrée, tournée vers la rue (cône d'environ 30 m : session commerces)"
+TABAC_ESSAI_1,TABAC,ENREGISTREUR,-2.350,-4.650,0.760,90.0,"enregistreur des caméras, sur le bureau (session commerces, T06c O12)"
+TABAC_ESSAI_1,TABAC,TERRASSE_SORTIE,5.100,-3.600,0.000,0.0,passage du serveur vers la terrasse (dehors)
+TABAC_ESSAI_1,TABAC,COUVERTURE_1,-2.100,0.200,0.000,0.0,"le comptoir, pour le gérant (S13)"
+TABAC_ESSAI_1,TABAC,COUVERTURE_2,0.950,-3.800,0.000,135.0,"présentoir des journaux, pour le joueur face au comptoir (S13)"
+TABAC_ESSAI_1,TABAC,LUMIERE_1,-1.250,1.600,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_ESSAI_1,TABAC,LUMIERE_2,-1.250,-0.900,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_ESSAI_1,TABAC,LUMIERE_3,3.600,2.250,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_ESSAI_1,TABAC,LUMIERE_4,3.600,-0.050,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_1,TABAC,COMPTOIR,-2.500,1.000,0.000,0.0,"place du gérant, face à l'entrée, à moins de 8 m de l'entrée (menacer l'employé)"
+TABAC_1,TABAC,CAISSE,-1.250,2.180,1.110,0.0,objectif de la fouille ; on la force côté salle
+TABAC_1,TABAC,BOUTON_ALARME,-1.550,1.300,0.800,180.0,"sous le comptoir, côté gérant"
+TABAC_1,TABAC,ARME_GERANT,-3.900,0.630,0.950,0.0,"étui posé derrière le comptoir, visible depuis l'entrée : plein ou vide, il montre si le gérant est armé (session commerces, T06c O11 ; S13)"
+TABAC_1,TABAC,PRESENTOIR_1,-1.000,1.600,1.110,0.0,café : à portée de main du client
+TABAC_1,TABAC,PRESENTOIR_2,-1.000,1.200,1.110,0.0,canette : à portée de main du client
+TABAC_1,TABAC,PRESENTOIR_3,-1.000,0.800,1.110,0.0,barre : à portée de main du client
+TABAC_1,TABAC,PRESENTOIR_4,-1.000,0.400,1.110,0.0,sandwich : à portée de main du client
+TABAC_1,TABAC,CLIENT_1,-0.450,2.150,0.000,180.0,"au comptoir, devant la caisse"
+TABAC_1,TABAC,CLIENT_2,-0.450,1.000,0.000,180.0,au comptoir
+TABAC_1,TABAC,FILE_1,1.100,2.150,0.000,180.0,attente
+TABAC_1,TABAC,PORTE_ENTREE,4.400,-3.600,0.000,0.0,"porte vitrée de 1,40 m (C2)"
+TABAC_1,TABAC,PORTE_SERVICE,-4.400,4.450,0.000,180.0,"à l'arrière, 1,10 m (C2) ; fuite du gérant"
+TABAC_1,TABAC,PORTE,-4.400,4.450,0.000,180.0,objectif de la fouille : porte crochetée quand c'est fermé (la porte de service)
+TABAC_1,TABAC,BUREAU,-3.200,-3.600,0.000,0.0,"arrière-boutique, pièce privée"
+TABAC_1,TABAC,COFFRE_BUREAU,-3.880,-5.050,0.000,90.0,objectif de la fouille : la recette quand c'est fermé (devant du coffre)
+TABAC_1,TABAC,STOCK,-3.730,2.150,1.600,0.0,objectif de la fouille : cartouches sans marque (présentoir au-dessus du meuble arrière)
+TABAC_1,TABAC,RIDEAU,4.500,0.100,0.000,0.0,rideau de fer de la vitrine et de la porte (dehors) ; ne baisse que vide (S2)
+TABAC_1,TABAC,PANNEAU,4.500,-3.250,1.500,0.0,"horaires, sur la porte (dehors)"
+TABAC_1,TABAC,CAMERA,-1.680,5.480,3.150,-45.0,"au plafond, vers le comptoir et l'entrée"
+TABAC_1,TABAC,CAMERA_ENTREE,4.150,-3.600,3.050,0.0,"au-dessus de l'entrée, tournée vers la rue (cône d'environ 30 m : session commerces)"
+TABAC_1,TABAC,ENREGISTREUR,-2.350,-4.650,0.760,90.0,"enregistreur des caméras, sur le bureau (session commerces, T06c O12)"
+TABAC_1,TABAC,TERRASSE_SORTIE,5.100,-3.600,0.000,0.0,passage du serveur vers la terrasse (dehors)
+TABAC_1,TABAC,COUVERTURE_1,-2.100,0.200,0.000,0.0,"le comptoir, pour le gérant (S13)"
+TABAC_1,TABAC,COUVERTURE_2,0.950,-3.800,0.000,135.0,"présentoir des journaux, pour le joueur face au comptoir (S13)"
+TABAC_1,TABAC,LUMIERE_1,-1.250,1.600,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_1,TABAC,LUMIERE_2,-1.250,-0.900,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_1,TABAC,LUMIERE_3,3.600,2.250,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_1,TABAC,LUMIERE_4,3.600,-0.050,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_2,TABAC,COMPTOIR,-2.500,1.000,0.000,0.0,"place du gérant, face à l'entrée, à moins de 8 m de l'entrée (menacer l'employé)"
+TABAC_2,TABAC,CAISSE,-1.250,2.180,1.110,0.0,objectif de la fouille ; on la force côté salle
+TABAC_2,TABAC,BOUTON_ALARME,-1.550,1.300,0.800,180.0,"sous le comptoir, côté gérant"
+TABAC_2,TABAC,ARME_GERANT,-3.900,0.630,0.950,0.0,"étui posé derrière le comptoir, visible depuis l'entrée : plein ou vide, il montre si le gérant est armé (session commerces, T06c O11 ; S13)"
+TABAC_2,TABAC,PRESENTOIR_1,-1.000,1.600,1.110,0.0,café : à portée de main du client
+TABAC_2,TABAC,PRESENTOIR_2,-1.000,1.200,1.110,0.0,canette : à portée de main du client
+TABAC_2,TABAC,PRESENTOIR_3,-1.000,0.800,1.110,0.0,barre : à portée de main du client
+TABAC_2,TABAC,PRESENTOIR_4,-1.000,0.400,1.110,0.0,sandwich : à portée de main du client
+TABAC_2,TABAC,CLIENT_1,-0.450,2.150,0.000,180.0,"au comptoir, devant la caisse"
+TABAC_2,TABAC,CLIENT_2,-0.450,1.000,0.000,180.0,au comptoir
+TABAC_2,TABAC,FILE_1,1.100,2.150,0.000,180.0,attente
+TABAC_2,TABAC,PORTE_ENTREE,4.400,-3.600,0.000,0.0,"porte vitrée de 1,40 m (C2)"
+TABAC_2,TABAC,PORTE_SERVICE,-4.400,4.450,0.000,180.0,"à l'arrière, 1,10 m (C2) ; fuite du gérant"
+TABAC_2,TABAC,PORTE,-4.400,4.450,0.000,180.0,objectif de la fouille : porte crochetée quand c'est fermé (la porte de service)
+TABAC_2,TABAC,BUREAU,-3.200,-3.600,0.000,0.0,"arrière-boutique, pièce privée"
+TABAC_2,TABAC,COFFRE_BUREAU,-3.880,-5.050,0.000,90.0,objectif de la fouille : la recette quand c'est fermé (devant du coffre)
+TABAC_2,TABAC,STOCK,-3.730,2.150,1.600,0.0,objectif de la fouille : cartouches sans marque (présentoir au-dessus du meuble arrière)
+TABAC_2,TABAC,RIDEAU,4.500,0.100,0.000,0.0,rideau de fer de la vitrine et de la porte (dehors) ; ne baisse que vide (S2)
+TABAC_2,TABAC,PANNEAU,4.500,-3.250,1.500,0.0,"horaires, sur la porte (dehors)"
+TABAC_2,TABAC,CAMERA,-1.680,5.480,3.150,-45.0,"au plafond, vers le comptoir et l'entrée"
+TABAC_2,TABAC,CAMERA_ENTREE,4.150,-3.600,3.050,0.0,"au-dessus de l'entrée, tournée vers la rue (cône d'environ 30 m : session commerces)"
+TABAC_2,TABAC,ENREGISTREUR,-2.350,-4.650,0.760,90.0,"enregistreur des caméras, sur le bureau (session commerces, T06c O12)"
+TABAC_2,TABAC,TERRASSE_SORTIE,5.100,-3.600,0.000,0.0,passage du serveur vers la terrasse (dehors)
+TABAC_2,TABAC,COUVERTURE_1,-2.100,0.200,0.000,0.0,"le comptoir, pour le gérant (S13)"
+TABAC_2,TABAC,COUVERTURE_2,0.950,-3.800,0.000,135.0,"présentoir des journaux, pour le joueur face au comptoir (S13)"
+TABAC_2,TABAC,LUMIERE_1,-1.250,1.600,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_2,TABAC,LUMIERE_2,-1.250,-0.900,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_2,TABAC,LUMIERE_3,3.600,2.250,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_2,TABAC,LUMIERE_4,3.600,-0.050,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_3,TABAC,COMPTOIR,-2.500,1.000,0.000,0.0,"place du gérant, face à l'entrée, à moins de 8 m de l'entrée (menacer l'employé)"
+TABAC_3,TABAC,CAISSE,-1.250,2.180,1.110,0.0,objectif de la fouille ; on la force côté salle
+TABAC_3,TABAC,BOUTON_ALARME,-1.550,1.300,0.800,180.0,"sous le comptoir, côté gérant"
+TABAC_3,TABAC,ARME_GERANT,-3.900,0.630,0.950,0.0,"étui posé derrière le comptoir, visible depuis l'entrée : plein ou vide, il montre si le gérant est armé (session commerces, T06c O11 ; S13)"
+TABAC_3,TABAC,PRESENTOIR_1,-1.000,1.600,1.110,0.0,café : à portée de main du client
+TABAC_3,TABAC,PRESENTOIR_2,-1.000,1.200,1.110,0.0,canette : à portée de main du client
+TABAC_3,TABAC,PRESENTOIR_3,-1.000,0.800,1.110,0.0,barre : à portée de main du client
+TABAC_3,TABAC,PRESENTOIR_4,-1.000,0.400,1.110,0.0,sandwich : à portée de main du client
+TABAC_3,TABAC,CLIENT_1,-0.450,2.150,0.000,180.0,"au comptoir, devant la caisse"
+TABAC_3,TABAC,CLIENT_2,-0.450,1.000,0.000,180.0,au comptoir
+TABAC_3,TABAC,FILE_1,1.100,2.150,0.000,180.0,attente
+TABAC_3,TABAC,PORTE_ENTREE,4.400,-3.600,0.000,0.0,"porte vitrée de 1,40 m (C2)"
+TABAC_3,TABAC,PORTE_SERVICE,-4.400,4.450,0.000,180.0,"à l'arrière, 1,10 m (C2) ; fuite du gérant"
+TABAC_3,TABAC,PORTE,-4.400,4.450,0.000,180.0,objectif de la fouille : porte crochetée quand c'est fermé (la porte de service)
+TABAC_3,TABAC,BUREAU,-3.200,-3.600,0.000,0.0,"arrière-boutique, pièce privée"
+TABAC_3,TABAC,COFFRE_BUREAU,-3.880,-5.050,0.000,90.0,objectif de la fouille : la recette quand c'est fermé (devant du coffre)
+TABAC_3,TABAC,STOCK,-3.730,2.150,1.600,0.0,objectif de la fouille : cartouches sans marque (présentoir au-dessus du meuble arrière)
+TABAC_3,TABAC,RIDEAU,4.500,0.100,0.000,0.0,rideau de fer de la vitrine et de la porte (dehors) ; ne baisse que vide (S2)
+TABAC_3,TABAC,PANNEAU,4.500,-3.250,1.500,0.0,"horaires, sur la porte (dehors)"
+TABAC_3,TABAC,CAMERA,-1.680,5.480,3.150,-45.0,"au plafond, vers le comptoir et l'entrée"
+TABAC_3,TABAC,CAMERA_ENTREE,4.150,-3.600,3.050,0.0,"au-dessus de l'entrée, tournée vers la rue (cône d'environ 30 m : session commerces)"
+TABAC_3,TABAC,ENREGISTREUR,-2.350,-4.650,0.760,90.0,"enregistreur des caméras, sur le bureau (session commerces, T06c O12)"
+TABAC_3,TABAC,TERRASSE_SORTIE,5.100,-3.600,0.000,0.0,passage du serveur vers la terrasse (dehors)
+TABAC_3,TABAC,COUVERTURE_1,-2.100,0.200,0.000,0.0,"le comptoir, pour le gérant (S13)"
+TABAC_3,TABAC,COUVERTURE_2,0.950,-3.800,0.000,135.0,"présentoir des journaux, pour le joueur face au comptoir (S13)"
+TABAC_3,TABAC,LUMIERE_1,-1.250,1.600,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_3,TABAC,LUMIERE_2,-1.250,-0.900,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_3,TABAC,LUMIERE_3,3.600,2.250,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_3,TABAC,LUMIERE_4,3.600,-0.050,2.400,0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_4,TABAC,COMPTOIR,-2.500,-1.000,0.000,-0.0,"place du gérant, face à l'entrée, à moins de 8 m de l'entrée (menacer l'employé)"
+TABAC_4,TABAC,CAISSE,-1.250,-2.180,1.110,-0.0,objectif de la fouille ; on la force côté salle
+TABAC_4,TABAC,BOUTON_ALARME,-1.550,-1.300,0.800,-180.0,"sous le comptoir, côté gérant"
+TABAC_4,TABAC,ARME_GERANT,-3.900,-0.630,0.950,-0.0,"étui posé derrière le comptoir, visible depuis l'entrée : plein ou vide, il montre si le gérant est armé (session commerces, T06c O11 ; S13)"
+TABAC_4,TABAC,PRESENTOIR_1,-1.000,-1.600,1.110,-0.0,café : à portée de main du client
+TABAC_4,TABAC,PRESENTOIR_2,-1.000,-1.200,1.110,-0.0,canette : à portée de main du client
+TABAC_4,TABAC,PRESENTOIR_3,-1.000,-0.800,1.110,-0.0,barre : à portée de main du client
+TABAC_4,TABAC,PRESENTOIR_4,-1.000,-0.400,1.110,-0.0,sandwich : à portée de main du client
+TABAC_4,TABAC,CLIENT_1,-0.450,-2.150,0.000,-180.0,"au comptoir, devant la caisse"
+TABAC_4,TABAC,CLIENT_2,-0.450,-1.000,0.000,-180.0,au comptoir
+TABAC_4,TABAC,FILE_1,1.100,-2.150,0.000,-180.0,attente
+TABAC_4,TABAC,PORTE_ENTREE,4.400,3.600,0.000,-0.0,"porte vitrée de 1,40 m (C2)"
+TABAC_4,TABAC,PORTE_SERVICE,-4.400,-4.450,0.000,-180.0,"à l'arrière, 1,10 m (C2) ; fuite du gérant"
+TABAC_4,TABAC,PORTE,-4.400,-4.450,0.000,-180.0,objectif de la fouille : porte crochetée quand c'est fermé (la porte de service)
+TABAC_4,TABAC,BUREAU,-3.200,3.600,0.000,-0.0,"arrière-boutique, pièce privée"
+TABAC_4,TABAC,COFFRE_BUREAU,-3.880,5.050,0.000,-90.0,objectif de la fouille : la recette quand c'est fermé (devant du coffre)
+TABAC_4,TABAC,STOCK,-3.730,-2.150,1.600,-0.0,objectif de la fouille : cartouches sans marque (présentoir au-dessus du meuble arrière)
+TABAC_4,TABAC,RIDEAU,4.500,-0.100,0.000,-0.0,rideau de fer de la vitrine et de la porte (dehors) ; ne baisse que vide (S2)
+TABAC_4,TABAC,PANNEAU,4.500,3.250,1.500,-0.0,"horaires, sur la porte (dehors)"
+TABAC_4,TABAC,CAMERA,-1.680,-5.480,3.150,45.0,"au plafond, vers le comptoir et l'entrée"
+TABAC_4,TABAC,CAMERA_ENTREE,4.150,3.600,3.050,-0.0,"au-dessus de l'entrée, tournée vers la rue (cône d'environ 30 m : session commerces)"
+TABAC_4,TABAC,ENREGISTREUR,-2.350,4.650,0.760,-90.0,"enregistreur des caméras, sur le bureau (session commerces, T06c O12)"
+TABAC_4,TABAC,TERRASSE_SORTIE,5.100,3.600,0.000,-0.0,passage du serveur vers la terrasse (dehors)
+TABAC_4,TABAC,COUVERTURE_1,-2.100,-0.200,0.000,-0.0,"le comptoir, pour le gérant (S13)"
+TABAC_4,TABAC,COUVERTURE_2,0.950,3.800,0.000,-135.0,"présentoir des journaux, pour le joueur face au comptoir (S13)"
+TABAC_4,TABAC,LUMIERE_1,-1.250,-1.600,2.400,-0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_4,TABAC,LUMIERE_2,-1.250,0.900,2.400,-0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_4,TABAC,LUMIERE_3,3.600,-2.250,2.400,-0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+TABAC_4,TABAC,LUMIERE_4,3.600,0.050,2.400,-0.0,"lumière rectangulaire 0.6 x 0.6 m, sans ombre, vers le bas, rayon 6.0 m (C11)"
+BIJOUTERIE_1,BIJOUTERIE,COMPTOIR,-2.600,0.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,CAISSE,-1.900,1.000,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,VITRINE_1,1.200,-4.200,0.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,VITRINE_2,-1.200,-4.200,0.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,VITRINE_3,1.200,4.200,0.000,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,VITRINE_4,-1.200,4.200,0.000,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,COFFRE,-3.400,-4.200,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,BOUTON_ALARME,-2.000,-0.800,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,ENREGISTREUR,-3.400,4.200,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,PORTE_SERVICE,-3.700,-2.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,CAMERA,3.700,4.700,2.750,-140.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,PANNEAU,3.900,-3.500,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BIJOUTERIE_1,BIJOUTERIE,CLIENT_1,0.600,0.600,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,PLACE_GUICHETIER_1,4.380,-1.190,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,PLACE_GUICHETIER_2,4.380,1.190,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,CAISSE_1,3.740,-2.370,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,CAISSE_2,3.740,2.370,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,ZONE_PRIVEE,5.180,0.000,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,GARDE_1,15.530,-3.170,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,GARDE_2,15.530,3.170,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,GARDE_3,6.770,-5.540,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,GARDE_4,6.770,5.540,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,GARDE_5,11.550,-8.700,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,GARDE_6,11.550,8.700,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,CAMERA_HALL,17.760,-16.140,4.160,150.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,BUREAU_DIRECTEUR,-4.620,15.510,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRET_ELECTRIQUE,-18.000,9.500,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,PORTE_SERVICE,-18.100,13.100,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,PORTE_COFFRES,-8.360,0.000,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRE_1,-9.960,-4.040,1.060,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRE_2,-12.350,-4.040,1.060,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRE_3,-14.730,-4.040,1.060,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRE_4,-9.960,4.040,1.060,270.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRE_5,-12.350,4.040,1.060,270.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,COFFRE_6,-14.730,4.040,1.060,270.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,CAMERA_COFFRES,-9.000,4.110,2.960,-140.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,CLIENT_1,5.810,-1.190,0.160,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BANQUE_1,BANQUE,CLIENT_2,5.810,1.190,0.160,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,COMPTOIR,-5.600,2.150,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,CAISSE,-4.789,1.476,1.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,RATELIER,-1.062,4.243,0.160,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,COFFRE,-6.724,0.449,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,RESERVE,-8.190,2.376,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,ENREGISTREUR,-5.600,4.100,1.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,PORTE_SERVICE,-9.400,3.800,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,BOUTON_ALARME,-4.700,2.350,0.960,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,ARME_GERANT,-5.200,2.500,1.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,CAMERA,9.400,4.400,2.910,-150.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,PANNEAU,9.750,-1.500,1.860,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,CLIENT_1,-3.300,1.500,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_1,ARMURERIE,CLIENT_2,-2.500,0.600,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,COMPTOIR,0.600,4.700,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,CAISSE,1.400,4.700,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PRESENTOIR_1,1.650,5.450,1.150,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PRESENTOIR_2,2.250,5.550,1.200,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PRESENTOIR_3,2.800,1.000,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PANNEAU,4.100,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,CLIENT_1,2.500,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,CLIENT_2,3.400,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,COMPTOIR,0.600,4.700,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,CAISSE,1.400,4.700,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PRESENTOIR_1,1.650,5.450,1.150,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PRESENTOIR_2,2.250,5.550,1.200,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PRESENTOIR_3,2.800,1.000,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PANNEAU,4.100,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,CLIENT_1,2.500,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,CLIENT_2,3.400,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,COMPTOIR,0.600,4.700,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,CAISSE,1.400,4.700,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PRESENTOIR_1,1.650,5.450,1.150,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PRESENTOIR_2,2.250,5.550,1.200,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PRESENTOIR_3,2.800,1.000,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PANNEAU,4.100,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,CLIENT_1,2.500,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,CLIENT_2,3.400,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,COMPTOIR,-5.600,2.150,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,CAISSE,-4.789,1.476,1.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,RATELIER,-1.062,4.243,0.160,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,COFFRE,-6.724,0.449,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,RESERVE,-8.190,2.376,0.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,ENREGISTREUR,-5.600,4.100,1.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,PORTE_SERVICE,-9.400,3.800,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,BOUTON_ALARME,-4.700,2.350,0.960,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,ARME_GERANT,-5.200,2.500,1.160,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,CAMERA,9.400,4.400,2.910,-150.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,PANNEAU,9.750,-1.500,1.860,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,CLIENT_1,-3.300,1.500,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+ARMURERIE_3,ARMURERIE,CLIENT_2,-2.500,0.600,0.160,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,COMPTOIR,-1.000,5.300,0.000,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,CAISSE,0.200,4.400,1.100,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,PRESENTOIR_1,-0.600,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,PRESENTOIR_2,-1.600,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,PRESENTOIR_3,-2.400,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,PRESENTOIR_4,1.000,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,ENREGISTREUR,-3.500,-5.000,0.950,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,COFFRE_BUREAU,-4.000,-3.700,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,PORTE_SERVICE,-4.100,5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,BOUTON_ALARME,-0.200,4.800,0.850,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,ARME_GERANT,-3.000,5.600,1.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,PANNEAU,4.600,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,CLIENT_1,-1.000,3.400,0.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_1,BAR,CLIENT_2,-0.100,3.400,0.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,COMPTOIR,-1.000,5.300,0.000,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,CAISSE,0.200,4.400,1.100,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,PRESENTOIR_1,-0.600,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,PRESENTOIR_2,-1.600,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,PRESENTOIR_3,-2.400,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,PRESENTOIR_4,1.000,4.250,1.350,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,ENREGISTREUR,-3.500,-5.000,0.950,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,COFFRE_BUREAU,-4.000,-3.700,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,PORTE_SERVICE,-4.100,5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,BOUTON_ALARME,-0.200,4.800,0.850,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,ARME_GERANT,-3.000,5.600,1.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,PANNEAU,4.600,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,CLIENT_1,-1.000,3.400,0.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BAR_2,BAR,CLIENT_2,-0.100,3.400,0.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,COMPTOIR,-2.000,0.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,CAISSE,-1.200,0.400,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,RAYON,0.000,-6.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,PRESENTOIR_1,-1.150,-1.800,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,PRESENTOIR_2,-1.150,-0.900,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,RESERVE,-4.200,-5.500,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,ENREGISTREUR,-4.400,5.700,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,PORTE_SERVICE,-4.600,4.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,BOUTON_ALARME,-1.600,0.900,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,CAMERA,4.700,6.200,2.750,-140.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,PANNEAU,5.100,-5.300,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,CLIENT_1,-0.100,0.000,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_1,PHARMACIE,CLIENT_2,0.800,0.000,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,COMPTOIR,-2.000,0.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,CAISSE,-1.200,0.400,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,RAYON,0.000,-6.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,PRESENTOIR_1,-1.150,-1.800,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,PRESENTOIR_2,-1.150,-0.900,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,RESERVE,-4.200,-5.500,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,ENREGISTREUR,-4.400,5.700,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,PORTE_SERVICE,-4.600,4.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,BOUTON_ALARME,-1.600,0.900,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,CAMERA,4.700,6.200,2.750,-140.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,PANNEAU,5.100,-5.300,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,CLIENT_1,-0.100,0.000,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+PHARMACIE_2,PHARMACIE,CLIENT_2,0.800,0.000,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,COMPTOIR,-1.200,1.200,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,CAISSE,-0.200,2.400,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,PRESENTOIR_1,0.150,-1.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,PRESENTOIR_2,0.150,-0.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,PRESENTOIR_3,0.150,0.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,PRESENTOIR_4,0.150,1.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,ENREGISTREUR,-3.900,4.400,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,COFFRE_BUREAU,-4.000,3.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,PORTE_SERVICE,-4.100,-4.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,BOUTON_ALARME,-0.500,2.000,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,ARME_GERANT,-0.900,2.700,1.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,PANNEAU,4.600,-3.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,CLIENT_1,0.700,1.200,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_1,BOULANGERIE,CLIENT_2,1.600,1.200,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,COMPTOIR,-1.200,1.200,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,CAISSE,-0.200,2.400,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,PRESENTOIR_1,0.150,-1.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,PRESENTOIR_2,0.150,-0.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,PRESENTOIR_3,0.150,0.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,PRESENTOIR_4,0.150,1.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,ENREGISTREUR,-3.900,4.400,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,COFFRE_BUREAU,-4.000,3.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,PORTE_SERVICE,-4.100,-4.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,BOUTON_ALARME,-0.500,2.000,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,ARME_GERANT,-0.900,2.700,1.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,PANNEAU,4.600,-3.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,CLIENT_1,0.700,1.200,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_3,BOULANGERIE,CLIENT_2,1.600,1.200,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,COMPTOIR,-1.200,1.200,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,CAISSE,-0.200,2.400,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,PRESENTOIR_1,0.150,-1.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,PRESENTOIR_2,0.150,-0.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,PRESENTOIR_3,0.150,0.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,PRESENTOIR_4,0.150,1.600,1.300,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,ENREGISTREUR,-3.900,4.400,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,COFFRE_BUREAU,-4.000,3.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,PORTE_SERVICE,-4.100,-4.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,BOUTON_ALARME,-0.500,2.000,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,ARME_GERANT,-0.900,2.700,1.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,PANNEAU,4.600,-3.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,CLIENT_1,0.700,1.200,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+BOULANGERIE_5,BOULANGERIE,CLIENT_2,1.600,1.200,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,COMPTOIR,-1.900,0.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,CAISSE,-1.100,0.900,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,PRESENTOIR_1,-1.000,-1.600,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,PRESENTOIR_2,-1.000,-0.700,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,PRESENTOIR_3,-1.000,0.000,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,PRESENTOIR_4,3.600,4.500,1.200,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,ENREGISTREUR,-4.000,4.200,1.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,COFFRE_BUREAU,-4.000,3.000,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,PORTE_SERVICE,-4.100,-4.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,BOUTON_ALARME,-1.500,1.400,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,ARME_GERANT,-2.200,1.600,1.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,CAMERA,4.200,4.700,2.750,-150.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,PANNEAU,4.600,-3.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,CLIENT_1,0.000,0.000,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SNACK_3,SNACK,CLIENT_2,0.900,0.000,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,COMPTOIR,0.600,4.700,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,CAISSE,1.400,4.700,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,PRESENTOIR_1,1.650,5.450,1.150,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,PRESENTOIR_2,2.250,5.550,1.200,-90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,PRESENTOIR_3,2.800,1.000,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,PANNEAU,4.100,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,CLIENT_1,2.500,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_4,SUPERETTE,CLIENT_2,3.400,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans

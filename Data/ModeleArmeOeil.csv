@@ -1,0 +1,6 @@
+Name,valeur,description
+avant_max_cm,50,"Œil annoncé au plus 50 cm devant la tête vue par le serveur, le long de la visée (à la première personne l'œil est à la tête)"
+arriere_max_cm,450,"Œil au plus 450 cm derrière la tête : bras de la caméra à la troisième personne, marge comprise (à confirmer avec le pack)"
+cote_max_cm,150,"Œil au plus 150 cm de côté ou en hauteur : épaule de la caméra et hauteur de son pivot (à confirmer avec le pack)"
+retard_max_s,0.5,"Retard (ping aller-retour) pris en compte au plus pour élargir les bornes : vitesse × (retard + marge)"
+marge_s,0.1,"Temps ajouté au retard : image du joueur et envoi de son mouvement"

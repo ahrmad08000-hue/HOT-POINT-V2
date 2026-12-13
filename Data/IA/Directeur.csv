@@ -1,0 +1,2 @@
+Name,periode_min_s,tours_max_heure,intensite_max,par_tir,par_degat,par_palier,vu_par_seconde,baisse_par_seconde,seuil_pic,pic_tenu_min_s,pic_tenu_max_s,detente_min_s,detente_max_s,inactif_s
+DIRECTEUR,90,40,100,20,15,10,5,5,70,3,5,30,45,180

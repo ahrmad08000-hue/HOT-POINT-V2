@@ -1,0 +1,2 @@
+Name,lieu,repere_mur,prefixe_places,protection_s,voitures,type_voiture,voiture_abandon_s,voiture_abandon_distance_m,armoire_distance_m,armoire_maillage
+COMMISSARIAT,COMMISSARIAT_1,COMMISSARIAT_1_COUR_MUR_BATIMENT,COMMISSARIAT_1_PLACE_,15,car_059|car_048|car_031|car_028|car_015|car_053|car_039|car_037|DelrayVenom|Stalion69,POLICE,180,150,2.5,/Game/QAPoliceStation/Meshes/Props/SM_StorageShelvingWeapon.SM_StorageShelvingWeapon

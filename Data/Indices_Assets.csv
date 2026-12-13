@@ -1,0 +1,383 @@
+Name,famille,ordre,variante,chemin,matiere,taille_cm,usage
+BARRIERE_1,BARRIERE,1,,/Game/Crime_Scenes/Meshes/Barriers/SM_Wooden_Police_Barrier.SM_Wooden_Police_Barrier,/Game/Crime_Scenes/Materials/Instances/Barriers/M_Wooden_Police_Barrier.M_Wooden_Police_Barrier,0,"barrière en bois devant le ruban (bleue, inscription générique « POLICE »)"
+BARRIERE_2,BARRIERE,2,,/Game/Crime_Scenes/Meshes/Barriers/SM_Wooden_Police_Barrier.SM_Wooden_Police_Barrier,/Game/Crime_Scenes/Materials/Instances/Barriers/M_Wooden_Police_Barrier_Black.M_Wooden_Police_Barrier_Black,0,"barrière en bois devant le ruban (noire, inscription générique « POLICE »)"
+BARRIERE_3,BARRIERE,3,,/Game/Crime_Scenes/Meshes/Barriers/SM_Wooden_Police_Barrier.SM_Wooden_Police_Barrier,/Game/Crime_Scenes/Materials/Instances/Barriers/M_Wooden_Police_Barrier_noname.M_Wooden_Police_Barrier_noname,0,"barrière en bois devant le ruban (bleue, sans inscription)"
+BARRIERE_4,BARRIERE,4,,/Game/Crime_Scenes/Meshes/Barriers/SM_Wooden_Police_Barrier.SM_Wooden_Police_Barrier,/Game/Crime_Scenes/Materials/Instances/Barriers/M_Wooden_Police_Barrier_Black_noname.M_Wooden_Police_Barrier_Black_noname,0,"barrière en bois devant le ruban (noire, sans inscription)"
+CORPS_DRAP_1,CORPS_DRAP,1,,/Game/Crime_Scenes/Meshes/Bodies/Corpse_in_Clothes/SM_Corpse_in_Clothes_1.SM_Corpse_in_Clothes_1,,0,"corps couvert d'un drap blanc (mort, au passage de la police)"
+CORPS_DRAP_2,CORPS_DRAP,2,,/Game/Crime_Scenes/Meshes/Bodies/Corpse_in_Clothes/SM_Corpse_in_Clothes_2.SM_Corpse_in_Clothes_2,,0,"corps couvert d'un drap blanc (mort, au passage de la police)"
+CORPS_DRAP_3,CORPS_DRAP,3,,/Game/Crime_Scenes/Meshes/Bodies/Corpse_in_Clothes/SM_Corpse_in_Clothes_3.SM_Corpse_in_Clothes_3,,0,"corps couvert d'un drap blanc (mort, au passage de la police)"
+CORPS_DRAP_4,CORPS_DRAP,4,,/Game/Crime_Scenes/Meshes/Bodies/Corpse_in_Clothes/SM_Corpse_in_Clothes_4.SM_Corpse_in_Clothes_4,,0,"corps couvert d'un drap blanc (mort, au passage de la police)"
+CORPS_DRAP_5,CORPS_DRAP,5,,/Game/Crime_Scenes/Meshes/Bodies/Corpse_in_Clothes/SM_Corpse_in_Clothes_5.SM_Corpse_in_Clothes_5,,0,"corps couvert d'un drap blanc (mort, au passage de la police)"
+CORPS_DRAP_6,CORPS_DRAP,6,,/Game/Crime_Scenes/Meshes/Bodies/Corpse_in_Clothes/SM_Corpse_in_Clothes_6.SM_Corpse_in_Clothes_6,,0,"corps couvert d'un drap blanc (mort, au passage de la police)"
+HOUSSE_1,HOUSSE,1,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_1.SM_Bodybag_1,,0,"housse mortuaire fermée (un mort, avant qu'on l'emporte)"
+HOUSSE_2,HOUSSE,2,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_2.SM_Bodybag_2,,0,"housse mortuaire fermée (un mort, avant qu'on l'emporte)"
+HOUSSE_3,HOUSSE,3,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_3.SM_Bodybag_3,,0,"housse mortuaire fermée (un mort, avant qu'on l'emporte)"
+HOUSSE_4,HOUSSE,4,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_4.SM_Bodybag_4,,0,"housse mortuaire fermée (un mort, avant qu'on l'emporte)"
+HOUSSE_5,HOUSSE,5,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_5.SM_Bodybag_5,,0,"housse mortuaire fermée (un mort, avant qu'on l'emporte)"
+HOUSSE_VIDE_1,HOUSSE_VIDE,1,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_6.SM_Bodybag_6,,0,housse vide dépliée à côté du corps couvert
+HOUSSE_VIDE_2,HOUSSE_VIDE,2,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_7.SM_Bodybag_7,,0,housse vide dépliée à côté du corps couvert
+HOUSSE_PLIEE,HOUSSE_PLIEE,0,,/Game/Crime_Scenes/Meshes/Bodies/SM_Bodybag_8.SM_Bodybag_8,,0,housse pliée dans la mallette d'une scène avec un mort
+DOUILLE_CHEVROTINE_ABIMEE_1,DOUILLE_CHEVROTINE,1,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/SM_Cartridge_Case_Damaged_Shotgun_1.SM_Cartridge_Case_Damaged_Shotgun_1,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_2,DOUILLE_CHEVROTINE,2,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/SM_Cartridge_Case_Damaged_Shotgun_2.SM_Cartridge_Case_Damaged_Shotgun_2,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_3,DOUILLE_CHEVROTINE,3,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/SM_Cartridge_Case_Damaged_Shotgun_3.SM_Cartridge_Case_Damaged_Shotgun_3,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_4,DOUILLE_CHEVROTINE,4,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/SM_Cartridge_Case_Damaged_Shotgun_4.SM_Cartridge_Case_Damaged_Shotgun_4,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_5,DOUILLE_CHEVROTINE,5,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/SM_Cartridge_Case_Damaged_Shotgun_5.SM_Cartridge_Case_Damaged_Shotgun_5,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_DEBOUT_1,DOUILLE_CHEVROTINE,1,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/Vertical/SM_Cartridge_Case_Damaged_Shotgun_1.SM_Cartridge_Case_Damaged_Shotgun_1,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_DEBOUT_2,DOUILLE_CHEVROTINE,2,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/Vertical/SM_Cartridge_Case_Damaged_Shotgun_2.SM_Cartridge_Case_Damaged_Shotgun_2,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_DEBOUT_3,DOUILLE_CHEVROTINE,3,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/Vertical/SM_Cartridge_Case_Damaged_Shotgun_3.SM_Cartridge_Case_Damaged_Shotgun_3,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_DEBOUT_4,DOUILLE_CHEVROTINE,4,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/Vertical/SM_Cartridge_Case_Damaged_Shotgun_4.SM_Cartridge_Case_Damaged_Shotgun_4,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_CHEVROTINE_ABIMEE_DEBOUT_5,DOUILLE_CHEVROTINE,5,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Cartridge_Case_Damaged_Shotgun/Vertical/SM_Cartridge_Case_Damaged_Shotgun_5.SM_Cartridge_Case_Damaged_Shotgun_5,,0,douille de chevrotine écrasée (fusil à pompe)
+DOUILLE_045_COUCHEE,DOUILLE_045,0,COUCHEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Caliber_045.SM_Cartridge_Case_Caliber_045,,0,douille 045 couchée
+DOUILLE_50_COUCHEE,DOUILLE_50,0,COUCHEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Caliber_50.SM_Cartridge_Case_Caliber_50,,0,douille 50 couchée
+DOUILLE_556_COUCHEE,DOUILLE_556,0,COUCHEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Caliber_556.SM_Cartridge_Case_Caliber_556,,0,douille 556 couchée
+DOUILLE_762_COUCHEE,DOUILLE_762,0,COUCHEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Caliber_762.SM_Cartridge_Case_Caliber_762,,0,douille 762 couchée
+DOUILLE_9MM_COUCHEE,DOUILLE_9MM,0,COUCHEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Caliber_9mm.SM_Cartridge_Case_Caliber_9mm,,0,douille 9mm couchée
+DOUILLE_556_ABIMEE_1,DOUILLE_556,1,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Damaged_Caliber_556_v1.SM_Cartridge_Case_Damaged_Caliber_556_v1,,0,douille 556 abîmée couchée
+DOUILLE_556_ABIMEE_2,DOUILLE_556,2,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Damaged_Caliber_556_v2.SM_Cartridge_Case_Damaged_Caliber_556_v2,,0,douille 556 abîmée couchée
+DOUILLE_762_ABIMEE_1,DOUILLE_762,1,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Damaged_Caliber_762_v1.SM_Cartridge_Case_Damaged_Caliber_762_v1,,0,douille 762 abîmée couchée
+DOUILLE_762_ABIMEE_2,DOUILLE_762,2,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Damaged_Caliber_762_v2.SM_Cartridge_Case_Damaged_Caliber_762_v2,,0,douille 762 abîmée couchée
+DOUILLE_9MM_ABIMEE,DOUILLE_9MM,0,ABIMEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Damaged_Caliber_9mm.SM_Cartridge_Case_Damaged_Caliber_9mm,,0,douille 9mm abîmée couchée
+DOUILLE_CHEVROTINE_COUCHEE,DOUILLE_CHEVROTINE,0,COUCHEE,/Game/Crime_Scenes/Meshes/Cartridge_Case/SM_Cartridge_Case_Shotgun.SM_Cartridge_Case_Shotgun,,0,douille de chevrotine (fusil à pompe)
+DOUILLE_045_DEBOUT,DOUILLE_045,0,DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Caliber_045.SM_Cartridge_Case_Caliber_045,,0,douille 045 debout
+DOUILLE_50_DEBOUT,DOUILLE_50,0,DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Caliber_50.SM_Cartridge_Case_Caliber_50,,0,douille 50 debout
+DOUILLE_556_DEBOUT,DOUILLE_556,0,DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Caliber_556.SM_Cartridge_Case_Caliber_556,,0,douille 556 debout
+DOUILLE_762_DEBOUT,DOUILLE_762,0,DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Caliber_762.SM_Cartridge_Case_Caliber_762,,0,douille 762 debout
+DOUILLE_9MM_DEBOUT,DOUILLE_9MM,0,DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Caliber_9mm.SM_Cartridge_Case_Caliber_9mm,,0,douille 9mm debout
+DOUILLE_556_ABIMEE_DEBOUT_1,DOUILLE_556,1,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Damaged_Caliber_556_v1.SM_Cartridge_Case_Damaged_Caliber_556_v1,,0,douille 556 abîmée debout
+DOUILLE_556_ABIMEE_DEBOUT_2,DOUILLE_556,2,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Damaged_Caliber_556_v2.SM_Cartridge_Case_Damaged_Caliber_556_v2,,0,douille 556 abîmée debout
+DOUILLE_762_ABIMEE_DEBOUT_1,DOUILLE_762,1,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Damaged_Caliber_762_v1.SM_Cartridge_Case_Damaged_Caliber_762_v1,,0,douille 762 abîmée debout
+DOUILLE_762_ABIMEE_DEBOUT_2,DOUILLE_762,2,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Damaged_Caliber_762_v2.SM_Cartridge_Case_Damaged_Caliber_762_v2,,0,douille 762 abîmée debout
+DOUILLE_9MM_ABIMEE_DEBOUT,DOUILLE_9MM,0,ABIMEE_DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Damaged_Caliber_9mm.SM_Cartridge_Case_Damaged_Caliber_9mm,,0,douille 9mm abîmée debout
+DOUILLE_CHEVROTINE_DEBOUT,DOUILLE_CHEVROTINE,0,DEBOUT,/Game/Crime_Scenes/Meshes/Cartridge_Case/Vertical/SM_Cartridge_Case_Shotgun.SM_Cartridge_Case_Shotgun,,0,douille de chevrotine (fusil à pompe)
+CONE_PREUVE,CONE_PREUVE,0,,/Game/Crime_Scenes/Meshes/Misc/Cones/Evidence_Cone/SM_Evidence_Cone.SM_Evidence_Cone,,0,cône « EVIDENCE » au pied d'un mort
+CONE_ROUTE,CONE_ROUTE,0,,/Game/Crime_Scenes/Meshes/Misc/Cones/Traffic_Signal_Cone/SM_Traffic_Signal_Cone.SM_Traffic_Signal_Cone,,0,cônes de signalisation autour des barrières
+BOITE_1,BOITE,1,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_1.SM_Evidence_Box_1,,0,"boîte de scellés fermée (mallette de scène, salle des scellés)"
+BOITE_2,BOITE,2,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_2.SM_Evidence_Box_2,,0,"boîte de scellés fermée (mallette de scène, salle des scellés)"
+BOITE_3,BOITE,3,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_3.SM_Evidence_Box_3,,0,"boîte de scellés fermée (mallette de scène, salle des scellés)"
+BOITE_4,BOITE,4,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_4.SM_Evidence_Box_4,,0,"boîte de scellés fermée (mallette de scène, salle des scellés)"
+BOITE_5,BOITE,5,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_5_body.SM_Evidence_Box_5_body,,0,"boîte de scellés fermée (mallette de scène, salle des scellés)"
+BOITE_COUVERCLE,BOITE_COUVERCLE,0,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_5_cap.SM_Evidence_Box_5_cap,,0,couvercle de la boîte 5
+BOITE_OUVERTE_1,BOITE_OUVERTE,1,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_Open_1_Evidence_Box_Open_1.SM_Evidence_Box_Open_1_Evidence_Box_Open_1,,0,mallette ouverte de la police technique (scène grave) ; salle des scellés
+BOITE_OUVERTE_2,BOITE_OUVERTE,2,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_Open_2_Evidence_Box_Open_2.SM_Evidence_Box_Open_2_Evidence_Box_Open_2,,0,mallette ouverte de la police technique (scène grave) ; salle des scellés
+BOITE_OUVERTE_3,BOITE_OUVERTE,3,,/Game/Crime_Scenes/Meshes/Misc/Evidence_Boxes/SM_Evidence_Box_Open_3_Evidence_Box_Open_3.SM_Evidence_Box_Open_3_Evidence_Box_Open_3,,0,mallette ouverte de la police technique (scène grave) ; salle des scellés
+MARK_1,ETIQUETTE,1,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_1.SM_Mark_1,,0,étiquette numérotée là où était chaque douille
+MARK_2,ETIQUETTE,2,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_2.SM_Mark_2,,0,étiquette numérotée là où était chaque douille
+MARK_3,ETIQUETTE,3,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_3.SM_Mark_3,,0,étiquette numérotée là où était chaque douille
+MARK_4,ETIQUETTE,4,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_4.SM_Mark_4,,0,étiquette numérotée là où était chaque douille
+MARK_5,ETIQUETTE,5,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_5.SM_Mark_5,,0,étiquette numérotée là où était chaque douille
+MARK_6,ETIQUETTE,6,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_6.SM_Mark_6,,0,étiquette numérotée là où était chaque douille
+MARK_7,ETIQUETTE,7,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_7.SM_Mark_7,,0,étiquette numérotée là où était chaque douille
+MARK_8,ETIQUETTE,8,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_8.SM_Mark_8,,0,étiquette numérotée là où était chaque douille
+MARK_9,ETIQUETTE,9,,/Game/Crime_Scenes/Meshes/Misc/Mark/SM_Mark_9.SM_Mark_9,,0,étiquette numérotée là où était chaque douille
+SACHET_OUVERT_1,SACHET_OUVERT,1,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_1.SM_Evidence_Package_1,,0,sachet de preuves ouvert (mallette)
+SACHET_FERME_1,SACHET_FERME,1,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_1_closed.SM_Evidence_Package_1_closed,,0,"sachet de preuves fermé (mallette, boîte)"
+SACHET_PLAT_1,SACHET_PLAT,1,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_1_flat.SM_Evidence_Package_1_flat,,0,sachet à plat : les douilles relevées
+SACHET_OUVERT_2,SACHET_OUVERT,2,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_2.SM_Evidence_Package_2,,0,sachet de preuves ouvert (mallette)
+SACHET_FERME_2,SACHET_FERME,2,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_2_closed.SM_Evidence_Package_2_closed,,0,"sachet de preuves fermé (mallette, boîte)"
+SACHET_PLAT_2,SACHET_PLAT,2,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_2_flat.SM_Evidence_Package_2_flat,,0,sachet à plat : les douilles relevées
+SACHET_OUVERT_3,SACHET_OUVERT,3,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_3.SM_Evidence_Package_3,,0,sachet de preuves ouvert (mallette)
+SACHET_FERME_3,SACHET_FERME,3,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_3_closed.SM_Evidence_Package_3_closed,,0,"sachet de preuves fermé (mallette, boîte)"
+SACHET_PLAT_3,SACHET_PLAT,3,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_3_flat.SM_Evidence_Package_3_flat,,0,sachet à plat : les douilles relevées
+SACHET_OUVERT_4,SACHET_OUVERT,4,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_4.SM_Evidence_Package_4,,0,sachet de preuves ouvert (mallette)
+SACHET_FERME_4,SACHET_FERME,4,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_4_closed.SM_Evidence_Package_4_closed,,0,"sachet de preuves fermé (mallette, boîte)"
+SACHET_PLAT_4,SACHET_PLAT,4,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_4_flat.SM_Evidence_Package_4_flat,,0,sachet à plat : les douilles relevées
+SACHET_OUVERT_5,SACHET_OUVERT,5,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_5.SM_Evidence_Package_5,,0,sachet de preuves ouvert (mallette)
+SACHET_FERME_5,SACHET_FERME,5,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_5_closed.SM_Evidence_Package_5_closed,,0,"sachet de preuves fermé (mallette, boîte)"
+SACHET_OUVERT_6,SACHET_OUVERT,6,,/Game/Crime_Scenes/Meshes/Misc/Packages/Evidence_Package/SM_Evidence_Package_6.SM_Evidence_Package_6,,0,sachet de preuves ouvert (mallette)
+POTEAU,POTEAU,0,,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Column.SM_Column,,0,poteau du ruban
+POLICE_LINE_1,RUBAN_1,0,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_1.SM_Police_Line_1,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_1_2M,RUBAN_1,2,200,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_1_2m.SM_Police_Line_1_2m,,0,ruban tendu de 2 m (étiré ou mis bout à bout)
+POLICE_LINE_1_3M,RUBAN_1,3,300,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_1_3m.SM_Police_Line_1_3m,,0,ruban tendu de 3 m (étiré ou mis bout à bout)
+POLICE_LINE_1_LYING,RUBAN_1,1,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_1_lying.SM_Police_Line_1_lying,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_2,RUBAN_2,0,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_2.SM_Police_Line_2,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_2_LYING_1,RUBAN_2,1,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_2_lying_1.SM_Police_Line_2_lying_1,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_2_LYING_2,RUBAN_2,2,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_2_lying_2.SM_Police_Line_2_lying_2,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_3,RUBAN_3,0,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_3.SM_Police_Line_3,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_3_1M,RUBAN_3,1,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_3_1m.SM_Police_Line_3_1m,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_3_LYING_1,RUBAN_3,1,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_3_lying_1.SM_Police_Line_3_lying_1,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_3_LYING_2,RUBAN_3,2,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_3_lying_2.SM_Police_Line_3_lying_2,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_4,RUBAN_4,0,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_4.SM_Police_Line_4,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_4_2M,RUBAN_4,2,200,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_4_2m.SM_Police_Line_4_2m,,0,ruban tendu de 2 m (étiré ou mis bout à bout)
+POLICE_LINE_4_3M,RUBAN_4,3,300,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_4_3m.SM_Police_Line_4_3m,,0,ruban tendu de 3 m (étiré ou mis bout à bout)
+POLICE_LINE_4_LYING_1,RUBAN_4,1,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_4_lying_1.SM_Police_Line_4_lying_1,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_4_LYING_2,RUBAN_4,2,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_4_lying_2.SM_Police_Line_4_lying_2,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_5,RUBAN_5,0,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_5.SM_Police_Line_5,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_5_2M,RUBAN_5,2,200,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_5_2m.SM_Police_Line_5_2m,,0,ruban tendu de 2 m (étiré ou mis bout à bout)
+POLICE_LINE_5_3M,RUBAN_5,3,300,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_5_3m.SM_Police_Line_5_3m,,0,ruban tendu de 3 m (étiré ou mis bout à bout)
+POLICE_LINE_5_LYING_1,RUBAN_5,1,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_5_lying_1.SM_Police_Line_5_lying_1,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_5_LYING_2,RUBAN_5,2,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_5_lying_2.SM_Police_Line_5_lying_2,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_6,RUBAN_6,0,100,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_6.SM_Police_Line_6,,0,ruban tendu de 1 m (étiré ou mis bout à bout)
+POLICE_LINE_6_LYING_1,RUBAN_6,1,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_6_lying_1.SM_Police_Line_6_lying_1,,0,bout de ruban tombé (travée cassée)
+POLICE_LINE_6_LYING_2,RUBAN_6,2,COUCHE,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_6_lying_2.SM_Police_Line_6_lying_2,,0,bout de ruban tombé (travée cassée)
+RUBAN_NOEUD_1,RUBAN_NOEUD,1,,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_twisted_1.SM_Police_Line_twisted_1,,0,nœud de ruban à un poteau
+RUBAN_NOEUD_2,RUBAN_NOEUD,2,,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_twisted_2.SM_Police_Line_twisted_2,,0,nœud de ruban à un poteau
+RUBAN_NOEUD_3,RUBAN_NOEUD,3,,/Game/Crime_Scenes/Meshes/Misc/Police_Line/SM_Police_Line_twisted_3.SM_Police_Line_twisted_3,,0,nœud de ruban à un poteau
+RULER_1,REGLE,1,,/Game/Crime_Scenes/Meshes/Misc/Ruler/SM_Ruler_1.SM_Ruler_1,,0,règle d'échelle à côté des douilles relevées
+RULER_2,REGLE,2,,/Game/Crime_Scenes/Meshes/Misc/Ruler/SM_Ruler_2.SM_Ruler_2,,0,règle d'échelle à côté des douilles relevées
+RULER_3,REGLE,3,,/Game/Crime_Scenes/Meshes/Misc/Ruler/SM_Ruler_3.SM_Ruler_3,,0,règle d'échelle à côté des douilles relevées
+RULER_4,REGLE,4,,/Game/Crime_Scenes/Meshes/Misc/Ruler/SM_Ruler_4.SM_Ruler_4,,0,règle d'échelle à côté des douilles relevées
+FLECHE_PREUVE,FLECHE_PREUVE,0,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Evidence_Mark.SM_Evidence_Mark,,0,flèche-repère posée près d'une douille relevée
+SIGN_ALPHABET_A,PLAQUETTE_LETTRE,1,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_A.SM_Sign_Alphabet_A,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_B,PLAQUETTE_LETTRE,2,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_B.SM_Sign_Alphabet_B,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_C,PLAQUETTE_LETTRE,3,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_C.SM_Sign_Alphabet_C,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_D,PLAQUETTE_LETTRE,4,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_D.SM_Sign_Alphabet_D,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_E,PLAQUETTE_LETTRE,5,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_E.SM_Sign_Alphabet_E,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_F,PLAQUETTE_LETTRE,6,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_F.SM_Sign_Alphabet_F,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_G,PLAQUETTE_LETTRE,7,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_G.SM_Sign_Alphabet_G,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_H,PLAQUETTE_LETTRE,8,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_H.SM_Sign_Alphabet_H,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_I,PLAQUETTE_LETTRE,9,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_I.SM_Sign_Alphabet_I,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_J,PLAQUETTE_LETTRE,10,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_J.SM_Sign_Alphabet_J,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_K,PLAQUETTE_LETTRE,11,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_K.SM_Sign_Alphabet_K,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_L,PLAQUETTE_LETTRE,12,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_L.SM_Sign_Alphabet_L,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_M,PLAQUETTE_LETTRE,13,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_M.SM_Sign_Alphabet_M,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_N,PLAQUETTE_LETTRE,14,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_N.SM_Sign_Alphabet_N,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_O,PLAQUETTE_LETTRE,15,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_O.SM_Sign_Alphabet_O,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_P,PLAQUETTE_LETTRE,16,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_P.SM_Sign_Alphabet_P,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_Q,PLAQUETTE_LETTRE,17,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_Q.SM_Sign_Alphabet_Q,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_R,PLAQUETTE_LETTRE,18,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_R.SM_Sign_Alphabet_R,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_S,PLAQUETTE_LETTRE,19,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_S.SM_Sign_Alphabet_S,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_T,PLAQUETTE_LETTRE,20,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_T.SM_Sign_Alphabet_T,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_U,PLAQUETTE_LETTRE,21,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_U.SM_Sign_Alphabet_U,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_V,PLAQUETTE_LETTRE,22,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_V.SM_Sign_Alphabet_V,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_W,PLAQUETTE_LETTRE,23,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_W.SM_Sign_Alphabet_W,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_X,PLAQUETTE_LETTRE,24,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_X.SM_Sign_Alphabet_X,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_Y,PLAQUETTE_LETTRE,25,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_Y.SM_Sign_Alphabet_Y,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_ALPHABET_Z,PLAQUETTE_LETTRE,26,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_Alphabet_Z.SM_Sign_Alphabet_Z,,0,"plaquette lettrée d'une personne (à terre, arrêtée, morte)"
+SIGN_EAST,BOUSSOLE,2,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_east.SM_Sign_east,,0,plaquette de boussole au bord du ruban (nord = +X)
+SIGN_NORTH,BOUSSOLE,1,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_north.SM_Sign_north,,0,plaquette de boussole au bord du ruban (nord = +X)
+SIGN_SOUTH,BOUSSOLE,3,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_south.SM_Sign_south,,0,plaquette de boussole au bord du ruban (nord = +X)
+SIGN_WEST,BOUSSOLE,4,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Alphabet_Evidence_Mark/SM_Sign_west.SM_Sign_west,,0,plaquette de boussole au bord du ruban (nord = +X)
+SIGN_CHECKER_0,PLAQUETTE_DAMIER,0,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_0.SM_Sign_Checker_0,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_1,PLAQUETTE_DAMIER,1,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_1.SM_Sign_Checker_1,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_10,PLAQUETTE_DAMIER,10,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_10.SM_Sign_Checker_10,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_11,PLAQUETTE_DAMIER,11,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_11.SM_Sign_Checker_11,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_12,PLAQUETTE_DAMIER,12,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_12.SM_Sign_Checker_12,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_13,PLAQUETTE_DAMIER,13,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_13.SM_Sign_Checker_13,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_14,PLAQUETTE_DAMIER,14,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_14.SM_Sign_Checker_14,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_15,PLAQUETTE_DAMIER,15,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_15.SM_Sign_Checker_15,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_16,PLAQUETTE_DAMIER,16,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_16.SM_Sign_Checker_16,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_17,PLAQUETTE_DAMIER,17,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_17.SM_Sign_Checker_17,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_18,PLAQUETTE_DAMIER,18,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_18.SM_Sign_Checker_18,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_19,PLAQUETTE_DAMIER,19,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_19.SM_Sign_Checker_19,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_2,PLAQUETTE_DAMIER,2,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_2.SM_Sign_Checker_2,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_20,PLAQUETTE_DAMIER,20,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_20.SM_Sign_Checker_20,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_21,PLAQUETTE_DAMIER,21,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_21.SM_Sign_Checker_21,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_22,PLAQUETTE_DAMIER,22,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_22.SM_Sign_Checker_22,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_23,PLAQUETTE_DAMIER,23,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_23.SM_Sign_Checker_23,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_24,PLAQUETTE_DAMIER,24,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_24.SM_Sign_Checker_24,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_25,PLAQUETTE_DAMIER,25,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_25.SM_Sign_Checker_25,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_26,PLAQUETTE_DAMIER,26,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_26.SM_Sign_Checker_26,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_27,PLAQUETTE_DAMIER,27,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_27.SM_Sign_Checker_27,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_28,PLAQUETTE_DAMIER,28,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_28.SM_Sign_Checker_28,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_29,PLAQUETTE_DAMIER,29,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_29.SM_Sign_Checker_29,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_3,PLAQUETTE_DAMIER,3,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_3.SM_Sign_Checker_3,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_4,PLAQUETTE_DAMIER,4,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_4.SM_Sign_Checker_4,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_5,PLAQUETTE_DAMIER,5,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_5.SM_Sign_Checker_5,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_6,PLAQUETTE_DAMIER,6,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_6.SM_Sign_Checker_6,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_7,PLAQUETTE_DAMIER,7,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_7.SM_Sign_Checker_7,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_8,PLAQUETTE_DAMIER,8,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_8.SM_Sign_Checker_8,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_CHECKER_9,PLAQUETTE_DAMIER,9,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Checker/SM_Sign_Checker_9.SM_Sign_Checker_9,,0,cube d'échelle numéroté posé à côté d'une douille relevée
+SIGN_1,PLAQUETTE_CLASSIQUE,1,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_1.SM_Sign_1,,0,plaquette numérotée (douilles relevées)
+SIGN_10,PLAQUETTE_CLASSIQUE,10,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_10.SM_Sign_10,,0,plaquette numérotée (douilles relevées)
+SIGN_11,PLAQUETTE_CLASSIQUE,11,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_11.SM_Sign_11,,0,plaquette numérotée (douilles relevées)
+SIGN_12,PLAQUETTE_CLASSIQUE,12,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_12.SM_Sign_12,,0,plaquette numérotée (douilles relevées)
+SIGN_13,PLAQUETTE_CLASSIQUE,13,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_13.SM_Sign_13,,0,plaquette numérotée (douilles relevées)
+SIGN_14,PLAQUETTE_CLASSIQUE,14,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_14.SM_Sign_14,,0,plaquette numérotée (douilles relevées)
+SIGN_15,PLAQUETTE_CLASSIQUE,15,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_15.SM_Sign_15,,0,plaquette numérotée (douilles relevées)
+SIGN_16,PLAQUETTE_CLASSIQUE,16,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_16.SM_Sign_16,,0,plaquette numérotée (douilles relevées)
+SIGN_17,PLAQUETTE_CLASSIQUE,17,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_17.SM_Sign_17,,0,plaquette numérotée (douilles relevées)
+SIGN_18,PLAQUETTE_CLASSIQUE,18,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_18.SM_Sign_18,,0,plaquette numérotée (douilles relevées)
+SIGN_19,PLAQUETTE_CLASSIQUE,19,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_19.SM_Sign_19,,0,plaquette numérotée (douilles relevées)
+SIGN_2,PLAQUETTE_CLASSIQUE,2,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_2.SM_Sign_2,,0,plaquette numérotée (douilles relevées)
+SIGN_20,PLAQUETTE_CLASSIQUE,20,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_20.SM_Sign_20,,0,plaquette numérotée (douilles relevées)
+SIGN_21,PLAQUETTE_CLASSIQUE,21,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_21.SM_Sign_21,,0,plaquette numérotée (douilles relevées)
+SIGN_22,PLAQUETTE_CLASSIQUE,22,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_22.SM_Sign_22,,0,plaquette numérotée (douilles relevées)
+SIGN_23,PLAQUETTE_CLASSIQUE,23,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_23.SM_Sign_23,,0,plaquette numérotée (douilles relevées)
+SIGN_24,PLAQUETTE_CLASSIQUE,24,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_24.SM_Sign_24,,0,plaquette numérotée (douilles relevées)
+SIGN_25,PLAQUETTE_CLASSIQUE,25,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_25.SM_Sign_25,,0,plaquette numérotée (douilles relevées)
+SIGN_26,PLAQUETTE_CLASSIQUE,26,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_26.SM_Sign_26,,0,plaquette numérotée (douilles relevées)
+SIGN_27,PLAQUETTE_CLASSIQUE,27,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_27.SM_Sign_27,,0,plaquette numérotée (douilles relevées)
+SIGN_28,PLAQUETTE_CLASSIQUE,28,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_28.SM_Sign_28,,0,plaquette numérotée (douilles relevées)
+SIGN_29,PLAQUETTE_CLASSIQUE,29,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_29.SM_Sign_29,,0,plaquette numérotée (douilles relevées)
+SIGN_3,PLAQUETTE_CLASSIQUE,3,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_3.SM_Sign_3,,0,plaquette numérotée (douilles relevées)
+SIGN_30,PLAQUETTE_CLASSIQUE,30,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_30.SM_Sign_30,,0,plaquette numérotée (douilles relevées)
+SIGN_31,PLAQUETTE_CLASSIQUE,31,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_31.SM_Sign_31,,0,plaquette numérotée (douilles relevées)
+SIGN_32,PLAQUETTE_CLASSIQUE,32,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_32.SM_Sign_32,,0,plaquette numérotée (douilles relevées)
+SIGN_4,PLAQUETTE_CLASSIQUE,4,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_4.SM_Sign_4,,0,plaquette numérotée (douilles relevées)
+SIGN_5,PLAQUETTE_CLASSIQUE,5,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_5.SM_Sign_5,,0,plaquette numérotée (douilles relevées)
+SIGN_6,PLAQUETTE_CLASSIQUE,6,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_6.SM_Sign_6,,0,plaquette numérotée (douilles relevées)
+SIGN_7,PLAQUETTE_CLASSIQUE,7,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_7.SM_Sign_7,,0,plaquette numérotée (douilles relevées)
+SIGN_8,PLAQUETTE_CLASSIQUE,8,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_8.SM_Sign_8,,0,plaquette numérotée (douilles relevées)
+SIGN_9,PLAQUETTE_CLASSIQUE,9,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_9.SM_Sign_9,,0,plaquette numérotée (douilles relevées)
+SIGN_NONAME,PLAQUETTE_CLASSIQUE,0,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Classic/SM_Sign_Noname.SM_Sign_Noname,,0,plaquette numérotée (douilles relevées)
+SIGN_CONE_1,PLAQUETTE_CONE,1,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_1.SM_Sign_Cone_1,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_10,PLAQUETTE_CONE,10,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_10.SM_Sign_Cone_10,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_11,PLAQUETTE_CONE,11,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_11.SM_Sign_Cone_11,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_12,PLAQUETTE_CONE,12,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_12.SM_Sign_Cone_12,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_13,PLAQUETTE_CONE,13,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_13.SM_Sign_Cone_13,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_14,PLAQUETTE_CONE,14,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_14.SM_Sign_Cone_14,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_15,PLAQUETTE_CONE,15,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_15.SM_Sign_Cone_15,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_16,PLAQUETTE_CONE,16,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_16.SM_Sign_Cone_16,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_17,PLAQUETTE_CONE,17,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_17.SM_Sign_Cone_17,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_18,PLAQUETTE_CONE,18,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_18.SM_Sign_Cone_18,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_19,PLAQUETTE_CONE,19,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_19.SM_Sign_Cone_19,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_2,PLAQUETTE_CONE,2,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_2.SM_Sign_Cone_2,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_20,PLAQUETTE_CONE,20,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_20.SM_Sign_Cone_20,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_21,PLAQUETTE_CONE,21,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_21.SM_Sign_Cone_21,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_22,PLAQUETTE_CONE,22,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_22.SM_Sign_Cone_22,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_23,PLAQUETTE_CONE,23,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_23.SM_Sign_Cone_23,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_24,PLAQUETTE_CONE,24,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_24.SM_Sign_Cone_24,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_25,PLAQUETTE_CONE,25,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_25.SM_Sign_Cone_25,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_26,PLAQUETTE_CONE,26,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_26.SM_Sign_Cone_26,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_27,PLAQUETTE_CONE,27,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_27.SM_Sign_Cone_27,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_28,PLAQUETTE_CONE,28,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_28.SM_Sign_Cone_28,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_29,PLAQUETTE_CONE,29,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_29.SM_Sign_Cone_29,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_3,PLAQUETTE_CONE,3,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_3.SM_Sign_Cone_3,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_30,PLAQUETTE_CONE,30,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_30.SM_Sign_Cone_30,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_31,PLAQUETTE_CONE,31,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_31.SM_Sign_Cone_31,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_32,PLAQUETTE_CONE,32,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_32.SM_Sign_Cone_32,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_4,PLAQUETTE_CONE,4,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_4.SM_Sign_Cone_4,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_5,PLAQUETTE_CONE,5,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_5.SM_Sign_Cone_5,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_6,PLAQUETTE_CONE,6,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_6.SM_Sign_Cone_6,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_7,PLAQUETTE_CONE,7,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_7.SM_Sign_Cone_7,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_8,PLAQUETTE_CONE,8,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_8.SM_Sign_Cone_8,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_9,PLAQUETTE_CONE,9,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_9.SM_Sign_Cone_9,,0,plaquette-cône numérotée (douilles relevées)
+SIGN_CONE_NONAME,PLAQUETTE_CONE,0,,/Game/Crime_Scenes/Meshes/Misc/Signs/Sign_Cone/SM_Sign_Cone_Noname.SM_Sign_Cone_Noname,,0,plaquette-cône numérotée (douilles relevées)
+CRAIE_LETTRE_A,CRAIE_LETTRE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_A.M_Chalk_A,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_B,CRAIE_LETTRE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_B.M_Chalk_B,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_C,CRAIE_LETTRE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_C.M_Chalk_C,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_D,CRAIE_LETTRE,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_D.M_Chalk_D,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_E,CRAIE_LETTRE,5,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_E.M_Chalk_E,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_F,CRAIE_LETTRE,6,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_F.M_Chalk_F,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_G,CRAIE_LETTRE,7,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_G.M_Chalk_G,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_H,CRAIE_LETTRE,8,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_H.M_Chalk_H,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_I,CRAIE_LETTRE,9,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_I.M_Chalk_I,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_J,CRAIE_LETTRE,10,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_J.M_Chalk_J,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_K,CRAIE_LETTRE,11,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_K.M_Chalk_K,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_L,CRAIE_LETTRE,12,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_L.M_Chalk_L,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_M,CRAIE_LETTRE,13,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_M.M_Chalk_M,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_N,CRAIE_LETTRE,14,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_N.M_Chalk_N,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_O,CRAIE_LETTRE,15,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_O.M_Chalk_O,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_P,CRAIE_LETTRE,16,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_P.M_Chalk_P,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_Q,CRAIE_LETTRE,17,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_Q.M_Chalk_Q,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_R,CRAIE_LETTRE,18,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_R.M_Chalk_R,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_S,CRAIE_LETTRE,19,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_S.M_Chalk_S,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_T,CRAIE_LETTRE,20,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_T.M_Chalk_T,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_U,CRAIE_LETTRE,21,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_U.M_Chalk_U,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_V,CRAIE_LETTRE,22,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_V.M_Chalk_V,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_W,CRAIE_LETTRE,23,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_W.M_Chalk_W,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_X,CRAIE_LETTRE,24,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_X.M_Chalk_X,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_Y,CRAIE_LETTRE,25,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_Y.M_Chalk_Y,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_LETTRE_Z,CRAIE_LETTRE,26,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Alphabet/M_Chalk_Z.M_Chalk_Z,,32,lettre à la craie d'une personne ; dessins d'enfants
+CRAIE_SILHOUETTE_1,CRAIE_SILHOUETTE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_1.M_Chalk_Bodie_1,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_10,CRAIE_SILHOUETTE,10,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_10.M_Chalk_Bodie_10,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_11,CRAIE_SILHOUETTE,11,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_11.M_Chalk_Bodie_11,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_12,CRAIE_SILHOUETTE,12,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_12.M_Chalk_Bodie_12,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_13,CRAIE_SILHOUETTE,13,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_13.M_Chalk_Bodie_13,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_14,CRAIE_SILHOUETTE,14,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_14.M_Chalk_Bodie_14,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_DOUBLE,CRAIE_SILHOUETTE_DOUBLE,0,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_15.M_Chalk_Bodie_15,,240,silhouette double : deux personnes tombées l'une contre l'autre
+CRAIE_SILHOUETTE_2,CRAIE_SILHOUETTE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_2.M_Chalk_Bodie_2,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_3,CRAIE_SILHOUETTE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_3.M_Chalk_Bodie_3,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_4,CRAIE_SILHOUETTE,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_4.M_Chalk_Bodie_4,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_5,CRAIE_SILHOUETTE,5,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_5.M_Chalk_Bodie_5,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_6,CRAIE_SILHOUETTE,6,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_6.M_Chalk_Bodie_6,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_7,CRAIE_SILHOUETTE,7,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_7.M_Chalk_Bodie_7,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_8,CRAIE_SILHOUETTE,8,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_8.M_Chalk_Bodie_8,,210,silhouette à la craie d'une personne tombée
+CRAIE_SILHOUETTE_9,CRAIE_SILHOUETTE,9,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodies/M_Chalk_Bodie_9.M_Chalk_Bodie_9,,210,silhouette à la craie d'une personne tombée
+CRAIE_PARTIELLE_2,CRAIE_PARTIELLE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_31_leg.M_Chalk_31_leg,,90,jambe (silhouette partielle)
+CRAIE_PARTIELLE_3,CRAIE_PARTIELLE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_32_leg.M_Chalk_32_leg,,90,jambe (silhouette partielle)
+CRAIE_PARTIELLE_4,CRAIE_PARTIELLE,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_33_leg.M_Chalk_33_leg,,90,jambe (silhouette partielle)
+CRAIE_PARTIELLE_6,CRAIE_PARTIELLE,6,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_34_head.M_Chalk_34_head,,50,tête (personne adossée)
+CRAIE_PARTIELLE_7,CRAIE_PARTIELLE,7,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_35_head.M_Chalk_35_head,,50,tête (personne adossée)
+CRAIE_MAINS_1,CRAIE_MAINS,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_36_hand.M_Chalk_36_hand,,45,main : lieu d'une arrestation (menotté sur place)
+CRAIE_PARTIELLE_1,CRAIE_PARTIELLE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_37_torso_head.M_Chalk_37_torso_head,,110,haut du corps (personne tombée contre un mur)
+CRAIE_PARTIELLE_5,CRAIE_PARTIELLE,5,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_38_arm.M_Chalk_38_arm,,75,bras (silhouette partielle)
+CRAIE_DESSIN_1,CRAIE_DESSIN,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_39_eye.M_Chalk_39_eye,,70,dessin d'enfant (soleil)
+CRAIE_DESSIN_3,CRAIE_DESSIN,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_40_tongue.M_Chalk_40_tongue,,60,dessin d'enfant (feuille)
+CRAIE_MAINS_2,CRAIE_MAINS,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_41_hands.M_Chalk_41_hands,,60,mains : lieu d'une arrestation (menotté sur place)
+CRAIE_PAS_1,CRAIE_PAS,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_42_foot.M_Chalk_42_foot,,34,empreinte de pas cerclée : la fuite du tireur
+CRAIE_PAS_2,CRAIE_PAS,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_43_foot.M_Chalk_43_foot,,34,empreinte de pas cerclée : la fuite du tireur
+CRAIE_DESSIN_2,CRAIE_DESSIN,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_44_heart.M_Chalk_44_heart,,50,dessin d'enfant (cœur)
+CRAIE_DESSIN_4,CRAIE_DESSIN,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Bodyparts/M_Chalk_45_finger.M_Chalk_45_finger,,45,dessin d'enfant (crayon)
+CRAIE_CHIFFRE_1,CRAIE_CHIFFRE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_1.M_Chalk_Number_1,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_10,CRAIE_CHIFFRE,10,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_10.M_Chalk_Number_10,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_11,CRAIE_CHIFFRE,11,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_11.M_Chalk_Number_11,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_12,CRAIE_CHIFFRE,12,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_12.M_Chalk_Number_12,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_13,CRAIE_CHIFFRE,13,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_13.M_Chalk_Number_13,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_14,CRAIE_CHIFFRE,14,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_14.M_Chalk_Number_14,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_15,CRAIE_CHIFFRE,15,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_15.M_Chalk_Number_15,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_16,CRAIE_CHIFFRE,16,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_16.M_Chalk_Number_16,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_17,CRAIE_CHIFFRE,17,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_17.M_Chalk_Number_17,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_18,CRAIE_CHIFFRE,18,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_18.M_Chalk_Number_18,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_19,CRAIE_CHIFFRE,19,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_19.M_Chalk_Number_19,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_2,CRAIE_CHIFFRE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_2.M_Chalk_Number_2,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_20,CRAIE_CHIFFRE,20,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_20.M_Chalk_Number_20,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_21,CRAIE_CHIFFRE,21,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_21.M_Chalk_Number_21,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_22,CRAIE_CHIFFRE,22,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_22.M_Chalk_Number_22,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_23,CRAIE_CHIFFRE,23,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_23.M_Chalk_Number_23,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_24,CRAIE_CHIFFRE,24,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_24.M_Chalk_Number_24,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_25,CRAIE_CHIFFRE,25,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_25.M_Chalk_Number_25,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_26,CRAIE_CHIFFRE,26,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_26.M_Chalk_Number_26,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_27,CRAIE_CHIFFRE,27,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_27.M_Chalk_Number_27,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_28,CRAIE_CHIFFRE,28,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_28.M_Chalk_Number_28,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_29,CRAIE_CHIFFRE,29,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_29.M_Chalk_Number_29,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_3,CRAIE_CHIFFRE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_3.M_Chalk_Number_3,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_30,CRAIE_CHIFFRE,30,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_30.M_Chalk_Number_30,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_4,CRAIE_CHIFFRE,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_4.M_Chalk_Number_4,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_5,CRAIE_CHIFFRE,5,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_5.M_Chalk_Number_5,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_6,CRAIE_CHIFFRE,6,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_6.M_Chalk_Number_6,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_7,CRAIE_CHIFFRE,7,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_7.M_Chalk_Number_7,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_8,CRAIE_CHIFFRE,8,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_8.M_Chalk_Number_8,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CHIFFRE_9,CRAIE_CHIFFRE,9,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Numbers/M_Chalk_Number_9.M_Chalk_Number_9,,32,numéro à la craie d'une douille relevée ; marelle
+CRAIE_CERCLE_1,CRAIE_CERCLE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_1.M_Chalk_Shape_1,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CADRE_10,CRAIE_CADRE,10,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_10.M_Chalk_Shape_10,,60,cases de la marelle et dessins d'enfants
+CRAIE_CADRE_11,CRAIE_CADRE,11,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_11.M_Chalk_Shape_11,,60,cases de la marelle et dessins d'enfants
+CRAIE_CERCLE_12,CRAIE_CERCLE,12,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_12.M_Chalk_Shape_12,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_13,CRAIE_CERCLE,13,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_13.M_Chalk_Shape_13,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_14,CRAIE_CERCLE,14,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_14.M_Chalk_Shape_14,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_15,CRAIE_CERCLE,15,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_15.M_Chalk_Shape_15,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_16,CRAIE_CERCLE,16,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_16.M_Chalk_Shape_16,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_17,CRAIE_CERCLE,17,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_17.M_Chalk_Shape_17,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_18,CRAIE_CERCLE,18,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_18.M_Chalk_Shape_18,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_19,CRAIE_CERCLE,19,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_19.M_Chalk_Shape_19,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_2,CRAIE_CERCLE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_2.M_Chalk_Shape_2,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_20,CRAIE_CERCLE,20,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_20.M_Chalk_Shape_20,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_21,CRAIE_CERCLE,21,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_21.M_Chalk_Shape_21,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_22,CRAIE_CERCLE,22,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_22.M_Chalk_Shape_22,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_23,CRAIE_CERCLE,23,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_23.M_Chalk_Shape_23,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_24,CRAIE_CERCLE,24,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_24.M_Chalk_Shape_24,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_25,CRAIE_CERCLE,25,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_25.M_Chalk_Shape_25,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_26,CRAIE_CERCLE,26,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_26.M_Chalk_Shape_26,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_27,CRAIE_CERCLE,27,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_27.M_Chalk_Shape_27,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_28,CRAIE_CERCLE,28,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_28.M_Chalk_Shape_28,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_29,CRAIE_CERCLE,29,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_29.M_Chalk_Shape_29,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CADRE_3,CRAIE_CADRE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_3.M_Chalk_Shape_3,,60,cases de la marelle et dessins d'enfants
+CRAIE_CERCLE_30,CRAIE_CERCLE,30,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_30.M_Chalk_Shape_30,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_31,CRAIE_CERCLE,31,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_31.M_Chalk_Shape_31,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_32,CRAIE_CERCLE,32,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_32.M_Chalk_Shape_32,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_33,CRAIE_CERCLE,33,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_33.M_Chalk_Shape_33,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_34,CRAIE_CERCLE,34,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_34.M_Chalk_Shape_34,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_35,CRAIE_CERCLE,35,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_35.M_Chalk_Shape_35,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_36,CRAIE_CERCLE,36,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_36.M_Chalk_Shape_36,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_37,CRAIE_CERCLE,37,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_37.M_Chalk_Shape_37,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_FLECHE_1,CRAIE_FLECHE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_38.M_Chalk_Shape_38,,60,"flèche à la craie : fuite du tireur, trajectoire du tir"
+CRAIE_FLECHE_2,CRAIE_FLECHE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_39.M_Chalk_Shape_39,,60,"flèche à la craie : fuite du tireur, trajectoire du tir"
+CRAIE_CERCLE_4,CRAIE_CERCLE,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_4.M_Chalk_Shape_4,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_FLECHE_3,CRAIE_FLECHE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_40.M_Chalk_Shape_40,,60,"flèche à la craie : fuite du tireur, trajectoire du tir"
+CRAIE_FLECHE_COURBE_1,CRAIE_FLECHE_COURBE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_41.M_Chalk_Shape_41,,60,flèche courbe : jeux d'enfants
+CRAIE_FLECHE_COURBE_2,CRAIE_FLECHE_COURBE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_42.M_Chalk_Shape_42,,60,flèche courbe : jeux d'enfants
+CRAIE_FLECHE_COURBE_3,CRAIE_FLECHE_COURBE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_43.M_Chalk_Shape_43,,60,flèche courbe : jeux d'enfants
+CRAIE_FLECHE_ANGLE_1,CRAIE_FLECHE_ANGLE,1,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_44.M_Chalk_Shape_44,,60,flèche coudée : jeux d'enfants
+CRAIE_FLECHE_ANGLE_2,CRAIE_FLECHE_ANGLE,2,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_45.M_Chalk_Shape_45,,60,flèche coudée : jeux d'enfants
+CRAIE_FLECHE_ANGLE_3,CRAIE_FLECHE_ANGLE,3,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_46.M_Chalk_Shape_46,,60,flèche coudée : jeux d'enfants
+CRAIE_FLECHE_ANGLE_4,CRAIE_FLECHE_ANGLE,4,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_47.M_Chalk_Shape_47,,60,flèche coudée : jeux d'enfants
+CRAIE_CERCLE_5,CRAIE_CERCLE,5,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_5.M_Chalk_Shape_5,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_6,CRAIE_CERCLE,6,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_6.M_Chalk_Shape_6,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CERCLE_7,CRAIE_CERCLE,7,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_7.M_Chalk_Shape_7,,24,rond à la craie autour d'une douille ; ciel de la marelle
+CRAIE_CADRE_8,CRAIE_CADRE,8,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_8.M_Chalk_Shape_8,,60,cases de la marelle et dessins d'enfants
+CRAIE_CADRE_9,CRAIE_CADRE,9,,/Game/Crime_Scenes/Materials/Decals/Chalk/Chalk_Shapes/M_Chalk_Shape_9.M_Chalk_Shape_9,,60,cases de la marelle et dessins d'enfants
+MATIERE_CHALK_MASTER,MATIERE_MERE,0,,/Game/Crime_Scenes/Materials/M_Chalk_MASTER.M_Chalk_MASTER,,0,matière mère de toutes les instances du pack (236 textures passent par elles)
+MATIERE_PBR_MASTER,MATIERE_MERE,0,,/Game/Crime_Scenes/Materials/M_PBR_MASTER.M_PBR_MASTER,,0,matière mère de toutes les instances du pack (236 textures passent par elles)
+MATIERE_PACKAGE_OPACITY,MATIERE_MERE,0,,/Game/Crime_Scenes/Materials/M_Package_Opacity.M_Package_Opacity,,0,matière mère de toutes les instances du pack (236 textures passent par elles)
+VITRINE_CHALK_OVERVIEW,VITRINE,0,,/Game/Crime_Scenes/Maps/Chalk_Overview.Chalk_Overview,,0,carte de démonstration du pack (vitrine) : aucune fonction en partie ; gardée telle quelle
+VITRINE_MODELS_OVERVIEW,VITRINE,0,,/Game/Crime_Scenes/Maps/Models_Overview.Models_Overview,,0,carte de démonstration du pack (vitrine) : aucune fonction en partie ; gardée telle quelle

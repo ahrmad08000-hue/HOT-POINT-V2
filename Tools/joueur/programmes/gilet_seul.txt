@@ -1,0 +1,17 @@
+6 | HotPoint.MenusPack.Memoriser |
+0.5 | HotPoint.JoueurPack.EtatJoueur sans gilet | sans_gilet
+0.3 | HotPoint.JoueurPack.Gilet GILET_CIVIL_2 |
+1 | HotPoint.JoueurPack.EtatJoueur gilet civil 2 mis (50 points) | gilet_50
+0.3 | HotPoint.JoueurPack.BlesserSante 20 |
+1 | HotPoint.JoueurPack.EtatJoueur 20 points de degats : le gilet encaisse | gilet_30
+0.3 | HotPoint.JoueurPack.BlesserSante 40 |
+1 | HotPoint.JoueurPack.EtatJoueur 40 points de plus : 30 pour le gilet, 10 pour la sante | gilet_0
+0.3 | HotPoint.JoueurPack.Gilet GILET_CIVIL_1 |
+0.5 | HotPoint.JoueurPack.Blesser 20 |
+1.5 | HotPoint.JoueurPack.EtatJoueur gilet civil 1 (30), puis 20 points par la fonction de degats de la base | base_20
+0.3 | HotPoint.JoueurPack.BlesserSante 300 |
+1.5 | HotPoint.JoueurPack.EtatJoueur degats mortels : gilet a zero, mort | mort
+0.3 | HotPoint.MenusPack.Clic 0.5 0.955 |
+3 | HotPoint.JoueurPack.EtatJoueur 3 s apres le clic sur RESPAWN | retour
+0.3 | HotPoint.MenusPack.Remettre |
+0.5 | quit |

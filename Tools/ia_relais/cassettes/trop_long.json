@@ -1,0 +1,14 @@
+{
+ "nom": "trop_long",
+ "texte": "{\"replique\": \"Écoute, mon grand, je vais te dire une chose. Ici on ne vend que des journaux et du tabac, rien d'autre. Et franchement je n'ai pas que ça à faire ce soir, tu vois, il y a du monde partout et je suis tout seul.\", \"geste\": \"S_ENERVE\", \"intention\": \"REFUSER\"}",
+ "usage": {
+  "input_tokens": 900,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 2500,
+  "output_tokens": 45
+ },
+ "stop_reason": "end_turn",
+ "categorie": null,
+ "delai_premier_s": 0.8,
+ "morceau": 7
+}

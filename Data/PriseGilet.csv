@@ -1,0 +1,2 @@
+Name,duree_s,portee_cm,marge_reseau_cm,cone_deg,armure_suffisante,gilet_pris,gilet_donne,description
+PRISE,4,200,100,40,50,GILET_SERVICE,GILET_POLICE_RECUP,Un voleur prend le gilet de service d un policier a terre (E maintenu ; GAME_DESIGN 6 Armure ; fiche 02.5)

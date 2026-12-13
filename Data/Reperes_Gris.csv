@@ -1,0 +1,24 @@
+lieu,type_lieu,nom,x_m,y_m,z_m,lacet_deg,notes
+SUPERETTE_QUARTIER,SUPERETTE,COMPTOIR,2.800,2.500,0.000,0.0,place du caissier derrière la caisse ; face à l'entrée
+SUPERETTE_QUARTIER,SUPERETTE,CAISSE,3.600,2.500,0.000,180.0,objectif de la fouille ; on le force côté salle
+SUPERETTE_QUARTIER,SUPERETTE,COFFRE,-4.500,3.200,0.000,0.0,objectif ; bureau du fond
+SUPERETTE_QUARTIER,SUPERETTE,RESERVE,-4.500,-1.000,0.000,0.0,objectif ; étagère du fond
+SUPERETTE_QUARTIER,SUPERETTE,PORTE_SERVICE,-5.900,-3.000,0.000,180.0,sortie de service (fuite du caissier)
+SUPERETTE_QUARTIER,SUPERETTE,ARME_GERANT,2.200,3.700,1.100,0.0,étui du caissier ; visible depuis l'entrée
+SUPERETTE_QUARTIER,SUPERETTE,CAMERA,5.500,-3.500,2.600,160.0,caméra fixe (dispositif) ; regarde la caisse
+SUPERETTE_QUARTIER,SUPERETTE,COFFRET_ELECTRIQUE,-6.300,1.000,1.200,180.0,dehors ; façade arrière
+MAISON_QUARTIER,MAISON,COFFRE,-3.500,3.000,0.000,0.0,objectif ; chambre
+MAISON_QUARTIER,MAISON,RESERVE_1,-3.500,-2.000,0.000,0.0,objectif ; placard
+MAISON_QUARTIER,MAISON,RESERVE_2,1.000,-3.200,0.000,90.0,objectif ; cellier
+MAISON_QUARTIER,MAISON,VOISIN,30.000,0.000,4.000,180.0,voisin fixe (dispositif) : fenêtre en face de la rue ; regarde la maison
+ARMURERIE_QUARTIER,ARMURERIE,COMPTOIR,2.500,1.600,0.000,0.0,place de l'armurier derrière la caisse ; face à l'entrée
+ARMURERIE_QUARTIER,ARMURERIE,CAISSE,3.300,1.600,0.000,180.0,objectif ; on le force côté salle
+ARMURERIE_QUARTIER,ARMURERIE,COFFRE,-4.000,2.200,0.000,0.0,objectif ; dépôt
+ARMURERIE_QUARTIER,ARMURERIE,RESERVE,-4.000,-0.600,0.000,0.0,objectif ; dépôt
+ARMURERIE_QUARTIER,ARMURERIE,RATELIER,-1.000,-2.300,0.000,90.0,objectif ; panneau contre le mur
+ARMURERIE_QUARTIER,ARMURERIE,PORTE_SERVICE,-4.900,-2.300,0.000,180.0,sortie de service (fuite de l'armurier)
+ARMURERIE_QUARTIER,ARMURERIE,ARME_GERANT,1.800,2.700,1.100,0.0,étui de l'armurier ; visible depuis l'entrée
+ARMURERIE_QUARTIER,ARMURERIE,CAMERA,4.500,-2.500,2.600,160.0,caméra fixe (dispositif)
+ARMURERIE_QUARTIER,ARMURERIE,DETECTEUR,-4.600,0.800,2.200,0.0,détecteur de mouvement (dispositif) ; couvre le dépôt
+ARMURERIE_QUARTIER,ARMURERIE,COFFRET_ELECTRIQUE,-5.300,1.500,1.200,180.0,dehors ; façade arrière
+ARMURERIE_QUARTIER,ARMURERIE,BOITIER_LIGNE,-5.300,-1.000,1.200,180.0,dehors ; façade arrière (alarme silencieuse)

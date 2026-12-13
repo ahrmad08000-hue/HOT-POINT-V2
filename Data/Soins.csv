@@ -1,0 +1,6 @@
+Name,nom,soin_pv,duree_s,vitesse_pct,modele,accroche,dec_x,dec_y,dec_z,rot_tangage,rot_lacet,rot_roulis
+PANSEMENT,Pansement,15,2,60,/Game/First_Aid_Health_Kit/Meshes/SM_GauzeBandage1_01.SM_GauzeBandage1_01,hand_l,6,2,0,0,0,90
+AUTOINJECTEUR,Auto-injecteur,35,3,60,/Game/First_Aid_Health_Kit/Meshes/SM_HealthSyringe1_01.SM_HealthSyringe1_01,hand_r,8,-2,0,0,0,-90
+TROUSSE_SOINS,Trousse de soins,60,8,0,/Game/First_Aid_Health_Kit/Meshes/SM_FirstAidKit1_01.SM_FirstAidKit1_01,sol,60,0,0,0,90,0
+RELEVER,Relever,0,5,0,/Game/First_Aid_Health_Kit/Meshes/SM_PackedBandage1_01.SM_PackedBandage1_01,hand_l,6,2,0,0,0,90
+DOSE_RELEVAGE,Dose de relevage,0,2,0,/Game/First_Aid_Health_Kit/Meshes/SM_EnergySyringe1_01.SM_EnergySyringe1_01,hand_r,8,-2,0,0,0,-90

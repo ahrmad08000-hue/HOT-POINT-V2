@@ -1,0 +1,71 @@
+{
+ "source": {
+  "id": 24405,
+  "titre": "LG Multi Split Inverter Outdoor Unit",
+  "auteur": "AzuritHD",
+  "licence": "CC0",
+  "url": "https://blendswap.com/blend/24405",
+  "fichier": "24405_climatiseur/Climatiseur.blend"
+ },
+ "attribution": "CC0 : pas d'obligation de citer (merci quand même à l'auteur)",
+ "glb": "Data/VilleNeuve/Objets3D/bs_climatiseur/objet.glb",
+ "triangles": 2049,
+ "triangles_avant_allegement": 2049,
+ "sommets": 2574,
+ "dimensions_m": {
+  "x": 0.412,
+  "y": 0.87,
+  "z": 0.635
+ },
+ "avant": "+X",
+ "haut": "+Z",
+ "orientation": "+X : face avant avec la grille du ventilateur",
+ "origine": "centre de la boîte en X et Y, base à z = 0",
+ "echelle_appliquee": 0.5007,
+ "rotation_z_deg": 180,
+ "materiaux": [
+  {
+   "nom": "climatiseur_boitier",
+   "metal": 0.0,
+   "rugosite": 0.4,
+   "couleur": "#E2E2DC"
+  },
+  {
+   "nom": "climatiseur_metal",
+   "metal": 0.7,
+   "rugosite": 0.4,
+   "couleur": "#8C9095"
+  },
+  {
+   "nom": "climatiseur_sombre",
+   "metal": 0.0,
+   "rugosite": 0.6,
+   "couleur": "#1B1D20"
+  }
+ ],
+ "materiaux_dans_glb": [
+  "climatiseur_boitier",
+  "climatiseur_metal",
+  "climatiseur_sombre"
+ ],
+ "retire": [
+  "CableDuct (mesh)",
+  "Camera (camera)",
+  "CondenserPipes (mesh)",
+  "CoolantPipe1 (curve)",
+  "CoolantPipe2 (curve)",
+  "Plane (mesh)",
+  "Power (curve)",
+  "Screws (mesh)",
+  "Spot (light)",
+  "Spot.001 (light)"
+ ],
+ "notes": [
+  "logos de la marque retirés : les deux matières à logo (et leurs images) remplacées par la couleur unie du boîtier",
+  "tuyaux et goulotte de câbles vers le mur retirés (ils partaient à 1,5 m du bloc et sous le sol) ; vis et tuyaux de cuivre intérieurs retirés (invisibles à cette taille)",
+  "10 morceaux remplacés chacun par sa boîte (4120 -> 120 triangles)",
+  "pièce « CondenserFins » remplacée par un bloc plein (6516 triangles -> 12)",
+  "grille du ventilateur refaite en 5 anneaux plats d'après ses mesures (13824 -> 320 triangles), les rayons d'origine gardés"
+ ],
+ "preparation": "Tools/ville_neuve/blendswap_preparer.py (Blender 5.2, sans exécuter les scripts du fichier)"
+}

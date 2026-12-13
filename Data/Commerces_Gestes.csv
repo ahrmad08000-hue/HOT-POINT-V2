@@ -1,0 +1,33 @@
+Name,animations,boucle,vitesse,notes
+CAISSIER_AU_POSTE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Idle_Standing,1,1,au comptoir (P1)
+CAISSIER_ENCAISSE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_FlatSceen_Inputs_Single|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Idle_Standing,1,1,encaisser à l'écran (A1)
+CAISSIER_MAINS_LEVEES,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Loop,1,1,"mains levées (A4, A9)"
+CAISSIER_REMPLIT,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Loop,1,1,il remplit le sac (A6) ou tend la recette (A9)
+CAISSIER_CACHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,caché derrière le comptoir après le bouton (O4)
+CAISSIER_COUCHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,« À terre ! » (A8)
+BARMAN_AU_POSTE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Bartender_Idle_Standing_HandsOnTable_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Bartender_Idle_Standing_HandsOnTable_Loop,1,1,"les mains sur le zinc (bar-tabac, café)"
+BARMAN_ENCAISSE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Bartender_Idle_Standing_HandsOnTable_WipeCounter|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Bartender_Idle_Standing_HandsOnTable_Loop,1,1,il sert (geste du comptoir)
+BARMAN_MAINS_LEVEES,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Bartender_Idle_Standing_Scared_HandsUp,1,1,mains levées derrière le zinc
+BARMAN_REMPLIT,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Loop,1,1,il remplit le sac
+BARMAN_CACHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,caché derrière le zinc
+BARMAN_COUCHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,« À terre ! »
+GUICHETIER_AU_POSTE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_FlatSceen_Inputs_Double|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Idle_Standing,1,1,au guichet (TB1 B3)
+GUICHETIER_ENCAISSE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_FlatSceen_Inputs_OneHandType|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Idle_Standing,1,1,il tape au clavier
+GUICHETIER_MAINS_LEVEES,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Loop,1,1,mains levées
+GUICHETIER_REMPLIT,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Loop,1,1,il vide sa caisse dans le sac
+GUICHETIER_CACHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,caché sous le guichet (alarme à 0 s)
+GUICHETIER_COUCHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,« À terre ! »
+VIGILE_AU_POSTE,/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle,1,1,vigile posté dans le hall (TB1 B8)
+VIGILE_RIPOSTE,/Game/Characters/Mannequins/Anims/Pistol/MM_Pistol_Equip|/Game/Characters/Mannequins/Anims/Pistol/MF_Pistol_Idle_ADS,1,1,il dégaine et vise
+VIGILE_MAINS_LEVEES,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Loop,1,1,"désarmé, tenu en joue"
+VIGILE_CACHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,à couvert
+DEFAUT_AU_POSTE,/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle,1,1,repli
+DEFAUT_FUITE,/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd,1,1.1,il court vers la porte de service (A4)
+DEFAUT_FRAPPE,/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01,0,1,"il frappe le voleur (A3, A7 : 10 points)"
+DEFAUT_RIPOSTE,/Game/Characters/Mannequins/Anims/Pistol/MM_Pistol_Equip|/Game/Characters/Mannequins/Anims/Pistol/MF_Pistol_Idle_ADS,1,1,"il sort le pistolet de l'étui et vise (A7, O11)"
+DEFAUT_MORT,/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01,0,1,tué : il tombe et reste au sol (le corps : S9)
+DEFAUT_MAINS_LEVEES,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_HandsUp_Loop,1,1,repli
+DEFAUT_CACHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,repli
+DEFAUT_COUCHE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Scared_Hide_Loop,1,1,repli
+DEFAUT_REMPLIT,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Start|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Handout_Loop,1,1,repli
+DEFAUT_ENCAISSE,/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_FlatSceen_Inputs_Single|/Game/Animations/Reciblees/Vendors_And_Customers/AnimationSequence_Cashier_Idle_Standing,1,1,repli

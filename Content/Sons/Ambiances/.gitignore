@@ -1,0 +1,5 @@
+# Sons des ambiances (S12) faits a partir des packs du createur (gregor_quendel_ambiances, shapeforms_sfx) par
+# Tools/ambiances/preparer_sons.py et synthese.py, importes par Tools/ambiances/lancer_import.py : hors Git, comme les packs
+# (ARCHITECTURE.md section 1) ; sur un autre PC : extraire_packs.py, preparer_sons.py, synthese.py, lancer_import.py.
+*
+!.gitignore

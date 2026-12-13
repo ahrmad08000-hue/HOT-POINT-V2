@@ -1,0 +1,12 @@
+Name,valeur,description
+croissance_pied_m_s,3,"Le point chaud grandit à la vitesse présumée du suspect à pied (GAME_DESIGN §5)"
+croissance_voiture_m_s,12,"… en voiture, si le dernier signalement le disait en voiture"
+rayon_max_m,400,"Plafond du point chaud"
+perdu_apres_s,90,"Sans signalement pendant 90 s : la piste est perdue, le point chaud disparaît"
+decalage_pct,50,"Alerte du palier 3 et traque du palier 4 : le centre est tiré à au plus 50 % du rayon autour du suspect (il est dans le cercle, pas au centre)"
+diffuser_zone_core,1,"1 : chaque point chaud est aussi donné aux policiers IA existants par le canal Core (OnZoneRecherche)"
+vu_humain_portee_m,50,"03.3 : un policier joueur signale un recherché qu'il voit à 50 m au plus (étiquette rouge, GAME_DESIGN §8)"
+vu_humain_demi_angle_deg,45,"03.3 : … dans le cône de son regard (écran de 90°)"
+vu_humain_duree_s,1,"03.3 : … tenu 1 s (étiquette rouge 1 s, GAME_DESIGN §5)"
+planque_longue_s,180,"03.3 (L30) : une planque occupée plus de 3 min par un recherché ou avec un gros sac donne « Activité suspecte »"
+planque_sac_min,200,"03.3 (L30) : valeur du sac au-delà de laquelle un non-recherché est aussi suspect"

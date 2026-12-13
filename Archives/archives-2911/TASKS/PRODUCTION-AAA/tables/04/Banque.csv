@@ -1,0 +1,5 @@
+Name,type,perceuse_pose_s,perceuse_s,perceuse_arret_s,perceuse_relance_s,code_entrer_s,temporisation_s,bureau_crocheter_s,bureau_forcer_s,alarme_ouverture_nuit_s,ouvert_de_h,ouvert_a_h,guichets,vigiles,coffret_s,coffret_coupure_s,recharge_s,jauge_zone_s,camera_portee_m,niveau_requis,porte_modele,porte_mur,porte_ouverture_deg,porte_mouvement_s
+BANQUE_1,BANQUE,3,160,2,3,3,90,12,3,60,9,17,2,0,6,180,0,2,40,0,/Game/BankHeistBundlePack/Meshes/SM_VaultDoor,/Game/BankHeistBundlePack/Meshes/SM_WallDoorVault,100,4
+AGENCE_1,AGENCE,3,160,2,3,3,90,12,3,60,9,17,2,0,6,900,900,2,40,0,/Game/BankHeistBundlePack/Meshes/SM_VaultDoor,/Game/BankHeistBundlePack/Meshes/SM_WallDoorVault,100,4
+AGENCE_2,AGENCE,3,160,2,3,3,90,12,3,60,9,17,2,0,6,900,900,2,40,0,/Game/BankHeistBundlePack/Meshes/SM_VaultDoor,/Game/BankHeistBundlePack/Meshes/SM_WallDoorVault,100,4
+BANQUE_INTERNATIONALE_1,BANQUE_INTERNATIONALE,4,160,2,4,3,180,15,4,60,9,17,2,0,6,180,0,2,40,0,/Game/BankHeistBundlePack/Meshes/SM_VaultDoor,/Game/BankHeistBundlePack/Meshes/SM_WallDoorVault,100,4

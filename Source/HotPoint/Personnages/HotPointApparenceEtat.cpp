@@ -1,0 +1,321 @@
+// Personnalisation des joueurs (TP1) : l'apparence d'un joueur, gardée par le serveur. Voir HotPointApparenceEtat.h
+
+#include "Personnages/HotPointApparenceEtat.h"
+#include "Personnages/HotPointAssemblage.h"
+#include "Personnages/HotPointEcranCreation.h"
+#include "Personnages/HotPointProfilPersonnage.h"
+#include "Personnages/HotPointPersonnagesSousSysteme.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/CoreMisc.h"
+#include "Misc/Parse.h"
+#include "Core/HotPointEtatJoueur.h"
+#include "Player/HotPointPersonnage.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerState.h"
+#include "Net/UnrealNetwork.h"
+#include "HotPoint.h"
+
+namespace
+{
+	/**
+	 * TJ1 (session Joueur, 14/11) : nos tenues ne se posent que sur NOTRE personnage (AHotPointPersonnage). Le joueur du pack RPG_Engine
+	 * (base du joueur : ARCHITECTURE.md, paragraphe 5) a son propre corps, anime par reciblage depuis son maillage meneur : remplacer ce meneur par notre
+	 * mannequin (HotPointAssemblage::PreparerMeneur) figeait son corps bras ecartes et posait nos vetements par-dessus (capture du 14/11, 15 h 20,
+	 * Saved/Claude/TJ1/photos). Nos tenues iront sur le joueur du pack par son propre systeme de vetements, au branchement.
+	 */
+	ACharacter* PersonnageHabillable(const APlayerState* Etat)
+	{
+		return Etat ? Cast<AHotPointPersonnage>(Etat->GetPawn()) : nullptr;
+	}
+
+	/** 0 : jamais d'écran ni de profil ; 1 : oui, sauf pendant les essais automatiques (ceux des autres tâches) ; 2 : toujours */
+	TAutoConsoleVariable<int32> CVarEcranCreation(
+		TEXT("HotPoint.Personnage.Ecran"),
+		1,
+		TEXT("Écran de création du personnage (TP1) : 0 jamais, 1 oui sauf pendant les essais automatiques, 2 toujours"));
+
+	bool EcranPermis()
+	{
+		const int32 Valeur = CVarEcranCreation.GetValueOnGameThread();
+		// lancements automatiques (photos, mesures des autres sessions) : jamais d'écran, sa caméra prendrait la vue du joueur
+		// (photos météo de la carte, 06/11) ; -SansEcranPersonnage, -unattended, ou HotPoint.Personnage.Ecran 0
+		const bool bAutomatique = GIsAutomationTesting || FApp::IsUnattended() || FParse::Param(FCommandLine::Get(), TEXT("SansEcranPersonnage"));
+		return Valeur >= 2 || (Valeur == 1 && !bAutomatique);
+	}
+}
+
+UHotPointApparenceEtat::UHotPointApparenceEtat()
+{
+	SetIsReplicatedByDefault(true);
+	// deux contrôles par seconde : changement de camp (serveur), arrivée du personnage du joueur local (écran de création)
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bStartWithTickEnabled = true;
+	PrimaryComponentTick.TickInterval = 0.5f;
+}
+
+UHotPointApparenceEtat* UHotPointApparenceEtat::De(const AActor* Acteur)
+{
+	if (!Acteur)
+	{
+		return nullptr;
+	}
+	const AActor* Etat = Acteur;
+	if (const APawn* Pion = Cast<APawn>(Acteur))
+	{
+		Etat = Pion->GetPlayerState();
+	}
+	else if (const AController* Controleur = Cast<AController>(Acteur))
+	{
+		Etat = Controleur->PlayerState;
+	}
+	return Etat ? Etat->FindComponentByClass<UHotPointApparenceEtat>() : nullptr;
+}
+
+EHotPointEquipe UHotPointApparenceEtat::EquipeDuJoueur() const
+{
+	const AHotPointEtatJoueur* Etat = Cast<AHotPointEtatJoueur>(GetOwner());
+	return Etat ? Etat->GetEquipe() : EHotPointEquipe::Bandit;
+}
+
+void UHotPointApparenceEtat::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (APlayerState* Etat = Cast<APlayerState>(GetOwner()))
+	{
+		Etat->OnPawnSet.AddUniqueDynamic(this, &UHotPointApparenceEtat::QuandPionChange);
+	}
+
+	if (GetOwner() && GetOwner()->HasAuthority())
+	{
+		EquipeConnue = EquipeDuJoueur();
+		if (Apparence.Tenue.IsNone())
+		{
+			// avant tout choix, la tenue par défaut du camp : les autres voient quelqu'un d'habillé
+			Apparence = HotPointPersonnages::ParDefaut(EquipeConnue);
+		}
+	}
+	Reconstruire();
+}
+
+void UHotPointApparenceEtat::EndPlay(const EEndPlayReason::Type RaisonFin)
+{
+	if (APlayerState* Etat = Cast<APlayerState>(GetOwner()))
+	{
+		Etat->OnPawnSet.RemoveDynamic(this, &UHotPointApparenceEtat::QuandPionChange);
+	}
+	if (Ecran.IsValid())
+	{
+		Ecran->Fermer();
+		Ecran.Reset();
+	}
+	Super::EndPlay(RaisonFin);
+}
+
+void UHotPointApparenceEtat::TickComponent(float Delta, ELevelTick TypeTick, FActorComponentTickFunction* FonctionTick)
+{
+	Super::TickComponent(Delta, TypeTick, FonctionTick);
+	if (GetOwner() && GetOwner()->HasAuthority())
+	{
+		ServeurAccorderAuCamp();
+	}
+	DemarrerSiBesoin();
+}
+
+APlayerController* UHotPointApparenceEtat::JoueurLocal() const
+{
+	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
+	APlayerController* PC = Etat ? Cast<APlayerController>(Etat->GetOwner()) : nullptr;
+	return (PC && PC->IsLocalController()) ? PC : nullptr;
+}
+
+void UHotPointApparenceEtat::DemarrerSiBesoin()
+{
+	if (bDemarre || bChoisie)
+	{
+		return;
+	}
+	APlayerController* PC = JoueurLocal();
+	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
+	if (!PC || !Etat || !PersonnageHabillable(Etat) || Apparence.Tenue.IsNone())
+	{
+		return; // pas chez ce joueur, ou son personnage et l'apparence de départ ne sont pas encore arrivés
+	}
+	bDemarre = true;
+	if (!EcranPermis())
+	{
+		return;
+	}
+
+	// déjà choisi sur ce PC : on renvoie le choix au serveur, qui le vérifie comme un nouveau
+	FHotPointApparence Profil;
+	FString Raison;
+	FHotPointApparence Depart = Apparence;
+	if (UHotPointProfilPersonnage::Charger(GetWorld(), Profil))
+	{
+		if (HotPointPersonnages::Valider(Profil, EquipeDuJoueur(), Raison))
+		{
+			ServeurChoisir(Profil);
+			return;
+		}
+		// profil ancien (tenue retirée, peau hors liste) : on repart de ce qui reste valable
+		UE_LOG(LogHotPoint, Log, TEXT("TP1 : profil enregistré refusé (%s), écran de création"), *Raison);
+		Depart = HotPointPersonnages::AccorderAuCamp(Profil, EquipeDuJoueur());
+	}
+	OuvrirEcran(Depart, FText::GetEmpty());
+}
+
+void UHotPointApparenceEtat::OuvrirEcran(const FHotPointApparence& Depart, const FText& Message)
+{
+	APlayerController* PC = JoueurLocal();
+	if (!PC)
+	{
+		return;
+	}
+	if (!Ecran.IsValid())
+	{
+		Ecran = MakeShared<FHotPointEcranCreation>();
+	}
+	if (Ecran->Ouvrir(PC, this, Depart))
+	{
+		Ecran->AfficherMessage(Message);
+	}
+}
+
+void UHotPointApparenceEtat::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UHotPointApparenceEtat, Apparence);
+	DOREPLIFETIME(UHotPointApparenceEtat, bChoisie);
+}
+
+void UHotPointApparenceEtat::EnregistrerSiLocal()
+{
+	if (bChoisie && JoueurLocal())
+	{
+		UHotPointProfilPersonnage::Enregistrer(GetWorld(), Apparence);
+	}
+}
+
+void UHotPointApparenceEtat::OnRep_Choisie()
+{
+	EnregistrerSiLocal();
+}
+
+void UHotPointApparenceEtat::ServeurRestaurer(const FHotPointApparence& Choix)
+{
+	if (!GetOwner() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	bChoisie = true;
+	ServeurDefinir(HotPointPersonnages::AccorderAuCamp(Choix, EquipeDuJoueur()));
+}
+
+void UHotPointApparenceEtat::ServeurChoisir_Implementation(const FHotPointApparence& Choix)
+{
+	FString Raison;
+	if (!ServeurAppliquer(Choix, Raison))
+	{
+		UE_LOG(LogHotPoint, Log, TEXT("TP1 : choix refusé (%s)"), *Raison);
+		ClientRefus(Raison);
+	}
+}
+
+bool UHotPointApparenceEtat::ServeurAppliquer(const FHotPointApparence& Choix, FString& Raison)
+{
+	if (!GetOwner() || !GetOwner()->HasAuthority())
+	{
+		Raison = TEXT("Seul le serveur range le choix");
+		return false;
+	}
+	if (bChoisie)
+	{
+		Raison = TEXT("Le personnage est déjà choisi (une seule fois)");
+		return false;
+	}
+	if (!HotPointPersonnages::Valider(Choix, EquipeDuJoueur(), Raison))
+	{
+		return false;
+	}
+	bChoisie = true;
+	ServeurDefinir(Choix);
+	// souvenir du choix pour toute la partie (un joueur qui se déconnecte et revient ne rechoisit pas)
+	UHotPointPersonnagesSousSysteme::Retenir(Cast<APlayerState>(GetOwner()), Choix);
+	EnregistrerSiLocal();   // hôte d'une partie à écouter : pas de réplication vers soi-même
+	return true;
+}
+
+void UHotPointApparenceEtat::ClientRefus_Implementation(const FString& Raison)
+{
+	DernierRefus = Raison;
+	OnRefus.Broadcast(Raison);
+	// après un refus, le joueur choisit à nouveau (si l'écran est permis et que rien n'est encore choisi)
+	if (bDemarre && !bChoisie && EcranPermis())
+	{
+		OuvrirEcran(Apparence, FText::FromString(Raison));
+	}
+}
+
+void UHotPointApparenceEtat::ServeurDefinir(const FHotPointApparence& Nouvelle)
+{
+	Apparence = Nouvelle;
+	Reconstruire();
+	OnApparenceChangee.Broadcast(Apparence);
+	// l'état du joueur n'est envoyé qu'une fois par seconde (PlayerState.cpp:28) : tout de suite
+	GetOwner()->ForceNetUpdate();
+}
+
+void UHotPointApparenceEtat::ServeurAccorderAuCamp()
+{
+	const EHotPointEquipe Equipe = EquipeDuJoueur();
+	if (Equipe == EquipeConnue)
+	{
+		return;
+	}
+	EquipeConnue = Equipe;
+	const FHotPointApparence Accordee = HotPointPersonnages::AccorderAuCamp(Apparence, Equipe);
+	if (Accordee != Apparence)
+	{
+		ServeurDefinir(Accordee);
+	}
+}
+
+void UHotPointApparenceEtat::OnRep_Apparence()
+{
+	Reconstruire();
+	OnApparenceChangee.Broadcast(Apparence);
+}
+
+void UHotPointApparenceEtat::QuandPionChange(APlayerState* Etat, APawn* NouveauPion, APawn* AncienPion)
+{
+	if (GetOwner() && GetOwner()->HasAuthority())
+	{
+		ServeurAccorderAuCamp();
+	}
+	Reconstruire();
+}
+
+int32 UHotPointApparenceEtat::Reconstruire()
+{
+	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
+	ACharacter* Personnage = PersonnageHabillable(Etat);
+	if (!Personnage || Apparence.Tenue.IsNone())
+	{
+		return 0;
+	}
+	HotPointAssemblage::PreparerMeneur(Personnage);
+	const int32 Deja = HotPointAssemblage::Pieces(Personnage).Num();
+	if (Deja > 0 && DernierPion.Get() == Personnage && DerniereApparence == Apparence)
+	{
+		return Deja;   // même personnage, même apparence (sortie de voiture, possession) : rien à refaire
+	}
+	DernierPion = Personnage;
+	DerniereApparence = Apparence;
+	return HotPointAssemblage::Construire(Personnage, Apparence);
+}

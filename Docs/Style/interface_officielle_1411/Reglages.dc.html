@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglage du champ de vision</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; padding: 40px 56px; background: #0E1320; font-family: 'Barlow', system-ui, sans-serif; font-weight: 500; color: #FFFFFF; display: flex; flex-direction: column; gap: 36px">
+
+<div style="display: flex; align-items: center; gap: 40px">
+<h1 style="margin: 0; font: 700 44px 'Barlow Condensed', sans-serif; letter-spacing: 2px">RÉGLAGES</h1>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-pressed="true" style="font: 600 20px 'Barlow', sans-serif; color: #FFFFFF; background: #C9243A; border: 0; border-radius: 4px; padding: 12px 28px; min-height: 48px">Image</button>
+<button type="button" style="font: 600 20px 'Barlow', sans-serif; color: #FFFFFF; background: #171D2E; border: 0; border-radius: 4px; padding: 12px 28px; min-height: 48px">Son</button>
+<button type="button" style="font: 600 20px 'Barlow', sans-serif; color: #FFFFFF; background: #171D2E; border: 0; border-radius: 4px; padding: 12px 28px; min-height: 48px">Touches</button>
+<button type="button" style="font: 600 20px 'Barlow', sans-serif; color: #FFFFFF; background: #171D2E; border: 0; border-radius: 4px; padding: 12px 28px; min-height: 48px">Souris</button>
+</div>
+</div>
+
+<div style="display: flex; gap: 48px; align-items: flex-start">
+
+<div style="width: 700px; background: #171D2E; border-radius: 6px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<label for="fov" style="font-weight: 600; font-size: 26px">Champ de vision</label>
+<span style="font: 700 56px 'Barlow Condensed', sans-serif; color: #FFB020">{{fov}}°</span>
+</div>
+<input id="fov" type="range" min="70" max="110" step="1" value="{{fov}}" onChange="{{setFov}}" style="width: 100%; height: 44px; accent-color: #FFB020; margin: 0">
+<div style="display: flex; justify-content: space-between; font-size: 17px; color: #B8C2D6">
+<span>70° : moins large, cibles plus grosses</span>
+<span>110° : plus large, cibles plus petites</span>
+</div>
+<div style="font-size: 17px; line-height: 24px; color: #B8C2D6">S'applique à pied, à la première et à la troisième personne. En visée, le zoom de l'arme s'ajoute.</div>
+<button type="button" onClick="{{reset}}" style="align-self: flex-start; font: 600 18px 'Barlow', sans-serif; color: #FFFFFF; background: transparent; border: 2px solid rgba(255,255,255,0.6); border-radius: 4px; padding: 10px 22px; min-height: 48px">Réinitialiser à 90°</button>
+</div>
+
+<div style="width: 740px; background: #171D2E; border-radius: 6px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="font-weight: 600; font-size: 20px">Ce que tu vois, vu de dessus</div>
+<div role="img" aria-label="Schéma du champ de vision vu de dessus" style="position: relative; width: 676px; height: 420px; border-radius: 4px; overflow: hidden; background: #0B0F1A">
+<div style="position: absolute; left: -162px; top: -590px; width: 1000px; height: 1000px; background: {{cone}}"></div>
+<div style="position: absolute; left: 150px; top: 120px; width: 18px; height: 18px; border-radius: 9px; background: #2F9BFF"></div>
+<div style="position: absolute; left: 330px; top: 60px; width: 18px; height: 18px; border-radius: 9px; background: #2F9BFF"></div>
+<div style="position: absolute; left: 520px; top: 150px; width: 18px; height: 18px; border-radius: 9px; background: #2F9BFF"></div>
+<div style="position: absolute; left: 40px; top: 250px; width: 18px; height: 18px; border-radius: 9px; background: #2F9BFF"></div>
+<div style="position: absolute; left: 620px; top: 270px; width: 18px; height: 18px; border-radius: 9px; background: #2F9BFF"></div>
+<div style="position: absolute; left: 326px; top: 398px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; border: 3px solid #0B0F1A; box-sizing: border-box"></div>
+</div>
+<div style="font-size: 17px; color: #B8C2D6">Zone orange : ce qui entre dans l'écran. Points bleus : d'autres joueurs.</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+state = { fov: 90 };
+renderVals() {
+const fov = this.state.fov;
+const from = 360 - fov / 2;
+return {
+fov: fov,
+cone: 'conic-gradient(from ' + from + 'deg at 50% 100%, rgba(255,176,32,0.5) 0deg ' + fov + 'deg, transparent ' + fov + 'deg 360deg)',
+setFov: (e) => this.setState({ fov: Number(e.target.value) }),
+reset: () => this.setState({ fov: 90 })
+};
+}
+}
+</script>
+</body>
+</html>

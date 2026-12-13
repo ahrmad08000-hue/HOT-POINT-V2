@@ -1,0 +1,77 @@
+{
+ "source": {
+  "id": 26525,
+  "titre": "Scooter Textured",
+  "auteur": "MajorNightmare",
+  "licence": "CC BY 4.0",
+  "url": "https://blendswap.com/blend/26525",
+  "fichier": "26525_scooter/Scooter Textured.blend"
+ },
+ "attribution": "« Scooter Textured » par MajorNightmare, https://blendswap.com/blend/26525, CC BY 4.0, modifié",
+ "glb": "Data/VilleNeuve/Objets3D/bs_scooter/objet.glb",
+ "triangles": 9999,
+ "triangles_avant_allegement": 163474,
+ "sommets": 14194,
+ "dimensions_m": {
+  "x": 1.799,
+  "y": 0.969,
+  "z": 1.327
+ },
+ "avant": "+X",
+ "haut": "+Z",
+ "orientation": "+X : roue avant et guidon",
+ "origine": "centre de la boîte en X et Y, base à z = 0",
+ "echelle_appliquee": 0.226,
+ "rotation_z_deg": 90,
+ "materiaux": [
+  {
+   "nom": "scooter_carrosserie",
+   "metal": 0.1,
+   "rugosite": 0.45,
+   "image": {
+    "image_origine": "scooter_SP02_VCol_BaseColor.png",
+    "taille_origine": [
+     4096,
+     4096
+    ],
+    "taille": [
+     2048,
+     2048
+    ]
+   }
+  },
+  {
+   "nom": "scooter_verre_phare",
+   "metal": 0.0,
+   "rugosite": 0.1,
+   "couleur": "#DCCBA8"
+  },
+  {
+   "nom": "scooter_feu_arriere",
+   "metal": 0.0,
+   "rugosite": 0.2,
+   "couleur": "#D8341C"
+  }
+ ],
+ "materiaux_dans_glb": [
+  "scooter_carrosserie",
+  "scooter_feu_arriere",
+  "scooter_verre_phare"
+ ],
+ "retire": [
+  "Camera (camera)",
+  "Emblem (mesh)",
+  "Empty.Camera.TGT (empty)",
+  "Empty.DOF (empty)",
+  "HDRI Sun (light)",
+  "ShadowCaster (mesh)",
+  "Sphere (mesh)",
+  "Sphere.001 (mesh)"
+ ],
+ "notes": [
+  "l'original était environ 4,4 fois trop grand (7,99 m) : ramené à 1,80 m de long (scooter classique)",
+  "écusson de marque (pièce « Emblem ») retiré ; texture vérifiée : pas de lettrage ni de logo",
+  "cartes de relief, métal, rugosité et transparence du verre non gardées (couleur seule)"
+ ],
+ "preparation": "Tools/ville_neuve/blendswap_preparer.py (Blender 5.2, sans exécuter les scripts du fichier)"
+}

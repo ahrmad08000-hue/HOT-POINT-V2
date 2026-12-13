@@ -1,0 +1,122 @@
+{
+ "source": {
+  "id": 21605,
+  "titre": "Motoryacht",
+  "auteur": "fxman4u",
+  "licence": "CC0",
+  "url": "https://blendswap.com/blend/21605",
+  "fichier": "21605_yacht/extrait/Motoryacht_Blendswap.blend"
+ },
+ "attribution": "CC0 : pas d'obligation de citer (merci quand même à l'auteur)",
+ "glb": "Data/VilleNeuve/Objets3D/bs_yacht/objet.glb",
+ "triangles": 25000,
+ "triangles_avant_allegement": 120072,
+ "sommets": 30295,
+ "dimensions_m": {
+  "x": 26.94,
+  "y": 6.746,
+  "z": 9.992
+ },
+ "avant": "+X",
+ "haut": "+Z",
+ "orientation": "+X : proue (l'avant du bateau)",
+ "origine": "centre de la boîte en X et Y, base à z = 0",
+ "echelle_appliquee": 1.0,
+ "rotation_z_deg": 90,
+ "materiaux": [
+  {
+   "nom": "yacht_coque",
+   "metal": 0.0,
+   "rugosite": 0.3,
+   "image": {
+    "image_origine": "Yacht_Rumpf_C.tif",
+    "taille_origine": [
+     4096,
+     1024
+    ],
+    "taille": [
+     2048,
+     512
+    ]
+   }
+  },
+  {
+   "nom": "yacht_cabine",
+   "metal": 0.0,
+   "rugosite": 0.3,
+   "image": {
+    "image_origine": "Yacht_Kabine_C.tif",
+    "taille_origine": [
+     4096,
+     4096
+    ],
+    "taille": [
+     2048,
+     2048
+    ]
+   }
+  },
+  {
+   "nom": "yacht_pont",
+   "metal": 0.0,
+   "rugosite": 0.6,
+   "image": {
+    "image_origine": "Yacht_Boden_C.tif",
+    "taille_origine": [
+     1024,
+     4096
+    ],
+    "taille": [
+     512,
+     2048
+    ]
+   }
+  },
+  {
+   "nom": "yacht_metal",
+   "metal": 0.6,
+   "rugosite": 0.3,
+   "couleur": "#C9CDD1"
+  },
+  {
+   "nom": "yacht_sombre",
+   "metal": 0.0,
+   "rugosite": 0.15,
+   "couleur": "#161B21"
+  },
+  {
+   "nom": "yacht_coussins",
+   "metal": 0.0,
+   "rugosite": 0.8,
+   "couleur": "#24406E"
+  }
+ ],
+ "materiaux_dans_glb": [
+  "yacht_cabine",
+  "yacht_coque",
+  "yacht_coussins",
+  "yacht_metal",
+  "yacht_pont",
+  "yacht_sombre"
+ ],
+ "retire": [
+  "Anchor_L (empty)",
+  "Anchor_MDL (empty)",
+  "Anchor_R (empty)",
+  "Camera (camera)",
+  "Details_MDL (empty)",
+  "Door_MDL (empty)",
+  "Lamp (light)",
+  "Speaker_MDL (empty)",
+  "Wiper_MDL_01 (empty)",
+  "Wiper_MDL_02 (empty)",
+  "Wiper_MDL_03 (empty)",
+  "Yacht_Model (empty)"
+ ],
+ "notes": [
+  "ligne de flottaison : voir « flottaison_m » (hauteur au-dessus de la quille de l'ancien z = 0, où l'auteur posait l'eau) ; la carte doit enfoncer le bateau de cette hauteur",
+  "marches des échelles en bois : texture du pont (même bois)"
+ ],
+ "preparation": "Tools/ville_neuve/blendswap_preparer.py (Blender 5.2, sans exécuter les scripts du fichier)",
+ "flottaison_m": 1.395
+}

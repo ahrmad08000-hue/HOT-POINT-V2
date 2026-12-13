@@ -1,0 +1,74 @@
+Name,type,role,maillages,fx,fy,dx_m,dy_m,z_m,lacet_deg,taille_m,nx,ny,nz,pas_x_m,pas_y_m,pas_z_m,collision,aliment,quand,notes
+BANQUE_GUICHET_MUR,BANQUE,DECOR,/Game/ModularBank/Models/SM_Lobby_Wall1,0,0,6.0,-1.5,0,90,0,1,2,1,0,3.0,0,1,,,"les guichets 1 et 2, a barreaux"
+BANQUE_GUICHET_PAN_G,BANQUE,DECOR,/Game/ModularBank/Models/SM_LobbyWall2,0,0,6.0,-4.12,0,90,0,1,1,1,0,0,0,1,,,
+BANQUE_GUICHET_PAN_D,BANQUE,DECOR,/Game/ModularBank/Models/SM_LobbyWall2,0,0,6.0,4.12,0,90,0,1,1,1,0,0,0,1,,,
+BANQUE_MUR_HALL_G,BANQUE,DECOR,/Game/ModularBank/Models/SM_LobbyWall2,0,0,6.0,-6.37,0,90,0,1,7,1,0,-2.25,0,1,,,le mur entre le hall et la zone privee
+BANQUE_MUR_HALL_D1,BANQUE,DECOR,/Game/ModularBank/Models/SM_LobbyWall2,0,0,6.0,6.37,0,90,0,1,1,1,0,0,0,1,,,"a droite : la porte privee (passage en y = 8,6)"
+BANQUE_MUR_HALL_D2,BANQUE,DECOR,/Game/ModularBank/Models/SM_LobbyWall2,0,0,6.0,10.87,0,90,0,1,5,1,0,2.25,0,1,,,
+BANQUE_RAMBARDES,BANQUE,DECOR,/Game/ModularBank/Models/SM_Lobby_Railing,0,0,6.3,-5.25,0,90,0,1,2,1,0,10.5,0,1,,,
+BANQUE_FILE_CORDONS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Rope_Border|/Game/ModularBank/Models/Props/SM_Rope_Border2,0,0,9.5,-2.2,0,0,0,3,2,1,1.6,4.4,0,1,,,files d'attente des guichets (B4)
+BANQUE_FILE_POTEAUX,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Rope_Border_Post,0,0,8.7,-2.9,0,0,0,4,2,1,1.6,5.8,0,0,,,
+BANQUE_TAPIS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Carpet,0,0,19.0,0.0,0,90,0,1,1,1,0,0,0,0,,,
+BANQUE_SIEGES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Seats,0,0,15.0,-14.0,0,90,0,1,2,1,0,28.0,0,1,,,
+BANQUE_CANAPES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Sofa,0,0,19.0,-17.5,0,0,0,1,2,1,0,35.0,0,1,,,
+BANQUE_TABLES_BASSES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Coffee_Table,0,0,17.5,-17.5,0,0,0,1,2,1,0,35.0,0,1,,,
+BANQUE_PLANTES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Plant1|/Game/ModularBank/Models/Props/SM_Plant2,0,0,21.5,-20.0,0,0,0,2,2,1,-14.0,40.0,0,0,,,
+BANQUE_VASES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Vase1|/Game/ModularBank/Models/Props/SM_Vase2,0,0,7.2,-9.0,0,0,0,1,2,1,0,18.0,0,0,,,
+BANQUE_ECRANS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Bank_Screen,0,0,6.6,-8.0,0,0,0,1,2,1,0,16.0,0,1,,,ecrans d'attente
+BANQUE_PRESENTOIRS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Display,0,0,12.0,-19.8,0,90,0,2,1,1,5.0,0,0,1,,,
+BANQUE_DISTRIB_BOISSONS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Soda_Machine|/Game/ModularBank/Models/Props/SM_Snack_Machine,0,0,21.6,18.0,0,180,0,1,2,1,0,1.3,0,1,,,
+BANQUE_POUBELLES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Trashcan,0,0,21.6,-15.0,0,0,0,1,2,1,0,30.0,0,0,,,
+BANQUE_CLOCHES_ALARME,BANQUE,DECOR,/Game/StorePropsCollection/StaticMeshes/EengineeringCommunications1/SM_FireAlarm1,0,0,22.1,-6.0,3.4,180,0,1,2,1,0,12.0,0,0,,,cloches de l'alarme sonore (B7)
+BANQUE_EXTINCTEURS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_fire_ex,0,0,7.0,-20.6,0,0,0,1,2,1,0,41.2,0,0,,,
+BANQUE_GUICHET_TABLES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Table,0,0,4.8,-1.5,0,90,0,1,2,1,0,3.0,0,1,,,
+BANQUE_GUICHET_CHAISES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Office_Chair,0,0,4.2,-1.5,0,0,0,1,2,1,0,3.0,0,0,,,
+BANQUE_GUICHET_ECRANS,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Monitor,0,0,4.9,-1.7,1.2,180,0,1,2,1,0,3.0,0.6,0,,,
+BANQUE_GUICHET_CLAVIERS,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_KeyBoard,0,0,4.6,-1.4,1.2,180,0,1,2,1,0,3.0,0.6,0,,,
+BANQUE_GUICHET_CALCULETTES,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Calculator|/Game/ModularBank/Models/Props/SM_paper_stack,0,0,4.7,-0.9,1.2,0,0,1,2,1,0,3.0,0.6,0,,,
+BANQUE_PLACE_GUICHETIER_1,BANQUE,PLACE_GUICHETIER,,0,0,5.0,-1.5,0,0,0,1,1,1,0,0,0,1,,,"le guichetier du guichet 1, face au hall (B3)"
+BANQUE_PLACE_GUICHETIER_2,BANQUE,PLACE_GUICHETIER,,0,0,5.0,1.5,0,0,0,1,1,1,0,0,0,1,,,
+BANQUE_HABIT_CAISSE,BANQUE,HABIT_CAISSE,/Game/ModularBank/Models/Props/SM_File_Cabinet,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,la caisse du guichet (tiroir-caisse sous cle) : objectif CAISSE de la fouille (B5)
+BANQUE_CAISSE_1,BANQUE,CAISSE,,0,0,4.2,-3.0,0,180,0,1,1,1,0,0,0,0,,,
+BANQUE_CAISSE_2,BANQUE,CAISSE,,0,0,4.2,3.0,0,180,0,1,1,1,0,0,0,0,,,
+BANQUE_ZONE_PRIVEE,BANQUE,ZONE_PRIVEE,,0,0,6.0,0,0,0,0,1,1,1,0,0,0,1,,,la limite du hall et de la zone privee (B6)
+BANQUE_GARDE_1,BANQUE,GARDE,,0,0,19.0,-4.0,0,180,0,1,1,1,0,0,0,1,,,"policier IA poste (police IA, S10)"
+BANQUE_GARDE_2,BANQUE,GARDE,,0,0,19.0,4.0,0,180,0,1,1,1,0,0,0,1,,,
+BANQUE_GARDE_3,BANQUE,GARDE,,0,0,8.0,-7.0,0,0,0,1,1,1,0,0,0,1,,,vigiles (B8) : voient les guichets et l'entree
+BANQUE_GARDE_4,BANQUE,GARDE,,0,0,8.0,7.0,0,0,0,1,1,1,0,0,0,1,,,
+BANQUE_GARDE_5,BANQUE,GARDE,,0,0,14.0,-11.0,0,0,0,1,1,1,0,0,0,1,,,
+BANQUE_GARDE_6,BANQUE,GARDE,,0,0,14.0,11.0,0,0,0,1,1,1,0,0,0,1,,,
+BANQUE_CAMERA_HALL,BANQUE,CAMERA_HALL,,0,0,21.8,-20.4,4.0,150,0,1,1,1,0,0,0,1,,,voit l'entree et les guichets (B9)
+BANQUE_BUREAUX_TABLES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Table,0,0,0.0,-16.0,0,0,0,2,2,1,-4.0,3.0,0,1,,,
+BANQUE_BUREAUX_CHAISES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Office_Chair,0,0,-0.8,-16.0,0,0,0,2,2,1,-4.0,3.0,0,0,,,
+BANQUE_BUREAUX_ECRANS,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Monitor|/Game/ModularBank/Models/Props/SM_Screen1|/Game/ModularBank/Models/Props/SM_Screen2,0,0,0.2,-16.0,1.2,180,0,2,2,1,-4.0,3.0,0.6,0,,,
+BANQUE_BUREAUX_PAPIERS,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_paper_stack|/Game/ModularBank/Models/Props/SM_notebook|/Game/ModularBank/Models/Props/SM_phone|/Game/ModularBank/Models/Props/SM_pen,0,0,-0.3,-15.4,1.2,0,0,2,2,1,-4.0,3.0,0.6,0,,,
+BANQUE_CLASSEURS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_File_Cabinet,0,0,-10.4,-20.4,0,90,0,1,6,1,0,0.6,0,1,,,
+BANQUE_ETAGERES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_shelves,0,0,3.0,-20.5,0,0,0,2,1,1,-2.5,0,0,1,,,
+BANQUE_CAFE,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_coffee_machine,0,0,-9.0,-12.0,0.0,90,0,1,1,1,0,0,0,1,,,
+BANQUE_DIRECTEUR_TABLE,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Large_Table1,0,0,-4.0,15.0,0,90,0,1,1,1,0,0,0,1,,,le bureau du directeur (B11)
+BANQUE_DIRECTEUR_CHAISE,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Office_Chair,0,0,-5.4,15.0,0,0,0,1,1,1,0,0,0,0,,,
+BANQUE_DIRECTEUR_FAUTEUILS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Wooden_Chair,0,0,-2.4,14.2,0,180,0,1,2,1,0,1.6,0,0,,,
+BANQUE_DIRECTEUR_OBJETS,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Lamp|/Game/ModularBank/Models/Props/SM_phone|/Game/ModularBank/Models/Props/SM_notebook|/Game/ModularBank/Models/Props/SM_keys,0,0,-4.2,14.2,1.2,0,0,1,4,1,0,0.5,0.6,0,,,
+BANQUE_DIRECTEUR_PLANTE,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Plant2,0,0,-1.0,19.8,0,0,0,1,1,1,0,0,0,0,,,
+BANQUE_BUREAU_DIRECTEUR,BANQUE,BUREAU_DIRECTEUR,,0,0,-6.3,19.6,0,0,0,1,1,1,0,0,0,1,,,le classeur au tiroir a crocheter : le code du coffre
+BANQUE_COFFRET_ELECTRIQUE,BANQUE,COFFRET_ELECTRIQUE,,0,0,-23.1,12.0,0.0,180,0,1,1,1,0,0,0,1,,,"dehors, facade arriere (B9)"
+BANQUE_PORTE_SERVICE,BANQUE,PORTE_SERVICE,,0,0,-22.0,18.0,0,180,0,1,1,1,0,0,0,1,,,
+BANQUE_PORTE_COFFRES,BANQUE,PORTE_COFFRES,,0,0,-11.0,0.0,0,0,0,1,1,1,0,0,0,1,,,"le mur et la porte ronde (poses par la porte elle-meme : SM_WallDoorVault, SM_VaultDoor)"
+BANQUE_COFFRES_FACE,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Vault_Box,0,0,-11.3,-4.25,0,90,0,1,2,1,0,8.5,0,1,,,de part et d'autre de la porte
+BANQUE_COFFRES_COTE_G,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Vault_Box,0,0,-13.4,-5.75,0,0,0,3,1,1,-3.0,0,0,1,,,murs de coffres de la salle
+BANQUE_COFFRES_COTE_D,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Vault_Box,0,0,-13.4,5.75,0,180,0,3,1,1,-3.0,0,0,1,,,
+BANQUE_COFFRES_FOND,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Vault_Box,0,0,-20.9,-4.5,0,90,0,1,4,1,0,3.0,0,1,,,
+BANQUE_TABLE_COFFRES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_VaultTable,0,0,-16.5,0.0,0,90,0,1,1,1,0,0,0,1,,,
+BANQUE_LIASSES,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Money|/Game/ModularBank/Models/Props/SM_Money_Pack1|/Game/ModularBank/Models/Props/SM_Money_Pack2,0,0,-16.6,-0.6,1.3,0,0,2,6,1,0.3,0.25,0.8,0,,,liasses de ModularBank (photo du 07/11 : on prend celles-la)
+BANQUE_CHARIOT,BANQUE,DECOR,/Game/BankHeistBundlePack/Meshes/SM_Cart,0,0,-19.0,3.5,0,30,0,1,1,1,0,0,0,1,,,
+BANQUE_CHARIOT_LIASSES,BANQUE,PRODUITS,/Game/BankHeistBundlePack/Meshes/SM_Money,0,0,-19.0,3.5,1.4,0,0,3,1,1,0.2,0,0.9,0,,,
+BANQUE_HABIT_COFFRE,BANQUE,HABIT_COFFRE,/Game/ModularBank/Models/Props/SM_Money_Pack2,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,"un coffre individuel ouvert (6 petites portes : a faire par nous, TB1 B14)"
+BANQUE_COFFRE_1,BANQUE,COFFRE,,0,0,-13.0,-5.1,0.9,90,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
+BANQUE_COFFRE_2,BANQUE,COFFRE,,0,0,-16.0,-5.1,0.9,90,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
+BANQUE_COFFRE_3,BANQUE,COFFRE,,0,0,-19.0,-5.1,0.9,90,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
+BANQUE_COFFRE_4,BANQUE,COFFRE,,0,0,-13.0,5.1,0.9,270,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
+BANQUE_COFFRE_5,BANQUE,COFFRE,,0,0,-16.0,5.1,0.9,270,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
+BANQUE_COFFRE_6,BANQUE,COFFRE,,0,0,-19.0,5.1,0.9,270,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
+BANQUE_CAMERA_COFFRES,BANQUE,CAMERA_COFFRES,,0,0,-11.8,5.2,2.8,-140,0,1,1,1,0,0,0,1,,,voit la porte et les coffres (B9)
+BANQUE_CLIENT_1,BANQUE,CLIENT,,0,0,6.8,-1.5,0,-180.0,0,1,1,1,0,0,0,1,,,client PNJ au guichet 1 (S11)
+BANQUE_CLIENT_2,BANQUE,CLIENT,,0,0,6.8,1.5,0,-180.0,0,1,1,1,0,0,0,1,,,client PNJ au guichet 2 (S11)

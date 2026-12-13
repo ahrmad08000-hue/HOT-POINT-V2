@@ -1,0 +1,62 @@
+Name,valeur,texte,unite,source
+actif,1,,0 ou 1,Circulation en service (0 : la ville sans circulation ; le jeu marche comme avant ; TM2)
+voitures_par_joueur,12,,voitures,Mesure de charge TM4 (14 joueurs) ; pack ADVKAISpawner : 40 voitures dans le rayon pour 1 joueur (NumberOfAIsInSpawnRangeLimit) ; 12 suffit car les joueurs proches partagent leurs voitures
+plafond_serveur,96,,voitures,Mesure de charge TM4 (HotPoint.TM4.Charge : 0.49 ms de serveur et 349 o/s par joueur pour 96 voitures a 14 joueurs : fiche TM4 E4)
+apparition_min_m,90,,m,Raison : a 50 km/h un joueur met 6.5 s a parcourir 90 m ; la voiture roule deja quand il la voit de pres (GTA V : population ambiante creee hors de vue)
+apparition_max_m,230,,m,Raison : sous retrait_hors_vue_m (240) pour qu'une voiture neuve ne soit pas retiree aussitot
+apparition_vue_m,170,,m,Raison : a 170 m une voiture de 4.5 m fait environ 25 pixels de long a 1920 de large et 90 deg de champ ; son apparition passe inapercue
+vue_demi_angle_deg,70,,deg,Demi-angle du champ de vue d'un joueur (camera 90 a 100 deg de champ + marge)
+vue_toujours_m,40,,m,Raison : a moins de 40 m une voiture compte comme vue meme derriere le joueur (il se retourne ou regarde dans le retroviseur)
+retrait_m,320,,m,Raison : apparition_max_m + 90 m ; pas de va-et-vient entre apparition et retrait
+retrait_hors_vue_m,240,,m,Retrait plus tot si hors de la vue de tous les joueurs pendant 3 s (GTA V : les voitures derriere le joueur disparaissent plus tot)
+ecart_apparition_m,20,,m,Raison : proche de l'ecart voulu par l'IDM a 50 km/h (s0 + v x T = 2 + 13.9 x 1.5 = 23 m) ; la voiture neuve ne freine pas aussitot
+apparitions_par_seconde,5,,/s,Pack ADVKAISpawner : CDBetweenAISpawns 0.2 s
+apparition_vitesse_min,0.6,,part,Raison : vitesse de depart = 60 a 90 % de la vitesse de la route ; une voiture qui apparait roule deja sans surprendre ses voisines
+apparition_vitesse_max,0.9,,part,Voir apparition_vitesse_min
+arret_retrait_s,90,,s,Raison : une voiture arretee 90 s (coincee derriere une epave ou une rue barree) est retiree hors de la vue ; GTA V : les voitures coincees disparaissent quand on ne les regarde plus
+distance_reseau_m,340,,m,Distance de pertinence reseau : retrait_m + 20 m (le client voit toutes les voitures du serveur autour de lui)
+frequence_reseau_hz,10,,Hz,Frequence d'envoi au plus ; la position se predit le long de la voie entre deux envois (DIS IEEE 1278 : envoi sur seuil + battement) ; mesure de charge TM4
+erreur_envoi_cm,30,,cm,Estime a l'aveugle (DIS IEEE 1278) : nouvel envoi des que la prediction du client s'ecarte de plus de 30 cm
+idm_temps_suivi_s,1.5,,s,Modele IDM (Treiber 2000) : temps de suivi T = 1.5 s (traffic-simulation.de)
+idm_ecart_min_m,2.0,,m,IDM : ecart a l'arret s0 = 2 m (files aux feux rouges)
+idm_acceleration,1.5,,m/s2,IDM : valeurs realistes 0.8 a 2.5 m/s2 ; 1.5 au milieu
+idm_freinage_confort,2.0,,m/s2,IDM : freinage confortable ~2 m/s2
+idm_exposant,4,,,IDM : exposant delta = 4
+freinage_urgence_part_adherence,0.8,,,Freinage d'urgence = 0.8 x adherence du sol x g (ABS : pack minPressureRatio et MODELE_PNEUS)
+virage_part_adherence,0.4,,,Pack pile P (trafic) : PawnMaxAccelerationScale 0.4 = part de l'adherence laterale prise en virage
+variation_vitesse_kmh,10,,km/h,Pack ADVKAISpawner : PawnMaxVelocityKmh = U[vitesse - 10 ; vitesse + 10]
+temps_reaction_s,1.0,,s,Pack ADVKAIController : ActionReactionTime (3 s pour le trafic du pack ; 1 s ici : la ville est plus serree et les feux plus proches)
+poids_tout_droit,0.5,,part,Raison : au carrefour une voiture continue tout droit une fois sur deux (rues principales plus remplies que les rues de cote ; GTA V : la circulation suit surtout les grands axes)
+poids_tourner,0.25,,part,Part de chaque virage (gauche et droite) ; somme avec poids_tout_droit = 1
+feu_vert_s,25,,s,Cycle de 60 s a 2 phases (vert 25 + jaune 3 + degagement 2) : court pour eviter les files qui bloquent les poursuites
+feu_jaune_s,3,,s,Feu jaune fixe de 3 s en agglomeration (instruction interministerielle sur la signalisation routiere 6e partie)
+feu_rouge_degagement_s,2,,s,Rouge de degagement (rouge integral) entre deux phases ; raison : laisse sortir du carrefour une voiture entree a la fin du jaune (30 m a 50 km/h = 2.2 s)
+feu_rayon_m,14,,m,Un carrefour a des feux si un feu de la carte (Mobilier_VilleNeuve.csv type FEU) est a moins de demi-chaussee + 14 m
+carrefour_marge_m,1.5,,m,Ligne d'arret : la voie s'arrete a la demi-chaussee la plus large du carrefour + 1.5 m (passage pieton devant la ligne)
+reservation_delai_s,8,,s,Raison : traverser un carrefour de 30 m a 15 km/h prend 7.2 s ; une reservation non utilisee se libere apres 8 s (Dresner et Stone 2008 : reservation de carrefour)
+urgence_distance_m,70,,m,Une voiture d'urgence (sirene ; police IA aux gyrophares) a moins de 70 m derriere : la voiture se range (code de la route R415-12 ; GTA V : la circulation se range devant la police)
+urgence_decalage_m,1.6,,m,Raison : ecart vers la droite d'une demi-voie (3.2 a 3.5 m de voie) ; elle reste sur la chaussee ou mord l'accotement
+urgence_vitesse_kmh,10,,km/h,Raison : elle roule au pas pendant qu'elle se range (code de la route R415-12 : faciliter le passage)
+urgence_reprise_s,2,,s,Raison : elle repart 2 s apres le passage (temps de reaction de 1 s + verification)
+bloque_attente_s,2,,s,Un joueur arrete derriere une voiture arretee depuis 2 s : elle se pousse et peut passer au rouge si le carrefour est libre (TM2 : aucune voiture a l'arret plus de 3 s devant le joueur)
+file_joueur_m,40,,m,Raison : toute la file devant un joueur bloque sur 40 m (environ 6 voitures) se pousse ensemble ; sinon seule la premiere bouge (GTA V : la file s'ecarte devant une voiture qui klaxonne)
+panique_rayon_m,80,,m,Un coup de feu a moins de 80 m : panique (GTA V : les conducteurs fuient les tirs)
+panique_duree_s,12,,s,Raison : le temps de quitter la rue (12 s a 60 km/h = 200 m)
+panique_facteur_vitesse,1.4,,,Vitesse visee x 1.4 en panique (50 km/h devient 70 km/h ; GTA V : les conducteurs paniques roulent vite et mal)
+panique_facteur_suivi,0.5,,,Temps de suivi x 0.5 en panique (colle aux autres ; plus d'accrochages possibles)
+choc_rayon_m,25,,m,Voitures de joueurs regardees pour un choc a venir (a 150 km/h de vitesse relative : 25 m = 0.6 s)
+choc_ttc_s,0.35,,s,Choc prevu dans moins de 0.35 s : la voiture passe en physique avant le contact (masse vraie) ; 3 envois reseau de marge a 10 Hz
+choc_arret_s,4,,s,Apres un choc : arret, feux de detresse et klaxon pendant 4 s (GTA V : le conducteur percute s'arrete et klaxonne)
+physique_max,20,,voitures,Voitures en physique a la fois au plus (les plus loin des joueurs reviennent sur leur voie) ; budget de physique du serveur avec 14 voitures de joueurs
+physique_max_s,12,,s,Raison : une voiture en physique depuis 12 s sans joueur proche revient sur sa voie ou est retiree hors de la vue
+physique_libre_m,20,,m,Revient sur sa voie quand aucune voiture de joueur n'est a moins de 20 m depuis physique_retour_s
+physique_retour_s,2,,s,Revient sur sa voie apres 2 s sans voiture de joueur a moins de physique_libre_m
+retournee_s,3,,s,Raison : une voiture sur le toit ou sur le flanc depuis 3 s est dite accidentee (ne repartira pas)
+accidentee_retrait_s,25,,s,Une voiture qui ne peut plus repartir (retournee, hors de la route) est retiree hors de la vue ou apres 25 s
+contournement_attente_s,4,,s,Un obstacle arrete (voiture de joueur, epave) depuis 4 s : elle change de voie ou le contourne si la voie d'en face est libre
+contournement_libre_m,40,,m,Raison : voie d'en face libre sur 40 m (a 50 km/h en face : 2.9 s pour passer un obstacle de 10 m a 15 km/h)
+contournement_duree_s,8,,s,Raison : au plus 8 s sur la voie d'en face ; sinon elle revient et attend
+klaxon_attente_s,2,,s,Klaxon quand un joueur la bloque depuis 2 s ou lui coupe la route
+klaxon_repos_s,4,,s,Au plus un coup de klaxon toutes les 4 s par voiture
+sol_periode_s,0.2,,s,Un rayon vers le sol toutes les 0.2 s par voiture (hauteur et matiere du sol) ; 96 voitures = 480 rayons par seconde
+klaxon_son,0,,,Son de klaxon de la circulation (S1 sons-voitures ; vide : aucun son)

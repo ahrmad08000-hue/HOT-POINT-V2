@@ -1,0 +1,9 @@
+Name,valeur,description
+plafond_base,300,Valeur emportée au plus au niveau 1 ($ ; GAME_DESIGN §7 point 3 ; TL1 L5)
+plafond_par_niveau,100,Valeur emportée en plus par niveau ($)
+plafond_max,3000,Valeur emportée au plus ($)
+remise_etat_pct,10,Remise en état d'une voiture détruite ou saisie (% du prix ; TL1 L7)
+niveau_depart,1,Niveau d'un nouveau joueur dans chaque camp
+argent_sale_depart,0,Argent sale d'un nouveau joueur ($)
+argent_propre_depart,500,Argent propre d'un nouveau joueur ($ : de quoi un gilet léger et des pansements)
+voiture_distance_m,6,Distance de la voiture de départ posée à côté du joueur (m)

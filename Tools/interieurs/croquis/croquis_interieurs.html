@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croquis des intérieurs (TM3i)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Même papier que les croquis de la carte (Saved/Claude/TM3/croquis/croquis.html) ; police bleue et bandits orange en accents seulement. */
+  --papier: #f3efe6;
+  --encre: #22252b;
+  --encre-douce: #5b5f68;
+  --trait: #d8d1c2;
+  --police: #1f4fb8;
+  --bandit: #f26a1b;
+  --carte: #fbf9f4;
+  --f-titre: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-texte: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--papier); color: var(--encre); font: 15px/1.55 var(--f-texte); }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 22px; }
+header { display: grid; gap: 6px; max-width: 780px; }
+h1 { font: 700 34px/1.1 var(--f-titre); letter-spacing: .01em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--bandit); }
+header p { margin: 0; color: var(--encre-douce); }
+.barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.barre button { font: 600 16px/1 var(--f-titre); letter-spacing: .03em; text-transform: uppercase; padding: 9px 14px; border-radius: 8px;
+  border: 1px solid var(--trait); background: var(--carte); color: var(--encre); cursor: pointer; }
+.barre button[aria-pressed="true"] { background: var(--encre); color: var(--carte); border-color: var(--encre); }
+.barre span { color: var(--encre-douce); font-size: 13px; }
+.section { font: 700 26px/1.15 var(--f-titre); margin: 6px 0 0; text-wrap: balance; }
+.plan { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; background: var(--carte); border: 1px solid var(--trait);
+  border-radius: 10px; padding: 16px; }
+@media (max-width: 860px) { .plan { grid-template-columns: 1fr; } }
+.plan ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 14px; }
+.plan ol li::marker { font: 700 15px var(--f-titre); color: var(--police); }
+.plan h2 { margin: 0 0 6px; }
+.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .grille { grid-template-columns: 1fr; } }
+article { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.tete { display: flex; gap: 12px; align-items: baseline; }
+.lettre { font: 700 30px/1 var(--f-titre); color: var(--police); min-width: 22px; }
+h2 { font: 600 24px/1.1 var(--f-titre); margin: 0; text-wrap: balance; }
+.idee { margin: 0; color: var(--encre-douce); }
+canvas { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--trait); display: block; }
+canvas.iso { aspect-ratio: 640 / 470; background: #e9e2d2; }
+canvas.dessus { aspect-ratio: 600 / 470; background: #f6f1e6; }
+.nuances { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--encre-douce); }
+.nuances i { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); vertical-align: -4px; margin-right: 5px; }
+dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 14px; }
+dt { font: 600 15px/1.4 var(--f-titre); text-transform: uppercase; letter-spacing: .03em; color: var(--encre-douce); }
+dd { margin: 0; }
+.reco { border: 2px solid var(--police); background: #eef2fa; border-radius: 12px; padding: 16px; display: grid; gap: 6px; }
+.reco p { margin: 0; }
+footer { color: var(--encre-douce); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Les intérieurs : <span>4 styles</span> à choisir</h1>
+  <p>Le même bar-tabac de quartier (10 m sur 7,5 m, bureau compris), dessiné en coupe : seuls les matériaux, les couleurs et la lumière changent. Le plan, lui, est fixé par le jeu (en haut), aux cotes de la fiche : plafond 3,40 m, porte d'entrée 1,40 m, porte de service et porte du bureau 1,10 m, chemin principal de 2 m et plus, 1,80 m derrière le comptoir, vitrine à 0,30 m du sol. Le style choisi servira à tous les intérieurs (commerces, banque, commissariat, yacht), avec une touche propre à chaque lieu.</p>
+  <div class="barre">
+    <button type="button" id="b-jour" aria-pressed="true">Jour</button>
+    <button type="button" id="b-nuit" aria-pressed="false">Nuit</button>
+    <span>La nuit : lumière allumée quand c'est ouvert.</span>
+  </div>
+</header>
+
+<section class="plan" aria-labelledby="t-plan">
+  <canvas class="dessus" id="c-plan" width="600" height="470" role="img" aria-label="Plan du bar-tabac vu de dessus, avec les éléments de jeu numérotés"></canvas>
+  <div>
+    <h2 id="t-plan">Le plan de jeu (le même pour les 4 styles)</h2>
+    <ol>
+      <li><b>Entrée</b> vitrée, large (le joueur est à la première personne).</li>
+      <li><b>Vitrine</b> : de la rue, la police voit le comptoir et la caisse.</li>
+      <li><b>Comptoir et caisse</b>, face à la vitrine : on force la caisse (Maj + E) quand c'est ouvert ; un passage de 2 m à son bout mène derrière.</li>
+      <li><b>Bouton d'alarme</b> sous le comptoir : le gérant sonne.</li>
+      <li><b>Présentoir de tabac</b> derrière le comptoir : le stock (cartouches sans marque, seul tabac visible ; aucun alcool : c'est un café).</li>
+      <li><b>Bureau et coffre</b> (pièce privée, une seule porte) : la recette de la journée, quand c'est fermé.</li>
+      <li><b>Porte de service</b> vers la ruelle : le gérant s'y enfuit pour appeler ; le bandit peut sortir par là.</li>
+      <li><b>Caméra</b> (surveillance 2) : elle note la tenue.</li>
+      <li><b>Tables et tabourets</b> : les clients assis, qui fuient et appellent. En pointillés orange : le chemin principal, de l'entrée à la porte de service.</li>
+    </ol>
+  </div>
+</section>
+
+<h2 class="section">Les 4 croquis</h2>
+<div class="grille" id="grille"></div>
+
+<section class="reco" aria-labelledby="t-reco">
+  <h2 id="t-reco">Ce que je recommande</h2>
+  <p id="texte-reco"></p>
+</section>
+<footer>Croquis faits par programme (session intérieurs, TM3i, 06/11/2026) : <code>Tools/interieurs/croquis/croquis_interieurs.html</code>. Aucune marque ni enseigne réelle ; personnages sans visage, simples silhouettes.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // ---------------------------------------------------------------- la pièce (mètres) : x vers la droite-bas, y vers la gauche-bas
+  var LX = 10, LY = 7.5, HAUT = 3.4;      // bar-tabac 10 x 7,5 m (C5), plafond 3,40 m (C1)
+  var S = 36, OX = 296, OY = 150;          // échelle (pixels par mètre) et origine du dessin
+  var C30 = Math.cos(Math.PI / 6), S30 = 0.5;
+
+  function iso(x, y, z) { return [OX + (x - y) * C30 * S, OY + (x + y) * S30 * S - z * S]; }
+
+  function hex(c) { c = c.replace("#", ""); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
+  function nuance(c, f) {                   // f < 1 assombrit, f > 1 éclaircit
+    var r = hex(c), o = [];
+    for (var i = 0; i < 3; i++) o.push(Math.max(0, Math.min(255, Math.round(f >= 1 ? r[i] + (255 - r[i]) * (f - 1) : r[i] * f))));
+    return "rgb(" + o.join(",") + ")";
+  }
+  function poly(g, pts, fond, trait) {
+    g.beginPath();
+    for (var i = 0; i < pts.length; i++) { var p = iso(pts[i][0], pts[i][1], pts[i][2]); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }
+    g.closePath();
+    if (fond) { g.fillStyle = fond; g.fill(); }
+    if (trait) { g.strokeStyle = trait; g.lineWidth = 1; g.stroke(); }
+  }
+  // une boîte : on voit le dessus, la face +x et la face +y
+  function boite(g, x, y, z, dx, dy, dz, c, sansTrait) {
+    var x1 = x + dx, y1 = y + dy, z1 = z + dz, t = sansTrait ? null : "rgba(0,0,0,.18)";
+    poly(g, [[x1, y, z], [x1, y1, z], [x1, y1, z1], [x1, y, z1]], nuance(c, 0.82), t);
+    poly(g, [[x, y1, z], [x1, y1, z], [x1, y1, z1], [x, y1, z1]], nuance(c, 0.68), t);
+    poly(g, [[x, y, z1], [x1, y, z1], [x1, y1, z1], [x, y1, z1]], nuance(c, 1.08), t);
+  }
+  // un cylindre debout (tables, tabourets, silhouettes)
+  function cylindre(g, x, y, z, r, h, c) {
+    var b = iso(x, y, z), t = iso(x, y, z + h), rx = r * S * 1.2247, ry = r * S * 0.7071;
+    g.fillStyle = nuance(c, 0.75);
+    g.beginPath(); g.ellipse(b[0], b[1], rx, ry, 0, 0, Math.PI); g.lineTo(t[0] - rx, t[1]); g.ellipse(t[0], t[1], rx, ry, 0, Math.PI, 0, true);
+    g.closePath(); g.fill();
+    g.fillStyle = nuance(c, 1.06);
+    g.beginPath(); g.ellipse(t[0], t[1], rx, ry, 0, 0, Math.PI * 2); g.fill();
+  }
+  function boule(g, x, y, z, r, c) {
+    var p = iso(x, y, z), gr = g.createRadialGradient(p[0] - r * S * .3, p[1] - r * S * .3, 1, p[0], p[1], r * S);
+    gr.addColorStop(0, nuance(c, 1.25)); gr.addColorStop(1, nuance(c, 0.7));
+    g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], r * S, 0, Math.PI * 2); g.fill();
+  }
+  // silhouette sans visage : corps, tête, couleur de la tenue
+  function silhouette(g, x, y, tenue, peau, assis) {
+    var z0 = assis ? 0.45 : 0;
+    if (!assis) { cylindre(g, x - 0.08, y, 0, 0.07, 0.85, "#3d3a38"); cylindre(g, x + 0.08, y, 0, 0.07, 0.85, "#3d3a38"); }
+    cylindre(g, x, y, z0 + (assis ? 0.2 : 0.82), 0.2, 0.62, tenue);
+    boule(g, x, y, z0 + (assis ? 1.0 : 1.62), 0.13, peau);
+  }
+  function chaise(g, x, y, c) { boite(g, x - 0.2, y - 0.2, 0.42, 0.4, 0.4, 0.05, c); boite(g, x - 0.2, y - 0.22, 0.47, 0.4, 0.05, 0.42, c);
+    boite(g, x - 0.18, y + 0.15, 0, 0.04, 0.04, 0.42, nuance(c, 0.6)); boite(g, x + 0.14, y + 0.15, 0, 0.04, 0.04, 0.42, nuance(c, 0.6)); }
+  function tabouret(g, x, y, c) { cylindre(g, x, y, 0, 0.04, 0.72, "#555"); cylindre(g, x, y, 0.72, 0.19, 0.06, c); }
+  function tableRonde(g, x, y, plateau, pied) { cylindre(g, x, y, 0, 0.05, 0.72, pied); cylindre(g, x, y, 0.72, 0.36, 0.04, plateau); }
+
+  // ---------------------------------------------------------------- sol et murs
+  function sol(g, st) {
+    var pas = st.solPas, n = 0;
+    for (var i = 0; i < LX / pas; i++) for (var j = 0; j < LY / pas; j++) {
+      var a = i * pas, b = j * pas, c;
+      if (st.sol === "damier") c = (i + j) % 2 ? st.solA : st.solB;
+      else if (st.sol === "tomettes") { n = (i * 7 + j * 13) % 5; c = nuance(st.solA, 0.9 + n * 0.045); }
+      else if (st.sol === "beton") { n = (i * 3 + j * 5) % 4; c = nuance(st.solA, 0.95 + n * 0.025); }
+      else { c = (i + j) % 2 ? st.solA : nuance(st.solA, 0.97); }
+      poly(g, [[a, b, 0], [a + pas, b, 0], [a + pas, b + pas, 0], [a, b + pas, 0]], c, st.solJoint);
+    }
+  }
+  function murs(g, st) {
+    // mur du fond à gauche (plan x = 0) et mur du fond à droite (plan y = 0), vus de l'intérieur
+    poly(g, [[0, 0, 0], [0, LY, 0], [0, LY, HAUT], [0, 0, HAUT]], nuance(st.murHaut, 0.9));
+    poly(g, [[0, 0, 0], [LX, 0, 0], [LX, 0, HAUT], [0, 0, HAUT]], st.murHaut);
+    if (st.soubassement) {
+      var h = st.soubassement;
+      poly(g, [[0, 0, 0], [0, LY, 0], [0, LY, h], [0, 0, h]], nuance(st.murBas, 0.9));
+      poly(g, [[0, 0, 0], [LX, 0, 0], [LX, 0, h], [0, 0, h]], st.murBas);
+      if (st.motifMur === "metro") {        // carreaux de métro : lignes du soubassement
+        g.save(); g.globalAlpha = 0.35;
+        for (var z = 0.15; z < h; z += 0.15) { poly(g, [[0, 0, z], [LX, 0, z], [LX, 0, z + 0.006], [0, 0, z + 0.006]], "#9a958c");
+          poly(g, [[0, 0, z], [0, LY, z], [0, LY, z + 0.006], [0, 0, z + 0.006]], "#9a958c"); }
+        g.restore();
+      }
+      if (st.motifMur === "lambris") {
+        g.save(); g.globalAlpha = 0.3;
+        for (var xx = 0.4; xx < LX; xx += 0.4) poly(g, [[xx, 0, 0], [xx + 0.02, 0, 0], [xx + 0.02, 0, h], [xx, 0, h]], "#000");
+        for (var yy = 0.4; yy < LY; yy += 0.4) poly(g, [[0, yy, 0], [0, yy + 0.02, 0], [0, yy + 0.02, h], [0, yy, h]], "#000");
+        g.restore();
+      }
+      if (st.bandeau) { poly(g, [[0, 0, h], [LX, 0, h], [LX, 0, h + 0.12], [0, 0, h + 0.12]], st.bandeau);
+        poly(g, [[0, 0, h], [0, LY, h], [0, LY, h + 0.12], [0, 0, h + 0.12]], nuance(st.bandeau, 0.9)); }
+    }
+    // épaisseur des murs coupés (dessus)
+    poly(g, [[-0.2, -0.2, HAUT], [LX, -0.2, HAUT], [LX, 0, HAUT], [0, 0, HAUT], [0, LY, HAUT], [-0.2, LY, HAUT]], "#3a3633");
+    // porte de service (mur x = 0, derrière le comptoir) : 1,10 x 2,20 m (C2)
+    poly(g, [[0, 0.7, 0], [0, 1.8, 0], [0, 1.8, 2.2], [0, 0.7, 2.2]], st.porte, "rgba(0,0,0,.35)");
+    poly(g, [[0, 0.7, 2.2], [0, 1.8, 2.2], [0, 1.8, 2.28], [0, 0.7, 2.28]], nuance(st.porte, 0.6));
+    // un tableau ou un menu sur le mur de gauche
+    poly(g, [[0, 3.4, 1.6], [0, 4.8, 1.6], [0, 4.8, 2.5], [0, 3.4, 2.5]], st.cadre, "rgba(0,0,0,.3)");
+    poly(g, [[0, 3.52, 1.7], [0, 4.68, 1.7], [0, 4.68, 2.4], [0, 3.52, 2.4]], st.cadreFond);
+    // caméra au plafond, au-dessus du passage vers l'arrière
+    boule(g, 0.35, 2.6, HAUT - 0.12, 0.1, "#2b2b2b");
+  }
+  // ---------------------------------------------------------------- mobilier
+  function arriere(g, st) {
+    boite(g, 1.2, 0, 0, 6.0, 0.6, 0.9, st.meuble);                  // meuble bas derrière le comptoir
+    boite(g, 1.2, 0, 0.9, 6.0, 0.62, 0.04, st.plan);
+    // présentoir de tabac : cases de paquets sans marque
+    boite(g, 1.25, 0, 1.05, 2.8, 0.32, 1.45, st.presentoir);
+    var couleurs = ["#c9b79c", "#9a3b30", "#e9e1d0", "#5e6b4f", "#7d5a8a", "#d8c06a", "#b06a4a"];
+    for (var r = 0; r < 5; r++) for (var k = 0; k < 9; k++) {
+      var x0 = 1.35 + k * 0.29, z0 = 1.15 + r * 0.27;
+      poly(g, [[x0, 0.33, z0], [x0 + 0.22, 0.33, z0], [x0 + 0.22, 0.33, z0 + 0.18], [x0, 0.33, z0 + 0.18]], couleurs[(r * 3 + k) % couleurs.length]);
+    }
+    // étagères de tasses, bocaux et sirops (un café : ni alcool ni marque, décision du créateur du 06/11)
+    for (var e = 0; e < 3; e++) {
+      var ze = 1.25 + e * 0.45;
+      boite(g, 4.3, 0, ze, 2.8, 0.26, 0.04, st.etagere);
+      for (var b = 0; b < 10; b++) { var xb = 4.38 + b * 0.27;
+        boite(g, xb, 0.05, ze + 0.04, 0.16, 0.14, 0.12 + (b % 3) * 0.05, ["#f1ece2", "#c96a3a", "#e2c25a", "#8fb07a", "#6b4a35"][(b + e) % 5], true); }
+    }
+    boite(g, 6.5, 0.05, 0.94, 0.6, 0.45, 0.45, st.machine);           // machine à café
+  }
+  // le bureau (coffre) dans le coin du fond, cloisons coupées à 1,2 m pour voir dedans ; porte de 1,10 m côté comptoir
+  function bureau(g, st) {
+    boite(g, 9.25, 0.15, 0, 0.6, 0.55, 0.9, "#3a3d40");                // coffre
+    boite(g, 9.3, 0.7, 0.9, 0.5, 0.02, 0.02, "#888", true);
+    boite(g, 7.4, 0, 0, 0.12, 1.0, 1.2, st.cloison);                     // cloison côté comptoir, porte de y 1,0 à 2,1
+    boite(g, 7.4, 2.1, 0, 0.12, 0.3, 1.2, st.cloison);
+    boite(g, 7.4, 2.4, 0, 2.6, 0.12, 1.2, st.cloison);                   // cloison côté salle
+  }
+  function comptoir(g, st) {
+    boite(g, 2.0, 2.4, 0, 5.4, 0.7, 1.05, st.facadeComptoir);           // comptoir droit, face à la vitrine
+    boite(g, 1.95, 2.35, 1.05, 5.5, 0.8, 0.06, st.dessusComptoir);
+    boite(g, 2.6, 2.45, 1.11, 0.45, 0.4, 0.22, "#2d2f33");            // caisse
+    boite(g, 2.63, 2.5, 1.33, 0.4, 0.06, 0.18, "#7fb7a6");            // son écran
+    boite(g, 6.6, 2.5, 1.11, 0.55, 0.35, 0.42, st.grattage);           // présentoir de jeux à gratter (couleurs inventées)
+    if (st.vitreComptoir) { g.save(); g.globalAlpha = 0.28;
+      poly(g, [[2.0, 3.02, 1.11], [7.4, 3.02, 1.11], [7.4, 3.02, 1.8], [2.0, 3.02, 1.8]], "#cfe7ee", "rgba(255,255,255,.8)"); g.restore(); }
+  }
+  function salle(g, st) {
+    var objets = [];
+    [2.6, 3.7, 4.8, 5.9, 7.0].forEach(function (x) {                   // tabourets devant le comptoir
+      objets.push([x + 3.45, function () { tabouret(g, x, 3.45, st.assise); }]); });
+    [1.6, 3.9, 6.2].forEach(function (x) {                              // tables près de la vitrine : 2,5 m libres derrière les tabourets (C3)
+      var y = 6.5;
+      objets.push([x + y - 0.62, function () { chaise(g, x - 0.62, y, st.assise); }]);
+      objets.push([x + y, function () { tableRonde(g, x, y, st.table, st.piedTable); }]);
+      objets.push([x + y + 0.62, function () { chaise(g, x + 0.62, y, st.assise); }]);
+    });
+    objets.push([9.5 + 3.6, function () { boite(g, 9.2, 3.2, 0, 0.6, 0.9, 1.3, st.presse); }]);   // présentoir de journaux
+    if (st.plante) objets.push([0.45 + 5.0, function () { cylindre(g, 0.45, 5.0, 0, 0.22, 0.45, "#a0643c"); boule(g, 0.45, 5.0, 0.95, 0.45, "#4f7d3a"); }]);
+    // deux clients
+    objets.push([3.7 + 3.45 + 0.1, function () { silhouette(g, 3.7, 3.5, "#6d7a55", "#6b4a35", true); }]);
+    objets.push([3.9 + 0.62 + 6.5 + 0.1, function () { silhouette(g, 4.52, 6.5, "#8c3f4a", "#e0b896", true); }]);
+    objets.sort(function (a, b) { return a[0] - b[0]; });
+    objets.forEach(function (o) { o[1](); });
+  }
+  // murs de devant coupés : socle bas (allège 0,30 m, C13), montants de la vitrine et de la porte, verre très clair
+  function devant(g, st) {
+    boite(g, 0, LY, 0, 7.8, 0.2, 0.3, st.socle);
+    boite(g, 9.2, LY, 0, 1.0, 0.2, 0.3, st.socle);
+    boite(g, LX, 0, 0, 0.2, LY + 0.2, 0.3, st.socle);
+    g.save(); g.globalAlpha = 0.13;
+    poly(g, [[0.2, LY + 0.1, 0.3], [7.6, LY + 0.1, 0.3], [7.6, LY + 0.1, 2.9], [0.2, LY + 0.1, 2.9]], "#d6eef5");
+    poly(g, [[LX + 0.1, 2.8, 0.3], [LX + 0.1, 7.3, 0.3], [LX + 0.1, 7.3, 2.9], [LX + 0.1, 2.8, 2.9]], "#d6eef5");
+    g.restore();
+    [0.2, 2.65, 5.1, 7.6].forEach(function (x) { boite(g, x, LY, 0, 0.08, 0.2, 2.95, st.montant); });
+    [7.8, 9.2].forEach(function (x) { boite(g, x, LY, 0, 0.08, 0.2, 2.95, st.montant); });         // porte d'entrée de 1,40 m (C2)
+    [2.8, 5.05, 7.3].forEach(function (y) { boite(g, LX, y, 0, 0.2, 0.08, 2.95, st.montant); });
+    if (st.rideau) { boite(g, 7.8, LY + 0.05, 2.35, 1.48, 0.12, 0.55, "#8d9092"); }                  // rideau de fer à moitié remonté
+  }
+  function lampes(g, st) {
+    var pts = [];
+    if (st.lampe === "suspensions") [[2.8, 2.75], [4.7, 2.75], [6.6, 2.75], [2.0, 6.5], [5.0, 6.5]].forEach(function (p) {
+      var h = iso(p[0], p[1], HAUT), b = iso(p[0], p[1], 2.35);
+      g.strokeStyle = "#2b2622"; g.lineWidth = 1; g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(b[0], b[1]); g.stroke();
+      cylindre(g, p[0], p[1], 2.2, 0.2, 0.15, st.abatJour); pts.push([p[0], p[1], 2.2]); });
+    if (st.lampe === "neon_rond") [[3.2, 2.75], [6.2, 2.75], [3.9, 6.3]].forEach(function (p) {
+      var c = iso(p[0], p[1], HAUT - 0.02);
+      g.strokeStyle = "#fff6d8"; g.lineWidth = 4; g.beginPath(); g.ellipse(c[0], c[1], 0.45 * S * 1.22, 0.45 * S * 0.71, 0, 0, Math.PI * 2); g.stroke();
+      pts.push([p[0], p[1], HAUT - 0.1]); });
+    if (st.lampe === "led_lignes") [[2.1, 2.7, 7.3], [1.0, 4.9, 8.8], [1.0, 6.5, 7.4]].forEach(function (l) {
+      poly(g, [[l[0], l[1], HAUT - 0.02], [l[2], l[1], HAUT - 0.02], [l[2], l[1] + 0.1, HAUT - 0.02], [l[0], l[1] + 0.1, HAUT - 0.02]], "#fff8e6");
+      for (var x = l[0] + 0.8; x < l[2]; x += 2.2) pts.push([x, l[1], HAUT - 0.1]); });
+    if (st.lampe === "neon_tubes") [[2.2, 2.75, 4.4], [4.9, 2.75, 7.2], [1.0, 5.0, 4.0], [5.0, 5.0, 8.8]].forEach(function (l) {
+      poly(g, [[l[0], l[1], HAUT - 0.05], [l[2], l[1], HAUT - 0.05], [l[2], l[1] + 0.12, HAUT - 0.05], [l[0], l[1] + 0.12, HAUT - 0.05]], "#e9fff2");
+      pts.push([(l[0] + l[2]) / 2, l[1], HAUT - 0.1]); });
+    if (st.enseigneInterieure) {           // petit néon décoratif sur le mur de droite (forme inventée)
+      var a = iso(5.0, 0.02, 2.55), b = iso(6.4, 0.02, 2.55), c = iso(6.4, 0.02, 2.95);
+      g.strokeStyle = st.enseigneInterieure; g.lineWidth = 3; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.stroke();
+      pts.push([5.7, 0.3, 2.7]);
+    }
+    return pts;
+  }
+  function nuit(g, st, pts, w, h) {
+    g.save();
+    g.globalCompositeOperation = "multiply"; g.fillStyle = "rgb(78,86,124)"; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighter";
+    var k = st.forceNuit || 1;              // les lumières blanches s'additionnent plus vite que les dorées
+    pts.forEach(function (p) {
+      var c = iso(p[0], p[1], p[2]), f = iso(p[0], p[1], 0);
+      var gr = g.createRadialGradient(f[0], f[1], 2, f[0], f[1], 2.6 * S);
+      gr.addColorStop(0, st.lumiere.replace("A", String(0.26 * k))); gr.addColorStop(1, st.lumiere.replace("A", "0"));
+      g.fillStyle = gr; g.beginPath(); g.ellipse(f[0], f[1], 2.6 * S * 1.22, 2.6 * S * 0.71, 0, 0, Math.PI * 2); g.fill();
+      var gl = g.createRadialGradient(c[0], c[1], 1, c[0], c[1], 0.7 * S);
+      gl.addColorStop(0, st.lumiere.replace("A", String(0.6 * k))); gl.addColorStop(1, st.lumiere.replace("A", "0"));
+      g.fillStyle = gl; g.beginPath(); g.arc(c[0], c[1], 0.7 * S, 0, Math.PI * 2); g.fill();
+    });
+    g.restore();
+  }
+  function dessiner(cv, st, deNuit) {
+    var g = cv.getContext("2d"), w = cv.width, h = cv.height;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = deNuit ? "#20243a" : "#e9e2d2"; g.fillRect(0, 0, w, h);
+    // le trottoir devant la vitrine
+    poly(g, [[0, LY + 0.2, -0.02], [LX + 0.2, LY + 0.2, -0.02], [LX + 0.2, LY + 1.6, -0.02], [0, LY + 1.6, -0.02]], "#cfc8bb");
+    poly(g, [[LX + 0.2, 0, -0.02], [LX + 1.6, 0, -0.02], [LX + 1.6, LY + 1.6, -0.02], [LX + 0.2, LY + 1.6, -0.02]], "#cfc8bb");
+    sol(g, st); murs(g, st); arriere(g, st);
+    bureau(g, st);
+    silhouette(g, 3.2, 1.5, st.tenueGerant, "#b98a6a", false);      // le gérant, derrière le comptoir (dessiné avant lui)
+    comptoir(g, st); salle(g, st); devant(g, st);
+    var pts = lampes(g, st);
+    if (deNuit) nuit(g, st, pts, w, h);
+  }
+
+  // ---------------------------------------------------------------- les 4 styles
+  var STYLES = [
+    { id: "a", lettre: "A", nom: "Midi chaleureux",
+      idee: "Tomettes en terre cuite, enduit crème, bois miel et comptoir en zinc ; lumière dorée de suspensions. Le café-tabac du village et du centre ancien.",
+      sol: "tomettes", solPas: 0.5, solA: "#b9673f", solJoint: "rgba(90,45,25,.25)",
+      murHaut: "#ead9bc", murBas: "#8a5a35", soubassement: 1.1, motifMur: "lambris", bandeau: "#6e4527",
+      porte: "#6d4a2e", cadre: "#5b3a22", cadreFond: "#2f3a2e", meuble: "#7a4b2a", plan: "#c9b18e", presentoir: "#5e3b22", etagere: "#6a4428",
+      machine: "#a8aeb0", facadeComptoir: "#7a4b2a", dessusComptoir: "#aab1b4", grattage: "#d9b44a", assise: "#3d2c22", table: "#efe9df",
+      piedTable: "#2b2622", presse: "#6a4428", plante: true, tenueGerant: "#e8e4dc", socle: "#9b8f80", montant: "#4b3424", cloison: "#d9c7a6",
+      lampe: "suspensions", abatJour: "#c8a24a", lumiere: "rgba(255,196,120,A)",
+      nuances: [["#b9673f", "tomettes"], ["#ead9bc", "enduit crème"], ["#7a4b2a", "bois miel"], ["#aab1b4", "zinc"], ["#c8a24a", "laiton"]],
+      jeu: "Murs chauds et neutres : le bleu de la police et l'orange des bandits se voient d'un coup d'œil. La nuit, des flaques de lumière dorée et des coins plus sombres pour se cacher.",
+      accord: "Le plus proche de la ville neuve (enduits, tuiles, lumière de fin de journée) et des images d'ambiance.",
+      autres: "Banque : même bois avec du marbre clair et du laiton. Commissariat : enduit crème et carrelage. Yacht : bois verni et lin.",
+      effort: "Moyen : 6 matières peintes, dont les tomettes et le zinc à faire nous-mêmes." },
+    { id: "b", lettre: "B", nom: "Riviera années 60",
+      idee: "Carrelage en damier, vert d'eau et jaune moutarde, formica rouge et chromes ; néons ronds. Gai, coloré, un peu rétro.",
+      sol: "damier", solPas: 0.5, solA: "#2f3433", solB: "#efe6d4", solJoint: null,
+      murHaut: "#a8d5c7", murBas: "#e0b13a", soubassement: 1.0, motifMur: null, bandeau: "#c9c9c4",
+      porte: "#c9c9c4", cadre: "#c9c9c4", cadreFond: "#d2453a", meuble: "#d2453a", plan: "#f2ead9", presentoir: "#b8392f", etagere: "#c9c9c4",
+      machine: "#d9dcde", facadeComptoir: "#d2453a", dessusComptoir: "#f2ead9", grattage: "#7cc26a", assise: "#d2453a", table: "#f2ead9",
+      piedTable: "#b9bcbf", presse: "#c9c9c4", plante: false, tenueGerant: "#f4f1ea", socle: "#c9c9c4", montant: "#b9bcbf", cloison: "#9cc9bb",
+      lampe: "neon_rond", lumiere: "rgba(255,240,205,A)", forceNuit: 0.8, enseigneInterieure: "#ff7fa8",
+      nuances: [["#2f3433", "damier"], ["#a8d5c7", "vert d'eau"], ["#e0b13a", "moutarde"], ["#d2453a", "formica rouge"], ["#c9c9c4", "chrome"]],
+      jeu: "Très reconnaissable et drôle, chaque commerce a sa couleur. Mais les couleurs vives des murs se battent avec les repères des camps.",
+      accord: "Plus « carte postale » que la ville : à réserver à quelques lieux (bar de la plage, snack) pour éviter l'effet décor de film.",
+      autres: "Banque : difficile à rendre sérieuse. Commissariat : ne convient pas. Yacht : possible (années 60 chic).",
+      effort: "Faible : couleurs unies, peu de textures ; le néon rond est une forme simple." },
+    { id: "c", lettre: "C", nom: "Moderne clair",
+      idee: "Grandes dalles grises, murs blancs, bois clair, lignes de lumière blanche. La boutique récente d'une ville d'aujourd'hui.",
+      sol: "dalles", solPas: 1.0, solA: "#cfcdc6", solJoint: "rgba(120,115,105,.35)",
+      murHaut: "#f3f1ec", murBas: "#c9a579", soubassement: 1.2, motifMur: "lambris", bandeau: null,
+      porte: "#d9d4ca", cadre: "#222", cadreFond: "#ece8df", meuble: "#c9a579", plan: "#f6f4ef", presentoir: "#2b2b2b", etagere: "#f6f4ef",
+      machine: "#3a3a3a", facadeComptoir: "#c9a579", dessusComptoir: "#f6f4ef", grattage: "#7fa7c9", assise: "#2b2b2b", table: "#f6f4ef",
+      piedTable: "#2b2b2b", presse: "#c9a579", plante: true, tenueGerant: "#4d5a4a", socle: "#bdb8ad", montant: "#2b2b2b", cloison: "#ece9e2",
+      lampe: "led_lignes", lumiere: "rgba(255,248,232,A)", forceNuit: 0.55, vitreComptoir: true,
+      nuances: [["#cfcdc6", "dalles grises"], ["#f3f1ec", "blanc"], ["#c9a579", "chêne clair"], ["#2b2b2b", "métal noir"], ["#fff8e6", "lumière blanche"]],
+      jeu: "Très lisible, éclairé partout : on voit tout de la rue. Peu d'ombres, donc peu d'endroits où se cacher la nuit.",
+      accord: "Va avec la zone commerciale et le quartier d'affaires ; plus froid que le reste de la ville.",
+      autres: "Banque : naturel (verre, blanc, bois). Commissariat : très bien. Yacht : bien (blanc et bois).",
+      effort: "Faible : surfaces simples ; risque de paraître vide et « catalogue »." },
+    { id: "d", lettre: "D", nom: "Béton et néon",
+      idee: "Béton ciré, carreaux de métro blancs, comptoir en tôle avec vitre de protection, rideau de fer ; néons froids. Le commerce de cité, un peu rude.",
+      sol: "beton", solPas: 1.25, solA: "#8e8b86", solJoint: "rgba(60,58,55,.18)",
+      murHaut: "#b9b3a8", murBas: "#ebe8e1", soubassement: 1.6, motifMur: "metro", bandeau: "#5c6b5a",
+      porte: "#5d6266", cadre: "#3a3d40", cadreFond: "#e8e2d4", meuble: "#3a3d40", plan: "#a7aaac", presentoir: "#2b2d2f", etagere: "#7d8285",
+      machine: "#a7aaac", facadeComptoir: "#4a4e52", dessusComptoir: "#a7aaac", grattage: "#d6c35a", assise: "#5c6b5a", table: "#a7aaac",
+      piedTable: "#2b2d2f", presse: "#5d6266", plante: false, tenueGerant: "#7b2f32", socle: "#6d6f70", montant: "#3a3d40", cloison: "#aaa59b",
+      lampe: "neon_tubes", lumiere: "rgba(225,255,240,A)", forceNuit: 0.6, vitreComptoir: true, rideau: true, enseigneInterieure: "#5fe08a",
+      nuances: [["#8e8b86", "béton ciré"], ["#ebe8e1", "carreaux de métro"], ["#4a4e52", "tôle"], ["#5c6b5a", "vert sapin"], ["#e1fff0", "néon froid"]],
+      jeu: "Ambiance de nuit forte, contrastes nets ; la vitre du comptoir et le rideau de fer racontent le risque. De jour, plus terne.",
+      accord: "Va avec la Cité Nord et le port ; trop dur pour le centre et les villages.",
+      autres: "Banque : non. Commissariat : oui (cellules, scellés). Entrepôt : parfait. Yacht : non.",
+      effort: "Moyen : béton et carreaux à peindre ; néons simples." }
+  ];
+
+  var grille = document.getElementById("grille"), toiles = [], deNuit = false;
+  STYLES.forEach(function (st) {
+    var a = document.createElement("article");
+    a.setAttribute("aria-labelledby", "t-" + st.id);
+    var n = st.nuances.map(function (p) { return '<span><i style="background:' + p[0] + '"></i>' + p[1] + "</span>"; }).join("");
+    a.innerHTML = '<div class="tete"><span class="lettre">' + st.lettre + '</span><h2 id="t-' + st.id + '">' + st.nom + "</h2></div>" +
+      '<p class="idee">' + st.idee + "</p>" +
+      '<canvas class="iso" width="640" height="470" role="img" aria-label="Bar-tabac en coupe, style ' + st.nom + '"></canvas>' +
+      '<div class="nuances">' + n + "</div>" +
+      "<dl><dt>Pour le jeu</dt><dd>" + st.jeu + "</dd><dt>Avec la ville</dt><dd>" + st.accord + "</dd><dt>Autres lieux</dt><dd>" + st.autres +
+      "</dd><dt>Travail</dt><dd>" + st.effort + "</dd></dl>";
+    grille.appendChild(a);
+    toiles.push([a.querySelector("canvas"), st]);
+  });
+  function tout() { toiles.forEach(function (t) { dessiner(t[0], t[1], deNuit); }); }
+  document.getElementById("b-jour").addEventListener("click", function () { deNuit = false; this.setAttribute("aria-pressed", "true");
+    document.getElementById("b-nuit").setAttribute("aria-pressed", "false"); tout(); });
+  document.getElementById("b-nuit").addEventListener("click", function () { deNuit = true; this.setAttribute("aria-pressed", "true");
+    document.getElementById("b-jour").setAttribute("aria-pressed", "false"); tout(); });
+  tout();
+
+  // ---------------------------------------------------------------- le plan de jeu vu de dessus
+  (function plan() {
+    var cv = document.getElementById("c-plan"), g = cv.getContext("2d"), K = 44, X0 = 76, Y0 = 52;
+    function P(x, y) { return [X0 + x * K, Y0 + y * K]; }
+    function rect(x, y, w, h, fond, trait) { var p = P(x, y); g.fillStyle = fond; g.fillRect(p[0], p[1], w * K, h * K);
+      if (trait) { g.strokeStyle = trait; g.lineWidth = 1.2; g.strokeRect(p[0], p[1], w * K, h * K); } }
+    function num(n, x, y) { var p = P(x, y); g.fillStyle = "#1f4fb8"; g.beginPath(); g.arc(p[0], p[1], 11, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff"; g.font = "700 14px 'Barlow Condensed', Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, p[0], p[1] + 1); }
+    function texte(s, x, y, c) { var p = P(x, y); g.fillStyle = c || "#5b5f68"; g.font = "600 12px 'IBM Plex Sans', Arial"; g.textAlign = "left";
+      g.textBaseline = "alphabetic"; g.fillText(s, p[0], p[1]); }
+    function trait(x1, y1, x2, y2, c, l) { var p = P(x1, y1), q = P(x2, y2); g.strokeStyle = c; g.lineWidth = l || 6; g.beginPath();
+      g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+    g.fillStyle = "#f6f1e6"; g.fillRect(0, 0, cv.width, cv.height);
+    rect(0, 7.5, 10.2, 1.5, "#e2dccf"); rect(10.2, 0, 1.3, 9.0, "#e2dccf");                   // trottoirs
+    texte("trottoir (la rue)", 0.2, 8.6, "#8a8378");
+    rect(-1.4, -0.2, 1.2, 7.9, "#ddd6c8");
+    var t = P(-0.95, 4.2); g.save(); g.translate(t[0], t[1]); g.rotate(-Math.PI / 2); g.fillStyle = "#8a8378";
+    g.font = "600 13px 'IBM Plex Sans', Arial"; g.fillText("ruelle", 0, 0); g.restore();
+    rect(0, 0, 10, 7.5, "#fbf7ee");                                                            // la salle
+    var a = P(0, 0), b = P(10, 7.5); g.strokeStyle = "#3a3633"; g.lineWidth = 5; g.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    trait(0.2, 7.5, 7.6, 7.5, "#9fd0e6"); trait(10, 2.8, 10, 7.3, "#9fd0e6");                 // vitrines
+    trait(7.8, 7.5, 9.2, 7.5, "#fbf7ee"); trait(0, 0.7, 0, 1.8, "#fbf7ee");                     // entrée 1,40 m, porte de service 1,10 m
+    rect(7.4, 0, 2.6, 2.4, "#ebe3d4");                                                         // bureau
+    trait(7.4, 0, 7.4, 1.0, "#8a7a62", 3); trait(7.4, 2.1, 7.4, 2.4, "#8a7a62", 3); trait(7.4, 2.4, 10, 2.4, "#8a7a62", 3);
+    texte("bureau", 8.0, 1.5); rect(9.25, 0.15, 0.6, 0.55, "#3a3d40");                        // coffre
+    rect(1.2, 0, 6.0, 0.6, "#cbb89a", "#8a7a62"); rect(1.25, 0, 2.8, 0.32, "#9a6f4f");      // meuble arrière, tabac
+    rect(2.0, 2.4, 5.4, 0.7, "#b48d63", "#7a5a3a"); rect(2.6, 2.45, 0.45, 0.4, "#2d2f33");   // comptoir, caisse
+    [2.6, 3.7, 4.8, 5.9, 7.0].forEach(function (x) { var c = P(x, 3.45); g.fillStyle = "#c7bba6"; g.beginPath(); g.arc(c[0], c[1], 0.19 * K, 0, Math.PI * 2); g.fill(); });
+    [1.6, 3.9, 6.2].forEach(function (x) { var c = P(x, 6.5); g.fillStyle = "#e6dccb"; g.beginPath(); g.arc(c[0], c[1], 0.36 * K, 0, Math.PI * 2);
+      g.fill(); g.strokeStyle = "#9a8f7e"; g.lineWidth = 1; g.stroke(); });
+    rect(9.2, 3.2, 0.6, 0.9, "#d1c6b2", "#9a8f7e");
+    // chemin principal (2,00 m au moins) : entrée → comptoir → passage → porte de service
+    g.save(); g.setLineDash([6, 5]);
+    trait(8.5, 7.2, 8.5, 4.9, "#f26a1b", 2); trait(8.5, 4.9, 1.0, 4.9, "#f26a1b", 2); trait(1.0, 4.9, 1.0, 1.25, "#f26a1b", 2); trait(1.0, 1.25, 0.15, 1.25, "#f26a1b", 2);
+    g.restore();
+    texte("chemin principal : 2,0 m et plus", 4.4, 4.7, "#c4551a");
+    texte("derrière le comptoir : 1,8 m", 3.2, 1.95);
+    // champ de vue d'un policier dans la rue, à travers la vitrine
+    var o = P(5.2, 8.8), c1 = P(2.0, 2.6), c2 = P(7.2, 2.6);
+    g.fillStyle = "rgba(31,79,184,.12)"; g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(c1[0], c1[1]); g.lineTo(c2[0], c2[1]); g.closePath(); g.fill();
+    g.fillStyle = "#1f4fb8"; g.beginPath(); g.arc(o[0], o[1], 8, 0, Math.PI * 2); g.fill();
+    texte("policier", 5.5, 8.85, "#1f4fb8");
+    // échelle
+    var e0 = P(0, -0.7), e1 = P(5, -0.7); g.strokeStyle = "#5b5f68"; g.lineWidth = 2; g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.stroke();
+    texte("5 m", 0, -0.85);
+    num(1, 8.5, 7.5); num(2, 4.0, 7.5); num(3, 2.85, 2.75); num(4, 3.9, 2.4); num(5, 2.6, 0.3); num(6, 9.0, 0.9); num(7, 0, 1.25); num(8, 0.35, 2.6); num(9, 3.9, 5.9);
+  })();
+
+  document.getElementById("texte-reco").textContent =
+    "A, « Midi chaleureux », comme base de tous les intérieurs : c'est le plus proche de la ville et de tes images, et le plus lisible pour repérer les camps. " +
+    "Les lieux de la Cité Nord, du port et le commissariat (cellules, scellés) prennent des touches de D (carreaux, néons, rideau de fer) ; " +
+    "la banque, la bijouterie et le yacht, une version chic de A (marbre clair, laiton). Ainsi les lieux ne se ressemblent pas tous, sans changer de style.";
+})();
+</script>
+</body>
+</html>

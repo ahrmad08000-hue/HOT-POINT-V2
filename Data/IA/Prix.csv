@@ -1,0 +1,5 @@
+Name,entree,sortie,lecture_cache,ecriture_cache_5min,ecriture_cache_1h,lot_entree,lot_sortie,au_dela_jetons,date_releve
+claude-haiku-5-5,0.10,0.50,0.01,0.125,0.20,0.05,0.25,100000,2026-11-06
+claude-haiku-5-5_au_dela,0.50,2.50,0.05,0.625,1.00,0.25,1.25,0,2026-11-06
+claude-sonnet-5-5,2.00,10.00,0.10,2.50,4.00,1.00,5.00,0,2026-11-06
+claude-opus-5-5,4.00,20.00,0.20,5.00,8.00,2.00,10.00,0,2026-11-06

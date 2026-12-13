@@ -1,0 +1,101 @@
+// Essais automatiques de l'heure et de la météo de la ville neuve (fiche TM3, TM3g « heure et météo ») :
+//   HotPoint.TM3.Ciel.Soleil   : lever et coucher à l'horizon, midi plein sud et haut, la nuit sous l'horizon, aucun saut
+//   HotPoint.TM3.Ciel.Heure    : l'heure avance au rythme d'une journée en 48 minutes et repasse par minuit
+//   HotPoint.TM3.Ciel.Horloge  : le texte de l'horloge à l'écran (« 21:34 », minuit = 00:00)
+//   HotPoint.TM3.Ciel.Meteos   : Meteo.csv se lit (5 météos, mêmes chiffres que les valeurs de repli) ; le mélange va de A à B
+// Le serveur décide : toutes les machines calculent la même heure et la même météo à partir des mêmes propriétés répliquées
+// (ces fonctions sont pures : mêmes entrées, même résultat).
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_AUTOMATION_TESTS && WITH_EDITOR
+
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "VilleNeuve/HotPointCiel.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielSoleil, "HotPoint.TM3.Ciel.Soleil",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielSoleil::RunTest(const FString& Parameters)
+{
+	float E = 0.f, A = 0.f;
+	AHotPointCiel::PositionSoleil(6.5f, E, A);
+	TestTrue(TEXT("lever : à l'horizon"), FMath::Abs(E) < 0.01f);
+	TestTrue(TEXT("lever : à l'est"), A > 90.f && A < 130.f);
+	AHotPointCiel::PositionSoleil(13.5f, E, A);
+	TestTrue(TEXT("midi et demi : haut"), E > 60.f);
+	TestTrue(TEXT("midi et demi : plein sud"), FMath::Abs(A - 180.f) < 1.f);
+	AHotPointCiel::PositionSoleil(20.5f, E, A);
+	TestTrue(TEXT("coucher : à l'horizon"), FMath::Abs(E) < 0.01f);
+	TestTrue(TEXT("coucher : à l'ouest-sud-ouest, sur la mer"), A > 230.f && A < 270.f);
+	AHotPointCiel::PositionSoleil(2.f, E, A);
+	TestTrue(TEXT("nuit : sous l'horizon"), E < -10.f);
+	float Avant = 0.f, Az = 0.f;
+	AHotPointCiel::PositionSoleil(0.f, Avant, Az);
+	for (int32 k = 1; k <= 24 * 60; ++k)
+	{
+		float Ek = 0.f;
+		AHotPointCiel::PositionSoleil(k / 60.f, Ek, Az);
+		if (!TestTrue(FString::Printf(TEXT("aucun saut à %d min"), k), FMath::Abs(Ek - Avant) < 0.6f))
+		{
+			break;
+		}
+		Avant = Ek;
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielHeure, "HotPoint.TM3.Ciel.Heure",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielHeure::RunTest(const FString& Parameters)
+{
+	TestTrue(TEXT("au départ"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(18.5f, 100.0, 100.0, 48.f), 18.5f, 1e-4f));
+	TestTrue(TEXT("2 minutes réelles = 1 heure"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(18.5f, 100.0, 220.0, 48.f), 19.5f, 1e-3f));
+	TestTrue(TEXT("passe minuit"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(23.f, 0.0, 240.0, 48.f), 1.f, 1e-3f));
+	TestTrue(TEXT("une journée en 48 minutes"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(7.f, 0.0, 48.0 * 60.0, 48.f), 7.f, 1e-3f));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielMeteos, "HotPoint.TM3.Ciel.Meteos",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielMeteos::RunTest(const FString& Parameters)
+{
+	FString Csv;
+	TestTrue(TEXT("Meteo.csv présent"), FFileHelper::LoadFileToString(Csv, *(FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Meteo.csv"))));
+	const TArray<FHotPointMeteo> Lues = AHotPointCiel::LireMeteos(Csv);
+	const TArray<FHotPointMeteo> Repli = AHotPointCiel::MeteosParDefaut();
+	TestEqual(TEXT("5 météos"), Lues.Num(), 5);
+	for (int32 i = 0; i < FMath::Min(Lues.Num(), Repli.Num()); ++i)
+	{
+		TestEqual(TEXT("même nom que le repli"), Lues[i].Nom, Repli[i].Nom);
+		TestTrue(TEXT("même pluie que le repli"), FMath::IsNearlyEqual(Lues[i].Pluie, Repli[i].Pluie));
+		TestTrue(TEXT("même brume que le repli"), FMath::IsNearlyEqual(Lues[i].Brume, Repli[i].Brume));
+		TestTrue(TEXT("même exposition que le repli"), FMath::IsNearlyEqual(Lues[i].Exposition, Repli[i].Exposition));
+		TestTrue(TEXT("même gris que le repli"), FMath::IsNearlyEqual(Lues[i].Gris, Repli[i].Gris));
+	}
+	if (Repli.Num() >= 3)
+	{
+		const FHotPointMeteo M0 = FHotPointMeteo::Melange(Repli[0], Repli[2], 0.f);
+		const FHotPointMeteo M1 = FHotPointMeteo::Melange(Repli[0], Repli[2], 1.f);
+		const FHotPointMeteo Mi = FHotPointMeteo::Melange(Repli[0], Repli[2], 0.5f);
+		TestTrue(TEXT("mélange à 0 : A"), FMath::IsNearlyEqual(M0.Pluie, Repli[0].Pluie));
+		TestTrue(TEXT("mélange à 1 : B"), FMath::IsNearlyEqual(M1.Pluie, Repli[2].Pluie));
+		TestTrue(TEXT("mélange à 0,5 : entre les deux"), Mi.Brume > Repli[0].Brume && Mi.Brume < Repli[2].Brume);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielHorloge, "HotPoint.TM3.Ciel.Horloge",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielHorloge::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("21 h 34"), AHotPointCiel::TexteHeure(21.f + 34.f / 60.f + 0.001f), FString(TEXT("21:34")));
+	TestEqual(TEXT("minuit"), AHotPointCiel::TexteHeure(0.f), FString(TEXT("00:00")));
+	TestEqual(TEXT("juste avant minuit"), AHotPointCiel::TexteHeure(23.999f), FString(TEXT("23:59")));
+	TestEqual(TEXT("24 h = minuit"), AHotPointCiel::TexteHeure(24.f), FString(TEXT("00:00")));
+	TestEqual(TEXT("le matin"), AHotPointCiel::TexteHeure(7.5f), FString(TEXT("07:30")));
+	TestEqual(TEXT("après minuit (26 h)"), AHotPointCiel::TexteHeure(26.25f), FString(TEXT("02:15")));
+	return true;
+}
+
+#endif

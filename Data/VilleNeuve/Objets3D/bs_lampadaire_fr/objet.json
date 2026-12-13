@@ -1,0 +1,60 @@
+{
+ "source": {
+  "id": 28419,
+  "titre": "French Style Street Lamps",
+  "auteur": "jonsx",
+  "licence": "CC0",
+  "url": "https://blendswap.com/blend/28419",
+  "fichier": "28419_lampadaires/French Style Street Lamps.blend"
+ },
+ "attribution": "CC0 : pas d'obligation de citer (merci quand même à l'auteur)",
+ "glb": "Data/VilleNeuve/Objets3D/bs_lampadaire_fr/objet.glb",
+ "triangles": 4000,
+ "triangles_avant_allegement": 22878,
+ "sommets": 4214,
+ "dimensions_m": {
+  "x": 0.935,
+  "y": 1.167,
+  "z": 4.647
+ },
+ "avant": "+X",
+ "haut": "+Z",
+ "orientation": "+X : côté des deux lanternes portées par des bras (la troisième est au sommet du fût, sur l'origine)",
+ "origine": "fût du lampadaire sur (0, 0), base à z = 0",
+ "echelle_appliquee": 1.0,
+ "rotation_z_deg": -90,
+ "materiaux": [
+  {
+   "nom": "lampadaire_fr_fonte",
+   "metal": 0.6,
+   "rugosite": 0.4,
+   "couleur": "#1F2621"
+  },
+  {
+   "nom": "lampadaire_fr_verre",
+   "metal": 0.0,
+   "rugosite": 0.2,
+   "couleur": "#EDE6CF"
+  },
+  {
+   "nom": "lampadaire_fr_ampoule",
+   "metal": 0.0,
+   "rugosite": 0.5,
+   "couleur": "#FFD594"
+  }
+ ],
+ "materiaux_dans_glb": [
+  "lampadaire_fr_ampoule",
+  "lampadaire_fr_fonte",
+  "lampadaire_fr_verre"
+ ],
+ "retire": [
+  "Camera (camera)",
+  "Plane (mesh)",
+  "Spot (light)"
+ ],
+ "notes": [
+  "« ampoule » : à rendre lumineuse la nuit (émission dans Unreal) ; « verre » : verre dépoli des lanternes"
+ ],
+ "preparation": "Tools/ville_neuve/blendswap_preparer.py (Blender 5.2, sans exécuter les scripts du fichier)"
+}

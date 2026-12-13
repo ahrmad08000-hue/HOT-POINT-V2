@@ -1,0 +1,8 @@
+Name,armure,illegal,max,duree_s,description
+GILET_SERVICE,100,0,1,0,Gilet de service de la police (remis à chaque apparition)
+GILET_CIVIL_1,30,0,1,0,Gilet civil niveau 1
+GILET_CIVIL_2,50,0,1,0,Gilet civil niveau 2
+GILET_CIVIL_3,70,0,1,0,Gilet lourd militaire niveau 3
+GILET_POLICE_RECUP,50,1,1,0,Gilet de police récupéré sur un policier à terre (objet illégal tant qu'il n'est pas repeint)
+PLAQUE_RENFORCEE,10,0,5,0,Plaque renforcée permanente (+10 chacune ; 5 au plus)
+PLAQUE_RECHANGE,25,0,1,3,Plaque de rechange à usage unique (+25 en 3 s ; touche 4)

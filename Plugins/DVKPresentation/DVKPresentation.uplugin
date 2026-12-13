@@ -1,0 +1,15 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "DVK Presentation",
+	"Description": "Camera rig, controller/wheel force feedback and vehicle audio (engine layers, skids, shifts) driven by the settings of the original game.",
+	"Category": "Gameplay",
+	"CreatedBy": "",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{ "Name": "DVKPresentation", "Type": "Runtime", "LoadingPhase": "Default" }
+	]
+}

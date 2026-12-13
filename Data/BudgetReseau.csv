@@ -1,0 +1,5 @@
+classe,frequence,frequence_min,raison
+BP_RPG_Character,30,10,joueur du pack : 30 envois/s (Fortnite et Hunt : 20 a 30 pour les personnages) ; le tir est juge sur la position du serveur
+HotPointPersonnage,20,5,policier IA : 20 envois/s ; il court moins vite qu'un joueur et ne tire pas en courant
+BP_WeaponBack,5,1,arme portee dans le dos : accrochee au personnage, elle le suit par son attache
+BP_Connect_Weapon,5,1,arme en main : accrochee au personnage, elle le suit par son attache ; le tir passe par ses propres messages

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Fin de partie — voleur</title>
+<link rel="stylesheet" href="commun.css"><script src="commun.js"></script>
+<style>
+.bandeau{position:absolute;left:0;top:76px;width:1920px;height:164px;display:grid;grid-template-columns:560px 1fr 470px;background:linear-gradient(90deg,rgba(61,220,90,.22),rgba(11,15,26,.9) 40%,rgba(11,15,26,.9));border-bottom:1px solid var(--bord)}
+.k{position:absolute;top:248px;height:552px;background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;flex-direction:column}
+.l{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:17px}
+.l:last-child{border-bottom:0}
+.l .m{margin-left:auto;font:700 22px var(--titre);white-space:nowrap}
+.eqp{position:absolute;left:8px;right:8px;top:808px;height:192px;display:grid;grid-template-columns:repeat(4,1fr) 470px;gap:8px}
+.mb{background:var(--panneau-fort);border:1px solid var(--bord);border-radius:4px;display:flex;gap:12px;padding:12px;overflow:hidden;position:relative}
+.mb .av{width:90px;height:168px;border-radius:4px;overflow:hidden;background:#1B2233;display:flex;justify-content:center;align-items:flex-start;flex:none}
+.etat{font:700 22px var(--titre);letter-spacing:1.5px}
+</style></head>
+<body>
+<div class="ecran" id="e"></div>
+<script>
+coquille({camp:'voleur',bas:false,haut:{sansOnglets:'Bilan de la partie · Ville · 45:00',niveau:10,xp:'2 094 / 3 050 XP',xpPct:69,propre:'3 540',sale:'9 140'}});
+const e=document.getElementById('e');
+// courbe de chaleur de la partie (0 à 45 min, 0 à 100)
+const pts=[[0,0],[5,4],[6,12],[9,10],[14,22],[14.5,58],[17,72],[19,68],[22,52],[24,38],[27,30],[30,34],[30.5,0],[45,0]];
+const X=m=>20+m*9.6, Y=v=>212-v*1.9;
+let g=`<svg width="470" height="250" viewBox="0 0 470 250">`;
+[0,1,2,3].forEach(i=>g+=`<rect x="20" y="${Y((i+1)*25)}" width="432" height="${25*1.9}" fill="${['rgba(255,122,61,.05)','rgba(255,122,61,.09)','rgba(255,122,61,.14)','rgba(255,122,61,.2)'][i]}"/><text x="456" y="${Y(i*25+12.5)+5}" font-family="Bahnschrift Condensed" font-weight="700" font-size="14" fill="#8E99B0">${i+1}</text>`);
+g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')} L${X(45)} ${Y(0)} L20 ${Y(0)} Z" fill="rgba(255,122,61,.35)"/><path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" stroke="#FF7A3D" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`;
+[[6,'1'],[14.5,'2'],[17,'3'],[24,'4'],[30.5,'5']].forEach(([m,n])=>{const v=pts.find(p=>p[0]===m)[1]; g+=`<circle cx="${X(m)}" cy="${Y(v)}" r="11" fill="#0B0F1A" stroke="#fff" stroke-width="2"/><text x="${X(m)}" y="${Y(v)+5}" text-anchor="middle" font-family="Bahnschrift Condensed" font-weight="700" font-size="15" fill="#fff">${n}</text>`;});
+[0,10,20,30,40].forEach(m=>g+=`<text x="${X(m)}" y="236" text-anchor="middle" font-family="Bahnschrift" font-size="14" fill="#8E99B0">${m}:00</text><rect x="${X(m)-1}" y="214" width="2" height="6" fill="#8E99B0"/>`);
+[10,20,30].forEach(m=>g+=`<rect x="${X(m)-1}" y="20" width="2" height="192" fill="rgba(61,220,90,.35)"/>`);
+g+=`</svg>`;
+const mb=(type,num,coul,nom,etat,ec,lignes)=>`<div class="mb"><div class="av">${perso(type,330)}</div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:8px"><span class="membre" style="height:auto;padding:0;background:none"><span class="num" style="background:${coul}">${num}</span></span><b style="font-size:19px">${nom}</b></div><span class="etat" style="color:${ec}">${etat}</span>${lignes}</div></div>`;
+e.insertAdjacentHTML('beforeend',`
+<div class="bandeau">
+ <div style="display:flex;align-items:center;gap:18px;padding:0 24px">
+  <div style="width:96px;height:96px;border-radius:50%;background:var(--vert);display:flex;align-items:center;justify-content:center">${ic('check',60,'#0B0F1A')}</div>
+  <div><div class="titre vert" style="font-size:66px;line-height:.95;letter-spacing:3px">EXTRAIT !</div><div class="t2" style="font-size:19px">Point du port · départ de 30:00 · en voiture</div></div>
+ </div>
+ <div style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 30px">
+  <div class="ligne"><span class="titre" style="font-size:30px;letter-spacing:2px"><span class="chaud">VICTOIRE DES VOLEURS</span></span><span class="t2">le camp qui a le plus gros total gagne</span></div>
+  <div style="display:flex;height:34px;border-radius:4px;overflow:hidden;font:700 20px var(--titre)">
+   <div style="width:56.4%;background:var(--chaleur);color:#0B0F1A;display:flex;align-items:center;padding:0 12px;gap:8px">${ic('masque',20)} 9 450 $ extraits</div>
+   <div style="flex:1;background:var(--bleu);color:#0B0F1A;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;gap:8px">7 300 $ saisis et primes ${ic('insigne',20)}</div>
+  </div>
+ </div>
+ <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 20px;border-left:1px solid var(--bord)">
+  <div class="ligne"><span class="t2">Ta part du total</span><span class="chiffre" style="font-size:28px">2 340 $</span></div>
+  <div class="ligne"><span class="t2">Rang dans la partie</span><span class="chiffre" style="font-size:28px">2<span class="t3" style="font-size:18px"> / 7 voleurs</span></span></div>
+ </div>
+</div>
+
+<div class="k" style="left:8px;width:460px">
+ <div class="ph"><h3>${ic('sac',22,'#D9A441')}Butin extrait</h3><span class="chiffre sale" style="font-size:28px">2 340 $</span></div>
+ <div class="pc" style="padding-top:2px">
+  <div class="l">${ic('billet',26,'#D9A441')}<span>Billets</span><span class="t3" style="font-size:15px">supérette, distributeur</span><span class="m sale">1 290 $</span></div>
+  <div class="l">${ic('montre',26,'#E7C55A')}<span>Montre de luxe</span>${flammes(2,14)}<span class="m">650 $</span></div>
+  <div class="l">${ic('bijou',26,'#E7C55A')}<span>Lot de bijoux</span>${flammes(3,14)}<span class="m">400 $</span></div>
+  <div class="l">${ic('cle',26,'#C9D1E0')}<span>Badge d'accès · entrepôt</span><span class="m t3" style="font-size:18px">objet de coup</span></div>
+ </div>
+ <div class="pc" style="border-top:1px solid var(--bord)">
+  <div class="ligne"><span class="t2">Argent sale reçu</span><span class="chiffre sale" style="font-size:26px">+1 290 $</span></div>
+  <div class="ligne" style="margin-top:6px"><span class="t2">Objets chauds à écouler</span><span class="chiffre" style="font-size:22px">2 · 1 050 $</span></div>
+  <div class="ligne" style="margin-top:6px"><span class="t2">Contrat « libérer un allié »</span><span class="chiffre vert" style="font-size:22px">+300 $ propre</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord)">
+  <div class="titre rouge" style="font-size:19px;margin-bottom:6px">Utilisé pendant la partie · 350 $</div>
+  <div class="t2" style="font-size:16px;line-height:1.35">2 pansements, 1 auto-injecteur, la plaque de rechange. Tout le reste est revenu dans ta réserve.</div>
+ </div>
+</div>
+
+<div class="k" style="left:476px;width:500px">
+ <div class="ph"><h3>${ic('etoile',22,'#FFB020')}Expérience</h3><span class="chiffre ambre" style="font-size:28px">+2 754</span></div>
+ <div class="pc" style="padding-top:2px">
+  <div class="l"><span class="t2">Butin extrait · 1 XP pour 2 $</span><span class="m">1 170</span></div>
+  <div class="l"><span class="t2">Supérette sans alerte · bonus de moitié</span><span class="m">105</span></div>
+  <div class="l"><span class="t2">Extraction réussie</span><span class="m">300</span></div>
+  <div class="l"><span class="t2">Nox libéré à 0:41 de la fin</span><span class="m">200</span></div>
+  <div class="l"><span class="t2">Police semée au palier 3</span><span class="m">200</span></div>
+  <div class="l"><span class="t2">Temps en partie · 32 min</span><span class="m">320</span></div>
+  <div class="l"><span class="t2 chaud">Victoire du camp · +20 %</span><span class="m chaud">459</span></div>
+ </div>
+ <div class="pc" style="margin-top:auto;border-top:1px solid var(--bord);background:linear-gradient(90deg,rgba(255,176,32,.16),transparent)">
+  <div class="ligne"><div style="display:flex;align-items:center;gap:12px"><div class="hexa" style="width:58px;height:62px;font-size:30px">10</div><div><div class="titre ambre" style="font-size:30px;line-height:1">NIVEAU 10 !</div><div class="t2" style="font-size:16px">+1 point de compétence</div></div></div><div style="text-align:right;font-size:16px" class="t2">Fusil d'assaut au marché noir<br>Plafond 6 000 $ · +10 places</div></div>
+  <div class="barre" style="height:12px;margin-top:12px"><i style="width:69%;background:var(--ambre)"></i></div>
+  <div class="ligne t3" style="font-size:14px;margin-top:4px"><span>2 094 / 3 050 XP</span><span>niveau 11</span></div>
+ </div>
+</div>
+
+<div class="k" style="left:984px;width:440px">
+ <div class="ph"><h3>${ic('flamme',22,'#FF7A3D')}<span class="chaud">Ta chaleur</span></h3><span class="t3" style="font-size:15px">au plus : 72 · palier 3</span></div>
+ <div style="padding:8px 0 0 0">${g}</div>
+ <div class="pc" style="padding-top:2px;font-size:15px;display:flex;flex-direction:column;gap:5px" >
+  <div><b>1</b> <span class="t2">6:10 supérette crochetée, sans alerte</span></div>
+  <div><b>2</b> <span class="t2">14:30 bijouterie forcée : alarme</span></div>
+  <div><b>3</b> <span class="t2">17:00 poursuite, palier 3</span></div>
+  <div><b>4</b> <span class="t2">24:00 tenue changée en planque</span></div>
+  <div><b>5</b> <span class="t2">30:30 extrait : chaleur effacée</span></div>
+ </div>
+</div>
+
+<div class="k" style="right:8px;width:470px">
+ <div class="ph"><h3>${ic('cible',22,'#FF7A3D')}<span class="chaud">Ta prime</span></h3><span class="chiffre chaud" style="font-size:30px">1 450 $</span></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:8px">
+  <div class="ligne"><span class="t2">Avant la partie</span><span class="chiffre" style="font-size:22px">1 200 $</span></div>
+  <div class="ligne"><span class="t2">Extraction malgré la chasse</span><span class="chiffre chaud" style="font-size:22px">+250 $</span></div>
+  <div class="ligne"><span class="t2">Rang des recherchés</span><span class="chiffre" style="font-size:22px">n°3 → n°2</span></div>
+  <div class="t3" style="font-size:15px;line-height:1.3">Le policier qui t'arrêtera touchera ta prime. Plus tu montes, plus on te chasse.</div>
+ </div>
+ <div class="ph" style="border-top:1px solid var(--bord)"><h3>${ic('trophee',22,'#E7C55A')}<span style="color:#E7C55A">Récompenses</span></h3></div>
+ <div class="pc" style="display:flex;flex-direction:column;gap:10px">
+  <div class="l" style="border:0;padding:0">${ic('tatouage',30,'#E7C55A')}<div><b>Hirondelle débloquée</b><div class="t3" style="font-size:14px">Cavale 3 · tatouage</div></div><span class="m etiquette e-ambre" style="margin-left:auto">nouveau</span></div>
+  <div class="l" style="border:0;padding:0">${ic('cible',30,'#3DDC5A')}<div><b>Contrat terminé</b><div class="t3" style="font-size:14px">Libérer un allié menotté</div></div><span class="m vert" style="margin-left:auto">+300 $</span></div>
+  <div class="l" style="border:0;padding:0">${ic('plaqueauto',30,'#8E99B0')}<div><b>Plaque dorée</b><div class="t3" style="font-size:14px">Gros coups 3 · 69 %</div></div><span class="m t3" style="margin-left:auto">bientôt</span></div>
+ </div>
+</div>
+
+<div class="eqp">
+ ${mb('voleur','1','#FF7A3D','Toi','EXTRAIT','#3DDC5A','<span class="t2" style="font-size:15px">2 340 $ · +2 754 XP</span><span class="t3" style="font-size:14px">1 allié libéré</span>')}
+ ${mb('voleuse','2','#2F9BFF','Ibra_51','EXTRAITE','#3DDC5A','<span class="t2" style="font-size:15px">3 860 $ · +3 912 XP</span><span class="t3" style="font-size:14px">a semé 2 voitures de police</span>')}
+ ${mb('cagoule','3','#FFB020','Nox','ARRÊTÉ · 42:10','#FFB020','<span class="t2" style="font-size:15px">garde 10 % : 54 $ · +1 041 XP</span><span class="t3" style="font-size:14px">armes et gilet rendus</span>')}
+ <div class="mb" style="border-style:dashed;align-items:center;justify-content:center;color:var(--texte3)">Place libre</div>
+ <div style="display:flex;flex-direction:column;gap:8px">
+  <div class="bouton b-ambre" style="height:88px;font-size:34px;letter-spacing:3px">REJOUER ${ic('fleche',30)}</div>
+  <div style="display:flex;gap:8px"><div class="bouton b-creux" style="flex:1">Retour au salon</div><div class="bouton b-creux" style="flex:1">Receleur ${ic('flamme',18,'#FF7A3D')}</div></div>
+ </div>
+</div>
+<div class="bas" style="height:64px"><div class="aides"><span><span class="touche">Entrée</span>Rejouer avec l'équipe</span><span><span class="touche">Échap</span>Salon</span><span><span class="touche">R</span>Receleur</span><span><span class="touche">C</span>Compétences (1 point)</span><span><span class="touche">F2</span>Profil</span></div></div>
+`);
+</script>
+</body></html>

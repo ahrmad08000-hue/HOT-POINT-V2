@@ -1,0 +1,974 @@
+// L'heure et la météo de la ville neuve : voir HotPointCiel.h.
+// En-têtes 5.8 vérifiés : Engine/Classes/Components/DirectionalLightComponent.h, SkyLightComponent.h,
+// ExponentialHeightFogComponent.h (SetFogDensity), VolumetricCloudComponent.h (SetMaterial), Kismet/KismetMaterialLibrary.h.
+
+#include "VilleNeuve/HotPointCiel.h"
+
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/PostProcessVolume.h"
+#include "Engine/SkyLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Text/STextBlock.h"
+#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
+#include "HAL/IConsoleManager.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Engine/AssetManager.h"
+#include "Engine/Engine.h"
+#include "InputCoreTypes.h"
+#include "Engine/StreamableManager.h"
+#include "UObject/SoftObjectPath.h"
+#include "UObject/UnrealType.h"
+
+// la matière des nuages changée en jeu (instance dynamique) : coupée par défaut, elle fait planter la carte graphique (05/11)
+static TAutoConsoleVariable<int32> CVarNuagesDynamiques(TEXT("HotPoint.Ciel.NuagesDynamiques"), 0,
+	TEXT("1 : la couverture des nuages suit la météo (instance dynamique de la matière des nuages) ; 0 : nuages fixes"));
+
+// ---- ciel Good SKY (S15, 13/11) : pack du créateur, branché par les noms de ses réglages et fonctions (réflexion d'Unreal :
+// UObject::FindFunction, ProcessEvent, TFieldIterator ; Runtime/CoreUObject/Public/UObject/Object.h, UnrealType.h), sans
+// dépendance de compilation au pack. Mode 2 (par défaut) : il reçoit l'heure du serveur ; mode 1 : il suit notre soleil (essai du 13/11 : la nuit, il prend la lune pour le soleil et reste en plein jour).
+static TAutoConsoleVariable<int32> CVarGoodSky(TEXT("HotPoint.Ciel.GoodSky"), 2,
+	TEXT("Ciel Good SKY : 0 = ancien ciel (nuages en volume du moteur), 1 = Good SKY suit notre soleil, 2 = Good SKY reçoit l'heure du serveur"));
+static const TCHAR* CheminGoodSky = TEXT("/Game/GoodSkyV3/Blueprints/BP_GoodSkyV3.BP_GoodSkyV3_C");
+// rendu cartoon (S15, 13/11, consigne §16) : post-traitement /Game/HotPoint/Style/MI_PP_Toon (lumière en 3 tons doux, trait fin) posé
+// dans l'enveloppe de la carte de chaque machine qui dessine ; 0 = rendu normal ; changeable en pleine partie
+static TAutoConsoleVariable<int32> CVarToon(TEXT("HotPoint.Rendu.Toon"), 0,
+	TEXT("Rendu cartoon : 0 = normal, 1 = léger, 2 = moyen, 3 = fort (post-traitement MI_PP_Toon* et textures aplaties)"));
+static const TCHAR* CheminsToon[] = { TEXT(""), TEXT("/Game/HotPoint/Style/MI_PP_Toon.MI_PP_Toon"),
+	TEXT("/Game/HotPoint/Style/MI_PP_Toon_Moyen.MI_PP_Toon_Moyen"), TEXT("/Game/HotPoint/Style/MI_PP_Toon_Fort.MI_PP_Toon_Fort") };
+// la lumière des 8 images du créateur (S15, 13/11 au soir ; STYLE.md §1, consigne §17-§18) : fin d'après-midi dorée, soleil chaud
+// près de l'horizon, ombres violettes (lumière du ciel teintée), étalonnage doré (ombres froides, lumières chaudes), lumière rebondie
+// plus forte (Lumen), léger flou lumineux ; appliqué sur chaque machine qui dessine, changeable en pleine partie
+static TAutoConsoleVariable<int32> CVarLumiere(TEXT("HotPoint.Rendu.Lumiere"), 1,
+	TEXT("Lumière : 0 = celle d'avant le 13/11 au soir, 1 = la lumière dorée des 8 images du créateur"));
+// l'heure de départ de la partie (serveur) : 19 h = soleil à 20°, ombres longues (PositionSoleil) ; < 0 : celle posée sur la carte
+static TAutoConsoleVariable<float> CVarHeureDepart(TEXT("HotPoint.Ciel.HeureDepart"), 19.f,
+	TEXT("Heure de départ de la partie (serveur), 0-24 ; < 0 : celle posée sur la carte (HeureDeDepart)"));
+// dosages de la lumière dorée, réglables en pleine partie (S15, 13/11, 19 h 40 : 1er essai trop poussé, ciel magenta et image
+// orangée ; on règle en jeu, plusieurs versions dans un même lancement, sans recompiler)
+namespace HotPointLumiere
+{
+	static TAutoConsoleVariable<float> Saturation(TEXT("HotPoint.Lumiere.Saturation"), 1.08f, TEXT("Saturation de l'image (1 = neutre)"));
+	static TAutoConsoleVariable<float> Contraste(TEXT("HotPoint.Lumiere.Contraste"), 1.03f, TEXT("Contraste (1 = neutre)"));
+	static TAutoConsoleVariable<float> OmbresViolet(TEXT("HotPoint.Lumiere.OmbresViolet"), 0.06f, TEXT("Ombres tirées vers le violet (0 = neutre)"));
+	static TAutoConsoleVariable<float> LumieresChaud(TEXT("HotPoint.Lumiere.LumieresChaud"), 0.03f, TEXT("Lumières tirées vers l'or (0 = neutre)"));
+	static TAutoConsoleVariable<float> Bloom(TEXT("HotPoint.Lumiere.Bloom"), 0.8f, TEXT("Flou lumineux (bloom)"));
+	static TAutoConsoleVariable<float> Rebond(TEXT("HotPoint.Lumiere.Rebond"), 1.25f, TEXT("Lumière rebondie (Lumen, 1 = neutre)"));
+	static TAutoConsoleVariable<float> TempBas(TEXT("HotPoint.Lumiere.TempBas"), 4300.f, TEXT("Température du soleil à 5° (K)"));
+	static TAutoConsoleVariable<float> TempHaut(TEXT("HotPoint.Lumiere.TempHaut"), 6200.f, TEXT("Température du soleil à 50° et plus (K)"));
+	static TAutoConsoleVariable<float> CielViolet(TEXT("HotPoint.Lumiere.CielViolet"), 0.12f, TEXT("Lumière du ciel (ombres) tirée vers le violet, 0 à 0,5"));
+	static TAutoConsoleVariable<float> CielForce(TEXT("HotPoint.Lumiere.CielForce"), 1.35f, TEXT("Force de la lumière du ciel le jour (avant : 1,25)"));
+	static TAutoConsoleVariable<int32> NuagesMin(TEXT("HotPoint.Lumiere.NuagesMin"), 2, TEXT("Cran de nuages minimum de Good SKY"));
+	static TAutoConsoleVariable<float> DecalageCiel(TEXT("HotPoint.Lumiere.DecalageCiel"), -1.5f,
+		TEXT("Heures ajoutées à l'heure envoyée à Good SKY (négatif : ciel encore bleu quand le soleil est déjà bas)"));
+}
+// textures aplaties par niveau (moins de grain photo sur le bitume et les murs ; Engine/Private/Texture2D.cpp l.81)
+// 13/11 14 h 50 : ramené à 0 : l'aplatissement floutait aussi les masques de découpe des feuilles (arbres nus en 1600 x 900)
+static const float BiaisTexturesToon[] = { 0.f, 0.f, 0.f, 0.f };
+
+namespace HotPointGoodSky
+{
+	/** Appelle la fonction Nom de l'objet si elle existe ; Valeur va dans son premier paramètre d'entrée (nombre, octet ou
+	 *  énumération ; ignorée sans paramètre). Vrai si la fonction existe. */
+	static bool Appeler(UObject* Objet, const TCHAR* Nom, double Valeur = 0.0)
+	{
+		UFunction* F = Objet ? Objet->FindFunction(FName(Nom)) : nullptr;
+		if (!F)
+		{
+			return false;
+		}
+		TArray<uint8> Params;
+		Params.SetNumZeroed(FMath::Max<int32>(F->ParmsSize, 1));
+		bool bRempli = false;
+		for (TFieldIterator<FProperty> It(F); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
+		{
+			It->InitializeValue_InContainer(Params.GetData());
+			if (bRempli || It->HasAnyPropertyFlags(CPF_ReturnParm | CPF_OutParm))
+			{
+				continue;
+			}
+			void* Ptr = It->ContainerPtrToValuePtr<void>(Params.GetData());
+			if (FEnumProperty* E = CastField<FEnumProperty>(*It))
+			{
+				E->GetUnderlyingProperty()->SetIntPropertyValue(Ptr, static_cast<int64>(Valeur));
+				bRempli = true;
+			}
+			else if (FNumericProperty* Num = CastField<FNumericProperty>(*It))
+			{
+				if (Num->IsFloatingPoint()) { Num->SetFloatingPointPropertyValue(Ptr, Valeur); }
+				else { Num->SetIntPropertyValue(Ptr, static_cast<int64>(Valeur)); }
+				bRempli = true;
+			}
+			else if (FBoolProperty* B = CastField<FBoolProperty>(*It))
+			{
+				B->SetPropertyValue(Ptr, Valeur != 0.0);
+				bRempli = true;
+			}
+		}
+		Objet->ProcessEvent(F, Params.GetData());
+		for (TFieldIterator<FProperty> It(F); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
+		{
+			It->DestroyValue_InContainer(Params.GetData());
+		}
+		return true;
+	}
+
+	/** L'énumération du premier paramètre d'entrée de la fonction Nom (nulle si elle n'en a pas). */
+	static UEnum* EnumDe(UObject* Objet, const TCHAR* Nom)
+	{
+		UFunction* F = Objet ? Objet->FindFunction(FName(Nom)) : nullptr;
+		if (!F)
+		{
+			return nullptr;
+		}
+		for (TFieldIterator<FProperty> It(F); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
+		{
+			if (const FEnumProperty* E = CastField<FEnumProperty>(*It)) { return E->GetEnum(); }
+			if (const FByteProperty* B = CastField<FByteProperty>(*It)) { return B->Enum; }
+		}
+		return nullptr;
+	}
+
+	/** L'indice de la première valeur dont le nom affiché contient l'un des mots (sans casse) ; -1 sinon. */
+	static int32 Chercher(const UEnum* E, std::initializer_list<const TCHAR*> Mots)
+	{
+		for (int32 I = 0; E && I < E->NumEnums() - 1; ++I)
+		{
+			const FString Affiche = E->GetDisplayNameTextByIndex(I).ToString();
+			for (const TCHAR* Mot : Mots)
+			{
+				if (Affiche.Contains(Mot, ESearchCase::IgnoreCase)) { return I; }
+			}
+		}
+		return -1;
+	}
+
+	static FString Valeurs(const UEnum* E)
+	{
+		FString T;
+		for (int32 I = 0; E && I < E->NumEnums() - 1; ++I)
+		{
+			T += FString::Printf(TEXT("%s%d=%s"), I ? TEXT(", ") : TEXT(""), I, *E->GetDisplayNameTextByIndex(I).ToString());
+		}
+		return T;
+	}
+}
+
+namespace HotPointCiel
+{
+	static constexpr float Lever = 6.5f;
+	static constexpr float Coucher = 20.5f;
+	static constexpr float HauteurMidi = 62.f;
+	static constexpr float ProfondeurNuit = 30.f;
+}
+
+FHotPointMeteo FHotPointMeteo::Melange(const FHotPointMeteo& A, const FHotPointMeteo& B, float T)
+{
+	const float U = FMath::Clamp(T, 0.f, 1.f);
+	FHotPointMeteo M = U < 0.5f ? A : B;
+	M.Nuages = FMath::Lerp(A.Nuages, B.Nuages, U);
+	M.DensiteNuages = FMath::Lerp(A.DensiteNuages, B.DensiteNuages, U);
+	M.Brume = FMath::Lerp(A.Brume, B.Brume, U);
+	M.Soleil = FMath::Lerp(A.Soleil, B.Soleil, U);
+	M.Ciel = FMath::Lerp(A.Ciel, B.Ciel, U);
+	M.Pluie = FMath::Lerp(A.Pluie, B.Pluie, U);
+	M.Humidite = FMath::Lerp(A.Humidite, B.Humidite, U);
+	M.Eclairs = FMath::Lerp(A.Eclairs, B.Eclairs, U);
+	M.Exposition = FMath::Lerp(A.Exposition, B.Exposition, U);
+	M.Gris = FMath::Lerp(A.Gris, B.Gris, U);
+	return M;
+}
+
+AHotPointCiel::AHotPointCiel()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	bAlwaysRelevant = true;
+	SetNetUpdateFrequency(2.f);
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Racine"));
+	RideauPluie = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RideauPluie"));
+	RideauPluie->SetupAttachment(RootComponent);
+	RideauPluie->SetUsingAbsoluteLocation(true);
+	RideauPluie->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	RideauPluie->SetCastShadow(false);
+	RideauPluie->SetVisibility(false);
+	RideauPluie->SetWorldScale3D(FVector(30.f, 30.f, 40.f));     // cylindre du moteur (1 m) : 30 m de large, 40 m de haut
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylindre(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (Cylindre.Succeeded())
+	{
+		RideauPluie->SetStaticMesh(Cylindre.Object);
+	}
+}
+
+void AHotPointCiel::PositionSoleil(float Heure, float& Elevation, float& Azimut)
+{
+	using namespace HotPointCiel;
+	const float H = FMath::Fmod(FMath::Fmod(Heure, 24.f) + 24.f, 24.f);
+	const float Jour = Coucher - Lever;
+	if (H >= Lever && H <= Coucher)
+	{
+		const float T = (H - Lever) / Jour;
+		Elevation = HauteurMidi * FMath::Sin(PI * T);
+		Azimut = 110.f + 140.f * T;                                 // est-sud-est -> sud -> ouest-sud-ouest : il se couche sur la mer
+	}
+	else
+	{
+		const float Nuit = 24.f - Jour;
+		const float T = FMath::Fmod(H - Coucher + 24.f, 24.f) / Nuit;
+		Elevation = -ProfondeurNuit * FMath::Sin(PI * T);
+		Azimut = FMath::Fmod(250.f + 220.f * T, 360.f);              // par le nord, sous l'horizon
+	}
+}
+
+float AHotPointCiel::HeureA(float HeureRef, double TempsRef, double Maintenant, float MinutesJour)
+{
+	const double HeuresParSeconde = 24.0 / (FMath::Max(1.f, MinutesJour) * 60.0);
+	const double H = HeureRef + (Maintenant - TempsRef) * HeuresParSeconde;
+	return static_cast<float>(FMath::Fmod(FMath::Fmod(H, 24.0) + 24.0, 24.0));
+}
+
+TArray<FHotPointMeteo> AHotPointCiel::MeteosParDefaut()
+{
+	auto Une = [](const TCHAR* Nom, float Poids, float Nuages, float Densite, float Brume, float Soleil, float Ciel, float Pluie,
+		float Humidite, float Eclairs, float Min, float Max, float Exposition, float Gris)
+	{
+		FHotPointMeteo M;
+		M.Nom = Nom; M.Poids = Poids; M.Nuages = Nuages; M.DensiteNuages = Densite; M.Brume = Brume; M.Soleil = Soleil;
+		M.Ciel = Ciel; M.Pluie = Pluie; M.Humidite = Humidite; M.Eclairs = Eclairs; M.DureeMinH = Min; M.DureeMaxH = Max;
+		M.Exposition = Exposition; M.Gris = Gris;
+		return M;
+	};
+	return {
+		Une(TEXT("SOLEIL"), 5.f, -0.15f, 1.0f, 0.0026f, 1.0f, 1.0f, 0.f, 0.f, 0.f, 4.f, 10.f, 0.f, 0.f),   // moins laiteux (juges du 06/11)
+		Une(TEXT("NUAGEUX"), 3.f, 0.35f, 1.2f, 0.008f, 0.5f, 0.75f, 0.f, 0.f, 0.f, 2.f, 5.f, -0.5f, 0.55f),
+		Une(TEXT("PLUIE"), 2.f, 0.6f, 1.5f, 0.018f, 0.22f, 0.5f, 0.7f, 1.f, 0.f, 1.5f, 4.f, -1.1f, 0.9f),
+		Une(TEXT("ORAGE"), 1.f, 0.8f, 1.8f, 0.025f, 0.12f, 0.35f, 1.f, 1.f, 1.f, 1.f, 2.5f, -1.7f, 1.f),
+		Une(TEXT("BROUILLARD"), 1.f, 0.25f, 1.0f, 0.09f, 0.4f, 0.7f, 0.f, 0.3f, 0.f, 1.f, 3.f, -0.3f, 0.6f),
+	};
+}
+
+TArray<FHotPointMeteo> AHotPointCiel::LireMeteos(const FString& Csv)
+{
+	TArray<FHotPointMeteo> Sortie;
+	TArray<FString> Lignes;
+	Csv.ParseIntoArrayLines(Lignes, true);
+	if (Lignes.Num() < 2)
+	{
+		return Sortie;
+	}
+	TArray<FString> Tete;
+	Lignes[0].ParseIntoArray(Tete, TEXT(","), false);
+	for (int32 i = 1; i < Lignes.Num(); ++i)
+	{
+		TArray<FString> V;
+		Lignes[i].ParseIntoArray(V, TEXT(","), false);
+		if (V.Num() != Tete.Num() || V[0].IsEmpty())
+		{
+			continue;
+		}
+		auto Lire = [&](const TCHAR* Col, float Defaut)
+		{
+			const int32 k = Tete.IndexOfByKey(FString(Col));
+			return k == INDEX_NONE ? Defaut : FCString::Atof(*V[k]);
+		};
+		FHotPointMeteo M;
+		M.Nom = FName(*V[0].TrimStartAndEnd());
+		M.Poids = Lire(TEXT("poids"), 1.f);
+		M.Nuages = Lire(TEXT("nuages"), 0.f);
+		M.DensiteNuages = Lire(TEXT("densite_nuages"), 1.f);
+		M.Brume = Lire(TEXT("brume"), 0.0045f);
+		M.Soleil = Lire(TEXT("soleil"), 1.f);
+		M.Ciel = Lire(TEXT("ciel"), 1.f);
+		M.Pluie = Lire(TEXT("pluie"), 0.f);
+		M.Humidite = Lire(TEXT("humidite"), 0.f);
+		M.Eclairs = Lire(TEXT("eclairs"), 0.f);
+		M.DureeMinH = Lire(TEXT("duree_min_h"), 2.f);
+		M.DureeMaxH = Lire(TEXT("duree_max_h"), 6.f);
+		M.Exposition = Lire(TEXT("exposition"), 0.f);
+		M.Gris = Lire(TEXT("gris"), 0.f);
+		Sortie.Add(M);
+	}
+	return Sortie;
+}
+
+void AHotPointCiel::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AHotPointCiel, HeureReference);
+	DOREPLIFETIME(AHotPointCiel, TempsReference);
+	DOREPLIFETIME(AHotPointCiel, MeteoAvant);
+	DOREPLIFETIME(AHotPointCiel, MeteoApres);
+	DOREPLIFETIME(AHotPointCiel, DebutTransition);
+	DOREPLIFETIME(AHotPointCiel, ProchainChangement);
+	DOREPLIFETIME(AHotPointCiel, DureeTransition);
+}
+
+double AHotPointCiel::Maintenant() const
+{
+	const UWorld* Monde = GetWorld();
+	if (!Monde)
+	{
+		return 0.0;
+	}
+	const AGameStateBase* Etat = Monde->GetGameState();
+	return Etat ? Etat->GetServerWorldTimeSeconds() : Monde->GetTimeSeconds();
+}
+
+float AHotPointCiel::HeureActuelle() const
+{
+	return HeureA(HeureReference, TempsReference, Maintenant(), MinutesParJour);
+}
+
+FString AHotPointCiel::TexteHeure(float Heure)
+{
+	const int32 Minutes = FMath::FloorToInt(FMath::Fmod(FMath::Fmod(Heure, 24.f) + 24.f, 24.f) * 60.f) % (24 * 60);
+	return FString::Printf(TEXT("%02d:%02d"), Minutes / 60, Minutes % 60);
+}
+
+void AHotPointCiel::PoserHorloge()
+{
+	UWorld* Monde = GetWorld();
+	if (Horloge.IsValid() || !Monde || !Monde->IsGameWorld() || GetNetMode() == NM_DedicatedServer || !FSlateApplication::IsInitialized())
+	{
+		return;
+	}
+	UGameViewportClient* Vue = Monde->GetGameViewport();
+	if (!Vue)
+	{
+		return;
+	}
+	TWeakObjectPtr<AHotPointCiel> Moi(this);
+	Horloge = SNew(SBox)
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Top)
+		.Padding(FMargin(0.f, 22.f, 34.f, 0.f))
+		.Visibility(EVisibility::HitTestInvisible)
+		[
+			SNew(STextBlock)
+			.Text_Lambda([Moi]() { return FText::FromString(Moi.IsValid() ? TexteHeure(Moi->HeureActuelle()) : FString()); })
+			.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 26))
+			.ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.92f))
+			.ShadowOffset(FVector2D(1.5f, 1.5f))
+			.ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.65f))
+		];
+	Vue->AddViewportWidgetContent(Horloge.ToSharedRef(), 8);
+}
+
+void AHotPointCiel::RetirerHorloge()
+{
+	if (!Horloge.IsValid())
+	{
+		return;
+	}
+	if (UWorld* Monde = GetWorld())
+	{
+		if (UGameViewportClient* Vue = Monde->GetGameViewport())
+		{
+			Vue->RemoveViewportWidgetContent(Horloge.ToSharedRef());
+		}
+	}
+	Horloge.Reset();
+}
+
+void AHotPointCiel::EndPlay(const EEndPlayReason::Type Raison)
+{
+	RetirerHorloge();
+	if (GoodSky)
+	{
+		GoodSky->Destroy();
+		GoodSky = nullptr;
+	}
+	Super::EndPlay(Raison);
+}
+
+FHotPointMeteo AHotPointCiel::MeteoActuelle() const
+{
+	if (Meteos.Num() == 0)
+	{
+		return FHotPointMeteo();
+	}
+	const FHotPointMeteo& A = Meteos[FMath::Min<int32>(MeteoAvant, Meteos.Num() - 1)];
+	const FHotPointMeteo& B = Meteos[FMath::Min<int32>(MeteoApres, Meteos.Num() - 1)];
+	const float T = DureeTransition <= 0.f ? 1.f : static_cast<float>((Maintenant() - DebutTransition) / DureeTransition);
+	return FHotPointMeteo::Melange(A, B, FMath::SmoothStep(0.f, 1.f, T));
+}
+
+void AHotPointCiel::BeginPlay()
+{
+	Super::BeginPlay();
+	PoserHorloge();
+	PoserGoodSky();
+	FString Csv;
+	const FString Chemin = FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Meteo.csv");
+	if (FFileHelper::LoadFileToString(Csv, *Chemin))
+	{
+		Meteos = LireMeteos(Csv);
+	}
+	if (Meteos.Num() == 0)
+	{
+		Meteos = MeteosParDefaut();
+	}
+	if (HasAuthority())
+	{
+		const float HeureVoulue = CVarHeureDepart.GetValueOnGameThread();
+		HeureReference = HeureVoulue >= 0.f ? FMath::Fmod(HeureVoulue, 24.f) : HeureDeDepart;
+		TempsReference = Maintenant();
+		MeteoAvant = MeteoApres = 0;                                // on commence au soleil (la première ligne)
+		DureeTransition = DureeTransitionS;
+		DebutTransition = TempsReference - DureeTransitionS;
+		const FHotPointMeteo& M = Meteos[0];
+		ProchainChangement = TempsReference + FMath::FRandRange(M.DureeMinH, M.DureeMaxH) * 3600.0 * MinutesParJour / 1440.0;
+	}
+	if (Etalonnage)
+	{
+		BiaisDeBase = Etalonnage->Settings.AutoExposureBias;
+		ReglagesOrigine = Etalonnage->Settings;          // repère pour HotPoint.Rendu.Lumiere 0
+	}
+	if (Brume)
+	{
+		if (const UExponentialHeightFogComponent* B = Brume->FindComponentByClass<UExponentialHeightFogComponent>())
+		{
+			TeinteBrume = B->FogInscatteringLuminance;
+			LueurBrume = B->DirectionalInscatteringLuminance;
+		}
+	}
+	if (MatierePluie)
+	{
+		PluieDyn = UMaterialInstanceDynamic::Create(MatierePluie, this);
+		RideauPluie->SetMaterial(0, PluieDyn);
+	}
+	if (Nuages && CVarNuagesDynamiques.GetValueOnGameThread() != 0)
+	{
+		if (UVolumetricCloudComponent* C = Nuages->FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			if (UMaterialInterface* Mat = C->GetMaterial())
+			{
+				NuagesDyn = UMaterialInstanceDynamic::Create(Mat, this);
+				C->SetMaterial(NuagesDyn);
+			}
+		}
+	}
+	if (Nuages && !NuagesDyn)
+	{
+		if (const UVolumetricCloudComponent* C = Nuages->FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			NuagesClairs = C->GetMaterial();
+		}
+	}
+}
+
+void AHotPointCiel::ChoisirSuivante(double Quand)
+{
+	float Total = 0.f;
+	for (int32 i = 0; i < Meteos.Num(); ++i)
+	{
+		Total += i == MeteoApres ? 0.f : Meteos[i].Poids;
+	}
+	float Tirage = FMath::FRandRange(0.f, FMath::Max(Total, 0.001f));
+	uint8 Choix = MeteoApres;
+	for (int32 i = 0; i < Meteos.Num(); ++i)
+	{
+		if (i == MeteoApres)
+		{
+			continue;
+		}
+		Tirage -= Meteos[i].Poids;
+		if (Tirage <= 0.f)
+		{
+			Choix = static_cast<uint8>(i);
+			break;
+		}
+	}
+	MeteoAvant = MeteoApres;
+	MeteoApres = Choix;
+	DebutTransition = Quand;
+	DureeTransition = DureeTransitionS;
+	const FHotPointMeteo& M = Meteos[Choix];
+	ProchainChangement = Quand + FMath::FRandRange(M.DureeMinH, M.DureeMaxH) * 3600.0 * MinutesParJour / 1440.0;
+}
+
+void AHotPointCiel::ForcerHeure(float Heure)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	HeureReference = FMath::Fmod(FMath::Max(0.f, Heure), 24.f);
+	TempsReference = Maintenant();
+}
+
+void AHotPointCiel::ForcerMeteo(FName Nom, float DureeS)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const int32 k = Meteos.IndexOfByPredicate([&](const FHotPointMeteo& M) { return M.Nom == Nom; });
+	if (k == INDEX_NONE)
+	{
+		return;
+	}
+	MeteoAvant = MeteoApres;
+	MeteoApres = static_cast<uint8>(k);
+	DebutTransition = Maintenant();
+	DureeTransition = DureeS < 0.f ? DureeTransitionS : DureeS;
+	ProchainChangement = DebutTransition + FMath::FRandRange(Meteos[k].DureeMinH, Meteos[k].DureeMaxH) * 3600.0 * MinutesParJour / 1440.0;
+}
+
+void AHotPointCiel::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority() && Meteos.Num() > 1 && Maintenant() >= ProchainChangement)
+	{
+		ChoisirSuivante(Maintenant());
+	}
+	// bascule en pleine partie (comparaison avant / après, retour en arrière) : HotPoint.Ciel.GoodSky 0, 1 ou 2
+	const int32 ModeGoodSky = CVarGoodSky.GetValueOnGameThread();
+	if (GoodSky && ModeGoodSky != ModeGoodSkyPose)
+	{
+		GoodSky->Destroy();
+		GoodSky = nullptr;
+		ChargementGoodSky.Reset();
+		if (Nuages)
+		{
+			Nuages->SetActorHiddenInGame(false);
+		}
+	}
+	if (!GoodSky && ModeGoodSky != 0 && !ChargementGoodSky.IsValid())
+	{
+		PoserGoodSky();
+	}
+	// F8 (essai du créateur, 13/11) : fait défiler les niveaux 0, 1, 2, 3 du rendu cartoon sur cette machine, niveau affiché 2 s
+	// (F1-F5 et F9 sont pris par Unreal, F7 par le personnage : HotPointPersonnage.cpp)
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+		if (PC && PC->IsLocalController() && PC->WasInputKeyJustPressed(EKeys::F8))
+		{
+			const int32 Suivant = (FMath::Clamp(CVarToon.GetValueOnGameThread(), 0, 3) + 1) % 4;
+			CVarToon.AsVariable()->Set(Suivant, ECVF_SetByConsole);
+			static const TCHAR* Noms[] = { TEXT("normal"), TEXT("LÉGER"), TEXT("MOYEN"), TEXT("FORT") };
+			if (GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 2.f, FColor::Yellow, FString::Printf(TEXT("Rendu dessin animé : %d (%s)"), Suivant, Noms[Suivant]));
+			}
+		}
+	}
+	// lumière des 8 images : étalonnage posé ou retiré quand le réglage change (seulement les champs ci-dessous ; le reste, dont
+	// l'exposition et le rendu cartoon, garde sa propre règle)
+	const int32 Lumiere = (GetNetMode() == NM_DedicatedServer || !Etalonnage) ? -1 : FMath::Clamp(CVarLumiere.GetValueOnGameThread(), 0, 1);
+	const FVector4 Dosage(HotPointLumiere::Saturation.GetValueOnGameThread() * 3.f + HotPointLumiere::Contraste.GetValueOnGameThread() * 5.f,
+		HotPointLumiere::OmbresViolet.GetValueOnGameThread() * 7.f + HotPointLumiere::LumieresChaud.GetValueOnGameThread() * 11.f,
+		HotPointLumiere::Bloom.GetValueOnGameThread() * 13.f + HotPointLumiere::Rebond.GetValueOnGameThread() * 17.f, double(Lumiere));
+	if (Lumiere >= 0 && (Lumiere != LumierePosee || !Dosage.Equals(DosagePose, 1e-4)))
+	{
+		FPostProcessSettings& P = Etalonnage->Settings;
+		const FPostProcessSettings& O = ReglagesOrigine;
+		const bool D = Lumiere == 1;
+		const double OV = HotPointLumiere::OmbresViolet.GetValueOnGameThread();
+		const double LC = HotPointLumiere::LumieresChaud.GetValueOnGameThread();
+		P.bOverride_ColorGainShadows = D || O.bOverride_ColorGainShadows;
+		P.ColorGainShadows = D ? FVector4(1.0 - 0.6 * OV, 1.0 - OV, 1.0 + OV, 1.0) : O.ColorGainShadows;          // ombres violettes
+		P.bOverride_ColorGainHighlights = D || O.bOverride_ColorGainHighlights;
+		P.ColorGainHighlights = D ? FVector4(1.0 + LC, 1.0, 1.0 - 1.5 * LC, 1.0) : O.ColorGainHighlights;         // lumières dorées
+		P.bOverride_ColorSaturation = D || O.bOverride_ColorSaturation;
+		P.ColorSaturation = D ? FVector4(1.0, 1.0, 1.0, HotPointLumiere::Saturation.GetValueOnGameThread()) : O.ColorSaturation;
+		P.bOverride_ColorContrast = D || O.bOverride_ColorContrast;
+		P.ColorContrast = D ? FVector4(1.0, 1.0, 1.0, HotPointLumiere::Contraste.GetValueOnGameThread()) : O.ColorContrast;
+		P.bOverride_BloomIntensity = D || O.bOverride_BloomIntensity;
+		P.BloomIntensity = D ? HotPointLumiere::Bloom.GetValueOnGameThread() : O.BloomIntensity;                 // léger flou lumineux
+		P.bOverride_IndirectLightingIntensity = D || O.bOverride_IndirectLightingIntensity;
+		P.IndirectLightingIntensity = D ? HotPointLumiere::Rebond.GetValueOnGameThread() : O.IndirectLightingIntensity;   // rebond (Lumen)
+		LumierePosee = Lumiere;
+		DosagePose = Dosage;
+	}
+	// rendu cartoon : niveau posé ou changé quand le réglage change (matière chargée sans bloquer)
+	const int32 Niveau = (GetNetMode() == NM_DedicatedServer || !Etalonnage) ? 0 : FMath::Clamp(CVarToon.GetValueOnGameThread(), 0, 3);
+	if (Niveau != ToonNiveauPose && Etalonnage && (!ChargementToon.IsValid() || ChargementToon->HasLoadCompleted()))
+	{
+		auto Poser = [this, Niveau]()
+		{
+			UMaterialInterface* Nouvelle = Niveau > 0 ? Cast<UMaterialInterface>(FSoftObjectPath(CheminsToon[Niveau]).ResolveObject()) : nullptr;
+			if (MatiereToon)
+			{
+				Etalonnage->Settings.WeightedBlendables.Array.RemoveAll([this](const FWeightedBlendable& W) { return W.Object == MatiereToon; });
+			}
+			MatiereToon = Nouvelle;
+			if (MatiereToon)
+			{
+				Etalonnage->Settings.WeightedBlendables.Array.Add(FWeightedBlendable(1.f, MatiereToon));
+			}
+			if (IConsoleVariable* Biais = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MipMapLODBias")))
+			{
+				Biais->Set(BiaisTexturesToon[Niveau], ECVF_SetByCode);
+			}
+			ToonNiveauPose = Niveau;
+		};
+		if (Niveau > 0)
+		{
+			ChargementToon = UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(CheminsToon[Niveau]),
+				FStreamableDelegate::CreateWeakLambda(this, Poser));
+		}
+		else
+		{
+			Poser();
+		}
+	}
+	Appliquer(DeltaSeconds);
+}
+
+void AHotPointCiel::Appliquer(float DeltaSeconds)
+{
+	float Elevation = 0.f, Azimut = 0.f;
+	PositionSoleil(HeureActuelle(), Elevation, Azimut);
+	const FHotPointMeteo M = MeteoActuelle();
+	const double T = Maintenant();
+
+	// éclairs (orage) : un flash bref, à des moments tirés au hasard sur chaque machine
+	float Flash = 0.f;
+	if (M.Eclairs > 0.5f)
+	{
+		if (T >= ProchainEclair)
+		{
+			FinEclair = T + 0.18;
+			ProchainEclair = T + FMath::FRandRange(6.0, 18.0);
+		}
+		Flash = T < FinEclair ? 1.f : 0.f;
+	}
+
+	const float Jour = FMath::SmoothStep(-4.f, 6.f, Elevation);
+	if (Soleil)
+	{
+		if (UDirectionalLightComponent* L = Soleil->FindComponentByClass<UDirectionalLightComponent>())
+		{
+			if (Elevation > -4.f)
+			{
+				// le soleil : la lumière part de sa position vers la ville
+				// par pas de 0,25° (S15, 13/11) : sinon chaque image change le soleil et aucune ombre ne peut être gardée d'une image à l'autre
+				if (FMath::Abs(Elevation - SoleilElevation) >= 0.25f || FMath::Abs(FMath::FindDeltaAngleDegrees(Azimut, SoleilAzimut)) >= 0.25f)
+				{
+					SoleilElevation = Elevation;
+					SoleilAzimut = Azimut;
+					L->SetWorldRotation(FRotator(-FMath::Max(Elevation, 1.f), Azimut + 180.f, 0.f));
+				}
+				L->SetIntensity(LuxSoleil * Jour * M.Soleil + Flash * 20.f);
+				const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
+				// lumière dorée : TempBas près de l'horizon, TempHaut haut dans le ciel (HotPoint.Lumiere.*)
+				L->SetTemperature(bDoree ? FMath::Lerp(HotPointLumiere::TempBas.GetValueOnGameThread(), HotPointLumiere::TempHaut.GetValueOnGameThread(),
+						FMath::Clamp((Elevation - 5.f) / 45.f, 0.f, 1.f))
+					: FMath::Lerp(5200.f, 6500.f, FMath::Clamp(Elevation / 35.f, 0.f, 1.f)));   // l'atmosphère rougit déjà
+			}
+			else
+			{
+				// la nuit : une lune froide, haute à l'opposé du soleil
+				if (SoleilElevation > -500.f || FMath::Abs(FMath::FindDeltaAngleDegrees(Azimut, SoleilAzimut)) >= 0.25f)
+				{
+					SoleilElevation = -1000.f;      // la nuit : la lune, par pas aussi
+					SoleilAzimut = Azimut;
+					L->SetWorldRotation(FRotator(-40.f, Azimut, 0.f));
+				}
+				L->SetIntensity(LuxLune * (1.f - 0.7f * M.Gris) + Flash * 20.f);
+				L->SetTemperature(9000.f);
+			}
+		}
+	}
+	if (LumiereCiel)
+	{
+		if (USkyLightComponent* S = LumiereCiel->FindComponentByClass<USkyLightComponent>())
+		{
+			const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
+			S->SetIntensity(FMath::Lerp(CielNuit, bDoree ? HotPointLumiere::CielForce.GetValueOnGameThread() : 1.25f, Jour) * M.Ciel + Flash * 3.f);
+			// ombres colorées (8 images) : la lumière du ciel, seule à éclairer les ombres, tire vers le violet
+			// (couleur en FColor, 0 à 1 : LightComponentBase.h l.44 ; l'intensité plus forte compense le bleu-violet sous 1)
+			const float V = FMath::Clamp(HotPointLumiere::CielViolet.GetValueOnGameThread(), 0.f, 0.5f);
+			const FLinearColor Teinte = bDoree ? FLinearColor(1.f - V, 1.f - 1.4f * V, 1.f) : FLinearColor::White;
+			if (!S->GetLightColor().Equals(Teinte, 0.02f))
+			{
+				S->SetLightColor(Teinte);
+			}
+		}
+	}
+	if (Brume)
+	{
+		if (UExponentialHeightFogComponent* B = Brume->FindComponentByClass<UExponentialHeightFogComponent>())
+		{
+			B->SetFogDensity(M.Brume);
+			const FLinearColor Gris(0.32f, 0.34f, 0.37f);
+			B->SetFogInscatteringColor(FMath::Lerp(TeinteBrume, Gris, M.Gris) * FMath::Lerp(BrumeNuit, 1.f, Jour));
+			B->SetDirectionalInscatteringColor(LueurBrume * (1.f - M.Gris) * Jour);
+		}
+	}
+	if (Etalonnage)
+	{
+		// la nuit et le ciel couvert assombrissent l'image (sinon l'œil de la caméra s'habitue et tout reste clair)
+		Etalonnage->Settings.bOverride_AutoExposureBias = true;
+		Etalonnage->Settings.AutoExposureBias = BiaisDeBase + FMath::Lerp(ExpositionNuit, 0.f, Jour) + M.Exposition + Flash * 2.f;
+	}
+	if (GoodSky)
+	{
+		PiloterGoodSky(M, HeureActuelle());
+	}
+	else if (NuagesDyn)
+	{
+		NuagesDyn->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"), M.Nuages);
+		NuagesDyn->SetScalarParameterValue(TEXT("Cloud_GlobalDensity"), M.DensiteNuages);
+	}
+	else if (Nuages && NuagesCouverts && NuagesClairs)
+	{
+		// deux matières fixes : ciel dégagé, ou couvert dès que la couverture dépasse 0,3 (nuageux 0,35, pluie 0,6, orage 0,8) ;
+		// avant : il pleuvait sous un ciel bleu (planche météo du 06/11)
+		const bool Couvert = M.Nuages > 0.3f || M.Pluie > 0.02f;      // jamais de pluie sous un ciel bleu (relecture du 06/11)
+		if (Couvert != bNuagesCouverts)
+		{
+			if (UVolumetricCloudComponent* C = Nuages->FindComponentByClass<UVolumetricCloudComponent>())
+			{
+				C->SetMaterial(Couvert ? NuagesCouverts.Get() : NuagesClairs.Get());
+				bNuagesCouverts = Couvert;
+				UE_LOG(LogTemp, Log, TEXT("HotPointCiel : nuages %s (couverture %.2f, pluie %.2f)"),
+					Couvert ? TEXT("couverts") : TEXT("clairs"), M.Nuages, M.Pluie);
+			}
+		}
+	}
+	// le sol mouille vite sous la pluie et sèche lentement
+	const float Cible = M.Humidite;
+	const float Vitesse = Cible > HumiditeSol ? 1.f / 60.f : 1.f / 300.f;
+	HumiditeSol = DureeTransition <= 0.f ? Cible : FMath::FInterpConstantTo(HumiditeSol, Cible, DeltaSeconds, Vitesse);
+	if (ParametresMeteo)
+	{
+		UKismetMaterialLibrary::SetScalarParameterValue(this, ParametresMeteo, TEXT("Humidite"), HumiditeSol);
+		UKismetMaterialLibrary::SetScalarParameterValue(this, ParametresMeteo, TEXT("Pluie"), M.Pluie);
+		// fenêtres allumées (M_VN_Vitres) : dès que le soleil descend sous 6°, et un peu par temps sombre
+		UKismetMaterialLibrary::SetScalarParameterValue(this, ParametresMeteo, TEXT("Nuit"),
+			FMath::Clamp(1.f - Jour + 0.35f * M.Gris * (1.f - Jour * 0.5f), 0.f, 1.f));
+	}
+	// le rideau de pluie suit la caméra de cette machine
+	const bool Pleut = M.Pluie > 0.02f && PluieDyn;
+	RideauPluie->SetVisibility(Pleut);
+	if (Pleut)
+	{
+		PluieDyn->SetScalarParameterValue(TEXT("Force"), M.Pluie);
+		if (const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
+		{
+			if (PC->PlayerCameraManager)
+			{
+				RideauPluie->SetWorldLocation(PC->PlayerCameraManager->GetCameraLocation() - FVector(0.f, 0.f, 1500.f));
+			}
+		}
+	}
+}
+
+// ---- ciel Good SKY (S15, 13/11)
+
+void AHotPointCiel::PoserGoodSky()
+{
+	UWorld* Monde = GetWorld();
+	if (!Monde || GetNetMode() == NM_DedicatedServer || CVarGoodSky.GetValueOnGameThread() == 0 || GoodSky)
+	{
+		return;    // un serveur dédié ne dessine rien : il garde seulement l'heure et la météo (propriétés répliquées)
+	}
+	// chargement sans bloquer (FStreamableManager::RequestAsyncLoad, Engine/Classes/Engine/StreamableManager.h) : un chargement
+	// synchrone pendant que la carte se charge force le moteur à finir tous les paquets en cours (saccades du départ, TP2)
+	ChargementGoodSky = UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(CheminGoodSky),
+		FStreamableDelegate::CreateWeakLambda(this, [this]() { GoodSkyCharge(); }));
+}
+
+void AHotPointCiel::GoodSkyCharge()
+{
+	UWorld* Monde = GetWorld();
+	UClass* Classe = FSoftClassPath(CheminGoodSky).ResolveClass();
+	if (!Monde || !Classe || GoodSky)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HotPointCiel : Good SKY absent (%s) : ancien ciel"), CheminGoodSky);
+		return;
+	}
+	FActorSpawnParameters P;
+	P.bDeferConstruction = true;
+	P.ObjectFlags |= RF_Transient;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Ciel = Monde->SpawnActor<AActor>(Classe, FTransform::Identity, P);
+	if (!Ciel)
+	{
+		return;
+	}
+	Ciel->SetReplicates(false);
+	const int32 Mode = CVarGoodSky.GetValueOnGameThread();
+	// réglages du Blueprint : relevés au journal (le pack n'est pas ouvert dans l'éditeur, règle du créateur) ; en mode 1, toute
+	// référence à une lumière directionnelle reçoit notre soleil
+	FString Releve;
+	for (TFieldIterator<FProperty> It(Classe, EFieldIteratorFlags::ExcludeSuper); It; ++It)
+	{
+		Releve += FString::Printf(TEXT("%s (%s) ; "), *It->GetAuthoredName(), *It->GetCPPType());
+		if (Mode != 1 || !Soleil)
+		{
+			continue;
+		}
+		if (FObjectPropertyBase* O = CastField<FObjectPropertyBase>(*It))
+		{
+			if (O->PropertyClass && Soleil->IsA(O->PropertyClass))
+			{
+				O->SetObjectPropertyValue_InContainer(Ciel, Soleil);
+			}
+			else if (O->PropertyClass && O->PropertyClass->IsChildOf(UDirectionalLightComponent::StaticClass()))
+			{
+				O->SetObjectPropertyValue_InContainer(Ciel, Soleil->FindComponentByClass<UDirectionalLightComponent>());
+			}
+		}
+	}
+	// l'heure vient du serveur : le pack ne fait pas tourner sa propre journée (réglage bAutoCycleInPlay du Blueprint)
+	auto Booleen = [&](const TCHAR* Nom, bool Valeur)
+	{
+		if (FBoolProperty* B = CastField<FBoolProperty>(Classe->FindPropertyByName(FName(Nom))))
+		{
+			B->SetPropertyValue_InContainer(Ciel, Valeur);
+		}
+	};
+	Booleen(TEXT("bAutoCycleInPlay"), false);
+	Booleen(TEXT("Enable Time of Day"), true);     // couleurs du dôme selon l'heure (courbes du pack)
+	Booleen(TEXT("bUseTimeCurves"), true);
+	Ciel->FinishSpawning(FTransform::Identity);
+	HotPointGoodSky::Appeler(Ciel, TEXT("SetAutoCycleEnabled"), 0.0);
+	// le pack : « Call UseManualTime first to switch to manual control » (texte du Blueprint) : l'heure est alors la nôtre
+	HotPointGoodSky::Appeler(Ciel, TEXT("Use Manual Time"), 1.0);
+	GoodSky = Ciel;
+	ModeGoodSkyPose = Mode;
+	UE_LOG(LogTemp, Display, TEXT("HotPointCiel : Good SKY posé (mode %d) ; réglages : %s"), Mode, *Releve);
+	FString Fonctions;
+	for (TFieldIterator<UFunction> It(Classe, EFieldIteratorFlags::ExcludeSuper); It; ++It)
+	{
+		Fonctions += It->GetName() + TEXT(" ; ");
+	}
+	UE_LOG(LogTemp, Display, TEXT("HotPointCiel : Good SKY, fonctions : %s"), *Fonctions);
+	for (const TCHAR* Nom : { TEXT("SetTimeOfDay"), TEXT("Use Manual Time"), TEXT("SetCloudCoverage"), TEXT("SetSkyEffect"), TEXT("RefreshSky") })
+	{
+		FString Params;
+		if (UFunction* F = Ciel->FindFunction(FName(Nom)))
+		{
+			for (TFieldIterator<FProperty> It(F); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
+			{
+				Params += FString::Printf(TEXT("%s %s ; "), *It->GetCPPType(), *It->GetAuthoredName());
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("HotPointCiel : Good SKY, %s(%s)"), Nom, *Params);
+	}
+	UE_LOG(LogTemp, Display, TEXT("HotPointCiel : Good SKY, couvertures : %s ; effets : %s"),
+		*HotPointGoodSky::Valeurs(HotPointGoodSky::EnumDe(Ciel, TEXT("SetCloudCoverage"))),
+		*HotPointGoodSky::Valeurs(HotPointGoodSky::EnumDe(Ciel, TEXT("SetSkyEffect"))));
+	// nos nuages en volume cèdent la place à ceux du pack (le ciel du pack est un dôme : moins cher que des nuages en volume)
+	if (Nuages)
+	{
+		Nuages->SetActorHiddenInGame(true);
+	}
+	GoodSkyHeure = -100.f;
+	GoodSkyNuages = GoodSkyEffet = -1;
+}
+
+void AHotPointCiel::PiloterGoodSky(const FHotPointMeteo& M, float Heure)
+{
+	using namespace HotPointGoodSky;
+	float Elevation = 0.f, Azimut = 0.f;
+	PositionSoleil(Heure, Elevation, Azimut);
+	const bool bNuit = Elevation < -2.f;
+	if (GoodSky->IsHidden() != bNuit)
+	{
+		GoodSky->SetActorHiddenInGame(bNuit);
+		if (Nuages)
+		{
+			Nuages->SetActorHiddenInGame(!bNuit);
+		}
+	}
+	// l'heure : la même pour tous (déduite des propriétés répliquées), envoyée par pas d'une minute de jeu
+	// lumière dorée : le ciel peut être en avance ou en retard sur notre soleil (ciel bleu vif, soleil déjà bas : 8 images)
+	const float HeureCiel = (CVarLumiere.GetValueOnGameThread() == 1 && !bNuit)
+		? FMath::Clamp(Heure + HotPointLumiere::DecalageCiel.GetValueOnGameThread(), 7.f, 20.f) : Heure;
+	if (CVarGoodSky.GetValueOnGameThread() == 2 && FMath::Abs(HeureCiel - GoodSkyHeure) >= 1.f / 60.f)
+	{
+		GoodSkyHeure = HeureCiel;
+		Appeler(GoodSky, TEXT("SetTimeOfDay"), HeureCiel);
+		if (FDoubleProperty* H = CastField<FDoubleProperty>(GoodSky->GetClass()->FindPropertyByName(TEXT("TimeOfDayHours"))))
+		{
+			H->SetPropertyValue_InContainer(GoodSky, HeureCiel);
+		}
+	}
+	// la couverture : nos valeurs (Meteo.csv : soleil 0,09, nuageux 0,35, pluie 0,6, orage 0,8) réparties sur les crans du pack
+	{
+		const UEnum* E = EnumDe(GoodSky, TEXT("SetCloudCoverage"));
+		const int32 N = E ? FMath::Max(1, E->NumEnums() - 1) : 6;     // SetCloudCoverage(int32 Step) : 6 crans (relevé du 13/11)
+		int32 Cran = FMath::Clamp(FMath::RoundToInt(FMath::Clamp(M.Nuages / 0.8f, 0.f, 1.f) * (N - 1)), 0, N - 1);
+		if (CVarLumiere.GetValueOnGameThread() == 1)
+		{
+			Cran = FMath::Max(Cran, FMath::Clamp(HotPointLumiere::NuagesMin.GetValueOnGameThread(), 0, N - 1));   // 8 images : quelques nuages
+		}
+		if (Cran != GoodSkyNuages)
+		{
+			GoodSkyNuages = Cran;
+			Appeler(GoodSky, TEXT("SetCloudCoverage"), Cran);
+		}
+	}
+	// l'orage : l'effet du pack dont le nom parle d'orage ou d'éclairs ; sinon le premier (aucun)
+	if (const UEnum* E = EnumDe(GoodSky, TEXT("SetSkyEffect")))
+	{
+		const int32 Orage = Chercher(E, { TEXT("Storm"), TEXT("Lightning"), TEXT("Orage") });
+		// en temps normal : soleil, étoiles et lune suivant l'heure (« Sun / Stars + Moon (From Custom Mode / Time of Day) »)
+		int32 Aucun = Chercher(E, { TEXT("+ Moon") });
+		Aucun = Aucun >= 0 ? Aucun : FMath::Max(0, Chercher(E, { TEXT("Sun") }));
+		const int32 Effet = (M.Eclairs > 0.5f && Orage >= 0) ? Orage : Aucun;
+		if (Effet != GoodSkyEffet)
+		{
+			GoodSkyEffet = Effet;
+			Appeler(GoodSky, TEXT("SetSkyEffect"), Effet);
+		}
+	}
+}
+
+// ---- commandes de la console (serveur, ou partie seule)
+static AHotPointCiel* TrouverCiel(UWorld* Monde)
+{
+	if (!Monde)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AHotPointCiel> It(Monde); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+static FAutoConsoleCommandWithWorldAndArgs CommandeHeure(
+	TEXT("HotPoint.Heure"), TEXT("HotPoint.Heure <0-24> : met l'heure de la ville neuve (serveur)"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+	{
+		if (AHotPointCiel* C = TrouverCiel(Monde); C && Args.Num() > 0)
+		{
+			C->ForcerHeure(FCString::Atof(*Args[0]));
+		}
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs CommandeMeteo(
+	TEXT("HotPoint.Meteo"), TEXT("HotPoint.Meteo <SOLEIL|NUAGEUX|PLUIE|ORAGE|BROUILLARD> : change la météo (serveur)"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+	{
+		if (AHotPointCiel* C = TrouverCiel(Monde); C && Args.Num() > 0)
+		{
+			C->ForcerMeteo(FName(*Args[0].ToUpper()), Args.Num() > 1 ? FCString::Atof(*Args[1]) : -1.f);
+		}
+	}));

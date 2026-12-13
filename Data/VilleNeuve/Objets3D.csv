@@ -1,0 +1,9 @@
+Name,role,glb,longueur_m,hauteur_m,lacet_deg,faces,rugosite,metal,teintes,notes
+PALMIER,arbre,Data/VilleNeuve/Objets3D/palmier/objet.glb,,13.5,0,45000,0.8,0,,TRELLIS.2 (06/11) : palmier dattier d'après une image ChatGPT (sans marque) ; remplace le palmier fait par programme
+PALMIER_2,arbre,Data/VilleNeuve/Objets3D/palmier/objet.glb,,12.0,120,45000,0.8,0,,même modèle plus petit (vu sous un autre angle par les instances)
+PALMIER_3,arbre,Data/VilleNeuve/Objets3D/palmier/objet.glb,,16.0,240,45000,0.8,0,,même modèle plus grand
+LAMPADAIRE,mobilier,Data/VilleNeuve/Objets3D/bs_lampadaire_fr/objet.glb,,4.65,0,4000,,,,BlendSwap 28419 « French Style Street Lamps » (CC0 jonsx) : fonte et trois lanternes ; remplace le lampadaire du pack City Streets
+SCOOTER,mobilier,Data/VilleNeuve/Objets3D/bs_scooter/objet.glb,1.80,,0,10000,,,,BlendSwap 26525 « Scooter Textured » par MajorNightmare (CC BY 4.0) modifié : écusson retiré ; garés en épi
+BARRIERE_VAUBAN,mobilier,Data/VilleNeuve/Objets3D/bs_barriere_vauban/objet.glb,,1.10,0,2000,,,,BlendSwap 17425 « Steel barricade » par Jonka (CC BY 4.0) modifié : raccourcie à 2,43 m ; devant les commissariats
+YACHT,bateau,Data/VilleNeuve/Objets3D/bs_yacht/objet.glb,26.94,,0,25000,,,,BlendSwap 21605 « Motoryacht » (CC0 fxman4u) ; au mouillage
+CLIMATISEUR,mobilier,Data/VilleNeuve/Objets3D/bs_climatiseur/objet.glb,,0.635,0,2049,,,,BlendSwap 24405 « LG Multi Split Inverter Outdoor Unit » (CC0 AzuritHD) : logo retiré ; accroché aux façades de la cité (facades.csv), pas posé dans la rue

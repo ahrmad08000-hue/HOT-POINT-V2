@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Drift Vehicle Kit",
+	"Description": "Arcade/simcade vehicle dynamics: tire models, powertrain, driver aids, suspension, aero, tire temperature and drift scoring.",
+	"Category": "Gameplay",
+	"CreatedBy": "",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DriftVehicleKit",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
