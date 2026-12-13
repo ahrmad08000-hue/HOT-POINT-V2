@@ -120,6 +120,9 @@ struct FHotPointResultatTir
 {
 	GENERATED_BODY()
 
+	// Décision interne du serveur conservée en file, jamais lue dans l'annonce.
+	FName ArmeValidee = NAME_None;
+
 	UPROPERTY()
 	uint32 Numero = 0;
 	/** La dispersion de ce tir [deg, demi-angle du cône] */
