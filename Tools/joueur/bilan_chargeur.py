@@ -87,13 +87,37 @@ for t, x in tirs:
         cle = "chargeur vide" if "chargeur vide" in x.group(2) else ("recharge en cours" if "recharge en cours" in x.group(2) else ("cadence" if "cadence" in x.group(2) else x.group(2)[:40]))
         refus[cle] = refus.get(cle, 0) + 1
 print("--- resume")
-print("recharges vues par le serveur : %d (acceptees : %d ; etat retombe trop tot, gardees en cours : %d ; trop courtes, coupees : %d)" % (
+print("recharges par l'ancien chemin : %d (acceptees : %d ; etat retombe trop tot, gardees en cours : %d ; trop courtes, coupees : %d)" % (
     len(vues), sum(1 for _, x in vues if x.group(2) == "ACCEPTEE"), sum(1 for _, x in vues if x.group(2) == "ETAT RETOMBE"), sum(1 for _, x in vues if x.group(2) == "TROP COURTE")))
 print("demandes de recharge traitees deux fois par le serveur a moins de 0,08 s d'ecart : %d" % doubles)
 if registre:
     # le joueur contre le serveur : a chaque point de la sonde, le chargeur du fusil chez le joueur et dans le registre du serveur
-    ecarts, points = 0, 0
+    ecarts, points, versions = 0, 0, 0
+    etats = {}
+    for heure, r in registre:
+        version = int(re.search(r"version (\d+)", r.group()).group(1))
+        etats.setdefault(version, []).append((heure, r))
+    print("recharges du registre : %d" % sum(r.group(3) == "FUSIL_ASSAUT" for _, r in registre))
     for t, x in lignes("journal_client1.log", r"TJ1 RESEAU client1 : \[(cas \d[^\]]*)\] ([^:]*): munitions du joueur [^\r\n]*(?:AMMOQuantity|chargeur)=(\d+)"):
+        # Le client ne peut pas avoir reçu un état que le serveur publiera plus tard.
+        # Comparer la même version répliquée, incluant la réserve et la recharge.
+        v = re.search(r"reserve=(\d+) recharge=(-?[0-9.]+) version=(-?\d+)", x.string)
+        if v:
+            versions += 1
+            points += 1
+            candidats = etats.get(int(v[3]), [])
+            if len(candidats) != 1:
+                ecarts += 1
+                print("ECART version absente ou ambigue", v[3])
+                continue
+            heure, r = candidats[0]
+            joueur = (int(x[3]), int(v[1]), float(v[2]) >= 0)
+            serveur = (int(re.search(r"FUSIL_ASSAUT=(\d+)", r[1])[1]),
+                       int(re.search(r"LOURD=(\d+)", r[2])[1]), r[3] == "FUSIL_ASSAUT")
+            if joueur != serveur or heure > t or any(heure < h < t - 0.6 for h, _ in registre):
+                ecarts += 1
+                print("ECART", x[1], x[2], "version", v[3], joueur, serveur, "ou version périmée")
+            continue
         avant_t = [r for r in registre if r[0] <= t + 0.3]
         if not avant_t:
             continue
@@ -106,3 +130,7 @@ if registre:
     print("registre du serveur : %d etats publies, %d refus de demande ; chargeur du fusil joueur = serveur a %d points sur %d" % (
         len(registre), len(lignes("journal_dedie.log", r"REGISTRE de \S+ : demande REFUSEE")), points - ecarts, points))
 print("tirs juges : %d acceptes, %d refuses %s" % (sum(1 for _, x in tirs if x.group(1) == "ACCEPTE"), sum(1 for _, x in tirs if x.group(1) == "REFUSE"), refus if refus else ""))
+if registre and versions:
+    vert = versions == points == 20 and not ecarts and len(tirs) == 145 and not refus and not doubles
+    print("BILAN :", "VERT" if vert else "ROUGE")
+    sys.exit(0 if vert else 1)

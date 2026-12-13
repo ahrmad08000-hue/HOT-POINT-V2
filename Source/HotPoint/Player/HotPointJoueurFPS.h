@@ -39,6 +39,8 @@ public:
 	void DemanderCaseFPS(int32 Indice);
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	void LireBallesFPS(int32& Chargeur, int32& Max, int32& Reserve, float& Recharge) const;
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	int32 VersionMunitionsFPS() const;
 	void ConfirmerCoupFPS(FName ArmeValidee);
 
 private:

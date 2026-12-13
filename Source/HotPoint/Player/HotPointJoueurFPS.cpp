@@ -337,6 +337,12 @@ void AHotPointJoueurFPS::EquiperFPS(int32 Indice)
 	UE_LOG(LogHotPoint, Display, TEXT("FPS EQUIPE %s %s"), *GetName(), *LigneFPS().ToString());
 }
 
+int32 AHotPointJoueurFPS::VersionMunitionsFPS() const
+{
+	const auto* Mu = UHotPointMunitionsJoueur::De(this);
+	return Mu ? Mu->GetEtat().Version : -1;
+}
+
 void AHotPointJoueurFPS::LireBallesFPS(int32& Chargeur, int32& Max, int32& Reserve, float& Recharge) const
 {
 	Chargeur = Max = Reserve = 0;

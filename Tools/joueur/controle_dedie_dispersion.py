@@ -116,6 +116,7 @@ def phase(nom):
 
 
 PLAN = [(13.0, regarder_les_facades), (0.0, vrai), (0.3, console("HotPoint.JoueurPack.JournalReseau 3")), (0.1, console("HotPoint.JoueurPack.TirModele 1")), (0.3, console("HotPoint.JoueurPack.Arme 0")), (3.0, redresser)]
+preparation = list(PLAN)
 # Le chargeur n'est JAMAIS vide (recharge voulue toutes les 20 balles au plus) : le chargeur vide et sa recharge automatique
 # sont mesures a part (controle_dedie_chargeur.py).
 # phase 1 : hanche immobile, 30 tirs coup par coup
@@ -138,6 +139,10 @@ for _serie in range(4):
         PLAN += recharger()
 # phase 4 : en l'air, 30 sauts, un tir 0,60 s apres l'appui (en reseau le saut du pack part environ 0,24 s apres l'appui a 100 ms de
 # retard, et le modele passe d'une allure a l'autre en 0,2 s : a 0,60 s le joueur est en l'air depuis 0,36 s, il retombe a 0,93 s)
+# Les quatre phases demandent 160 coups, le kit en contient 150. Le suffixe
+# _air permet de rejouer les 30 sauts avec un kit complet sur un nouveau serveur.
+if _m and _m.group(1).endswith("_air"):
+    PLAN = preparation
 PLAN += phase("en l air")
 for _bloc in range(2):
     for _ in range(15):

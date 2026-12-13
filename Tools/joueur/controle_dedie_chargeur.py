@@ -52,7 +52,7 @@ def etats(pion):
 
 def munitions(pion):
     chargeur, capacite, reserve, progression = pion.lire_balles_fps()
-    return f"chargeur={chargeur}/{capacite} reserve={reserve} recharge={progression:.2f}"
+    return f"chargeur={chargeur}/{capacite} reserve={reserve} recharge={progression:.2f} version={pion.version_munitions_fps()}"
 
 
 def dire(texte):

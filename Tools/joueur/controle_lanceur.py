@@ -49,6 +49,28 @@ PLAN = [
 ]
 
 
+if "-VerifierFPS" in unreal.SystemLibrary.get_command_line():
+    def pose(monde):
+        pc = unreal.GameplayStatics.get_player_controller(monde, 0)
+        p = pc.get_controlled_pawn()
+        cam = unreal.GameplayStatics.get_player_camera_manager(monde, 0)
+        log("FPS %s vitesse=%.1f distance_camera=%.1f chargeur=%d recharge=%.2f" % (
+            p.get_name(), p.get_velocity().length(), (cam.get_camera_location() - p.get_actor_location()).length(),
+            p.lire_balles_fps()[0], p.lire_balles_fps()[3]))
+
+    def touche(nom):
+        return c("HotPoint.JoueurPack.Touche " + nom)
+
+    # Deux bascules de vue pour retrouver le réglage de départ.
+    PLAN[-1:-1] = [
+        (0.2, pose), (0.1, touche("C")), (1.0, pose), (0.1, photo("autre vue")),
+        (0.3, touche("W tenir")), (0.9, pose), (0.1, photo("marche")),
+        (0.1, touche("W lacher")), (0.3, touche("C")), (1.0, pose),
+        (0.2, touche("LeftMouseButton")), (0.6, touche("R")), (0.8, pose),
+        (0.1, photo("recharge")), (3.0, pose), (0.1, photo("retour")),
+    ]
+
+
 def tic(dt):
     monde = unreal.find_object(None, VILLE)
     if monde is None:
