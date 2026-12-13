@@ -1,6 +1,7 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Player/HotPointJoueurFPS.h"
 #include "HotPoint.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -1019,7 +1020,8 @@ void UHotPointATerrePack::BeginPlay()
 		return;
 	}
 	// après le personnage et le composant principal de la base (qui posent leurs vitesses), avant le mouvement (qui fait le pas)
-	AddTickPrerequisiteActor(Perso);
+	// CharacterMovement précède déjà le Tick du FPS. Imposer l'inverse crée une boucle.
+	if (!Perso->IsA<AHotPointJoueurFPS>()) { AddTickPrerequisiteActor(Perso); }
 	TInlineComponentArray<UActorComponent*> Composants(Perso);
 	for (UActorComponent* C : Composants)
 	{

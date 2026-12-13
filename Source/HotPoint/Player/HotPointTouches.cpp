@@ -1,4 +1,5 @@
 #include "Player/HotPointTouches.h"
+#include "Player/HotPointJoueurFPS.h"
 
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -176,7 +177,8 @@ void HotPointTouches::AppliquerAuJoueur(const UWorld* Monde)
 {
 	const APlayerController* PC = Monde ? Monde->GetFirstPlayerController() : nullptr;
 	UEnhancedInputLocalPlayerSubsystem* Entrees = (PC && PC->GetLocalPlayer()) ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()) : nullptr;
-	UInputMappingContext* Contexte = LoadObject<UInputMappingContext>(nullptr, CheminEntrees);
+	const bool bFPS = PC && Cast<AHotPointJoueurFPS>(PC->GetPawn());
+	UInputMappingContext* Contexte = LoadObject<UInputMappingContext>(nullptr, bFPS ? TEXT("/Game/MultiplayerFPSKIT/Input/IMC_Player.IMC_Player") : CheminEntrees);
 	if (!Entrees || !Contexte)
 	{
 		return;
@@ -192,7 +194,7 @@ void HotPointTouches::AppliquerAuJoueur(const UWorld* Monde)
 			continue;
 		}
 		const FName Action = Liaison.Action->GetFName();
-		const FString Repere = FString::Printf(TEXT("%s#%d"), *Action.ToString(), Rangs.FindOrAdd(Action)++);
+		const FString Repere = FString::Printf(TEXT("%s/%s#%d"), *Contexte->GetName(), *Action.ToString(), Rangs.FindOrAdd(Action)++);
 		// la touche d'origine de cette liaison est notée la première fois qu'on la voit (avant tout déplacement)
 		const FKey Origine = GOrigines.FindOrAdd(Repere, Liaison.Key);
 		FKey Voulue = Origine;

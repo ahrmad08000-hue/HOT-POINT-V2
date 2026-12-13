@@ -1,0 +1,105 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "Player/HotPointJeuGameMode.h"
+#include "HotPointJoueurFPS.generated.h"
+
+class UInputMappingContext;
+struct FInputActionValue;
+
+// Parent natif de la copie de BP_BaseCharacter. Les composants, le corps et les
+// animations viennent de ce Blueprint. La partie et les décisions restent ici.
+UCLASS()
+class AHotPointJoueurFPS : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void ProcessEvent(UFunction* Function, void* Parameters) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
+	virtual void PawnClientRestart() override;
+	virtual void UnPossessed() override;
+	virtual void EndPlay(const EEndPlayReason::Type Raison) override;
+	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& Vue) override;
+	virtual bool CanJumpInternal_Implementation() const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+
+	FName LigneFPS() const;
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	int32 CaseFPS() const { return EmplacementFPS; }
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	bool RechargeFPS() const { return CaseRechargeFPS >= 0 && CaseRechargeFPS == EmplacementFPS; }
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	bool ViseFPS() const { return bViseeFPS; }
+	bool PeutUtiliserFPS() const;
+	AActor* ObjetFPS() const;
+	void DemanderCaseFPS(int32 Indice);
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	void LireBallesFPS(int32& Chargeur, int32& Max, int32& Reserve, float& Recharge) const;
+	void ConfirmerCoupFPS(FName ArmeValidee);
+
+private:
+	UPROPERTY(Replicated)
+	int8 EmplacementFPS = -1;
+	UPROPERTY(Replicated)
+	bool bViseeFPS = false;
+	UPROPERTY(Replicated)
+	bool bCourseFPS = false;
+	UPROPERTY(Transient)
+	TObjectPtr<UInputMappingContext> ContexteFPS;
+	TWeakObjectPtr<class ULocalPlayer> JoueurLocalFPS;
+	UFUNCTION(Server, Reliable)
+	void ServeurCaseFPS(int32 Indice);
+	UFUNCTION(Server, Reliable)
+	void ServeurPostureFPS(bool Course, bool Visee);
+	UFUNCTION(NetMulticast, Unreliable)
+	void EffetCoupFPS();
+
+	void BougerFPS(const FInputActionValue& Valeur);
+	void RegarderFPS(const FInputActionValue& Valeur);
+	void SautFPS();
+	void AccroupirFPS();
+	void RechargerFPS();
+	void DebutTirFPS();
+	void FinTirFPS();
+	void TirerFPS();
+	void RetirerEntreesFPS();
+	void EquiperFPS(int32 Indice);
+	void AppliquerPostureFPS(bool Course, bool Visee);
+	void ActualiserAnimationsFPS();
+	void JouerGesteFPS(bool Recharge);
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<class UAnimSequence>> GestesFPS;
+
+	bool bTirTenuFPS = false;
+	bool bActionViseeFPS = false;
+	void ViserFPS() { bActionViseeFPS = true; }
+	void RelacherFPS() { bActionViseeFPS = false; }
+	int32 BallesPrevuesFPS = -1;
+	int32 CasePrevueFPS = -1;
+	double RevoirPrevisionFPS = 0.0;
+	bool bCourseDemandeeFPS = false;
+	bool bViseeDemandeeFPS = false;
+	bool bKitInitialFPS = false;
+	bool bCourseServeurFPS = false;
+	bool bViseeServeurFPS = false;
+	UPROPERTY(Replicated)
+	int8 CaseRechargeFPS = -1;
+	bool bRechargeVueFPS = false;
+	double ProchainCoupFPS = 0;
+	double ProchaineCaseFPS = 0;
+	float MarcheFPS = 0;
+	float CourseFPS = 0;
+	float ZoomFPS = 0;
+};
+
+UCLASS()
+class AHotPointModeFPS : public AHotPointJeuGameMode
+{
+	GENERATED_BODY()
+public:
+	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
+};
