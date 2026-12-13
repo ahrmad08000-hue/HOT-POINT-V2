@@ -92,6 +92,7 @@ private:
 	double ProchainCoupFPS = 0;
 	double ProchaineCaseFPS = 0;
 	float MarcheFPS = 0;
+	float AccroupiFPS = 0;
 	float CourseFPS = 0;
 	float ZoomFPS = 0;
 };

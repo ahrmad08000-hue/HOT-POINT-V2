@@ -23,6 +23,7 @@
 #include "Player/HotPointATerrePack.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Player/HotPointTouches.h"
+#include "Prison/HotPointSoins.h"
 #include "Reseau/HotPointPiloteReseau.h"
 #include "UI/HotPointMenusPack.h"
 #include "UObject/StructOnScope.h"
@@ -87,6 +88,7 @@ void AHotPointJoueurFPS::BeginPlay()
 	FHotPointLigneJoueur L;
 	HotPointTableJoueur::Trouver(L);
 	MarcheFPS = L.vitesse_marche_cm_s;
+	AccroupiFPS = GetCharacterMovement()->MaxWalkSpeedCrouched;
 	CourseFPS = L.vitesse_course_cm_s;
 	GetCharacterMovement()->MaxWalkSpeed = MarcheFPS;
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
@@ -236,7 +238,8 @@ void AHotPointJoueurFPS::AppliquerPostureFPS(bool Course, bool Visee)
 {
 	const bool bLibre = PeutUtiliserFPS();
 	bViseeFPS = bLibre && Visee && EmplacementFPS >= 0;
-	bCourseFPS = bLibre && Course && !bViseeFPS && !bIsCrouched && UHotPointPackJoueur::PeutCourir(this);
+	bCourseFPS = bLibre && Course && !bViseeFPS && !bIsCrouched &&
+		!UHotPointPackJoueur::EstEpuise(this) && UHotPointPackJoueur::PeutCourir(this);
 }
 
 void AHotPointJoueurFPS::ServeurPostureFPS_Implementation(bool Course, bool Visee)
@@ -253,35 +256,19 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	Vue.Rotation = GetViewRotation();
 	Vue.FOV = HotPointReglages::ChampDeVision() * (1.f - ZoomFPS * 0.3f);
 	const FVector Oeil = GetPawnViewLocation();
-	if (!HotPointReglages::VuePremierePersonne() && !bViseeFPS)
-	{
-		const FVector Fin = Oeil + Vue.Rotation.RotateVector(FVector(-290, 58, 25));
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(HotPointCameraFPS), false, this);
-		Params.AddIgnoredActor(ObjetFPS());
-		FHitResult Hit;
-		Vue.Location = GetWorld()->SweepSingleByChannel(Hit, Oeil, Fin, FQuat::Identity, ECC_Camera,
-			FCollisionShape::MakeSphere(12.f), Params) ? Hit.Location : Fin;
-		return;
-	}
-	// La caméra de démo dépend d'une mise à jour Blueprint désactivée.
-	// Cadrer l'objet répliqué et limiter le déplacement de l'œil entre deux poses.
-	Vue.Location = Oeil;
-	AActor* Objet = ObjetFPS();
-	if (!IsValid(Objet) || Objet->IsHidden() || !PeutUtiliserFPS()) { return; }
-	const auto* Maille = Objet->FindComponentByClass<USkeletalMeshComponent>();
-	if (!Maille) { return; }
-	const FVector Centre = Maille->Bounds.Origin;
-	const FVector Decalage = Vue.Rotation.RotateVector(FVector(-42, -13 * (1.f - ZoomFPS), 10 - 5 * ZoomFPS));
-	const FVector Cible = Centre + Decalage;
-	if (FVector::DistSquared(Oeil, Centre) < FMath::Square(125.0))
-	{
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(HotPointViseeFPS), false, this);
-		Params.AddIgnoredActor(Objet);
-		FHitResult Hit;
-		const FVector Fin = Oeil + (Cible - Oeil).GetClampedToMaxSize(38);
-		Vue.Location = GetWorld()->SweepSingleByChannel(Hit, Oeil, Fin, FQuat::Identity, ECC_Camera,
-			FCollisionShape::MakeSphere(5.f), Params) ? Hit.Location : Fin;
-	}
+	// Le modificateur de caméra du jeu anime ensuite le passage à la première
+	// personne. Il ne déplace que le rendu local, jamais la capsule réseau.
+	// Vue plongeante à courte distance : le décalage d'épaule plaçait une cible
+	// centrée à 84 cm hors du cône d'interaction de 40 degrés. Recentrer la vue
+	// sans changer les angles ni les portées des règles du jeu.
+	const float Angle = FMath::Abs(FRotator::NormalizeAxis(Vue.Rotation.Pitch));
+	const float Epaule = 58.f * (1.f - FMath::SmoothStep(15.f, 55.f, Angle));
+	const FVector Fin = Oeil + Vue.Rotation.RotateVector(FVector(-290, Epaule, 25));
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(HotPointCameraFPS), false, this);
+	Params.AddIgnoredActor(ObjetFPS());
+	FHitResult Hit;
+	Vue.Location = GetWorld()->SweepSingleByChannel(Hit, Oeil, Fin, FQuat::Identity, ECC_Camera,
+		FCollisionShape::MakeSphere(12.f), Params) ? Hit.Location : Fin;
 }
 
 FName AHotPointJoueurFPS::LigneFPS() const
@@ -424,6 +411,7 @@ void AHotPointJoueurFPS::TirerFPS()
 	if (BallesPrevuesFPS <= 0) { FinTirFPS(); return; }
 	if (Modele->TirerLocal(R))
 	{
+		UHotPointPackJoueur::JournaliserTir(this, R, GetViewRotation().Vector());
 		BallesPrevuesFPS = FMath::Min(Chargeur, BallesPrevuesFPS) - 1;
 		RevoirPrevisionFPS = T + 0.8;
 		JouerGesteFPS(false);
@@ -530,6 +518,14 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		if (bTirTenuFPS) { TirerFPS(); }
 	}
 	else if (JoueurLocalFPS.IsValid()) { RetirerEntreesFPS(); }
-	if (bLibre) { GetCharacterMovement()->MaxWalkSpeed = bCourseFPS ? CourseFPS : MarcheFPS; }
+	if (bLibre)
+	{
+		const auto* Soins = FindComponentByClass<UHotPointSoins>();
+		const uint8 Soin = Soins ? Soins->GetIndexMouvement() : 0;
+		const float Vitesse = Soin ? MarcheFPS * UHotPointSoins::FacteurVitesseIndex(Soin)
+			: bCourseFPS ? CourseFPS : MarcheFPS;
+		GetCharacterMovement()->MaxWalkSpeed = Vitesse;
+		GetCharacterMovement()->MaxWalkSpeedCrouched = FMath::Min(Vitesse, AccroupiFPS);
+	}
 	ActualiserAnimationsFPS();
 }

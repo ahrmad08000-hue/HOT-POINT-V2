@@ -160,7 +160,12 @@ bool FHotPointTR1FileTirsModele::RunTest(const FString&)
 	Tireur->Etat = Immobile;
 	Tireur->Visee = FVector::ForwardVector;
 	TArray<double> Heures;
-	C->OnTirServeur.AddLambda([&Heures](const FVector&, const FHotPointResultatTir& R) { Heures.Add(R.HeureTirS); });
+	TArray<FName> Armes;
+	C->OnTirServeur.AddLambda([&Heures, &Armes](const FVector&, const FHotPointResultatTir& R)
+	{
+		Heures.Add(R.HeureTirS);
+		Armes.Add(R.ArmeValidee);
+	});
 	// le joueur honnête : sa propre copie du modèle, ses annonces numérotées
 	FHotPointModeleArme Joueur;
 	Joueur.Prendre(TEXT("FUSIL_ASSAUT"));
@@ -185,12 +190,16 @@ bool FHotPointTR1FileTirsModele::RunTest(const FString&)
 	}
 	TestEqual(TEXT("4 annonces dans la même image : 4 acceptées"), Acceptes, 4);
 	TestEqual(TEXT("… une seule part tout de suite au tracé"), Heures.Num(), 1);
+	Tireur->Arme = TEXT("PISTOLET");
 	for (double T = 100.4; T < 101.0; T += 1.0 / 60.0)
 	{
 		W.Monde->TimeSeconds = T;
 		C->ServeurSuivreFile();
 	}
 	TestEqual(TEXT("… les 4 partent, à la cadence"), Heures.Num(), 4);
+	TestTrue(TEXT("Les quatre gardent la ligne validée avant le changement d'arme"),
+		Armes.Num() == 4 && !Armes.ContainsByPredicate([](FName Nom) { return Nom != TEXT("FUSIL_ASSAUT"); }));
+	Tireur->Arme = TEXT("FUSIL_ASSAUT");
 	bool bASonHeure = Heures.Num() == 4;
 	for (int32 K = 0; K < Heures.Num(); ++K)
 	{
