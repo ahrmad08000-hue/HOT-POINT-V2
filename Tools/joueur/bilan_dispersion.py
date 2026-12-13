@@ -109,3 +109,31 @@ if tous:
     print("ecart entre la camera et le regard au moment du tir : au plus %.3f deg, en moyenne %.3f deg ; direction initiale a %.3f deg du regard en moyenne" % (
         max(t["camera"] for t in tous), sum(t["camera"] for t in tous) / len(tous), sum(t["base"] for t in tous) / len(tous)))
     print("recul rendu par le modele : vertical de %.3f a %.3f deg" % (min(t["recul"][0] for t in tous), max(t["recul"][0] for t in tous)))
+
+if dossier.endswith(("_sol", "_air")):
+    attendus = {"en l air": 30} if dossier.endswith("_air") else {
+        "hanche immobile": 30, "visee immobile": 60, "hanche en avancant": 40}
+    nombre = sum(attendus.values())
+    vert = (dernier is not None and dernier[:4] == (nombre, 0, 0, 0)
+            and len(tirs) == len(juges) == len(communs) == nombre
+            and not refus_joueur and not anciens and pire <= 0.001
+            and "TJ1 RESEAU client1 : FINI" in joueur
+            and "TJ1 RESEAU client2 : FINI" in lire("journal_client2.log"))
+    for ph, n in attendus.items():
+        groupe = [t for t in tous if t["phase"] == ph]
+        vert &= len(groupe) == n
+        if ph == "en l air":
+            vert &= all(t["allure"] == 5 for t in groupe)
+        if ph == "hanche en avancant":
+            vert &= any(t["allure"] in (1, 2) for t in groupe)
+    for n in communs:
+        t, j = tirs[n], juges[n]
+        vert &= j["juge"] and abs(t["disp"] - j["disp"]) <= 0.0015
+        vert &= t["angle"] <= t["disp"] * 1.001 + 0.001 and t["camera"] <= 0.001
+        vert &= bool(t["visee"]) == (t["phase"] == "visee immobile")
+        if not t["visee"]:
+            facteur = {0: "mult_immobile", 1: "mult_marche", 2: "mult_course", 5: "mult_air"}.get(t["allure"])
+            ligne = table.get(t["arme"], {})
+            vert &= bool(facteur and ligne) and abs(t["disp"] - float(ligne["dispersion_hanche_deg"]) * float(ligne[facteur])) <= 0.0015
+    print("BILAN :", "VERT" if vert else "ROUGE")
+    sys.exit(0 if vert else 1)

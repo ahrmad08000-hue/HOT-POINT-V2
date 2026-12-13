@@ -6,7 +6,7 @@
 #   phase 1 « hanche immobile »   : 30 tirs coup par coup, espaces de 0,8 s (la chaleur est retombee entre deux tirs) ;
 #   phase 2 « visee immobile »    : clic droit tenu, 30 rafales de deux balles espacees de 1 s (1re balle : premier tir precis) ;
 #   phase 3 « hanche en avancant »: pas de cote tenu (droite puis gauche), 40 tirs espaces de 0,8 s ;
-#   phase 4 « en l air »          : 30 sauts, un tir 0,35 s apres l'appui (au sommet du saut « cible ») ;
+#   phase 4 « en l air »          : 30 sauts, un tir 0,40 s apres l'appui ;
 #   une recharge entre les series (le chargeur du serveur doit suivre).
 # Le code du jeu ecrit chaque tir chez le joueur et chez le serveur (lignes « TIR MODELE », HotPoint.JoueurPack.JournalReseau).
 # Client 2 : ne fait rien. Apres le depart, les attentes sont en temps vrai.
@@ -137,17 +137,18 @@ for _serie in range(4):
     PLAN += [(0.3, touche("D" if _serie % 2 == 0 else "A", "lacher")), (1.0, redresser)]
     if _serie % 2 == 1:
         PLAN += recharger()
-# phase 4 : en l'air, 30 sauts, un tir 0,60 s apres l'appui (en reseau le saut du pack part environ 0,24 s apres l'appui a 100 ms de
-# retard, et le modele passe d'une allure a l'autre en 0,2 s : a 0,60 s le joueur est en l'air depuis 0,36 s, il retombe a 0,93 s)
-# Les quatre phases demandent 160 coups, le kit en contient 150. Le suffixe
-# _air permet de rejouer les 30 sauts avec un kit complet sur un nouveau serveur.
-if _m and _m.group(1).endswith("_air"):
+# Les quatre phases demandent 160 coups, le kit en contient 150. Utiliser
+# deux dossiers finissant par _sol puis _air sur deux serveurs successifs.
+# Le nouveau saut dure 0,70 s. Viser le milieu, après la transition d'allure.
+dossier = _m.group(1) if _m else ""
+if dossier.endswith("_air"):
     PLAN = preparation
-PLAN += phase("en l air")
-for _bloc in range(2):
-    for _ in range(15):
-        PLAN += [(1.3, touche("SpaceBar")), (0.60, console(TIR))]
-    PLAN += [(1.5, redresser)] + recharger()
+if not dossier.endswith("_sol"):
+    PLAN += phase("en l air")
+    for _bloc in range(2):
+        for _ in range(15):
+            PLAN += [(1.5, touche("SpaceBar")), (0.40, console(TIR))]
+        PLAN += [(1.5, redresser)] + recharger()
 PLAN += [(1.0, redresser), (0.5, dire("fin des mesures"))]
 PLAN_CLIENT2 = [(13.0, dire("je ne fais rien")), (0.0, vrai), (sum(a for a, _ in PLAN[2:]) + 3.0, dire("fin"))]
 
