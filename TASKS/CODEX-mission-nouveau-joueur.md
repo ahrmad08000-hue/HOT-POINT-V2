@@ -203,3 +203,13 @@ Le bilan distingue désormais la précision de la prévision et les critères du
 | Police et voitures | `V2_menottes`, `V2_plaquage`, `V2_vol`, `V3_degats` |
 
 Les deux parties de dispersion utilisent `-Deroule dispersion` avec des noms de dossier finissant par `_sol` puis `_air`. Utiliser `bilan_dispersion.py` sur chacun. Pour la réception, lire `bilan_fps.py` et `bilan_reception.py` pour les deux journaux clients. Le lanceur hors réseau se contrôle avec `-Script controle_lanceur -Dossier V7_lanceur -LigneEnPlus "-Titre -VerifierFPS"` puis `bilan_lanceur_fps.py V7_lanceur`.
+
+**Dernier contrôle du 13/12, 23 h 13** — `Saved/Codex/ReglesClavier/tests.log` donne 118 réussites sur 118 pour les sept filtres après la correction de C et Ctrl. Unreal est fermé et la file libérée.
+
+## 12. Étape 4 — essai du créateur
+
+Lancer `C:\Users\Ahramd\.codex\worktrees\nouveau-joueur\HOT-POINT-V2\Tools\Jouer.bat`, choisir Jouer puis C pour la vue subjective si nécessaire. Notes attendues sur 20 pour le tir, le déplacement et le saut. Aucune note attribuée par Codex.
+
+Cette copie utilise le nouveau joueur et les règles de POINT CHAUD. Le lancement sur D et la branche principale n'ont pas été remplacés. Les ressources du pack adapté restent locales hors Git. Les contrôles portent sur le jeu dans Unreal, pas sur une distribution compilée autonome. Le ressenti, la souris physique et l'arrivée tardive dans toutes les situations restent à confirmer.
+
+Après le retour du créateur, traiter les remarques, supprimer les dépendances résiduelles à l'ancien pack, dont les tests, puis prouver le fonctionnement sans lui. Respecter les jonctions de la copie, coordonner la quarantaine du dossier réel et la mise à jour des documents du §5. Aucun retrait, déplacement sur D ou fusion effectué à cette étape.
