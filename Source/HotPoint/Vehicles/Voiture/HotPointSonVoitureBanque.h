@@ -155,6 +155,14 @@ struct FHotPointReglagesSonVoiture
 	// effet de passage, intérieur
 	float DopplerFacteur = 1.f;
 	float DopplerMax = 1.35f;
+
+	/** Même limite pour les boucles moteur, le klaxon et la sirène, y compris après un saut de caméra. */
+	float BornerDoppler(float Rapport) const
+	{
+		const float Plafond = FMath::IsFinite(DopplerMax) ? FMath::Max(1.f, DopplerMax) : 1.f;
+		return FMath::IsFinite(Rapport) ? FMath::Clamp(Rapport, 1.f / Plafond, Plafond) : 1.f;
+	}
+
 	float InterieurPasseBasHz = 3500.f;
 	float VolumeDb = 0.f;
 	// sirène et klaxon

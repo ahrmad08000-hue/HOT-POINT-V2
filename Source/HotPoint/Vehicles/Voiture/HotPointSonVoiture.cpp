@@ -1344,7 +1344,7 @@ namespace HotPointSignalPrive
 		{
 			const bool bK = P->bKlaxon.load(std::memory_order_relaxed);
 			const int32 S = P->Sirene.load(std::memory_order_relaxed);
-			Doppler += (P->Doppler.load(std::memory_order_relaxed) - Doppler) * 0.2f;
+			Doppler += (R.BornerDoppler(P->Doppler.load(std::memory_order_relaxed)) - Doppler) * 0.2f;
 			FMemory::Memzero(Sortie, sizeof(float) * N);
 			if (bSirene)
 			{

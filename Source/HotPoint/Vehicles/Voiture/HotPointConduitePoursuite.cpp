@@ -331,6 +331,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	const FVector Vitesse = Corps.VitesseCmS / CmParM;
 	const float Vf = static_cast<float>(FVector::DotProduct(Vitesse, Avant));
 	const float Vl = static_cast<float>(FVector::DotProduct(Vitesse, Droite));
+	const float VitessePlan = FMath::Sqrt(Vf * Vf + Vl * Vl);
 	const float Lacet = static_cast<float>(FVector::DotProduct(Corps.VitesseAngulaireRadS, Haut));
 	const float VitesseKmh = static_cast<float>(Vitesse.Size2D()) * KmhParMS;
 
@@ -401,8 +402,9 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		bMarcheArriere = !bGazTenu;
 		TempsFreinArret = 0.f;
 	}
-	else if (bFreinTenu && !bGazTenu && FMath::Abs(Vf) < MarcheArriereVitesseMS)
+	else if (bFreinTenu && !bGazTenu && VitessePlan < MarcheArriereVitesseMS)
 	{
+		// En travers, la vitesse avant peut être nulle alors que la voiture glisse encore.
 		// frein tenu presque à l'arrêt pendant marche_arriere_delai_s : marche arrière
 		TempsFreinArret += Dt;
 		if (TempsFreinArret >= R.marche_arriere_delai_s)
@@ -428,7 +430,6 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	// une courbe en S retardait trop les coups brefs du créateur, étude du 03/11) ; entrée d'avant (F6) : tout ou rien, comme avant T02u
 	const float FreinMain01 = bEntreeAncienne ? (bFreinMain ? 1.f : 0.f) : EffetFreinMain;
 
-	const float VitessePlan = FMath::Sqrt(Vf * Vf + Vl * Vl);
 	const float GlisseDeg = VitessePlan > GlisseVitesseMinMS ? FMath::RadiansToDegrees(FMath::Atan2(Vl, FMath::Abs(Vf))) : 0.f;
 	float ForceLaterale = 0.f;
 

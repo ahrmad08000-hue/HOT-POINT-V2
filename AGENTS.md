@@ -90,7 +90,7 @@ Mot pour mot : « Petite note pour tous les démarches à l'avenir, ne pas essay
 
 ### Autorisation du créateur
 
-- **L'IA est autorisée partout** : tous les outils, plugins, connecteurs, scripts et contenus d'Unreal 5.8, y compris quand rien n'est indiqué.
+- **L'IA est autorisée partout** : tous les outils, plugins, connecteurs, scripts et contenus d'Unreal 5.9, y compris quand rien n'est indiqué.
 - **Entraîner une IA** sur des contenus de tiers (jeux de données, vidéos, mesures et enregistrements publiés par d'autres) est autorisé quand l'objectif de la tâche le demande. Une IA de conduite ou de circulation s'ajoute seulement si une fiche la demande.
 - **Fab** : tout ce que le créateur a sur Fab peut être ouvert, lu et utilisé par Claude Code, quelle que soit la mention « IA » de la fiche (elle dit seulement si le vendeur a utilisé l'IA pour fabriquer son produit).
 - Les contenus portant la mention « NoAI » (Sketchfab, Sonniss) s'utilisent comme les autres.
@@ -119,7 +119,9 @@ Sans preuve, le statut reste « en cours ».
 
 ## 9. Outils
 
-- Compilation : `C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat HotPointEditor Win64 Development "D:\Hot Point\HotPoint\HotPoint.uproject" -WaitMutex` (Unreal fermé, ou Live Coding désactivé).
+**Codex et Unreal Engine 5.9** — Avant de modifier le projet, lire [le contexte du projet](.agents/ue-project-context.md) et consulter les guides applicables à la tâche dans son tableau. Vérifier leurs exemples 5.8 avec le moteur 5.9 installé. Garder les réglages de compilation V8 et Unreal5_9. Actualiser la fiche si les cibles, les modules ou le moteur changent. Pour le [plan validé P1 à P5](TASKS/Codex-P1-P5-UE59.md), isoler les changements sur la branche Codex, conserver les mesures initiales et séparer les résultats statiques des essais en jeu.
+
+- Compilation : `"C:\Users\Ahramd\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" HotPointEditor Win64 Development "D:\Hot Point\HotPoint\HotPoint.uproject" -WaitMutex` (Unreal fermé, ou Live Coding désactivé).
 - Serveur **Unreal MCP** : `http://127.0.0.1:18765/mcp`, local par défaut, sans mot de passe ; l'exposer au réseau est permis. Les nouvelles `UFUNCTION` exigent de redémarrer l'éditeur.
 - **Plugins et skills de Claude Code** (installés par le créateur, commandes dans `CLAUDE.md`) :
 

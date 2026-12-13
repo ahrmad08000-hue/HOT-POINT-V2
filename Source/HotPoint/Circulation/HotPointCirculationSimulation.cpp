@@ -533,9 +533,9 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 	PrevoirRoute(G, Regard + G.DemiLongueur);
 
 	float Ecart = Loin, VMeneur = 0.f;
-	bool bMeneurJoueur = false;
+	bool bMeneurJoueur = false, bObstacleArrete = false;
 	EHotPointCircRaison Raison = EHotPointCircRaison::Aucune;
-	auto Meneur = [&](float E, float Vm, EHotPointCircRaison Pourquoi, bool bJoueur)
+	auto Meneur = [&](float E, float Vm, EHotPointCircRaison Pourquoi, bool bJoueur, bool bArrete = false)
 	{
 		if (E < Ecart)
 		{
@@ -543,6 +543,7 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 			VMeneur = Vm;
 			Raison = Pourquoi;
 			bMeneurJoueur = bJoueur;
+			bObstacleArrete = bArrete;
 		}
 	};
 
@@ -690,7 +691,8 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 	FVector Ici, MonSens;
 	Pose(G, Ici, MonSens);
 	const FVector MaDroite(-MonSens.Y, MonSens.X, 0.f);
-	bool bUrgence = false, bJoueurDerriere = false, bObstacleArrete = false;
+	bool bUrgence = false, bJoueurDerriere = false;
+	bool bRetourOccupe = false;
 	for (const FHotPointCircObstacle& O : Obstacles)
 	{
 		if (O.Agent == Index)
@@ -705,6 +707,23 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 		}
 		const float DevantSimple = FVector::DotProduct(Rel, MonSens);
 		const float CoteSimple = FVector::DotProduct(Rel, MaDroite);
+		if (G.Contournement > 0.f)
+		{
+			// En dépassement, sonder aussi le couloir de retour avant les rejets des objets derrière ou sur le côté.
+			// La somme des demi-dimensions couvre l'obstacle même s'il est de travers.
+			const float Encombrement = O.DemiLongueur + O.DemiLargeur;
+			const float TempsRetour = FMath::Abs(G.Decalage) / VitesseLaterale;
+			const float AvanceRelative = (G.V - FVector::DotProduct(O.Vitesse, MonSens)) * TempsRetour;
+			const float Marge = G.DemiLongueur + Encombrement + Params.EcartMin;
+			const float CoteRetour = G.Decalage + CoteSimple;
+			if (CoteRetour >= G.Decalage - G.DemiLargeur - Encombrement
+				&& CoteRetour <= Params.UrgenceDecalage + G.DemiLargeur + Encombrement
+				&& DevantSimple >= FMath::Min(0.f, AvanceRelative) - Marge
+				&& DevantSimple <= FMath::Max(0.f, AvanceRelative) + Marge)
+			{
+				bRetourOccupe = true;
+			}
+		}
 		// derrière : une voiture d'urgence qui arrive, un joueur bloqué
 		if (DevantSimple < 0.f && FMath::Abs(CoteSimple) < 700.f)
 		{
@@ -790,11 +809,8 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 		{
 			continue;
 		}
-		Meneur(FMath::Max(EcartO, 1.f), VO, bAgent ? EHotPointCircRaison::Voiture : EHotPointCircRaison::Obstacle, O.bVoitureJoueur);
-		if (!bAgent && O.Vitesse.Size2D() < 50.f && EcartO < 1500.f)
-		{
-			bObstacleArrete = true;
-		}
+		Meneur(FMath::Max(EcartO, 1.f), VO, bAgent ? EHotPointCircRaison::Voiture : EHotPointCircRaison::Obstacle, O.bVoitureJoueur,
+			!bAgent && O.Vitesse.Size2D() < 50.f && EcartO < 1500.f);
 	}
 
 	// ---- réactions
@@ -802,6 +818,11 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 	if (bUrgence)
 	{
 		G.Rangement = FMath::Max(G.Rangement, Params.UrgenceReprise);
+		// La sirène peut écourter un dépassement, sans rabattre la voiture sur l'obstacle.
+		if (!bRetourOccupe)
+		{
+			G.Contournement = 0.f;
+		}
 	}
 	G.TempsJoueurDerriere = (bJoueurDerriere && G.V < 50.f && Ecart < 1500.f) ? G.TempsJoueurDerriere + Dt : 0.f;
 	if (G.TempsJoueurDerriere > Params.BloqueAttente)
@@ -809,11 +830,12 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 		G.Rangement = FMath::Max(G.Rangement, 3.f);
 		G.bForcerPassage = true;
 	}
+	const int32 VoieAvantRangement = G.Voie;
 	float Cible = 0.f;
 	if (G.Rangement > 0.f)
 	{
 		// se ranger à droite : la voie de droite si elle est libre, sinon le bord de sa voie
-		if (!Ma.bRaccord && Ma.VoisineDroite != INDEX_NONE && FMath::Abs(G.Decalage) < 30.f
+		if (G.Contournement <= 0.f && !Ma.bRaccord && Ma.VoisineDroite != INDEX_NONE && FMath::Abs(G.Decalage) < 30.f
 			&& PlaceLibre(Ma.VoisineDroite, G.S * R.Voie(Ma.VoisineDroite).Longueur / FMath::Max(Ma.Longueur, 1.f), 2.f * G.DemiLongueur + 500.f))
 		{
 			ChangerDeVoie(G, Ma.VoisineDroite, false);
@@ -829,7 +851,10 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 			V0Eff = FMath::Min(V0Eff, Params.UrgenceVitesse);
 		}
 	}
-	if (bObstacleArrete && Raison == EHotPointCircRaison::Obstacle)
+	// Une seule manœuvre par pas. Attendre la fin du rangement avant de doubler.
+	// Un joueur bloqué peut encore demander le passage hors urgence.
+	const bool bPeutContourner = G.Voie == VoieAvantRangement && !bUrgence && (G.Rangement <= 0.f || G.bForcerPassage);
+	if (bPeutContourner && bObstacleArrete && Raison == EHotPointCircRaison::Obstacle)
 	{
 		G.TempsObstacle += Dt;
 	}

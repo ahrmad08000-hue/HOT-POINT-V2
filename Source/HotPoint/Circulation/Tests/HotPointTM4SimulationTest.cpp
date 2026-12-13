@@ -694,6 +694,61 @@ bool FHotPointTM4SimulationReactionsTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Urgence : 10 km/h au plus"), G.V * 0.036f <= 11.f);
 	}
 
+	// Au moment où l'attente de contournement expire, la sirène garde la priorité.
+	{
+		FHotPointCirculationSimulation S;
+		S.Initialiser(&Rue, P);
+		const int32 A = S.Ajouter(Droite, 20000.f, 0.f, M, 0, 77);
+		FHotPointCircObstacle Arret, Secours;
+		Rue.Position(Droite, 20900.f, 0.f, Arret.Lieu, Arret.Avant);
+		Rue.Position(Droite, 18000.f, 0.f, Secours.Lieu, Secours.Avant);
+		Secours.bUrgence = true;
+		Secours.Vitesse = Secours.Avant * 1900.f;
+		S.Agents[A].TempsObstacle = P.ContournementAttente;
+		S.Avancer(Dt, 0., TArray<FHotPointCircObstacle>{ Arret, Secours }, TArray<FVector>());
+		const FHotPointCircAgent& G = S.Agents[A];
+		TestTrue(TEXT("Priorité au rangement à droite"), G.Voie == Droite && G.DecalageCible > 0.f && G.TempsObstacle == 0.f);
+	}
+
+	// En cours de dépassement, ne pas rentrer sur la voiture immobilisée. Revenir dès que la voie est libre.
+	{
+		FHotPointCirculationSimulation S;
+		S.Initialiser(&Route, P);
+		const int32 A = S.Ajouter(Unique, 20000.f, 250.f, M, 0, 77);
+		FHotPointCircAgent& G = S.Agents[A];
+		G.Contournement = P.ContournementDuree;
+		G.Decalage = -Route.Voie(Unique).Largeur;
+		FHotPointCircObstacle Arret, Secours;
+		Route.Position(Unique, 20000.f, 0.f, Arret.Lieu, Arret.Avant);
+		Route.Position(Unique, 15000.f, 0.f, Secours.Lieu, Secours.Avant);
+		Secours.bUrgence = true;
+		Secours.Vitesse = Secours.Avant * 1000.f;
+		S.Avancer(Dt, 0., TArray<FHotPointCircObstacle>{ Arret, Secours }, TArray<FVector>());
+		TestTrue(TEXT("Pas de rabattement sur l'obstacle"), G.Rangement > 0.f && G.DecalageCible < 0.f);
+		S.Avancer(Dt, Dt, TArray<FHotPointCircObstacle>{ Secours }, TArray<FVector>());
+		TestTrue(TEXT("Retour dès que le couloir est libre"), G.Contournement == 0.f && G.DecalageCible > 0.f);
+	}
+
+	// Seul l'obstacle qui commande le freinage déclenche le délai, quel que soit l'ordre d'arrivée.
+	for (bool bInverse : {false, true})
+	{
+		FHotPointCirculationSimulation S;
+		S.Initialiser(&Rue, P);
+		const int32 A = S.Ajouter(Droite, 20000.f, 0.f, M, 0, 77);
+		FHotPointCircObstacle Mobile, Arret;
+		Rue.Position(Droite, 20800.f, 0.f, Mobile.Lieu, Mobile.Avant);
+		Rue.Position(Droite, 21500.f, 0.f, Arret.Lieu, Arret.Avant);
+		Mobile.Vitesse = Mobile.Avant * 300.f;
+		if (bInverse)
+		{
+			Swap(Mobile, Arret);
+		}
+		S.Agents[A].TempsObstacle = P.ContournementAttente;
+		S.Avancer(Dt, 0., TArray<FHotPointCircObstacle>{ Mobile, Arret }, TArray<FVector>());
+		const FHotPointCircAgent& G = S.Agents[A];
+		TestTrue(TEXT("Le véhicule de tête avance, aucun dépassement"), G.Voie == Droite && G.TempsObstacle == 0.f);
+	}
+
 	// 3) coup de feu à 30 m : panique (plus vite que la route)
 	{
 		FHotPointCirculationSimulation S;
