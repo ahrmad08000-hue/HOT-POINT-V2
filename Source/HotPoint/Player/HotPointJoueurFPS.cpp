@@ -4,6 +4,14 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/CameraShakeBase.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Data/HotPointTableJoueur.h"
 #include "Data/HotPointTablesJeu.h"
@@ -37,6 +45,15 @@ namespace
 		TEXT("/Game/MultiplayerFPSKIT/Blueprints/Interactables/BP_WeaponHandgun.BP_WeaponHandgun_C")
 	};
 
+	float ValeurPackFPS(const UObject* Objet, FName Nom, float Defaut)
+	{
+		const FProperty* P = FindFProperty<FProperty>(Objet->GetClass(), Nom);
+		if (const auto* F = CastField<FFloatProperty>(P)) { return F->GetPropertyValue_InContainer(Objet); }
+		if (const auto* D = CastField<FDoubleProperty>(P)) { return float(D->GetPropertyValue_InContainer(Objet)); }
+		return Defaut;
+	}
+
+	constexpr float CadenceGlisseFPS = 1.47f; // ABP_Manny
 	FName NomCaseFPS(int32 Indice)
 	{
 		return Indice == 0 ? FName(TEXT("FUSIL_ASSAUT")) : Indice == 1 ? FName(TEXT("PISTOLET")) : NAME_None;
@@ -93,10 +110,29 @@ void AHotPointJoueurFPS::BeginPlay()
 	GetCharacterMovement()->MaxWalkSpeed = MarcheFPS;
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 	JumpMaxCount = 1;
+	MarcheViseeFPS = FMath::Clamp(ValeurPackFPS(this, TEXT("AimWalkSpeed"), AccroupiFPS), 1.f, MarcheFPS);
+	FovViseeFPS = FMath::Clamp(ValeurPackFPS(this, TEXT("AimFOV"), 80.f), 1.f, 90.f);
+	GlisseFPS = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Character/Animations/Anim_Character_SlidingDown.Anim_Character_SlidingDown"));
 	if (GetNetMode() != NM_DedicatedServer)
 	{
+		DepartSautFPS = LoadObject<USoundBase>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Audio/Character/Jump/SoundCue_Jump.SoundCue_Jump"));
+		ReceptionFPS = LoadObject<USoundBase>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Audio/Character/Jump/SoundCue_Land.SoundCue_Land"));
+		SonGlisseFPS = LoadObject<USoundBase>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Audio/Character/Slide/SoundCue_Slide.SoundCue_Slide"));
+		FinSonGlisseFPS = LoadObject<USoundBase>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Audio/Character/Slide/SoundCue_SlideStop.SoundCue_SlideStop"));
+		PorteeGlisseFPS = LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/AttenuationPresets/ATT_Foley.ATT_Foley"));
+		for (const TCHAR* Nom : { TEXT("CS_Walk"), TEXT("CS_Run"), TEXT("CS_Landing") })
+		{
+			const FString Classe = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Blueprints/CameraShakes/%s.%s_C"), Nom, Nom);
+			CamerasFPS.Add(LoadClass<UCameraShakeBase>(nullptr, *Classe));
+		}
+		for (const TCHAR* Nom : { TEXT("NS_WeaponFire_MuzzleFlash_Rifle"), TEXT("NS_WeaponPistolFire") })
+		{
+			const FString Systeme = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Effects/Particles/Weapons/%s.%s"), Nom, Nom);
+			EclairsFPS.Add(LoadObject<UNiagaraSystem>(nullptr, *Systeme));
+		}
 		for (const TCHAR* Nom : { TEXT("Rifle/Anim_Arms_AmericanRifle_Fire"), TEXT("Rifle/Anim_Arms_AmericanRifle_Reload"),
-			TEXT("Pistol/Anim_Arms_Pistol_Fire"), TEXT("Pistol/Anim_Arms_Pistol_Reload") })
+			TEXT("Pistol/Anim_Arms_Pistol_Fire"), TEXT("Pistol/Anim_Arms_Pistol_Reload"),
+			TEXT("Rifle/Anim_Arms_AmericanRifle_ReloadEmpty"), TEXT("Pistol/Anim_Arms_Pistol_ReloadEmpty") })
 		{
 			const FString Chemin = FString(TEXT("/Game/MultiplayerFPSKIT/Character/Animations/WeaponAnims/")) + Nom;
 			GestesFPS.Add(LoadObject<UAnimSequence>(nullptr, *(Chemin + TEXT(".") + FPaths::GetCleanFilename(Chemin))));
@@ -112,6 +148,7 @@ void AHotPointJoueurFPS::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AHotPointJoueurFPS, bViseeFPS);
 	DOREPLIFETIME(AHotPointJoueurFPS, bCourseFPS);
 	DOREPLIFETIME(AHotPointJoueurFPS, CaseRechargeFPS);
+	DOREPLIFETIME(AHotPointJoueurFPS, FinGlisseFPS);
 }
 
 void AHotPointJoueurFPS::SetupPlayerInputComponent(UInputComponent* Input)
@@ -134,6 +171,13 @@ void AHotPointJoueurFPS::SetupPlayerInputComponent(UInputComponent* Input)
 			E->BindAction(A, ETriggerEvent::Started, this, &ThisClass::SautFPS);
 			E->BindAction(A, ETriggerEvent::Completed, this, &ThisClass::StopJumping);
 		}
+		if (Nom == TEXT("IA_Run"))
+		{
+			E->BindAction(A, ETriggerEvent::Started, this, &ThisClass::CourirFPS);
+			E->BindAction(A, ETriggerEvent::Completed, this, &ThisClass::RelacherCourseFPS);
+			E->BindAction(A, ETriggerEvent::Canceled, this, &ThisClass::RelacherCourseFPS);
+		}
+		if (Nom == TEXT("IA_FireMode")) { E->BindAction(A, ETriggerEvent::Started, this, &ThisClass::ChangerModeFPS); }
 		if (Nom == TEXT("IA_Crouch")) { E->BindAction(A, ETriggerEvent::Started, this, &ThisClass::AccroupirFPS); }
 		if (Nom == TEXT("IA_Reload")) { E->BindAction(A, ETriggerEvent::Started, this, &ThisClass::RechargerFPS); }
 		if (Nom == TEXT("IA_Aim"))
@@ -175,7 +219,8 @@ void AHotPointJoueurFPS::RetirerEntreesFPS()
 		if (ContexteFPS) { S->RemoveMappingContext(ContexteFPS); }
 	}
 	JoueurLocalFPS.Reset();
-	bActionViseeFPS = bViseeDemandeeFPS = bCourseDemandeeFPS = false;
+	bActionCourseFPS = bActionViseeFPS = bViseeDemandeeFPS = bCourseDemandeeFPS = false;
+	SuivreCameraFPS(false);
 }
 
 void AHotPointJoueurFPS::UnPossessed()
@@ -188,6 +233,7 @@ void AHotPointJoueurFPS::UnPossessed()
 void AHotPointJoueurFPS::EndPlay(const EEndPlayReason::Type Raison)
 {
 	RetirerEntreesFPS();
+	if (GlissementAudioFPS.IsValid()) { GlissementAudioFPS->Stop(); }
 	if (HasAuthority() && Raison == EEndPlayReason::Destroyed)
 	{
 		if (AActor* Objet = ObjetFPS()) { Objet->Destroy(); }
@@ -213,7 +259,7 @@ void AHotPointJoueurFPS::BougerFPS(const FInputActionValue& Valeur)
 void AHotPointJoueurFPS::RegarderFPS(const FInputActionValue& Valeur)
 {
 	if (UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
-	const FVector2D V = Valeur.Get<FVector2D>() * HotPointReglages::Sensibilite() * (1.f - ZoomFPS * 0.3f);
+	const FVector2D V = Valeur.Get<FVector2D>() * HotPointReglages::Sensibilite() * FMath::Lerp(1.f, FovViseeFPS / 90.f, ZoomFPS);
 	AddControllerYawInput(V.X);
 	AddControllerPitchInput(HotPointReglages::InverserVertical() ? -V.Y : V.Y);
 }
@@ -254,7 +300,7 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	Super::CalcCamera(DeltaTime, Vue);
 	ZoomFPS = FMath::FInterpConstantTo(ZoomFPS, bViseeFPS ? 1.f : 0.f, DeltaTime, 5.f);
 	Vue.Rotation = GetViewRotation();
-	Vue.FOV = HotPointReglages::ChampDeVision() * (1.f - ZoomFPS * 0.3f);
+	Vue.FOV = HotPointReglages::ChampDeVision() * FMath::Lerp(1.f, FovViseeFPS / 90.f, ZoomFPS);
 	const FVector Oeil = GetPawnViewLocation();
 	// Le modificateur de caméra du jeu anime ensuite le passage à la première
 	// personne. Il ne déplace que le rendu local, jamais la capsule réseau.
@@ -423,13 +469,22 @@ void AHotPointJoueurFPS::TirerFPS()
 		JouerGesteFPS(false);
 		const double Pas = 1.0 / L.cadence_par_s;
 		ProchainCoupFPS = (ProchainCoupFPS > T - Pas * 0.5 ? ProchainCoupFPS : T) + Pas;
-		if (CaseFPS() != 0) { FinTirFPS(); }
+		if (CaseFPS() != 0 || bCoupParCoupFPS) { FinTirFPS(); }
 	}
 }
 
 void AHotPointJoueurFPS::JouerGesteFPS(bool Recharge)
 {
-	const int32 I = 2 * CaseFPS() + (Recharge ? 1 : 0);
+	if (CaseFPS() < 0 || GetNetMode() == NM_DedicatedServer) { return; }
+	int32 I = 2 * CaseFPS() + (Recharge ? 1 : 0);
+	if (Recharge && IsLocallyControlled())
+	{
+		int32 Chargeur, Max, Reserve;
+		float Progression;
+		LireBallesFPS(Chargeur, Max, Reserve, Progression);
+		if (Chargeur == 0 && Max > 0) { I = 4 + CaseFPS(); }
+	}
+	if (!Recharge) { EffetsVisuelsFPS(); }
 	if (!GestesFPS.IsValidIndex(I) || !GestesFPS[I] || !GetMesh()->GetAnimInstance()) { return; }
 	UAnimSequence* Anim = GestesFPS[I];
 	FHotPointLigneArme L;
@@ -473,6 +528,7 @@ void AHotPointJoueurFPS::ActualiserAnimationsFPS()
 	Ecrire(TEXT("IsAim"), bViseeFPS);
 	Ecrire(TEXT("IsRun"), bCourseFPS);
 	Ecrire(TEXT("Crouched"), bIsCrouched);
+	Ecrire(TEXT("IsSliding"), bGlisseVueFPS);
 	const bool bRecharge = RechargeFPS();
 	if (bRecharge) { CasePrevueFPS = -1; }
 	if (!bRecharge && bRechargeVueFPS && GetMesh()->GetAnimInstance())
@@ -483,10 +539,126 @@ void AHotPointJoueurFPS::ActualiserAnimationsFPS()
 	bRechargeVueFPS = bRecharge;
 }
 
+void AHotPointJoueurFPS::ChangerModeFPS()
+{
+	if (CaseFPS() != 0 || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
+	FinTirFPS();
+	bCoupParCoupFPS = !bCoupParCoupFPS;
+	UE_LOG(LogHotPoint, Display, TEXT("FPS MODE %s"), bCoupParCoupFPS ? TEXT("simple") : TEXT("auto"));
+}
+
+void AHotPointJoueurFPS::EffetsVisuelsFPS()
+{
+	const int32 Case = CaseFPS();
+	AActor* Objet = ObjetFPS();
+	if (!IsValid(Objet) || !EclairsFPS.IsValidIndex(Case) || !EclairsFPS[Case]) { return; }
+	TInlineComponentArray<USkeletalMeshComponent*> Pieces(Objet);
+	for (USkeletalMeshComponent* Piece : Pieces)
+	{
+		if (Piece && Piece->IsVisible() && Piece->DoesSocketExist(TEXT("Muzzle")))
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAttached(EclairsFPS[Case], Piece, TEXT("Muzzle"),
+				FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
+			break;
+		}
+	}
+}
+
+void AHotPointJoueurFPS::SuivreCameraFPS(bool bActif)
+{
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	APlayerCameraManager* Cam = PC ? PC->PlayerCameraManager.Get() : nullptr;
+	const bool bMarche = bActif && Cam && Cam->GetViewTarget() == this && !bViseeFPS && !bGlisseVueFPS &&
+		GetCharacterMovement()->IsMovingOnGround() && GetVelocity().SizeSquared2D() > 1.;
+	const int32 Allure = bMarche ? (bCourseFPS ? 1 : 0) : -1;
+	if (Allure != AllureCameraFPS || Cam != CameraLocaleFPS.Get())
+	{
+		if (CameraLocaleFPS.IsValid() && BalancementFPS.IsValid())
+		{
+			CameraLocaleFPS->StopCameraShake(BalancementFPS.Get(), !bActif || bViseeFPS);
+		}
+		CameraLocaleFPS = Cam;
+		AllureCameraFPS = Allure;
+		BalancementFPS.Reset();
+	}
+	if (Cam && CamerasFPS.IsValidIndex(Allure) && CamerasFPS[Allure] &&
+		(!BalancementFPS.IsValid() || BalancementFPS->IsFinished()))
+	{
+		const float Force = ValeurPackFPS(this, bCourseFPS ? TEXT("RunCameraShake") : TEXT("WalkCameraShake"), 0.f);
+		BalancementFPS = Cam->StartCameraShake(CamerasFPS[Allure], Force);
+	}
+}
+
+void AHotPointJoueurFPS::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (PC && PC->IsLocalController() && PC->PlayerCameraManager && PC->GetViewTarget() == this &&
+		PeutUtiliserFPS() && !bViseeFPS && CamerasFPS.IsValidIndex(2) && CamerasFPS[2])
+	{
+		PC->PlayerCameraManager->StartCameraShake(CamerasFPS[2], ValeurPackFPS(this, TEXT("LandCameraShake"), 0.f));
+	}
+}
+
+void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
+{
+	if (!GlisseFPS) { return; }
+	const AGameStateBase* Partie = GetWorld()->GetGameState();
+	const double T = Partie ? Partie->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+	const float Duree = GlisseFPS->GetPlayLength() / CadenceGlisseFPS;
+	if (Duree <= 0.f) { return; }
+	UCharacterMovementComponent* Mouvement = GetCharacterMovement();
+	if (HasAuthority())
+	{
+		const auto* Soins = FindComponentByClass<UHotPointSoins>();
+		const auto* Mu = UHotPointMunitionsJoueur::De(this);
+		const bool Permise = bLibre && bIsCrouched && Mouvement->IsMovingOnGround() && !bViseeServeurFPS &&
+			(!Soins || !Soins->GetIndexMouvement()) && Mu && Mu->GetEtat().ArmeEnRecharge.IsNone();
+		// On conserve uniquement l'élan de course déjà observé par le serveur.
+		// Aucun décalage d'acteur, la capsule reste soumise aux collisions du moteur.
+		if (!Permise || FinGlisseFPS <= T) { FinGlisseFPS = 0.; }
+		if (Permise && !bEtaitAccroupiFPS && bCourseFPS && GetVelocity().Size2D() > MarcheFPS)
+		{
+			FinGlisseFPS = T + Duree;
+			ForceNetUpdate();
+		}
+		bEtaitAccroupiFPS = bIsCrouched;
+	}
+	const bool Active = FinGlisseFPS > T && bIsCrouched && Mouvement->IsMovingOnGround();
+	if (Active && bLibre)
+	{
+		const float Reste = FMath::Clamp(float(FinGlisseFPS - T) / Duree, 0.f, 1.f);
+		Mouvement->MaxWalkSpeedCrouched = FMath::Lerp(AccroupiFPS, CourseFPS, Reste);
+	}
+	if (bGlisseVueFPS == Active) { return; }
+	bGlisseVueFPS = Active;
+	if (GetNetMode() == NM_DedicatedServer) { return; }
+	if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
+	{
+		if (Active)
+		{
+			Anim->PlaySlotAnimationAsDynamicMontage(GlisseFPS, TEXT("Slide"), 0.06f, 0.12f, CadenceGlisseFPS);
+		}
+		else if (Anim->DynamicMontage_IsPlayingFrom(GlisseFPS))
+		{
+			Anim->StopSlotAnimation(0.1f, TEXT("Slide"));
+		}
+	}
+	if (GlissementAudioFPS.IsValid()) { GlissementAudioFPS->FadeOut(0.08f, 0.f); }
+	USoundBase* Son = Active ? SonGlisseFPS.Get() : FinSonGlisseFPS.Get();
+	if (Son && PorteeGlisseFPS && !IsHidden())
+	{
+		GlissementAudioFPS = UGameplayStatics::SpawnSoundAttached(Son, GetRootComponent(), NAME_None,
+			FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true, 1.f, 1.f, 0.f, PorteeGlisseFPS);
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("FPS GLISSE %s %d"), *GetName(), Active);
+}
+
 void AHotPointJoueurFPS::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	const bool bLibre = PeutUtiliserFPS();
+	ActualiserGlisseFPS(bLibre);
 	if (HasAuthority())
 	{
 		if (!bKitInitialFPS && bLibre && UHotPointMunitionsJoueur::De(this))
@@ -506,7 +678,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 	if (PC && PC->IsLocalController())
 	{
 		const bool bActif = bLibre && !UHotPointMenusPack::EstOuvert(GetWorld());
-		const bool Course = bActif && PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir")));
+		const bool Course = bActif && (bActionCourseFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir"))));
 		const bool Visee = bActif && (bActionViseeFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Viser"))));
 		if (Course != bCourseDemandeeFPS || Visee != bViseeDemandeeFPS)
 		{
@@ -521,6 +693,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) { DemanderCaseFPS(CaseFPS() == 1 ? -1 : CaseFPS()+1); }
 			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) { DemanderCaseFPS(CaseFPS() == -1 ? 1 : CaseFPS()-1); }
 		}
+		SuivreCameraFPS(bActif);
 		if (bTirTenuFPS) { TirerFPS(); }
 	}
 	else if (JoueurLocalFPS.IsValid()) { RetirerEntreesFPS(); }
@@ -528,10 +701,11 @@ void AHotPointJoueurFPS::Tick(float Dt)
 	{
 		const auto* Soins = FindComponentByClass<UHotPointSoins>();
 		const uint8 Soin = Soins ? Soins->GetIndexMouvement() : 0;
-		const float Vitesse = Soin ? MarcheFPS * UHotPointSoins::FacteurVitesseIndex(Soin)
+		float Vitesse = Soin ? MarcheFPS * UHotPointSoins::FacteurVitesseIndex(Soin)
 			: bCourseFPS ? CourseFPS : MarcheFPS;
+		if (bViseeFPS) { Vitesse = FMath::Min(Vitesse, MarcheViseeFPS); }
 		GetCharacterMovement()->MaxWalkSpeed = Vitesse;
-		GetCharacterMovement()->MaxWalkSpeedCrouched = FMath::Min(Vitesse, AccroupiFPS);
+		if (!bGlisseVueFPS) { GetCharacterMovement()->MaxWalkSpeedCrouched = FMath::Min(Vitesse, AccroupiFPS); }
 	}
 	ActualiserAnimationsFPS();
 }

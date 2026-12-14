@@ -4,6 +4,7 @@
 #include "HotPoint.h"
 #include "Data/HotPointTableCsv.h"
 #include "Player/HotPointPersonnage.h"
+#include "Player/HotPointJoueurFPS.h"
 #include "Prison/HotPointMouvement.h"
 #include "Systemes/HotPointChute.h"
 #include "UnrealFramework/NarrativeCharacter.h"
@@ -251,8 +252,9 @@ const APawn* UHotPointPas::PionLocal() const
 	return Joueur ? Joueur->GetPawn() : nullptr;
 }
 
-EHotPointSolPas UHotPointPas::LireSol(const FVector& Pieds, const AActor* Ignorer) const
+EHotPointSolPas UHotPointPas::LireSol(const FVector& Pieds, const AActor* Ignorer, bool& bSurfaceParDefaut) const
 {
+	bSurfaceParDefaut = false;
 	const UWorld* Monde = GetWorld();
 	if (!Monde)
 	{
@@ -265,6 +267,7 @@ EHotPointSolPas UHotPointPas::LireSol(const FVector& Pieds, const AActor* Ignore
 	{
 		return EHotPointSolPas::Beton;
 	}
+	bSurfaceParDefaut = UPhysicalMaterial::DetermineSurfaceType(Touche.PhysMaterial.Get()) == SurfaceType_Default;
 	FString Noms;
 	if (const UPhysicalMaterial* Matiere = Touche.PhysMaterial.Get())
 	{
@@ -378,7 +381,7 @@ void UHotPointPas::Tick(float DeltaTime)
 				const float Force = FMath::GetMappedRangeValueClamped(FVector2f(Chute.atterrissage_sonore_cm_s, FMath::Max(VitesseATerre, Chute.atterrissage_sonore_cm_s + 1.f)),
 					FVector2f(0.5f, 1.f), Impact);
 				Jouer(S, EHotPointAllurePas::Atterrissage, bSoi, DistanceM, Force);
-				if (bSoi && Chute.secousse_max > 0.f && Joueur->PlayerCameraManager)
+				if (bSoi && !Perso->IsA<AHotPointJoueurFPS>() && Chute.secousse_max > 0.f && Joueur->PlayerCameraManager)
 				{
 					Joueur->PlayerCameraManager->StartCameraShake(UHotPointAtterrissageSecousse::StaticClass(), Chute.secousse_max * Force);
 				}
@@ -429,7 +432,14 @@ void UHotPointPas::Jouer(FSuivi& S, EHotPointAllurePas Allure, bool bSoi, float 
 	}
 	const float DemiHauteur = Perso->GetCapsuleComponent() ? Perso->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
 	const FVector Pieds = Perso->GetActorLocation() - FVector(0.f, 0.f, DemiHauteur);
-	S.DernierSol = LireSol(Pieds, Perso);
+	bool bSurfaceParDefaut;
+	S.DernierSol = LireSol(Pieds, Perso, bSurfaceParDefaut);
+	const auto* FPS = Cast<AHotPointJoueurFPS>(Perso);
+	// Les marqueurs AN_FootPlant du pack déclenchent déjà le son sur cette surface.
+	// Conserver la détection et le relevé pour les règles et pour les autres sols.
+	const bool bPasDuPack = FPS && ((bSurfaceParDefaut &&
+		(Allure == EHotPointAllurePas::Marche || Allure == EHotPointAllurePas::Course)) ||
+		(FPS->GlisseEnCoursFPS() && Allure == EHotPointAllurePas::Accroupi));
 
 	// la ligne du sol donne son niveau ; sans sons à elle (bois), ce sont ceux du béton, un peu plus graves
 	FBanque* B = Banques.Find(HotPointPasPrive::Cle(S.DernierSol, Allure));
@@ -457,13 +467,22 @@ void UHotPointPas::Jouer(FSuivi& S, EHotPointAllurePas Allure, bool bSoi, float 
 	{
 		Hauteur *= 0.88f;
 	}
-	if (bSoi)
+	USoundBase* Son = B->Sons[Index];
+	if (FPS && (Allure == EHotPointAllurePas::Saut || Allure == EHotPointAllurePas::Atterrissage))
 	{
-		UGameplayStatics::PlaySound2D(this, B->Sons[Index], Volume, Hauteur, 0.f, F->Concurrence, Perso, false);
+		if (USoundBase* SonFPS = FPS->SonSautFPS(Allure == EHotPointAllurePas::Atterrissage))
+		{
+			Son = SonFPS;
+			Hauteur = 1.f;
+		}
 	}
-	else
+	if (!bPasDuPack && bSoi)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, B->Sons[Index], Pieds, Volume, Hauteur, 0.f,
+		UGameplayStatics::PlaySound2D(this, Son, Volume, Hauteur, 0.f, F->Concurrence, Perso, false);
+	}
+	else if (!bPasDuPack)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, Son, Pieds, Volume, Hauteur, 0.f,
 			S.bPnj ? F->AttenuationPnj : F->Attenuation, F->Concurrence);
 	}
 	FHotPointPasJoue J;

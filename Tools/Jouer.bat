@@ -1,5 +1,5 @@
 @echo off
-title POINT CHAUD - Jouer
+title POINT CHAUD - FPSMULTI - Unreal 5.9
 rem Garde : pendant une mise a jour du joueur (le pack est remplace), le jeu ne doit pas etre lance : il chargerait un jeu incomplet.
 if exist "%~dp0..\Saved\Claude\TJ1\GEL_PACK.txt" (
   echo.
@@ -12,7 +12,7 @@ if exist "%~dp0..\Saved\Claude\TJ1\GEL_PACK.txt" (
   exit /b
 )
 echo.
-echo  ===== POINT CHAUD : JOUER =====
+echo  ===== POINT CHAUD - FPSMULTI =====
 echo  Le jeu demarre dans quelques secondes (il faut qu'Unreal soit FERME).
 echo  La PREMIERE fois, il prepare les animations et les couleurs : 3 a 5 minutes d'attente, c'est normal.
 echo.
@@ -22,6 +22,7 @@ echo  A PIED - nouveau joueur FPS sur la Ville Neuve
 echo     ZQSD = marcher    souris = regarder    MAJ = courir    ESPACE = sauter    CTRL = s'accroupir
 echo     1 et 2 = changer d'arme    molette = changer ou ranger    C = changer de vue
 echo     clic droit = viser    clic gauche = tirer    R = recharger    E = agir
+echo     B = simple ou automatique au fusil    CTRL en pleine course = glisser
 echo.
 echo  ECHAP = TON MENU (ton pack de menus) : Reprendre, Reglages, Quitter le jeu. ECHAP revient d'une page.
 echo  REGLAGES : JEU (vue, champ de vision, sensibilite, inversion) - TOUCHES (un clic sur une touche, puis la nouvelle touche) -

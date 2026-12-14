@@ -17,6 +17,7 @@ class AHotPointJoueurFPS : public ACharacter
 
 public:
 	virtual void BeginPlay() override;
+	virtual void Landed(const FHitResult& Hit) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void ProcessEvent(UFunction* Function, void* Parameters) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
@@ -42,6 +43,8 @@ public:
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	int32 VersionMunitionsFPS() const;
 	void ConfirmerCoupFPS(FName ArmeValidee);
+	class USoundBase* SonSautFPS(bool bReception) const { return bReception ? ReceptionFPS.Get() : DepartSautFPS.Get(); }
+	bool GlisseEnCoursFPS() const { return bGlisseVueFPS; }
 
 private:
 	UPROPERTY(Replicated)
@@ -76,6 +79,41 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UAnimSequence>> GestesFPS;
 
+	void ActualiserGlisseFPS(bool bLibre);
+	void SuivreCameraFPS(bool bActif);
+	void ChangerModeFPS();
+	void EffetsVisuelsFPS();
+	UPROPERTY(Replicated)
+	double FinGlisseFPS = 0;
+	UPROPERTY(Transient)
+	TObjectPtr<class UAnimSequence> GlisseFPS;
+	UPROPERTY(Transient)
+	TObjectPtr<class USoundBase> DepartSautFPS;
+	UPROPERTY(Transient)
+	TObjectPtr<class USoundBase> ReceptionFPS;
+	UPROPERTY(Transient)
+	TObjectPtr<class USoundBase> SonGlisseFPS;
+	UPROPERTY(Transient)
+	TObjectPtr<class USoundBase> FinSonGlisseFPS;
+	UPROPERTY(Transient)
+	TObjectPtr<class USoundAttenuation> PorteeGlisseFPS;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<class UNiagaraSystem>> EclairsFPS;
+	UPROPERTY(Transient)
+	TArray<TSubclassOf<class UCameraShakeBase>> CamerasFPS;
+
+	TWeakObjectPtr<class UAudioComponent> GlissementAudioFPS;
+	TWeakObjectPtr<class UCameraShakeBase> BalancementFPS;
+	TWeakObjectPtr<class APlayerCameraManager> CameraLocaleFPS;
+	int32 AllureCameraFPS = -1;
+	bool bGlisseVueFPS = false;
+	bool bEtaitAccroupiFPS = false;
+	bool bCoupParCoupFPS = false;
+	bool bActionCourseFPS = false;
+	void CourirFPS() { bActionCourseFPS = true; }
+	void RelacherCourseFPS() { bActionCourseFPS = false; }
+	float MarcheViseeFPS = 0;
+	float FovViseeFPS = 0;
 	bool bTirTenuFPS = false;
 	bool bActionViseeFPS = false;
 	void ViserFPS() { bActionViseeFPS = true; }
