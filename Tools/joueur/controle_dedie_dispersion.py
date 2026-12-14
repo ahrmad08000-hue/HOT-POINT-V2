@@ -130,7 +130,7 @@ for _bloc in range(3):
         PLAN += [(0.82, touche("LeftMouseButton", "tenir")), (0.18, touche("LeftMouseButton", "lacher"))]
     PLAN += [(0.8, touche("RightMouseButton", "lacher")), (1.0, redresser)] + recharger()
 # phase 3 : hanche en avançant, 40 tirs. Le regard est à +90° du cap de la
-# route. Partir à gauche vers la voie libre. 3,95 s à 350 cm/s font 13,83 m,
+# route. Partir à gauche vers la voie libre. 3,95 s à 410 cm/s font 16,20 m,
 # avant le témoin à 18 m. L'ancien trajet de 9,5 s heurtait les obstacles.
 PLAN += phase("hanche en avancant")
 for _serie in range(10):
@@ -142,7 +142,7 @@ for _serie in range(10):
         PLAN += recharger()
 # Les quatre phases demandent 160 coups, le kit en contient 150. Utiliser
 # deux dossiers finissant par _sol puis _air sur deux serveurs successifs.
-# Le nouveau saut dure 0,70 s. Viser le milieu, après la transition d'allure.
+# Saut FPSMULTI d'environ 0,55 s au même niveau. Conserver la mesure en vol à 0,40 s.
 dossier = _m.group(1) if _m else ""
 if dossier.endswith("_air"):
     PLAN = preparation
