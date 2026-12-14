@@ -1,2 +1,2 @@
 Name,sante_max,sante_perdue_saut,vitesse_marche_cm_s,vitesse_course_cm_s,saut_cm_s,controle_en_l_air,acceleration_marche_cm_s2,freinage_marche_cm_s2,hauteur_yeux_cm,champ_vision_deg,rayon_capsule_cm,demi_hauteur_capsule_cm,distance_interaction_cm,cone_interaction_deg,duree_vol_voiture_s,vitesse_sortie_normale_kmh,distance_sortie_cm,saut_voiture_part_vitesse_pct,saut_voiture_lateral_cm_s,saut_voiture_vertical_cm_s,porte_angle_deg,porte_duree_s
-JOUEUR,100,10,350,600,420,0.35,2000,2400,165,90,34,90,200,40,2,20,70,60,350,220,100,0.6
+JOUEUR,100,10,410,500,510,0.05,2048,2048,165,90,34,90,200,40,2,20,70,60,350,220,100,0.6
