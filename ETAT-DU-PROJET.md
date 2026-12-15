@@ -1,6 +1,6 @@
-# POINT CHAUD : état du projet au 13/12/2026
+# POINT CHAUD : état du projet au 15/12/2026
 
-> Écrit par la session Claude Code de la migration 5.9, d'après `TASKS/_JOURNAL.md`, les fiches et les comptes rendus cités. « Fait » veut dire essai automatique vert et preuve regardée (`AGENTS.md` §8) ; ce qui n'est pas vérifié est écrit tel quel. Le détail de chaque ligne est dans le journal ou la fiche citée.
+> Écrit le 13/12 par la session Claude Code de la migration 5.9, mis à jour le 15/12 par la session chef (nouveau joueur de Codex ; point pour le QG : `TASKS/QG-POINT-15-12.md`), d'après `TASKS/_JOURNAL.md`, les fiches et les comptes rendus cités. « Fait » veut dire essai automatique vert et preuve regardée (`AGENTS.md` §8) ; ce qui n'est pas vérifié est écrit tel quel. Le détail de chaque ligne est dans le journal ou la fiche citée.
 
 ## 1. L'objectif
 
@@ -30,6 +30,11 @@
 - Police : ne vole rien ; piste du délit (nom du lieu sur l'alarme, vu par un policier, planque longue).
 - Réanimation chez 8 médecins clandestins, 2 vies pour le policier, bonus RENFORT au camp en sous-nombre ; équilibrage des prix, butins et XP posé le 10/12.
 
+**Nouveau joueur à pied (Codex, 13-14/12, branche `agent/codex/nouveau-joueur`, non fusionnée)**
+- Pack FPS multijoueur du créateur (`MultiplayerFPSKIT`, copie nettoyée hors Git) branché à la place de `RPG_Engine` : corps, gestes, effets et sons du pack ; tir, munitions, dégâts, vies et équipement restent ceux de POINT CHAUD, décidés par le serveur. Les 37 appels du pack vers le serveur sont bloqués (le pack laissait le client choisir cible et dégâts).
+- Marche 410, course 500, glissade, saut, visée, fusil et pistolet ; vue subjective et vue de dos (C). 118/118 essais automatiques (14/12) ; série réseau serveur dédié + 2 clients à 100 ms / 1 % verte (tir, chargeur, rafales, dispersion, tête, tricheur, vie, à terre, perte, réanimation, gilet, soins, sac, menottes, plaquage, vol, dégâts des voitures), preuves cumulées sur plusieurs compilations. Détail : `TASKS/CODEX-mission-nouveau-joueur.md` sur cette branche.
+- **Pas fait** : note sur 20 du créateur ; preuve sans l'ancien pack ; retrait de `RPG_Engine` ; fusion.
+
 **Autour du code**
 - 64 voitures importées, fiche `TASKS/TC1-voitures.md`.
 - 24 sons validés (`Docs/Sons/valides/`), direction sonore écrite ; **aucun son branché dans le jeu**.
@@ -45,7 +50,7 @@
 
 **J3, J4, J5** : pas commencés (forces SWAT et armée, lieux à braquer, circulation, police IA en voiture, radar, salon et ses 12 écrans, receleur, grands coups, langues, Nakama, mise en relation…).
 
-**Joueur à pied : à remplacer** (décision du créateur, 13/12) par un nouveau système qu'il fournit ; mission de Codex : `TASKS/CODEX-mission-nouveau-joueur.md`.
+**Joueur à pied : remplacement en cours** (décision du créateur, 13/12) : branché et vert sur la branche de Codex (§2), attend la note du créateur, la preuve sans `RPG_Engine`, puis le retrait de l'ancien pack et la fusion. `ARCHITECTURE.md` (ligne du joueur à pied) et `README.md` nomment encore `RPG_Engine` : à corriger (demandé au QG).
 
 **Autres** : sons à brancher ; règles de partie de l'atelier B copiées mais pas toutes branchées (`TASKS/TR1-regles-atelier-b.md`) ; objets 3D du commissariat (3 meubles générés non validés : nouvelle méthode dans `TASKS/TM2-methode-civils.md` §8).
 
@@ -68,11 +73,11 @@
 - Ses choix : extraction à tout moment (`96`, B conseillé : l'appel au passeur) ; gestes de l'arrestation (Mixamo oui ou non, `97`) ; lustre de la bijouterie (1, 2 ou 3) ; « oui niveau 5 » (policier débloqué plus tôt) ou non ; sa note des voitures (planche TC1) ; son choix parmi 3 images pour les objets du commissariat ; les ambiances sonores où l'on comprend des mots.
 - « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_*`) ; sans lui, rien n'est effacé.
 - Passer à Ibrahim les 6 fichiers du pack `RPG_Engine` réparés en 5.9 (hors dépôt) : 5 Blueprints Mutable et `ABP_SandboxCharacter`.
-- Jouer une partie en 5.9 avec `Tools\Jouer.bat` et dire ce qui cloche.
+- Jouer le nouveau joueur avec `Tools\Jouer.bat` (sur D, il appelle la copie de Codex) et le noter sur 20 : tir, déplacement, saut.
 
 ## 6. Comment on travaille (rappel des faits ; les règles sont dans `CLAUDE.md` et `AGENTS.md`)
 
-- **Branches** : `main` = état du 13/12. Branche de travail des sessions Claude Code : `agent/claude/TM3-ville-neuve` ; enregistrer avec `python -I -B Tools/enregistrer.py "message" <fichiers> --pousser`. Travail de Codex : `agent/codex/P1-P5-UE59` (plan P1 à P5 dans `TASKS/Codex-P1-P5-UE59.md` sur cette branche, non fusionné).
+- **Branches** : `main` = état du 13/12. Nouveau joueur : `agent/codex/nouveau-joueur` (copie de travail `C:\Users\Ahramd\.codex\worktrees\nouveau-joueur\HOT-POINT-V2`). Branche de travail des sessions Claude Code : `agent/claude/TM3-ville-neuve` ; enregistrer avec `python -I -B Tools/enregistrer.py "message" <fichiers> --pousser`. Travail de Codex : `agent/codex/P1-P5-UE59` (plan P1 à P5 dans `TASKS/Codex-P1-P5-UE59.md` sur cette branche, non fusionné).
 - **Unreal** : un seul à la fois. Avant tout Unreal ou compilation, lire puis écrire dans la file `D:\Hot Point\HorsProjet\FILE-UNREAL.md`. Compilation éditeur fermé : `Build.bat HotPointEditor Win64 Development -Project="D:\Hot Point\HotPoint\HotPoint.uproject" -WaitMutex` (moteur `C:\Users\Ahramd\Epic Games\UE_5.9`). Écrire dans Unreal par le MCP (port 18765).
 - **Essais** : `Tools/lancer_tests.ps1 -Filtre <HotPoint.X> -Dossier <d>` ; réseau : `Tools/joueur/essai_serveur_dedie.ps1 -Deroule <perte|menottes|unevie|reanimation|tir|…> -Retard 100 -Pertes 1 -Port 17777` (réglages par essai : `Docs/Migration-5.9/tache6_essais.md`).
 - **Pièges connus de l'outillage** : `Docs/Passation/memoire-claude/hotpoint-outillage-pieges.md`.

@@ -6,7 +6,7 @@ Jeu multijoueur Unreal Engine (C++ d'abord, Blueprints en complément) : **7 vol
 
 | # | Fichier | Pour quoi |
 |---|---|---|
-| 1 | `ETAT-DU-PROJET.md` | ce qui est fait, ce qui ne l'est pas, les problèmes connus, la suite (état au 13/12/2026) |
+| 1 | `ETAT-DU-PROJET.md` | ce qui est fait, ce qui ne l'est pas, les problèmes connus, la suite (état au 15/12/2026) ; pour le QG : `TASKS/QG-POINT-15-12.md` |
 | 2 | `CLAUDE.md` | les règles du créateur, toujours en vigueur (agents Claude Code ; valables pour tout agent) |
 | 3 | `AGENTS.md` | l'équipe, Git, les garde-fous du créateur (§7), la preuve de « fait » (§8), les outils (§9) |
 | 4 | `TASKS/_JOURNAL.md`, puis `TASKS/CONSIGNE.md` | où on en est, au jour le jour ; comment les sessions travaillent |
