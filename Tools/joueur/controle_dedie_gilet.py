@@ -18,7 +18,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 FIN_MAX = 120.0
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "releve": 0.0, "tirs": 0, "prochain": 0.0,
@@ -119,6 +119,10 @@ def pas(monde, dt):
         log("DEPART : mon pion = %s, l'autre = %s" % (moi.get_name(), autre.get_name()))
         return
     h = heure_serveur(monde)
+    if h is not None and h - etat["t0"] >= FIN_MAX and (moi is None or autre is None):
+        log("ABANDON : un joueur hors du champ en fin de mesure")
+        unreal.unregister_slate_post_tick_callback(etat["h"])
+        return
     if h is None or moi is None or autre is None:
         return
     t = h - etat["t0"]

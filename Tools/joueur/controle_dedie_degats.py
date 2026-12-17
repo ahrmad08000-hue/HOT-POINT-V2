@@ -17,7 +17,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 FIN = 52.0
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "releve": 0.0, "role": None, "etape": None, "etape_t": 0.0, "menotte_t": None, "n_menotte": 0, "arr_avant": 0}
@@ -179,6 +179,11 @@ def voleur_pas(monde, t, pc, moi, v):
             log("t+%.1f VOLEUR : %s" % (t, c))
     if t >= 41.5 and une_fois("p_panne"):
         photo(monde, t, "voleur : gaz tenu, moteur casse")
+    # Le policier sera refusé dès le contrôle du camp. L'ancien conducteur
+    # remplit cette condition et permet de vérifier séparément la panne.
+    if t >= 47.0 and une_fois("retour_epave"):
+        cmd(monde, "HotPoint.Voiture.TricheMonter")
+        log("t+%.1f VOLEUR : demande de retour dans l'epave" % t)
 
 
 def policier_pas(monde, t, pc, moi, v):

@@ -16,7 +16,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 FIN = 44.0
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "releve": 0.0, "pos": None, "pos_t": None}
@@ -155,8 +155,13 @@ def pas(monde, dt):
                 cmd(monde, "HotPoint.Soins.H")
                 log("t+%.1f %s ; %s" % (t, texte % sante(moi), soins(moi)))
     else:
-        if 29.0 <= t < 29.6:
+        # Isoler la coupure du soin. Une balle à la hanche peut manquer à 13 m.
+        if t >= 28.1 and une_fois("visee"):
+            cmd(monde, "HotPoint.JoueurPack.Touche RightMouseButton tenir")
+        if 28.1 <= t < 29.6:
             regarder(pc, moi, autre)
+        if t >= 30.0 and une_fois("fin_visee"):
+            cmd(monde, "HotPoint.JoueurPack.Touche RightMouseButton lacher")
         if t >= 29.5 and une_fois("tir"):
             regarder(pc, moi, autre)
             cmd(monde, TIR)

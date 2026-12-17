@@ -45,6 +45,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Player/HotPointJoueurPack.h"
+#include "Player/HotPointJoueurFPS.h"
 #include "Player/HotPointCorpsEssai.h"
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
@@ -1679,6 +1680,7 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	{
 		PionLu = Pion;
 		ComposantBase.Reset();
+		if (Cast<AHotPointJoueurFPS>(Pion)) { ComposantBase = Pion; }
 		DerniereCase = -2;
 	}
 	if (!ComposantBase.IsValid())
@@ -1768,6 +1770,15 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	}
 
 	// les armes : l'arme en main (indice de la base : 0 = arme longue, 1 = arme de poing, ordre de l'équipement de départ)
+	if (const auto* FPS = Cast<AHotPointJoueurFPS>(Pion))
+	{
+		Etat.CaseActive = FPS->CaseFPS();
+		Etat.NombreArmes = 2;
+		Etat.bArmeEnMain = Etat.CaseActive >= 0 && FPS->PeutUtiliserFPS();
+		FPS->LireBallesFPS(Etat.Chargeur, Etat.ChargeurMax, Etat.Reserve, Etat.Rechargement);
+		Etat.Grenades = 0;
+		return;
+	}
 	const int32 Indice = static_cast<int32>(LireNombre(Base, TEXT("WeaponInHandsIndex"), -1.0));
 	Etat.NombreArmes = LireTaille(Base, TEXT("Weapons"));
 	Etat.bArmeEnMain = Indice >= 0;
@@ -2116,7 +2127,12 @@ void UHotPointInterfaceJeu::SuivreLesTirs(APlayerController* PC, APawn* Pion, fl
 	// L'arme en main et sa ligne de règles (Data/Armes.csv, Data/Armes_Tir.csv) : la base dit où l'arme est tenue (prise de main)
 	FName Ligne;
 	Etat.Famille = 0;
-	if (const UObject* Base = ComposantBase.Get())
+	if (const auto* FPS = Cast<AHotPointJoueurFPS>(Pion))
+	{
+		Ligne = FPS->LigneFPS();
+		Etat.Famille = Etat.bArmeEnMain ? FPS->CaseFPS() + 1 : 0;
+	}
+	else if (const UObject* Base = ComposantBase.Get())
 	{
 		const FObjectPropertyBase* O = CastField<FObjectPropertyBase>(Base->GetClass()->FindPropertyByName(TEXT("WeaponInHandsActor_Ref")));
 		const AActor* Arme = O ? Cast<AActor>(O->GetObjectPropertyValue(O->ContainerPtrToValuePtr<void>(Base))) : nullptr;

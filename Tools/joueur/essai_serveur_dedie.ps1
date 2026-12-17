@@ -31,6 +31,11 @@ function Lancer([string]$Role) {
     if ($Role -eq "dedie" -and $SansRembobinage) { $extra = "HotPoint.JoueurPack.TirRembobinage 0" }
     # -Deroule voiture : le serveur pose le 1er joueur a cote d'une voiture garee (JournalReseau 2) ; sonde controle_dedie_voiture.py
     $sonde = "controle_dedie"
+    if ($Deroule -in @("fps", "reception")) {
+        $sonde = "controle_dedie_fps"
+        # Journal seul. Le déroulé tir replace les joueurs à t+17.
+        if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 50") | Where-Object { $_ }) -join ", " }
+    }
     if ($Deroule -eq "corps") {
         # banc d'essai du saut : le serveur pose le 1er joueur sur une chaussee libre (JournalReseau 3) ; les corrections du serveur sont ecrites
         $sonde = "controle_dedie_corps"

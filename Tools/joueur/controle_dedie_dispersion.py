@@ -6,7 +6,7 @@
 #   phase 1 « hanche immobile »   : 30 tirs coup par coup, espaces de 0,8 s (la chaleur est retombee entre deux tirs) ;
 #   phase 2 « visee immobile »    : clic droit tenu, 30 rafales de deux balles espacees de 1 s (1re balle : premier tir precis) ;
 #   phase 3 « hanche en avancant »: pas de cote tenu (droite puis gauche), 40 tirs espaces de 0,8 s ;
-#   phase 4 « en l air »          : 30 sauts, un tir 0,35 s apres l'appui (au sommet du saut « cible ») ;
+#   phase 4 « en l air »          : 30 sauts, un tir 0,40 s apres l'appui ;
 #   une recharge entre les series (le chargeur du serveur doit suivre).
 # Le code du jeu ecrit chaque tir chez le joueur et chez le serveur (lignes « TIR MODELE », HotPoint.JoueurPack.JournalReseau).
 # Client 2 : ne fait rien. Apres le depart, les attentes sont en temps vrai.
@@ -21,8 +21,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
-MAIN = "/Game/RPG_Engine/Character/Blueprints/Components/BP_MainComponent.BP_MainComponent_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "plan": None, "i": 0, "depuis": None, "cap": None}
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 
@@ -44,11 +43,12 @@ def touche(nom, mot=""):
 
 
 def etats(pion):
-    try:
-        texte = pion.get_component_by_class(unreal.load_class(None, MAIN)).get_editor_property("GameplayTagsContainer").export_text()
-    except Exception:
-        return []
-    return sorted(x.replace("CharacterStates.", "") for x in re.findall(r'TagName="([^"]+)"', texte) if "Effects." not in x and "SkillTree" not in x)
+    actifs = set()
+    if pion and pion.vise_fps():
+        actifs.add("Weapons.Aim")
+    if pion and pion.recharge_fps():
+        actifs.add("Weapons.Reload")
+    return actifs
 
 
 def dire(texte):
@@ -116,6 +116,7 @@ def phase(nom):
 
 
 PLAN = [(13.0, regarder_les_facades), (0.0, vrai), (0.3, console("HotPoint.JoueurPack.JournalReseau 3")), (0.1, console("HotPoint.JoueurPack.TirModele 1")), (0.3, console("HotPoint.JoueurPack.Arme 0")), (3.0, redresser)]
+preparation = list(PLAN)
 # Le chargeur n'est JAMAIS vide (recharge voulue toutes les 20 balles au plus) : le chargeur vide et sa recharge automatique
 # sont mesures a part (controle_dedie_chargeur.py).
 # phase 1 : hanche immobile, 30 tirs coup par coup
@@ -128,21 +129,29 @@ for _bloc in range(3):
     for _ in range(10):
         PLAN += [(0.82, touche("LeftMouseButton", "tenir")), (0.18, touche("LeftMouseButton", "lacher"))]
     PLAN += [(0.8, touche("RightMouseButton", "lacher")), (1.0, redresser)] + recharger()
-# phase 3 : hanche en avancant (pas de cote), 40 tirs
+# phase 3 : hanche en avançant, 40 tirs. Le regard est à +90° du cap de la
+# route. Partir à gauche vers la voie libre. 3,95 s à 410 cm/s font 16,20 m,
+# avant le témoin à 18 m. L'ancien trajet de 9,5 s heurtait les obstacles.
 PLAN += phase("hanche en avancant")
-for _serie in range(4):
-    PLAN += [(0.3, touche("D" if _serie % 2 == 0 else "A", "tenir")), (1.2, dire_etats("en avancant"))]
-    PLAN += [(0.8, console(TIR)) for _ in range(10)]
-    PLAN += [(0.3, touche("D" if _serie % 2 == 0 else "A", "lacher")), (1.0, redresser)]
-    if _serie % 2 == 1:
+for _serie in range(10):
+    _sens = "A" if _serie % 2 == 0 else "D"
+    PLAN += [(0.3, touche(_sens, "tenir")), (0.6, dire_etats("en avancant"))]
+    PLAN += [(0.8, console(TIR)) for _ in range(4)]
+    PLAN += [(0.15, touche(_sens, "lacher")), (0.6, redresser)]
+    if _serie % 5 == 4:
         PLAN += recharger()
-# phase 4 : en l'air, 30 sauts, un tir 0,60 s apres l'appui (en reseau le saut du pack part environ 0,24 s apres l'appui a 100 ms de
-# retard, et le modele passe d'une allure a l'autre en 0,2 s : a 0,60 s le joueur est en l'air depuis 0,36 s, il retombe a 0,93 s)
-PLAN += phase("en l air")
-for _bloc in range(2):
-    for _ in range(15):
-        PLAN += [(1.3, touche("SpaceBar")), (0.60, console(TIR))]
-    PLAN += [(1.5, redresser)] + recharger()
+# Les quatre phases demandent 160 coups, le kit en contient 150. Utiliser
+# deux dossiers finissant par _sol puis _air sur deux serveurs successifs.
+# Saut FPSMULTI d'environ 0,55 s au même niveau. Conserver la mesure en vol à 0,40 s.
+dossier = _m.group(1) if _m else ""
+if dossier.endswith("_air"):
+    PLAN = preparation
+if not dossier.endswith("_sol"):
+    PLAN += phase("en l air")
+    for _bloc in range(2):
+        for _ in range(15):
+            PLAN += [(1.5, touche("SpaceBar")), (0.40, console(TIR))]
+        PLAN += [(1.5, redresser)] + recharger()
 PLAN += [(1.0, redresser), (0.5, dire("fin des mesures"))]
 PLAN_CLIENT2 = [(13.0, dire("je ne fais rien")), (0.0, vrai), (sum(a for a, _ in PLAN[2:]) + 3.0, dire("fin"))]
 

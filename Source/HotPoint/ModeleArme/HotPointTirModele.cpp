@@ -319,7 +319,8 @@ bool UHotPointTirModele::ServeurRecevoir(const FHotPointTirAnnonce& Tir)
 	}
 	// 7. le tir refait : même graine (sel, numéro), même heure, même état → même trait
 	ModeleServeur.Numero = Tir.Numero - 1;
-	const FHotPointResultatTir R = ModeleServeur.Tirer(Etat, Heure, Visee, Sel);
+	FHotPointResultatTir R = ModeleServeur.Tirer(Etat, Heure, Visee, Sel);
+	R.ArmeValidee = Arme;
 	DerniereHeureServeur = Heure;
 	if (R.Numero == 0)
 	{

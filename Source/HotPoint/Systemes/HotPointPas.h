@@ -68,7 +68,7 @@ public:
 	/** Nombre de variantes chargées pour « SOL.ALLURE » (0 si la ligne manque) */
 	int32 NombreVariantes(const FString& Cle) const;
 	/** Le sol sous un point (même lecture que pour un pas) */
-	EHotPointSolPas LireSol(const FVector& Pieds, const AActor* Ignorer) const;
+	EHotPointSolPas LireSol(const FVector& Pieds, const AActor* Ignorer, bool& bSurfaceParDefaut) const;
 
 private:
 	struct FSuivi

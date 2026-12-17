@@ -15,7 +15,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 # hauteur visee au-dessus du centre de la capsule (demi-hauteur 90) : tete = 90 - 13 = 77 ; torse = 25
 HAUTEURS = [("TETE", 77.0)] * 8 + [("TORSE", 25.0)] * 8   # en visee (clic droit tenu : dispersion 0,31 deg, 2,7 cm a 5 m)

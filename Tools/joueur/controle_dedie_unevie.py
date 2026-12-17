@@ -16,8 +16,7 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
-MAIN = "/Game/RPG_Engine/Character/Blueprints/Components/BP_MainComponent.BP_MainComponent_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
 FIN_MAX = 95.0
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "tirs": 0, "prochain": 12.0, "a_terre": None, "mort": None,
@@ -32,17 +31,15 @@ def cmd(monde, c):
     unreal.SystemLibrary.execute_console_command(monde, c)
 
 
-def composant(pion):
-    classe = unreal.load_class(None, MAIN)
-    return pion.get_component_by_class(classe) if pion and classe else None
-
-
 def etats(pion):
-    try:
-        texte = composant(pion).get_editor_property("GameplayTagsContainer").export_text()
-    except Exception:
-        return []
-    return sorted(x.replace("CharacterStates.", "") for x in re.findall(r'TagName="([^"]+)"', texte) if "Effects." not in x and "SkillTree" not in x)
+    actifs = set()
+    if pion and pion.vise_fps():
+        actifs.add("Weapons.Aim")
+    if pion and pion.recharge_fps():
+        actifs.add("Weapons.Reload")
+    if pion and lire(pion, "IsDead"):
+        actifs.add("Global.Dead")
+    return sorted(actifs)
 
 
 def lire(o, nom):
@@ -88,7 +85,7 @@ def mode(pion):
 def releve(pion):
     p = pion.get_actor_location()
     return "sante %s ; etat %s ; vie de la base %s ; etats %s ; place (%.0f %.0f %.0f) ; deplacement %s" % (
-        sante(pion), etat_sante(pion), lire(composant(pion), "Health"), etats(pion), p.x, p.y, p.z, mode(pion))
+        sante(pion), etat_sante(pion), lire(pion, "Health"), etats(pion), p.x, p.y, p.z, mode(pion))
 
 
 def heure_serveur(monde):

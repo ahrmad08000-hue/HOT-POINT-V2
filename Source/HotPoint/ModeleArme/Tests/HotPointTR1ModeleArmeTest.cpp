@@ -3,6 +3,7 @@
 // Autonome : rien de Partie/. La partie réseau (vrai joueur et vrai serveur, tricheur) : HotPointTR1ModeleArmeReseauTest.cpp.
 
 #include "Misc/AutomationTest.h"
+#include "Templates/UnrealTemplate.h"
 
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
@@ -672,6 +673,11 @@ bool FHotPointTR1ArmePersonnage::RunTest(const FString&)
 	{
 		return false;
 	}
+	// Une partie PIE précédente peut avoir installé les fournisseurs du jeu pour tout le processus.
+	// Isoler le cas sans crochet dès la création, puis restituer les fournisseurs à la sortie.
+	using FFournisseurs = UHotPointTireurPersonnage::FFournisseurs;
+	FFournisseurs& F = UHotPointTireurPersonnage::Fournisseurs();
+	TGuardValue<FFournisseurs> Garde(F, FFournisseurs{});
 	// les deux composants, posés comme le ferait le serveur sur le personnage du pack
 	UHotPointTireurPersonnage* T = NewObject<UHotPointTireurPersonnage>(Perso, TEXT("TireurPersonnage"));
 	T->RegisterComponent();
@@ -686,8 +692,6 @@ bool FHotPointTR1ArmePersonnage::RunTest(const FString&)
 	// les crochets du personnage (ce que poserait HotPointJoueurPack.cpp) ; retirés à la fin de l'essai
 	bool bVisee = false;
 	bool bSprint = true;
-	UHotPointTireurPersonnage::FFournisseurs& F = UHotPointTireurPersonnage::Fournisseurs();
-	const UHotPointTireurPersonnage::FFournisseurs Avant = F;
 	F.Arme = [](const APawn*) { return FName(TEXT("FUSIL_ASSAUT")); };
 	F.Visee = [&bVisee](const APawn*) { return bVisee; };
 	F.Sprint = [&bSprint](const APawn*) { return bSprint; };
@@ -704,7 +708,6 @@ bool FHotPointTR1ArmePersonnage::RunTest(const FString&)
 	TestTrue(FString::Printf(TEXT("sprint fini depuis 0,1 s (%.3f)"), E.SprintFiniDepuisS), FMath::IsNearlyEqual(E.SprintFiniDepuisS, 0.1f, 1e-3f));
 	TestTrue(FString::Printf(TEXT("en visée depuis 0,1 s (%.3f)"), E.ViseeDepuisS), E.bVisee && FMath::IsNearlyEqual(E.ViseeDepuisS, 0.1f, 1e-3f));
 	TestTrue(FString::Printf(TEXT("le réticule suit le modèle : mise en joue en cours, plus ouvert que la visée complète (%.3f°)"), M->ReticuleDeg()), M->ReticuleDeg() > 0.25f);
-	F = Avant;
 	return true;
 }
 

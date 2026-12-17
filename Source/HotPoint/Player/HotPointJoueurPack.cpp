@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurPack.h"
+#include "Player/HotPointJoueurFPS.h"
 #include "Salon/HotPointSalon.h"
 #include "Sac/HotPointSac.h"
 #include "Sac/HotPointSacAuSol.h"
@@ -355,6 +356,7 @@ namespace
 
 	UObject* ComposantDeLaBase(const APawn* Pion)
 	{
+		if (const auto* FPS = Cast<AHotPointJoueurFPS>(Pion)) { return const_cast<AHotPointJoueurFPS*>(FPS); }
 		for (UActorComponent* C : Pion->GetComponents())
 		{
 			if (C && C->GetClass()->GetName().StartsWith(TEXT("BP_MainComponent")))
@@ -367,12 +369,14 @@ namespace
 
 	int32 IndiceArme(const UObject* Base)
 	{
+		if (const auto* FPS = Cast<AHotPointJoueurFPS>(Base)) { return FPS->CaseFPS(); }
 		const FNumericProperty* N = Base ? CastField<FNumericProperty>(Base->GetClass()->FindPropertyByName(TEXT("WeaponInHandsIndex"))) : nullptr;
 		return N ? static_cast<int32>(N->GetSignedIntPropertyValue(N->ContainerPtrToValuePtr<void>(Base))) : -1;
 	}
 
 	int32 NombreArmes(const UObject* Base)
 	{
+		if (Cast<AHotPointJoueurFPS>(Base)) { return 2; }
 		const FArrayProperty* A = Base ? CastField<FArrayProperty>(Base->GetClass()->FindPropertyByName(TEXT("Weapons"))) : nullptr;
 		if (!A)
 		{
@@ -384,6 +388,7 @@ namespace
 
 	AActor* ArmeEnMain(const UObject* Base)
 	{
+		if (const auto* FPS = Cast<AHotPointJoueurFPS>(Base)) { return FPS->ObjetFPS(); }
 		const FObjectPropertyBase* O = Base ? CastField<FObjectPropertyBase>(Base->GetClass()->FindPropertyByName(TEXT("WeaponInHandsActor_Ref"))) : nullptr;
 		return O ? Cast<AActor>(O->GetObjectPropertyValue(O->ContainerPtrToValuePtr<void>(Base))) : nullptr;
 	}
@@ -830,6 +835,7 @@ bool UHotPointPackJoueur::PeutAgir(const AActor* Joueur)
 
 bool UHotPointPackJoueur::EstPionDeLaBase(const APawn* Pion)
 {
+	if (Cast<AHotPointJoueurFPS>(Pion)) { return true; }
 	for (const UClass* C = Pion ? Pion->GetClass() : nullptr; C; C = C->GetSuperClass())
 	{
 		if (C->GetName().StartsWith(TEXT("BP_RPG_Character")))
@@ -1058,6 +1064,7 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	Super::ModifyCamera(DeltaTime, InOutPOV);
 	const APlayerController* PC = CameraOwner ? CameraOwner->GetOwningPlayerController() : nullptr;
 	ACharacter* Perso = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
+	const auto* FPS = Cast<AHotPointJoueurFPS>(Perso);
 	EcartViseur = -1.f;
 	AngleArme = -1.f;
 	EcartGuidon = -1.f;
@@ -1071,13 +1078,13 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		return false;
 	}
 	// la base vise à 90° à la hanche : le réglage du joueur remplace ce 90°, et le zoom de visée de l'arme garde sa proportion
-	InOutPOV.FOV = FMath::Clamp(InOutPOV.FOV * HotPointReglages::ChampDeVision() / HotPointReglages::ChampDefaut, 20.f, 150.f);
+	if (!FPS) { InOutPOV.FOV = FMath::Clamp(InOutPOV.FOV * HotPointReglages::ChampDeVision() / HotPointReglages::ChampDefaut, 20.f, 150.f); }
 
 	// une caméra de contrôle posée dans le monde (vue de côté) : on n'y touche pas
 	const AActor* Cible = CameraOwner->GetViewTarget();
 	const bool bCameraLibre = Cible && Cible->IsA<ACameraActor>() && !Cible->GetParentActor() && !Cible->GetAttachParentActor();
 	const UObject* Base = UHotPointPackJoueur::EstPionDeLaBase(Perso) ? ComposantDeLaBase(Perso) : nullptr;
-	if (!Base || bCameraLibre)
+	if (!Base || bCameraLibre || (FPS && (Cible != FPS || !FPS->PeutUtiliserFPS())))
 	{
 		RendreLeCorps();
 		CacherLaTete(nullptr, false);
@@ -1089,7 +1096,8 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	const FNumericProperty* PAvance = CastField<FNumericProperty>(Base->GetClass()->FindPropertyByName(TEXT("Aim Timeline Position")));
 	const double Avance = PAvance ? PAvance->GetFloatingPointPropertyValue(PAvance->ContainerPtrToValuePtr<void>(Base)) : 0.0;
 	AActor* Arme = IndiceArme(Base) >= 0 ? ArmeEnMain(Base) : nullptr;
-	const float CibleViseur = Arme ? FMath::Clamp(static_cast<float>(Avance / 0.26), 0.f, 1.f) : 0.f;
+	const float CibleViseur = FPS ? (FPS->ViseFPS() ? 1.f : 0.f)
+		: Arme ? FMath::Clamp(static_cast<float>(Avance / 0.26), 0.f, 1.f) : 0.f;
 	AlphaViseur = FMath::FInterpConstantTo(AlphaViseur, CibleViseur, DeltaTime, 9.f);
 	AlphaPremiere = FMath::FInterpConstantTo(AlphaPremiere, HotPointReglages::VuePremierePersonne() ? 1.f : 0.f, DeltaTime, 5.f);
 	const float A = FMath::Max(AlphaViseur, AlphaPremiere);
@@ -1104,7 +1112,8 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	const float PartHanche = Arme ? FMath::SmoothStep(0.f, 1.f, AlphaPremiere) : 0.f;
 	const float PartArme = Arme ? FMath::Max(PartVisee, PartHanche) : 0.f;
 	USceneComponent* CorpsArme = (Arme && Arme->GetRootComponent()) ? Arme->GetRootComponent()->GetAttachParent() : nullptr;
-	if (PartArme <= 0.f || !CorpsArme || CVarAlignerArme.GetValueOnGameThread() == 0)
+	if (PartArme <= 0.f || !CorpsArme || (FPS && (CorpsArme != FPS->GetMesh() || FPS->RechargeFPS())) ||
+		CVarAlignerArme.GetValueOnGameThread() == 0)
 	{
 		RendreLeCorps();
 		CorpsArme = nullptr;
@@ -1193,13 +1202,36 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		return false;
 	}
 	// ---- L'ARME : où la base tient la mire, et où elle doit être devant l'œil
-	const bool bPoing = Arme->GetAttachParentSocketName().ToString().Contains(TEXT("Pistol"));
+	const bool bPoing = FPS ? FPS->CaseFPS() == 1 : Arme->GetAttachParentSocketName().ToString().Contains(TEXT("Pistol"));
 	const float Recul = (bPoing ? CVarViseurReculPistolet : CVarViseurReculFusil).GetValueOnGameThread();
 	const USkeletalMeshComponent* Maille = Arme->FindComponentByClass<USkeletalMeshComponent>();
 	FVector Centre = FVector::ZeroVector;
 	FVector Guidon = FVector::ZeroVector;
 	bool bMire = false;
-	if (const UStaticMeshComponent* Piece = PieceDeVisee(Arme))
+	FQuat RepereFPS = FQuat::Identity;
+	if (FPS && Maille)
+	{
+		// Les deux objets du pack ne partagent pas les axes de leur maillage.
+		// Calculer le repère à partir des deux éléments graphiques visibles.
+		const UStaticMeshComponent* AvantFPS = nullptr;
+		const UStaticMeshComponent* ArriereFPS = nullptr;
+		for (const auto* Piece : TInlineComponentArray<UStaticMeshComponent*>(Arme))
+		{
+			if (Piece->GetFName() == TEXT("FrontSight")) { AvantFPS = Piece; }
+			if (Piece->GetFName() == TEXT("RearSight")) { ArriereFPS = Piece; }
+		}
+		if (!AvantFPS || !ArriereFPS) { return false; }
+		const FVector Axe = (AvantFPS->Bounds.Origin - ArriereFPS->Bounds.Origin).GetSafeNormal();
+		const FVector VersHaut = ArriereFPS->Bounds.Origin - Maille->GetComponentLocation();
+		if (Axe.IsNearlyZero() || FVector::CrossProduct(Axe, VersHaut).IsNearlyZero()) { return false; }
+		RepereFPS = FRotationMatrix::MakeFromYZ(Axe, VersHaut).ToQuat();
+		const FVector Bord = RepereFPS.GetAxisZ() * AvantFPS->CalcBounds(FTransform::Identity).BoxExtent.GetMax();
+		Centre = ArriereFPS->Bounds.Origin + Bord;
+		Guidon = AvantFPS->Bounds.Origin + Bord;
+		bViseurMecanique = PartVisee > 0.f;
+		bMire = true;
+	}
+	else if (const UStaticMeshComponent* Piece = PieceDeVisee(Arme))
 	{
 		ReglerPointRouge(Piece);
 		// le point rouge que le viseur porte sur sa vitre, exprimé dans les axes de l'arme
@@ -1237,7 +1269,8 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	// (maillages d'armes de la base : Y = le canon, Z = le haut, X = la gauche, relevé HotPoint.JoueurPack.DecrireArme)
 	const FQuat VueArme = Vue * FRotator(0.f, -CVarHancheBiais.GetValueOnGameThread() * VersHanche, 0.f).Quaternion();
 	const FQuat Voulue = FRotationMatrix::MakeFromYZ(VueArme.GetForwardVector(), VueArme.GetUpVector()).ToQuat();
-	FQuat Ecart = Vue.Inverse() * (Voulue * Canon->GetComponentQuat().Inverse()) * Vue;
+	const FQuat Orientation = FPS ? RepereFPS : Canon->GetComponentQuat();
+	FQuat Ecart = Vue.Inverse() * (Voulue * Orientation.Inverse()) * Vue;
 	Ecart.Normalize();
 	AngleBrut = FMath::RadiansToDegrees(2.f * FMath::Acos(FMath::Clamp(FMath::Abs(static_cast<float>(Ecart.W)), 0.f, 1.f)));
 	// ---- la tenue habituelle : place de la mire dans le repère du regard qui tourne autour d'un pivot du buste, suivie lentement
@@ -1282,7 +1315,7 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	const FQuat Tourne = FQuat::Slerp(FQuat::Identity, Vue * EcartVoulu * Vue.Inverse(), PartArme);
 	// la translation : la mire va de sa place (habituelle ou exacte, selon la fermeté) à sa cible
 	const FVector But = FMath::Lerp(CibleVisee, CibleHanche, VersHanche) + (Avant * CVarRepliAvant.GetValueOnGameThread() - Haut * CVarRepliBas.GetValueOnGameThread()) * Repli;
-	const FVector Depart = FMath::Lerp(CentreHabituel, Centre, Fermete);
+	const FVector Depart = FPS && AlphaViseur >= 1.f ? Centre : FMath::Lerp(CentreHabituel, Centre, Fermete);
 	const FVector Glisse = (But - Depart) * PartArme;
 	// ---- on déplace le corps visible d'un bloc : rotation autour de la mire, puis translation ; puis le coup, la respiration, le pas de côté
 	auto TournerAutour = [CorpsArme](const FQuat& Q, const FVector& Autour)
@@ -1303,7 +1336,7 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 			const FVector VersGuidon = GuidonFinal - InOutPOV.Location;
 			EcartGuidon = static_cast<float>((VersGuidon - Avant * FVector::DotProduct(VersGuidon, Avant)).Size());
 		}
-		const FTransform MondeCanon = Canon->GetComponentTransform();
+		const FTransform MondeCanon = FPS ? FTransform(Tourne * RepereFPS) : Canon->GetComponentTransform();
 		AngleArme = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(static_cast<float>(FVector::DotProduct(MondeCanon.GetUnitAxis(EAxis::Y), Avant)), -1.f, 1.f)));
 		const FVector HautArme = MondeCanon.GetUnitAxis(EAxis::Z);
 		RoulisArmeMesure = FMath::RadiansToDegrees(FMath::Atan2(static_cast<float>(FVector::DotProduct(HautArme, Droite)), static_cast<float>(FVector::DotProduct(HautArme, Haut))));
@@ -1580,6 +1613,17 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 			Joueurs[1]->SetActorLocation(Loin, false, nullptr, ETeleportType::TeleportPhysics);
 			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : ATERRE deroule : le policier %s est pose a %.0f cm de la victime (t+%.1f)"), *Joueurs[1]->GetName(),
 				FVector::Dist(Joueurs[0]->GetActorLocation(), Joueurs[1]->GetActorLocation()), T);
+		}
+		// Sonde 7 uniquement. Le retour peut se faire à plus d'un kilomètre.
+		// Rapprocher le témoin après la réapparition pour observer le vrai corps
+		// répliqué. Garder la position et la santé attribuées par le jeu.
+		if (T >= 80.0 && !EtapesDeroule.Contains(70) && UHotPointPackJoueur::EtatSanteDe(Joueurs[0]) == 0 &&
+			UHotPointPackJoueur::SanteDe(Joueurs[0]) > 0 && !Joueurs[0]->IsHidden())
+		{
+			EtapesDeroule.Add(70);
+			const FVector Retour = Joueurs[0]->GetActorLocation();
+			Joueurs[1]->SetActorLocation(Retour + FVector(0, 400, 60), false, nullptr, ETeleportType::TeleportPhysics);
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : ATERRE temoin rapproche apres le retour (t+%.1f)"), T);
 		}
 		JournalATerreProchain -= DeltaTime;
 		if (T >= 12.0 && JournalATerreProchain <= 0.f)
@@ -2515,6 +2559,10 @@ namespace
 	/** L'état de la base (une étiquette de son composant principal) est-il actif ? */
 	bool EtatDeLaBase(const UObject* Base, const TCHAR* Etiquette)
 	{
+		if (const auto* FPS = Cast<AHotPointJoueurFPS>(Base))
+		{
+			return FCString::Strcmp(Etiquette, TEXT("CharacterStates.Weapons.Aim")) == 0 && FPS->ViseFPS();
+		}
 		const FStructProperty* PE = Base ? CastField<FStructProperty>(Base->GetClass()->FindPropertyByName(TEXT("GameplayTagsContainer"))) : nullptr;
 		if (!PE || PE->Struct != FGameplayTagContainer::StaticStruct())
 		{
@@ -2527,6 +2575,7 @@ namespace
 	/** L'arme en main de la base et sa ligne de règles (Data/Armes.csv) : la base dit où l'arme est tenue (prise de main) */
 	FName LigneArmeDeLaBase(const UObject* Base)
 	{
+		if (const auto* FPS = Cast<AHotPointJoueurFPS>(Base)) { return FPS->LigneFPS(); }
 		const AActor* Arme = ArmeEnMain(Base);
 		const FString Prise = (Arme && Arme->GetRootComponent()) ? Arme->GetRootComponent()->GetAttachSocketName().ToString() : FString();
 		return Prise.Contains(TEXT("Pistol")) ? FName(TEXT("PISTOLET")) : (Prise.Contains(TEXT("Sniper")) ? FName(TEXT("FUSIL_PRECISION")) : (Prise.Contains(TEXT("Rifle")) ? FName(TEXT("FUSIL_ASSAUT")) : NAME_None));
@@ -3740,7 +3789,7 @@ void UHotPointJoueurPackSysteme::RemettreSurPied(APawn* Pion, bool bAuDepart)
 	FVieDuJoueur& V = Vies.FindOrAdd(Pion);
 	V.bBaseAuPlusBas = false;
 	V.Regle.DernierAccord = Sante->GetSante();
-	if (UObject* Base = ComposantDeLaBase(Pion))
+	if (UObject* Base = ComposantDeLaBase(Pion); Base && !Cast<AHotPointJoueurFPS>(Pion))
 	{
 		EcrireVieDeLaBase(Base, Sante->GetSante());
 	}
@@ -4039,6 +4088,7 @@ void UHotPointTirPack::AnnoncerRecharge(FName Arme)
 
 void UHotPointTirPack::ServeurRechargeAnnoncee_Implementation(FName Arme)
 {
+	if (Cast<AHotPointJoueurFPS>(GetOwner())) { return; }
 	const APawn* Tireur = Cast<APawn>(GetOwner());
 	const UWorld* Monde = GetWorld();
 	FHotPointLigneArme L;
@@ -4079,10 +4129,11 @@ void UHotPointTirPack::Annoncer(const FVector& Depart, const FVector& Direction)
 
 void UHotPointTirPack::ServeurAnnoncerTir_Implementation(FVector_NetQuantize Depart, FVector_NetQuantizeNormal Direction)
 {
+	if (Cast<AHotPointJoueurFPS>(GetOwner())) { return; }
 	ServeurTirer(Depart, Direction);
 }
 
-bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector& DirectionAnnoncee, bool bDuModele, bool bPlombSuivant, double AttenteFileS)
+bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector& DirectionAnnoncee, bool bDuModele, bool bPlombSuivant, double AttenteFileS, FName ArmeValidee)
 {
 	APawn* Tireur = Cast<APawn>(GetOwner());
 	UWorld* Monde = GetWorld();
@@ -4100,6 +4151,11 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	};
 
 	// le tireur : vivant, une arme à feu en main CHEZ LE SERVEUR
+	AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(Tireur);
+	if (FPS && (!bDuModele || !FPS->PeutUtiliserFPS() || !UHotPointMunitionsJoueur::De(FPS)))
+	{
+		return Refuser(TEXT("action FPS indisponible"));
+	}
 	UObject* Base = ComposantDeLaBase(Tireur);
 	if (!Base || EtatDeLaBase(Base, TEXT("CharacterStates.Global.Dead")))
 	{
@@ -4110,7 +4166,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	{
 		return Refuser(TEXT("tireur a terre ou menotte"));
 	}
-	const FName NomArme = LigneArmeDeLaBase(Base);
+	const FName NomArme = bDuModele ? ArmeValidee : LigneArmeDeLaBase(Base);
 	FHotPointLigneArme L;
 	if (NomArme.IsNone() || !HotPointTablesJeu::TrouverArme(NomArme, L) || L.chargeur <= 0)
 	{
@@ -4314,7 +4370,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 			// tireur, mort) avec les points que NOTRE santé vient de perdre ; la règle « une seule vie » ne les compte pas deux fois
 			// 02.2 : jamais de quoi tuer la base (sa mort est coupée : la balle qui nous met à terre lui laisse 1 point)
 			const float PourLaBase = FHotPointVieCommune::DegatsSansTuer(Perdu, static_cast<float>(VieAvant));
-			if (BaseVictime && PourLaBase > 0.f)
+			if (BaseVictime && !Cast<AHotPointJoueurFPS>(BaseVictime) && PourLaBase > 0.f)
 			{
 				DegatsParLaBase(Base, PourLaBase, Coup);
 			}
@@ -4345,6 +4401,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		Resultat += FString::Printf(TEXT(" ; TETE x%.2f"), FHotPointTete::Multiplicateur(NomArme));
 	}
 	// 02/12 : la marque de touche du tireur vient du serveur (blanche au corps, rouge à la tête) : jamais une marque pour un tir refusé
+	if (FPS && !bPlombSuivant) { FPS->ConfirmerCoupFPS(NomArme); }
 	if (Impact.Victime && Degats > 0.f)
 	{
 		ClientMarqueTouche(Impact.bTete);
@@ -4370,7 +4427,7 @@ bool UHotPointPackJoueur::TirParLeModele(const APawn* Pion)
 	{
 		AssurerCrochetsDuTireur();      // posés seulement quand un joueur de la base porte le modèle (jamais dans un monde d'essai sans lui)
 	}
-	return Modele && CVarTirModele.GetValueOnGameThread() != 0 && Modele->GetSel() != 0 && Modele->Tireur() != nullptr;
+	return Modele && (Cast<AHotPointJoueurFPS>(Pion) || CVarTirModele.GetValueOnGameThread() != 0) && Modele->GetSel() != 0 && Modele->Tireur() != nullptr;
 }
 
 void UHotPointPackJoueur::BasculerTirModele()
@@ -4382,7 +4439,7 @@ void UHotPointPackJoueur::BasculerTirModele()
 
 FString UHotPointPackJoueur::TexteTirModele(const APawn* Pion)
 {
-	if (!Pion || !UHotPointTirModele::De(Pion))
+	if (!Pion || Cast<AHotPointJoueurFPS>(Pion) || !UHotPointTirModele::De(Pion))
 	{
 		return FString();
 	}
@@ -4398,6 +4455,27 @@ bool UHotPointPackJoueur::ReticuleDuModele(const APawn* Pion, float& Deg)
 	AssurerCrochetsDuTireur();
 	Deg = UHotPointTirModele::De(Pion)->ReticuleDeg();
 	return true;
+}
+
+void UHotPointPackJoueur::JournaliserTir(APawn* Pion, const FHotPointResultatTir& Resultat, const FVector& DirectionInitiale)
+{
+	if (!Pion || CVarJournalReseau.GetValueOnGameThread() == 0) { return; }
+	UHotPointTireurPersonnage* Tireur = Pion->FindComponentByClass<UHotPointTireurPersonnage>();
+	UHotPointTirModele* Modele = UHotPointTirModele::De(Pion);
+	const FName Arme = LigneArmeDeLaBase(ComposantDeLaBase(Pion));
+	if (Tireur && Modele && Resultat.Directions.Num() > 0)
+	{
+		const FVector Trait = FVector(Resultat.Directions[0]).GetSafeNormal();
+		const APlayerController* PC = Cast<APlayerController>(Pion->GetController());
+		const FVector Regard = Tireur->DonnerVisee().GetSafeNormal();
+		const FVector Camera = (PC && PC->PlayerCameraManager) ? PC->PlayerCameraManager->GetCameraRotation().Vector() : Regard;
+		const auto Angle = [](const FVector& A, const FVector& B) { return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0, 1.0))); };
+		const FHotPointEtatTireur Etat = Tireur->DonnerEtatTireur();
+		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU joueur : TIR MODELE n %u de %s (%s) : allure %d, visee %d, dispersion %.3f deg, trait a %.3f deg du regard, direction (%.6f %.6f %.6f), ")
+			TEXT("camera a %.3f deg du regard, entree a %.3f deg du regard, recul (%.3f %.3f), heure %.3f"),
+			Resultat.Numero, *Pion->GetName(), *Arme.ToString(), static_cast<int32>(Etat.Allure), Etat.bVisee ? 1 : 0, Resultat.DispersionDeg, Angle(Trait, Regard), Trait.X, Trait.Y, Trait.Z,
+			Angle(Camera, Regard), Angle(DirectionInitiale.GetSafeNormal(), Regard), Resultat.Recul.Pitch, Resultat.Recul.Yaw, Modele->HeureCommune());
+	}
 }
 
 void UHotPointPackJoueur::TirerDuPack(const UActorComponent* Composant, FVector Depart, FVector Fin, FVector& FinCorrigee)
@@ -4426,20 +4504,7 @@ void UHotPointPackJoueur::TirerDuPack(const UActorComponent* Composant, FVector 
 			// la base trace et dessine dans la direction du modèle : même départ, même longueur, sa propre précision remplacée
 			const FVector Trait = FVector(Resultat.Directions[0]).GetSafeNormal();
 			FinCorrigee = Depart + Trait * FVector::Dist(Depart, Fin);
-			const FName Arme = LigneArmeDeLaBase(ComposantDeLaBase(Pion));
-			// (le recul ne change pas ce soir, décision du chef : il reste celui de l'interface de jeu, déclenché par la baisse du chargeur)
-			if (bJournal && Tireur)
-			{
-				const APlayerController* PC = Cast<APlayerController>(Pion->GetController());
-				const FVector Regard = Tireur->DonnerVisee().GetSafeNormal();
-				const FVector Camera = (PC && PC->PlayerCameraManager) ? PC->PlayerCameraManager->GetCameraRotation().Vector() : Regard;
-				const auto Angle = [](const FVector& A, const FVector& B) { return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0, 1.0))); };
-				const FHotPointEtatTireur Etat = Tireur->DonnerEtatTireur();
-				UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU joueur : TIR MODELE n %u de %s (%s) : allure %d, visee %d, dispersion %.3f deg, trait a %.3f deg du regard, direction (%.6f %.6f %.6f), ")
-					TEXT("camera a %.3f deg du regard, la base visait a %.3f deg du regard, recul (%.3f %.3f), heure %.3f"),
-					Resultat.Numero, *Pion->GetName(), *Arme.ToString(), static_cast<int32>(Etat.Allure), Etat.bVisee ? 1 : 0, Resultat.DispersionDeg, Angle(Trait, Regard), Trait.X, Trait.Y, Trait.Z,
-					Angle(Camera, Regard), Angle((Fin - Depart).GetSafeNormal(), Regard), Resultat.Recul.Pitch, Resultat.Recul.Yaw, Modele->HeureCommune());
-			}
+			JournaliserTir(Pion, Resultat, Fin - Depart);
 			return;
 		}
 		// le modèle ne tire pas (sel pas encore reçu, cadence au-delà de sa marge...) : jamais de balle sans jugement du serveur,
@@ -4455,7 +4520,7 @@ void UHotPointTirPack::ServeurTirerDuModele(const FVector& Oeil, const FHotPoint
 	for (int32 I = 0; I < Resultat.Directions.Num(); ++I)
 	{
 		// les plombs suivants ne recomptent ni la cadence ni une balle
-		const bool bAccepte = ServeurTirer(Oeil, FVector(Resultat.Directions[I]), true, I > 0, Resultat.AttenteFileS);
+		const bool bAccepte = ServeurTirer(Oeil, FVector(Resultat.Directions[I]), true, I > 0, Resultat.AttenteFileS, Resultat.ArmeValidee);
 		NbTirsDuModele += (I == 0 && bAccepte) ? 1 : 0;
 		const FVector D = FVector(Resultat.Directions[I]).GetSafeNormal();
 		UE_CLOG(CVarJournalReseau.GetValueOnGameThread() != 0, LogHotPoint, Warning,
@@ -4651,6 +4716,23 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 		APawn* Pion = PC ? PC->GetPawn() : nullptr;
 		if (Pion && (Pion->HasAuthority() || PC->IsLocalController()) && UHotPointPackJoueur::EstPionDeLaBase(Pion))
 		{
+			if (Cast<AHotPointJoueurFPS>(Pion))
+			{
+				if (Pion->HasAuthority())
+				{
+					if (const auto* Sante = Pion->FindComponentByClass<UHotPointSante>())
+					{
+						FVieDuJoueur& V = Vies.FindOrAdd(Pion);
+						if (Sante->EstATerre() && !V.bBaseAuPlusBas)
+						{
+							UE_LOG(LogHotPoint, Log, TEXT("TJ1 VIE : notre sante de %s est a zero : A TERRE (agonie %.0f s) ; sante unique FPS"),
+								*Pion->GetName(), Sante->GetDelaiAgonie());
+						}
+						V.bBaseAuPlusBas = Sante->EstATerre();
+					}
+				}
+				continue;
+			}
 			SuivreDoubleSaut(Pion);
 			SuivreFranchissement(Pion, DeltaTime);
 			AccorderRecharge(Pion);
@@ -4704,7 +4786,7 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 				{
 					HConfirmation = Prison->OnArrestationConfirmee.AddUObject(this, &UHotPointJoueurPackSysteme::SurArrestationConfirmee);
 				}
-				if (!CouperRegenerationDeLaBase(ComposantDeLaBase(Pion)))
+				if (!Cast<AHotPointJoueurFPS>(Pion) && !CouperRegenerationDeLaBase(ComposantDeLaBase(Pion)))
 				{
 					UE_LOG(LogHotPoint, Error, TEXT("TJ1 VIE : reglage de regeneration de la base introuvable sur %s : sa vie sera remise sur la notre a chaque image"), *Pion->GetName());
 				}
@@ -4713,7 +4795,7 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 			// la base ne les ramasse pas encore : point e4). Depuis que la police IA blesse ce joueur, il meurt vraiment : en attendant les
 			// règles de la mort (QG), le serveur tient l'état de la base « garde son inventaire à la mort » (lu le 15/11 : « Control Death
 			// State Solver », étiquette SkillTree.Health.SafeInventory). Réglable : HotPoint.JoueurPack.GarderEquipementALaMort.
-			if (Pion && Pion->HasAuthority() && UHotPointPackJoueur::EstPionDeLaBase(Pion) && CVarGarderEquipement.GetValueOnGameThread() != 0)
+			if (Pion && !Cast<AHotPointJoueurFPS>(Pion) && Pion->HasAuthority() && UHotPointPackJoueur::EstPionDeLaBase(Pion) && CVarGarderEquipement.GetValueOnGameThread() != 0)
 			{
 				UObject* BaseDuPion = ComposantDeLaBase(Pion);
 				if (BaseDuPion && !EtatDeLaBase(BaseDuPion, TEXT("CharacterStates.Global.Dead")) && !EtatDeLaBase(BaseDuPion, TEXT("CharacterStates.SkillTree.Health.SafeInventory")))
@@ -4877,7 +4959,8 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 		APawn* Pion = PC->GetPawn();
 		if (PC->IsLocalController() && Pion && UHotPointPackJoueur::EstPionDeLaBase(Pion))
 		{
-			TenirArmeLevee(Pion);
+			AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(Pion);
+			if (!FPS) { TenirArmeLevee(Pion); }
 			// C (« caméra ») : 3e personne / 1re personne, choix enregistré. La base n'a aucune vue à la 1re personne à pied ; sa touche
 			// TAB ouvrait son panneau de développement en anglais (retirée par Tools/joueur/regler_pack_10_touches_hors_jeu.py)
 			if (HotPointTouches::JustePressee(PC, TEXT("Vue")))
@@ -4885,7 +4968,12 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 				HotPointReglages::SetVuePremierePersonne(!HotPointReglages::VuePremierePersonne());
 				HotPointReglages::Enregistrer();
 			}
-			GestesArmes(PC, Pion, DeltaTime);
+			if (!FPS) { GestesArmes(PC, Pion, DeltaTime); }
+			else if (GDemandeArme != -3)
+			{
+				FPS->DemanderCaseFPS(GDemandeArme == 9 ? (FPS->CaseFPS() == 1 ? -1 : FPS->CaseFPS()+1) : GDemandeArme);
+				GDemandeArme = -3;
+			}
 		}
 	}
 	if (Monde->GetNetMode() != NM_DedicatedServer)

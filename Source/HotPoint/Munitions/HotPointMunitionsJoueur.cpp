@@ -1,4 +1,5 @@
 #include "Munitions/HotPointMunitionsJoueur.h"
+#include "Player/HotPointJoueurFPS.h"
 
 #include "Data/HotPointTablesJeu.h"
 #include "Engine/World.h"
@@ -329,6 +330,10 @@ EHotPointRefusMunitions UHotPointMunitionsJoueur::ServeurDemanderRecharge(FName 
 	}
 	// l'arme annoncée doit être celle que le serveur voit en main (s'il le sait)
 	const FName EnMain = ArmeEnMain();
+	if (const auto* FPS = Cast<AHotPointJoueurFPS>(GetOwner()); FPS && (!FPS->PeutUtiliserFPS() || Arme != FPS->LigneFPS() || Arme.IsNone()))
+	{
+		return EHotPointRefusMunitions::ArmeInconnue;
+	}
 	if (!EnMain.IsNone() && EnMain != Arme)
 	{
 		return Refus(Arme, EHotPointRefusMunitions::ArmeInconnue);
@@ -384,12 +389,13 @@ void UHotPointMunitionsJoueur::ServeurSuivre()
 		return;
 	}
 	// l'arme en main change : une recharge d'une autre arme est coupée ; la recharge finie remplit le chargeur
-	const FName EnMain = ArmeEnMain();
+	const auto* FPS = Cast<AHotPointJoueurFPS>(GetOwner());
+	const FName EnMain = FPS ? (FPS->PeutUtiliserFPS() ? FPS->LigneFPS() : NAME_None) : ArmeEnMain();
 	bool bChange = false;
 	if (EnMain != DerniereArmeEnMain)
 	{
 		DerniereArmeEnMain = EnMain;
-		bChange = !EnMain.IsNone() && Registre.ChangerArme(EnMain);
+		bChange = (FPS || !EnMain.IsNone()) && Registre.ChangerArme(EnMain);
 	}
 	bChange |= Registre.Avancer(Maintenant());
 	if (bChange)

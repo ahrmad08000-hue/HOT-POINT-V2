@@ -246,3 +246,5 @@ __pycache__/
 *.pyc
 # 07.29 : images du lanceur lues sur le disque ; hors du depot tant que le quota des gros fichiers (LFS) est depasse
 Data/Images/
+# Copie locale du joueur FPS fourni, préparée hors projet.
+/Content/MultiplayerFPSKIT/

@@ -348,7 +348,7 @@ public:
 	void Annoncer(const FVector& Depart, const FVector& Direction);
 
 	/** Serveur seulement : vérifie le tir annoncé, le retrace et applique les dégâts. Rend vrai si le tir est accepté (touché ou non). */
-	bool ServeurTirer(const FVector& DepartAnnonce, const FVector& DirectionAnnoncee, bool bDuModele = false, bool bPlombSuivant = false, double AttenteFileS = 0.0);
+	bool ServeurTirer(const FVector& DepartAnnonce, const FVector& DirectionAnnoncee, bool bDuModele = false, bool bPlombSuivant = false, double AttenteFileS = 0.0, FName ArmeValidee = NAME_None);
 	/** Serveur : un tir refait par le modèle d'arme (UHotPointTirModele::OnTirServeur) : une direction par plomb. Le modèle a déjà borné
 	 *  la visée (5°) : pas de contrôle à 30° ; la cadence et la balle ne sont comptées qu'une fois par tir */
 	void ServeurTirerDuModele(const FVector& Oeil, const struct FHotPointResultatTir& Resultat);
@@ -721,6 +721,7 @@ public:
 
 	/** Vrai si les tirs de ce pion passent par le modèle d'arme sur cette machine (interrupteur à 1, composant arrivé, sel reçu) */
 	static bool TirParLeModele(const APawn* Pion);
+	static void JournaliserTir(APawn* Pion, const FHotPointResultatTir& Resultat, const FVector& DirectionInitiale);
 	/** L'ouverture du réticule selon le modèle d'arme [deg] ; faux si les tirs de ce pion ne passent pas par le modèle */
 	static bool ReticuleDuModele(const APawn* Pion, float& Deg);
 	/** F7 (comparaison en jeu, comme F6 pour le saut) : bascule l'interrupteur du modèle d'arme sur cette machine */

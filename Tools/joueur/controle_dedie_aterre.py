@@ -18,9 +18,9 @@ ROLE = "client2" if "-TJ1Role=client2" in LIGNE else "client1"
 _m = re.search(r"-TJ1Dossier=(\S+)", LIGNE)
 JOURNAL_SERVEUR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Claude", "TJ1", _m.group(1) if _m else "dedie", "journal_dedie.log")
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-PERSO = "/Game/RPG_Engine/Character/Blueprints/BP_RPG_Character.BP_RPG_Character_C"
+PERSO = "/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C"
 TIR = "HotPoint.JoueurPack.Touche LeftMouseButton"
-FIN = 84.0
+FIN = 105.0  # Mort vers 71 s, écran de retour puis arrivée du témoin.
 etat = {"t0": None, "fait": set(), "erreurs": 0, "attente": 0.0, "duree": 0.0, "releve": 0.0, "role": None, "etape": None, "etape_t": 0.0}
 
 
@@ -120,6 +120,10 @@ def pas(monde, dt):
         log("DEPART : mon pion = %s, l'autre = %s" % (moi.get_name(), autre.get_name()))
         return
     h = heure_serveur(monde)
+    if h is not None and h - etat["t0"] >= FIN and (moi is None or autre is None):
+        log("ABANDON : les deux personnages ne sont pas revenus en fin de mesure")
+        unreal.unregister_slate_post_tick_callback(etat["h"])
+        return
     if h is None or moi is None or autre is None:
         return
     t = h - etat["t0"]
@@ -146,7 +150,8 @@ def pas(monde, dt):
         log("t+%.1f fin des mesures" % t)
         log("FINI")
         unreal.unregister_slate_post_tick_callback(etat["h"])
-        cmd(monde, "quit")
+        # Le lanceur attend les deux fins. Une sortie immédiate enlèverait
+        # le témoin chez l'autre joueur avant sa dernière mesure.
 
 
 def victime_pas(monde, t, pc, moi, autre):
@@ -178,7 +183,9 @@ def victime_pas(monde, t, pc, moi, autre):
         cmd(monde, "HotPoint.ATerre.ToucheX 0")
     if t >= 73.0 and une_fois("p_mort"):
         photo(monde, t, "victime : hors de combat")
-    if t >= 80.0 and une_fois("p_retour"):
+    if t >= 80.0 and une_fois("p_reserve"):
+        photo(monde, t, "victime : ecran Retour en jeu")
+    if t >= 96.0 and une_fois("p_retour"):
         photo(monde, t, "victime : revenu")
 
 
@@ -197,8 +204,11 @@ def sauveteur_pas(monde, t, pc, moi, autre):
             moi.add_movement_input(unreal.Vector(v.x, v.y, 0.0), 1.0, False)
             return
         if etat["etape"] is None:
-            etat["etape"], etat["etape_t"] = "court", t
+            etat["etape"], etat["etape_t"] = "invite", t
             photo(monde, t, "sauveteur : invite relever")
+        elif etat["etape"] == "invite" and t >= etat["etape_t"] + 1.0:
+            # Laisser la capture finir avant de chronométrer la touche.
+            etat["etape"], etat["etape_t"] = "court", t
             log("t+%.1f SAUVETEUR : a %.0f cm ; invite '%s' ; je tiens E 2 s" % (t, distance(moi, autre), sonde("invite_de", moi)))
             cmd(monde, "HotPoint.ATerre.ToucheE 1")
         elif etat["etape"] == "court" and t >= etat["etape_t"] + 2.0:

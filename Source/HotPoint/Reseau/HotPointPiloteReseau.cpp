@@ -108,6 +108,27 @@ namespace
 	}
 }
 
+namespace
+{
+	// Le kit FPS n'a aucune exception. Une classe dérivée conserve cette règle,
+	// y compris hors du dossier. Les méthodes natives du moteur restent hors filtre.
+	bool EstAppelFPS(const UFunction* Function)
+	{
+		if (!Function || !Function->HasAnyFunctionFlags(FUNC_NetServer))
+		{
+			return false;
+		}
+		for (const UClass* C = Function->GetOwnerClass(); Cast<UBlueprintGeneratedClass>(C); C = C->GetSuperClass())
+		{
+			if (C->GetOutermost()->GetName().StartsWith(TEXT("/Game/MultiplayerFPSKIT/")))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
 bool HotPointPortesPack::EstPorteDuPack(const UFunction* Function)
 {
 	if (!Function || !Function->HasAnyFunctionFlags(FUNC_NetServer))
@@ -115,7 +136,7 @@ bool HotPointPortesPack::EstPorteDuPack(const UFunction* Function)
 		return false;
 	}
 	const UClass* Classe = Function->GetOwnerClass();
-	return Classe && Cast<UBlueprintGeneratedClass>(Classe) != nullptr && Classe->GetPathName().StartsWith(DossierPack());
+	return EstAppelFPS(Function) || (Classe && Cast<UBlueprintGeneratedClass>(Classe) != nullptr && Classe->GetPathName().StartsWith(DossierPack()));
 }
 
 bool HotPointPortesPack::EstAutorisee(FName NomFonction)
@@ -126,6 +147,10 @@ bool HotPointPortesPack::EstAutorisee(FName NomFonction)
 
 EHotPointPortePack HotPointPortesPack::DeciderFerme(const UFunction* Function)
 {
+	if (EstAppelFPS(Function))
+	{
+		return EHotPointPortePack::Refusee;
+	}
 	if (!EstPorteDuPack(Function))
 	{
 		return EHotPointPortePack::HorsPack;
@@ -135,6 +160,10 @@ EHotPointPortePack HotPointPortesPack::DeciderFerme(const UFunction* Function)
 
 EHotPointPortePack HotPointPortesPack::Decider(const UFunction* Function)
 {
+	if (EstAppelFPS(Function))
+	{
+		return EHotPointPortePack::Refusee;
+	}
 	const int32 Mode = CVarPortesPack.GetValueOnAnyThread();
 	if (Mode <= 0 || !EstPorteDuPack(Function))
 	{
