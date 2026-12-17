@@ -23,10 +23,16 @@ struct FHotPointCarrosserie
 	 *  (ensemble visuel DA_<Nom>, UDVKCarVisualSet) ; vide : la carrosserie simple reste */
 	FString Nom;
 	FSoftObjectPath Modele3D;
+
+	/** Rue : type de place et roue avant gauche du modèle léger, à retourner côté droit. */
+	FName TypeGaree;
+	FSoftObjectPath MaillageRoue;
 };
 
 namespace HotPointCarrosserie
 {
+	/** Data/CarrosseriesLegeres.csv, par ligne DVK. Séparé de Toutes car quatre lignes servent aussi à une civile détaillée. */
+	HOTPOINT_API const TMap<FName, FHotPointCarrosserie>& Legeres();
 	/** Data/Carrosseries.csv */
 	HOTPOINT_API FString CheminCsv();
 	/** Data/CarrosseriesRares.csv (TC1 E19, 11/11) : les voitures rares, mêmes colonnes, camp « rare », voiture détaillée seulement */

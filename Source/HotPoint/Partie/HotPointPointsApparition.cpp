@@ -238,6 +238,13 @@ TMap<FString, int32> UHotPointPointsApparition::Poser(const FString& CheminCsv)
 		if (ATargetPoint* Point = Monde->SpawnActor<ATargetPoint>(Centre, FRotator(0.0, FCString::Atof(*C[5]), 0.0), P))
 		{
 			Point->Tags.Add(Etiquette);
+			// Le lacet suit la rue. Conserver son côté pour garer la voiture vers la chaussée.
+			if (C[1] == TEXT("VOLEUR_DEPART") && C.Num() >= 9)
+			{
+				const FVector Route(FCString::Atof(*C[7]) * 100., FCString::Atof(*C[8]) * 100., Prevu.Z);
+				Point->Tags.Add(FVector::DotProduct(Route - Prevu, Point->GetActorRightVector()) > 0.
+					? TEXT("HotPoint.Route.Droite") : TEXT("HotPoint.Route.Gauche"));
+			}
 			++Poses.FindOrAdd(C[1]);
 		}
 	}

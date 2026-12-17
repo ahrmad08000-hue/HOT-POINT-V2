@@ -153,6 +153,26 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "HotPoint")
 	bool bGaree = true;
 
+	/** Avant FinishSpawning, pour charger directement le bon modèle. */
+	void PreparerModele(FName Ligne) { if (HasAuthority() && !HasActorBegunPlay()) NomVoiture = Ligne.ToString(); }
+
+	/** Le serveur attribue les clés du garage. Elles expirent à la première prise du volant. */
+	void ServeurDonnerCles(const TArray<APlayerState*>& Joueurs);
+	bool DepartFerme() const { return bDepartFerme; }
+	bool ALesCles(const APawn* Joueur) const;
+	bool DoitForcer(const APawn* Joueur) const;
+	float DureeMontee(const APawn* Joueur, float VolS) const;
+	void ServeurOuvrir();
+
+private:
+	UPROPERTY(Replicated)
+	bool bDepartFerme = false;
+
+	TArray<TWeakObjectPtr<APlayerState>> ClesDepart;
+	void RetirerCles();
+
+public:
+
 	// ---- Monter, descendre, voler (serveur) ----
 
 	AHotPointPersonnage* GetConducteur() const { return Conducteur; }
@@ -329,6 +349,11 @@ public:
 	/** Le type de voiture : une ligne de Data/Vehicules.csv (POLICE…, CIVILE_…, BANDIT_…) ; la boîte est teintée d'après lui */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "HotPoint")
 	FName TypeVoiture = TEXT("CIVILE_SPORT");
+
+	/** Utiliser le même dessin que la place de rue, même après le vol. Le type et les réglages de conduite restent inchangés. */
+	UPROPERTY(ReplicatedUsing = OnRep_NomVoiture)
+	bool bModeleDeRue = false;
+
 	/** Une voiture de police (son type commence par POLICE) */
 	bool EstPolice() const;
 	/** 03.21 et 08.35 (N4) : vrai si l'acteur est un policier et cette voiture n'est pas de la police (il ne la prend pas) */
@@ -530,6 +555,15 @@ private:
 	/** À l'écran : la carrosserie 3D de la voiture (PoserCaisse3D), sans maillage tant qu'elle n'en a pas */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> Caisse3D;
+
+	/** Roues visuelles de rue. Les cylindres indépendants gardent le repère des effets de conduite. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> RouesRue;
+	double RayonRueCm = 0.0;
+	double TourRueDeg = 0.0;
+	void PoserRouesRue(const FHotPointCarrosserie& C);
+	void TournerRouesRue(const FVector Centres[4], double VitesseCmS, float Delta);
+
 	/** La caméra de cette machine est dans la carrosserie 3D : elle est cachée (MettreAJourVisuel) */
 	bool bCaisseDansCamera = false;
 

@@ -355,7 +355,7 @@ void HotPointGestesVoiture::ServeurDebutMaintien(AHotPointVoiture* Voiture, AHot
 			UHotPointGestesVoiture::Pour(Acteur)->ServeurJouer(EHotPointGesteVoiture::OuvrirDeForce, Voiture);
 		}
 	}
-	else if (Voiture->bGaree)
+	else if (Voiture->DoitForcer(Acteur))
 	{
 		UHotPointGestesVoiture::Pour(Acteur)->ServeurJouer(EHotPointGesteVoiture::Forcer, Voiture);
 	}

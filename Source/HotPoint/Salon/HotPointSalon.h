@@ -81,6 +81,7 @@ public:
 	int32 GetArgentSale() const { return ArgentSale; }
 	int32 GetArgentPropre() const { return ArgentPropre; }
 	const TArray<FHotPointStock>& GetReserve() const { return Reserve; }
+	const TArray<TObjectPtr<AHotPointVoiture>>& GetClesGarage() const { return ClesGarage; }
 	const FHotPointChoixSalon& GetChoix() const { return Choix; }
 	/** Combien d'exemplaires de cet article le joueur possède (le kit : toujours 1) */
 	int32 Possede(FName Article) const;
@@ -169,7 +170,12 @@ private:
 	void Ajouter(FName Article, int32 Quantite);
 	bool Retirer(FName Article, int32 Quantite);
 	void Repondre(bool bReussi, const FString& Texte, FString* Raison);
-	void PoserVoiture(APawn* Personnage);
+	friend class UHotPointSalons;
+	friend class AHotPointVoiture;
+	/** Chaque joueur ne reçoit que ses propres clés, jamais l'identité des autres groupes. */
+	UPROPERTY(Replicated)
+	TArray<TObjectPtr<AHotPointVoiture>> ClesGarage;
+	bool PoserVoiture(APawn* Personnage, const FTransform& Place);
 	void DonnerArme(APawn* Personnage, FName Arme);
 
 	UPROPERTY(Replicated, SaveGame)
@@ -244,6 +250,19 @@ private:
 	void SurVoitureSaisie(AActor* Voiture, AActor* Conducteur);
 	/** Phase des forces (S10) : à la fin de la partie (45:00), chaque voiture de partie au moteur cassé passe « abîmée » */
 	void SurPhase(uint8 Phase);
+
+	/** Une attribution par identité et par monde, même après destruction ou réanimation. */
+	struct FDepart
+	{
+		TWeakObjectPtr<AHotPointVoiture> Voiture;
+		FName Article;
+		TWeakObjectPtr<APlayerState> Titulaire;
+	};
+	TMap<FString, FDepart> Departs;
+	TMap<TWeakObjectPtr<APlayerState>, int32> Tentatives;
+	TMap<int32, FTransform> Entrees;
+	void PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon);
+	void ActualiserCles();
 
 	FDelegateHandle HSaisie;
 	FDelegateHandle HPhase;

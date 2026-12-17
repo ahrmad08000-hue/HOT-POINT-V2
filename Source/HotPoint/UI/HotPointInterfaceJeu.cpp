@@ -63,6 +63,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarReanimationToucheE(TEXT("HotPoint.Reanimation.ToucheE"), 0,
 		TEXT("Essais réseau (chez le joueur) : 1 = E tenu pour la réanimation, comme la touche"));
 
+	TAutoConsoleVariable<int32> CVarDiagnostics(TEXT("HotPoint.Interface.Diagnostics"), 0,
+		TEXT("Affiche les réglages de développement F6, F7 et F12."));
 	TAutoConsoleVariable<int32> CVarDemo(TEXT("HotPoint.Interface.Demo"), 0,
 		TEXT("Développement : 1 ou 2 = valeurs d'essai dans l'interface de jeu (gilet, vie basse, munitions au quart, rechargement...). 0 = vraies valeurs."));
 
@@ -217,19 +219,34 @@ namespace
 			auto YB = [&](float Y) { return T.Y - (900.f - Y) * S; };
 
 			// ---------------------------------------------------------------- banc d'essai du corps : le réglage de saut en service (haut à gauche)
-			if (!E.ReglageCorps.IsEmpty())
+			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageCorps.IsEmpty())
 			{
 				P.Texte(FString::Printf(TEXT("SAUT : %s  (F6)"), *E.ReglageCorps.ToUpper()), 28.f * S, 26.f * S, 18.f * S, FLinearColor(1.f, 0.78f, 0.1f, 1.f), "BoldCondensed", 0, true);
 			}
 			// et l'interrupteur du tir (ancien, ou nouveau avec dispersion), juste dessous
-			if (!E.ReglageTir.IsEmpty())
+			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageTir.IsEmpty())
 			{
 				P.Texte(FString::Printf(TEXT("TIR : %s  (F7)"), *E.ReglageTir), 28.f * S, 50.f * S, 18.f * S, FLinearColor(1.f, 0.78f, 0.1f, 1.f), "BoldCondensed", 0, true);
 			}
 			// au volant (29/11) : la conduite en service, à la place du saut et du tir
-			if (!E.ReglageConduite.IsEmpty())
+			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageConduite.IsEmpty())
 			{
 				P.Texte(FString::Printf(TEXT("CONDUITE : %s  (F12)"), *E.ReglageConduite), 28.f * S, 26.f * S, 18.f * S, FLinearColor(1.f, 0.78f, 0.1f, 1.f), "BoldCondensed", 0, true);
+			}
+
+			if (!E.NomGarage.IsEmpty() && !E.Corps.EstActif())
+			{
+				const FLinearColor Or(1.f, 0.78f, 0.1f, 1.f);
+				const FString Titre = FString::Printf(TEXT("DÉPART   •   %d m"), E.DistanceGarageM);
+				const float L = FMath::Max(148.f * S, PE.Mesure(E.NomGarage, 20.f * S, "BoldCondensed").X + 30.f * S);
+				const float X = E.PositionGarage.X * TE.X, Y = E.PositionGarage.Y * TE.Y;
+				if (X > L * 0.5f && X < TE.X - L * 0.5f && Y > 210.f * S && Y < TE.Y - 120.f * S)
+				{
+					PE.Boite(X - L * 0.5f, Y - 74.f * S, L, 58.f * S, FondFort, 8.f * S, Voile(Or, 0.65f), 1.5f * S);
+					PE.Texte(Titre, X, Y - 68.f * S, 15.f * S, Or, "BoldCondensed", 1);
+					PE.Texte(E.NomGarage, X, Y - 48.f * S, 20.f * S, Blanc, "BoldCondensed", 1);
+					PE.Boite(X - 4.f * S, Y - 10.f * S, 8.f * S, 8.f * S, Or, 4.f * S, Encre, 1.f);
+				}
 			}
 
 			// ---------------------------------------------------------------- 07.10 : étiquettes des corps à terre ou menottés (position : part de l'écran)
@@ -1400,6 +1417,25 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 		PC->GetPlayerViewPoint(Oeil, Regard);
 		int32 LargeurVue = 0, HauteurVue = 0;
 		PC->GetViewportSize(LargeurVue, HauteurVue);
+		Etat.NomGarage.Reset();
+		const UHotPointSalon* SalonGarage = Etat.bAuVolant ? nullptr : UHotPointSalon::De(Pion);
+		if (SalonGarage && LargeurVue > 0 && HauteurVue > 0)
+		{
+			double Limite = 1500.;
+			for (const AHotPointVoiture* Auto : SalonGarage->GetClesGarage())
+			{
+				if (!IsValid(Auto) || !Auto->DepartFerme() || Auto->GetNomCarrosserie().IsEmpty()) continue;
+				const double Distance = FVector::Dist(Pion->GetActorLocation(), Auto->GetActorLocation());
+				if (Distance >= Limite) continue;
+				Limite = Distance;
+				Etat.NomGarage.Reset();
+				FVector2D Point;
+				if (Distance < 300. || !PC->ProjectWorldLocationToScreen(Auto->GetActorLocation() + FVector(0, 0, 155), Point, true)) continue;
+				Etat.NomGarage = Auto->GetNomCarrosserie().Replace(TEXT("_"), TEXT(" "));
+				Etat.DistanceGarageM = FMath::RoundToInt(Distance * 0.01);
+				Etat.PositionGarage = FVector2f(Point.X / LargeurVue, Point.Y / HauteurVue);
+			}
+		}
 		for (TActorIterator<ACharacter> It(GetWorld()); It && LargeurVue > 0; ++It)
 		{
 			ACharacter* Autre = *It;

@@ -7,3 +7,4 @@ niveau_depart,1,Niveau d'un nouveau joueur dans chaque camp
 argent_sale_depart,0,Argent sale d'un nouveau joueur ($)
 argent_propre_depart,500,Argent propre d'un nouveau joueur ($ : de quoi un gilet léger et des pansements)
 voiture_distance_m,6,Distance de la voiture de départ posée à côté du joueur (m)
+voiture_cles_s,0.5,Durée de déverrouillage avec les clés du garage (s)

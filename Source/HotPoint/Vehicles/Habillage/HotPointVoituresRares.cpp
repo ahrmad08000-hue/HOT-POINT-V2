@@ -335,7 +335,7 @@ bool UHotPointVoituresRares::ServeurPoser(const TArray<FHotPointPlaceRare>& Plac
 		{
 			continue;
 		}
-		// garée : un voleur la vole (E maintenu, alarme, crime « vol de voiture ») ; un policier peut la prendre comme toute voiture garée
+		// garée : un voleur la vole (E maintenu, alarme, crime « vol de voiture ») ; la police ne peut pas la prendre
 		Voiture->bGaree = true;
 		Voiture->TypeVoiture = Reglages.TypeVoiture;
 		Voiture->FinishSpawning(Ou);

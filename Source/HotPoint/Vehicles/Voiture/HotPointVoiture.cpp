@@ -18,6 +18,8 @@
 #include "Vehicles/Habillage/HotPointVisuel3D.h"
 #include "Vehicles/Habillage/HotPointGestesVoiture.h"
 #include "Core/HotPointEtatJoueur.h"
+#include "Salon/HotPointBoutique.h"
+#include "Salon/HotPointSalon.h"
 #include "VilleNeuve/HotPointCiel.h"
 #include "EngineUtils.h"
 #include "Camera/PlayerCameraManager.h"
@@ -571,11 +573,24 @@ void AHotPointVoiture::PoserCaisse3D()
 		const double EnfonceCm = R.raideur_n_m > 0.f ? FMath::Clamp(R.masse_kg * 9.81 / (4.0 * R.raideur_n_m) * 100.0, 0.0, (double)R.longueur_ressort_cm) : 0.0;
 		const double CentreRoueRepos = -R.centre_masse_bas_cm - (R.longueur_ressort_cm - EnfonceCm) + (R.rayon_roue_cm - R.rayon_sonde_cm);
 		FVector LieuP, EchelleP;
-		if (HotPointCarrosserie::PlacementPoursuite(C, R.demi_empattement_cm, R.demi_voie_cm, CentreRoueRepos, LieuP, EchelleP))
+		if (!C.TypeGaree.IsNone())
+		{
+			// Le passage décor → voiture ne doit changer ni longueur, ni largeur, ni hauteur du modèle.
+			Lieu.Z = CentreRoueRepos - R.rayon_roue_cm;
+		}
+		else if (HotPointCarrosserie::PlacementPoursuite(C, R.demi_empattement_cm, R.demi_voie_cm, CentreRoueRepos, LieuP, EchelleP))
 		{
 			Lieu = LieuP;
 			Echelle = EchelleP;
 		}
+	}
+	if (C.TypeGaree.IsNone() && !RouesRue.IsEmpty())
+	{
+		for (UStaticMeshComponent* Roue : RouesRue)
+		{
+			Roue->DestroyComponent();
+		}
+		RouesRue.Reset();
 	}
 	// TC1 : la voiture détaillée de MODELES_3D (morceaux, roues, vitres, police) à la place de la carrosserie simple et des cylindres
 	if (bAvecCarrosserie && PoserVisuel3D(C, Lieu, Echelle))
@@ -592,10 +607,6 @@ void AHotPointVoiture::PoserCaisse3D()
 	{
 		Visuel3D->DestroyComponent();
 		Visuel3D = nullptr;
-	}
-	for (UStaticMeshComponent* Roue : Roues)
-	{
-		Roue->SetVisibility(true);
 	}
 	UStaticMesh* Mesh = nullptr;
 	// un serveur dédié ne dessine rien : la boîte lui suffit, le maillage n'est pas chargé
@@ -619,6 +630,64 @@ void AHotPointVoiture::PoserCaisse3D()
 		Caisse3D->SetRelativeLocation(Lieu);
 		Caisse3D->SetRelativeScale3D(Echelle);
 	}
+	if (!C.TypeGaree.IsNone() && Mesh)
+	{
+		PoserRouesRue(C);
+	}
+	for (UStaticMeshComponent* Roue : Roues)
+	{
+		Roue->SetVisibility(RouesRue.IsEmpty());
+	}
+}
+
+void AHotPointVoiture::PoserRouesRue(const FHotPointCarrosserie& C)
+{
+	UStaticMesh* Mesh = Cast<UStaticMesh>(C.MaillageRoue.TryLoad());
+	if (!Mesh)
+	{
+		UE_LOG(LogHotPoint, Warning, TEXT("Voiture de rue %s : roue absente"), *C.Nom);
+		return;
+	}
+	RayonRueCm = C.CentreRoueZCm;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		if (!RouesRue.IsValidIndex(I))
+		{
+			UStaticMeshComponent* R = NewObject<UStaticMeshComponent>(this);
+			R->SetupAttachment(Caisse3D);
+			R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			R->SetGenerateOverlapEvents(false);
+			R->SetCanEverAffectNavigation(false);
+			R->SetCastShadow(false);
+			R->RegisterComponent();
+			RouesRue.Add(R);
+		}
+		const bool bDroite = I % 2 == 1;
+		RouesRue[I]->SetStaticMesh(Mesh);
+		RouesRue[I]->SetRelativeLocationAndRotation(
+			FVector(I < 2 ? C.EssieuAvantCm : C.EssieuArriereCm, (bDroite ? 0.5 : -0.5) * C.VoieAvantCm, RayonRueCm),
+			FRotator(0.0, bDroite ? 180.0 : 0.0, 0.0));
+	}
+}
+
+void AHotPointVoiture::TournerRouesRue(const FVector Centres[4], double VitesseCmS, float Delta)
+{
+	if (RouesRue.Num() != 4 || RayonRueCm <= 0.0)
+	{
+		return;
+	}
+	TourRueDeg = FMath::Fmod(TourRueDeg + FMath::RadiansToDegrees(VitesseCmS * Delta / RayonRueCm), 360.0);
+	for (int32 I = 0; I < 4; ++I)
+	{
+		// Conserver la voie et les passages de roue du modèle. La hauteur suit le bas du pneu simulé.
+		const double RayonPhysique = ModeConduite == EHotPointModeConduite::Poursuite
+			? ReglagesPoursuite.rayon_roue_cm : Conduite->VehicleData->GetWheel(I).RadiusCm;
+		FVector Lieu = RouesRue[I]->GetRelativeLocation();
+		Lieu.Z = Centres[I].Z - RayonPhysique + RayonRueCm - Caisse3D->GetRelativeLocation().Z;
+		const bool bDroite = I % 2 == 1;
+		const double Cap = (I < 2 ? BraquageAffiche : 0.0) + (bDroite ? 180.0 : 0.0);
+		RouesRue[I]->SetRelativeLocationAndRotation(Lieu, FRotator(bDroite ? TourRueDeg : -TourRueDeg, Cap, 0.0));
+	}
 }
 
 bool AHotPointVoiture::CarrosserieEnService(FHotPointCarrosserie& Out) const
@@ -627,6 +696,14 @@ bool AHotPointVoiture::CarrosserieEnService(FHotPointCarrosserie& Out) const
 	const bool bPoursuite = ModeConduite == EHotPointModeConduite::Poursuite && bPoursuiteValide;
 	const FString Camp = !bPoursuite ? FString()
 		: (EstPolice() ? TEXT("police") : (TypeVoiture.ToString().StartsWith(HotPointVoitureForme::PrefixeBandit) ? TEXT("bandit") : TEXT("")));
+	if (bModeleDeRue && Camp.IsEmpty() && !EstPolice())
+	{
+		if (const FHotPointCarrosserie* Rue = HotPointCarrosserie::Legeres().Find(Ligne))
+		{
+			Out = *Rue;
+			return true;
+		}
+	}
 	return HotPointCarrosserie::Pour(Ligne, Camp, Out);
 }
 
@@ -1040,7 +1117,25 @@ void AHotPointVoiture::BeginPlay()
 		}
 		if (NomVoiture.IsEmpty())
 		{
-			NomVoiture = HotPointVoitureDVK::VoitureDepart().ToString();
+			// Six voitures de démonstration enregistrées dans la carte sans modèle.
+			// Ne pas attribuer le véhicule de police par défaut aux places civiles.
+			if (IsNetStartupActor() && bGaree && !EstPolice() && GetWorld()->GetMapName().EndsWith(TEXT("L_VilleNeuve")))
+			{
+				TArray<FName> Rue;
+				HotPointCarrosserie::Legeres().GenerateKeyArray(Rue);
+				Rue.Sort(FNameLexicalLess());
+				if (!Rue.IsEmpty())
+				{
+					// Numéro le long de la file, espacement des places de construire.py.
+					const int32 Place = FMath::RoundToInt(GetActorLocation().Size2D() / 900.0);
+					NomVoiture = Rue[Place % Rue.Num()].ToString();
+					bModeleDeRue = true;
+				}
+			}
+			if (NomVoiture.IsEmpty())
+			{
+				NomVoiture = HotPointVoitureDVK::VoitureDepart().ToString();
+			}
 		}
 		bAntiDerapage = HotPointVoitureDVK::AntiDerapageAuDepart();
 	}
@@ -1319,6 +1414,7 @@ void AHotPointVoiture::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHotPointVoiture, bGaree);
+	DOREPLIFETIME(AHotPointVoiture, bDepartFerme);
 	DOREPLIFETIME(AHotPointVoiture, Conducteur);
 	DOREPLIFETIME(AHotPointVoiture, NomVoiture);
 	DOREPLIFETIME(AHotPointVoiture, Tableau);
@@ -1328,7 +1424,69 @@ void AHotPointVoiture::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AHotPointVoiture, bEntreeGlisseAncienne);
 	DOREPLIFETIME(AHotPointVoiture, bConduiteAvant);
 	DOREPLIFETIME(AHotPointVoiture, TypeVoiture);
+	DOREPLIFETIME(AHotPointVoiture, bModeleDeRue);
 	DOREPLIFETIME(AHotPointVoiture, Habillage);
+}
+
+void AHotPointVoiture::ServeurDonnerCles(const TArray<APlayerState*>& Joueurs)
+{
+	if (!HasAuthority() || GetController() || Conducteur || Joueurs.IsEmpty()) return;
+	FlushNetDormancy();
+	bDepartFerme = true;
+	RetirerCles();
+	for (APlayerState* J : Joueurs)
+	{
+		if (UHotPointSalon* Salon = UHotPointSalon::De(J))
+		{
+			ClesDepart.AddUnique(J);
+			Salon->ClesGarage.AddUnique(this);
+			J->ForceNetUpdate();
+		}
+	}
+	ForceNetUpdate();
+}
+
+bool AHotPointVoiture::ALesCles(const APawn* Joueur) const
+{
+	const UHotPointSalon* Salon = bDepartFerme ? UHotPointSalon::De(Joueur) : nullptr;
+	return Salon && Salon->ClesGarage.Contains(this);
+}
+
+void AHotPointVoiture::RetirerCles()
+{
+	for (const TWeakObjectPtr<APlayerState>& J : ClesDepart)
+	{
+		if (UHotPointSalon* Salon = UHotPointSalon::De(J.Get()))
+		{
+			Salon->ClesGarage.Remove(this);
+			J->ForceNetUpdate();
+		}
+	}
+	ClesDepart.Reset();
+}
+
+bool AHotPointVoiture::DoitForcer(const APawn* Joueur) const
+{
+	if (bDepartFerme) return !ALesCles(Joueur);
+	const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(Joueur);
+	if (EstPolice()) return !Etat || Etat->GetEquipe() != EHotPointEquipe::Police;
+	return bGaree;
+}
+
+float AHotPointVoiture::DureeMontee(const APawn* Joueur, float VolS) const
+{
+	if (DoitForcer(Joueur)) return VolS;
+	return ALesCles(Joueur) ? HotPointBoutique::Reglage(TEXT("voiture_cles_s"), 0.5f) : 0.f;
+}
+
+void AHotPointVoiture::ServeurOuvrir()
+{
+	if (!HasAuthority()) return;
+	FlushNetDormancy();
+	bGaree = false;
+	bDepartFerme = false;
+	RetirerCles();
+	ForceNetUpdate();
 }
 
 void AHotPointVoiture::DefinirConducteur(AHotPointPersonnage* NouveauConducteur)
@@ -1336,8 +1494,7 @@ void AHotPointVoiture::DefinirConducteur(AHotPointPersonnage* NouveauConducteur)
 	Conducteur = NouveauConducteur;
 	if (NouveauConducteur)
 	{
-		// une voiture conduite n'est plus « garée » : quand le joueur la quitte, elle est libre pour tous
-		bGaree = false;
+		ServeurOuvrir();
 	}
 }
 
@@ -1374,10 +1531,14 @@ FHotPointInfoInteraction AHotPointVoiture::DonnerInfoInteraction(const AHotPoint
 		return Reponse;
 	}
 	Reponse.bDisponible = true;
-	if (bGaree)
+	Reponse.DureeMaintienS = DureeMontee(Acteur, Acteur ? Acteur->GetLigne().duree_vol_voiture_s : 2.f);
+	if (DoitForcer(Acteur))
 	{
 		Reponse.Message = FText::FromString(TEXT("E (maintenir) — Voler la voiture"));
-		Reponse.DureeMaintienS = Acteur ? Acteur->GetLigne().duree_vol_voiture_s : 2.f;
+	}
+	else if (ALesCles(Acteur))
+	{
+		Reponse.Message = FText::FromString(TEXT("E (maintenir) — Déverrouiller et monter"));
 	}
 	else
 	{
@@ -1404,7 +1565,7 @@ void AHotPointVoiture::Interagir(AHotPointPersonnage* Acteur)
 		UE_LOG(LogHotPoint, Warning, TEXT("Voiture %s refusée à %s : un policier ne prend que des voitures de police"), *GetName(), *Acteur->GetName());
 		return;
 	}
-	const bool bEtaitGaree = bGaree;
+	const bool bEtaitGaree = DoitForcer(Acteur);
 	if (Acteur->MonterDans(this) && bEtaitGaree)
 	{
 		OnVolee.Broadcast(this, Acteur);
@@ -2409,6 +2570,10 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 		{
 			Visuel3D->PoserRoues(CentresRoues, BraquageAffiche, VitesseAvance, Delta);
 		}
+		else
+		{
+			TournerRouesRue(CentresRoues, VitesseAvance, Delta);
+		}
 		return;
 	}
 
@@ -2445,5 +2610,9 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 	if (Visuel3D)
 	{
 		Visuel3D->PoserRoues(CentresRoues, BraquageAffiche, VitesseAvance, Delta);
+	}
+	else
+	{
+		TournerRouesRue(CentresRoues, VitesseAvance, Delta);
 	}
 }

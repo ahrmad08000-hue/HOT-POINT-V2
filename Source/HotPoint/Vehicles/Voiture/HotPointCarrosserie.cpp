@@ -18,7 +18,7 @@ FString HotPointCarrosserie::CheminRares()
 
 namespace HotPointCarrosseriePrive
 {
-	static void Lire(const FString& Chemin, TMap<FName, FHotPointCarrosserie>& Lignes);
+	static void Lire(const FString& Chemin, TMap<FName, FHotPointCarrosserie>& Lignes, bool bRue = false);
 }
 
 TMap<FName, FHotPointCarrosserie> HotPointCarrosserie::Toutes()
@@ -30,7 +30,18 @@ TMap<FName, FHotPointCarrosserie> HotPointCarrosserie::Toutes()
 	return Lignes;
 }
 
-void HotPointCarrosseriePrive::Lire(const FString& Chemin, TMap<FName, FHotPointCarrosserie>& Lignes)
+const TMap<FName, FHotPointCarrosserie>& HotPointCarrosserie::Legeres()
+{
+	static const TMap<FName, FHotPointCarrosserie> Catalogue = []()
+	{
+		TMap<FName, FHotPointCarrosserie> Lignes;
+		HotPointCarrosseriePrive::Lire(FPaths::ProjectDir() / TEXT("Data/CarrosseriesLegeres.csv"), Lignes, true);
+		return Lignes;
+	}();
+	return Catalogue;
+}
+
+void HotPointCarrosseriePrive::Lire(const FString& Chemin, TMap<FName, FHotPointCarrosserie>& Lignes, bool bRue)
 {
 	FString Texte;
 	if (!FFileHelper::LoadFileToString(Texte, *Chemin))
@@ -57,6 +68,33 @@ void HotPointCarrosseriePrive::Lire(const FString& Chemin, TMap<FName, FHotPoint
 	};
 	for (int32 Index = 1; Index < Rangs.Num(); ++Index)
 	{
+		if (bRue)
+		{
+			// Même repère que les instances de la carte (Tools/ville_neuve/voitures_s2.py) : sol à 0, essieux centrés.
+			const TArray<const TCHAR*>& Rang = Rangs[Index];
+			const FName Ligne(*Case(Rang, TEXT("voiture_paquet")));
+			const FName Type(*Case(Rang, TEXT("type_garee")));
+			if (Ligne.IsNone() || Type.IsNone() || Lignes.Contains(Ligne))
+			{
+				continue; // le scooter du décor n'a pas de place de stationnement
+			}
+			FHotPointCarrosserie C;
+			C.TypeGaree = Type;
+			C.Camp = TEXT("civil");
+			C.Nom = Case(Rang, TEXT("nom"));
+			C.Maillage = FSoftObjectPath(Case(Rang, TEXT("modele")));
+			C.MaillageRoue = FSoftObjectPath(Case(Rang, TEXT("roue_modele")));
+			C.EssieuAvantCm = 50.f * FCString::Atof(*Case(Rang, TEXT("empattement_m")));
+			C.EssieuArriereCm = -C.EssieuAvantCm;
+			C.VoieAvantCm = 100.f * FCString::Atof(*Case(Rang, TEXT("voie_m")));
+			C.CentreRoueZCm = 100.f * FCString::Atof(*Case(Rang, TEXT("rayon_roue_m")));
+			if (!C.Nom.IsEmpty() && C.Maillage.IsValid() && C.MaillageRoue.IsValid()
+				&& C.EssieuAvantCm > 0.f && C.VoieAvantCm > 0.f && C.CentreRoueZCm > 0.f)
+			{
+				Lignes.Add(Ligne, MoveTemp(C));
+			}
+			continue;
+		}
 		const FString Nom = Case(Rangs[Index], TEXT("Name"));
 		const FString Maillage = Case(Rangs[Index], TEXT("maillage"));
 		const FString Modele = Case(Rangs[Index], TEXT("modele3d"));

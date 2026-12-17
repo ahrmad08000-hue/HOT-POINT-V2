@@ -110,9 +110,9 @@ Le jeu alterne sans arrêt : on vole à pied, on fuit en voiture, on saute de la
 | Voler ce que porte un civil : en douce de dos (E maintenu) ou en l'arrachant de face (bandit) | TM2 (section 6, « Les civils ») |
 | Boutique, autres objets de la ville | Version 1 ; la « carte vivante » (section 6) en ajoutera après la réponse du créateur |
 
-- **Monter** : dans **n'importe quelle voiture libre**, par la porte conducteur, sans animation (fondu très court, arcade). Une voiture conduite par un joueur est fermée (l'accès à un véhicule occupé suit les règles d'interaction et de sécurité définies par le serveur).
+- **Monter** dans une voiture libre autorisée pour son camp (garage et clés, §7), par la porte conducteur, sans animation (fondu très court, arcade). Une voiture conduite par un joueur est fermée (l'accès à un véhicule occupé suit les règles d'interaction et de sécurité définies par le serveur).
 - **Descendre** : touche E. Le personnage sort côté conducteur, ou de l'autre côté si c'est bloqué. Sous **20 km/h** : sortie normale. Au-dessus : il **saute** de la voiture, roule au sol et perd **10 points de santé** ; la voiture continue sur sa lancée. C'est la façon de passer à pied en pleine poursuite (réel : on peut sauter d'une voiture, mais ça fait mal).
-- La voiture quittée **reste où elle est**, moteur coupé. N'importe qui peut la reprendre.
+- La voiture quittée **reste où elle est**, moteur coupé. Un voleur reprend librement une civile déjà ouverte. Il doit forcer une voiture de service. Un policier reprend une voiture de service sans alarme.
 - **Endurance** (les deux camps) : courir la vide ; à vide, on ne fait plus que marcher jusqu'à ce qu'elle remonte. Sans elle, une course à pied ne finit jamais. Réel : on s'essouffle. Chiffres dans `Arrestation.csv` (fiche T08a).
 - **Accroupi, ramper, grimper** (décision du créateur, 07/11). Hypothèses : accroupi à 1,8 m/s, la vue des policiers IA sur lui baisse de 30 % ; ramper à 0,9 m/s, de 60 % ; grimper : obstacles jusqu'à 2,5 m (clôture, benne, muret, conteneur, échelle, arbre, toit accessible), 1,2 s. Les **policiers IA ne rampent ni ne grimpent** (navigation) : un bandit leur échappe par les toits et les passages bas, mais un policier **humain** peut le suivre, ce qui compense en partie leur nombre. Détail : `Docs/Propositions/Relais-cachettes-carte.md` §5.
 - **Accès aux véhicules** : le serveur valide les droits de conduite selon le camp, le statut du véhicule et les règles de vol. Les voitures jouables peuvent partager une base technique, avec des réglages et comportements adaptés à chaque modèle ou catégorie ; aucun système de conduite unique n'est imposé.
@@ -304,12 +304,15 @@ Réel : la police recherche une description ; quand elle ne la voit plus et qu'o
 
 ### Véhicules
 
+- **Stationnement.** La Ville Neuve compte 676 places de rue. Les modèles légers restent visibles à distance et les voitures se volent sur place. Les six voitures d’essai près des anciens départs utilisent aussi des modèles de rue. Les 20 modèles du garage restent réservés aux joueurs et au service de police.
+- **Rares.** À chaque nouvelle carte, le serveur tire 10 modèles distincts parmi 30 et les répartit entre les quartiers. Les rares n’apparaissent pas dans le stationnement ordinaire.
+
 - **20 carrosseries jouables** : 10 de police et 10 de bandits, chacune avec son propre modèle 3D (`Data/Carrosseries.csv`, `Content/Vehicules/Carrosseries/`). Les voitures jouables peuvent partager une conduite ou avoir des comportements distincts. Les voitures de police peuvent être marquées ou banalisées. Toutes les marques automobiles, tous les logos, emblèmes, inscriptions, plaques et noms de modèles visibles sont fictifs et créés pour POINT CHAUD. Les voitures civiles de circulation sont des véhicules légers pilotés par l'IA : elles ne sont ni volables ni conduisibles par les joueurs. Les voitures garées et les voitures rares restent des objectifs de vol ; aucun camping-car n'est inclus dans la V1. Aucun bus ni camion n'est inclus dans la V1. Les voitures sont rangées dans Git LFS.
 - **Règle primordiale (décision du créateur, 19/10) : une voiture trop abîmée devient inutilisable, comme avec un « moteur cassé ».** Toutes les voitures ont les **mêmes points de vie** (`vie_max`) ; la voiture de police s'abîme aussi, mais **moins** que celle des voleurs. Les **chocs** et les **balles** en retirent, et **le serveur décide**. À **0**, le moteur est cassé : la voiture s'arrête sur sa lancée, **personne ne peut la relancer ni y monter**, le conducteur en descend avec E. La règle vaut pour **toutes les voitures**, dans les **deux camps**.
 - **L'état se voit et s'entend avant la panne** : fumée de plus en plus épaisse, vitres cassées, carrosserie abîmée, moteur qui tousse. Une voiture ne devient jamais inutilisable sans signal.
 - **Percuter** est un outil de la police : quelques chocs bien placés mettent hors service la voiture d'un recherché. Une voiture de police ne retire aucun point de vie à la voiture d'un non-recherché (section 8). Les **balles** seules y arrivent rarement (section 6, « Balles contre les véhicules »).
 - **Dégâts des véhicules** : le système peut intégrer des effets progressifs sur la puissance, la tenue et les autres paramètres de conduite, en plus de la panne finale ; les comportements sont définis par le système de dégâts.
-- **Épave** : elle reste sur place un temps réglé (hypothèse : 3 min) et sert d'obstacle, puis la voiture revient intacte à son point de départ. Un véhicule de police abîmé est réparé ou remplacé au **commissariat** (30 s ; version 1). Réparer une voiture de bandit : à décider (section 16).
+- **Épave** : elle reste sur place un temps réglé (hypothèse : 3 min) et sert d'obstacle, puis la voiture revient intacte à son point de départ. Un véhicule de police abîmé est réparé ou remplacé au **commissariat** (30 s ; version 1). Une voiture personnelle détruite est perdue pour la partie. Le modèle gratuit est toujours disponible au prochain départ. Une voiture achetée coûte 10 % de son prix à remettre en état au garage après destruction ou saisie.
 
 ### Circulation, civils et ambiance (décisions du créateur, 19/10 et 06/11)
 
@@ -441,13 +444,14 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 - **L'inventaire** (la réserve du salon) garde tout ce qui est acheté ou extrait. Avant chaque partie, le joueur y prend ce qu'il emporte (plafond de valeur, point 3).
 - **Le garage** : les voitures achetées y restent. Le joueur en choisit **une** par partie ; c'est sa voiture de départ (propositions : `Docs/Propositions/Voitures-deblocage.md`). Une voiture **volée pendant la partie** n'est jamais gardée (carte neuve à chaque partie, section 1).
 - **Jamais bloqué** (choix du chef, comme le kit gratuit d'*Arc Raiders*) : le **kit de base** (couteau, pistolet) et **une voiture de départ** restent gratuits et illimités.
-- **À trancher par la session du salon**, 10 jeux regardés d'abord (*Arc Raiders*, *Escape from Tarkov*, *The Finals*, *GTA Online*, *Hunt: Showdown*…) : ce que devient une voiture achetée quand elle est détruite ou saisie (hypothèse : elle n'est pas perdue, on paie une remise en état, comme l'assurance de *GTA Online*) ; les prix et les niveaux (`Data/Boutique.csv`) ; ce qui s'achète en argent sale ou propre (point 4).
+- **Remise en état** du garage après destruction ou saisie selon la règle des véhicules (§6). Les prix, niveaux et devises figurent dans `Data/Boutique.csv`.
 - Les **armureries de la carte** restent des lieux à **braquer** (on y vole des armes pendant la partie) : on n'y achète rien.
 
 **6. Équipes et apparition** (décisions du créateur, 08/11)
 - Avant la file, on forme une **équipe de 4 au plus** avec ses amis (identifiant `Nom#4821`), voleurs comme policiers. Elle **apparaît ensemble**.
 - Par défaut, chaque équipe apparaît à un **point d'entrée tiré au hasard** (au moins 300 m d'une autre équipe, hypothèse) ; la **police apparaît au commissariat**.
-- Les voleurs **n'ont pas de voiture au départ** : ils **volent** celles de la carte (E maintenu, alarme : section 3).
+- **Une voiture par voleur et par partie.** Le voleur commence à pied face à la voiture de son garage. Le serveur cherche une place libre à 6 m, puis à 8 ou 10 m si nécessaire. Si le choix est indisponible, la Volute Vrille gratuite prend le relais. Une réanimation ne donne aucune nouvelle voiture. En cas de reconnexion, le joueur retrouve les droits qui lui restent.
+- **Avant la première conduite**, le propriétaire et les membres de son groupe ouvrent avec E maintenu 0,5 s sans alarme. Un autre voleur doit forcer la porte pendant 2 s et déclenche l’alarme. Après la première conduite, tout voleur peut reprendre la voiture laissée libre. La police utilise uniquement les voitures de service du commissariat ou reprises en ville.
 - Une équipe complète contre des joueurs seuls peut être injuste : la file regroupe les équipes entre elles quand elle le peut (à tester).
 
 ### Identifiant et amis (décision du créateur, 08/11 : « chaque joueur a un identifiant unique et choisit son nom »)

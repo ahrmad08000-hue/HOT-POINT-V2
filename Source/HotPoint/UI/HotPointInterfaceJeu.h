@@ -155,6 +155,10 @@ struct FHotPointEtatInterface
 
 	/** Banc d'essai du corps : le nom du réglage de saut en service (vide : rien à afficher) */
 	FString ReglageCorps;
+	/** Repère de la voiture de départ la plus proche dont on a les clés. */
+	FString NomGarage;
+	FVector2f PositionGarage = FVector2f::ZeroVector;
+	int32 DistanceGarageM = 0;
 	/** L'interrupteur du modèle d'arme (F7) : « nouveau, avec dispersion » ou « ancien » ; vide sans le modèle */
 	FString ReglageTir;
 	/** 29/11 : au volant, la conduite en service (F12 : nouvelle ou d'avant) ; vide à pied */

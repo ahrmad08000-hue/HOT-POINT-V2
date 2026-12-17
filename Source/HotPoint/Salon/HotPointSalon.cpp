@@ -18,6 +18,13 @@
 #include "Munitions/HotPointMunitionsJoueur.h"
 #include "Partie/HotPointReapparitionPartie.h"
 #include "Partie/HotPointPartie.h"
+#include "Partie/HotPointPartieDonnees.h"
+#include "Partie/HotPointDeconnexionPartie.h"
+#include "Partie/HotPointExtractionPartie.h"
+#include "Partie/HotPointViesPartie.h"
+#include "Engine/TargetPoint.h"
+#include "GameFramework/Character.h"
+#include "Algo/RandomShuffle.h"
 #include "Partie/HotPointPartieEtat.h"
 #include "Player/HotPointPersonnage.h"
 #include "Police/HotPointForces.h"
@@ -47,6 +54,7 @@ void UHotPointSalon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME_CONDITION(UHotPointSalon, ArgentPropre, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Reserve, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Choix, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointSalon, ClesGarage, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, bDepartDemande, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Message, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, ChoixRetour, COND_OwnerOnly);
@@ -448,43 +456,89 @@ void UHotPointSalon::DonnerArme(APawn* Personnage, FName Arme)
 	Armes->ServeurChoisirArme(HotPointTablesJeu::NomCouteau());
 }
 
-void UHotPointSalon::PoserVoiture(APawn* Personnage)
+namespace
 {
+	// Une place accessible à pied, plane et libre sous toute la voiture. On privilégie
+	// l'avant du joueur pour qu'il voie sa voiture en arrivant.
+	bool PlaceGarage(UWorld* Monde, APawn* Pion, const FTransform& Entree, FTransform& Place, bool bRue = false)
+	{
+		const double Distance = HotPointBoutique::Reglage(TEXT("voiture_distance_m"), 6.f) * 100.;
+		const FVector Pied = Entree.GetLocation();
+		const FRotator Cap(0, Entree.Rotator().Yaw, 0);
+		const FCollisionQueryParams Params(TEXT("SalonVoiture"), false, Pion);
+		auto Sol = [&](const FVector& P, FVector& Resultat)
+		{
+			FHitResult H;
+			if (!Monde->LineTraceSingleByChannel(H, P + FVector(0,0,85), P - FVector(0,0,205), ECC_Visibility, Params)
+				|| H.ImpactNormal.Z < 0.96 || FMath::Abs(H.ImpactPoint.Z - Pied.Z + 95.) > 72.) return false;
+			Resultat = H.ImpactPoint;
+			return true;
+		};
+		for (double Rayon : {Distance, Distance + 200., Distance + 400.})
+		{
+			for (double Angle : {45., 70., 90., 110., 135., 35., -45., -90., 0., 180.})
+			{
+				if (bRue && (Angle <= 0. || Angle >= 180.)) continue;
+				FVector Centre;
+				if (!Sol(Pied + FRotator(0, Cap.Yaw + Angle, 0).Vector() * Rayon, Centre)) continue;
+				if (Monde->LineTraceTestByChannel(Pied, Centre + FVector(0,0,95), ECC_Visibility, Params)) continue;
+				for (double Tour : {0., 90.})
+				{
+					if (bRue && Tour != 0.) continue;
+					const FQuat R = FRotator(0, Cap.Yaw + Tour, 0).Quaternion();
+					if (Monde->OverlapBlockingTestByChannel(Centre + FVector(0,0,103), R, ECC_Pawn,
+						FCollisionShape::MakeBox(FVector(260,120,76)), Params)) continue;
+					bool bLibre = true;
+					for (double X : {-160., 160.})
+					{
+						for (double Y : {-80., 80.})
+						{
+							FVector Appui;
+							if (!Sol(Centre + R.RotateVector(FVector(X,Y,0)), Appui) || FMath::Abs(Appui.Z - Centre.Z) > 24.)
+								bLibre = false;
+						}
+					}
+					if (bLibre)
+					{
+						Place = FTransform(R, Centre + FVector(0,0,60));
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+}
+
+bool UHotPointSalon::PoserVoiture(APawn* Personnage, const FTransform& Place)
+{
+	if (!Personnage || !Personnage->HasAuthority() || VoitureDePartie.IsValid()) return false;
+	FHotPointChoixSalon Garage;
+	Garage.Voiture = Choix.Voiture;
+	FString Motif;
 	const bool bPolice = EstPolicier();
-	const FHotPointArticle* A = Choix.Voiture.IsNone() ? HotPointBoutique::VoitureDeDepart(bPolice) : HotPointBoutique::Trouver(Choix.Voiture);
-	UWorld* Monde = Personnage ? Personnage->GetWorld() : nullptr;
-	if (!A || !Monde)
+	const FHotPointArticle* A = !Garage.Voiture.IsNone() && Verifier(Garage, Motif)
+		? HotPointBoutique::Trouver(Garage.Voiture) : HotPointBoutique::VoitureDeDepart(bPolice);
+	if (!A) return false;
+	AHotPointVoiture* Voiture = Personnage->GetWorld()->SpawnActorDeferred<AHotPointVoiture>(
+		AHotPointVoiture::StaticClass(), Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!Voiture) return false;
+	Voiture->bGaree = false; // personnelle : pas de retour automatique des épaves de rue
+	if (bPolice) Voiture->TypeVoiture = TEXT("POLICE");
+	Voiture->PreparerModele(A->Objet);
+	if (!bPolice) Voiture->ServeurDonnerCles({Personnage->GetPlayerState()});
+	Voiture->FinishSpawning(Place);
+	if (!Voiture->EstVoitureValide())
 	{
-		return;
+		Voiture->Destroy();
+		return false;
 	}
-	// à côté du joueur, sur le sol (un rayon vers le bas), dans le même sens que lui
-	const float Distance = HotPointBoutique::Reglage(TEXT("voiture_distance_m"), 6.f) * 100.f;
-	const FRotator Cap(0.f, Personnage->GetActorRotation().Yaw, 0.f);
-	FVector Lieu = Personnage->GetActorLocation() + FRotationMatrix(Cap).GetUnitAxis(EAxis::Y) * Distance;
-	FHitResult Sol;
-	FCollisionQueryParams Parametres(TEXT("SalonVoiture"), false, Personnage);
-	if (Monde->LineTraceSingleByChannel(Sol, Lieu + FVector(0.f, 0.f, 500.f), Lieu - FVector(0.f, 0.f, 3000.f), ECC_WorldStatic, Parametres))
-	{
-		Lieu = Sol.ImpactPoint;
-	}
-	const FTransform Ou(Cap, Lieu + FVector(0.f, 0.f, 60.f));
-	AHotPointVoiture* Voiture = Monde->SpawnActorDeferred<AHotPointVoiture>(AHotPointVoiture::StaticClass(), Ou, nullptr, nullptr,
-		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
-	if (!Voiture)
-	{
-		return;
-	}
-	// sa voiture : ouverte pour lui (E — Monter), comme toute voiture elle peut être volée (GAME_DESIGN §2)
-	Voiture->bGaree = false;
-	// le type de Data/Vehicules.csv : la police se reconnaît à POLICE* (S2) ; un voleur garde le type par défaut (CIVILE_SPORT)
-	if (bPolice)
-	{
-		Voiture->TypeVoiture = TEXT("POLICE");
-	}
-	Voiture->FinishSpawning(Ou);
-	Voiture->ChoisirVoiture(A->Objet.ToString());
 	VoitureDePartie = Voiture;
 	ArticleVoitureDePartie = A->Nom;
+	UE_LOG(LogHotPoint, Display, TEXT("Garage : %s reçoit %s (%s) à %.2f m en %s"), *GetNameSafe(GetOwner()),
+		*Voiture->GetNomCarrosserie(), *Voiture->GetNomVoiture(), FVector::Dist2D(Personnage->GetActorLocation(), Place.GetLocation()) / 100.,
+		*Place.GetLocation().ToCompactString());
+	return true;
 }
 
 AHotPointVoiture* UHotPointSalon::GetVoitureDePartie() const
@@ -563,7 +617,13 @@ bool UHotPointSalon::ServeurAppliquer(APawn* Personnage)
 	{
 		Repondre(false, FString::Printf(TEXT("départ avec le kit de base : %s"), *Raison), nullptr);
 	}
-	PoserVoiture(Personnage);
+	// Dans la ville, le départ est commun au personnage de base et au pack.
+	if (!Personnage->GetWorld()->GetMapName().EndsWith(TEXT("L_VilleNeuve")))
+	{
+		FTransform Place;
+		if (PlaceGarage(Personnage->GetWorld(), Personnage, Personnage->GetActorTransform(), Place))
+			PoserVoiture(Personnage, Place);
+	}
 	// ce qui n'est plus possédé sort du choix (le joueur refait son choix au salon)
 	FHotPointChoixSalon Reste;
 	Reste.Voiture = Choix.Voiture;
@@ -1041,6 +1101,130 @@ void UHotPointSalons::SurVoitureSaisie(AActor* Voiture, AActor* Conducteur)
 	}
 }
 
+void UHotPointSalons::ActualiserCles()
+{
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	const UHotPointExtractionPartie* X = UHotPointExtractionPartie::Get(this);
+	if (!P || !X) return;
+	const TArray<APlayerState*> Joueurs = P->GetJoueurs();
+	for (const auto& Paire : Departs)
+	{
+		APlayerState* Titulaire = Paire.Value.Titulaire.Get();
+		AHotPointVoiture* V = Paire.Value.Voiture.Get();
+		if (!Titulaire || !V || !V->DepartFerme()) continue;
+		TArray<APlayerState*> Cles = { Titulaire };
+		if (X->Crochets().Groupe)
+		{
+			const int32 Groupe = X->GroupeDe(Titulaire);
+			for (APlayerState* J : Joueurs)
+			{
+				if (J && Groupe > 0 && P->GetCamp(J) == EHotPointEquipe::Bandit && X->GroupeDe(J) == Groupe)
+					Cles.AddUnique(J);
+			}
+		}
+		V->ServeurDonnerCles(Cles);
+	}
+}
+
+void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
+{
+	UWorld* Monde = GetWorld();
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	ACharacter* Pion = Cast<ACharacter>(Etat->GetPawn());
+	if (!P || !Pion || !Pion->IsPlayerControlled() || !P->GetCanal(Etat) || Etat->IsOnlyASpectator()
+		|| P->GetCamp(Etat) != EHotPointEquipe::Bandit || Salon->EstPolicier()
+		|| (P->GetMoment() != EHotPointMomentPartie::MiseEnPlace && !P->EstJouee())) return;
+	const FString Id = UHotPointDeconnexionPartie::Identite(Etat);
+	if (Id.IsEmpty()) return;
+	// Les scénarios automatisés du pack imposent leur propre camp et leur position après connexion.
+	static const IConsoleVariable* Scenario = IConsoleManager::Get().FindConsoleVariable(TEXT("HotPoint.JoueurPack.JournalReseau"));
+	if (Monde->GetNetMode() != NM_Standalone && Scenario && Scenario->GetInt() > 0) return;
+	if (FDepart* D = Departs.Find(Id))
+	{
+		// Réassocier la même voiture au profil de retour, sans recréer de voiture ni de clés expirées.
+		if (D->Titulaire.Get() != Etat && (!D->Titulaire.IsValid() || !P->GetCanal(D->Titulaire.Get())))
+		{
+			D->Titulaire = Etat;
+			Salon->VoitureDePartie = D->Voiture;
+			Salon->ArticleVoitureDePartie = D->Article;
+			ActualiserCles();
+		}
+		return;
+	}
+	if (P->GetHeurePartieS() > HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f)) return;
+	const UHotPointViesPartie* Vies = UHotPointViesPartie::Get(this);
+	if (Salon->EstRetourADonner() || (Vies && Vies->GetEtat(Etat) != EHotPointEtatVie::EnJeu)) return;
+
+	// Un passant peut bloquer le départ un instant. Les nouvelles tentatives restent bornées.
+	int32& Essais = Tentatives.FindOrAdd(Etat);
+	if (Essais >= 8) return;
+	++Essais;
+	FTransform Place;
+	bool bTrouve = false;
+	const UHotPointExtractionPartie* X = UHotPointExtractionPartie::Get(this);
+	const int32 Numero = X && X->Crochets().Groupe ? X->GroupeDe(Etat) : 0;
+	const int32 Groupe = Numero > 0 ? Numero : -static_cast<int32>(Etat->GetUniqueID());
+	TArray<FTransform> Candidats;
+	if (const FTransform* Deja = Entrees.Find(Groupe))
+	{
+		for (double Ecart : {200., -200., 400., -400., 600., -600.})
+		{
+			FTransform Voisin = *Deja;
+			Voisin.AddToTranslation(Voisin.GetUnitAxis(EAxis::X) * Ecart);
+			Candidats.Add(Voisin);
+		}
+	}
+	else
+	{
+		for (TActorIterator<ATargetPoint> It(Monde); It; ++It)
+		{
+			if (!It->ActorHasTag(TEXT("HotPoint.Depart.Voleur"))) continue;
+			bool bLibre = true;
+			for (const auto& E : Entrees)
+			{
+				if (FVector::Dist2D(It->GetActorLocation(), E.Value.GetLocation()) < 30000.) bLibre = false;
+			}
+			if (bLibre)
+			{
+				FTransform T = It->GetActorTransform();
+				if (It->ActorHasTag(TEXT("HotPoint.Route.Gauche")))
+					T.ConcatenateRotation(FRotator(0, 180, 0).Quaternion());
+				Candidats.Add(T);
+			}
+		}
+		Algo::RandomShuffle(Candidats);
+	}
+	for (const FTransform& Entree : Candidats)
+	{
+		const FVector Pied = Entree.GetLocation();
+		FHitResult Sol;
+		const FCollisionQueryParams TestPion(TEXT("GaragePieton"), false, Pion);
+		if (!Monde->LineTraceSingleByChannel(Sol, Pied, Pied - FVector(0,0,145), ECC_Visibility, TestPion)
+			|| Sol.ImpactNormal.Z < 0.9 || Pied.Z - Sol.ImpactPoint.Z < 68.
+			|| Monde->OverlapBlockingTestByChannel(Pied, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(42.f, 88.f), TestPion)
+			|| !PlaceGarage(Monde, Pion, Entree, Place, true)) continue;
+		const FRotator Vue = (Place.GetLocation() - Entree.GetLocation()).Rotation();
+		const FRotator Cap(0, Vue.Yaw, 0);
+		if (!Pion->TeleportTo(Entree.GetLocation(), Cap)) continue;
+		Pion->GetController()->SetControlRotation(Cap);
+		Pion->GetController()->ClientSetRotation(Cap);
+		Entrees.FindOrAdd(Groupe, Entree);
+		bTrouve = true;
+		break;
+	}
+	if (!bTrouve) bTrouve = PlaceGarage(Monde, Pion, Pion->GetActorTransform(), Place);
+	if (!bTrouve || !Salon->PoserVoiture(Pion, Place))
+	{
+		UE_CLOG(Essais == 8, LogHotPoint, Warning, TEXT("Garage : aucune voiture placée pour %s"), *Etat->GetName());
+		return;
+	}
+	FDepart& D = Departs.Add(Id);
+	D.Titulaire = Etat;
+	D.Voiture = Salon->VoitureDePartie;
+	D.Article = Salon->ArticleVoitureDePartie;
+	ActualiserCles();
+}
+
 void UHotPointSalons::Tick(float DeltaTime)
 {
 	UWorld* Monde = GetWorld();
@@ -1062,6 +1246,15 @@ void UHotPointSalons::Tick(float DeltaTime)
 	for (APlayerState* Etat : EtatJeu->PlayerArray)
 	{
 		UHotPointSalon* Salon = Assurer(Etat);
+		if (Salon && Monde->GetMapName().EndsWith(TEXT("L_VilleNeuve")))
+		{
+			PreparerDepart(Etat, Salon);
+			if (Salon->GetVoitureDePartie() && Salon->GetVoitureDePartie()->EstMoteurCasse()
+				&& !Salon->EstAbimee(Salon->ArticleVoitureDePartie))
+			{
+				Salon->ServeurVoitureAbimee();
+			}
+		}
 		if (Salon && Salon->EstRetourADonner())
 		{
 			if (APawn* Pion = Etat->GetPawn())

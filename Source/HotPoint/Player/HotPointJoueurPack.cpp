@@ -2953,8 +2953,13 @@ FString UHotPointConduitePack::VerifierVolTenu(bool bMemeVoiture, double TenuS, 
 
 void UHotPointConduitePack::ServeurDebutVol_Implementation(AHotPointVoiture* V)
 {
-	VolCible = V;
-	VolDebutS = GetWorld() ? GetWorld()->GetTimeSeconds() : -1.0;
+	VolCible.Reset();
+	VolDebutS = -1.0;
+	if (V && PeutMonter(V, CVarVoitureMargeReseau.GetValueOnGameThread()))
+	{
+		VolCible = V;
+		VolDebutS = GetWorld()->GetTimeSeconds();
+	}
 }
 
 void UHotPointConduitePack::ServeurMonter_Implementation(AHotPointVoiture* V)
@@ -2971,10 +2976,11 @@ void UHotPointConduitePack::ServeurMonter_Implementation(AHotPointVoiture* V)
 		return;
 	}
 	// 08.10 : une voiture garée se vole en tenant E : le serveur a compté le temps depuis ServeurDebutVol (le client ne dit pas « fini »)
-	if (IsValid(V) && V->bGaree)
+	const float Duree = V->DureeMontee(Cast<APawn>(GetOwner()), LigneDuJoueur().duree_vol_voiture_s);
+	if (Duree > 0.f)
 	{
 		const double Tenu = (VolCible.Get() == V && VolDebutS >= 0.0 && GetWorld()) ? GetWorld()->GetTimeSeconds() - VolDebutS : 0.0;
-		Raison = VerifierVolTenu(VolCible.Get() == V && VolDebutS >= 0.0, Tenu, LigneDuJoueur().duree_vol_voiture_s, ToleranceVolS);
+		Raison = VerifierVolTenu(VolCible.Get() == V && VolDebutS >= 0.0, Tenu, Duree, FMath::Min(ToleranceVolS, Duree * 0.1f));
 		VolCible.Reset();
 		VolDebutS = -1.0;
 		if (!Raison.IsEmpty())
@@ -3015,12 +3021,12 @@ bool UHotPointConduitePack::Monter(AHotPointVoiture* V, FString* Raison)
 	{
 		return false;
 	}
-	const bool bEtaitGaree = V->bGaree;
+	const bool bEtaitGaree = V->DoitForcer(Perso);
 	Voiture = V;
 	Controleur = PC;
 	VueAvant = PC->GetViewTarget() != Perso ? PC->GetViewTarget() : nullptr;
 	// une voiture conduite n'est plus « garée » : quand le joueur la quitte, elle est libre pour tous (comme DefinirConducteur)
-	V->bGaree = false;
+	V->ServeurOuvrir();
 
 	// le joueur disparaît, la voiture est à lui (même méthode que notre personnage)
 	bToujoursVuAvant = Perso->bAlwaysRelevant;
@@ -3265,6 +3271,12 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 		}
 	}
 
+	// Le maintien n'est valide que tant que cette portière reste accessible.
+	if (Perso->HasAuthority() && VolCible.IsValid() && !PeutMonter(VolCible.Get(), CVarVoitureMargeReseau.GetValueOnGameThread()))
+	{
+		VolCible.Reset();
+		VolDebutS = -1.0;
+	}
 	const bool bMenu = UHotPointMenusPack::EstOuvert(Monde);
 	if (Voiture)
 	{
@@ -3325,6 +3337,7 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	if (ProchaineRecherche <= 0.f)
 	{
 		ProchaineRecherche = 0.1f;
+		const AHotPointVoiture* Avant = Cible.Get();
 		Cible.Reset();
 		FVector Oeil;
 		FRotator Regard;
@@ -3350,9 +3363,15 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 				Cible = *It;
 			}
 		}
+		if (Avant != Cible.Get())
+		{
+			Maintien = FHotPointMaintienTouche();
+			if (bDebutVolEnvoye) ServeurDebutVol(nullptr);
+			bDebutVolEnvoye = false;
+		}
 	}
 	const AHotPointVoiture* V = Cible.Get();
-	const float Duree = (V && V->bGaree) ? L.duree_vol_voiture_s : 0.f;
+	const float Duree = V ? V->DureeMontee(Perso, L.duree_vol_voiture_s) : 0.f;
 	// pour une voiture libre un appui suffit, même bref (commencé et fini dans la même image)
 	bool bE = (PC->IsInputKeyDown(EKeys::E) || (Duree <= 0.f && PC->WasInputKeyJustPressed(EKeys::E))) && !bMenu;
 	if (bAttendRelache)
@@ -3365,10 +3384,12 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 		Maintien = FHotPointMaintienTouche();
 		return;
 	}
-	Invite = V->bGaree ? TEXT("E (maintenir) — Voler la voiture") : TEXT("E — Monter");
+	Invite = V->DoitForcer(Perso) ? TEXT("E (maintenir) — Voler la voiture")
+		: V->ALesCles(Perso) ? TEXT("E (maintenir) — Déverrouiller et monter") : TEXT("E — Monter");
 	// 08.10 : le serveur compte le vol depuis l'appui (une demande par appui)
 	if (!bE)
 	{
+		if (bDebutVolEnvoye) ServeurDebutVol(nullptr);
 		bDebutVolEnvoye = false;
 	}
 	else if (Duree > 0.f && !bDebutVolEnvoye)
@@ -3379,6 +3400,7 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	if (Maintien.Avancer(bE, DeltaTime, Duree))
 	{
 		bAttendRelache = true;
+		bDebutVolEnvoye = false;
 		ServeurMonter(Cible.Get());
 	}
 	InviteAvancee = (bE && Duree > 0.f) ? Maintien.Avancee(Duree) : -1.f;
