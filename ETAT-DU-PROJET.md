@@ -30,10 +30,11 @@
 - Police : ne vole rien ; piste du délit (nom du lieu sur l'alarme, vu par un policier, planque longue).
 - Réanimation chez 8 médecins clandestins, 2 vies pour le policier, bonus RENFORT au camp en sous-nombre ; équilibrage des prix, butins et XP posé le 10/12.
 
-**Nouveau joueur à pied (Codex, 13-14/12, branche `agent/codex/nouveau-joueur`, non fusionnée)**
+**Nouveau joueur à pied (Codex, 13-14/12) — validé par le créateur et réuni au projet principal le 17/12**
 - Pack FPS multijoueur du créateur (`MultiplayerFPSKIT`, copie nettoyée hors Git) branché à la place de `RPG_Engine` : corps, gestes, effets et sons du pack ; tir, munitions, dégâts, vies et équipement restent ceux de POINT CHAUD, décidés par le serveur. Les 37 appels du pack vers le serveur sont bloqués (le pack laissait le client choisir cible et dégâts).
-- Marche 410, course 500, glissade, saut, visée, fusil et pistolet ; vue subjective et vue de dos (C). 118/118 essais automatiques (14/12) ; série réseau serveur dédié + 2 clients à 100 ms / 1 % verte (tir, chargeur, rafales, dispersion, tête, tricheur, vie, à terre, perte, réanimation, gilet, soins, sac, menottes, plaquage, vol, dégâts des voitures), preuves cumulées sur plusieurs compilations. Détail : `TASKS/CODEX-mission-nouveau-joueur.md` sur cette branche.
-- **Pas fait** : note sur 20 du créateur ; preuve sans l'ancien pack ; retrait de `RPG_Engine` ; fusion.
+- Marche 410, course 500, glissade, saut, visée, fusil et pistolet ; vue subjective et vue de dos (C). 118/118 essais automatiques (14/12) ; série réseau serveur dédié + 2 clients à 100 ms / 1 % verte (tir, chargeur, rafales, dispersion, tête, tricheur, vie, à terre, perte, réanimation, gilet, soins, sac, menottes, plaquage, vol, dégâts des voitures), preuves cumulées sur plusieurs compilations. Détail : `TASKS/CODEX-mission-nouveau-joueur.md` (§14 : réunion du 17/12).
+- 17/12 : créateur « Codex a fait du bon travail […] faut continuer celui qu'il a créé » ; branche réunie, pack copié dans `Content/MultiplayerFPSKIT` (hors Git), 138/138 essais, réseau 100 ms / 1 % vert, garage vert.
+- **Pas fait** : note sur 20 du créateur ; preuve sans l'ancien pack ; retrait de `RPG_Engine`.
 
 **Autour du code**
 - 64 voitures importées, fiche `TASKS/TC1-voitures.md`.
@@ -50,7 +51,7 @@
 
 **J3, J4, J5** : pas commencés (forces SWAT et armée, lieux à braquer, circulation, police IA en voiture, radar, salon et ses 12 écrans, receleur, grands coups, langues, Nakama, mise en relation…).
 
-**Joueur à pied : remplacement en cours** (décision du créateur, 13/12) : branché et vert sur la branche de Codex (§2), attend la note du créateur, la preuve sans `RPG_Engine`, puis le retrait de l'ancien pack et la fusion. `ARCHITECTURE.md` (ligne du joueur à pied) et `README.md` nomment encore `RPG_Engine` : à corriger (demandé au QG).
+**Joueur à pied : nouveau joueur en service** (décision du créateur, 13/12, validé le 17/12) : réuni et vert dans le projet principal (§2) ; restent la note sur 20, le déménagement de nos fichiers rangés dans `Content/RPG_Engine/` (mini-carte, barres, touches), puis le retrait de l'ancien pack par la quarantaine. `ARCHITECTURE.md` (ligne du joueur à pied) et `README.md` nomment encore `RPG_Engine` : à corriger (demandé au QG).
 
 **Autres** : sons à brancher ; règles de partie de l'atelier B copiées mais pas toutes branchées (`TASKS/TR1-regles-atelier-b.md`) ; objets 3D du commissariat (3 meubles générés non validés : nouvelle méthode dans `TASKS/TM2-methode-civils.md` §8).
 

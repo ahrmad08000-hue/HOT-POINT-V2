@@ -245,3 +245,16 @@ Nouvelle compilation réussie. Parcours solo sur Ville Neuve avec `BP_BaseCharac
 Le test isolé a réussi après cette partie, puis les sept filtres ont donné **118/118 en un passage**, sans échec ni test sauté. L02 10, JoueurPack 1, TL1 3, TR1 77, T06a 20, L03 5, TU1 2. Journal local `Saved/Codex/parcours-1412-final-118.log`. Des avertissements subsistent, dont ceux des mondes de test et de l'ancien pack encore chargé par certains essais. Le chemin de lancement depuis D a été contrôlé par `--verifier`, les parties ont été jouées dans l'éditeur par MCP.
 
 Prochaine étape du §5, essai par le créateur avec le même `Jouer.bat` sur D. Les deux armes de POINT CHAUD sont raccordées. Les autres équipements de démonstration ne sont pas activés. La validation du ressenti et la preuve de fonctionnement sans RPG restent à faire avant le retrait et la fusion.
+
+## 14. Réunion au projet principal (17/12, Claude chef)
+
+- **Décision du créateur (17/12)** : « CODEX a fait du bon travail, il a remplacé le système de tir et animation par celui que je voulais, donc faut continuer celui qu'il a créé. » Validation de la sensation ; **note sur 20 encore attendue** (tir, déplacement, saut).
+- **Réunion** : `agent/codex/nouveau-joueur` (f568cfff1) réunie dans `agent/claude/TM3-ville-neuve` sans aucun conflit (commit 163c26680), avec le garage de Codex du 15/12 (08.11) et la piste à l'écran (07.11/07.12). La copie adaptée du pack (`Content/MultiplayerFPSKIT`, 1 439 fichiers, 1,16 Go, marqueurs sonores du §13 compris) copiée de la copie de Codex dans le projet, hors Git (`.gitignore`) ; contrôle du mot interdit : 0.
+- **Preuves (17/12)** :
+  - compilation 5.9 réussie ; `L02 + JoueurPack + TL1 + TR1 + T06a + L03 + TU1 + TC1 + Carrosseries` : **138/138 verts** (`Saved/Claude/FPS1712/essais/tests.log`) ;
+  - serveur dédié + 2 clients, 100 ms / 1 %, port 17777 : déroulé `fps` **BILAN VERT** (15 contrôles, dont 4 appels du pack refusés, une balle par coup, recharge et réserve identiques) ; déroulé `tir` : 79 tirs acceptés, 0 refusé, piste à l'écran chez les deux clients (`Saved/Claude/TJ1/fps1712_*`) ;
+  - vrai lanceur (`Tools\Jouer.bat`, mode `HotPointModeFPS`) : garage de départ vert avec le nouveau corps (6,02 m, invite, au volant, descente) ; **captures regardées** (`garage_fps/ecran_2.png`, `fps1712_fps/ecran_3.png`, `fps1712_tir/ecran_2.png`).
+- **Lanceur** : un seul, `D:\Hot Point\HotPoint\Tools\Jouer.bat`. L'ancien raccourci `D:\Hot Point\Codex-P1-P5-59\Tools\Jouer.bat` renvoie désormais au projet principal (avant : à la copie de Codex) ; sa version précédente est gardée dans `D:\Hot Point\HorsProjet\Lanceur-avant-FPSMULTI-14122026\Jouer_redirige_codex_1712.bat`.
+- **Pas vérifié** : la souris et le ressenti réels (créateur) ; la série complète du §11 n'a pas été rejouée (fps et tir seulement).
+- **Suite (étape 5 du §5)** : déménager nos fichiers rangés dans l'ancien pack (`/Game/RPG_Engine/HotPoint/Interface` : mini-carte, barres ; `IMC_RPG_Engine` lu par `HotPointTouches` et `HotPointJoueurPack`), retirer les essais et réglages qui le chargent encore (`HotPointL02TricheurTest`, `DirectoriesToAlwaysCook`), prouver le jeu avec `Content/RPG_Engine` mis de côté, puis quarantaine dans `D:\Hot Point\HorsProjet\`.
+
