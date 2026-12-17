@@ -1,0 +1,20 @@
+Name,police,voleur
+ALARME_LIEU,Alarme,l'alarme du lieu
+PIEGE_LIEU,Piège déclenché,un piège du lieu
+ALARME_SILENCIEUSE,Alarme silencieuse,
+ALARME_VOITURE,Antivol de voiture,l'antivol de la voiture
+CAMERA_LIEU,Caméra,une caméra
+VU_GARDE,Vu par un garde,un garde
+VU_POLICIER_IA,Vu par une patrouille,une patrouille
+VU_POLICIER_HUMAIN,Vu par un collègue,un policier
+COUP_DE_FEU,Coup de feu,ton coup de feu
+RAFALE,Rafale,ta rafale
+TEMOIN,Témoin,un témoin
+TRACEUR_SAC,Balise du sac,la balise du sac
+TRACEUR_VOITURE,GPS de voiture,le GPS de la voiture
+CAMERA_CARREFOUR,Caméra de carrefour,une caméra de carrefour
+RADAR,Brouillage détecté,ton radar
+PLANQUE_LONGUE,Activité suspecte,ta planque
+MEDECIN_CLANDESTIN,Médecin clandestin,le médecin
+ALERTE_PALIER,Ville en alerte,la ville en alerte
+TRAQUE,Traque,la traque

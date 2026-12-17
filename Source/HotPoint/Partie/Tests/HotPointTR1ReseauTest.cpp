@@ -24,6 +24,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/HotPointDemarrerPIE.h"
 #include "Partie/HotPointPartie.h"
+#include "UI/HotPointInterfaceJeu.h"
 #include "Partie/HotPointPartieDonnees.h"
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointViesPartie.h"
@@ -430,6 +431,19 @@ namespace HotPointTR1Reseau
 				++Canaux;
 			}
 			E.Test->TestEqual(TEXT("voleur : un seul canal de piste (le sien)"), Canaux, 1);
+			// 07.11 / 07.12 : ce que montre l'écran de chacun, lu dans ce que le serveur lui a envoyé
+			UHotPointInterfaceJeu* IP = UHotPointInterfaceJeu::De(E.ClientPolice.Get());
+			UHotPointInterfaceJeu* IV = UHotPointInterfaceJeu::De(E.ClientVoleur.Get());
+			if (E.Test->TestTrue(TEXT("écran : interfaces des deux clients"), IP && IV))
+			{
+				IP->LirePiste(FVector::ZeroVector, E.ClientPolice->GetFirstPlayerController()->PlayerState);
+				IV->LirePiste(FVector::ZeroVector, E.ClientVoleur->GetFirstPlayerController()->PlayerState);
+				const FString Fil = IP->GetEtat().FilCentral.Num() > 0 ? IP->GetEtat().FilCentral[0] : FString();
+				E.Test->TestTrue(FString::Printf(TEXT("écran police : appel du central « %s »"), *Fil), Fil.StartsWith(TEXT("[Alarme]")));
+				E.Test->TestTrue(TEXT("écran police : rien sous la chaleur"), IP->GetEtat().Trahi.IsEmpty());
+				E.Test->TestTrue(FString::Printf(TEXT("écran voleur : ce qui l'a trahi « %s »"), *IV->GetEtat().Trahi), IV->GetEtat().Trahi.Contains(TEXT("l'alarme du lieu")));
+				E.Test->TestEqual(TEXT("écran voleur : aucun appel du central"), IV->GetEtat().FilCentral.Num(), 0);
+			}
 			return true;
 		}, 10.0 });
 

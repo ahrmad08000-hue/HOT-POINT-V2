@@ -159,6 +159,16 @@ struct FHotPointEtatInterface
 	FString NomGarage;
 	FVector2f PositionGarage = FVector2f::ZeroVector;
 	int32 DistanceGarageM = 0;
+	/** 07.11 / 07.12 : les points chauds reçus du serveur sur la mini-carte : décalage depuis son centre et rayon (part du diamètre),
+	 *  couleur du palier pâlie par l'âge, lieu exact (police) */
+	TArray<FVector2f> PisteOff;
+	TArray<float> PisteRayon;
+	TArray<FLinearColor> PisteTeinte;
+	TArray<bool> PisteLieu;
+	/** 07.12 (police) : le fil écrit du central, 4 appels au plus, les plus frais en haut */
+	TArray<FString> FilCentral;
+	/** 07.11 (voleur) : ce qui l'a trahi, tant que son point chaud existe (vide : rien) */
+	FString Trahi;
 	/** L'interrupteur du modèle d'arme (F7) : « nouveau, avec dispersion » ou « ancien » ; vide sans le modèle */
 	FString ReglageTir;
 	/** 29/11 : au volant, la conduite en service (F12 : nouvelle ou d'avant) ; vide à pied */
@@ -192,6 +202,9 @@ public:
 	void MettreAJour(float DeltaTime);
 
 	const FHotPointEtatInterface& GetEtat() const { return Etat; }
+	/** 07.11 / 07.12 : la piste à l'écran (cercles, fil du central, ce qui a trahi le voleur), lue dans ce que le serveur a envoyé
+	 *  à ce joueur, jamais décidée ici ; publique pour l'essai réseau TR1 */
+	void LirePiste(const FVector& Ici, const class APlayerState* Moi);
 	const FSlateBrush* GetPinceauCarte() const { return Etat.bCarte ? &PinceauCarte : nullptr; }
 
 	virtual void Deinitialize() override;
@@ -227,6 +240,24 @@ private:
 
 	TArray<TPair<FString, TArray<FVector2D>>> Quartiers;
 	bool bQuartiersLus = false;
+
+	void LireTextesFil();
+	struct FAppelCentral
+	{
+		FString Texte;
+		FString Lieu;
+		float Heure = 0.f;
+		int32 Nombre = 1;
+	};
+	TArray<FAppelCentral> Appels;
+	/** L'heure du dernier signalement déjà mis au fil, par recherché */
+	TMap<TWeakObjectPtr<class APlayerState>, float> SignalesVus;
+	/** Data/Interface/FilCentral.csv : source → (texte police, texte voleur) */
+	TMap<FName, TPair<FString, FString>> TextesFil;
+	/** Data/VilleNeuve/Lieux_VilleNeuve.csv : lieu → nom affiché */
+	TMap<FName, FString> NomsLieux;
+	bool bFilLu = false;
+	FString PisteJournal;
 
 	/** Les tirs du joueur local : recul de la caméra, dispersion, marque de touche (nos règles : Data/Armes_Tir.csv) */
 	void SuivreLesTirs(class APlayerController* PC, APawn* Pion, float DeltaTime);

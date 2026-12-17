@@ -9,6 +9,8 @@
 #include "Prison/HotPointSoins.h"
 #include "Player/HotPointATerrePack.h"
 #include "Partie/HotPointPartie.h"
+#include "Piste/HotPointPiste.h"
+#include "Piste/HotPointPisteDonnees.h"
 #include "Partie/HotPointPartieDonnees.h"
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointReanimation.h"
@@ -733,6 +735,63 @@ namespace
 			if (const FSlateBrush* Carte = Src->GetPinceauCarte())
 			{
 				FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(DCarte, DCarte), FSlateLayoutTransform(FVector2f(XCarte, YCarte))), Carte, ESlateDrawEffect::None, FLinearColor::White);
+				// 07.11 / 07.12 : les points chauds reçus du serveur (police : tous les recherchés ; voleur : le sien), un anneau au rayon
+				// actuel coupé au bord du rond ; hors de la carte, un repère sur le bord dans sa direction ; joueur dedans : le bord du rond se teinte
+				{
+					const FVector2f CentreCarte(XCarte + DCarte * 0.5f, YCarte + DCarte * 0.5f);
+					const float RCarte = DCarte * 0.5f - 3.f * S;
+					const int32 N = FMath::Min(FMath::Min(E.PisteOff.Num(), E.PisteRayon.Num()), FMath::Min(E.PisteTeinte.Num(), E.PisteLieu.Num()));
+					for (int32 I = 0; I < N; ++I)
+					{
+						const FVector2f O = E.PisteOff[I] * DCarte;
+						const float Rp = FMath::Max(E.PisteRayon[I] * DCarte, 4.f * S);
+						const FLinearColor Teinte = E.PisteTeinte[I];
+						TArray<FVector2f> Trait;
+						bool bVu = false;
+						for (int32 K = 0; K <= 72; ++K)
+						{
+							const float A = 2.f * PI * K / 72.f;
+							const FVector2f Q = O + FVector2f(FMath::Cos(A), FMath::Sin(A)) * Rp;
+							if (Q.Size() <= RCarte)
+							{
+								Trait.Add(CentreCarte + Q);
+								continue;
+							}
+							if (Trait.Num() >= 2)
+							{
+								P.Lignes(Trait, Teinte, 3.f * S);
+								bVu = true;
+							}
+							Trait.Reset();
+						}
+						if (Trait.Num() >= 2)
+						{
+							P.Lignes(Trait, Teinte, 3.f * S);
+							bVu = true;
+						}
+						if (!bVu && O.Size() < Rp)
+						{
+							// toute la carte est dans la zone de recherche
+							TArray<FVector2f> Bord;
+							for (int32 K = 0; K <= 72; ++K)
+							{
+								const float A = 2.f * PI * K / 72.f;
+								Bord.Add(CentreCarte + FVector2f(FMath::Cos(A), FMath::Sin(A)) * (RCarte - 2.f * S));
+							}
+							P.Lignes(Bord, Voile(Teinte, 0.7f), 5.f * S);
+						}
+						if (O.Size() <= RCarte)
+						{
+							const float D = (E.PisteLieu[I] ? 6.f : 4.f) * S;
+							P.Boite(CentreCarte.X + O.X - D, CentreCarte.Y + O.Y - D, 2.f * D, 2.f * D, Teinte, E.PisteLieu[I] ? 1.f * S : D, Encre, 1.f);
+						}
+						else if (O.Size() - Rp > 0.f)
+						{
+							const FVector2f B = CentreCarte + O.GetSafeNormal() * (RCarte - 6.f * S);
+							P.Boite(B.X - 6.f * S, B.Y - 6.f * S, 12.f * S, 12.f * S, Teinte, 6.f * S, Encre, 1.5f * S);
+						}
+					}
+				}
 				// la flèche du joueur : le nord est en haut de la carte, la flèche tourne avec le personnage
 				const float R = FMath::DegreesToRadians(E.CapPerso);
 				const FVector2f Centre(XCarte + DCarte * 0.5f, YCarte + DCarte * 0.5f);
@@ -804,6 +863,31 @@ namespace
 				const float Y0 = YColonne + (E.Chaleur >= 0.f ? 64.f * S : 0.f);
 				P.Boite(X0, Y0, L, 26.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 13.f * S);
 				P.Texte(Txt, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Couleur(0xFF, 0xC8, 0x3D), "BoldCondensed");
+			}
+			if (!E.Trahi.IsEmpty())
+			{
+				// 07.11 : ce qui a trahi le voleur, sous sa chaleur (il voit ce que la police sait de lui, R2)
+				const float L = P.Mesure(E.Trahi, 15.f * S, "BoldCondensed").X + 28.f * S;
+				const float X0 = FMath::Min(XCarte + DCarte * 0.5f - L * 0.5f, T.X - L - 12.f * S);
+				const float Y0 = YColonne + (E.Chaleur >= 0.f ? 64.f * S : 0.f) + (E.RenfortPct > 0 ? 34.f * S : 0.f);
+				P.Boite(X0, Y0, L, 26.f * S, FondFort, 13.f * S);
+				P.Texte(E.Trahi, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Danger, "BoldCondensed");
+			}
+			if (!E.FilCentral.IsEmpty())
+			{
+				// 07.12 : le fil écrit du central (police seulement, R3) : 4 appels au plus, les plus frais en haut ; aucune voix (P1)
+				const float X0 = 28.f * S;
+				float Y0 = 210.f * S;
+				P.Texte(TEXT("CENTRAL"), X0, Y0, 16.f * S, Alerte, "BoldCondensed", 0, true);
+				Y0 += 24.f * S;
+				for (const FString& Appel : E.FilCentral)
+				{
+					const float L = P.Mesure(Appel, 16.f * S, "Bold").X + 26.f * S;
+					P.Boite(X0, Y0, L, 28.f * S, FondFort, 4.f * S);
+					P.Boite(X0, Y0, 4.f * S, 28.f * S, Alerte, 2.f * S);
+					P.Texte(Appel, X0 + 14.f * S, Y0 + 4.f * S, 16.f * S, Blanc, "Bold");
+					Y0 += 34.f * S;
+				}
 			}
 
 			// ---------------------------------------------------------------- réticule (centre de l'écran)
@@ -1538,6 +1622,9 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 		}
 	}
 
+	// 07.11 / 07.12 : la piste à l'écran (cercles, fil du central, ce qui a trahi le voleur)
+	LirePiste(Ici, PC ? PC->PlayerState : nullptr);
+
 	ProchainRangement -= DeltaTime;
 	if (ProchainRangement <= 0.f)
 	{
@@ -1781,6 +1868,173 @@ void UHotPointInterfaceJeu::ReplierHorlogeDuCiel()
 	for (const TSharedRef<SWidget>& H : Heures)
 	{
 		H->SetVisibility(EVisibility::Collapsed);
+	}
+}
+
+void UHotPointInterfaceJeu::LireTextesFil()
+{
+	if (bFilLu)
+	{
+		return;
+	}
+	bFilLu = true;
+	TArray<FString> Lignes;
+	if (!FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectDir() / TEXT("Data/Interface/FilCentral.csv"))))
+	{
+		UE_LOG(LogHotPoint, Warning, TEXT("Interface de jeu : Data/Interface/FilCentral.csv absent, fil du central sans textes"));
+	}
+	for (int32 I = 1; I < Lignes.Num(); ++I)
+	{
+		TArray<FString> C;
+		Lignes[I].ParseIntoArray(C, TEXT(","), false);
+		if (C.Num() >= 3)
+		{
+			TextesFil.Add(FName(*C[0].TrimStartAndEnd()), TPair<FString, FString>(C[1].TrimStartAndEnd(), C[2].TrimStartAndEnd()));
+		}
+	}
+	// les noms affichés des lieux : la dernière colonne (nom_affiche) de la table des lieux de la carte
+	Lignes.Reset();
+	FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Lieux_VilleNeuve.csv")));
+	for (int32 I = 1; I < Lignes.Num(); ++I)
+	{
+		TArray<FString> C;
+		Lignes[I].ParseIntoArray(C, TEXT(","), false);
+		if (C.Num() >= 2 && !C.Last().TrimStartAndEnd().IsEmpty())
+		{
+			NomsLieux.Add(FName(*C[0].TrimStartAndEnd()), C.Last().TrimStartAndEnd().TrimQuotes());
+		}
+	}
+}
+
+void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Moi)
+{
+	Etat.PisteOff.Reset();
+	Etat.PisteRayon.Reset();
+	Etat.PisteTeinte.Reset();
+	Etat.PisteLieu.Reset();
+	Etat.FilCentral.Reset();
+	Etat.Trahi.Reset();
+	const UHotPointPiste* Piste = UHotPointPiste::Get(this);
+	const TArray<FHotPointPointChaud>* Recus = Piste ? Piste->GetPointsRecus() : nullptr;
+	const UHotPointPartie* Partie = UHotPointPartie::Get(this);
+	const float Heure = Partie ? Partie->GetHeurePartieS() : 0.f;
+	// le camp se lit dans ce que le serveur a envoyé : un voleur ne reçoit que son propre point (« ce qui t'a trahi ») ; les points
+	// des autres ne vont qu'aux policiers (fil du central). Aucun choix de camp ici, donc rien à tromper.
+	bool bCentral = false;
+	LireTextesFil();
+	const float PerduS = FMath::Max(1.f, HotPointPisteDonnees::Reglage(TEXT("perdu_apres_s"), 90.f));
+	const float FusionS = HotPointPisteDonnees::Reglage(TEXT("fusion_s"), 20.f);
+	const float GardeS = HotPointPisteDonnees::Reglage(TEXT("appel_garde_s"), 120.f);
+	const int32 AppelsMax = FMath::Max(1, FMath::RoundToInt(HotPointPisteDonnees::Reglage(TEXT("appels_max"), 4.f)));
+	const float Zoom = (Etat.bCarte && MatiereCarte) ? FMath::Max(MatiereCarte->K2_GetScalarParameterValue(TEXT("Zoom")), 0.01f) : 0.f;
+	auto Texte = [this](FName Source, bool bPourPolice) -> FString
+	{
+		if (const TPair<FString, FString>* T = TextesFil.Find(Source))
+		{
+			return bPourPolice ? T->Key : T->Value;
+		}
+		return bPourPolice ? FString(TEXT("Signalement")) : FString(TEXT("un signalement"));
+	};
+	auto Endroit = [this](const FHotPointPointChaud& Point) -> FString
+	{
+		if (!Point.Lieu.IsNone())
+		{
+			const FString* Nom = NomsLieux.Find(Point.Lieu);
+			return Nom ? *Nom : Point.Lieu.ToString();
+		}
+		LireQuartiers();
+		const FVector2D M(Point.Centre.X / 100.0, Point.Centre.Y / 100.0);
+		for (const TPair<FString, TArray<FVector2D>>& Q : Quartiers)
+		{
+			if (DansPolygone(M, Q.Value))
+			{
+				return Q.Key;
+			}
+		}
+		return FString();
+	};
+	FString CleVoleur;
+	if (Recus && Piste)
+	{
+		for (const FHotPointPointChaud& Point : *Recus)
+		{
+			const float Age = FMath::Max(0.f, Heure - Point.SignaleA);
+			if (Zoom > 0.f && CoteCarteCm > 0.f)
+			{
+				Etat.PisteOff.Add(FVector2f((Point.Centre.Y - Ici.Y) / CoteCarteCm / Zoom, (Ici.X - Point.Centre.X) / CoteCarteCm / Zoom));
+				Etat.PisteRayon.Add(Piste->RayonActuelM(Point) * 100.f / CoteCarteCm / Zoom);
+				const FLinearColor Base = Point.Palier >= 4 ? Couleur(0xC8, 0x10, 0x30) : (Point.Palier == 3 ? Couleur(0xFF, 0x3D, 0x3D)
+					: (Point.Palier == 2 ? Couleur(0xFF, 0x7A, 0x3D) : Couleur(0xFF, 0xC8, 0x3D)));
+				Etat.PisteTeinte.Add(Voile(Base, FMath::Lerp(1.f, 0.35f, FMath::Clamp(Age / PerduS, 0.f, 1.f))));
+				Etat.PisteLieu.Add(!Point.Lieu.IsNone());
+			}
+			if (Point.Suspect != Moi)
+			{
+				bCentral = true;
+				float& Vu = SignalesVus.FindOrAdd(Point.Suspect, -1.f);
+				if (Point.SignaleA + 1.f < Vu)
+				{
+					Vu = -1.f; // une nouvelle partie : l'horloge est repartie
+				}
+				if (Point.SignaleA > Vu + 0.01f)
+				{
+					Vu = Point.SignaleA;
+					const FString T = Texte(Point.Source, true);
+					const FString Lieu = Endroit(Point);
+					FAppelCentral* Meme = Appels.FindByPredicate([&](const FAppelCentral& A)
+						{ return A.Texte == T && A.Lieu == Lieu && Point.SignaleA - A.Heure < FusionS; });
+					if (Meme)
+					{
+						++Meme->Nombre;
+						Meme->Heure = Point.SignaleA;
+					}
+					else
+					{
+						Appels.Add({ T, Lieu, Point.SignaleA, 1 });
+					}
+				}
+			}
+			else
+			{
+				// un voleur ne reçoit que son propre point (le serveur filtre) ; rien pour une alarme silencieuse (texte vide)
+				const FString T = Texte(Point.Source, false);
+				if (!T.IsEmpty())
+				{
+					Etat.Trahi = FString::Printf(TEXT("REPÉRÉ : %s · il y a %d s"), *T, FMath::FloorToInt(Age));
+					CleVoleur = T;
+				}
+			}
+		}
+	}
+	if (bCentral || !Appels.IsEmpty())
+	{
+		Appels.RemoveAll([&](const FAppelCentral& A) { return Heure - A.Heure > GardeS || A.Heure > Heure + 1.f; });
+		Appels.Sort([](const FAppelCentral& A, const FAppelCentral& B) { return A.Heure > B.Heure; });
+		for (int32 I = 0; I < Appels.Num() && I < AppelsMax; ++I)
+		{
+			const FAppelCentral& A = Appels[I];
+			FString Ligne = FString::Printf(TEXT("[%s]"), *A.Texte);
+			if (!A.Lieu.IsEmpty())
+			{
+				Ligne += TEXT(" ") + A.Lieu;
+			}
+			if (A.Nombre > 1)
+			{
+				Ligne += FString::Printf(TEXT(" ×%d"), A.Nombre);
+			}
+			const int32 Il = FMath::FloorToInt(FMath::Max(0.f, Heure - A.Heure));
+			Ligne += Il < 2 ? FString(TEXT(" · à l'instant")) : FString::Printf(TEXT(" · il y a %d s"), Il);
+			Etat.FilCentral.Add(Ligne);
+		}
+	}
+	// le journal (essais) : une ligne quand ce que voit ce joueur change
+	const FString Cle = FString::Printf(TEXT("%s : %d cercle(s), %d appel(s)%s%s%s"), bCentral ? TEXT("central") : (CleVoleur.IsEmpty() ? TEXT("rien") : TEXT("son point")),
+		Recus ? Recus->Num() : 0, Etat.FilCentral.Num(), Appels.IsEmpty() ? TEXT("") : *(TEXT(", dernier ") + Appels[0].Texte + TEXT(" ") + Appels[0].Lieu),
+		CleVoleur.IsEmpty() ? TEXT("") : TEXT(", repéré par "), *CleVoleur);
+	if (Cle != PisteJournal)
+	{
+		PisteJournal = Cle;
+		UE_LOG(LogHotPoint, Warning, TEXT("PISTE ECRAN %s"), *Cle);
 	}
 }
 
