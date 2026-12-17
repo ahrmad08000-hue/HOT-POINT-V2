@@ -46,6 +46,8 @@
 #include "Misc/Paths.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 #include "Player/HotPointCorpsEssai.h"
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
@@ -938,14 +940,34 @@ namespace
 			{
 				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
 				const float A = FMath::Clamp(E.MarqueTouche * 1.6f, 0.f, 1.f);
-				const float D0 = 7.f + (1.f - E.MarqueTouche) * 3.f;
+				// fiche 02 (m) : la mise à terre : plus grande, plus épaisse, rouge (le coup qui compte se voit d'un coup d'œil)
+				const float Grand = E.bMarqueATerre ? 1.6f : 1.f;
+				const float D0 = (7.f + (1.f - E.MarqueTouche) * 3.f) * Grand;
+				const float Long = 8.f * Grand;
 				for (int32 K = 0; K < 4; ++K)
 				{
 					const float SX = (K & 1) ? 1.f : -1.f;
 					const float SY = (K & 2) ? 1.f : -1.f;
-					P.Lignes({ C + FVector2f(SX * D0, SY * D0) * S, C + FVector2f(SX * (D0 + 8.f), SY * (D0 + 8.f)) * S }, FLinearColor(Encre.R, Encre.G, Encre.B, A), 4.f * S);
-					const FLinearColor Teinte = E.bMarqueTete ? FLinearColor(0.95f, 0.12f, 0.08f, A) : FLinearColor(1.f, 1.f, 1.f, A);
-					P.Lignes({ C + FVector2f(SX * D0, SY * D0) * S, C + FVector2f(SX * (D0 + 8.f), SY * (D0 + 8.f)) * S }, Teinte, 2.f * S);
+					P.Lignes({ C + FVector2f(SX * D0, SY * D0) * S, C + FVector2f(SX * (D0 + Long), SY * (D0 + Long)) * S }, FLinearColor(Encre.R, Encre.G, Encre.B, A), (E.bMarqueATerre ? 5.5f : 4.f) * S);
+					const FLinearColor Teinte = (E.bMarqueTete || E.bMarqueATerre) ? FLinearColor(0.95f, 0.12f, 0.08f, A) : FLinearColor(1.f, 1.f, 1.f, A);
+					P.Lignes({ C + FVector2f(SX * D0, SY * D0) * S, C + FVector2f(SX * (D0 + Long), SY * (D0 + Long)) * S }, Teinte, (E.bMarqueATerre ? 3.f : 2.f) * S);
+				}
+			}
+			// fiche 02 (m) : d'où viennent les balles reçues : un arc rouge (45°) autour du centre, tourné vers le tireur ; aussi en visée
+			if (!E.bAuVolant)
+			{
+				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
+				const float Rayon = AHotPointJoueurFPS::SensationTir(TEXT("indicateur_rayon_px"), 92.f) * S;
+				for (const FVector2f& Coup : E.CoupsRecus)
+				{
+					TArray<FVector2f> Arc;
+					for (int32 K = 0; K <= 10; ++K)
+					{
+						const float Ang = Coup.X + FMath::DegreesToRadians(-22.5f + 4.5f * K);
+						Arc.Add(C + FVector2f(FMath::Sin(Ang), -FMath::Cos(Ang)) * Rayon);
+					}
+					P.Lignes(Arc, FLinearColor(Encre.R, Encre.G, Encre.B, 0.6f * Coup.Y), 9.f * S);
+					P.Lignes(Arc, FLinearColor(0.92f, 0.1f, 0.06f, 0.9f * Coup.Y), 6.f * S);
 				}
 			}
 			// En visée, RIEN d'autre n'est dessiné sur l'écran (essai du créateur du 15/11, fusil 14/20 : « le viseur doit seulement avoir un point
@@ -2173,13 +2195,15 @@ void UHotPointInterfaceJeu::SuivreLesTirs(APlayerController* PC, APawn* Pion, fl
 		{
 			// le recul : coup de caméra vers le haut avec sa dérive, puis retour (motif de l'arme, plus faible en visée) ; chez le tireur
 			// seulement, pour la sensation : le serveur ne s'en sert pas
-			if (UHotPointReculCamera* Recul = UHotPointReculCamera::Pour(Pion))
+			// le joueur FPS donne son recul et le coup de l'arme lui-même, au départ de la balle (fiche 02 (m))
+			UHotPointReculCamera* Recul = Cast<AHotPointJoueurFPS>(Pion) ? nullptr : UHotPointReculCamera::Pour(Pion);
+			if (Recul)
 			{
 				Recul->Tirer(Ligne, Etat.bVisee, ++NumeroTir);
 				UE_LOG(LogHotPoint, Verbose, TEXT("Interface de jeu : tir %d de %s (%s), recul %s"), NumeroTir, *Ligne.ToString(), Etat.bVisee ? TEXT("en visée") : TEXT("à la hanche"), *Recul->GetDernierCoup().ToCompactString());
 			}
 			// le coup visible sur l'arme tenue devant l'œil (visée, 1re personne) : elle recule et lève le nez, puis revient
-			if (Visee)
+			if (Visee && !Cast<AHotPointJoueurFPS>(Pion))
 			{
 				Visee->CoupDArme(Ligne.ToString().Contains(TEXT("PISTOLET")));
 			}
@@ -2236,14 +2260,49 @@ void UHotPointInterfaceJeu::SuivreLesTirs(APlayerController* PC, APawn* Pion, fl
 			{
 				Etat.MarqueTouche = 1.f;
 				Etat.bMarqueTete = TirPack->DerniereMarqueTete();
+				Etat.bMarqueATerre = TirPack->DerniereMarqueATerre();
+				// fiche 02 (m) : le son de la touche, au moment où le serveur la confirme (Call of Duty : « tu touches », sec et immédiat) ;
+				// un autre, plus fort, pour la mise à terre. Une marque par message : une rafale fait un son par balle qui porte.
+				const FHotPointLigneArmesReglages& R = HotPointArmesDonnees::Reglages();
+				const FString& Chemins = (Etat.bMarqueATerre && !R.son_touche_a_terre.IsEmpty()) ? R.son_touche_a_terre : R.son_touche;
+				if (USoundBase* Son = LoadObject<USoundBase>(nullptr, *HotPointArmesDonnees::UnChemin(Chemins, TirPack->GetNbMarques())))
+				{
+					UGameplayStatics::PlaySound2D(this, Son, Etat.bMarqueATerre ? AHotPointJoueurFPS::SensationTir(TEXT("son_a_terre_volume"), 0.95f)
+						: AHotPointJoueurFPS::SensationTir(TEXT("son_touche_volume"), 0.7f), Etat.bMarqueTete ? 1.15f : 1.f);
+				}
 			}
 			MarquesVues = TirPack->GetNbMarques();
+		}
+		// fiche 02 (m) : les balles reçues : un arc rouge autour du centre, tourné vers le tireur, qui suit le regard tant qu'il dure
+		if (TirPack->GetNbCoupsRecus() != CoupsRecusVus)
+		{
+			if (CoupsRecusVus >= 0)
+			{
+				if (Indicateurs.Num() >= 4) { Indicateurs.RemoveAt(0); }
+				Indicateurs.Add({ TirPack->GetOrigineDernierCoup(), AHotPointJoueurFPS::SensationTir(TEXT("indicateur_duree_s"), 1.6f) });
+			}
+			CoupsRecusVus = TirPack->GetNbCoupsRecus();
 		}
 	}
 	else
 	{
 		Etat.bMarqueTete = false;
+		Etat.bMarqueATerre = false;
 	}
-	const float DureeMarque = FMath::Max(HotPointArmesDonnees::Reglages().marqueur_duree_s, 0.05f);
+	Etat.CoupsRecus.Reset();
+	{
+		const float Duree = FMath::Max(AHotPointJoueurFPS::SensationTir(TEXT("indicateur_duree_s"), 1.6f), 0.1f);
+		const FRotator Regard = PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraRotation() : PC->GetControlRotation();
+		for (int32 I = Indicateurs.Num() - 1; I >= 0; --I)
+		{
+			Indicateurs[I].Value -= DeltaTime;
+			if (Indicateurs[I].Value <= 0.f) { Indicateurs.RemoveAt(I); continue; }
+			const FVector Vers = Indicateurs[I].Key - Pion->GetActorLocation();
+			const float Angle = FMath::DegreesToRadians(FRotator::NormalizeAxis(Vers.Rotation().Yaw - Regard.Yaw));
+			Etat.CoupsRecus.Add(FVector2f(Angle, FMath::Clamp(Indicateurs[I].Value / Duree * 1.5f, 0.f, 1.f)));
+		}
+	}
+	const float DureeMarque = Etat.bMarqueATerre ? FMath::Max(AHotPointJoueurFPS::SensationTir(TEXT("marque_a_terre_duree_s"), 0.5f), 0.05f)
+		: FMath::Max(HotPointArmesDonnees::Reglages().marqueur_duree_s, 0.05f);
 	Etat.MarqueTouche = FMath::Max(0.f, Etat.MarqueTouche - DeltaTime / DureeMarque);
 }

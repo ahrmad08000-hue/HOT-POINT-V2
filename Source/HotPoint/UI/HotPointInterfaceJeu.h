@@ -69,6 +69,10 @@ struct FHotPointEtatInterface
 	float MarqueTouche = 0.f;
 	/** La dernière marque est une touche à la tête (jugée par le serveur) : dessinée en rouge */
 	bool bMarqueTete = false;
+	/** La dernière marque est une mise à terre (fiche 02 (m)) : plus grande, rouge, plus longue, avec son propre son */
+	bool bMarqueATerre = false;
+	/** Les balles reçues (fiche 02 (m)) : angle vers le tireur par rapport au regard [radians, 0 devant, positif à droite] et force 1 → 0 */
+	TArray<FVector2f> CoupsRecus;
 
 	/** L'invite d'une action (« E (maintenir) — Voler la voiture ») ; vide : rien. Avancée du maintien de 0 à 1, négative : pas de barre */
 	FString Invite;
@@ -269,6 +273,9 @@ private:
 	FName LigneArme;
 	float DispersionTirs = 0.f;
 	int32 NumeroTir = 0;
+	/** Les balles reçues déjà vues (-1 : pas encore lues) ; d'où elles venaient et leur temps restant [s] */
+	int32 CoupsRecusVus = -1;
+	TArray<TPair<FVector, float>> Indicateurs;
 
 	float ProchainRangement = 0.f;
 	float PleineDepuis = 0.f;

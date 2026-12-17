@@ -365,6 +365,11 @@ public:
 	/** Chez le tireur : les marques de touche confirmées par le serveur (02.17, 02/12) ; l'interface compare le nombre à l'image d'avant */
 	int32 GetNbMarques() const { return NbMarques; }
 	bool DerniereMarqueTete() const { return bDerniereMarqueTete; }
+	/** La dernière marque est une mise à terre (le serveur a vu la santé passer à terre sur cette balle) */
+	bool DerniereMarqueATerre() const { return bDerniereMarqueATerre; }
+	/** Chez le joueur touché : balles reçues (confirmées par le serveur) et d'où venait la dernière */
+	int32 GetNbCoupsRecus() const { return NbCoupsRecus; }
+	FVector GetOrigineDernierCoup() const { return OrigineDernierCoup; }
 
 	/** Serveur : où était ce joueur à cet instant (heure du serveur) */
 	FVector PositionA(double TempsS) const;
@@ -382,7 +387,12 @@ protected:
 
 	/** Serveur -> tireur : sa balle a touché quelqu'un (bTete : jugée à la tête par le serveur). Non fiable : une marque perdue ne coûte rien */
 	UFUNCTION(Client, Unreliable)
-	void ClientMarqueTouche(bool bTete);
+	void ClientMarqueTouche(bool bTete, bool bATerre);
+
+	/** Serveur -> le joueur TOUCHÉ : d'où venait la balle (l'œil du tireur), pour l'arc rouge et le sursaut de la vue (fiche 02 (m)).
+	 *  Il n'apprend que la direction d'un tireur qui vient de le blesser (comme Call of Duty). Non fiable : une perte ne coûte rien */
+	UFUNCTION(Client, Unreliable)
+	void ClientTouchePar(FVector_NetQuantize Origine);
 
 private:
 	FHotPointCadenceTirPack Cadence;
@@ -399,6 +409,9 @@ private:
 	int32 NbTirsDuModele = 0;
 	int32 NbMarques = 0;
 	bool bDerniereMarqueTete = false;
+	bool bDerniereMarqueATerre = false;
+	int32 NbCoupsRecus = 0;
+	FVector OrigineDernierCoup = FVector::ZeroVector;
 	/** Où la dernière balle jugée s'est arrêtée (journal de preuve du modèle d'arme) */
 	FVector DernierImpact = FVector::ZeroVector;
 };

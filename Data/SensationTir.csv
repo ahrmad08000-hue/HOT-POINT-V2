@@ -1,0 +1,12 @@
+Name,valeur,description
+vue_coup_fusil_deg,0.45,"Coup visible de l'image a chaque balle du fusil, a la hanche [degres vers le haut] ; ne change pas ou vont les balles (recul visuel de Call of Duty BO7, fiche 02 (m))"
+vue_coup_pistolet_deg,0.9,"Le meme au pistolet [degres]"
+vue_roulis_deg,0.35,"Roulis de l'image par balle, d'un cote puis de l'autre (motif fixe) [degres]"
+vue_part_visee,0.55,"Part du coup visible en visee par rapport a la hanche (BO6/BO7 : recul visuel reduit en visee)"
+vue_raideur,32,"Raideur du ressort qui ramene l'image [1/s] : sommet en 1/raideur s (31 ms), revenu en 0,15 s environ"
+sursaut_deg,1.4,"Sursaut de l'image de celui qui est touche [degres] (flinch) ; visuel seulement"
+indicateur_duree_s,1.6,"Duree de l'arc rouge qui montre d'ou vient la balle recue [s]"
+indicateur_rayon_px,92,"Rayon de l'arc autour du centre de l'ecran [px a 1080p]"
+marque_a_terre_duree_s,0.5,"Duree de la marque de mise a terre (plus grande, rouge) [s]"
+son_touche_volume,0.7,"Volume du son de touche confirme par le serveur"
+son_a_terre_volume,0.95,"Volume du son de mise a terre"

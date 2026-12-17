@@ -43,6 +43,15 @@ public:
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	int32 VersionMunitionsFPS() const;
 	void ConfirmerCoupFPS(FName ArmeValidee);
+	/** Un réglage de Data/SensationTir.csv (fiche 02 (m)) ; Defaut si la ligne manque */
+	static float SensationTir(const TCHAR* Nom, float Defaut);
+	/** Chez celui qui est touché : la vue sursaute (visuel seulement, la visée ne bouge pas) */
+	void SursautFPS();
+	/** Pour les essais : le coup visible en cours sur l'image [degrés], le rapport de sensibilité en visée */
+	float CoupVueFPS() const { return CoupVuePitch; }
+	/** L'avancée de la mise en joue, 0 hanche → 1 visée (le champ de vision et l'arme devant l'œil la suivent ensemble) */
+	float ZoomVueFPS() const { return ZoomFPS; }
+	float SensibiliteVueFPS() const { return RapportSensibiliteFPS; }
 	class USoundBase* SonSautFPS(bool bReception) const { return bReception ? ReceptionFPS.Get() : DepartSautFPS.Get(); }
 	bool GlisseEnCoursFPS() const { return bGlisseVueFPS; }
 
@@ -135,6 +144,14 @@ private:
 	float AccroupiFPS = 0;
 	float CourseFPS = 0;
 	float ZoomFPS = 0;
+	/** Le coup visible sur l'image (ressort amorti : position et vitesse), le roulis, et l'alternance du roulis */
+	float CoupVuePitch = 0, VitesseVuePitch = 0, CoupVueRoulis = 0, VitesseVueRoulis = 0;
+	int32 NumeroCoupVue = 0;
+	FName LigneVueFPS = NAME_None;
+	float ChampViseeFPS = 80, DureeViseeFPS = 0.2f;
+	/** tan(champ actuel / 2) / tan(champ à la hanche / 2) : la souris tourne d'autant moins que l'image est grossie */
+	float RapportSensibiliteFPS = 1;
+	void CoupVue(float Pitch, float Roulis);
 };
 
 UCLASS()

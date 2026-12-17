@@ -1098,7 +1098,8 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	AActor* Arme = IndiceArme(Base) >= 0 ? ArmeEnMain(Base) : nullptr;
 	const float CibleViseur = FPS ? (FPS->ViseFPS() ? 1.f : 0.f)
 		: Arme ? FMath::Clamp(static_cast<float>(Avance / 0.26), 0.f, 1.f) : 0.f;
-	AlphaViseur = FMath::FInterpConstantTo(AlphaViseur, CibleViseur, DeltaTime, 9.f);
+	// le joueur FPS : l'arme vient à l'œil au même rythme que le champ de vision se serre (visee_duree_s de l'arme ; fiche 02 (m))
+	AlphaViseur = FPS ? FPS->ZoomVueFPS() : FMath::FInterpConstantTo(AlphaViseur, CibleViseur, DeltaTime, 9.f);
 	AlphaPremiere = FMath::FInterpConstantTo(AlphaPremiere, HotPointReglages::VuePremierePersonne() ? 1.f : 0.f, DeltaTime, 5.f);
 	const float A = FMath::Max(AlphaViseur, AlphaPremiere);
 	CacherLaTete(Perso, A > 0.45f);
@@ -4339,6 +4340,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	++NbTirs;
 	DernierImpact = Impact.Point;
 	float Degats = 0.f;
+	bool bMisATerre = false;
 	FString Resultat = TEXT("rien touche");
 	// 03.21 (R13) : la balle d'un policier ne blesse ni un civil ni un voleur non recherché : touché, mais aucun dégât ni marque
 	if (Impact.Victime && UHotPointArmes::BalleDePoliceSansEffet(Tireur, Impact.Victime))
@@ -4363,7 +4365,9 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		if (UHotPointSante* Sante = Impact.Victime->FindComponentByClass<UHotPointSante>())
 		{
 			const float SanteAvant = Sante->GetSante();
+			const bool bDejaATerre = Sante->EstATerre() || SanteAvant <= 0.f;
 			Sante->RecevoirDegats(Degats, Tireur);
+			bMisATerre = !bDejaATerre && (Sante->EstATerre() || Sante->GetSante() <= 0.f);
 			const float Perdu = SanteAvant - Sante->GetSante();
 			Resultat = FString::Printf(TEXT("touche %s a %.1f m, %.1f de degats a notre sante (%.1f -> %.1f)"), *Impact.Victime->GetName(), DistanceM, Degats, SanteAvant, Sante->GetSante());
 			// un joueur de la base : sa propre fonction de dégâts joue la réaction au coup réel (point d'impact, marqueur de touche chez le
@@ -4404,7 +4408,13 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	if (FPS && !bPlombSuivant) { FPS->ConfirmerCoupFPS(NomArme); }
 	if (Impact.Victime && Degats > 0.f)
 	{
-		ClientMarqueTouche(Impact.bTete);
+		ClientMarqueTouche(Impact.bTete, bMisATerre);
+		// fiche 02 (m) : le joueur touché apprend d'où vient la balle (arc rouge, sursaut) ; jamais pour un PNJ (aucun écran)
+		const APawn* PionTouche = Cast<APawn>(Impact.Victime);
+		if (UHotPointTirPack* TirTouche = PionTouche && PionTouche->IsPlayerControlled() ? UHotPointTirPack::De(PionTouche) : nullptr)
+		{
+			TirTouche->ClientTouchePar(Tete);
+		}
 	}
 	UE_CLOG(bJournal, LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : TIR de %s (%s) ACCEPTE : %s ; regard a %.1f deg, oeil annonce a %.0f cm de la tete, retard %.0f ms, cibles remontees de %.0f ms, chargeur du serveur %d"),
 		*Tireur->GetName(), *NomArme.ToString(), *Resultat, Ecart, FVector::Dist(DepartAnnonce, Tete), RetardS * 1000.0, Recul * 1000.0,
@@ -4413,11 +4423,23 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	return true;
 }
 
-void UHotPointTirPack::ClientMarqueTouche_Implementation(bool bTete)
+void UHotPointTirPack::ClientMarqueTouche_Implementation(bool bTete, bool bATerre)
 {
 	++NbMarques;
 	bDerniereMarqueTete = bTete;
-	UE_LOG(LogHotPoint, Log, TEXT("TJ1 MARQUE de touche recue du serveur : %s (n %d)"), bTete ? TEXT("TETE") : TEXT("corps"), NbMarques);
+	bDerniereMarqueATerre = bATerre;
+	UE_LOG(LogHotPoint, Log, TEXT("TJ1 MARQUE de touche recue du serveur : %s%s (n %d)"), bTete ? TEXT("TETE") : TEXT("corps"), bATerre ? TEXT(", A TERRE") : TEXT(""), NbMarques);
+}
+
+void UHotPointTirPack::ClientTouchePar_Implementation(FVector_NetQuantize Origine)
+{
+	++NbCoupsRecus;
+	OrigineDernierCoup = Origine;
+	if (AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(GetOwner()))
+	{
+		FPS->SursautFPS();
+	}
+	UE_LOG(LogHotPoint, Log, TEXT("TJ1 TOUCHE PAR une balle venant de %s (n %d)"), *Origine.ToCompactString(), NbCoupsRecus);
 }
 
 bool UHotPointPackJoueur::TirParLeModele(const APawn* Pion)

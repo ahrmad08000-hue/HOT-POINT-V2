@@ -121,9 +121,11 @@ bool FHotPointTR1ArmeCone::RunTest(const FString&)
 	TestTrue(TEXT("premier tir : droit au centre"), AngleSurMur(R1.Directions[0]) < 1e-4);
 	TestTrue(FString::Printf(TEXT("tir suivant (0,11 s) : 0,25 + 0,06 = 0,31° (%.3f)"), M.Dispersion(Visee, 100.111)), FMath::IsNearlyEqual(M.Dispersion(Visee, 100.111), 0.31f, 1e-3));
 	TestEqual(TEXT("0,35 s plus tard : de nouveau précis"), M.Dispersion(Visee, 100.35), 0.f);
-	// mise en joue progressive (fusil : 0,28 s) et passage d'une allure à l'autre (0,2 s)
+	// mise en joue progressive (fusil : visee_duree_s d'Armes_Tir.csv) et passage d'une allure à l'autre (0,2 s)
+	FHotPointLigneArmeTir TirFusil;
+	HotPointArmesDonnees::TrouverTir(TEXT("FUSIL_ASSAUT"), TirFusil);
 	FHotPointEtatTireur Mi = Etat(EA::Marche, true);
-	Mi.ViseeDepuisS = 0.14f;
+	Mi.ViseeDepuisS = TirFusil.visee_duree_s * 0.5f;
 	FHotPointModeleArme M2;
 	M2.Prendre(TEXT("FUSIL_ASSAUT"));
 	TestTrue(FString::Printf(TEXT("mi-mise en joue en marchant : (3 + 0,25) / 2 × 1,5 = 2,4375° (%.4f)"), M2.Dispersion(Mi, 10.0)), FMath::IsNearlyEqual(M2.Dispersion(Mi, 10.0), 2.4375f, 1e-3));
@@ -215,7 +217,7 @@ bool FHotPointTR1ArmeDelaisRecul::RunTest(const FString&)
 	FHotPointModeleArme RV;
 	RV.Prendre(TEXT("FUSIL_ASSAUT"));
 	const FHotPointResultatTir XV = RV.Tirer(Etat(EA::Accroupi, true), 30.0, FVector::ForwardVector, 11);
-	TestTrue(FString::Printf(TEXT("recul en visée : %.3f° ≈ 0,4 × 65 %%"), XV.Recul.Pitch), FMath::Abs(XV.Recul.Pitch - Tir.recul_vertical_deg * Tir.recul_visee_pct / 100.f) <= 0.4f * 0.65f * 0.08f + 1e-4f);
+	TestTrue(FString::Printf(TEXT("recul en visée : %.3f° ≈ recul_vertical_deg × recul_visee_pct"), XV.Recul.Pitch), FMath::Abs(XV.Recul.Pitch - Tir.recul_vertical_deg * Tir.recul_visee_pct / 100.f) <= Tir.recul_vertical_deg * Tir.recul_visee_pct / 100.f * 0.08f + 1e-4f);
 	// son retour : rien pendant le délai, puis recul_retour_pct (65 %) en recul_retour_s
 	TestTrue(TEXT("retour : rien pendant le délai"), HotPointModeleArme::ReculRendu(TEXT("FUSIL_ASSAUT"), Cumul, Tir.recul_retour_delai_s * 0.9).IsNearlyZero());
 	const FRotator Rendu = HotPointModeleArme::ReculRendu(TEXT("FUSIL_ASSAUT"), Cumul, Tir.recul_retour_delai_s + Tir.recul_retour_s);

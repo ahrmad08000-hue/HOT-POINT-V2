@@ -386,12 +386,30 @@ def pas(monde, dt):
         cmd(monde, "quit")
 
 
+def image_touche(monde):
+    """Fiche 02 (m) : une image au moment ou CE joueur perd de la sante (l'arc rouge qui montre d'ou vient la balle)."""
+    if etat.get("image_touche"):
+        return
+    pc = unreal.GameplayStatics.get_player_controller(monde, 0)
+    moi = pc.get_controlled_pawn() if pc else None
+    v = sante(moi) if moi else None
+    if v is None:
+        return
+    avant = etat.get("sante_vue")
+    etat["sante_vue"] = v
+    if avant is not None and 0 < v < avant:
+        etat["image_touche"] = True
+        log("IMAGE TOUCHE : sante %.0f -> %.0f, image de l'arc" % (avant, v))
+        cmd(monde, "shot showui")
+
+
 def tic(dt):
     monde = monde_en_cours()
     if monde is None:
         return
     try:
         pas(monde, dt)
+        image_touche(monde)
     except Exception as e:
         etat["erreurs"] += 1
         if etat["erreurs"] <= 4:

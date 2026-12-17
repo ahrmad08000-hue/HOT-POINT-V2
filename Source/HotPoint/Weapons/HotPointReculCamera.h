@@ -28,6 +28,8 @@ public:
 
 	/** Un tir de cette arme (ligne d'Armes.csv) : le coup de recul part dans la visée en quelques images */
 	void Tirer(FName Ligne, bool bVisee, int32 Graine);
+	/** Un tir dont le coup est déjà calculé (le modèle d'arme du joueur FPS, au départ de la balle ; fiche 02 (m)) */
+	void Coup(FName Ligne, const FRotator& LeCoup);
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -43,5 +45,9 @@ private:
 	FRotator DernierCoup = FRotator::ZeroRotator;
 	float RetourS = 0.35f;
 	float DelaiS = 0.12f;
+	/** La part du recul qui revient seule (recul_retour_pct de Data/ModeleArme.csv) : le reste, le joueur le corrige lui-même */
+	float RetourPart = 1.f;
+	bool bRetourPris = false;
+	void Regler(FName Ligne);
 	int32 NbCoups = 0;
 };

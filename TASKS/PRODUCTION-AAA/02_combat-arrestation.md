@@ -676,3 +676,50 @@ Essais : `HotPoint.TR1.Vies.Regles` (récrit : vies 1/2, attente, prix, refus, c
 - **Correction pendant l'essai réseau :** tout joueur arrive « voleur » par défaut (`AHotPointEtatJoueur::Equipe`) avant tout choix ; le renfort était donc décidé sur ce camp par défaut (essai « perte » : les deux notés voleurs, le policier sans rien). Désormais on ne décide qu'au **vrai choix** : `ServeurDefinirCamp` de la partie ou `AHotPointEtatJoueur::ServeurDefinirEquipe` (`EquipeChoisie()`, serveur seulement). Essai ajouté dans `Renfort.Camps` (arrivé sans choix : rien ; choisit la police à 2 contre 4 : RENFORT). `TR1.Progression.Malus` adapté (le voleur arrivé 3e, face à 2 policiers, a +20 + 30 = 50).
 - **Résultat (10/12, 19 h 20) : VERT.** Compilation ; TL1 + TR1 + T06a **100 verts**. Réseau port 17778, 100 ms / 1 % : `reanimation` VERT (`TJ1/dedie_reanimation_1012d`), journal client « MEDECINS CARTE » : 3 croix, zoom 0,120, celle du médecin utilisé au centre passe verte → orange → verte (coupure) → orange → grise ; les deux autres au bord (gauche, droite) comme sur `ecran_1.png` (regardée). `perte` VERT (`TJ1/dedie_perte_1012s`) : serveur « rejoint la police (0 contre 1) : RENFORT » ; client policier « RENFORT ECRAN : 30 % », client voleur rien ; pastille vue sur `ecran_2.png`, aucune croix chez le policier.
 - Limite connue : la croix d'un médecin sous le joueur est cachée par sa flèche (la flèche passe devant, comme dans *GTA* ; l'invite « E » prend le relais). Pas d'écran de choix du camp encore : la pastille RENFORT de cet écran (GD) viendra avec lui, `AHotPointPartieEtat::CampRenfort` est déjà envoyé.
+
+## (m) Tir « digne d'un Call of Duty 2025 » sur le nouveau joueur FPS : étude, mesure, méthode (Claude chef, 17/12, avant le code)
+
+**Demande du créateur (17/12)** : note **13/20** au nouveau joueur ; « j'aurais aimé que ce soit digne d'un Call of Duty […] rendre le tir comme Call of Duty de l'année 2025 en étudiant le système de Call of Duty avant, faire notre propre version ». Call of Duty 2025 = *Black Ops 7* (novembre 2025).
+
+**Ce que fait Black Ops 7 (sources)** :
+- Multijoueur classique à **100 points de vie** ; fusils d'assaut **≈ 0,19 à 0,45 s pour tuer** selon la distance ; MXR-17 : 500 coups/min, **visée 245 ms**, **course → tir 200 ms**, chargeur 30, recharge 2,3 s (metaradar.gg, codmunity.gg/ttk/bo7, mitchcactus.co). Notes de patch : course → tir des fusils 180-200 ms, course tactique → tir 290-310 ms (callofduty.com, préseason BO7).
+- **Recul** en trois couches (mein-mmo.de, whatifgaming.com) : *gun kick* (le coup sec de chaque balle), *recoil control* (le motif, appris, d'abord vers le haut), *visual recoil* (l'image et l'arme bougent **sans changer où vont les balles**) ; *re-centering* : vitesse de retour après un tir. Treyarch réduit le recul visuel quand il gêne (BO6, 10/12/2024).
+- **Marque de touche** : un son volontairement « pas agréable » mais immédiat, qui dit « tu touches » (équipe son de Call of Duty, pcgamer.com) ; tête et coup fatal se distinguent (son et couleur).
+- Celui qui est touché le sait : indicateur de direction des dégâts, sursaut de la vue (*flinch*).
+
+**Ce que fait notre tir aujourd'hui (banc `Tools/joueur/controle_tir_banc.py`, vrai lanceur, dossier `Saved/Claude/TJ1/tirbanc_avant`)** :
+| Élément | Black Ops 7 | Nous (mesuré) | Écart |
+|---|---|---|---|
+| Visée : zoom | ×1,3 à ×1,6 selon le viseur | 90° → 80° (**×1,13**, réglage du pack ; notre table dit 62°) | trop faible ; table ignorée |
+| Visée : durée | 245 ms | 200 ms (fixe, toutes armes) | table ignorée |
+| Sensibilité en visée | suit le zoom | linéaire au champ | à corriger (formule tangente) |
+| Recul de la vue | coup sec par balle + motif | +1,85° sur 14 balles, **creux au milieu de la rafale**, retour **à 100 %** | piloté par le chargeur reçu du serveur (à-coups) ; la table dit 65 % de retour |
+| Recul visuel | l'image et l'arme, à chaque balle | l'arme seule recule (ressort), **déclenchée par le chargeur reçu du serveur** (en retard, par paquets) ; l'image ne bouge pas | arme : au départ de la balle ; image : à ajouter |
+| Marque de touche | son + image, tête et coup fatal distincts | image blanche/rouge, **sans son**, rien pour « mis à terre » | à compléter |
+| Touché : direction, sursaut | oui | **rien** | à ajouter |
+| Temps pour mettre à terre (fusil) | ≈ 0,3 s | ≈ 1 s (GAME_DESIGN §6 : voulu, pour que la poursuite continue) | **gardé** (voir décision) |
+
+**Décisions** (d'après *Black Ops 7*, *Valorant* pour la formule de sensibilité ; skills `fps-shooter` et `game-feel`) :
+1. **On garde nos temps pour mettre à terre** (GAME_DESIGN §6 ; règle de jeu, pas une sensation). *Abus* : aucun nouveau. *Perdant* : il a le temps de réagir et de fuir, c'est l'identité du jeu (poursuites). *Identité* : POINT CHAUD n'est pas une arène ; on copie la **sensation** de Call of Duty, pas sa mortalité.
+2. **Visée** : zoom et durée lus dans `Armes_Tir.csv` (`visee_fov_deg`, `visee_duree_s`) ; fusil d'assaut 0,28 → **0,25 s** (BO7 : 245 ms) ; sensibilité en visée = `tan(champ visée/2) / tan(champ hanche/2)`.
+3. **Recul** : déclenché au départ de chaque balle chez le tireur (plus par le chargeur reçu du serveur), avec le recul que le modèle d'arme calcule déjà (même tirage que le serveur) ; retour limité à `recul_retour_pct` de `ModeleArme.csv` (fusil 65 %) ; fusil d'assaut `recul_vertical_deg` 0,40 → **0,55** (un motif qu'on sent et qu'on tient). *Abus* : aucun (le serveur juge la direction annoncée, comme avant).
+4. **Recul visuel** (nouveau) : à chaque balle, l'image monte et roule un peu puis revient (≈ 0,1 s) ; **ne change pas la visée** ; plus faible en visée. Chiffres : `Data/SensationTir.csv`.
+5. **Marque de touche** : son à chaque touche confirmée par le serveur (`son_touche` d'`Armes_Reglages.csv`, plus aigu à la tête), **marque rouge plus grande et plus longue + son de mise à terre** (`son_touche_a_terre`) quand la balle met à terre. Le serveur dit « à terre » (une donnée de plus dans le message existant, non fiable comme avant).
+6. **Touché** (nouveau) : le serveur dit à la victime d'où vient la balle ; arc rouge autour du centre de l'écran vers le tireur (1,5 s) et **sursaut visuel** de la vue. *Abus* : la victime apprend seulement la direction d'un tireur qui vient de la toucher (comme Call of Duty) ; rien d'autre. *Perdant* : il comprend d'où il meurt.
+7. Hors de ce passage : impacts sur les murs plus visibles, traceurs, sons de queue lointaine (prochain passage, après sa note).
+- **Mesure après** : même banc (`tirbanc_apres`), essai réseau serveur dédié 100 ms / 1 % (tir), essais `L02 + JoueurPack + TR1 + TL1`, images regardées ; puis **note sur 20 du créateur**.
+- Skills utilisés : `fps-shooter` (règles appliquées : recul en décalage qui revient, sensibilité de visée en tangente, motif appris plutôt qu'aléatoire ; `HotPointJoueurFPS.cpp`) ; `game-feel` (règles appliquées : retours brefs qui reviennent exactement au repos, coup visuel sur la caméra seulement, jamais sur le corps ; `HotPointJoueurFPS.cpp`, interface).
+
+**Résultat (17/12, même soir)** — code : `Player/HotPointJoueurFPS.cpp` (visée lue dans la table, sensibilité en tangente, coup visible de l'image, recul au départ de la balle, sursaut), `Weapons/HotPointReculCamera.cpp` (`Coup`, retour partiel `recul_retour_pct`), `Player/HotPointJoueurPack.cpp` (marque « à terre », `ClientTouchePar` vers la victime, l'arme vient à l'œil au rythme du zoom), `UI/HotPointInterfaceJeu.cpp` (sons de touche et de mise à terre, grande marque rouge, arc rouge), `Data/SensationTir.csv` (nouveau), `Data/Armes_Tir.csv` (fusil : visée 70°, 0,25 s, recul 0,55 ; pistolet : visée 80°) ; table livrée `DT_ArmesTir` refaite (`Atelier.CreerTablesArmes`, verrou LFS pris).
+| Mesure (banc `controle_tir_banc` + `bilan_tir_banc.py`, vrai lanceur) | Avant (`tirbanc_avant`) | Après (`tirbanc_apres`) |
+|---|---|---|
+| Visée | 90 → 80° (×1,19), 201 ms | 90 → 70° (**×1,43**), 267 ms (0,25 s + une image) |
+| Rafale visée de 14 balles | montée 1,85°, **retombe de 0,94° au milieu** | montée **3,61°**, aucun creux |
+| Retour seul | 100 % | **65 %** (la table) |
+| Coup visible de l'image | 0 | 0,29° au plus, roulis 0,19°, revient à 0,000° |
+| Marques de touche du serveur (même cible, 10 m) | 8 | 12 |
+- Essais : `L02 + JoueurPack + TL1 + TR1 + T06a + L03 + TU1 + TC1 + Carrosseries + T05c` 147/148, le seul rouge (`TR1.ModeleArme.Cone`, mi-mise en joue codée à 0,14 s) corrigé pour lire la table, puis `TR1.ModeleArme + T05c` **26/26** (`Saved/Claude/TirCoD1712/`).
+- Réseau, serveur dédié, 100 ms / 1 % : `-Deroule tir` (`TJ1/tircod1712_tir`, `tir2`) **91 tirs acceptés, 0 refusé** ; marques reçues 22 et 7, « TOUCHE PAR » 10 et 7, une mise à terre vue (`A TERRE`) ; `-Deroule fps` (`tircod1712_fps`) **BILAN VERT**.
+- Images regardées : `tirbanc_apres` ecran_2 et 3 (zoom, point rouge, marque) ; `tircod1712_tir` ecran_1 (marque au centre) ; `tircod1712_tir2` ecran_1 et 2 (**arc rouge vers le tireur** au moment où la santé baisse ; image prise par `controle_dedie.py`).
+- **Non vérifié** : les sons (aucune écoute possible ici : seulement le chemin du son joué) ; l'arc est fin et sombre sur fond clair (à juger par le créateur) ; impacts, traceurs et sons lointains : prochain passage.
+- **Note sur 20 du créateur : à prendre.**

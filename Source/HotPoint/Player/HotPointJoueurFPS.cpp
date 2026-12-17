@@ -34,6 +34,9 @@
 #include "Prison/HotPointSoins.h"
 #include "Reseau/HotPointPiloteReseau.h"
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointTextes.h"
+#include "Weapons/HotPointArmesDonnees.h"
+#include "Weapons/HotPointReculCamera.h"
 #include "UObject/StructOnScope.h"
 #include "Weapons/HotPointSante.h"
 
@@ -259,7 +262,8 @@ void AHotPointJoueurFPS::BougerFPS(const FInputActionValue& Valeur)
 void AHotPointJoueurFPS::RegarderFPS(const FInputActionValue& Valeur)
 {
 	if (UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
-	const FVector2D V = Valeur.Get<FVector2D>() * HotPointReglages::Sensibilite() * FMath::Lerp(1.f, FovViseeFPS / 90.f, ZoomFPS);
+	// fiche 02 (m) : la souris tourne d'autant moins que l'image est grossie, au rapport des tangentes (même ressenti à l'écran)
+	const FVector2D V = Valeur.Get<FVector2D>() * HotPointReglages::Sensibilite() * RapportSensibiliteFPS;
 	AddControllerYawInput(V.X);
 	AddControllerPitchInput(HotPointReglages::InverserVertical() ? -V.Y : V.Y);
 }
@@ -298,9 +302,22 @@ void AHotPointJoueurFPS::ServeurPostureFPS_Implementation(bool Course, bool Vise
 void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 {
 	Super::CalcCamera(DeltaTime, Vue);
-	ZoomFPS = FMath::FInterpConstantTo(ZoomFPS, bViseeFPS ? 1.f : 0.f, DeltaTime, 5.f);
+	// fiche 02 (m) : le grossissement et la durée de la mise en joue viennent de l'arme (Data/Armes_Tir.csv : visee_fov_deg pour une
+	// vue à 90°, visee_duree_s ; Black Ops 7 : 245 ms au fusil d'assaut) ; repli : le réglage du pack
+	const FName Ligne = LigneFPS();
+	if (Ligne != LigneVueFPS)
+	{
+		LigneVueFPS = Ligne;
+		FHotPointLigneArmeTir T;
+		const bool bTable = !Ligne.IsNone() && HotPointArmesDonnees::TrouverTir(Ligne, T);
+		ChampViseeFPS = bTable && T.visee_fov_deg > 1.f ? T.visee_fov_deg : FovViseeFPS;
+		DureeViseeFPS = bTable && T.visee_duree_s > 0.01f ? T.visee_duree_s : 0.2f;
+	}
+	ZoomFPS = FMath::FInterpConstantTo(ZoomFPS, bViseeFPS ? 1.f : 0.f, DeltaTime, 1.f / DureeViseeFPS);
 	Vue.Rotation = GetViewRotation();
-	Vue.FOV = HotPointReglages::ChampDeVision() * FMath::Lerp(1.f, FovViseeFPS / 90.f, ZoomFPS);
+	const float Hanche = HotPointReglages::ChampDeVision();
+	Vue.FOV = Hanche * FMath::Lerp(1.f, ChampViseeFPS / 90.f, FMath::SmoothStep(0.f, 1.f, ZoomFPS));
+	RapportSensibiliteFPS = FMath::Tan(FMath::DegreesToRadians(Vue.FOV * 0.5f)) / FMath::Tan(FMath::DegreesToRadians(FMath::Max(Hanche, 1.f) * 0.5f));
 	const FVector Oeil = GetPawnViewLocation();
 	// Le modificateur de caméra du jeu anime ensuite le passage à la première
 	// personne. Il ne déplace que le rendu local, jamais la capsule réseau.
@@ -315,6 +332,58 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	FHitResult Hit;
 	Vue.Location = GetWorld()->SweepSingleByChannel(Hit, Oeil, Fin, FQuat::Identity, ECC_Camera,
 		FCollisionShape::MakeSphere(12.f), Params) ? Hit.Location : Fin;
+	// fiche 02 (m) : le coup visible de chaque balle et le sursaut du touché, sur l'image seulement (la visée, donc les balles, ne
+	// bougent pas) ; ressort amorti critique, solution exacte : le même à toutes les cadences d'image, revient exactement à zéro
+	const float W = FMath::Max(SensationTir(TEXT("vue_raideur"), 32.f), 1.f);
+	const float E = FMath::Exp(-W * DeltaTime);
+	auto Ressort = [&](float& X, float& Vit)
+	{
+		const float B = Vit + W * X;
+		const float NX = (X + B * DeltaTime) * E;
+		Vit = (Vit - B * W * DeltaTime) * E;
+		X = NX;
+	};
+	Ressort(CoupVuePitch, VitesseVuePitch);
+	Ressort(CoupVueRoulis, VitesseVueRoulis);
+	Vue.Rotation.Pitch += CoupVuePitch;
+	Vue.Rotation.Roll += CoupVueRoulis;
+}
+
+void AHotPointJoueurFPS::CoupVue(float Pitch, float Roulis)
+{
+	// une impulsion de vitesse : le ressort critique atteint son sommet (Pitch) en 1/raideur secondes, puis revient
+	const float W = FMath::Max(SensationTir(TEXT("vue_raideur"), 32.f), 1.f);
+	VitesseVuePitch += Pitch * W * UE_EULERS_NUMBER;
+	VitesseVueRoulis += Roulis * W * UE_EULERS_NUMBER;
+}
+
+void AHotPointJoueurFPS::SursautFPS()
+{
+	if (!IsLocallyControlled()) { return; }
+	const float S = SensationTir(TEXT("sursaut_deg"), 1.4f);
+	CoupVue(S, ((++NumeroCoupVue % 2) ? 0.5f : -0.5f) * S);
+}
+
+float AHotPointJoueurFPS::SensationTir(const TCHAR* Nom, float Defaut)
+{
+	static TMap<FString, float> Valeurs;
+	static bool bLu = false;
+	if (!bLu)
+	{
+		bLu = true;
+		TArray<TMap<FString, FString>> L;
+		if (!HotPointUI::LireCsv(TEXT("Data/SensationTir.csv"), L))
+		{
+			UE_LOG(LogHotPoint, Warning, TEXT("Data/SensationTir.csv introuvable : réglages par défaut"));
+		}
+		for (const TMap<FString, FString>& R : L)
+		{
+			const FString N = HotPointUI::Chaine(R, TEXT("Name")).TrimStartAndEnd();
+			if (!N.IsEmpty()) { Valeurs.Add(N, HotPointUI::Nombre(R, TEXT("valeur"))); }
+		}
+	}
+	const float* V = Valeurs.Find(Nom);
+	return V ? *V : Defaut;
 }
 
 FName AHotPointJoueurFPS::LigneFPS() const
@@ -464,6 +533,19 @@ void AHotPointJoueurFPS::TirerFPS()
 	if (Modele->TirerLocal(R))
 	{
 		UHotPointPackJoueur::JournaliserTir(this, R, GetViewRotation().Vector());
+		// fiche 02 (m) : le recul part AVEC la balle (avant : quand le chargeur reçu du serveur baissait, en retard et par à-coups) ;
+		// le coup de la visée est celui que le modèle d'arme vient de calculer (même motif, même tirage que le serveur)
+		const bool bPoing = LigneFPS().ToString().Contains(TEXT("PISTOLET"));
+		if (UHotPointReculCamera* Recul = UHotPointReculCamera::Pour(this)) { Recul->Coup(LigneFPS(), R.Recul); }
+		const float Part = FMath::Lerp(1.f, SensationTir(TEXT("vue_part_visee"), 0.55f), ZoomFPS);
+		CoupVue(SensationTir(bPoing ? TEXT("vue_coup_pistolet_deg") : TEXT("vue_coup_fusil_deg"), bPoing ? 0.9f : 0.45f) * Part,
+			((++NumeroCoupVue % 2) ? 1.f : -1.f) * SensationTir(TEXT("vue_roulis_deg"), 0.35f) * Part);
+		const APlayerController* PCTir = Cast<APlayerController>(GetController());
+		if (UHotPointChampDeVision* Champ = PCTir && PCTir->PlayerCameraManager ? Cast<UHotPointChampDeVision>(
+			PCTir->PlayerCameraManager->FindCameraModifierByClass(UHotPointChampDeVision::StaticClass())) : nullptr)
+		{
+			Champ->CoupDArme(bPoing);
+		}
 		BallesPrevuesFPS = FMath::Min(Chargeur, BallesPrevuesFPS) - 1;
 		RevoirPrevisionFPS = T + 0.8;
 		JouerGesteFPS(false);
