@@ -85,6 +85,24 @@ void AHotPointEtatJoueur::ServeurDefinirReperage(float NouveauReperage)
 	}
 }
 
+void AHotPointEtatJoueur::ServeurDefinirReperage(float NouveauReperage, const FVector& Source)
+{
+	ServeurDefinirReperage(NouveauReperage);
+	if (HasAuthority())
+	{
+		SourceReperage = Source;
+	}
+}
+
+void AHotPointEtatJoueur::ServeurDefinirPosture(bool bNouvelleArme)
+{
+	if (HasAuthority() && bArme != bNouvelleArme)
+	{
+		bArme = bNouvelleArme;
+		ForceNetUpdate(); // rare et important (la police IA va tirer) : envoyé tout de suite, pas à la seconde suivante
+	}
+}
+
 void AHotPointEtatJoueur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -94,4 +112,6 @@ void AHotPointEtatJoueur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME_CONDITION(AHotPointEtatJoueur, Chaleur, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(AHotPointEtatJoueur, Oubli, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(AHotPointEtatJoueur, Reperage, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AHotPointEtatJoueur, SourceReperage, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AHotPointEtatJoueur, bArme, COND_OwnerOnly);
 }

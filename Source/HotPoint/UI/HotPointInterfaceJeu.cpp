@@ -837,15 +837,43 @@ namespace
 				P.Texte(E.Quartier, X0 + 32.f * S, YColonne + 5.f * S, 17.f * S, Blanc, "Bold");
 				YColonne += 38.f * S;
 			}
-			if (E.Chaleur >= 0.f)
+			// 03.4 / 03.5 : la hauteur du panneau de droite (chaleur du voleur, plus haute s'il est recherché ; recherchés en ville pour la police)
+			const float HChaleur = E.bPolice ? ((E.NbRecherches > 0 ? 70.f : 48.f) + 8.f) * S
+				: (E.Chaleur >= 0.f ? ((E.bRecherche ? 94.f : 56.f) + 8.f) * S : 0.f);
+			if (E.bPolice)
+			{
+				// 03.4 / 07.12 : la police n'a pas de chaleur : elle voit combien de recherchés sont en ville, et les 3 premiers
+				const float L = 220.f * S;
+				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
+				P.Boite(X0, YColonne, L, HChaleur - 8.f * S, Fond, 4.f * S);
+				P.Texte(TEXT("RECHERCHÉS EN VILLE"), X0 + 12.f * S, YColonne + 11.f * S, 16.f * S, Blanc, "BoldCondensed");
+				P.Texte(FString::FromInt(E.NbRecherches), X0 + L - 12.f * S, YColonne + 6.f * S, 24.f * S, E.NbRecherches > 0 ? Danger : Blanc, "BoldCondensed", 2);
+				if (!E.NomsRecherches.IsEmpty())
+				{
+					P.Texte(E.NomsRecherches, X0 + 12.f * S, YColonne + 42.f * S, 15.f * S, Danger, "Bold");
+				}
+			}
+			else if (E.Chaleur >= 0.f)
 			{
 				// LA CHALEUR (dessin officiel du 14/11) : panneau de 220, « CHALEUR » et le chiffre, puis 4 segments de 25 points ;
 				// le segment en cours se remplit, les suivants restent en creux. Le chrono et l'argent viendront au-dessus avec de vraies valeurs.
 				const float L = 220.f * S;
 				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
 				const FLinearColor Chaud = Couleur(0xFF, 0x7A, 0x3D);
-				P.Boite(X0, YColonne, L, 56.f * S, Fond, 4.f * S);
+				P.Boite(X0, YColonne, L, HChaleur - 8.f * S, Fond, 4.f * S);
 				P.Texte(TEXT("CHALEUR"), X0 + 12.f * S, YColonne + 9.f * S, 16.f * S, Blanc, "BoldCondensed");
+				if (E.bRecherche)
+				{
+					// 03.5 (GD §5) : la posture (« armé » : la police IA tire ; « à interpeller » : elle plaque et menotte) et la barre
+					// « Se faire oublier » (pleine : un palier de moins)
+					P.Texte(E.bArme ? TEXT("ARMÉ : LA POLICE TIRE") : TEXT("À INTERPELLER"), X0 + 12.f * S, YColonne + 52.f * S, 14.f * S,
+						E.bArme ? Couleur(0xFF, 0x3D, 0x3D) : Alerte, "BoldCondensed");
+					P.Texte(TEXT("SE FAIRE OUBLIER"), X0 + 12.f * S, YColonne + 71.f * S, 12.f * S, FLinearColor(1.f, 1.f, 1.f, 0.7f), "BoldCondensed");
+					const float XB = X0 + 112.f * S;
+					const float LB = X0 + L - 12.f * S - XB;
+					P.Boite(XB, YColonne + 75.f * S, LB, 6.f * S, Creux, 3.f * S);
+					P.Boite(XB, YColonne + 75.f * S, LB * FMath::Clamp(E.Oubli, 0.f, 1.f), 6.f * S, Couleur(0x6B, 0xD4, 0xFF), 3.f * S);
+				}
 				P.Texte(FString::FromInt(FMath::CeilToInt(FMath::Clamp(E.Chaleur, 0.f, 100.f))), X0 + L - 12.f * S, YColonne + 4.f * S, 22.f * S, Blanc, "BoldCondensed", 2);
 				const float Ecart = 4.f * S;
 				const float LS = (L - 24.f * S - 3.f * Ecart) / 4.f;
@@ -863,7 +891,7 @@ namespace
 				const FString Txt = FString::Printf(TEXT("RENFORT  +%d %% XP ET $"), E.RenfortPct);
 				const float L = P.Mesure(Txt, 15.f * S, "BoldCondensed").X + 28.f * S;
 				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
-				const float Y0 = YColonne + (E.Chaleur >= 0.f ? 64.f * S : 0.f);
+				const float Y0 = YColonne + HChaleur;
 				P.Boite(X0, Y0, L, 26.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 13.f * S);
 				P.Texte(Txt, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Couleur(0xFF, 0xC8, 0x3D), "BoldCondensed");
 			}
@@ -872,9 +900,18 @@ namespace
 				// 07.11 : ce qui a trahi le voleur, sous sa chaleur (il voit ce que la police sait de lui, R2)
 				const float L = P.Mesure(E.Trahi, 15.f * S, "BoldCondensed").X + 28.f * S;
 				const float X0 = FMath::Min(XCarte + DCarte * 0.5f - L * 0.5f, T.X - L - 12.f * S);
-				const float Y0 = YColonne + (E.Chaleur >= 0.f ? 64.f * S : 0.f) + (E.RenfortPct > 0 ? 34.f * S : 0.f);
+				const float Y0 = YColonne + HChaleur + (E.RenfortPct > 0 ? 34.f * S : 0.f);
 				P.Boite(X0, Y0, L, 26.f * S, FondFort, 13.f * S);
 				P.Texte(E.Trahi, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Danger, "BoldCondensed");
+			}
+			if (!E.AlerteLieu.IsEmpty() && !E.bAuVolant)
+			{
+				// 03.4 (L21) : l'alarme d'un lieu, sans délai et au lieu exact : en grand sous le bandeau de partie, quelques secondes
+				const float L = P.Mesure(E.AlerteLieu, 26.f * S, "BoldCondensed").X + 48.f * S;
+				const float X0 = T.X * 0.5f - L * 0.5f;
+				P.Boite(X0, 146.f * S, L, 42.f * S, FondFort, 6.f * S);
+				P.Boite(X0, 146.f * S, 6.f * S, 42.f * S, Couleur(0xFF, 0x3D, 0x3D), 3.f * S);
+				P.Texte(E.AlerteLieu, T.X * 0.5f, 151.f * S, 26.f * S, Couleur(0xFF, 0x3D, 0x3D), "BoldCondensed", 1);
 			}
 			if (!E.FilCentral.IsEmpty())
 			{
@@ -951,6 +988,24 @@ namespace
 					P.Lignes({ C + FVector2f(SX * D0, SY * D0) * S, C + FVector2f(SX * (D0 + Long), SY * (D0 + Long)) * S }, FLinearColor(Encre.R, Encre.G, Encre.B, A), (E.bMarqueATerre ? 5.5f : 4.f) * S);
 					const FLinearColor Teinte = (E.bMarqueTete || E.bMarqueATerre) ? FLinearColor(0.95f, 0.12f, 0.08f, A) : FLinearColor(1.f, 1.f, 1.f, A);
 					P.Lignes({ C + FVector2f(SX * D0, SY * D0) * S, C + FVector2f(SX * (D0 + Long), SY * (D0 + Long)) * S }, Teinte, (E.bMarqueATerre ? 3.f : 2.f) * S);
+				}
+			}
+			// 03.5 / 07.11 : un policier IA te repère : un arc de points autour du viseur, tourné vers lui, qui se remplit avec sa jauge
+			// (jaune → rouge). En points (des petites boîtes, comme les panneaux) : les lignes de Slate n'apparaissaient pas sur l'image.
+			if (!E.bAuVolant && E.Reperage > 0.01f)
+			{
+				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
+				const float Rayon = 70.f * S;
+				const int32 NbPoints = 9;
+				const float Part = FMath::Clamp(E.Reperage, 0.f, 1.f);
+				const FLinearColor Plein = FMath::Lerp(FLinearColor(1.f, 0.78f, 0.1f, 1.f), FLinearColor(1.f, 0.15f, 0.1f, 1.f), Part);
+				for (int32 K = 0; K < NbPoints; ++K)
+				{
+					const float Ang = E.ReperageAngle + FMath::DegreesToRadians(-20.f + 40.f * K / (NbPoints - 1));
+					const FVector2f Q = C + FVector2f(FMath::Sin(Ang), -FMath::Cos(Ang)) * Rayon;
+					const bool bRempli = (K + 0.5f) / NbPoints <= Part;
+					P.Boite(Q.X - 4.f * S, Q.Y - 4.f * S, 8.f * S, 8.f * S, FLinearColor(Encre.R, Encre.G, Encre.B, 0.6f), 4.f * S);
+					P.Boite(Q.X - 2.5f * S, Q.Y - 2.5f * S, 5.f * S, 5.f * S, bRempli ? Plein : FLinearColor(1.f, 1.f, 1.f, 0.35f), 2.5f * S);
 				}
 			}
 			// fiche 02 (m) : d'où viennent les balles reçues : un arc rouge (45°) autour du centre, tourné vers le tireur ; aussi en visée
@@ -1596,6 +1651,48 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	// la chaleur : celle de notre état de joueur, décidée par le serveur et répliquée (Heat/HotPointChaleur)
 	const AHotPointEtatJoueur* EtatNous = AHotPointEtatJoueur::De(Pion);
 	Etat.Chaleur = EtatNous ? EtatNous->GetChaleur() : -1.f;
+	// 03.4 / 03.5 : ce que le serveur dit de nous (posture, oubli, repérage : à nous seul) et, pour la police, les recherchés en ville
+	Etat.bPolice = EtatNous && EtatNous->GetEquipe() == EHotPointEquipe::Police;
+	Etat.bRecherche = EtatNous && !Etat.bPolice && EtatNous->EstRecherche();
+	Etat.bArme = Etat.bRecherche && EtatNous->EstArme();
+	Etat.Oubli = EtatNous ? EtatNous->GetOubli() : 0.f;
+	Etat.Reperage = (EtatNous && !Etat.bPolice) ? EtatNous->GetReperage() : 0.f;
+	if (Etat.Reperage > 0.f)
+	{
+		const FVector Vers = EtatNous->GetSourceReperage() - Pion->GetActorLocation();
+		Etat.ReperageAngle = FMath::DegreesToRadians(FRotator::NormalizeAxis(Vers.Rotation().Yaw - Pion->GetViewRotation().Yaw));
+	}
+	{
+		// 03.4 / 03.5 : le journal de ce que ce client reçoit de son état (une ligne à chaque changement ; les essais réseau la lisent)
+		static FString DerniereLigneEtat;
+		const FString Ligne = EtatNous ? FString::Printf(TEXT("chaleur %.0f, recherche %d, arme %d, oubli %.1f, reperage %.1f, proprietaire %s"),
+			EtatNous->GetChaleur(), (int32)EtatNous->EstRecherche(), (int32)EtatNous->EstArme(), EtatNous->GetOubli(), EtatNous->GetReperage(),
+			EtatNous->GetOwner() ? *EtatNous->GetOwner()->GetName() : TEXT("aucun")) : FString(TEXT("pas d'etat"));
+		if (GetWorld()->GetNetMode() == NM_Client && Ligne != DerniereLigneEtat)
+		{
+			DerniereLigneEtat = Ligne;
+			UE_LOG(LogHotPoint, Log, TEXT("ETAT ECRAN %s"), *Ligne);
+		}
+	}
+	Etat.NbRecherches = 0;
+	Etat.NomsRecherches.Reset();
+	if (Etat.bPolice)
+	{
+		if (const AGameStateBase* GS = GetWorld()->GetGameState())
+		{
+			for (const APlayerState* PS : GS->PlayerArray)
+			{
+				const AHotPointEtatJoueur* Autre = Cast<AHotPointEtatJoueur>(PS);
+				if (Autre && Autre->EstRecherche() && Autre->GetEquipe() != EHotPointEquipe::Police)
+				{
+					if (++Etat.NbRecherches <= 3)
+					{
+						Etat.NomsRecherches += (Etat.NomsRecherches.IsEmpty() ? TEXT("") : TEXT(" · ")) + Autre->GetPlayerName();
+					}
+				}
+			}
+		}
+	}
 
 	// le quartier où l'on se trouve
 	LireQuartiers();
@@ -1947,6 +2044,7 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 	Etat.PisteLieu.Reset();
 	Etat.FilCentral.Reset();
 	Etat.Trahi.Reset();
+	Etat.AlerteLieu.Reset();
 	const UHotPointPiste* Piste = UHotPointPiste::Get(this);
 	const TArray<FHotPointPointChaud>* Recus = Piste ? Piste->GetPointsRecus() : nullptr;
 	const UHotPointPartie* Partie = UHotPointPartie::Get(this);
@@ -2025,6 +2123,12 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 					{
 						Appels.Add({ T, Lieu, Point.SignaleA, 1 });
 					}
+					// 03.4 (L21) : une alerte au lieu exact s'affiche en grand chez le policier, quelques secondes (jamais une ancienne)
+					if (!Point.Lieu.IsNone() && Age < 3.f)
+					{
+						AlerteLieuTexte = FString::Printf(TEXT("%s : %s"), *T.ToUpper(), *Lieu.ToUpper());
+						AlerteLieuJusqua = Heure + HotPointPisteDonnees::Reglage(TEXT("alerte_lieu_s"), 6.f);
+					}
 				}
 			}
 			else
@@ -2060,10 +2164,14 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 			Etat.FilCentral.Add(Ligne);
 		}
 	}
+	if (AlerteLieuJusqua > Heure && AlerteLieuJusqua - Heure < 60.f)
+	{
+		Etat.AlerteLieu = AlerteLieuTexte;
+	}
 	// le journal (essais) : une ligne quand ce que voit ce joueur change
-	const FString Cle = FString::Printf(TEXT("%s : %d cercle(s), %d appel(s)%s%s%s"), bCentral ? TEXT("central") : (CleVoleur.IsEmpty() ? TEXT("rien") : TEXT("son point")),
+	const FString Cle = FString::Printf(TEXT("%s : %d cercle(s), %d appel(s)%s%s%s%s"), bCentral ? TEXT("central") : (CleVoleur.IsEmpty() ? TEXT("rien") : TEXT("son point")),
 		Recus ? Recus->Num() : 0, Etat.FilCentral.Num(), Appels.IsEmpty() ? TEXT("") : *(TEXT(", dernier ") + Appels[0].Texte + TEXT(" ") + Appels[0].Lieu),
-		CleVoleur.IsEmpty() ? TEXT("") : TEXT(", repéré par "), *CleVoleur);
+		CleVoleur.IsEmpty() ? TEXT("") : TEXT(", repéré par "), *CleVoleur, Etat.AlerteLieu.IsEmpty() ? TEXT("") : *(TEXT(", EN GRAND ") + Etat.AlerteLieu));
 	if (Cle != PisteJournal)
 	{
 		PisteJournal = Cle;

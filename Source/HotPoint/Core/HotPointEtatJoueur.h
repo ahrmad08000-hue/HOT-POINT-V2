@@ -40,6 +40,10 @@ public:
 
 	/** Jauge de repérage (T07a, GAME_DESIGN §5) : la plus haute des jauges des policiers IA qui sont en train de repérer ce joueur, de 0 à 1 ; 1 = vu */
 	float GetReperage() const { return Reperage; }
+	/** D'où il est repéré : la place du policier IA dont la jauge est la plus haute (03.5 / 07.11 : flèche autour du viseur) */
+	FVector GetSourceReperage() const { return SourceReperage; }
+	/** Posture (GAME_DESIGN §5) : « armé » après une violence signalée (la police IA tire), sinon « à interpeller » ; au seul propriétaire */
+	bool EstArme() const { return bArme; }
 
 	// ---- Côté serveur seulement ----
 
@@ -48,6 +52,8 @@ public:
 	void ServeurDefinirOubli(float NouvelOubli);
 	void ServeurDefinirRecherche(bool bNouveauStatut);
 	void ServeurDefinirReperage(float NouveauReperage);
+	void ServeurDefinirReperage(float NouveauReperage, const FVector& Source);
+	void ServeurDefinirPosture(bool bNouvelleArme);
 
 	//~ Begin AActor interface
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -71,4 +77,10 @@ private:
 
 	UPROPERTY(Replicated)
 	float Reperage = 0.f;
+
+	UPROPERTY(Replicated)
+	FVector_NetQuantize SourceReperage = FVector::ZeroVector;
+
+	UPROPERTY(Replicated)
+	bool bArme = false;
 };

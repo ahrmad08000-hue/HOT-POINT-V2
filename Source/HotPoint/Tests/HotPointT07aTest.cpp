@@ -1357,6 +1357,37 @@ private:
 			}
 			HotPointT07a::Ecrire(FString::Printf(TEXT("réseau : la jauge de repérage est à %.2f chez l'invité après %.1f s"), EtatInvite->GetReperage(), Maintenant - DebutPhase));
 			Verifier(true, TEXT("L'invité reçoit sa jauge de repérage (1 : vu)"));
+			// 03.5 : il sait aussi d'où on le repère (la place du policier IA qui le repère le plus, pour la flèche autour du viseur) :
+			// la plus proche des places des policiers IA du serveur (ils sont plusieurs ; ils bougent, d'où 3 m de marge)
+			float PlusPres = TNumericLimits<float>::Max();
+			for (const AHotPointPolicierIA* Agent : PoliceH->GetPoliciers())
+			{
+				if (Agent && Agent->GetPawn())
+				{
+					PlusPres = FMath::Min(PlusPres, static_cast<float>(FVector::Dist(EtatInvite->GetSourceReperage(), Agent->GetPawn()->GetActorLocation())));
+				}
+			}
+			Verifier(PlusPres < 300.f, FString::Printf(TEXT("L'invité reçoit d'où il est repéré (%.0f cm d'un policier IA)"), PlusPres));
+			// il a tiré (TIR_PISTOLET, plus haut) : « armé » sur le serveur, et donc chez lui
+			Verifier(PoliceH->EstArme(Cs.Get()) && EtatInvite->EstArme(), TEXT("L'invité qui a tiré est « armé » sur le serveur et chez lui"));
+			PoliceH->DefinirArmePourTest(Cs.Get(), false);
+			SousEtape = 3;
+			return false;
+		}
+		case 3: // 03.5 : la posture décidée par le serveur (ici : retombée à « à interpeller ») arrive chez l'invité
+		{
+			const AHotPointEtatJoueur* EtatInvite = Cc->GetPlayerState<AHotPointEtatJoueur>();
+			if (!EtatInvite || EtatInvite->EstArme())
+			{
+				if (Maintenant - DebutPhase > Police.reperage_pres_s + 14.0)
+				{
+					return Echouer(TEXT("La posture « à interpeller » n'arrive pas chez l'invité"));
+				}
+				return false;
+			}
+			HotPointT07a::Ecrire(FString::Printf(TEXT("réseau : posture « à interpeller » reçue chez l'invité après %.1f s"), Maintenant - DebutPhase));
+			Verifier(true, TEXT("L'invité reçoit le changement de sa posture"));
+			PoliceH->DefinirArmePourTest(Cs.Get(), true); // remis comme avant pour la suite de l'essai
 			Passer(EPhase::Triche, Maintenant);
 			return false;
 		}

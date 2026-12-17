@@ -33,6 +33,7 @@
 #include "HAL/PlatformMemory.h"
 #include "Misc/App.h"
 #include "Police/HotPointPolice.h"
+#include "Piste/HotPointPiste.h"
 #include "Police/HotPointPolicierIA.h"
 #include "Weapons/HotPointArmes.h"
 #include "Weapons/HotPointArmesDonnees.h"
@@ -2397,6 +2398,53 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 	// achète un gilet, 2 lots de munitions légères et un pansement ; abattu à t+49, son choix de l'écran de retour doit lui être donné
 	// 07.6 / 07.7 (10/12) : déroulé 53 : à t+20 le serveur compte une extraction de 1200 $ au 1er joueur (balance) et met la partie
 	// à 19:54 : « SWAT dans 1 min » n'est plus à venir, « SWAT en ville » tombe à 20:00, 6 s plus tard, chez les deux clients
+	// 03.4 / 03.5 (17/12) : déroulé 54 : à t+5 le 1er joueur devient policier ; à t+10 le 2e commet 13 tirs (vrais délits : chaleur 26,
+	// palier 2, « armé », décidés par la chaleur et la police du serveur) et l'alarme d'un lieu part à sa place ; de t+10 à t+26, le
+	// serveur lui écrit un repérage de 0,6 venu de 6 m sur sa droite (la flèche autour du viseur) : les écrans des deux camps
+	if (Deroule == 54 && T >= 5.0 && !bJournalGilet && Joueurs.Num() >= 2)
+	{
+		bJournalGilet = true;
+		if (AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Joueurs[0]))
+		{
+			E->ServeurDefinirEquipe(EHotPointEquipe::Police);
+		}
+		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : ECRANS %s devient POLICIER (t+%.1f)"), *Joueurs[0]->GetName(), T);
+	}
+	if (Deroule == 54 && T >= 10.0 && !bJournalFaceAFace && Joueurs.Num() >= 2)
+	{
+		bJournalFaceAFace = true;
+		AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Joueurs[1]);
+		if (UHotPointEvenements* Canal = UHotPointEvenements::Get(Monde))
+		{
+			for (int32 I = 0; I < 13; ++I)
+			{
+				FHotPointCrime Crime;
+				Crime.Type = EHotPointTypeCrime::Tir;
+				Crime.Auteur = Joueurs[1];
+				Crime.Lieu = Joueurs[1]->GetActorLocation();
+				Crime.Acte = TEXT("TIR_PISTOLET");
+				Canal->DiffuserCrime(Crime);
+			}
+		}
+		if (UHotPointPiste* Piste = UHotPointPiste::Get(Monde))
+		{
+			FHotPointSignalement S;
+			S.Source = TEXT("ALARME_LIEU");
+			S.Suspect = E;
+			S.Position = Joueurs[1]->GetActorLocation();
+			S.Lieu = TEXT("BIJOUTERIE_1");
+			Piste->ServeurSignaler(S);
+		}
+		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : ECRANS %s : 13 tirs, chaleur %.0f, palier %d, recherche %d, alarme BIJOUTERIE_1 (t+%.1f)"),
+			*Joueurs[1]->GetName(), E ? E->GetChaleur() : -1.f, E ? E->GetPalier() : -1, E ? (int32)E->EstRecherche() : -1, T);
+	}
+	if (Deroule == 54 && T >= 10.0 && T <= 26.0 && Joueurs.Num() >= 2)
+	{
+		if (AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Joueurs[1]))
+		{
+			E->ServeurDefinirReperage(0.6f, Joueurs[1]->GetActorLocation() + Joueurs[1]->GetActorRightVector() * 600.f);
+		}
+	}
 	if (Deroule == 53 && T >= 20.0 && !bJournalGilet && Joueurs.Num() >= 2)
 	{
 		bJournalGilet = true;

@@ -10,6 +10,7 @@
 #include "Data/HotPointTablesJeu.h"
 #include "Core/HotPointTypes.h"
 #include "GameFramework/PlayerState.h"
+#include "GameFramework/GameStateBase.h"
 #include "Player/HotPointPersonnage.h"
 #include "HotPoint.h"
 #include "Algo/Reverse.h"
@@ -588,15 +589,30 @@ void UHotPointPolice::SignalerDepart(AHotPointPolicierIA* Qui)
 
 void UHotPointPolice::EcrireJauges()
 {
-	TMap<AHotPointEtatJoueur*, float> Jauges;
+	// 03.5 : la jauge la plus haute ET la place de ce policier (le voleur voit d'où on le repère : flèche autour du viseur)
+	TMap<AHotPointEtatJoueur*, TPair<float, FVector>> Jauges;
 	for (const TWeakObjectPtr<AHotPointPolicierIA>& P : Policiers)
 	{
 		const AHotPointPolicierIA* Policier = P.Get();
 		AHotPointEtatJoueur* Etat = Policier ? AHotPointEtatJoueur::De(Policier->GetCible()) : nullptr;
 		if (Etat && Policier->GetJauge() > 0.f)
 		{
-			float& Jauge = Jauges.FindOrAdd(Etat);
-			Jauge = FMath::Max(Jauge, Policier->GetJauge());
+			TPair<float, FVector>& Jauge = Jauges.FindOrAdd(Etat, { 0.f, FVector::ZeroVector });
+			if (Policier->GetJauge() >= Jauge.Key)
+			{
+				Jauge = { Policier->GetJauge(), Policier->GetPawn() ? Policier->GetPawn()->GetActorLocation() : FVector::ZeroVector };
+			}
+		}
+	}
+	// 03.5 : la posture de chaque joueur va dans son état (à lui seul) : « armé » ou « à interpeller »
+	if (const AGameStateBase* GS = GetWorld() ? GetWorld()->GetGameState() : nullptr)
+	{
+		for (APlayerState* PS : GS->PlayerArray)
+		{
+			if (AHotPointEtatJoueur* EtatHP = Cast<AHotPointEtatJoueur>(PS))
+			{
+				EtatHP->ServeurDefinirPosture(Armes.Contains(PS));
+			}
 		}
 	}
 	// ceux que plus personne ne repère retombent à zéro
@@ -612,9 +628,9 @@ void UHotPointPolice::EcrireJauges()
 			It.RemoveCurrent();
 		}
 	}
-	for (const TPair<AHotPointEtatJoueur*, float>& Paire : Jauges)
+	for (const TPair<AHotPointEtatJoueur*, TPair<float, FVector>>& Paire : Jauges)
 	{
-		Paire.Key->ServeurDefinirReperage(Paire.Value);
+		Paire.Key->ServeurDefinirReperage(Paire.Value.Key, Paire.Value.Value);
 		EtatsReperes.Add(Paire.Key);
 	}
 }

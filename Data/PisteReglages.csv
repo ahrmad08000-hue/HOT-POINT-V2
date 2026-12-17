@@ -13,3 +13,4 @@ planque_sac_min,200,"03.3 (L30) : valeur du sac au-delà de laquelle un non-rech
 appels_max,4,"07.12 (R3) : appels du central à l'écran du policier, au plus"
 appel_garde_s,120,"07.12 (R3) : un appel reste 2 min dans le fil"
 fusion_s,20,"07.12 (R3) : deux appels du même endroit à moins de 20 s sont fusionnés (×2)"
+alerte_lieu_s,6,"03.4 (L21) : duree de l alerte de lieu ecrite en grand chez le policier [s]"

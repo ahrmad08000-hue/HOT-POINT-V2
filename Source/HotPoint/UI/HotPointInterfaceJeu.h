@@ -189,6 +189,19 @@ struct FHotPointEtatInterface
 	FString Quartier;
 	/** La chaleur du joueur (0 à 100, 4 paliers de 25) : -1 tant que ce joueur n'a pas notre état de joueur (pas de barre) */
 	float Chaleur = -1.f;
+	/** 03.5 / 07.11 (voleur) : recherché, posture (« armé » / « à interpeller »), barre « Se faire oublier » de 0 à 1 */
+	bool bRecherche = false;
+	bool bArme = false;
+	float Oubli = 0.f;
+	/** 03.5 / 07.11 (voleur) : jauge de repérage du policier IA qui le repère (0 : personne) et son angle par rapport au regard
+	 *  [radians, 0 devant, positif à droite] */
+	float Reperage = 0.f;
+	float ReperageAngle = 0.f;
+	/** 03.4 / 07.12 (police) : les recherchés en ville (nombre, 3 noms au plus) ; l'alarme d'un lieu, en grand, quelques secondes */
+	bool bPolice = false;
+	int32 NbRecherches = 0;
+	FString NomsRecherches;
+	FString AlerteLieu;
 	bool bCarte = false;
 	/** En visée par la hausse et le guidon (arme sans viseur monté) : aucun point à l'écran, le guidon est le réticule */
 	bool bViseurMecanique = false;
@@ -276,6 +289,9 @@ private:
 	/** Les balles reçues déjà vues (-1 : pas encore lues) ; d'où elles venaient et leur temps restant [s] */
 	int32 CoupsRecusVus = -1;
 	TArray<TPair<FVector, float>> Indicateurs;
+	/** 03.4 : l'alarme de lieu à montrer en grand (police) et l'heure de partie jusqu'à laquelle la montrer */
+	FString AlerteLieuTexte;
+	float AlerteLieuJusqua = -1.f;
 
 	float ProchainRangement = 0.f;
 	float PleineDepuis = 0.f;
