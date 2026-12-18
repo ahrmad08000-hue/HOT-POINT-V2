@@ -29,6 +29,11 @@ def verifier(dossier):
            "trois magasins équipés")
     exiger(all(f"04.5 refus CAISSE camp={i}" in serveur for i in (1, 2)), "refus police et distance")
     exiger(any(7 <= t < 12 and v[0] and not v[3] for t, v in etats.items()), "entrée ordinaire sans alerte")
+    for i in (1, 2, 3):
+        for sens in (-1, 1):
+            exiger(f"04.5 PASSAGE SUPERETTE_{i} {sens} libre=1" in serveur, f"seuil {i} sens {sens}")
+    entree = re.search(r"04.5 RESEAU t=13 SUPERETTE_1 .*position=X=([-0-9.]+)", serveur)
+    exiger(entree and float(entree[1]) < 355, "franchissement à pied")
     exiger(any(14 <= t < 22 and v[1] and not v[2] for t, v in etats.items()), "menace sans bouton")
     exiger(any(25 <= t < 36 and v[2:5] == [1, 1, 1] for t, v in etats.items()), "bouton et visite")
     exiger(serveur.count("alerte au lieu exact Supérette de nuit") == 1, "une alerte dans le premier magasin")

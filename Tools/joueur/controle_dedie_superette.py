@@ -58,8 +58,8 @@ def jouer(dt):
         return
     if t < 7:
         but = (-51670, 34220, 165)
-    elif t < 12:
-        but = (-51268, 34220, 142)
+    elif t < 13:
+        but = (-51268, 34220, 142) if t < 9.5 else (-51800, 34220, 170)
     elif t < 24:
         but = (-51610, 34690, 138)
     elif t < 36:
@@ -73,8 +73,9 @@ def jouer(dt):
         # Appel direct sur le pion possédé, sans invite. Hors portée puis mauvais camp.
         joueur.get_component_by_class(u.HotPointActionMagasin).serveur_agir("CAISSE", True)
     if voleur:
-        for seconde, touche in [(4, "One"), (8.5, "E tenir"), (10, "E lacher"),
-                                (13.5, "RightMouseButton tenir"), (22, "RightMouseButton lacher"),
+        for seconde, touche in [(4, "One"), (8.5, "E tenir"), (9.4, "E lacher"),
+                                (9.6, "W tenir"), (10.95, "W lacher"),
+                                (14, "RightMouseButton tenir"), (22, "RightMouseButton lacher"),
                                 (26, "E tenir"), (34, "E lacher"), (38, "LeftShift tenir"),
                                 (38.5, "E tenir"), (42, "E lacher"), (42.5, "LeftShift lacher")]:
             if t >= seconde and une(("touche", seconde)):
@@ -87,7 +88,7 @@ def jouer(dt):
         log("04.5 t=%d %s %s vise=%s arme=%s" % (
             t, "VOLEUR" if voleur else "POLICE", u.HotPointPackJoueur.sac_vu_de(joueur),
             joueur.vise_fps(), joueur.case_fps()))
-    for seconde in ([5, 9.5, 13, 17.5, 21, 29, 33, 40] if voleur else [18.5, 30, 41]):
+    for seconde in ([5, 9.5, 11.9, 13.9, 17.5, 21, 29, 33, 40] if voleur else [18.5, 30, 41]):
         if t >= seconde and une(("capture", seconde)):
             log("04.5 photo %.1f" % t)
             cmd("shot showui")

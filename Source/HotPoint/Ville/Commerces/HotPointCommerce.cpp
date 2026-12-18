@@ -1038,7 +1038,8 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 	if (MenacePar)
 	{
 		APawn* Menaceur = MenacePar;
-		if (Menaceur && Libre(Menaceur) && Vise(Menaceur))
+		const bool bToujoursEnJoue = Menaceur && Libre(Menaceur) && Vise(Menaceur);
+		if (bToujoursEnJoue)
 		{
 			MenaceVueS = Maintenant;
 			if (auto* M = AHotPointSuperette::De(Lieu)) { M->Filmer(Menaceur); }
@@ -1058,7 +1059,7 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 			return;
 		}
 		// 6 s tenu : il ouvre le coffre et vide la recette dans le sac du bandit (la « clé » du QG, A9 ; voir la fiche, décision S13)
-		if (!bCleDonnee && Maintenant - DebutMenaceS >= Ligne.menace_s && Employe->EstPresent())
+		if (bToujoursEnJoue && !bCleDonnee && Maintenant - DebutMenaceS >= Ligne.menace_s && Employe->EstPresent())
 		{
 			bCleDonnee = true;
 			HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::ButinPorte, MenacePar, Employe, Employe->GetActorLocation(), TEXT("MENACE_EMPLOYE_CLE"));
@@ -1456,7 +1457,11 @@ void AHotPointCommerce::EmployeTouche(AHotPointEmploye* InEmploye, AActor* Auteu
 		FinBraquage(false);
 	}
 	BoutonAS = -1.0;
-	if (CibleRiposte.IsValid() || !HotPointVille::EstBandit(Auteur))
+	const auto* FPS = Cast<AHotPointJoueurFPS>(Auteur);
+	const auto* Partie = UHotPointPartie::Get(this);
+	const bool bBanditFPS = FPS && AHotPointSuperette::De(Lieu) && Partie && Partie->EstJouee()
+		&& Partie->GetCamp(FPS->GetPlayerState()) == EHotPointEquipe::Bandit;
+	if (CibleRiposte.IsValid() || (!bBanditFPS && !HotPointVille::EstBandit(Auteur)))
 	{
 		return;
 	}

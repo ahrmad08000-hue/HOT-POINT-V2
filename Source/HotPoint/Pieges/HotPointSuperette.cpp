@@ -2,6 +2,7 @@
 
 #include "HotPoint.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
@@ -92,6 +93,9 @@ AHotPointSuperette::AHotPointSuperette()
 	};
 	Bloc(TEXT("Carrelage"), {0,0,-6}, {800,1200,16}, MatiereBoutique(TEXT("Dalle_Grise")), true);
 	Bloc(TEXT("Plafond"), {0,0,343}, {800,1200,16}, Creme, true);
+	// Habillage entre le toit de la boutique et l'étage de la Ville Neuve à 4,50 m.
+	Bloc(TEXT("AttiqueAvant"), {390,0,410}, {18,1200,82}, Creme, true);
+	Bloc(TEXT("AttiqueArriere"), {-390,0,410}, {18,1200,82}, Creme, true);
 	Bloc(TEXT("Rive"), {0,0,363}, {818,1218,24}, Fonce, true);
 	Bloc(TEXT("FondGauche"), {-392,-529,168}, {16,142,336}, Creme, true);
 	Bloc(TEXT("FondDroit"), {-392,151,168}, {16,898,336}, Creme, true);
@@ -522,8 +526,31 @@ void AHotPointSuperette::Parcours(UWorld* Monde, double Temps, APawn* Police, AP
 		}
 	}
 	const bool Deux = Temps >= 36;
+	const bool VerifierAcces = Temps >= 5 && Une(7);
 	for (TActorIterator<AHotPointSuperette> It(Monde); It; ++It)
 	{
+		if (VerifierAcces)
+		{
+			// Le vantail est le seul obstacle autorisé, même à la sortie de service.
+			const auto* Capsule = Bandit->FindComponentByClass<UCapsuleComponent>();
+			if (Capsule)
+			{
+				const float H = Capsule->GetScaledCapsuleHalfHeight();
+				const auto Forme = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(),H);
+				FCollisionQueryParams Params;
+				Params.AddIgnoredComponent(It->Porte.Get());
+				for (int32 Sens : {-1,1})
+				{
+					const double Y = Sens == 1 ? 0 : -378;
+					const auto Repere = It->GetActorTransform();
+					FHitResult Hit;
+					const bool Bloque = Monde->SweepSingleByChannel(Hit, Repere.TransformPosition(FVector(520*Sens,Y,H+8)),
+						Repere.TransformPosition(FVector(280*Sens,Y,H+8)), FQuat::Identity, ECC_Pawn, Forme, Params);
+					UE_LOG(LogHotPoint, Display, TEXT("04.5 PASSAGE %s %d libre=%d obstacle=%s %s"), *It->CodeLieu.ToString(),
+						Sens,!Bloque,*GetNameSafe(Hit.GetActor()),*GetNameSafe(Hit.GetComponent()));
+				}
+			}
+		}
 		if (It->CodeLieu != (Deux ? TEXT("SUPERETTE_2") : TEXT("SUPERETTE_1")) || !It->Commerce) { continue; }
 		const auto Pose = It->GetActorTransform();
 		auto Poser = [&](APawn* J, FVector Local)
@@ -537,7 +564,7 @@ void AHotPointSuperette::Parcours(UWorld* Monde, double Temps, APawn* Police, AP
 			Poser(Bandit,{1380,0,135});
 		}
 		if (Temps >= 7 && Une(3)) { Poser(Bandit,{550,0,128}); }
-		if (Temps >= 12 && Une(4)) { Poser(Bandit,{215,319,115}); }
+		if (Temps >= 13.5 && Une(4)) { Poser(Bandit,{215,319,115}); }
 		if (Temps >= 24 && Une(5))
 		{
 			Poser(Bandit,{264,437,115});
