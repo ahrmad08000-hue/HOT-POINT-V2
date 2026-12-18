@@ -1,3 +1,5 @@
+> **ANNULÉE le 18/12 (soir)** : le créateur a confié la boucle de partie à Claude (`TASKS/T01-boucle-partie.md`). Ne pas lancer.
+
 # Mission de Codex : la boucle de partie, de l'extraction au retour au salon (`01.7` à `01.16`, `05.6`, `06.7`, `06.8`)
 
 > Confiée le 18/12/2026, à la demande du créateur : une seule grosse tâche pour Codex (son quota est court), qu'il mène **de bout en bout** ; Claude ne la refait ni ne la contrôle. **À lancer quand la mission supérette (`CODEX-mission-superette.md`) est rendue** : une mission à la fois. Cette fiche ne crée aucune règle : elle cite celles qui existent.
