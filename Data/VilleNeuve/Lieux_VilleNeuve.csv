@@ -4,9 +4,9 @@ BANQUE_1,BANQUE,L_VilleNeuve,-592.6,-97.0,0.0,90,37,38,6,3,12,900,Bank
 MAISON_1,MAISON,L_VilleNeuve,-40.8,-429.9,1.7,146,19,17,3,2,6,600,Maison des Résidences est
 MAISON_2,MAISON,L_VilleNeuve,-79.4,-520.9,1.7,168,19,17,3,2,6,600,Maison des Résidences ouest
 ARMURERIE_1,ARMURERIE,L_VilleNeuve,-278.5,381.7,0.0,180,11,25,4,2,8,600,Armurerie des Commerces
-SUPERETTE_1,SUPERETTE,L_VilleNeuve,-516.7,342.2,0.0,-0,12,8,3,2,6,600,Supérette de nuit des Commerces ouest
-SUPERETTE_2,SUPERETTE,L_VilleNeuve,-20.8,-265.2,0.0,-137,12,8,3,2,6,600,Supérette des Résidences
-SUPERETTE_3,SUPERETTE,L_VilleNeuve,-142.7,565.5,0.0,-90,12,8,3,2,6,600,Supérette de la Cité ouest
+SUPERETTE_1,SUPERETTE,L_VilleNeuve,-516.7,342.2,0.14,-0,12,8,3,2,6,600,Supérette de nuit des Commerces ouest
+SUPERETTE_2,SUPERETTE,L_VilleNeuve,-20.8,-265.2,0.14,-137,12,8,3,2,6,600,Supérette des Résidences
+SUPERETTE_3,SUPERETTE,L_VilleNeuve,-142.7,565.5,0.14,-90,12,8,3,2,6,600,Supérette de la Cité ouest
 MAISON_4,MAISON,L_VilleNeuve,32.0,801.0,0.5,35,19,17,3,2,6,600,Immeuble de la Cité nord
 VILLA_1,VILLA,L_VilleNeuve,61.1,-226.1,0.0,108,19,17,6,3,10,900,Villa du collectionneur
 ARMURERIE_3,ARMURERIE,L_VilleNeuve,-474.8,850.0,0.0,180,11,25,4,2,8,600,Armurerie des Entrepôts

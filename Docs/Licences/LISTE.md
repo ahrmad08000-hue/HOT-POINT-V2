@@ -58,3 +58,5 @@
 
 
 > 15/11/2026 : **Unreal Engine Skills** (dépôt GitHub quodsoler/unreal-engine-skills, licence MIT, version f3742d7 du 28/09/2026) : 23 fiches de méthode Unreal 5.8 pour Claude Code (texte seul, aucun code repris dans le jeu), copiées dans `.claude/skills/ue-*` (hors Git), avec la licence (`.claude/skills/LICENCE_ue-skills_MIT.txt`). Demande du créateur du 15/11 (« tu es libre de les installer »).
+
+> 18/12/2026 — Supérettes 04.5. `Content/StorePropsCollection` pour les rayons, les articles, les frigos et la caméra, `Content/Vendors_And_Customers` pour le comptoir et le personnel, `Content/QAPoliceStation` pour les cartons et l'armoire, `Content/MultiplayerFPSKIT` pour la vitre. Les trois copies de blocs de Ville Neuve, la boutique et ses deux capteurs sont dans `Content/Lieux/Superette`.
