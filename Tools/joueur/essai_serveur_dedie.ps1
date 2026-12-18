@@ -105,6 +105,11 @@ function Lancer([string]$Role) {
         $sonde = "controle_dedie_entree"
         if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 4") | Where-Object { $_ }) -join ", " }
     }
+    if ($Deroule -eq "fin") {
+        # 01.9 / 01.10 (18/12) : bouclage 44:00 et fin 45:00 vus par chaque client ; deroule 55 (partie mise a 43:55 a t+10) ; sonde controle_dedie_fin.py
+        $sonde = "controle_dedie_fin"
+        if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 55") | Where-Object { $_ }) -join ", " }
+    }
     if ($Deroule -eq "ecrans") {
         # 03.4 / 03.5 (17/12) : ecrans du policier (recherches en ville, alarme en grand) et du voleur (posture, oubli, arc de reperage) ; deroule 54 ; sonde controle_dedie_ecrans.py
         $sonde = "controle_dedie_ecrans"

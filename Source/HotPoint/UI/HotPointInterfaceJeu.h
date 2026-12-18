@@ -197,6 +197,14 @@ struct FHotPointEtatInterface
 	 *  [radians, 0 devant, positif à droite] */
 	float Reperage = 0.f;
 	float ReperageAngle = 0.f;
+	/** 01.9 (18/12) : l'écran plein de la fin pour ce joueur : arrêté par l'armée du bouclage (hors de la partie), puis le bilan de
+	 *  45:00 ; il se dessine même sans personnage (le joueur arrêté est spectateur) et cache tout le reste */
+	bool bEcranFin = false;
+	FString FinTitre;
+	FString FinSousTitre;
+	FString FinLigne;
+	FString FinLigne2;
+	FLinearColor FinCouleur = FLinearColor::White;
 	/** 03.4 / 07.12 (police) : les recherchés en ville (nombre, 3 noms au plus) ; l'alarme d'un lieu, en grand, quelques secondes */
 	bool bPolice = false;
 	int32 NbRecherches = 0;
@@ -231,6 +239,8 @@ private:
 	void Retirer();
 	/** L'adaptateur : lit le joueur de la base (pack RPG_Engine) */
 	void LireLaBase(APawn* Pion, float DeltaTime);
+	/** 01.9 : remplit l'écran de fin (arrêté par l'armée, bilan) d'après le canal privé de la partie ; vrai s'il doit se montrer */
+	bool RemplirEcranFin(APlayerController* PC);
 	void ReplierInterfaceDeLaBase();
 	void ReplierHorlogeDuCiel();
 	void PreparerCarte();

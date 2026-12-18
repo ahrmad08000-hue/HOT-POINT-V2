@@ -223,6 +223,21 @@ namespace
 			auto XC = [&](float X) { return T.X * 0.5f + (X - 800.f) * S; };
 			auto YB = [&](float Y) { return T.Y - (900.f - Y) * S; };
 
+			// ---------------------------------------------------------------- 01.9 : l'écran de fin (arrêté par l'armée, bilan) : plein écran, noir et or
+			if (E.bEcranFin)
+			{
+				PE.Boite(0.f, 0.f, TE.X, TE.Y, FLinearColor(0.02f, 0.025f, 0.04f, 0.86f));
+				P.Boite(XC(560.f), 300.f * S, 480.f * S, 3.f * S, FLinearColor(E.FinCouleur.R, E.FinCouleur.G, E.FinCouleur.B, 0.9f));
+				P.Texte(E.FinSousTitre.ToUpper(), T.X * 0.5f, 318.f * S, 20.f * S, FLinearColor(1.f, 1.f, 1.f, 0.75f), "BoldCondensed", 1);
+				P.Texte(E.FinTitre, T.X * 0.5f, 352.f * S, 64.f * S, E.FinCouleur, "BoldCondensed", 1);
+				P.Texte(E.FinLigne, T.X * 0.5f, 452.f * S, 20.f * S, Blanc, "Regular", 1);
+				if (!E.FinLigne2.IsEmpty())
+				{
+					P.Texte(E.FinLigne2, T.X * 0.5f, 488.f * S, 22.f * S, FLinearColor(0.91f, 0.73f, 0.29f, 1.f), "Bold", 1);
+				}
+				P.Boite(XC(560.f), 532.f * S, 480.f * S, 3.f * S, FLinearColor(E.FinCouleur.R, E.FinCouleur.G, E.FinCouleur.B, 0.9f));
+				return Couche;
+			}
 			// ---------------------------------------------------------------- banc d'essai du corps : le réglage de saut en service (haut à gauche)
 			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageCorps.IsEmpty())
 			{
@@ -1163,6 +1178,57 @@ void UHotPointInterfaceJeu::Retirer()
 	Etat.bValide = false;
 }
 
+bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
+{
+	Etat.bEcranFin = false;
+	const UHotPointPartie* Partie = UHotPointPartie::Get(GetWorld());
+	const AHotPointPartieJoueur* Canal = (Partie && PC && PC->PlayerState) ? Partie->GetCanal(PC->PlayerState) : nullptr;
+	if (!Canal)
+	{
+		return false;
+	}
+	auto Pluriel = [](int32 N, const TCHAR* Mot) { return FString::Printf(TEXT("%d %s%s"), N, Mot, N > 1 ? TEXT("s") : TEXT("")); };
+	const FLinearColor Or(0.91f, 0.73f, 0.29f, 1.f);
+	if (Canal->ABilan())
+	{
+		// le bilan de 45:00 (ou de la fin plus tôt), envoyé par le serveur (UHotPointCompteurPartie) : qui gagne et pourquoi (M3)
+		const FHotPointBilanPartie& B = Canal->GetBilan();
+		Etat.FinTitre = B.Gagnant == EHotPointEquipe::Police ? TEXT("VICTOIRE DE LA POLICE")
+			: B.Gagnant == EHotPointEquipe::Bandit ? TEXT("VICTOIRE DES VOLEURS") : TEXT("ÉGALITÉ");
+		Etat.FinCouleur = B.Gagnant == EHotPointEquipe::Police ? FLinearColor(0.42f, 0.70f, 1.f, 1.f)
+			: B.Gagnant == EHotPointEquipe::Bandit ? FLinearColor(1.f, 0.35f, 0.30f, 1.f) : Or;
+		Etat.FinSousTitre = TEXT("FIN DE LA PARTIE");
+		Etat.FinLigne = FString::Printf(TEXT("Butin des voleurs : %d $   ·   Saisi par la police : %d $   ·   %s"),
+			B.DollarsVoleurs, B.DollarsPolice, *Pluriel(B.ArrestationsConfirmees, TEXT("arrestation")));
+		Etat.FinLigne2.Reset();
+		for (const FHotPointLigneBilan& L : B.Lignes)
+		{
+			if (L.Joueur == PC->PlayerState)
+			{
+				Etat.FinLigne2 = L.Camp == EHotPointEquipe::Police
+					? FString::Printf(TEXT("Toi : %d $ saisis, %s"), L.Dollars, *Pluriel(L.Arrestations, TEXT("arrestation")))
+					: FString::Printf(TEXT("Toi : %d $ mis à l'abri"), L.Dollars);
+			}
+		}
+		Etat.bEcranFin = true;
+		return true;
+	}
+	if (Canal->GetEtatVie() == EHotPointEtatVie::HorsPartie)
+	{
+		// le bouclage de 44:00 (GD §19 : voleurs seulement) : hors de la partie, ce qu'il porte est saisi (M1), il attend le bilan
+		Etat.FinTitre = TEXT("ARRÊTÉ PAR L'ARMÉE");
+		Etat.FinCouleur = Or;
+		Etat.FinSousTitre = TEXT("Le bouclage t'a pris : tu es hors de la partie");
+		Etat.FinLigne = TEXT("Ce que tu portais est saisi par la police (ta poche sûre est gardée)");
+		const float Reste = HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan) - Partie->GetHeurePartieS();
+		const int32 R = FMath::Max(0, FMath::CeilToInt32(Reste));
+		Etat.FinLigne2 = FString::Printf(TEXT("Bilan de la partie dans %d:%02d"), R / 60, R % 60);
+		Etat.bEcranFin = true;
+		return true;
+	}
+	return false;
+}
+
 void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 {
 	const ULocalPlayer* Joueur = GetLocalPlayer();
@@ -1177,8 +1243,16 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 		Voiture = Pion;
 		Pion = UHotPointPackJoueur::JoueurAuVolant(Voiture);
 	}
+	// 01.9 : arrêté par l'armée du bouclage, ou partie finie : l'écran de fin, même sans personnage (le joueur est spectateur)
+	const bool bEcranFin = RemplirEcranFin(PC);
 	if (!Pion || !UHotPointPackJoueur::EstPionDeLaBase(Pion))
 	{
+		if (bEcranFin)
+		{
+			Poser();
+			Etat.bValide = true;
+			return;
+		}
 		Retirer();      // notre personnage de base et les voitures conduites par lui gardent leur interface à eux
 		return;
 	}

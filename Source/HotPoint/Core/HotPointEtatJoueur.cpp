@@ -90,7 +90,14 @@ void AHotPointEtatJoueur::ServeurDefinirReperage(float NouveauReperage, const FV
 	ServeurDefinirReperage(NouveauReperage);
 	if (HasAuthority())
 	{
+		// l'état du joueur part environ une fois par seconde : quand le policier qui le repère a bougé de plus de 3 m, tout de suite
+		// (la flèche autour du viseur suit le policier qui court ; rien n'est envoyé tant que personne ne le repère)
 		SourceReperage = Source;
+		if (NouveauReperage > 0.f && FVector::DistSquared(SourceEnvoyee, Source) > FMath::Square(300.f))
+		{
+			SourceEnvoyee = Source;
+			ForceNetUpdate();
+		}
 	}
 }
 

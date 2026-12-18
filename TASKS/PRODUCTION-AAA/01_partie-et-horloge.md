@@ -427,3 +427,23 @@ Note du 16/11 : les textes 2, 11 et 15 gardent le départ « dès 35:00 » (L1) 
 - **Trois questions** : abus : valider plus tôt que 10 s est impossible (serveur) ; un client qui valide pour un autre ne peut pas (le canal n'appartient qu'à lui) ; perdant : il choisit quand revenir entre 10 et 20 s ; identité : rythme tenu, aucune attente morte.
 - **État (09/12, 22 h)** : code écrit, **pas encore compilé** (le créateur jouait : rien de lourd sur le PC) ; essai réseau à faire sur le port 17777 (`essai_serveur_dedie.ps1 -Deroule retour -Dossier retour -Retard 100 -Pertes 1 -Port 17777`), qui échoue désormais si le serveur reçoit un autre nombre de joueurs que prévu.
 - **VERT (09/12, 22 h 50)** (serveur dédié + 2 clients, 100 ms / 1 %, port 17777, 2 joueurs sur 2 (`Saved/Claude/TJ1/retour`, 09/12 22 h 50)) : « Valider » à t+50 **refusé** pour les deux joueurs (pas sur l'écran) ; à t+68 **accepté** pour le joueur abattu (« à 129,8 s, écran ouvert à 113,1 s, valide dès 123,1 s ») et retour **immédiat** (16,7 s après l'ouverture au lieu de 20) ; le joueur debout : refusé.
+
+## (r) J2, `01.9` — bouclage et fin, vus dans le vrai jeu (18/12, Claude chef)
+
+**Méthode** : les règles (bouclage 44:00, fin 45:00, bilan, militaires) étaient déjà écrites par l'atelier B ; d'abord **mesurer** ce qui se passe dans le vrai jeu (serveur dédié + 2 clients, 100 ms / 1 %), puis corriger seulement ce qui casse. Nouveau déroulé réseau `fin` (55) : à t+10 le 1er joueur devient policier et la partie passe à 43:55 ; sonde `Tools/joueur/controle_dedie_fin.py` (captures toutes les 5 s jusqu'à +97 s).
+
+**Mesure avant** (`Saved/Claude/TJ1/fin0109`) : annonce « BOUCLAGE » chez les deux clients, militaires arrivés, bilan envoyé à 45:00 ; mais **trois défauts** :
+1. l'armée a aussi arrêté le **policier** (`arrete_police` = 1 dans `Data/PoliceForces.csv`, d'après GD §1) alors que la décision du créateur (GD §19, 16/11, question 7) dit « n'arrête que les voleurs » ; §19 est postérieur, il l'emporte ;
+2. le voleur arrêté perdait toute l'interface (plus de personnage : l'écran se retirait) et voyait le sol, sans savoir pourquoi ;
+3. à 45:00, aucun écran de bilan : sol vide.
+
+**Corrigé** :
+1. `arrete_police` = 0 (CSV et table livrée `DT_PoliceForces` refaite par `Atelier.CreerTablesPolice`) ; l'essai `HotPoint.Police…` attend 0 et cite §19.
+2. et 3. **Écran de fin** plein, noir et or (direction artistique), dessiné même sans personnage (`UHotPointInterfaceJeu::RemplirEcranFin`) : « ARRÊTÉ PAR L'ARMÉE · Le bouclage t'a pris : tu es hors de la partie · Ce que tu portais est saisi par la police (ta poche sûre est gardée) · Bilan de la partie dans m:ss » ; puis au bilan : « FIN DE LA PARTIE · VICTOIRE DE LA POLICE / DES VOLEURS / ÉGALITÉ · butin des voleurs, saisi par la police, arrestations · Toi : … ». C'est une version simple : les vrais écrans de fin (podium, XP, retour au salon) restent `01.11` et `06.8`.
+
+**Trois questions** : *abus* — aucun : l'écran ne montre que ce que le serveur a décidé ; *perdant* — le voleur pris au bouclage sait tout de suite pourquoi et ce qu'il perd, au lieu d'un écran vide ; *identité* — la dernière minute garde sa menace (*Tarkov* : « MIA », l'écran dit clairement qu'on n'est pas sorti).
+
+**Mesure après** (`Saved/Claude/TJ1/fin0109b`) : seul le voleur est arrêté au bouclage ; ses écrans « ARRÊTÉ PAR L'ARMÉE » (compte à rebours) puis « ÉGALITÉ » regardés ; le policier voit le bilan.
+
+**Pas vérifié / reste** : à 45:00 le serveur fige encore tout le monde (« arrêté par la fin de la partie », policier compris, à genoux) : sans effet visible derrière l'écran du bilan ; la caméra du spectateur reste au ras du sol (cachée par l'écran) ; pas de bouton « Rejouer » ni de retour au salon (`01.16`).
+- **Aussi corrigé (essais du 18/12)** : les militaires marchaient à 450 cm/s, soit 90 % du sprint du nouveau joueur (500, depuis le 14/12) ; la règle du poursuivant invincible est 70 à 85 % (on lui échappe tant qu'on a de l'endurance : *Mr. X*, RE2) : **400 cm/s (80 %)**, `T07s.Tables` vert. La place du policier qui repère (03.5) part tout de suite quand il a bougé de plus de 3 m (l'état du joueur ne part sinon qu'une fois par seconde) ; `T07a.Reseau` compare la place chez l'invité à celle du serveur. Essais : 101/103 puis T07a + T07s + Police 14/14 deux fois.

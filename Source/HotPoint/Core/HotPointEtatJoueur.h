@@ -80,6 +80,8 @@ private:
 
 	UPROPERTY(Replicated)
 	FVector_NetQuantize SourceReperage = FVector::ZeroVector;
+	/** Serveur : la place du repérage envoyée la dernière fois de force (ForceNetUpdate au-delà de 3 m) */
+	FVector SourceEnvoyee = FVector::ZeroVector;
 
 	UPROPERTY(Replicated)
 	bool bArme = false;

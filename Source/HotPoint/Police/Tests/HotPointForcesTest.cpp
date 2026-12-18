@@ -561,7 +561,7 @@ bool FHotPointT07sTablesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Fin à 45:00 (GD §1)"), Militaire.fin_partie_s, 2700.f);
 	TestEqual(TEXT("Militaires : arrêtent à moins de 3 m (GD §1)"), Militaire.arret_distance_m, 3.f);
 	TestEqual(TEXT("Militaires : pendant 2 s (GD §1)"), Militaire.arret_duree_s, 2.f);
-	TestEqual(TEXT("Militaires : arrêtent aussi les policiers (GD §1)"), Militaire.arrete_police, 1);
+	TestEqual(TEXT("Militaires : n'arrêtent que les voleurs (GD §19, décision du créateur du 16/11, question 7)"), Militaire.arrete_police, 0);
 	TestEqual(TEXT("Militaires : ne peuvent pas être vaincus (GD §1)"), Militaire.intouchable, 1);
 	FHotPointLigneJoueur Joueur;
 	if (TestTrue(TEXT("Ligne JOUEUR"), HotPointTableJoueur::Trouver(Joueur)))

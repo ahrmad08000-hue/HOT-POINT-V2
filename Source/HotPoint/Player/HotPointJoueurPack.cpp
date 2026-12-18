@@ -2445,6 +2445,21 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 			E->ServeurDefinirReperage(0.6f, Joueurs[1]->GetActorLocation() + Joueurs[1]->GetActorRightVector() * 600.f);
 		}
 	}
+	// 01.9 / 01.10 (18/12) : déroulé 55 : à t+10 le 1er joueur devient policier et la partie est mise à 43:55 : bouclage (44:00) puis
+	// fin (45:00) vus par les deux clients (le 2e est voleur, libre)
+	if (Deroule == 55 && T >= 10.0 && !bJournalGilet && Joueurs.Num() >= 2)
+	{
+		bJournalGilet = true;
+		if (AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Joueurs[0]))
+		{
+			E->ServeurDefinirEquipe(EHotPointEquipe::Police);
+		}
+		if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
+		{
+			Partie->ServeurAllerA(43.f * 60.f + 55.f);
+		}
+		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : FIN %s devient POLICIER, partie mise a 43:55 (t+%.1f)"), *Joueurs[0]->GetName(), T);
+	}
 	if (Deroule == 53 && T >= 20.0 && !bJournalGilet && Joueurs.Num() >= 2)
 	{
 		bJournalGilet = true;
