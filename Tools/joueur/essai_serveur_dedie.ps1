@@ -19,6 +19,7 @@ function Lancer([string]$Role) {
     if ($Deroule -eq "menottes" -and $Role -ne "dedie") { $retarde = $Role }
     if ($Deroule -eq "plaquage" -and $Role -ne "dedie") { $retarde = $Role }
     if (($Deroule -eq "vol" -or $Deroule -eq "perte" -or $Deroule -eq "reanimation") -and $Role -ne "dedie") { $retarde = $Role }
+    if ($Deroule -eq "superette" -and $Role -ne "dedie") { $retarde = $Role } # 04.5
     if ($Deroule -eq "sac" -and $Role -ne "dedie") { $retarde = $Role }
     if ($Deroule -eq "reapparition" -and $Role -ne "dedie") { $retarde = $Role }
     if ($Deroule -eq "reapparition_police" -and $Role -ne "dedie") { $retarde = $Role }
@@ -104,6 +105,11 @@ function Lancer([string]$Role) {
         # 07.24 (07/12) : l ecran d entree en partie, mesure par le jeu ; le 2e joueur devient policier a t+5 (deroule 4) ; sonde controle_dedie_entree.py
         $sonde = "controle_dedie_entree"
         if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 4") | Where-Object { $_ }) -join ", " }
+    }
+    # 04.5 : les deux clients jouent dans la vraie carte, sur les horaires du serveur.
+    if ($Deroule -eq "superette") {
+        $sonde = "controle_dedie_superette"
+        if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 60") | Where-Object { $_ }) -join ", " }
     }
     if ($Deroule -eq "ecrans") {
         # 03.4 / 03.5 (17/12) : ecrans du policier (recherches en ville, alarme en grand) et du voleur (posture, oubli, arc de reperage) ; deroule 54 ; sonde controle_dedie_ecrans.py
@@ -220,3 +226,9 @@ if ($arrives -ne $Joueurs) { "ECHEC : le serveur a recu $arrives joueur(s) au li
 else { "joueurs recus par le serveur : $arrives sur $Joueurs prevus (port $Port)" }
 $n = 0
 Get-ChildItem "$r\Saved\Screenshots" -Recurse -File -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $debut } | Sort-Object LastWriteTime | ForEach-Object { $n++; Move-Item $_.FullName "$d\ecran_$n.png" -Force }
+
+# 04.5 : un seul critère de sortie, contrôlé sur les trois journaux.
+if ($Deroule -eq "superette") {
+    python -I -B "$PSScriptRoot\bilan_superette.py" "$d"
+    if ($LASTEXITCODE -ne 0) { throw "Echec du parcours superette" }
+}
