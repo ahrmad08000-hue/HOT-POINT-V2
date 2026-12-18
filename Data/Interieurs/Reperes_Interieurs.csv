@@ -204,7 +204,7 @@ SUPERETTE_1,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit p
 SUPERETTE_1,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_1,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_1,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
-SUPERETTE_1,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_1,SUPERETTE,PORTE_SERVICE,-3.600,-3.780,0.000,180.0,04.5 passage entre la réserve et les frigos
 SUPERETTE_1,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_1,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_1,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
@@ -220,7 +220,7 @@ SUPERETTE_2,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit p
 SUPERETTE_2,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_2,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_2,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
-SUPERETTE_2,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_2,SUPERETTE,PORTE_SERVICE,-3.600,-3.780,0.000,180.0,04.5 passage entre la réserve et les frigos
 SUPERETTE_2,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_2,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_2,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
@@ -236,7 +236,7 @@ SUPERETTE_3,SUPERETTE,PRESENTOIR_4,2.800,1.600,1.000,90.0,S13 (11/11) : écrit p
 SUPERETTE_3,SUPERETTE,ENREGISTREUR,-2.800,5.100,0.950,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_3,SUPERETTE,COFFRE,-3.400,3.800,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_3,SUPERETTE,RESERVE,-3.400,-5.100,0.000,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
-SUPERETTE_3,SUPERETTE,PORTE_SERVICE,-3.600,-5.500,0.000,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+SUPERETTE_3,SUPERETTE,PORTE_SERVICE,-3.600,-3.780,0.000,180.0,04.5 passage entre la réserve et les frigos
 SUPERETTE_3,SUPERETTE,ARME_GERANT,0.600,5.600,0.980,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_3,SUPERETTE,BOUTON_ALARME,1.100,4.200,0.800,180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_3,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
