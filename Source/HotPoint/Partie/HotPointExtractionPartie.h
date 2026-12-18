@@ -99,6 +99,8 @@ public:
 	/** Le compteur en cours de ce groupe à ce point : temps fait [s] ; < 0 s'il n'y en a pas */
 	float GetFait(int32 Point, int32 Groupe) const;
 	bool EstEnPause(int32 Point, int32 Groupe) const;
+	/** T01 : un compteur tourne à ce point, quel que soit le groupe (la police l'apprend : « extraction en cours ») */
+	bool EstEnCours(int32 Point) const { return EnCours.ContainsByPredicate([Point](const FEnCours& E) { return E.Point == Point; }); }
 
 	/** Un groupe lance son compteur à ce point (la façon choisie l'annonce à sa manière) */
 	FHotPointSurExtractionPoint OnLancee;

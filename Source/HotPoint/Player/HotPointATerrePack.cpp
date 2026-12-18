@@ -14,6 +14,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Net/UnrealNetwork.h"
+#include "Partie/HotPointPartie.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointBlessure.h"
@@ -1088,7 +1089,11 @@ void UHotPointATerrePack::BornerVitesse()
 		return;
 	}
 	const bool bAuSol = S && S->EstATerre() && !S->EstMort();
-	if (!bAuSol)
+	// T01 étape 4 (01.12) : pendant les 20 s de mise en place, personne ne bouge (fiche 01 « Mise en place ») ; le moment est répliqué :
+	// le serveur et le joueur qui prédit appliquent la même borne, comme pour le ramper
+	const UHotPointPartie* Partie = UHotPointPartie::Get(this);
+	const bool bMiseEnPlace = Partie && Partie->GetMoment() == EHotPointMomentPartie::MiseEnPlace;
+	if (!bAuSol && !bMiseEnPlace)
 	{
 		if (bBorne)
 		{
@@ -1107,7 +1112,7 @@ void UHotPointATerrePack::BornerVitesse()
 	}
 	const UHotPointBlessure* B = Perso->FindComponentByClass<UHotPointBlessure>();
 	const FHotPointLigneArrestation& L = LigneArrestation();
-	Borne = VitesseRamper(B && B->EstFige(), B && B->EstSurLeDos(), L.blesse_ventre_cm_s, L.blesse_dos_cm_s);
+	Borne = bMiseEnPlace ? 0.f : VitesseRamper(B && B->EstFige(), B && B->EstSurLeDos(), L.blesse_ventre_cm_s, L.blesse_dos_cm_s);
 	Mouvement->MaxWalkSpeed = Borne;
 	Mouvement->MaxWalkSpeedCrouched = Borne;
 }

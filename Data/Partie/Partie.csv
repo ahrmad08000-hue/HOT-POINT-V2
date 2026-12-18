@@ -5,6 +5,8 @@ caler_forces,1,"1 : l'horloge de la partie recale l'état-major des forces (UHot
 annonce_rattrapage_s,5,"Après un saut d'horloge (AllerA) : seules les annonces des 5 dernières secondes sont dites"
 arrivee_fin_s,900,"Plus d'arrivée en cours de partie après 15:00"
 fin_tot_s,30,"Bilan 30 s après le dernier voleur en jeu (après 15:00)"
+nouvelle_partie_auto,1,"T01 (01.16, 18/12) : 1 = à la fermeture (46:00), le serveur recharge la carte pour une partie neuve ; ceux qui restent la rejouent (jeu seulement, jamais dans l'éditeur)"
+nouvelle_partie_s,2,"… 2 s après la fermeture (les résultats sont déjà écrits)"
 ecart_chrono_max_s,0.2,"Écart toléré entre deux écrans (essai réseau)"
 vies,4,"Vies par joueur et par partie, deux camps (créateur 15/11)"
 vies_voleur,1,"§9 bis (créateur 10/12) : le voleur n'a pas de vies : une seule, puis spectateur en attente de réanimation (Data/Reanimation.csv)"

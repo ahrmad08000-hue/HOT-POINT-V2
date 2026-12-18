@@ -186,6 +186,12 @@ private:
 	double HeureS = 0.0;
 	float Vitesse = 1.f;
 	bool bEnMarche = false;
+	/** T01 étape 4 (01.12) : carte de la ville sans joueur au départ du monde (serveur dédié) : la mise en place part au premier inscrit */
+	bool bDepartAuPremier = false;
+	/** T01 étape 4 (01.16) : la nouvelle partie demandée (une fois) après la fermeture */
+	bool bNouvellePartieDemandee = false;
+	/** Serveur : à la fermeture, recharge la carte pour une partie neuve (jeu seulement, pas dans l'éditeur ni les essais) */
+	void ServeurNouvellePartie();
 	double FinTotA = -1.0;
 	float HeureFinS = -1.f;
 	TSet<FName> AnnoncesFaites;

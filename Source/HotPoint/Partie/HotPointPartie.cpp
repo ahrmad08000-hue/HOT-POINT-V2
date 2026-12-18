@@ -2,6 +2,7 @@
 
 #include "EngineUtils.h"
 #include "Engine/World.h"
+#include "TimerManager.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -164,7 +165,17 @@ void UHotPointPartie::OnWorldBeginPlay(UWorld& Monde)
 	{
 		if (C.TrimStartAndEnd().Equals(Carte, ESearchCase::IgnoreCase))
 		{
-			ServeurDemarrer();
+			// T01 étape 4 (01.12) : sur un serveur dédié, personne n'est là au départ du monde : la mise en place de 20 s attend le
+			// premier joueur (elle sert aussi à laisser charger les autres), sinon elle passait avant toute arrivée
+			if (Joueurs.Num() > 0)
+			{
+				ServeurDemarrer();
+			}
+			else
+			{
+				bDepartAuPremier = true;
+				UE_LOG(LogHotPoint, Display, TEXT("Partie : départ à l'arrivée du premier joueur"));
+			}
 			break;
 		}
 	}
@@ -415,7 +426,38 @@ void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 		bEnMarche = false;
 		UE_LOG(LogHotPoint, Display, TEXT("Partie : fermée"));
 		PublierEtat();
+		// T01 étape 4 (01.16) : serveur remis à neuf : la carte est rechargée pour une nouvelle partie ; ceux qui restent la rejouent
+		// (résultats déjà écrits par UHotPointResultatsPartie à la fermeture). Un peu après, pour laisser partir les derniers envois.
+		const float ApresS = HotPointPartieDonnees::Reglage(TEXT("nouvelle_partie_s"), 2.f);
+		if (UWorld* Monde = GetWorld(); Monde && HotPointPartieDonnees::Reglage(TEXT("nouvelle_partie_auto"), 1.f) > 0.f)
+		{
+			FTimerHandle H;
+			Monde->GetTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(this, [this]() { ServeurNouvellePartie(); }), FMath::Max(0.1f, ApresS), false);
+		}
 	}
+}
+
+void UHotPointPartie::ServeurNouvellePartie()
+{
+	UWorld* Monde = GetWorld();
+	if (!EstServeur() || !Monde || bNouvellePartieDemandee)
+	{
+		return;
+	}
+	// jamais dans l'éditeur (PIE) ni dans les essais automatiques : un rechargement y casserait la session ; dans le jeu seulement
+	if (Monde->WorldType != EWorldType::Game)
+	{
+		UE_LOG(LogHotPoint, Display, TEXT("Partie : nouvelle partie non lancée (monde %d, pas un jeu)"), static_cast<int32>(Monde->WorldType));
+		return;
+	}
+	bNouvellePartieDemandee = true;
+	FString Url = Monde->GetOutermost()->GetName();
+	if (Monde->GetNetMode() == NM_ListenServer)
+	{
+		Url += TEXT("?listen");
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("Partie : nouvelle partie : la carte %s est rechargée"), *Url);
+	Monde->ServerTravel(Url);
 }
 
 void UHotPointPartie::ChangerMoment(EHotPointMomentPartie Nouveau)
@@ -660,6 +702,11 @@ void UHotPointPartie::ServeurInscrire(APlayerController* Controleur)
 	if (bRetour)
 	{
 		OnCampDefini.Broadcast(PS);
+	}
+	if (bDepartAuPremier)
+	{
+		bDepartAuPremier = false;
+		ServeurDemarrer();
 	}
 }
 

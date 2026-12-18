@@ -25,6 +25,16 @@ class UMaterialInstanceDynamic;
 class UUserWidget;
 class APawn;
 
+/** T01 : un point d'extraction ouvert à l'écran (place : part de l'écran ; au bord s'il est hors champ) */
+struct FHotPointMarqueExtraction
+{
+	FString Texte;
+	FString Detail;
+	FVector2f Position = FVector2f(0.5f, 0.5f);
+	bool bZone = false;
+	bool bEnCours = false;
+};
+
 /** Tout ce que l'interface affiche, à un instant ; rempli par l'adaptateur de la base du joueur */
 struct FHotPointEtatInterface
 {
@@ -197,6 +207,13 @@ struct FHotPointEtatInterface
 	 *  [radians, 0 devant, positif à droite] */
 	float Reperage = 0.f;
 	float ReperageAngle = 0.f;
+	/** T01 (18/12) : les points d'extraction ouverts (voleur : place exacte ; police : zone) et sa barre de 30 s (ExtrFait < 0 : aucune) */
+	TArray<FHotPointMarqueExtraction> Extractions;
+	float ExtrFait = -1.f;
+	float ExtrDuree = 30.f;
+	bool bExtrPause = false;
+	bool bExtrFini = false;
+	FString ExtrNom;
 	/** 01.9 (18/12) : l'écran plein de la fin pour ce joueur : arrêté par l'armée du bouclage (hors de la partie), puis le bilan de
 	 *  45:00 ; il se dessine même sans personnage (le joueur arrêté est spectateur) et cache tout le reste */
 	bool bEcranFin = false;
@@ -204,6 +221,14 @@ struct FHotPointEtatInterface
 	FString FinSousTitre;
 	FString FinLigne;
 	FString FinLigne2;
+	/** T01 (06.8) : son XP de la partie et son niveau (feuille du serveur, à lui seul) */
+	FString FinLigne3;
+	/** T01 étape 4 (01.16) : « NOUVELLE PARTIE DANS 0:45 · ÉCHAP : QUITTER » sous le bilan */
+	FString FinBas;
+	/** T01 étape 4 (01.12) : la mise en place de 20 s : le compte à rebours et les 3 plus recherchés présents (envoyés aux deux camps) */
+	bool bMiseEnPlace = false;
+	FString MiseCompte;
+	TArray<FString> MiseRecherches;
 	FLinearColor FinCouleur = FLinearColor::White;
 	/** 03.4 / 07.12 (police) : les recherchés en ville (nombre, 3 noms au plus) ; l'alarme d'un lieu, en grand, quelques secondes */
 	bool bPolice = false;

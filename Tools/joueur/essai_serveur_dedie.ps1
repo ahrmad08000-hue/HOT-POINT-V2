@@ -110,6 +110,11 @@ function Lancer([string]$Role) {
         $sonde = "controle_dedie_fin"
         if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 55") | Where-Object { $_ }) -join ", " }
     }
+    if ($Deroule -eq "extraction") {
+        # T01 (18/12) : depart d extraction de 10:00 dans le vrai jeu (points ouverts, barre, pause par le policier, depot) ; deroule 56 ; sonde controle_dedie_extraction.py
+        $sonde = "controle_dedie_extraction"
+        if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 56") | Where-Object { $_ }) -join ", " }
+    }
     if ($Deroule -eq "ecrans") {
         # 03.4 / 03.5 (17/12) : ecrans du policier (recherches en ville, alarme en grand) et du voleur (posture, oubli, arc de reperage) ; deroule 54 ; sonde controle_dedie_ecrans.py
         $sonde = "controle_dedie_ecrans"
@@ -220,7 +225,8 @@ if ($pidServeur) {
 foreach ($p in $miens) { if (Get-Process -Id $p -ErrorAction SilentlyContinue) { Stop-Process -Id $p -Force } }
 "essai fini apres $([int]((Get-Date) - $debut).TotalSeconds) s ; processus lances et fermes : $($miens -join ', ')"
 # 09/12 : le serveur doit avoir recu exactement nos joueurs ; sinon un client etranger s est melange a l essai : ECHEC
-$arrives = if (Test-Path $js) { @(Select-String -Path $js -Pattern "Join succeeded").Count } else { 0 }
+# T01 (18/12) : apres une nouvelle partie (carte rechargee, 01.16), les memes clients se reconnectent : on compte les noms differents
+$arrives = if (Test-Path $js) { @(Select-String -Path $js -Pattern "Join succeeded: (.+)$" | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() } | Sort-Object -Unique).Count } else { 0 }
 if ($arrives -ne $Joueurs) { "ECHEC : le serveur a recu $arrives joueur(s) au lieu de $Joueurs (port $Port) : essai inutilisable"; $global:LASTEXITCODE = 1 }
 else { "joueurs recus par le serveur : $arrives sur $Joueurs prevus (port $Port)" }
 $n = 0

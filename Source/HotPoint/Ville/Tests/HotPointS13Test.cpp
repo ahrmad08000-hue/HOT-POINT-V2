@@ -92,7 +92,8 @@ bool FHotPointS13TablesTest::RunTest(const FString& Parametres)
 	TSet<FName> TypesVille;
 	for (const TArray<FString>& L : HotPointS13Essais::LireCsv(TEXT("Data/Lieux.csv")))
 	{
-		if (L.Num() > 2 && L[2] == TEXT("L_VilleNeuve"))
+		// T01 (18/12) : les points d'extraction sont des lieux de la ville neuve, pas des commerces (ni comportement ni intérieur)
+		if (L.Num() > 2 && L[2] == TEXT("L_VilleNeuve") && L[1] != TEXT("EXTRACTION"))
 		{
 			TypesVille.Add(FName(*L[1]));
 		}

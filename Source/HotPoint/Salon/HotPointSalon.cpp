@@ -1,6 +1,7 @@
 // Le salon d'un joueur : voir HotPointSalon.h
 
 #include "Salon/HotPointSalon.h"
+#include "Progression/HotPointProgression.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -52,6 +53,8 @@ void UHotPointSalon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME_CONDITION(UHotPointSalon, NiveauPolice, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, ArgentSale, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, ArgentPropre, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointSalon, XpVoleur, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointSalon, XpPolice, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Reserve, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Choix, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, ClesGarage, COND_OwnerOnly);
@@ -696,11 +699,30 @@ void UHotPointSalon::ServeurDefinirNiveau(bool bPolice, int32 Niveau)
 	}
 }
 
+void UHotPointSalon::ServeurEcrireFinDePartie(bool bPolice, int32 Xp, int32 Dollars)
+{
+	if (!GetOwner() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	int64& XpCamp = bPolice ? XpPolice : XpVoleur;
+	int32& NiveauCamp = bPolice ? NiveauPolice : NiveauVoleur;
+	// un profil d'avant l'XP (niveau donné sans XP) part du bas de son niveau : on ne redescend jamais
+	XpCamp = FMath::Max<int64>(XpCamp, HotPointProgression::XpPourNiveau(NiveauCamp)) + FMath::Max(0, Xp);
+	NiveauCamp = FMath::Clamp(FMath::Max(NiveauCamp, HotPointProgression::Niveau(XpCamp)), 1, 100);
+	(bPolice ? ArgentPropre : ArgentSale) += FMath::Max(0, Dollars);
+	UE_LOG(LogHotPoint, Display, TEXT("Profil : %s %s +%d XP (%lld, niveau %d), +%d $ %s"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"),
+		bPolice ? TEXT("police") : TEXT("voleur"), Xp, XpCamp, NiveauCamp, Dollars, bPolice ? TEXT("propres") : TEXT("sales"));
+	ServeurSauver();
+}
+
 void UHotPointSalon::ServeurProfilNeuf()
 {
 	NiveauVoleur = NiveauPolice = FMath::Max(1, FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("niveau_depart"), 1.f)));
 	ArgentSale = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("argent_sale_depart"), 0.f));
 	ArgentPropre = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("argent_propre_depart"), 500.f));
+	XpVoleur = HotPointProgression::XpPourNiveau(NiveauVoleur);
+	XpPolice = HotPointProgression::XpPourNiveau(NiveauPolice);
 	Reserve.Reset();
 	Choix = FHotPointChoixSalon();
 	bDepartDemande = false;
@@ -774,6 +796,9 @@ bool UHotPointSalon::ServeurCharger()
 		return false;
 	}
 	Sauvegarde->LoadActorFromRecord(Etat, Fichier->PlayerData.PlayerStateData);
+	// T01 (18/12) : la preuve, d'une partie à l'autre, que le profil écrit à la fin est relu
+	UE_LOG(LogHotPoint, Display, TEXT("Profil : %s lu : voleur niveau %d (%lld XP), police niveau %d (%lld XP), %d $ sales, %d $ propres"),
+		*Case, NiveauVoleur, XpVoleur, NiveauPolice, XpPolice, ArgentSale, ArgentPropre);
 	bProfilLu = true;
 	bApplique = false;
 	return true;

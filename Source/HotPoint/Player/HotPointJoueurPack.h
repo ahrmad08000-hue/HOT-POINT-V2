@@ -1032,6 +1032,9 @@ private:
 	bool bJournalMort = false;
 	bool bJournalVoiture = false;
 	bool bJournalGilet = false;
+	/** T01 : déroulé 56 (extraction de 10:00) : étape faite */
+	int32 EtapeExtraction = 0;
+	int32 EtapeMiseEnPlace = 0;
 	/** 02.6 à 02.9, déroulé « à terre » (7) */
 	bool bJournalATerreLoin = false;
 	float JournalATerreProchain = 0.f;

@@ -71,6 +71,8 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/GameModeBase.h"
+#include "Partie/HotPointDepartsExtraction.h"
+#include "Partie/HotPointExtractionPartie.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Partie/HotPointReapparitionPartie.h"
@@ -1468,6 +1470,12 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 		// le chronometre commun aux trois machines part 12 s plus tard (le temps que les clients finissent de charger) : les clients
 		// lisent cette ligne dans le journal du serveur et comptent sur l'heure du serveur (repliquee par l'etat de la partie)
 		JournalDepuis = Monde->GetTimeSeconds() + 12.0;
+		// T01 étape 4 (01.12) : la mise en place part maintenant à l'arrivée du premier joueur ; les déroulés la sautent (elle gèle les pas
+		// et refuse les tirs), sauf celui de l'extraction (56) qui l'essaie à t+0
+		if (UHotPointPartie* Partie = UHotPointPartie::Get(this); Partie && Deroule != 56 && Partie->GetMoment() == EHotPointMomentPartie::MiseEnPlace)
+		{
+			Partie->ServeurAllerA(0.f);
+		}
 		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : DEPART : deux joueurs de la base presents (mode reseau %d : 1 = serveur dedie, 2 = serveur en ecoute) ; t+0 a l'heure du serveur %.2f"),
 			static_cast<int32>(Monde->GetNetMode()), JournalDepuis);
 	}
@@ -2459,6 +2467,102 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 			Partie->ServeurAllerA(43.f * 60.f + 55.f);
 		}
 		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : FIN %s devient POLICIER, partie mise a 43:55 (t+%.1f)"), *Joueurs[0]->GetName(), T);
+	}
+	// ---------------------------------------------------------------- 01.7 à 01.16 (T01, Claude chef, 18/12)
+	// Déroulé 56 : le départ d'extraction de 10:00 dans le vrai jeu. t+10 : le 1er joueur devient policier, le voleur porte 1 500 $,
+	// la partie passe à 9:56 ; t+16 : le voleur est posé sur le premier point ouvert (le serveur l'a tiré à 10:00) ; t+30 : le policier
+	// arrive à 20 m, en vue (pause) ; t+42 : il repart (le compteur reprend) ; le butin est déposé à la fin des 30 s.
+	// Étape 4 (01.12), même déroulé : t+0, la partie est remise à 8 s du départ (mise en place) ; t+3 : le serveur vérifie que personne
+	// ne peut avancer (vitesse bornée à 0) et refuse un tir ; la sonde photographie l'écran de départ à t+2.
+	if (Deroule == 56 && Joueurs.Num() >= 2 && EtapeMiseEnPlace < 2)
+	{
+		UHotPointPartie* Partie = UHotPointPartie::Get(this);
+		if (T >= 0.0 && EtapeMiseEnPlace == 0 && Partie)
+		{
+			EtapeMiseEnPlace = 1;
+			Partie->ServeurAllerA(-8.f);
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : MISE EN PLACE remise a -0:08 (t+%.1f)"), T);
+		}
+		if (T >= 3.0 && EtapeMiseEnPlace == 1 && Partie)
+		{
+			EtapeMiseEnPlace = 2;
+			const ACharacter* P0 = Cast<ACharacter>(Joueurs[0]);
+			const float Vitesse = P0 && P0->GetCharacterMovement() ? P0->GetCharacterMovement()->MaxWalkSpeed : -1.f;
+			UHotPointTirPack* Tir = UHotPointTirPack::De(Joueurs[1]);
+			const bool bTir = Tir && Tir->ServeurTirer(Joueurs[1]->GetActorLocation() + FVector(0.0, 0.0, 60.0), Joueurs[1]->GetActorForwardVector());
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : MISE EN PLACE moment %s, vitesse max %.0f cm/s, tir %s (t+%.1f)"),
+				*HotPointPartie::NomMoment(Partie->GetMoment()).ToString(), Vitesse, bTir ? TEXT("ACCEPTE") : TEXT("refuse"), T);
+		}
+	}
+	if (Deroule == 56 && Joueurs.Num() >= 2)
+	{
+		APawn* Voleur = Joueurs[1];
+		APawn* Flic = Joueurs[0];
+		const UHotPointDepartsExtraction* Departs = UHotPointDepartsExtraction::Get(this);
+		const UHotPointExtractionPartie* Extr = UHotPointExtractionPartie::Get(this);
+		const FHotPointPointExtraction* Cible = (Departs && Extr && Departs->GetOuverts().Num() > 0 && Extr->GetPoints().IsValidIndex(Departs->GetOuverts()[0].Point))
+			? &Extr->GetPoints()[Departs->GetOuverts()[0].Point] : nullptr;
+		if (T >= 10.0 && EtapeExtraction == 0)
+		{
+			EtapeExtraction = 1;
+			if (AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Flic))
+			{
+				E->ServeurDefinirEquipe(EHotPointEquipe::Police);
+			}
+			if (UHotPointSac* Sac = UHotPointSac::De(Voleur))
+			{
+				FHotPointContenuSac C = Sac->GetContenu();
+				C.Argent = 1500;
+				Sac->ServeurDefinirContenu(C);
+			}
+			if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
+			{
+				Partie->ServeurAllerA(9.f * 60.f + 56.f);
+			}
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION %s policier, %s porte 1500 $, partie a 9:56 (t+%.1f)"), *Flic->GetName(), *Voleur->GetName(), T);
+		}
+		if (T >= 16.0 && EtapeExtraction == 1 && Cible)
+		{
+			EtapeExtraction = 2;
+			Voleur->TeleportTo(Cible->Centre + FVector(150.0, 0.0, 120.0), Voleur->GetActorRotation());
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION %s pose au point %s (t+%.1f)"), *Voleur->GetName(), *Cible->Nom.ToString(), T);
+		}
+		if (T >= 30.0 && EtapeExtraction == 2 && Cible)
+		{
+			EtapeExtraction = 3;
+			const FVector Ici = Cible->Centre + FVector(-2000.0, 0.0, 120.0);
+			Flic->TeleportTo(Ici, (Cible->Centre - Ici).Rotation());
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION policier a 20 m du point (t+%.1f)"), T);
+		}
+		if (T >= 42.0 && EtapeExtraction == 3 && Cible)
+		{
+			EtapeExtraction = 4;
+			Flic->TeleportTo(Cible->Centre + FVector(20000.0, 0.0, 300.0), Flic->GetActorRotation()); // vers la ville (à l'ouest du port : la mer)
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION policier reparti a 200 m (t+%.1f)"), T);
+		}
+	}
+	if (Deroule == 56 && Joueurs.Num() >= 1)
+	{
+		// t+52 : la partie passe à 44:52 : fin à 45:00 (le butin de 1 500 $ fait gagner les voleurs), bilan, XP et profil écrits
+		if (T >= 52.0 && EtapeExtraction == 4)
+		{
+			EtapeExtraction = 5;
+			if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
+			{
+				Partie->ServeurAllerA(44.f * 60.f + 52.f);
+			}
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION partie mise a 44:52 : fin et bilan (t+%.1f)"), T);
+		}
+		// t+64 : la partie passe à 45:56 : fermeture à 46:00, puis la carte est rechargée pour une nouvelle partie (01.16)
+		if (T >= 64.0 && EtapeExtraction == 5)
+		{
+			EtapeExtraction = 6;
+			if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
+			{
+				Partie->ServeurAllerA(45.f * 60.f + 56.f);
+			}
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION partie mise a 45:56 : fermeture et nouvelle partie (t+%.1f)"), T);
+		}
 	}
 	if (Deroule == 53 && T >= 20.0 && !bJournalGilet && Joueurs.Num() >= 2)
 	{
@@ -4213,6 +4317,11 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		UE_CLOG(!bJournal, LogHotPoint, Verbose, TEXT("Tir de la base de %s refusé : %s"), *Tireur->GetName(), *Raison);
 		return false;
 	};
+	// T01 étape 4 (01.12) : pendant la mise en place, personne ne tire (le serveur refuse ; fiche 01 « Mise en place »)
+	if (const UHotPointPartie* Partie = UHotPointPartie::Get(this); Partie && Partie->GetMoment() == EHotPointMomentPartie::MiseEnPlace)
+	{
+		return Refuser(TEXT("mise en place (partie pas encore commencée)"));
+	}
 
 	// le tireur : vivant, une arme à feu en main CHEZ LE SERVEUR
 	AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(Tireur);

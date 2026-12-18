@@ -80,6 +80,8 @@ public:
 	int32 GetNiveau(bool bPolice) const { return bPolice ? NiveauPolice : NiveauVoleur; }
 	int32 GetArgentSale() const { return ArgentSale; }
 	int32 GetArgentPropre() const { return ArgentPropre; }
+	/** T01 : l'XP de carrière d'un camp (le niveau en découle : Data/Progression.csv) */
+	int64 GetXp(bool bPolice) const { return bPolice ? XpPolice : XpVoleur; }
 	const TArray<FHotPointStock>& GetReserve() const { return Reserve; }
 	const TArray<TObjectPtr<AHotPointVoiture>>& GetClesGarage() const { return ClesGarage; }
 	const FHotPointChoixSalon& GetChoix() const { return Choix; }
@@ -134,6 +136,9 @@ public:
 	/** Argent et niveaux (extraction, progression ; commande d'essai HotPoint.Salon.Donner) */
 	void ServeurDonnerArgent(int32 Sale, int32 Propre);
 	void ServeurDefinirNiveau(bool bPolice, int32 Niveau);
+	/** T01 (06.7, 05.6) : la fin de partie écrite au profil par le serveur : XP du camp (niveau recalculé), argent (voleur : sale ;
+	 *  police : propre, gagné en service, GD §7) ; enregistré tout de suite. Rien ne vient du client. */
+	void ServeurEcrireFinDePartie(bool bPolice, int32 Xp, int32 Dollars);
 	/** Sauvegarde Narrative Pro : écrit / relit le profil de ce joueur (faux si rien n'a été relu : nouveau joueur) */
 	bool ServeurSauver();
 	bool ServeurCharger();
@@ -186,6 +191,13 @@ private:
 
 	UPROPERTY(Replicated, SaveGame)
 	int32 ArgentSale = 0;
+
+	/** T01 : XP de carrière par camp (on évolue dans chaque camp, GD §3) */
+	UPROPERTY(Replicated, SaveGame)
+	int64 XpVoleur = 0;
+
+	UPROPERTY(Replicated, SaveGame)
+	int64 XpPolice = 0;
 
 	UPROPERTY(Replicated, SaveGame)
 	int32 ArgentPropre = 0;

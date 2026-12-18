@@ -175,6 +175,9 @@ public:
 	/** Son extraction en cours (barre de 30 s, pause, « Partir » possible) ; Point < 0 : aucune */
 	const FHotPointEtatExtraction& GetExtraction() const { return Extraction; }
 	void ServeurDefinirExtraction(const FHotPointEtatExtraction& Nouvelle);
+	/** T01 : les points d'extraction ouverts, vus par ce joueur (voleur : place exacte ; police : zone) */
+	const TArray<FHotPointPointOuvert>& GetPointsOuverts() const { return PointsOuverts; }
+	void ServeurDefinirPointsOuverts(const TArray<FHotPointPointOuvert>& Nouveaux);
 	/** « Partir » (E maintenu 2 s à la fin de l'extraction) : une INTENTION ; le serveur décide (UHotPointExtractionPartie) */
 	UFUNCTION(Server, Reliable)
 	void ServerPartirExtraction();
@@ -195,6 +198,8 @@ private:
 
 	UPROPERTY(Replicated)
 	FHotPointEtatExtraction Extraction;
+	UPROPERTY(Replicated)
+	TArray<FHotPointPointOuvert> PointsOuverts;
 
 	UPROPERTY(Replicated)
 	uint8 Vies = 0;

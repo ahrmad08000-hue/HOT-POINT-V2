@@ -224,6 +224,39 @@ enum class EHotPointSaisie : uint8
 	Direct
 };
 
+/** T01 (18/12) : un point d'extraction ouvert, envoyé à chacun par son canal privé (fiche 01 B6, GD §10) : le voleur reçoit la place
+ *  exacte et le cercle de 10 m ; la police une zone (centre décalé, rayon zone_police_m) et « en cours » quand un compteur y tourne */
+USTRUCT()
+struct FHotPointPointOuvert
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FName Nom;
+	/** Nom court pour l'écran (« Port ») */
+	UPROPERTY()
+	FString Quartier;
+	UPROPERTY()
+	FVector_NetQuantize Centre = FVector::ZeroVector;
+	/** Rayon montré [m] : le cercle (voleur) ou la zone (police) */
+	UPROPERTY()
+	float RayonM = 10.f;
+	/** Fermeture [heure de partie, s] */
+	UPROPERTY()
+	float JusquAS = 0.f;
+	/** Police : une zone, pas la place exacte */
+	UPROPERTY()
+	bool bZone = false;
+	/** Police : un compteur d'extraction tourne à ce point */
+	UPROPERTY()
+	bool bEnCours = false;
+
+	bool operator==(const FHotPointPointOuvert& O) const
+	{
+		return Nom == O.Nom && Centre.Equals(O.Centre, 1.f) && FMath::IsNearlyEqual(JusquAS, O.JusquAS, 0.5f) && bZone == O.bZone && bEnCours == O.bEnCours;
+	}
+};
+
 /** L'extraction d'un voleur, envoyée à lui seul (barre de 30 s du lot 07, « Pause : police en vue ») ; Point < 0 : aucune */
 USTRUCT()
 struct FHotPointEtatExtraction

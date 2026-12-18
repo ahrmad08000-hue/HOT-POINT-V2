@@ -235,6 +235,15 @@ void AHotPointPartieJoueur::ServerRegarder_Implementation(APlayerState* Cible)
 	}
 }
 
+void AHotPointPartieJoueur::ServeurDefinirPointsOuverts(const TArray<FHotPointPointOuvert>& Nouveaux)
+{
+	if (HasAuthority() && Nouveaux != PointsOuverts)
+	{
+		PointsOuverts = Nouveaux;
+		ForceNetUpdate();
+	}
+}
+
 void AHotPointPartieJoueur::ServeurDefinirExtraction(const FHotPointEtatExtraction& Nouvelle)
 {
 	if (HasAuthority() && !(Nouvelle == Extraction))
@@ -325,6 +334,7 @@ void AHotPointPartieJoueur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME(AHotPointPartieJoueur, CibleSpectateur);
 	DOREPLIFETIME(AHotPointPartieJoueur, RenfortPct);
 	DOREPLIFETIME(AHotPointPartieJoueur, Extraction);
+	DOREPLIFETIME(AHotPointPartieJoueur, PointsOuverts);
 	DOREPLIFETIME(AHotPointPartieJoueur, Reanimation);
 }
 
