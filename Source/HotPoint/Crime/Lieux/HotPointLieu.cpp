@@ -1,6 +1,7 @@
 // Un lieu gris posé par le serveur (T06a). Voir HotPointLieu.h et la fiche TASKS/T06a-lieux-fouille-butin.md (E1 à E15).
 
 #include "Crime/Lieux/HotPointLieu.h"
+#include "Pieges/HotPointSuperette.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -447,7 +448,22 @@ void AHotPointLieu::DonnerCambriolageLieu(APawn* Bandit)
 	if (Bandit && !RecuCambriolage.Contains(Bandit))
 	{
 		RecuCambriolage.Add(Bandit);
-		DiffuserCrimeLieu(EHotPointTypeCrime::Alarme, Bandit, ActeCambriolageLieu, 0.f);
+		// 04.5 — compter la chaleur ici. La piste et les bandeaux passent ensemble par L21.
+		if (AHotPointSuperette::De(this))
+		{
+			FHotPointAlerteLieu A;
+			A.Lieu = NomLieu;
+			A.NomLieu = Pose.Ligne.nom_affiche;
+			A.Position = GetActorLocation();
+			A.Voleur = Bandit->GetPlayerState();
+			A.Dispositif = TEXT("FORCAGE");
+			if (auto* S = UHotPointPieges::Get(this)) { S->ServeurAlerterLieu(A); }
+			DiffuserCrimeLieu(EHotPointTypeCrime::ButinPorte, Bandit, ActeCambriolageLieu, 0.f);
+		}
+		else
+		{
+			DiffuserCrimeLieu(EHotPointTypeCrime::Alarme, Bandit, ActeCambriolageLieu, 0.f);
+		}
 	}
 }
 

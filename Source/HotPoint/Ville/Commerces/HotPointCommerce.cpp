@@ -1,6 +1,9 @@
 // Un commerce ouvert : voir HotPointCommerce.h. Les numéros (A1…A9, O1…O12, P1, S1…S9) renvoient à TASKS/T06c-commerces.md.
 
 #include "Ville/Commerces/HotPointCommerce.h"
+#include "Pieges/HotPointSuperette.h"
+#include "Partie/HotPointPartie.h"
+#include "Player/HotPointJoueurFPS.h"
 
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -751,6 +754,13 @@ void AHotPointCommerce::ControlerHoraires(double Maintenant)
 			{
 				bBanditDedans |= HotPointVille::EstBandit(Perso);
 			}
+			if (TypeCommerce == TEXT("SUPERETTE"))
+			{
+				for (TActorIterator<AHotPointJoueurFPS> It(GetWorld()); It; ++It)
+				{
+					bBanditDedans |= EstDansLeCommerce(It->GetActorLocation()) && HotPointVille::EquipeDe(*It) == EHotPointEquipe::Bandit;
+				}
+			}
 			if (!bBanditDedans)
 			{
 				Employe->ServeurChangerEtat(EHotPointEtatEmploye::Absent);
@@ -952,7 +962,22 @@ void AHotPointCommerce::ServeurBouton(AActor* Auteur, FName Acte)
 	// le lieu sonne déjà (forçage) : c'est la même alarme, aucun crime de plus (A4, étape 2)
 	if (!(Lieu->AlarmeSonne() && !Lieu->EstAlarmeMuette()))
 	{
-		HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::Alarme, Auteur, Employe, Employe->GetActorLocation(), Acte);
+		// 04.5 — un seul signalement, muet même si le bouton suit une menace.
+		if (AHotPointSuperette* Magasin = AHotPointSuperette::De(Lieu); Magasin && Cast<APawn>(Auteur))
+		{
+			FHotPointAlerteLieu A;
+			A.Lieu = Lieu->GetNomLieu();
+			A.NomLieu = Lieu->GetPose().Ligne.nom_affiche;
+			A.Dispositif = TEXT("BOUTON_ALARME");
+			A.Voleur = CastChecked<APawn>(Auteur)->GetPlayerState();
+			A.bMuette = Lieu->GetPose().Ligne.alarme_bouton_muette != 0;
+			A.Position = Employe->GetActorLocation();
+			if (auto* S = UHotPointPieges::Get(this)) { S->ServeurAlerterLieu(A); }
+		}
+		else
+		{
+			HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::Alarme, Auteur, Employe, Employe->GetActorLocation(), Acte);
+		}
 	}
 	if (Employe->EstPresent() && Employe->GetEtat() != EHotPointEtatEmploye::Riposte && Employe->GetEtat() != EHotPointEtatEmploye::Frappe)
 	{
@@ -982,9 +1007,20 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 	{
 		return; // pendant un braquage à portée de E, la menace est comprise dedans
 	}
-	auto Vise = [this](const AHotPointPersonnage* Perso) -> bool
+	// 04.5 — la visée du FPS est confirmée par le serveur de son arme.
+	auto Libre = [](const APawn* P)
 	{
-		if (!Perso || !HotPointVille::EstBandit(Perso) || !HotPointVille::ArmeAFeuEnMain(Perso) || !EstDansLeCommerce(Perso->GetActorLocation()))
+		if (const auto* FPS = Cast<AHotPointJoueurFPS>(P)) { return FPS->PeutUtiliserFPS(); }
+		return HotPointVille::EstLibreAPied(Cast<AHotPointPersonnage>(P));
+	};
+	auto Vise = [this](const APawn* Perso) -> bool
+	{
+		const auto* FPS = Cast<AHotPointJoueurFPS>(Perso);
+		const bool bArme = FPS ? FPS->PeutUtiliserFPS() && FPS->CaseFPS() >= 0 && FPS->ViseFPS() && !FPS->RechargeFPS()
+			&& HotPointVille::EquipeDe(FPS) == EHotPointEquipe::Bandit && UHotPointPartie::Get(this)
+			&& UHotPointPartie::Get(this)->EstJouee() && UHotPointPartie::Get(this)->GetCamp(FPS->GetPlayerState()) == EHotPointEquipe::Bandit
+			: HotPointVille::EstBandit(Perso) && HotPointVille::ArmeAFeuEnMain(Cast<AHotPointPersonnage>(Perso));
+		if (!bArme || !EstDansLeCommerce(Perso->GetActorLocation()))
 		{
 			return false;
 		}
@@ -1001,12 +1037,13 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 
 	if (MenacePar)
 	{
-		AHotPointPersonnage* Menaceur = Cast<AHotPointPersonnage>(MenacePar);
-		if (Menaceur && HotPointVille::EstLibreAPied(Menaceur) && Vise(Menaceur))
+		APawn* Menaceur = MenacePar;
+		if (Menaceur && Libre(Menaceur) && Vise(Menaceur))
 		{
 			MenaceVueS = Maintenant;
+			if (auto* M = AHotPointSuperette::De(Lieu)) { M->Filmer(Menaceur); }
 		}
-		else if (Maintenant - MenaceVueS > ToleranceMenaceS || !Menaceur || !HotPointVille::EstLibreAPied(Menaceur))
+		else if (Maintenant - MenaceVueS > ToleranceMenaceS || !Menaceur || !Libre(Menaceur))
 		{
 			// relâché : arme baissée, trop loin, sorti, à terre (A9)
 			Relacher(Maintenant);
@@ -1035,7 +1072,14 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 	}
 
 	// une nouvelle menace : le premier bandit qui le tient en joue
-	for (AHotPointPersonnage* Perso : PersonnagesDedans())
+	TArray<APawn*> Candidats;
+	for (AHotPointPersonnage* P : PersonnagesDedans()) { Candidats.Add(P); }
+	AHotPointSuperette* Magasin = AHotPointSuperette::De(Lieu);
+	if (Magasin && EstOuvert() && !bBoutonDeLaVisite)
+	{
+		for (TActorIterator<AHotPointJoueurFPS> It(GetWorld()); It; ++It) { Candidats.Add(*It); }
+	}
+	for (APawn* Perso : Candidats)
 	{
 		if (!Vise(Perso))
 		{
@@ -1050,11 +1094,12 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 		ArmeVueDepuisS = -1.0;
 		Employe->ServeurChangerEtat(EHotPointEtatEmploye::MainsLevees, Perso);
 		CompterBraquage(Perso);
+		if (Magasin) { Magasin->Filmer(Perso); }
 		// la riposte, tirée une fois au début de la menace (A9) ; une arme vide est une faute
 		if (!bRiposteMenaceTiree)
 		{
 			bRiposteMenaceTiree = true;
-			if (TirerRiposte(Ligne.riposte_arme_feu_pct, HotPointVille::ArmeVide(Perso)))
+			if (TirerRiposte(Ligne.riposte_arme_feu_pct, HotPointVille::ArmeVide(Cast<AHotPointPersonnage>(Perso))))
 			{
 				MenacePar = nullptr;
 				LancerRiposte(Perso, Maintenant);
@@ -1096,7 +1141,7 @@ void AHotPointCommerce::ControlerBraquage(double Maintenant)
 		}
 	}
 	// la fin du remplissage (raccourcie par le tir d'intimidation) : le braquage réussit ici, le maintien du bandit est coupé
-	if (Maintenant >= FinBraquageS)
+	if (Perso && Maintenant >= FinBraquageS)
 	{
 		FinBraquage(true);
 	}
@@ -1260,6 +1305,7 @@ void AHotPointCommerce::Remettre(APawn* Bandit, const TArray<FName>& TypesObject
 	if (bMarquerVol)
 	{
 		bVolDeLaVisite = true;
+		if (AHotPointSuperette::De(Lieu) && EstOuvert()) { ChangerEtat(EHotPointEtatCommerce::FermeApresVol); }
 		MefianceJusquaS = HotPointVille::TempsServeur(GetWorld()) + Ligne.mefiance_s;
 		// la recharge du lieu part de la remise (comme une fouille finie) : une alarme muette sans auteur ouvre la visite
 		if (!Lieu->EstEnVisite())

@@ -1,4 +1,5 @@
 #include "UI/HotPointInterfaceJeu.h"
+#include "Pieges/HotPointSuperette.h" // 04.5
 #include "Core/HotPointEtatJoueur.h"
 
 #include "UI/HotPointMenusPack.h"
@@ -1852,6 +1853,12 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 02.5 : la prise du gilet de police passe avant la voiture (barre : début décidé par le serveur)
 		Etat.Invite = Prise->Invite;
 		Etat.InviteAvancee = Prise->InviteAvancee;
+	}
+	// 04.5 — derrière le secours et le gilet, avant les actions sans cible.
+	else if (const auto* Action = Pion->FindComponentByClass<UHotPointActionMagasin>(); Action && !Action->Invite.IsEmpty())
+	{
+		Etat.Invite = Action->Invite;
+		Etat.InviteAvancee = Action->Avancee;
 	}
 	else if (const UHotPointSoins* Soins = Pion->FindComponentByClass<UHotPointSoins>(); Soins && !Soins->Invite.IsEmpty())
 	{

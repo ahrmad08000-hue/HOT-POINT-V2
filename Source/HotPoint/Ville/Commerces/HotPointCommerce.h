@@ -143,6 +143,7 @@ private:
 	void ControlerHoraires(double Maintenant);
 	void ControlerVisite();
 	void ControlerMenace(double Maintenant);
+	friend class UHotPointActionMagasin;
 	void ControlerBraquage(double Maintenant);
 	void ControlerArmes(double Maintenant);
 	void ControlerObjectifs();

@@ -1,6 +1,7 @@
 #include "Player/HotPointJoueurPack.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Salon/HotPointSalon.h"
+#include "Pieges/HotPointSuperette.h" // 04.5
 #include "Sac/HotPointSac.h"
 #include "Sac/HotPointSacAuSol.h"
 
@@ -1472,6 +1473,11 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 			static_cast<int32>(Monde->GetNetMode()), JournalDepuis);
 	}
 	const double T = JournalDepuis < 0.0 ? -99.0 : Monde->GetTimeSeconds() - JournalDepuis;
+	// 04.5 — scénario isolé, sans modifier les départs ordinaires.
+	if (Deroule == 60 && Joueurs.Num() == 2 && T >= 0)
+	{
+		AHotPointSuperette::Parcours(Monde, T, Joueurs[0], Joueurs[1], EtapesDeroule);
+	}
 	// déroulé du tir, à t+15 : le serveur met un gilet civil de niveau 1 (30 points, Data/Armure.csv) au 2e joueur, celui que le pistolet
 	// vise à t+20 : le gilet doit encaisser les premières balles, puis la santé prendre le reste
 	if (Deroule == 1 && T >= 15.0 && !bJournalGilet && Joueurs.Num() >= 2)
@@ -4934,6 +4940,13 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 				UHotPointCorpsEssai* Corps = NewObject<UHotPointCorpsEssai>(Pion, TEXT("HotPointCorpsEssai"));
 				Pion->AddInstanceComponent(Corps);
 				Corps->RegisterComponent();
+			}
+			// 04.5 — les intentions de fouille passent par le pion possédé.
+			if (Pion && Pion->HasAuthority() && Pion->IsA<AHotPointJoueurFPS>() && !Pion->FindComponentByClass<UHotPointActionMagasin>())
+			{
+				auto* Action = NewObject<UHotPointActionMagasin>(Pion, TEXT("ActionMagasin"));
+				Pion->AddInstanceComponent(Action);
+				Action->RegisterComponent();
 			}
 			// le composant par lequel ce joueur monte dans nos voitures et en descend (point e2) : il demande, le serveur décide
 			if (Pion && Pion->HasAuthority() && UHotPointPackJoueur::EstPionDeLaBase(Pion) && !UHotPointConduitePack::De(Pion))

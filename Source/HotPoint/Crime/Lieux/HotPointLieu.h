@@ -85,6 +85,7 @@ private:
 
 	double TempsServeurLieu() const;
 	void ChangerLieu();
+	friend class AHotPointSuperette;
 	void DemarrerAlarmeLieu(bool bMuette);
 	void FinirAlarmeLieu();
 	void OuvrirVisiteLieu();

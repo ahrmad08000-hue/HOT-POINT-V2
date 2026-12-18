@@ -60,6 +60,7 @@ protected:
 private:
 	/** Un changement d'état : réveil réseau (le moteur envoie, puis le point se rendort) */
 	void ChangerObjectif();
+	friend class UHotPointActionMagasin;
 
 	UPROPERTY(VisibleAnywhere, Category = "Fouille")
 	TObjectPtr<UBoxComponent> Boite;
