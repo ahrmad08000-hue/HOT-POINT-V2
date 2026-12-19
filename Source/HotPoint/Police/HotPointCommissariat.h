@@ -148,6 +148,8 @@ public:
 	/** Les voitures de la cour en ce moment (une par place) */
 	TArray<AHotPointVoiture*> GetVoitures() const;
 	const TArray<FTransform>& GetPlaces() const { return Places; }
+	/** TL3 : la voiture garée à sa place, libre, la plus proche de ce policier devient ce modèle (son choix au lobby) ; nulle si aucune */
+	AHotPointVoiture* ServeurDonnerVoiture(const APawn* Policier, FName Modele);
 
 	/** Retours de voitures faits (essais) */
 	int32 GetNbRetours() const { return NbRetours; }

@@ -28,6 +28,8 @@ titre → lobby → Solo / Duo / Trio / Quatuor, camp, équipement, voiture → 
 | Fusil prêté | gratuit, le temps que les autres armes existent | sinon personne n'essaie le fusil avant le niveau 10 |
 | Plus personne en ville | la partie finit tout de suite, une autre s'ouvre | un joueur seul n'attend pas 30 min |
 | Policier | niveau 12 de voleur, toute l'équipe | GD §7.1 |
+| Voiture achetée | toujours la couleur de sa photo (`Data/Lobby/PeintureVoitures.csv`) ; les voitures de rue restent au hasard | on reçoit ce qu'on a choisi ; et une voiture connue peut être reconnue par la police, ce qui sert l'identité du jeu |
+| Voiture du policier | la voiture de service la plus proche dans la cour du commissariat devient la sienne, avec ses clés et le repère DÉPART | avant, il choisissait une voiture et ne la recevait jamais |
 
 ## (d) Skills (règle appliquée)
 
@@ -44,17 +46,32 @@ titre → lobby → Solo / Duo / Trio / Quatuor, camp, équipement, voiture → 
 
 Ordre : règles → service → départ équipé → écran → essais → réseau → habillage d'après `Docs/Style/salon_maquette_1511/images_v2/`. État : voir (g).
 
-## (g) État
+## (g) État au 19/12, 15 h 45
 
-- 19/12 : méthode écrite, code commencé.
+**Le chemin complet est jouable** : titre → lobby → camp, taille, armes, protection, soins, outils, munitions, voiture → LANCER → ville avec exactement ce choix → retour au lobby avec gains et pertes.
 
-## (h) Arrêt du 19/12 (limite d'utilisation) : où reprendre
+- Six pages : JOUER, ÉQUIPEMENT, RÉSERVE, MARCHÉ (20 articles par page, molette), GARAGE, CARRIÈRE ; plus invitation, menu Échap, bilan. Souris, clavier (A/E, flèches, Entrée, Échap) et manette.
+- Habillage : fonds d'après les images validées (`Data/Images`), photos de nos voitures (`Tools/lobby/photos_voitures.py`), icônes du projet détourées (`Tools/lobby/exporter_icones.py`, `icones.py`) dans `Data/Lobby/`. **À inclure dans la version distribuée du jeu** (dossier `Data/`, lu comme les CSV).
+- Défauts trouvés aux captures et corrigés : auto-injecteur offert qui revenait en réserve (fabrique d'objets gratuits) ; logo caché par l'onglet ; « CHEF » sur « PAS PRÊT » ; icônes sur fond noir ; joueur né dos à une vitrine, caméra collée à sa tête ; voiture d'une autre couleur que sa photo ; voiture du policier jamais livrée ; texte « Perdue si tu ne sors pas » montré à un policier ; Échap ouvrait le menu pause du pack au lieu du menu du lobby.
+- `Tools/Jouer.bat` : même nom de joueur à chaque lancement (`-StableNullID`), sinon l'argent et la réserve repartaient de zéro quand un autre Unreal était ouvert.
 
-**Le code n'est PAS dans `Source/`** : écrit mais jamais compilé, il est rangé dans `TASKS/TL3-lobby-code.patch` pour ne pas casser les compilations de la session principale (copie des fichiers entiers : dossier de notes partagé, `lobby-code-19-12/`).
+### Preuves
 
-- Reprendre : `git apply TASKS/TL3-lobby-code.patch`, puis supprimer le patch une fois le code compilé et enregistré.
-- Écrit : règles d'équipe (`HotPointLobbyRegles`), service, état public, canal privé, retour et bilan (`HotPointLobby`), départ équipé, poche sûre, ce qui revient et ce qui est perdu (`HotPointSalonDepart`), réglages dans `Data/Salon.csv`, fusil prêté dans `Data/Boutique.csv`, branchements (`HotPointPartie.cpp`, `HotPointJeuGameMode.cpp`, `HotPointEntreePartie.cpp`, `HotPointLanceur.h`).
-- Pas écrit : l'écran (`UI/HotPointEcranLobby`), les essais `HotPoint.TL3.*`, la sonde réseau à 2 joueurs, l'habillage.
-- Pas vérifié : rien n'a été compilé, essayé ni vu dans Unreal.
-- Commande d'essai prévue : `HotPoint.Lobby.Demander camp|taille|completer|inviter|repondre|quitter|pret|acheter|prendre|poser|poche|reparer|retour`.
-- Écran : police « BoldCondensedItalic » du moteur (proche des images) ; icônes déjà dans le projet : `Content/TPSFPSCharacterSystemV2/Textures/UI/Icon*` (armes, soins, plaque) et `Content/MultiplayerFPSKIT/Materials/Textures/T_Icon_*` (crochet, couteau, munitions) ; vues des voitures dans `Saved/Claude/TC1/`.
+- Essais automatiques : `HotPoint.TL1.*` (3), `HotPoint.TL3.*` (2), `HotPoint.T08c.*` (6), `HotPoint.TC1.GarageVille` : 12 verts sur 12.
+- Réseau, serveur dédié et 2 joueurs, 100 ms, 1 % de pertes : duo de voleurs (`lobby2`), policier contre voleur (`lobby4`, `lobby5`) dans `Saved/Claude/TJ1/` ; armes, balles, gilet, sac, poche sûre et voiture identiques au choix ; captures regardées.
+- Vrai lanceur, joueur seul (`lobby_seul2`) : titre → lobby → partie par de vraies touches ; captures regardées.
+
+### Pas vérifié
+
+- À la main : souris et manette (les essais envoient de vraies touches, pas de vrais clics).
+- Équipes de 3 et 4 en réseau ; plus de 2 joueurs en même temps.
+- Pertes par une vraie mort ou une vraie arrestation en ville depuis le lobby (la règle est essayée, pas jouée).
+- Vraie extraction à la voiture : l'essai la déclenche par le serveur.
+
+## (h) Reprise et suite
+
+- Essais : `.\Tools\lancer_tests.ps1 -Filtre "HotPoint.TL3+HotPoint.TL1"` ; réseau : `.\Tools\joueur\essai_lobby.ps1 -Dossier <nom> [-Police]` ; vrai lanceur : `.\Tools\joueur\controle.ps1 -Script controle_lobby_seul -Dossier <nom> -LigneEnPlus "-Titre"`.
+- Commandes d'essai : `HotPoint.Lobby.Demander camp|taille|completer|inviter|repondre|quitter|pret|acheter|prendre|poser|poche|reparer|retour`, `HotPoint.Lobby.Onglet 0..5`.
+- Attend la session principale : plus de deux armes en main (cinq armes marquées « BIENTÔT »), apparence du joueur reliée au lobby, case du fusil montrée en ville même sans fusil.
+- Attend le QG ou le créateur : 22 décisions du rapport ; Nakama, Steam, serveurs loués (amis, vraie recherche de joueurs).
+- Ensuite : compétences, receleur et blanchiment, tenues, sons du lobby.

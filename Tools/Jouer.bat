@@ -17,6 +17,7 @@ echo  Le jeu demarre dans quelques secondes (il faut qu'Unreal soit FERME).
 echo  La PREMIERE fois, il prepare les animations et les couleurs : 3 a 5 minutes d'attente, c'est normal.
 echo.
 echo  LE JEU S'OUVRE SUR L'ECRAN TITRE : une touche, puis JOUER (fleches et ENTREE, ou la souris).
+echo  JOUER ouvre LE LOBBY : camp, taille de l'equipe, equipement, marche, garage, puis LANCER LA PARTIE (souris, ou A et E + fleches).
 echo.
 echo  A PIED - nouveau joueur FPS sur la Ville Neuve
 echo     ZQSD = marcher    souris = regarder    MAJ = courir    ESPACE = sauter    CTRL = s'accroupir
@@ -34,7 +35,8 @@ echo.
 rem Mode FPS natif et personnage du pack adapte. La conduite reste celle de POINT CHAUD.
 rem Ombres virtuelles coupees (23/10) ; maillages prepares tout de suite (collision au depart) ; reserve de textures a 3000 Mo ;
 rem pas d'ecran de creation du personnage au depart ; messages techniques du moteur (en anglais) masques.
+rem Meme nom de joueur a chaque lancement, meme si un autre Unreal tourne (-StableNullID) : sinon argent et reserve perdus (19/12).
 rem La fenetre : 1600 x 900 tant que rien n'est choisi dans ECHAP - Reglages - Image ; ensuite, le choix du joueur (15/11).
 set "FENETRE=-windowed -ResX=1600 -ResY=900"
 findstr /C:"FenetreChoisie=True" "%~dp0..\Saved\Config\WindowsEditor\GameUserSettings.ini" >nul 2>nul && set "FENETRE="
-start "" "C:\Users\Ahramd\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0..\HotPoint.uproject" "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointModeFPS" -game -Titre %FENETRE% -nosplash -asyncstaticmeshcompilation=0 -dpcvars=r.Shadow.Virtual.Enable=0,Editor.AsyncStaticMeshCompilation=0,r.Streaming.PoolSize=3000 "-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:GameInstanceClass=/Game/UltimateMenu/Blueprints/Framework/UMS_GameInstance.UMS_GameInstance_C" "-ExecCmds=HotPoint.Personnage.Ecran 0,DisableAllScreenMessages"
+start "" "C:\Users\Ahramd\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0..\HotPoint.uproject" "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointModeFPS" -game -StableNullID -Titre %FENETRE% -nosplash -asyncstaticmeshcompilation=0 -dpcvars=r.Shadow.Virtual.Enable=0,Editor.AsyncStaticMeshCompilation=0,r.Streaming.PoolSize=3000 "-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:GameInstanceClass=/Game/UltimateMenu/Blueprints/Framework/UMS_GameInstance.UMS_GameInstance_C" "-ExecCmds=HotPoint.Personnage.Ecran 0,DisableAllScreenMessages"

@@ -63,6 +63,8 @@ public:
 	EHotPointOngletLobby Onglet = EHotPointOngletLobby::Jouer;
 	/** Catégorie montrée dans l'équipement, la réserve et le marché (-1 : tout) */
 	int32 Categorie = -1;
+	/** La page du marché et de la réserve (20 articles par page) */
+	int32 Feuille = 0;
 	FName Article;
 	FName Voiture;
 	bool bMenu = false;

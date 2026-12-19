@@ -110,6 +110,20 @@ namespace HotPointBoutique
 		return nullptr;
 	}
 
+	int32 PeintureVoiture(FName Carrosserie)
+	{
+		TArray<TMap<FString, FString>> Lignes;
+		HotPointUI::LireCsv(TEXT("Data/Lobby/PeintureVoitures.csv"), Lignes);
+		for (const TMap<FString, FString>& L : Lignes)
+		{
+			if (FName(*HotPointUI::Chaine(L, TEXT("Name"))) == Carrosserie)
+			{
+				return FMath::RoundToInt(HotPointUI::Nombre(L, TEXT("peinture")));
+			}
+		}
+		return INDEX_NONE;
+	}
+
 	float Reglage(const TCHAR* Nom, float ParDefaut)
 	{
 		TL1Lire();

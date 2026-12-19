@@ -28,6 +28,7 @@
 #include "Algo/RandomShuffle.h"
 #include "Partie/HotPointPartieEtat.h"
 #include "Player/HotPointPersonnage.h"
+#include "Police/HotPointCommissariat.h"
 #include "Police/HotPointForces.h"
 #include "Sac/HotPointSac.h"
 #include "Salon/HotPointBoutique.h"
@@ -478,6 +479,23 @@ namespace
 {
 	// Une place accessible à pied, plane et libre sous toute la voiture. On privilégie
 	// l'avant du joueur pour qu'il voie sa voiture en arrivant.
+	/** TL3 : où regarder en arrivant : sa voiture si possible, sinon on tourne ; jamais dos à un mur, où la caméra (2,9 m derrière lui)
+	 *  serait collée à sa tête */
+	FRotator CapDegage(const UWorld* Monde, const APawn* Pion, const FVector& Pied, double Voulu)
+	{
+		const FVector Oeil = Pied + FVector(0, 0, 64);
+		const FCollisionQueryParams Dos(TEXT("GarageDos"), false, Pion);
+		for (const double Tour : { 0., 35., -35., 70., -70., 110., -110., 180. })
+		{
+			const FRotator Essai(0, Voulu + Tour, 0);
+			if (!Monde->SweepTestByChannel(Oeil, Oeil + Essai.RotateVector(FVector(-290, 58, 25)), FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(12.f), Dos))
+			{
+				return Essai;
+			}
+		}
+		return FRotator(0, Voulu, 0);
+	}
+
 	bool PlaceGarage(UWorld* Monde, APawn* Pion, const FTransform& Entree, FTransform& Place, bool bRue = false)
 	{
 		const double Distance = HotPointBoutique::Reglage(TEXT("voiture_distance_m"), 6.f) * 100.;
@@ -528,15 +546,19 @@ namespace
 	}
 }
 
-bool UHotPointSalon::PoserVoiture(APawn* Personnage, const FTransform& Place)
+const FHotPointArticle* UHotPointSalon::VoiturePourPartir() const
 {
-	if (!Personnage || !Personnage->HasAuthority() || VoitureDePartie.IsValid()) return false;
 	FHotPointChoixSalon Garage;
 	Garage.Voiture = Choix.Voiture;
 	FString Motif;
+	return !Garage.Voiture.IsNone() && Verifier(Garage, Motif) ? HotPointBoutique::Trouver(Garage.Voiture) : HotPointBoutique::VoitureDeDepart(EstPolicier());
+}
+
+bool UHotPointSalon::PoserVoiture(APawn* Personnage, const FTransform& Place)
+{
+	if (!Personnage || !Personnage->HasAuthority() || VoitureDePartie.IsValid()) return false;
 	const bool bPolice = EstPolicier();
-	const FHotPointArticle* A = !Garage.Voiture.IsNone() && Verifier(Garage, Motif)
-		? HotPointBoutique::Trouver(Garage.Voiture) : HotPointBoutique::VoitureDeDepart(bPolice);
+	const FHotPointArticle* A = VoiturePourPartir();
 	if (!A) return false;
 	AHotPointVoiture* Voiture = Personnage->GetWorld()->SpawnActorDeferred<AHotPointVoiture>(
 		AHotPointVoiture::StaticClass(), Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
@@ -550,6 +572,11 @@ bool UHotPointSalon::PoserVoiture(APawn* Personnage, const FTransform& Place)
 	{
 		Voiture->Destroy();
 		return false;
+	}
+	// TL3 : sa voiture a toujours la couleur de sa photo au garage (une voiture de rue, elle, est tirée au hasard)
+	if (const int32 Peinture = HotPointBoutique::PeintureVoiture(A->Objet); !bPolice && Peinture >= 0 && !Voiture->DefinirHabillage(static_cast<uint8>(Peinture), false))
+	{
+		UE_LOG(LogHotPoint, Error, TEXT("Garage : pas de peinture %d pour %s"), Peinture, *A->Objet.ToString());
 	}
 	VoitureDePartie = Voiture;
 	ArticleVoitureDePartie = A->Nom;
@@ -672,7 +699,8 @@ void UHotPointSalon::ServeurRendre(const TArray<FHotPointStock>& Rendus)
 void UHotPointSalon::ServeurVoitureAbimee()
 {
 	const FHotPointArticle* A = HotPointBoutique::Trouver(ArticleVoitureDePartie);
-	if (!GetOwner() || !GetOwner()->HasAuthority() || !A || A->bKit)
+	// TL3 : un policier ne perd jamais rien (GD §7.3) : sa voiture cassée est remplacée par le service
+	if (!GetOwner() || !GetOwner()->HasAuthority() || !A || A->bKit || EstPolicier())
 	{
 		return;
 	}
@@ -1181,7 +1209,7 @@ void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
 	const UHotPointPartie* P = UHotPointPartie::Get(this);
 	ACharacter* Pion = Cast<ACharacter>(Etat->GetPawn());
 	if (!P || !Pion || !Pion->IsPlayerControlled() || !P->GetCanal(Etat) || Etat->IsOnlyASpectator()
-		|| P->GetCamp(Etat) != EHotPointEquipe::Bandit || Salon->EstPolicier()
+		|| P->GetCamp(Etat) != (Salon->EstPolicier() ? EHotPointEquipe::Police : EHotPointEquipe::Bandit)
 		|| (P->GetMoment() != EHotPointMomentPartie::MiseEnPlace && !P->EstJouee())) return;
 	const FString Id = UHotPointDeconnexionPartie::Identite(Etat);
 	if (Id.IsEmpty()) return;
@@ -1208,6 +1236,32 @@ void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
 	int32& Essais = Tentatives.FindOrAdd(Etat);
 	if (Essais >= 8) return;
 	++Essais;
+	if (Salon->EstPolicier())
+	{
+		// TL3 : sa voiture l'attend dans la cour du commissariat, à la place de la voiture de service la plus proche
+		UHotPointCommissariat* Cour = UHotPointCommissariat::Get(this);
+		const FHotPointArticle* A = Salon->VoiturePourPartir();
+		AHotPointVoiture* V = Cour && A ? Cour->ServeurDonnerVoiture(Pion, A->Objet) : nullptr;
+		if (!V)
+		{
+			UE_CLOG(Essais == 8, LogHotPoint, Warning, TEXT("Garage : aucune voiture de la cour pour %s"), *Etat->GetName());
+			return;
+		}
+		V->ServeurDonnerCles({ Etat });
+		const FRotator Regard = CapDegage(Monde, Pion, Pion->GetActorLocation(), (V->GetActorLocation() - Pion->GetActorLocation()).Rotation().Yaw);
+		Pion->SetActorRotation(Regard);
+		Pion->GetController()->SetControlRotation(Regard);
+		Pion->GetController()->ClientSetRotation(Regard);
+		Salon->VoitureDePartie = V;
+		Salon->ArticleVoitureDePartie = A->Nom;
+		FDepart& Service = Departs.Add(Id);
+		Service.Titulaire = Etat;
+		Service.Voiture = V;
+		Service.Article = A->Nom;
+		UE_LOG(LogHotPoint, Display, TEXT("Garage : %s a sa voiture de service %s (%s) à %.1f m dans la cour"), *Etat->GetName(),
+			*V->GetNomCarrosserie(), *A->Objet.ToString(), FVector::Dist2D(Pion->GetActorLocation(), V->GetActorLocation()) / 100.);
+		return;
+	}
 	FTransform Place;
 	bool bTrouve = false;
 	const UHotPointExtractionPartie* X = UHotPointExtractionPartie::Get(this);
@@ -1253,7 +1307,7 @@ void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
 			|| Monde->OverlapBlockingTestByChannel(Pied, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(42.f, 88.f), TestPion)
 			|| !PlaceGarage(Monde, Pion, Entree, Place, true)) continue;
 		const FRotator Vue = (Place.GetLocation() - Entree.GetLocation()).Rotation();
-		const FRotator Cap(0, Vue.Yaw, 0);
+		const FRotator Cap = CapDegage(Monde, Pion, Pied, Vue.Yaw);
 		if (!Pion->TeleportTo(Entree.GetLocation(), Cap)) continue;
 		Pion->GetController()->SetControlRotation(Cap);
 		Pion->GetController()->ClientSetRotation(Cap);

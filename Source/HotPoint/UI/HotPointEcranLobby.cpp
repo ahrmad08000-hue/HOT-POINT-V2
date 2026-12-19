@@ -79,31 +79,31 @@ namespace HotPointEcranLobby
 	FString Icone(const FHotPointArticle& A)
 	{
 		static const TMap<FName, FString> Par = {
-			{ TEXT("PISTOLET"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Handgun") },
-			{ TEXT("PISTOLET_LOURD"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Handgun") },
-			{ TEXT("FUSIL_ASSAUT"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Rifle") },
-			{ TEXT("MITRAILLETTE"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Rifle") },
-			{ TEXT("MITRAILLEUSE"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Rifle") },
-			{ TEXT("FUSIL_POMPE"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Shotgun") },
-			{ TEXT("FUSIL_PRECISION"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Sniper") },
-			{ TEXT("LEGER"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Ammobox") },
-			{ TEXT("LOURD"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Ammobox") },
-			{ TEXT("PLAQUE_RENFORCEE"), TEXT("/Game/TPSFPSCharacterSystemV2/Textures/UI/IconEquipmentWeaponWheel/T_IconEquipmentWeaponWheel_ArmorPlate_01") },
-			{ TEXT("PLAQUE_RECHANGE"), TEXT("/Game/TPSFPSCharacterSystemV2/Textures/UI/IconEquipmentWeaponWheel/T_IconEquipmentWeaponWheel_ArmorPlate_01") },
-			{ TEXT("PANSEMENT"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Health") },
-			{ TEXT("AUTOINJECTEUR"), TEXT("/Game/TPSFPSCharacterSystemV2/Textures/UI/IconEquipmentWeaponWheel/T_IconEquipmentWeaponWheel_StimShot_01") },
-			{ TEXT("DOSE_RELEVAGE"), TEXT("/Game/TPSFPSCharacterSystemV2/Textures/UI/IconEquipmentWeaponWheel/T_IconEquipmentWeaponWheel_Adrenalin_01") },
-			{ TEXT("TROUSSE_SOINS"), TEXT("/Game/TPSFPSCharacterSystemV2/Textures/UI/IconEquipmentWeaponWheel/T_IconEquipmentWeaponWheel_MedKit_01") },
-			{ TEXT("CROCHETS_1"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Lockpick") },
-			{ TEXT("CROCHETS_2"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Lockpick") },
-			{ TEXT("CROCHETS_3"), TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Lockpick") } };
+			{ TEXT("PISTOLET"), TEXT("Data/Lobby/Icones/Handgun.png") },
+			{ TEXT("PISTOLET_LOURD"), TEXT("Data/Lobby/Icones/Handgun.png") },
+			{ TEXT("FUSIL_ASSAUT"), TEXT("Data/Lobby/Icones/Rifle.png") },
+			{ TEXT("MITRAILLETTE"), TEXT("Data/Lobby/Icones/Rifle.png") },
+			{ TEXT("MITRAILLEUSE"), TEXT("Data/Lobby/Icones/Rifle.png") },
+			{ TEXT("FUSIL_POMPE"), TEXT("Data/Lobby/Icones/Shotgun.png") },
+			{ TEXT("FUSIL_PRECISION"), TEXT("Data/Lobby/Icones/Sniper.png") },
+			{ TEXT("LEGER"), TEXT("Data/Lobby/Icones/Ammobox.png") },
+			{ TEXT("LOURD"), TEXT("Data/Lobby/Icones/Ammobox.png") },
+			{ TEXT("PLAQUE_RENFORCEE"), TEXT("Data/Lobby/Icones/ArmorPlate.png") },
+			{ TEXT("PLAQUE_RECHANGE"), TEXT("Data/Lobby/Icones/ArmorPlate.png") },
+			{ TEXT("PANSEMENT"), TEXT("Data/Lobby/Icones/Health.png") },
+			{ TEXT("AUTOINJECTEUR"), TEXT("Data/Lobby/Icones/StimShot.png") },
+			{ TEXT("DOSE_RELEVAGE"), TEXT("Data/Lobby/Icones/Adrenalin.png") },
+			{ TEXT("TROUSSE_SOINS"), TEXT("Data/Lobby/Icones/MedKit.png") },
+			{ TEXT("CROCHETS_1"), TEXT("Data/Lobby/Icones/Lockpick.png") },
+			{ TEXT("CROCHETS_2"), TEXT("Data/Lobby/Icones/Lockpick.png") },
+			{ TEXT("CROCHETS_3"), TEXT("Data/Lobby/Icones/Lockpick.png") } };
 		if (A.Categorie == EHotPointCategorieArticle::Gilet)
 		{
-			return TEXT("/Game/MultiplayerFPSKIT/Materials/Textures/T_Icon_Armor");
+			return TEXT("Data/Lobby/Icones/Armor.png");
 		}
 		if (A.Categorie == EHotPointCategorieArticle::Voiture)
 		{
-			return FString::Printf(TEXT("Data/Lobby/Voitures/%s.png"), *A.Objet.ToString());
+			return FString::Printf(TEXT("Data/Lobby/Voitures/%s.jpg"), *A.Objet.ToString());
 		}
 		const FString* P = Par.Find(A.Objet);
 		return P ? *P : FString();
@@ -128,12 +128,12 @@ namespace HotPointEcranLobby
 	}
 
 	/** Une phrase courte : à quoi sert l'article */
-	FString Effet(const FHotPointArticle& A)
+	FString Effet(const FHotPointArticle& A, bool bPolice)
 	{
 		switch (A.Categorie)
 		{
 		case EHotPointCategorieArticle::Arme:
-			return A.bKit ? TEXT("Gratuite, à chaque partie") : TEXT("Perdue si tu ne sors pas");
+			return A.bKit ? TEXT("Gratuite, à chaque partie") : (bPolice ? TEXT("Reste à l'armoire du commissariat") : TEXT("Perdue si tu ne sors pas"));
 		case EHotPointCategorieArticle::Munitions: return FString::Printf(TEXT("%d balles en réserve"), A.Quantite);
 		case EHotPointCategorieArticle::Gilet: return TEXT("Encaisse les balles avant ta vie");
 		case EHotPointCategorieArticle::Plaque: return A.Nom == TEXT("PLAQUE_RENFORCEE") ? TEXT("Renforce ton gilet toute la partie") : TEXT("Répare ton gilet en ville");
@@ -180,6 +180,15 @@ namespace HotPointEcranLobby
 					const TFunction<void()> Faire = Z->Faire; // la zone peut disparaître pendant l'action
 					Faire();
 				}
+			}
+			return FReply::Handled();
+		}
+
+		virtual FReply OnMouseWheel(const FGeometry&, const FPointerEvent& E) override
+		{
+			if (UHotPointEcranLobby* M = Maitre.Get())
+			{
+				M->Feuille = FMath::Max(0, M->Feuille + (E.GetWheelDelta() < 0.f ? 1 : -1)); // bornée au dessin
 			}
 			return FReply::Handled();
 		}
@@ -318,7 +327,10 @@ namespace HotPointEcranLobby
 		/** Une image qui tient dans ce cadre (bRemplir : elle le couvre, coupée) ; faux si elle manque */
 		bool Dessin(const FString& Chemin, float X, float Y, float L, float H, const FLinearColor& Teinte = Blanc, bool bRemplir = false, float Visee = 0.5f) const
 		{
-			UTexture2D* Im = Chemin.IsEmpty() || !Maitre.IsValid() ? nullptr : Maitre->Image(Chemin);
+			// les images du lobby ont une petite taille (« _p ») : une grande image très réduite scintille
+			const bool bPetite = !bRemplir && Chemin.StartsWith(TEXT("Data/Lobby/")) && L * S < 200.f;
+			UTexture2D* Im = Chemin.IsEmpty() || !Maitre.IsValid() ? nullptr
+				: Maitre->Image(bPetite ? FPaths::GetBaseFilename(Chemin, false) + TEXT("_p.") + FPaths::GetExtension(Chemin) : Chemin);
 			if (!Im)
 			{
 				return false;
@@ -541,13 +553,13 @@ namespace HotPointEcranLobby
 		{
 			Boite(-400.f, 0.f, 2720.f, 94.f, FLinearColor(0.f, 0.f, 0.f, 0.92f));
 			Boite(-400.f, 94.f, 2720.f, 1.5f, Trait);
-			const float L = Texte(TEXT("POINT CHAUD"), 46.f, 42.f, 54.f, Blanc, Titre);
+			const float L = Texte(TEXT("POINT CHAUD"), 46.f, 42.f, 51.f, Blanc, Titre);
 			Penchee(50.f, 70.f, L - 10.f, 7.f, Rouge, 1.2f);
-			float X = 330.f;
+			float X = 366.f;
 			for (int32 I = 0; I < static_cast<int32>(EHotPointOngletLobby::Nombre); ++I)
 			{
 				const bool bIci = static_cast<int32>(M.Onglet) == I;
-				const float Large = 78.f + FCString::Strlen(NomsOnglets[I]) * 13.5f;
+				const float Large = 70.f + FCString::Strlen(NomsOnglets[I]) * 13.5f;
 				const uint32 K = Cle(TEXT("onglet"), I);
 				if (bIci) { Penchee(X + 6.f, 20.f, Large - 12.f, 58.f, Or); }
 				Texte(NomsOnglets[I], X + Large * 0.5f, 49.f, 29.f, bIci ? Encre : (EstTenue(K) ? Or : Blanc), Titre, 0.5f);
@@ -693,8 +705,12 @@ namespace HotPointEcranLobby
 					continue;
 				}
 				const FHotPointLobbyMembre& A = *Groupe[I];
-				const float L = Texte(A.Nom, 72.f, Y + 22.f, 24.f, &A == Moi ? Or : Blanc, Gras, 0.f, 190.f);
-				if (A.bChef && Groupe.Num() > 1) { Texte(TEXT("CHEF"), 84.f + L, Y + 23.f, 16.f, Or, Gras); }
+				const bool bCouronne = A.bChef && Groupe.Num() > 1;
+				if (bCouronne)
+				{
+					Ligne2({ { 70.f, Y + 29.f }, { 67.f, Y + 15.f }, { 73.f, Y + 21.f }, { 78.f, Y + 12.f }, { 83.f, Y + 21.f }, { 89.f, Y + 15.f }, { 86.f, Y + 29.f }, { 70.f, Y + 29.f } }, Or, 2.5f);
+				}
+				Texte(A.Nom, bCouronne ? 98.f : 72.f, Y + 22.f, 24.f, &A == Moi ? Or : Blanc, Gras, 0.f, bCouronne ? 160.f : 186.f);
 				Texte(A.bEnVille ? TEXT("EN VILLE") : (A.bPret ? TEXT("PRÊT") : TEXT("PAS PRÊT")), 350.f, Y + 22.f, 19.f, A.bEnVille ? Doux : (A.bPret ? Vert : Faible), Gras, 1.f);
 				Texte(FString::Printf(TEXT("Niv. %d"), A.Niveau), 450.f, Y + 22.f, 20.f, Doux, Normal, 1.f);
 			}
@@ -734,8 +750,8 @@ namespace HotPointEcranLobby
 			if (V)
 			{
 				if (!Dessin(Icone(*V), 1446.f, 500.f, 200.f, 120.f)) { Silhouette(1456.f, 526.f, 180.f, Doux); }
-				Texte(NomCourt(*V), 1660.f, 506.f, 25.f, Blanc, Titre, 0.f, 210.f);
-				JaugesVoiture(*V, 1660.f, 534.f, 206.f, 38.f, 2);
+				Texte(NomCourt(*V), 1660.f, 502.f, 25.f, Blanc, Titre, 0.f, 210.f);
+				JaugesVoiture(*V, 1660.f, 534.f, 206.f, 46.f, 2);
 			}
 			Bouton(Cle(TEXT("vers"), 2), TEXT("Changer de véhicule"), 1454.f, 620.f, 412.f, 46.f, false, true, [this]() { Aller(EHotPointOngletLobby::Garage); }, 24.f);
 
@@ -920,7 +936,7 @@ namespace HotPointEcranLobby
 				Panneau(372.f, Y, 956.f, 90.f, N > 0 || bToujours ? Or : Trait, 8.f, FondCase, N > 0 || bToujours ? 2.f : 1.5f);
 				DessinArticle(A, 392.f, Y + 8.f, 120.f, 74.f, Blanc);
 				Texte(NomCourt(A), 540.f, Y + 32.f, 28.f, Blanc, Titre, 0.f, 420.f);
-				Texte(Effet(A), 540.f, Y + 63.f, 20.f, Doux, Normal, 0.f, 420.f);
+				Texte(Effet(A, Salon->EstPolicier()), 540.f, Y + 63.f, 20.f, Doux, Normal, 0.f, 420.f);
 				if (bToujours)
 				{
 					Texte(TEXT("TOUJOURS SUR TOI"), 1306.f, Y + 45.f, 22.f, Vert, Gras, 1.f);
@@ -1007,9 +1023,16 @@ namespace HotPointEcranLobby
 			const FHotPointArticle* Choisi = nullptr;
 			for (const FHotPointArticle* A : Liste) { if (A->Nom == M.Article) { Choisi = A; } }
 			Choisi = Choisi ? Choisi : (Liste.Num() ? Liste[0] : nullptr);
-			for (int32 I = 0; I < Liste.Num() && I < 20; ++I)
+			const int32 Pages = FMath::Max(1, FMath::DivideAndRoundUp(Liste.Num(), 20));
+			M.Feuille = FMath::Clamp(M.Feuille, 0, Pages - 1);
+			if (Pages > 1)
 			{
-				const FHotPointArticle& A = *Liste[I];
+				Bouton(Cle(TEXT("feuille")), FString::Printf(TEXT("Page %d / %d"), M.Feuille + 1, Pages), 740.f, 862.f, 240.f, 46.f, false, true,
+					[this, Pages]() { if (Maitre.IsValid()) { Maitre->Feuille = (Maitre->Feuille + 1) % Pages; } }, 24.f);
+			}
+			for (int32 I = 0; I < 20 && M.Feuille * 20 + I < Liste.Num(); ++I)
+			{
+				const FHotPointArticle& A = *Liste[M.Feuille * 20 + I];
 				const float X = 350.f + (I % 5) * (Lc + 8.f), Y = Haut + (I / 5) * (Hc + 8.f);
 				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.Niveau;
 				const bool bTenir = Tenable(A);
@@ -1044,7 +1067,7 @@ namespace HotPointEcranLobby
 			const FHotPointArticle& A = *Choisi;
 			Texte(NomCourt(A).ToUpper(), 1640.f, 154.f, 38.f, Blanc, Titre, 0.5f, 460.f);
 			DessinArticle(A, 1440.f, 190.f, 400.f, 220.f, Blanc);
-			Texte(Effet(A), 1640.f, 440.f, 23.f, Doux, Normal, 0.5f, 460.f);
+			Texte(Effet(A, bPolice), 1640.f, 440.f, 23.f, Doux, Normal, 0.5f, 460.f);
 			float Y = 486.f;
 			if (A.Categorie == EHotPointCategorieArticle::Arme)
 			{

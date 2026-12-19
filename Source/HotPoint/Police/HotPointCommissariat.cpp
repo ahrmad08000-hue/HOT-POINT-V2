@@ -557,6 +557,33 @@ void UHotPointCommissariat::ServeurRetirer()
 	bPose = false;
 }
 
+AHotPointVoiture* UHotPointCommissariat::ServeurDonnerVoiture(const APawn* Policier, FName Modele)
+{
+	if (!EstServeur() || !Policier || Modele.IsNone())
+	{
+		return nullptr;
+	}
+	AHotPointVoiture* Choisie = nullptr;
+	double Mieux = TNumericLimits<double>::Max();
+	for (const FPlace& Place : EtatPlaces)
+	{
+		AHotPointVoiture* V = Place.Voiture.Get();
+		// déjà donnée à un collègue (clés), prise, cassée ou partie : pas celle-là
+		if (!V || !V->bGaree || V->DepartFerme() || V->GetConducteur() || V->GetController() || V->EstMoteurCasse() || !Places.IsValidIndex(Place.Index)
+			|| FVector::Dist2D(V->GetActorLocation(), Places[Place.Index].GetLocation()) > 300.0)
+		{
+			continue;
+		}
+		const double D = FVector::DistSquared(V->GetActorLocation(), Policier->GetActorLocation());
+		if (D < Mieux)
+		{
+			Mieux = D;
+			Choisie = V;
+		}
+	}
+	return Choisie && Choisie->ChoisirVoiture(Modele.ToString()) ? Choisie : nullptr;
+}
+
 TArray<AHotPointVoiture*> UHotPointCommissariat::GetVoitures() const
 {
 	TArray<AHotPointVoiture*> Liste;

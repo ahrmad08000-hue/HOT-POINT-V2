@@ -8,6 +8,8 @@ import unreal
 LIGNE = unreal.SystemLibrary.get_command_line()
 UN = "-TJ1Role=client2" not in LIGNE
 NOM = "client1" if UN else "client2"
+POLICE = "-TL3Police" in LIGNE  # le client 1 est policier, le client 2 voleur, chacun seul
+DECALE = 0.0 if UN else 1.0      # deux captures a la meme seconde s'ecrasent
 etat = {"t": None, "h": None, "fini": False, "fait": set(), "ville": None, "retour": None, "total": 0.0, "pion": None, "nouvelle": None}
 
 
@@ -71,6 +73,30 @@ SUITE = [
 ]
 
 
+if POLICE:
+    SUITE = [
+        (4, 1, "HotPoint.Lobby.Demander camp 2"),
+        (5, 1, "HotPoint.Lobby.Demander acheter PLAQUE_RENFORCEE"),
+        (5, 1, "HotPoint.Lobby.Demander acheter MUN_LOURD_P"),
+        (5, 1, "HotPoint.Lobby.Demander acheter ARME_FUSIL_ASSAUT_P"),
+        (7, 1, "HotPoint.Lobby.Demander prendre MUN_LOURD_P"),
+        (7, 1, "HotPoint.Lobby.Demander acheter VOITURE_car_015"),
+        (9, 1, "HotPoint.Lobby.Demander prendre VOITURE_car_015"),
+        (8, 1, "PHOTO commissariat"),
+        (9, 1, "HotPoint.Lobby.Onglet 1"),
+        (11, 1, "PHOTO armoire"),
+        (12, 1, "HotPoint.Lobby.Onglet 4"),
+        (14, 1, "PHOTO garage police"),
+        (5, 2, "HotPoint.Lobby.Onglet 3"),
+        (6, 2, "PHOTO marche page 1"),
+        (8, 2, "HotPoint.Lobby.Onglet menu"),
+        (10, 2, "PHOTO menu"),
+        (12, 2, "HotPoint.Lobby.Onglet menu"),
+        (16, 0, "HotPoint.Lobby.Onglet 0"),
+        (17, 0, "HotPoint.Lobby.Demander pret 1"),
+    ]
+
+
 def finir(monde, pourquoi):
     etat["fini"] = True
     unreal.unregister_slate_post_tick_callback(etat["h"])
@@ -116,11 +142,11 @@ def tic(dt):
         if etat["retour"] is None:
             etat["ville"] += dt
             v = etat["ville"]
-            if v >= 1.0 and une_fois("entree"):
+            if v >= 1.0 + 0.6 * DECALE and une_fois("entree"):
                 photo(monde, "entree en ville")
-            if v >= 22.0 and une_fois("ville"):
+            if v >= 22.0 + DECALE and une_fois("ville"):
                 photo(monde, "en ville equipe")
-            if v >= 50.0 and une_fois("parti"):
+            if v >= 40.0 + DECALE and une_fois("parti"):
                 photo(monde, "apres la sortie du premier")
             if not pion and v > 15.0:
                 etat["retour"] = 0.0
@@ -132,9 +158,9 @@ def tic(dt):
             return
         etat["retour"] += dt
         r = etat["retour"]
-        if r >= 3.0 and une_fois("lobby retour"):
+        if r >= 3.0 + DECALE and une_fois("lobby retour"):
             photo(monde, "lobby au retour")
-        if r >= 28.0 and une_fois("bilan"):
+        if r >= 28.0 + DECALE and une_fois("bilan"):
             photo(monde, "bilan")
         if r >= 30.0 and une_fois("vu"):
             cmd(monde, "HotPoint.Lobby.Onglet vu")

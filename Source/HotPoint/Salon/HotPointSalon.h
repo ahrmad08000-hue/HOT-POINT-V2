@@ -19,6 +19,7 @@
 #include "HotPointSalon.generated.h"
 
 class AHotPointVoiture;
+struct FHotPointArticle;
 class APlayerController;
 
 /** Une ligne de la réserve : un article de Data/Boutique.csv et sa quantité */
@@ -131,6 +132,8 @@ public:
 	bool ServeurAppliquer(APawn* Personnage);
 	bool EstApplique() const { return bApplique; }
 	AHotPointVoiture* GetVoitureDePartie() const;
+	/** L'article de la voiture avec laquelle il part : celle de son choix, sinon celle de départ de son camp */
+	const FHotPointArticle* VoiturePourPartir() const;
 	/** L'extraction (T10b) rend ce qui a été sorti de la partie : articles et quantités */
 	void ServeurRendre(const TArray<FHotPointStock>& Rendus);
 	/** Fin de partie : la voiture du joueur au moteur cassé passe « abîmée » */

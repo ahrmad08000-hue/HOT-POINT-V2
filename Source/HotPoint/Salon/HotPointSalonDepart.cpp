@@ -19,6 +19,7 @@
 #include "Sac/HotPointSac.h"
 #include "Sac/HotPointSacTables.h"
 #include "Salon/HotPointBoutique.h"
+#include "UI/HotPointTextes.h"
 #include "UObject/UnrealType.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 
@@ -40,6 +41,27 @@ namespace HotPointSalonDepart
 			FString Nom = M, Nb = TEXT("1");
 			M.Split(TEXT(":"), &Nom, &Nb);
 			K.FindOrAdd(FName(*Nom.TrimStartAndEnd())) += FMath::Max(0, FCString::Atoi(*Nb));
+		}
+		// les soins offerts à chaque apparition complètent le sac jusqu'à ces nombres (UHotPointSoins::ServeurRemplirReserve)
+		static TMap<FString, TMap<FString, FString>> Soins;
+		if (Soins.IsEmpty())
+		{
+			TArray<TMap<FString, FString>> Lignes;
+			HotPointUI::LireCsv(TEXT("Data/SoinsDepart.csv"), Lignes);
+			for (const TMap<FString, FString>& L : Lignes) { Soins.Add(HotPointUI::Chaine(L, TEXT("Name")), L); }
+		}
+		if (const TMap<FString, FString>* L = Soins.Find(bPolice ? TEXT("POLICE") : TEXT("BANDIT")))
+		{
+			static const TPair<const TCHAR*, FName> Colonnes[] = { { TEXT("pansement"), FName(TEXT("PANSEMENT")) }, { TEXT("autoinjecteur"), FName(TEXT("AUTOINJECTEUR")) },
+				{ TEXT("trousse_soins"), FName(TEXT("TROUSSE_SOINS")) } };
+			for (const TPair<const TCHAR*, FName>& Col : Colonnes)
+			{
+				if (const int32 N = FMath::RoundToInt(HotPointUI::Nombre(*L, Col.Key)); N > 0)
+				{
+					int32& Deja = K.FindOrAdd(Col.Value);
+					Deja = FMath::Max(Deja, N);
+				}
+			}
 		}
 		return K;
 	}

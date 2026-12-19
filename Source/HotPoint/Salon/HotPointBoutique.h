@@ -44,6 +44,8 @@ namespace HotPointBoutique
 	const FHotPointArticle* Trouver(FName Nom);
 	/** L'article de la voiture de départ (kit) de ce camp */
 	const FHotPointArticle* VoitureDeDepart(bool bPolice);
+	/** La peinture de la voiture achetée : celle de sa photo du garage (Data/Lobby/PeintureVoitures.csv) ; -1 : au hasard */
+	int32 PeintureVoiture(FName Carrosserie);
 	/** Une ligne de Data/Salon.csv (Name, valeur) */
 	float Reglage(const TCHAR* Nom, float ParDefaut);
 	/** Le plafond de valeur emportée à ce niveau (GAME_DESIGN §7 point 3) */

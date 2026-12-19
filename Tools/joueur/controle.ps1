@@ -25,6 +25,8 @@ $arguments = $m.Groups[2].Value.Replace('%~dp0..\..\', "$r\").Replace('%~dp0..\'
 $arguments = $arguments.Replace('%FENETRE%', '-windowed -ResX=1600 -ResY=900')
 # 07.29 (07/12) : l'ecran titre du lanceur (-Titre) n'est pas pour les controles ; -LigneEnPlus "-Titre" le remet (controle_lanceur)
 $arguments = $arguments.Replace(' -Titre ', ' ')
+# TL3 (19/12) : le lanceur garde le meme nom de joueur a chaque lancement ; les essais a plusieurs ont besoin de noms differents
+if ($Role -ne "seul") { $arguments = $arguments.Replace(' -StableNullID ', ' ') }
 $url = [regex]::Match($arguments, '"(/Game/[^"?]+)(\?[^"]*)?"')
 if (-not $url.Success) { "carte introuvable dans la ligne du lanceur"; exit 2 }
 $carteFinale = if ($Carte) { $Carte } else { $url.Groups[1].Value }

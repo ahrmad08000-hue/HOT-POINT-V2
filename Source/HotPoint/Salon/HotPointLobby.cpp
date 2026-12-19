@@ -359,6 +359,7 @@ void UHotPointLobby::Suivre()
 		{
 			Salon->ServeurProfilNeuf();
 			Salon->ServeurDefinirNiveau(false, 12);
+			Salon->ServeurDefinirNiveau(true, 10);
 			Salon->ServeurDonnerArgent(5000, 5000);
 			Regles.Membre(Id)->NiveauVoleur = 12;
 		}
@@ -505,7 +506,7 @@ void UHotPointLobby::Partir()
 		}
 		Partie->ServeurInscrire(PC);
 		Partie->ServeurDefinirCamp(PS, Camp);
-		UE_LOG(LogHotPoint, Warning, TEXT("LOBBY : %s part en ville, equipe %d, %s"), *GetNameSafe(PS), EquipeDe(PS),
+		UE_LOG(LogHotPoint, Warning, TEXT("LOBBY : %s part en ville, equipe %d, %s"), *PS->GetPlayerName(), EquipeDe(PS),
 			Camp == EHotPointEquipe::Police ? TEXT("police") : TEXT("voleur"));
 	}
 	if (Partie->GetMoment() == EHotPointMomentPartie::Attente || Partie->GetMoment() == EHotPointMomentPartie::Fermee)
@@ -827,6 +828,7 @@ void UHotPointLobby::Essayer(float DeltaS)
 			APlayerState* PS = Joueur(M.Id);
 			if (M.bEnVille && PS && Partie->GetCamp(PS) == EHotPointEquipe::Bandit && Vies->ServeurSignalerParti(PS))
 			{
+				if (UHotPointCompteurPartie* K = UHotPointCompteurPartie::Get(this)) { K->ServeurAjouterExtraction(PS, 2000); }
 				UE_LOG(LogHotPoint, Warning, TEXT("LOBBY ESSAI : %s sort par l'extraction"), *PS->GetPlayerName());
 				UHotPointExtractionPartie::Get(this)->OnParti.Broadcast(PS, 0);
 				break;

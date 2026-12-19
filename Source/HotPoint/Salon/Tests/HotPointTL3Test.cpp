@@ -140,6 +140,7 @@ bool FHotPointTL3Equipement::RunTest(const FString&)
 	int32 Places = 0;
 	const int32 DeBase = S->CasesSac(S->GetChoix(), &Places);
 	TestTrue(FString::Printf(TEXT("le kit prend %d cases sur %d"), DeBase, Places), Places == 6 && DeBase > 0 && DeBase < Places);
+	TestTrue(TEXT("le kit compte aussi l'auto-injecteur offert (sinon lancer puis sortir en fabriquerait)"), DeBase >= 3);
 	int32 Pris = 0;
 	while (Pris < 12 && S->ServeurEquiper(Pince, 1, &Raison)) { ++Pris; }
 	TestEqual(TEXT("le sac se remplit, pas plus"), Pris, Places - DeBase);
@@ -152,6 +153,16 @@ bool FHotPointTL3Equipement::RunTest(const FString&)
 	TestFalse(TEXT("poche sûre : pas un objet qu'on n'a pas"), S->ServeurDefinirPocheSure(TEXT("SOIN_TROUSSE"), &Raison));
 	TestTrue(TEXT("la poche n'a pas changé après un refus"), S->GetChoix().PocheSure == Pansement);
 	TestTrue(TEXT("un pansement de plus dans le sac : il en reste un"), S->GetChoix().Objets.Num() == 1);
+
+	// chaque voiture de voleur a la peinture de sa photo
+	for (const FHotPointArticle& A : HotPointBoutique::Articles())
+	{
+		if (A.Categorie == EHotPointCategorieArticle::Voiture && A.PourCamp(false))
+		{
+			TestTrue(FString::Printf(TEXT("peinture et photo de %s"), *A.Nom.ToString()), HotPointBoutique::PeintureVoiture(A.Objet) >= 0
+				&& FPaths::FileExists(FPaths::ProjectDir() / TEXT("Data/Lobby/Voitures") / A.Objet.ToString() + TEXT(".jpg")));
+		}
+	}
 
 	// un équipement préparé par camp
 	const int32 ValeurVoleur = S->ValeurChoix(S->GetChoix());

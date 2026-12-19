@@ -13,6 +13,7 @@
 #include "HotPoint.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Player/HotPointTouches.h"
+#include "UI/HotPointEcranLobby.h"
 #include "UI/HotPointMenusPack.h"
 
 // ============================================================================================================
@@ -117,6 +118,12 @@ bool UHotPointMenuPause::TraiterTouche(const FKey& Touche)
 	}
 	const bool bEchap = Touche == EKeys::Escape || Touche == EKeys::Gamepad_Special_Right;
 	if (!bEchap)
+	{
+		return false;
+	}
+	// TL3 (19/12) : au lobby et pendant l'entrée en ville, ÉCHAP est au lobby (son menu a Réglages et Quitter)
+	const UHotPointEcranLobby* Lobby = GetLocalPlayer()->GetSubsystem<UHotPointEcranLobby>();
+	if (Lobby && (Lobby->GetVue() == EHotPointVueLobby::Lobby || Lobby->GetVue() == EHotPointVueLobby::EntreeEnVille))
 	{
 		return false;
 	}
