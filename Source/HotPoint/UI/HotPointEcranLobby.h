@@ -9,10 +9,12 @@
 
 #include "CoreMinimal.h"
 #include "Containers/Ticker.h"
+#include "Personnages/HotPointPersonnagesDonnees.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "HotPointEcranLobby.generated.h"
 
 class SWidget;
+class UHotPointSceneLobby;
 class UTexture2D;
 
 enum class EHotPointOngletLobby : uint8
@@ -23,6 +25,8 @@ enum class EHotPointOngletLobby : uint8
 	Marche,
 	Garage,
 	Carriere,
+	/** T11 : tenue, peau, cheveux, barbe, carrure */
+	Personnage,
 	Nombre
 };
 
@@ -70,6 +74,19 @@ public:
 	bool bMenu = false;
 	/** Le dernier bilan déjà regardé */
 	int32 BilanVu = 0;
+	/** T11 : son personnage tel qu'il le règle (rien : celui que le serveur a) ; envoyé une demi-seconde après le dernier clic */
+	TOptional<FHotPointApparence> Brouillon;
+	float BrouillonDepuisS = 0.f;
+	bool bBrouillonEnvoye = false;
+	/** L'angle de son personnage dans l'onglet PERSONNAGE (flèches de rotation) */
+	float Angle = 0.f;
+	/** Les joueurs montrés en 3D, dans l'ordre de la scène (le premier : lui) */
+	TArray<TWeakObjectPtr<class APlayerState>> Montres;
+	UHotPointSceneLobby* GetScene() const { return Scene; }
+	/** L'apparence affichée : le brouillon, sinon celle du serveur */
+	FHotPointApparence ApparenceMontree() const;
+	void Regler(const FHotPointApparence& Nouvelle);
+
 	/** La case tenue (clavier, manette, souris) */
 	uint32 Tenue = 0;
 
@@ -81,6 +98,10 @@ private:
 	void PrendreLaMain();
 	void RendreLaMain();
 
+	void SuivreScene(UWorld* Monde, float Dt);
+
+	UPROPERTY(Transient)
+	TObjectPtr<UHotPointSceneLobby> Scene;
 	TSharedPtr<SWidget> Ecran;
 	FTSTicker::FDelegateHandle Tictac;
 	EHotPointVueLobby Vue = EHotPointVueLobby::Cachee;

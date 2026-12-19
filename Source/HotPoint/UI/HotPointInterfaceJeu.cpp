@@ -58,6 +58,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "UObject/UObjectIterator.h"
 #include "Weapons/HotPointArmesDonnees.h"
+#include "Weapons/HotPointArmesMains.h"
 #include "Weapons/HotPointReculCamera.h"
 #include "UObject/UnrealType.h"
 #include "Widgets/SLeafWidget.h"
@@ -211,6 +212,39 @@ namespace
 				return Couche;
 			}
 			const FHotPointEtatInterface& E = Src->GetEtat();
+			// ---------------------------------------------------------------- lunette (T11) : tout noir autour d'un disque, croix fine
+			// dessinée sous tout le reste de l'interface, sur l'écran entier
+			if (E.bLunette)
+			{
+				const FVector2f T = GeoEcran.GetLocalSize();
+				const float S = T.Y / 900.f;
+				const FGeometry& Geo = GeoEcran;
+				const FPeintre P{ Sortie, GeoEcran, Couche };
+				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
+				const float Rayon = T.Y * 0.44f;
+				const FLinearColor Noir(0.f, 0.f, 0.f, 1.f);
+				P.Boite(0.f, 0.f, FMath::Max(0.f, C.X - Rayon), T.Y, Noir, 0.f);
+				P.Boite(C.X + Rayon, 0.f, FMath::Max(0.f, T.X - C.X - Rayon), T.Y, Noir, 0.f);
+				TArray<FVector2f> Anneau;
+				for (int32 I = 0; I <= 96; ++I)
+				{
+					const float A = 2.f * UE_PI * I / 96.f;
+					Anneau.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * (Rayon + T.Y * 0.15f));
+				}
+				FSlateDrawElement::MakeLines(Sortie, Couche, Geo.ToPaintGeometry(), Anneau, ESlateDrawEffect::None, Noir, true, T.Y * 0.3f);
+				const float Vide = 10.f * S, Fin = 1.5f * S, Gros = 5.f * S, Coupe = Rayon * 0.55f;
+				for (const float Sens : { -1.f, 1.f })
+				{
+					// traits fins près du centre, épais au bord : la croix d'une lunette de chasse
+					P.Boite(Sens > 0.f ? C.X + Vide : C.X - Coupe, C.Y - Fin * 0.5f, Coupe - Vide, Fin, Noir, 0.f);
+					P.Boite(Sens > 0.f ? C.X + Coupe : C.X - Rayon, C.Y - Gros * 0.5f, Rayon - Coupe, Gros, Noir, 0.f);
+					P.Boite(C.X - Fin * 0.5f, Sens > 0.f ? C.Y + Vide : C.Y - Coupe, Fin, Coupe - Vide, Noir, 0.f);
+					P.Boite(C.X - Gros * 0.5f, Sens > 0.f ? C.Y + Coupe : C.Y - Rayon, Gros, Rayon - Coupe, Noir, 0.f);
+				}
+				P.Boite(C.X - 1.5f * S, C.Y - 1.5f * S, 3.f * S, 3.f * S, FLinearColor(0.9f, 0.05f, 0.03f, 1.f), 1.5f * S);
+				Couche += 3;
+			}
+
 			// 07.3 : la marge d'écran (0 à 5 %, pour les télévisions qui rognent les bords) rentre les blocs collés aux bords ; la taille
 			// de l'interface (75 à 125 %) grandit ou rapetisse chaque bloc vers son bord. Réglages du joueur (HotPointReglages).
 			const FVector2f TE = GeoEcran.GetLocalSize();
@@ -529,6 +563,8 @@ namespace
 				// orange ; sous chaque case, sa touche si elle marche (1 et 2 changent d'arme ; la grenade n'a pas encore de touche à nous).
 				float XFin = T.X - 22.f * S;
 				const float YCases = YB(792.f);
+				// les dessins une couche au-dessus des fonds : sur la même, Slate regroupe les boîtes pareilles et un fond les couvrait
+				const FPeintre PDessin{ Sortie, Geo, Couche + 1 };
 				auto Case = [&](float Largeur, const TCHAR* Touche, bool bActive, int32 Quoi, int32 Nombre)
 				{
 					const float L = Largeur * S;
@@ -538,7 +574,7 @@ namespace
 						bActive ? Alerte : Couleur(0xFF, 0xFF, 0xFF, 0.35f), (bActive ? 3.f : 1.5f) * S);
 					const FLinearColor C = bActive ? Blanc : Doux;
 					const FLinearColor Sombre = bActive ? Couleur(0xB9, 0xC2, 0xD4) : Couleur(0x8E, 0x98, 0xAE);
-					auto B = [&](float X, float Y, float LL, float H, float Rayon = 1.f, bool bSombre = false) { P.Boite(X0 + X * S, Y0 + Y * S, LL * S, H * S, bSombre ? Sombre : C, Rayon * S); };
+					auto B = [&](float X, float Y, float LL, float H, float Rayon = 1.f, bool bSombre = false) { PDessin.Boite(X0 + X * S, Y0 + Y * S, LL * S, H * S, bSombre ? Sombre : C, Rayon * S); };
 					if (Quoi == 0)          // arme longue : crosse, boîtier, garde-main, canon, chargeur courbe, poignée, viseur
 					{
 						B(10, 23, 20, 11, 2.f, true); B(8, 27, 8, 13, 2.f, true);
@@ -571,9 +607,9 @@ namespace
 				{
 					Case(86.f, TEXT("2"), E.CaseActive == 1, 1, 0);
 				}
-				if (E.NombreArmes >= 1)
+				if (E.NombreArmes >= 1 && E.bArmePrincipale)
 				{
-					Case(134.f, TEXT("1"), E.CaseActive == 0, 0, 0);
+					Case(134.f, TEXT("1"), E.CaseActive == 0, E.bPrincipalePoing ? 1 : 0, 0);
 				}
 
 				if (E.bArmeEnMain)
@@ -1013,7 +1049,7 @@ namespace
 			// Dynamique : son ouverture est la dispersion du tir à cet instant (elle s'ouvre avec le déplacement, le saut et le tir,
 			// se referme à l'arrêt et en visée). Croix fine pour l'arme longue, plus courte et serrée avec un point pour l'arme de
 			// poing, simple point sans arme. Trait blanc à contour sombre : lisible sur clair et sur sombre. Caché dans le viseur.
-			if (!E.bDansLeViseur && !E.bAuVolant)
+			if (!E.bDansLeViseur && !E.bLunette && !E.bAuVolant)
 			{
 				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
 				const FSlateBrush* Plein = FCoreStyle::Get().GetBrush("WhiteBrush");
@@ -2125,6 +2161,10 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	{
 		Etat.CaseActive = FPS->CaseFPS();
 		Etat.NombreArmes = 2;
+		Etat.bArmePrincipale = !FPS->ArmePrincipale().IsNone();
+		Etat.bLunette = FPS->LunetteFPS();
+		const FHotPointArmeMains* Principale = HotPointArmesMains::Trouver(FPS->ArmePrincipale());
+		Etat.bPrincipalePoing = Principale && Principale->bPoing;
 		Etat.bArmeEnMain = Etat.CaseActive >= 0 && FPS->PeutUtiliserFPS();
 		FPS->LireBallesFPS(Etat.Chargeur, Etat.ChargeurMax, Etat.Reserve, Etat.Rechargement);
 		Etat.Grenades = 0;
@@ -2132,6 +2172,8 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	}
 	const int32 Indice = static_cast<int32>(LireNombre(Base, TEXT("WeaponInHandsIndex"), -1.0));
 	Etat.NombreArmes = LireTaille(Base, TEXT("Weapons"));
+	Etat.bArmePrincipale = true;
+	Etat.bLunette = false;
 	Etat.bArmeEnMain = Indice >= 0;
 	Etat.CaseActive = Indice;
 
@@ -2492,7 +2534,7 @@ void UHotPointInterfaceJeu::SuivreLesTirs(APlayerController* PC, APawn* Pion, fl
 	if (const auto* FPS = Cast<AHotPointJoueurFPS>(Pion))
 	{
 		Ligne = FPS->LigneFPS();
-		Etat.Famille = Etat.bArmeEnMain ? FPS->CaseFPS() + 1 : 0;
+		Etat.Famille = Etat.bArmeEnMain ? (FPS->PoingFPS() ? 2 : 1) : 0;
 	}
 	else if (const UObject* Base = ComposantBase.Get())
 	{

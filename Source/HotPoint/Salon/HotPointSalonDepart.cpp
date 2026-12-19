@@ -22,6 +22,7 @@
 #include "UI/HotPointTextes.h"
 #include "UObject/UnrealType.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Weapons/HotPointArmesMains.h"
 
 namespace HotPointSalonDepart
 {
@@ -373,16 +374,12 @@ void UHotPointSalon::ServeurSuivreArme(APawn* Personnage)
 		ArmeVoulue = NAME_None;
 		return;
 	}
-	static const FName Cases[] = { FName(TEXT("FUSIL_ASSAUT")), FName(TEXT("PISTOLET")) };
-	for (int32 I = 0; I < UE_ARRAY_COUNT(Cases); ++I)
+	if (const FHotPointArmeMains* Tenue = HotPointArmesMains::Trouver(ArmeVoulue))
 	{
-		if (Cases[I] == ArmeVoulue)
+		if (UFunction* F = FPS->FindFunction(TEXT("ServeurCaseFPS")))
 		{
-			if (UFunction* F = FPS->FindFunction(TEXT("ServeurCaseFPS")))
-			{
-				struct { int32 Indice; } Parametres = { I };
-				FPS->ProcessEvent(F, &Parametres);
-			}
+			struct { int32 Indice; } Parametres = { Tenue->Case };
+			FPS->ProcessEvent(F, &Parametres);
 		}
 	}
 }

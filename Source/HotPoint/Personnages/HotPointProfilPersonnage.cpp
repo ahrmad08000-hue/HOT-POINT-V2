@@ -45,6 +45,51 @@ bool UHotPointProfilPersonnage::Charger(const UWorld* Monde, FHotPointApparence&
 	return true;
 }
 
+bool UHotPointProfilPersonnage::ChargerPourCamp(const UWorld* Monde, bool bPolice, FHotPointApparence& ApparenceOut)
+{
+	const FString Nom = Emplacement(Monde);
+	const UHotPointProfilPersonnage* Profil = UGameplayStatics::DoesSaveGameExist(Nom, 0) ? Cast<UHotPointProfilPersonnage>(UGameplayStatics::LoadGameFromSlot(Nom, 0)) : nullptr;
+	if (!Profil)
+	{
+		return false;
+	}
+	const EHotPointEquipe Camp = bPolice ? EHotPointEquipe::Police : EHotPointEquipe::Bandit;
+	ApparenceOut = Profil->Apparence;
+	if (bPolice && !Profil->TenuePolice.IsNone())
+	{
+		ApparenceOut.Tenue = Profil->TenuePolice;
+	}
+	FString Raison;
+	if (!HotPointPersonnages::Valider(ApparenceOut, Camp, Raison))
+	{
+		ApparenceOut = HotPointPersonnages::AccorderAuCamp(ApparenceOut, Camp);
+	}
+	return HotPointPersonnages::Valider(ApparenceOut, Camp, Raison);
+}
+
+bool UHotPointProfilPersonnage::EnregistrerPourCamp(const UWorld* Monde, const FHotPointApparence& Apparence, bool bPolice)
+{
+	const FString Nom = Emplacement(Monde);
+	UHotPointProfilPersonnage* Profil = UGameplayStatics::DoesSaveGameExist(Nom, 0) ? Cast<UHotPointProfilPersonnage>(UGameplayStatics::LoadGameFromSlot(Nom, 0)) : nullptr;
+	if (!Profil)
+	{
+		Profil = Cast<UHotPointProfilPersonnage>(UGameplayStatics::CreateSaveGameObject(UHotPointProfilPersonnage::StaticClass()));
+		if (!Profil)
+		{
+			return false;
+		}
+		Profil->Apparence.Tenue = HotPointPersonnages::ParDefaut(EHotPointEquipe::Bandit).Tenue;
+	}
+	const FName TenueVoleur = Profil->Apparence.Tenue;
+	Profil->Apparence = Apparence;
+	if (bPolice)
+	{
+		Profil->TenuePolice = Apparence.Tenue;
+		Profil->Apparence.Tenue = TenueVoleur;
+	}
+	return UGameplayStatics::SaveGameToSlot(Profil, Nom, 0);
+}
+
 bool UHotPointProfilPersonnage::EnregistrerDans(const FString& Nom, const FHotPointApparence& Apparence)
 {
 	UHotPointProfilPersonnage* Profil = Cast<UHotPointProfilPersonnage>(UGameplayStatics::CreateSaveGameObject(UHotPointProfilPersonnage::StaticClass()));

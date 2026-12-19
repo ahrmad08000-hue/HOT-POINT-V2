@@ -35,7 +35,7 @@
 ### Ce qui est cassé ou coupé (constaté dans le code) [V]
 
 - L'équipement choisi est donné à **l'ancien** joueur seulement. Le nouveau reçoit la voiture et rien d'autre.
-- Le nouveau joueur ne sait tenir que **2 armes** : un pistolet et un fusil d'assaut. Les 5 autres armes à feu se vendent mais ne peuvent pas être tenues en main.
+- Le nouveau joueur ne sait tenir que **2 armes** : un pistolet et un fusil d'assaut. Les 5 autres armes à feu se vendent mais ne peuvent pas être tenues en main. *(Réglé le 19/12 au soir : les 7 armes se tiennent, fiche `T11-armes-lobby.md`.)*
 - Ce qu'on rapporte d'une partie (arme, gilet, objets) **ne revient pas dans la réserve**. Seul l'argent revient.
 - Aucun groupe ne se forme dans le vrai jeu : le calcul du groupe n'existe que dans les essais automatiques.
 - Aucun écran ne laisse choisir son camp (voleur ou policier).

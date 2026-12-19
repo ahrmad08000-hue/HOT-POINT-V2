@@ -3,6 +3,7 @@
 #include "HotPoint.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequence.h"
+#include "AnimationRuntime.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/CameraShakeBase.h"
 #include "Camera/PlayerCameraManager.h"
@@ -13,6 +14,11 @@
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "EngineUtils.h"
+#include "HAL/IConsoleManager.h"
+#include "Engine/StaticMesh.h"
 #include "Data/HotPointTableJoueur.h"
 #include "Data/HotPointTablesJeu.h"
 #include "Engine/GameInstance.h"
@@ -36,6 +42,7 @@
 #include "UI/HotPointMenusPack.h"
 #include "UI/HotPointTextes.h"
 #include "Weapons/HotPointArmesDonnees.h"
+#include "Weapons/HotPointArmesMains.h"
 #include "Weapons/HotPointReculCamera.h"
 #include "UObject/StructOnScope.h"
 #include "Weapons/HotPointSante.h"
@@ -43,10 +50,6 @@
 namespace
 {
 	const TCHAR* ClasseCorpsFPS = TEXT("/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C");
-	const TCHAR* ClassesObjetsFPS[] = {
-		TEXT("/Game/MultiplayerFPSKIT/Blueprints/Interactables/BP_WeaponRifle.BP_WeaponRifle_C"),
-		TEXT("/Game/MultiplayerFPSKIT/Blueprints/Interactables/BP_WeaponHandgun.BP_WeaponHandgun_C")
-	};
 
 	float ValeurPackFPS(const UObject* Objet, FName Nom, float Defaut)
 	{
@@ -57,9 +60,20 @@ namespace
 	}
 
 	constexpr float CadenceGlisseFPS = 1.47f; // ABP_Manny
-	FName NomCaseFPS(int32 Indice)
+	const FName PistoletFPS(TEXT("PISTOLET"));
+	const FName FusilFPS(TEXT("FUSIL_ASSAUT"));
+	/** Ce que l'habillage d'une arme ajoute à l'objet du pack ; ce qu'il cache ; ses trois repères */
+	const FName EtiquetteHabillageFPS(TEXT("HP_Habillage"));
+	const FName EtiquetteCacheFPS(TEXT("HP_Cache"));
+	const FName EtiquetteHausseFPS(TEXT("HP_Hausse"));
+	const FName EtiquetteGuidonFPS(TEXT("HP_Guidon"));
+	const FName EtiquetteBoucheFPS(TEXT("HP_Bouche"));
+
+	FTransform OsAuReposFPS(const USkeletalMeshComponent* M, FName Os)
 	{
-		return Indice == 0 ? FName(TEXT("FUSIL_ASSAUT")) : Indice == 1 ? FName(TEXT("PISTOLET")) : NAME_None;
+		const USkeletalMesh* Maillage = M ? M->GetSkeletalMeshAsset() : nullptr;
+		const int32 I = Maillage ? Maillage->GetRefSkeleton().FindBoneIndex(Os) : INDEX_NONE;
+		return I == INDEX_NONE ? FTransform::Identity : FAnimationRuntime::GetComponentSpaceTransformRefPose(Maillage->GetRefSkeleton(), I);
 	}
 }
 
@@ -128,11 +142,6 @@ void AHotPointJoueurFPS::BeginPlay()
 			const FString Classe = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Blueprints/CameraShakes/%s.%s_C"), Nom, Nom);
 			CamerasFPS.Add(LoadClass<UCameraShakeBase>(nullptr, *Classe));
 		}
-		for (const TCHAR* Nom : { TEXT("NS_WeaponFire_MuzzleFlash_Rifle"), TEXT("NS_WeaponPistolFire") })
-		{
-			const FString Systeme = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Effects/Particles/Weapons/%s.%s"), Nom, Nom);
-			EclairsFPS.Add(LoadObject<UNiagaraSystem>(nullptr, *Systeme));
-		}
 		for (const TCHAR* Nom : { TEXT("Rifle/Anim_Arms_AmericanRifle_Fire"), TEXT("Rifle/Anim_Arms_AmericanRifle_Reload"),
 			TEXT("Pistol/Anim_Arms_Pistol_Fire"), TEXT("Pistol/Anim_Arms_Pistol_Reload"),
 			TEXT("Rifle/Anim_Arms_AmericanRifle_ReloadEmpty"), TEXT("Pistol/Anim_Arms_Pistol_ReloadEmpty") })
@@ -148,6 +157,7 @@ void AHotPointJoueurFPS::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHotPointJoueurFPS, EmplacementFPS);
+	DOREPLIFETIME(AHotPointJoueurFPS, ArmePrincipaleFPS);
 	DOREPLIFETIME(AHotPointJoueurFPS, bViseeFPS);
 	DOREPLIFETIME(AHotPointJoueurFPS, bCourseFPS);
 	DOREPLIFETIME(AHotPointJoueurFPS, CaseRechargeFPS);
@@ -229,6 +239,7 @@ void AHotPointJoueurFPS::RetirerEntreesFPS()
 void AHotPointJoueurFPS::UnPossessed()
 {
 	RetirerEntreesFPS();
+	RegarderDansLaLunetteFPS();
 	if (HasAuthority()) { bCourseServeurFPS = bViseeServeurFPS = false; AppliquerPostureFPS(false, false); }
 	Super::UnPossessed();
 }
@@ -236,6 +247,7 @@ void AHotPointJoueurFPS::UnPossessed()
 void AHotPointJoueurFPS::EndPlay(const EEndPlayReason::Type Raison)
 {
 	RetirerEntreesFPS();
+	RegarderDansLaLunetteFPS();
 	if (GlissementAudioFPS.IsValid()) { GlissementAudioFPS->Stop(); }
 	if (HasAuthority() && Raison == EEndPlayReason::Destroyed)
 	{
@@ -388,7 +400,43 @@ float AHotPointJoueurFPS::SensationTir(const TCHAR* Nom, float Defaut)
 
 FName AHotPointJoueurFPS::LigneFPS() const
 {
-	return NomCaseFPS(EmplacementFPS);
+	return EmplacementFPS == 0 ? ArmePrincipaleFPS : EmplacementFPS == 1 ? PistoletFPS : NAME_None;
+}
+
+bool AHotPointJoueurFPS::PoingFPS() const
+{
+	const FHotPointArmeMains* A = HotPointArmesMains::Trouver(LigneFPS());
+	return A && A->bPoing;
+}
+
+void AHotPointJoueurFPS::SuivreArmePrincipaleFPS(bool bLibre)
+{
+	const UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(this);
+	if (!HasAuthority() || !Mu) { return; }
+	// la dernière arme principale reçue : celle du lobby remplace le fusil du kit
+	FName Voulue;
+	for (const FHotPointBallesMunitions& C : Mu->GetEtat().Chargeurs)
+	{
+		const FHotPointArmeMains* A = HotPointArmesMains::Trouver(C.Nom);
+		if (A && A->Case == 0) { Voulue = C.Nom; }
+	}
+	if (Voulue != ArmePrincipaleFPS)
+	{
+		ArmePrincipaleFPS = Voulue;
+		ForceNetUpdate();
+	}
+	if (bLibre && EmplacementFPS == 0 && ArmeEquipeeFPS != ArmePrincipaleFPS)
+	{
+		EquiperFPS(ArmePrincipaleFPS.IsNone() ? 1 : 0);
+	}
+}
+
+int32 AHotPointJoueurFPS::CaseSuivanteFPS(int32 Sens) const
+{
+	// -1 mains vides, 0 arme principale (sautée s'il n'en a pas), 1 pistolet
+	int32 C = CaseFPS();
+	do { C = C + Sens > 1 ? -1 : C + Sens < -1 ? 1 : C + Sens; } while (C == 0 && ArmePrincipaleFPS.IsNone());
+	return C;
 }
 
 AActor* AHotPointJoueurFPS::ObjetFPS() const
@@ -414,16 +462,18 @@ void AHotPointJoueurFPS::ServeurCaseFPS_Implementation(int32 Indice)
 
 void AHotPointJoueurFPS::EquiperFPS(int32 Indice)
 {
-	if (!HasAuthority() || Indice == EmplacementFPS) { return; }
+	const FName Arme = Indice == 0 ? ArmePrincipaleFPS : Indice == 1 ? PistoletFPS : NAME_None;
+	if (!HasAuthority() || (Indice == EmplacementFPS && Arme == ArmeEquipeeFPS)) { return; }
 	UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(this);
 	if (!Mu) { return; }
 	if (Indice >= 0)
 	{
-		if (Indice >= UE_ARRAY_COUNT(ClassesObjetsFPS) || !Mu->GetEtat().Chargeurs.ContainsByPredicate(
-			[Indice](const FHotPointBallesMunitions& C) { return C.Nom == NomCaseFPS(Indice); })) { return; }
+		const FHotPointArmeMains* Tenue = HotPointArmesMains::Trouver(Arme);
+		if (!Tenue || !Mu->GetEtat().Chargeurs.ContainsByPredicate(
+			[Arme](const FHotPointBallesMunitions& C) { return C.Nom == Arme; })) { return; }
 		// Réutiliser la pose en main du pack seulement en appel interne serveur.
 		// Le client ne transmet ni classe, ni objet, ni quantité.
-		UClass* Classe = LoadClass<AActor>(nullptr, ClassesObjetsFPS[Indice]);
+		UClass* Classe = LoadClass<AActor>(nullptr, *Tenue->Classe);
 		UFunction* F = FindFunction(TEXT("ROS_SpawnItemOnHand"));
 		FClassProperty* Param = F ? FindFProperty<FClassProperty>(F, TEXT("Class")) : nullptr;
 		if (!ensure(Classe && Param && Classe->IsChildOf(Param->MetaClass))) { return; }
@@ -446,6 +496,7 @@ void AHotPointJoueurFPS::EquiperFPS(int32 Indice)
 		bViseeFPS = false;
 	}
 	EmplacementFPS = static_cast<int8>(Indice);
+	ArmeEquipeeFPS = Arme;
 	ProchaineCaseFPS = GetWorld()->GetTimeSeconds() + 0.25;
 	Mu->ServeurSuivre();
 	ForceNetUpdate();
@@ -535,7 +586,7 @@ void AHotPointJoueurFPS::TirerFPS()
 		UHotPointPackJoueur::JournaliserTir(this, R, GetViewRotation().Vector());
 		// fiche 02 (m) : le recul part AVEC la balle (avant : quand le chargeur reçu du serveur baissait, en retard et par à-coups) ;
 		// le coup de la visée est celui que le modèle d'arme vient de calculer (même motif, même tirage que le serveur)
-		const bool bPoing = LigneFPS().ToString().Contains(TEXT("PISTOLET"));
+		const bool bPoing = PoingFPS();
 		if (UHotPointReculCamera* Recul = UHotPointReculCamera::Pour(this)) { Recul->Coup(LigneFPS(), R.Recul); }
 		const float Part = FMath::Lerp(1.f, SensationTir(TEXT("vue_part_visee"), 0.55f), ZoomFPS);
 		CoupVue(SensationTir(bPoing ? TEXT("vue_coup_pistolet_deg") : TEXT("vue_coup_fusil_deg"), bPoing ? 0.9f : 0.45f) * Part,
@@ -551,28 +602,232 @@ void AHotPointJoueurFPS::TirerFPS()
 		JouerGesteFPS(false);
 		const double Pas = 1.0 / L.cadence_par_s;
 		ProchainCoupFPS = (ProchainCoupFPS > T - Pas * 0.5 ? ProchainCoupFPS : T) + Pas;
-		if (CaseFPS() != 0 || bCoupParCoupFPS) { FinTirFPS(); }
+		// T11 : en rafale seulement les armes automatiques (Data/Armes_Tir.csv, mode AUTO) ; B les met au coup par coup
+		FHotPointLigneArmeTir Regles;
+		if (bCoupParCoupFPS || !HotPointArmesDonnees::TrouverTir(LigneFPS(), Regles) || !HotPointArmesDonnees::EstAuto(Regles)) { FinTirFPS(); }
 	}
 }
 
 void AHotPointJoueurFPS::JouerGesteFPS(bool Recharge)
 {
-	if (CaseFPS() < 0 || GetNetMode() == NM_DedicatedServer) { return; }
-	int32 I = 2 * CaseFPS() + (Recharge ? 1 : 0);
+	const FName Ligne = LigneFPS();
+	const FHotPointArmeMains* Tenue = HotPointArmesMains::Trouver(Ligne);
+	if (!Tenue || GetNetMode() == NM_DedicatedServer) { return; }
+	bool bVide = false;
 	if (Recharge && IsLocallyControlled())
 	{
 		int32 Chargeur, Max, Reserve;
 		float Progression;
 		LireBallesFPS(Chargeur, Max, Reserve, Progression);
-		if (Chargeur == 0 && Max > 0) { I = 4 + CaseFPS(); }
+		bVide = Chargeur == 0 && Max > 0;
 	}
-	if (!Recharge) { EffetsVisuelsFPS(); }
-	if (!GestesFPS.IsValidIndex(I) || !GestesFPS[I] || !GetMesh()->GetAnimInstance()) { return; }
-	UAnimSequence* Anim = GestesFPS[I];
+	if (!Recharge)
+	{
+		EffetsVisuelsFPS();
+		SonDuCoupFPS();
+	}
+	UAnimInstance* Corps = GetMesh()->GetAnimInstance();
+	if (!Corps) { return; }
 	FHotPointLigneArme L;
-	const float Vitesse = Recharge && HotPointTablesJeu::TrouverArme(LigneFPS(), L) && L.rechargement_s > 0
-		? Anim->GetPlayLength() / L.rechargement_s : 1.f;
-	GetMesh()->GetAnimInstance()->PlaySlotAnimationAsDynamicMontage(Anim, TEXT("DefaultSlot"), 0.04f, 0.08f, Vitesse);
+	FHotPointLigneArmeTir Regles;
+	HotPointTablesJeu::TrouverArme(Ligne, L);
+	HotPointArmesDonnees::TrouverTir(Ligne, Regles);
+	UAnimSequenceBase* Anim = nullptr;
+	int32 Boucles = 1;
+	if (Ligne == FusilFPS || Ligne == PistoletFPS)
+	{
+		const int32 I = Recharge && bVide ? 4 + CaseFPS() : 2 * CaseFPS() + (Recharge ? 1 : 0);
+		Anim = GestesFPS.IsValidIndex(I) ? GestesFPS[I].Get() : nullptr;
+	}
+	else if (!Recharge)
+	{
+		Anim = Tenue->GesteTir.IsEmpty() ? GesteObjetFPS(TEXT("Character_Fire")) : LoadObject<UAnimSequenceBase>(nullptr, *Tenue->GesteTir);
+	}
+	else
+	{
+		Anim = GesteObjetFPS(bVide ? TEXT("Character_ReloadEmpty") : TEXT("Character_Reload"));
+		if (!Anim)
+		{
+			// le fusil à pompe : une cartouche par geste, répété le temps de la recharge ; vide : la première dans la chambre
+			Anim = GesteObjetFPS(bVide ? TEXT("Character_ReloadEmptyBegin") : TEXT("Character_ReloadLoop"));
+			if (Anim && !bVide && Anim->GetPlayLength() > 0.1f) { Boucles = FMath::Max(1, FMath::RoundToInt(L.rechargement_s / Anim->GetPlayLength())); }
+		}
+	}
+	if (!Anim) { return; }
+	float Vitesse = 1.f;
+	if (Recharge) { Vitesse = L.rechargement_s > 0.f ? Boucles * Anim->GetPlayLength() / L.rechargement_s : 1.f; }
+	// la pompe et la culasse sont dans le geste du tir : il doit être fini quand le coup suivant est permis
+	else if (Regles.mode == TEXT("POMPE") || Regles.mode == TEXT("VERROU")) { Vitesse = FMath::Max(1.f, Anim->GetPlayLength() * L.cadence_par_s); }
+	Corps->PlaySlotAnimationAsDynamicMontage(Anim, TEXT("DefaultSlot"), 0.04f, 0.08f, Vitesse, Boucles);
+}
+
+UAnimSequenceBase* AHotPointJoueurFPS::GesteObjetFPS(const TCHAR* Nom) const
+{
+	const AActor* Objet = ObjetFPS();
+	const FObjectPropertyBase* P = IsValid(Objet) ? FindFProperty<FObjectPropertyBase>(Objet->GetClass(), Nom) : nullptr;
+	return P ? Cast<UAnimSequenceBase>(P->GetObjectPropertyValue_InContainer(Objet)) : nullptr;
+}
+
+USceneComponent* AHotPointJoueurFPS::RepereObjetFPS(FName Etiquette) const
+{
+	const AActor* Objet = ObjetFPS();
+	return IsValid(Objet) ? Objet->FindComponentByTag<USceneComponent>(Etiquette) : nullptr;
+}
+
+void AHotPointJoueurFPS::SonDuCoupFPS()
+{
+	const FName Ligne = LigneFPS();
+	const FHotPointArmeMains* Tenue = HotPointArmesMains::Trouver(Ligne);
+	if (!Tenue || Tenue->SonTir.IsEmpty() || !IsValid(ObjetFPS())) { return; }
+	TObjectPtr<USoundBase>& Son = SonsTirFPS.FindOrAdd(Ligne);
+	if (!Son) { Son = LoadObject<USoundBase>(nullptr, *Tenue->SonTir); }
+	TObjectPtr<USoundAttenuation>& Portee = PorteesTirFPS.FindOrAdd(Ligne);
+	if (!Portee)
+	{
+		Portee = NewObject<USoundAttenuation>(this);
+		Portee->Attenuation.AttenuationShapeExtents = FVector(400.f);
+		Portee->Attenuation.FalloffDistance = Tenue->SonPorteeM * 100.f;
+		Portee->Attenuation.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
+		Portee->Attenuation.dBAttenuationAtMax = -60.f;
+	}
+	if (Son)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, Son, ObjetFPS()->GetActorLocation(), FRotator::ZeroRotator, Tenue->SonVolume, Tenue->SonHauteur, 0.f, Portee);
+	}
+}
+
+void AHotPointJoueurFPS::RetirerHabillageFPS(AActor* Objet)
+{
+	if (!IsValid(Objet)) { return; }
+	TInlineComponentArray<USceneComponent*> Tout(Objet);
+	for (USceneComponent* C : Tout)
+	{
+		if (C->ComponentTags.Remove(EtiquetteCacheFPS) > 0) { C->SetHiddenInGame(false); }
+	}
+	for (USceneComponent* C : Tout)
+	{
+		if (C->ComponentTags.Contains(EtiquetteHabillageFPS)) { C->DestroyComponent(); }
+	}
+}
+
+void AHotPointJoueurFPS::HabillerObjetFPS()
+{
+	AActor* Objet = ObjetFPS();
+	const FName Ligne = LigneFPS();
+	const double T = GetWorld()->GetTimeSeconds();
+	if (!IsValid(Objet)) { ObjetHabilleFPS.Reset(); return; }
+	if (ObjetHabilleFPS.Get() == Objet && LigneHabilleeFPS == Ligne && (RehabillerFPS <= 0. || T < RehabillerFPS)) { return; }
+	// une 2e fois un peu après : le Blueprint du pack pose ses accessoires dans les images qui suivent sa naissance
+	RehabillerFPS = ObjetHabilleFPS.Get() == Objet && LigneHabilleeFPS == Ligne ? 0. : T + 0.3;
+	ObjetHabilleFPS = Objet;
+	LigneHabilleeFPS = Ligne;
+	RetirerHabillageFPS(Objet);
+	const FHotPointArmeMains* A = HotPointArmesMains::Trouver(Ligne);
+	USkeletalMeshComponent* Base = nullptr;
+	for (USkeletalMeshComponent* M : TInlineComponentArray<USkeletalMeshComponent*>(Objet))
+	{
+		if (M->GetFName() == TEXT("SkeletalMesh")) { Base = M; }
+	}
+	if (!A || !Base || (A->Corps.IsEmpty() && A->Pieces.Num() == 0 && !A->bMire && !A->bBouche)) { return; }
+
+	const auto Poser = [&](USceneComponent* C, USceneComponent* Parent, const FTransform& Place, FName Os, FName Etiquette)
+	{
+		C->ComponentTags.Add(EtiquetteHabillageFPS);
+		if (!Etiquette.IsNone()) { C->ComponentTags.Add(Etiquette); }
+		if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C))
+		{
+			P->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			P->SetGenerateOverlapEvents(false);
+			P->SetCanEverAffectNavigation(false);
+		}
+		C->SetupAttachment(Parent, Os);
+		C->SetRelativeTransform(Place);
+		C->RegisterComponent();
+		Objet->AddInstanceComponent(C);
+	};
+	// le repère du modèle (Y le canon, Z le haut) dans celui de l'objet du pack
+	const FTransform Modele(FQuat::Identity, A->CorpsPlace, FVector(A->Echelle));
+	USkeletalMeshComponent* Corps = Base;
+	if (!A->Corps.IsEmpty())
+	{
+		USkeletalMesh* Maillage = LoadObject<USkeletalMesh>(nullptr, *A->Corps);
+		if (!Maillage) { UE_LOG(LogHotPoint, Warning, TEXT("FPS ARME : modele introuvable %s"), *A->Corps); return; }
+		// l'objet du fusil reste là, caché : il porte l'animation (main, chargeur) ; son modèle est remplacé
+		for (UPrimitiveComponent* P : TInlineComponentArray<UPrimitiveComponent*>(Objet))
+		{
+			if (!P->bHiddenInGame) { P->ComponentTags.Add(EtiquetteCacheFPS); P->SetHiddenInGame(true); }
+		}
+		Base->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Corps = NewObject<USkeletalMeshComponent>(Objet, NAME_None, RF_Transient);
+		Corps->SetSkeletalMeshAsset(Maillage);
+		Poser(Corps, Base, Modele, NAME_None, NAME_None);
+	}
+	else if (A->bMire)
+	{
+		// sa propre lunette : les organes de visée d'origine dépassaient dedans
+		for (UStaticMeshComponent* P : TInlineComponentArray<UStaticMeshComponent*>(Objet))
+		{
+			const FName Nom = P->GetFName();
+			if ((Nom == TEXT("FrontSight") || Nom == TEXT("RearSight") || Nom == TEXT("OpticSight")) && !P->bHiddenInGame)
+			{
+				P->ComponentTags.Add(EtiquetteCacheFPS);
+				P->SetHiddenInGame(true);
+			}
+		}
+	}
+	for (const FHotPointPieceMains& Piece : A->Pieces)
+	{
+		UStaticMesh* Maillage = LoadObject<UStaticMesh>(nullptr, *Piece.Maillage);
+		if (!Maillage) { UE_LOG(LogHotPoint, Warning, TEXT("FPS ARME : piece introuvable %s"), *Piece.Maillage); continue; }
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Objet, NAME_None, RF_Transient);
+		C->SetStaticMesh(Maillage);
+		static const FName OsChargeur(TEXT("w_magazine"));
+		if (Piece.Os == TEXT("Magazine") && Corps != Base && Base->GetBoneIndex(OsChargeur) != INDEX_NONE)
+		{
+			// le chargeur suit celui du fusil caché : la main le retire et le remet pendant la recharge
+			const FTransform Place = OsAuReposFPS(Corps, Piece.Os) * Modele;
+			Poser(C, Base, Place.GetRelativeTransform(OsAuReposFPS(Base, OsChargeur)), OsChargeur, NAME_None);
+		}
+		else { Poser(C, Corps, FTransform(Piece.Place), Piece.Os, NAME_None); }
+	}
+	const FTransform Repere = Corps != Base ? Modele : FTransform::Identity;
+	if (A->bMire)
+	{
+		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base, FTransform(Repere.TransformPosition(A->Hausse)), NAME_None, EtiquetteHausseFPS);
+		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base, FTransform(Repere.TransformPosition(A->Guidon)), NAME_None, EtiquetteGuidonFPS);
+	}
+	if (A->bBouche)
+	{
+		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base,
+			FTransform(Base->GetSocketTransform(TEXT("Muzzle"), RTS_Component).GetRotation(), Repere.TransformPosition(A->Bouche)), NAME_None, EtiquetteBoucheFPS);
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("FPS ARME %s : %s habille en %s"), *GetName(), *Objet->GetName(), *Ligne.ToString());
+}
+
+void AHotPointJoueurFPS::RegarderDansLaLunetteFPS()
+{
+	FHotPointLigneArmeTir Regles;
+	const FName Ligne = LigneFPS();
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	const bool bDedans = PC && PC->IsLocalController() && PC->GetViewTarget() == this && bViseeFPS && ZoomFPS > 0.85f && PeutUtiliserFPS()
+		&& HotPointArmesDonnees::TrouverTir(Ligne, Regles) && Regles.lunette != 0;
+	if (bDedans == bLunetteFPS && (!bDedans || ObjetCacheFPS.Get() == ObjetFPS())) { return; }
+	// dans la lunette, son propre corps et son arme ne sont pas dessinés chez lui (les autres les voient toujours)
+	if (APlayerController* Avant = LunetteChezFPS.Get())
+	{
+		Avant->HiddenActors.Remove(this);
+		if (AActor* O = ObjetCacheFPS.Get()) { Avant->HiddenActors.Remove(O); }
+	}
+	LunetteChezFPS.Reset();
+	ObjetCacheFPS.Reset();
+	if (bDedans)
+	{
+		LunetteChezFPS = PC;
+		ObjetCacheFPS = ObjetFPS();
+		PC->HiddenActors.AddUnique(this);
+		if (AActor* O = ObjetFPS()) { PC->HiddenActors.AddUnique(O); }
+	}
+	bLunetteFPS = bDedans;
 }
 
 void AHotPointJoueurFPS::ConfirmerCoupFPS(FName ArmeValidee)
@@ -623,7 +878,8 @@ void AHotPointJoueurFPS::ActualiserAnimationsFPS()
 
 void AHotPointJoueurFPS::ChangerModeFPS()
 {
-	if (CaseFPS() != 0 || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
+	FHotPointLigneArmeTir Regles;
+	if (!HotPointArmesDonnees::TrouverTir(LigneFPS(), Regles) || !HotPointArmesDonnees::EstAuto(Regles) || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
 	FinTirFPS();
 	bCoupParCoupFPS = !bCoupParCoupFPS;
 	UE_LOG(LogHotPoint, Display, TEXT("FPS MODE %s"), bCoupParCoupFPS ? TEXT("simple") : TEXT("auto"));
@@ -631,15 +887,24 @@ void AHotPointJoueurFPS::ChangerModeFPS()
 
 void AHotPointJoueurFPS::EffetsVisuelsFPS()
 {
-	const int32 Case = CaseFPS();
+	const FName Ligne = LigneFPS();
+	const FHotPointArmeMains* Tenue = HotPointArmesMains::Trouver(Ligne);
 	AActor* Objet = ObjetFPS();
-	if (!IsValid(Objet) || !EclairsFPS.IsValidIndex(Case) || !EclairsFPS[Case]) { return; }
+	if (!IsValid(Objet) || !Tenue || Tenue->Eclair.IsEmpty()) { return; }
+	TObjectPtr<UNiagaraSystem>& Eclair = EclairsArmesFPS.FindOrAdd(Ligne);
+	if (!Eclair) { Eclair = LoadObject<UNiagaraSystem>(nullptr, *Tenue->Eclair); }
+	if (!Eclair) { return; }
+	if (USceneComponent* Bouche = RepereObjetFPS(EtiquetteBoucheFPS))
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAttached(Eclair, Bouche, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
+		return;
+	}
 	TInlineComponentArray<USkeletalMeshComponent*> Pieces(Objet);
 	for (USkeletalMeshComponent* Piece : Pieces)
 	{
 		if (Piece && Piece->IsVisible() && Piece->DoesSocketExist(TEXT("Muzzle")))
 		{
-			UNiagaraFunctionLibrary::SpawnSystemAttached(EclairsFPS[Case], Piece, TEXT("Muzzle"),
+			UNiagaraFunctionLibrary::SpawnSystemAttached(Eclair, Piece, TEXT("Muzzle"),
 				FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
 			break;
 		}
@@ -736,6 +1001,46 @@ void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
 	UE_LOG(LogHotPoint, Display, TEXT("FPS GLISSE %s %d"), *GetName(), Active);
 }
 
+// Essais de T11 : donner une arme principale (jamais dans un jeu livré ; seul le serveur ou la partie seul peut la donner)
+#if !UE_BUILD_SHIPPING
+namespace
+{
+	int32 DonnerArmeATousFPS(UWorld* Monde, FName Arme)
+	{
+		int32 N = 0;
+		FHotPointLigneArme L;
+		if (!Monde || Monde->GetNetMode() == NM_Client || !HotPointArmesMains::Trouver(Arme) || !HotPointTablesJeu::TrouverArme(Arme, L)) { return 0; }
+		for (TActorIterator<AHotPointJoueurFPS> It(Monde); It; ++It)
+		{
+			UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(*It);
+			if (Mu && Mu->ServeurDonnerArme(Arme)) { Mu->ServeurDonner(L.calibre, L.chargeur * 2); ++N; }
+		}
+		UE_LOG(LogHotPoint, Warning, TEXT("T11 ARMES : %s donnee a %d joueurs"), *Arme.ToString(), N);
+		return N;
+	}
+
+	FAutoConsoleCommandWithWorldAndArgs CmdDonnerArmeFPS(TEXT("HotPoint.ArmesMains.Donner"), TEXT("T11, essais, serveur : donne cette arme (Data/Armes.csv) à tous les joueurs"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde) { if (Args.Num()) { DonnerArmeATousFPS(Monde, FName(*Args[0])); } }));
+
+	TAutoConsoleVariable<float> CVarTournerArmesFPS(TEXT("HotPoint.ArmesMains.Tourner"), 0.f,
+		TEXT("T11, essais, serveur : quand deux joueurs sont là, donne une arme nouvelle toutes les N secondes (0 : jamais)"));
+
+	void TournerArmesFPS(UWorld* Monde)
+	{
+		static double Prochaine = 0.;
+		static int32 Rang = 0;
+		static const TCHAR* Armes[] = { TEXT("PISTOLET_LOURD"), TEXT("MITRAILLETTE"), TEXT("FUSIL_POMPE"), TEXT("FUSIL_PRECISION"), TEXT("MITRAILLEUSE") };
+		const float Pas = CVarTournerArmesFPS.GetValueOnGameThread();
+		if (Pas <= 0.f || !Monde || !Monde->IsGameWorld() || Monde->GetNetMode() == NM_Client || Rang >= UE_ARRAY_COUNT(Armes)) { return; }
+		int32 N = 0;
+		for (TActorIterator<AHotPointJoueurFPS> It(Monde); It; ++It) { N += It->GetController() ? 1 : 0; }
+		const double T = Monde->GetTimeSeconds();
+		if (N < 2) { Prochaine = T + 12.; return; }
+		if (T >= Prochaine && DonnerArmeATousFPS(Monde, Armes[Rang]) > 0) { ++Rang; Prochaine = T + Pas; }
+	}
+}
+#endif
+
 void AHotPointJoueurFPS::Tick(float Dt)
 {
 	Super::Tick(Dt);
@@ -746,8 +1051,13 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		if (!bKitInitialFPS && bLibre && UHotPointMunitionsJoueur::De(this))
 		{
 			bKitInitialFPS = true;
-			EquiperFPS(0);
+			SuivreArmePrincipaleFPS(false);
+			EquiperFPS(ArmePrincipaleFPS.IsNone() ? 1 : 0);
 		}
+#if !UE_BUILD_SHIPPING
+		TournerArmesFPS(GetWorld());
+#endif
+		SuivreArmePrincipaleFPS(bLibre);
 		AppliquerPostureFPS(bCourseServeurFPS, bViseeServeurFPS);
 		const auto* Mu = UHotPointMunitionsJoueur::De(this);
 		CaseRechargeFPS = bLibre && Mu && Mu->GetEtat().ArmeEnRecharge == LigneFPS() ? EmplacementFPS : -1;
@@ -772,8 +1082,8 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		{
 			if (HotPointTouches::JustePressee(PC, TEXT("Arme1"))) { DemanderCaseFPS(0); }
 			else if (HotPointTouches::JustePressee(PC, TEXT("Arme2"))) { DemanderCaseFPS(1); }
-			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) { DemanderCaseFPS(CaseFPS() == 1 ? -1 : CaseFPS()+1); }
-			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) { DemanderCaseFPS(CaseFPS() == -1 ? 1 : CaseFPS()-1); }
+			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) { DemanderCaseFPS(CaseSuivanteFPS(1)); }
+			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) { DemanderCaseFPS(CaseSuivanteFPS(-1)); }
 		}
 		SuivreCameraFPS(bActif);
 		if (bTirTenuFPS) { TirerFPS(); }
@@ -785,9 +1095,17 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		const uint8 Soin = Soins ? Soins->GetIndexMouvement() : 0;
 		float Vitesse = Soin ? MarcheFPS * UHotPointSoins::FacteurVitesseIndex(Soin)
 			: bCourseFPS ? CourseFPS : MarcheFPS;
+		// T11 : une arme lourde ralentit son porteur (Data/Armes.csv, vitesse_porteur_pct ; mitrailleuse 70 %)
+		FHotPointLigneArme Poids;
+		if (HotPointTablesJeu::TrouverArme(LigneFPS(), Poids) && Poids.vitesse_porteur_pct > 0.f) { Vitesse *= Poids.vitesse_porteur_pct / 100.f; }
 		if (bViseeFPS) { Vitesse = FMath::Min(Vitesse, MarcheViseeFPS); }
 		GetCharacterMovement()->MaxWalkSpeed = Vitesse;
 		if (!bGlisseVueFPS) { GetCharacterMovement()->MaxWalkSpeedCrouched = FMath::Min(Vitesse, AccroupiFPS); }
+	}
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		HabillerObjetFPS();
+		RegarderDansLaLunetteFPS();
 	}
 	ActualiserAnimationsFPS();
 }

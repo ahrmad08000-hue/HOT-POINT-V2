@@ -1,6 +1,7 @@
 // Le salon d'un joueur : voir HotPointSalon.h
 
 #include "Salon/HotPointSalon.h"
+#include "Salon/HotPointLobby.h"
 #include "Progression/HotPointProgression.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -111,6 +112,11 @@ int32 UHotPointSalon::Possede(FName Article) const
 		{
 			return 1;
 		}
+		if (UHotPointLobby::EstPretee(*A) && A->PourCamp(EstPolicier()))
+		{
+			const FHotPointStock* Mien = Reserve.FindByPredicate([Article](const FHotPointStock& S) { return S.Article == Article; });
+			return FMath::Max(1, Mien ? Mien->Quantite : 0);
+		}
 	}
 	for (const FHotPointStock& S : Reserve)
 	{
@@ -145,7 +151,7 @@ int32 UHotPointSalon::ValeurChoix(const FHotPointChoixSalon& Quoi) const
 	auto Prix = [](FName Nom) -> int32
 	{
 		const FHotPointArticle* A = HotPointBoutique::Trouver(Nom);
-		return (A && !A->bKit) ? A->Prix : 0;
+		return (A && !A->bKit && !UHotPointLobby::EstPretee(*A)) ? A->Prix : 0; // une arme prêtée ne compte pas dans la valeur emportée
 	};
 	Total += Prix(Quoi.Arme);
 	Total += Prix(Quoi.Gilet);

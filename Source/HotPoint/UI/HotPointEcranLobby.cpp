@@ -15,6 +15,9 @@
 #include "HAL/IConsoleManager.h"
 #include "HotPoint.h"
 #include "ImageUtils.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Personnages/HotPointApparenceEtat.h"
+#include "UI/HotPointSceneLobby.h"
 #include "Misc/Paths.h"
 #include "Progression/HotPointProgression.h"
 #include "Rendering/DrawElements.h"
@@ -46,7 +49,7 @@ namespace HotPointEcranLobby
 	const FName Gras(TEXT("BoldCondensed"));
 	const FName Normal(TEXT("Regular"));
 
-	const TCHAR* const NomsOnglets[] = { TEXT("JOUER"), TEXT("ÉQUIPEMENT"), TEXT("RÉSERVE"), TEXT("MARCHÉ"), TEXT("GARAGE"), TEXT("CARRIÈRE") };
+	const TCHAR* const NomsOnglets[] = { TEXT("JOUER"), TEXT("ÉQUIPEMENT"), TEXT("RÉSERVE"), TEXT("MARCHÉ"), TEXT("GARAGE"), TEXT("CARRIÈRE"), TEXT("PERSONNAGE") };
 	const TCHAR* const NomsTailles[] = { TEXT("SOLO"), TEXT("DUO"), TEXT("TRIO"), TEXT("QUATUOR") };
 
 	FString Milliers(int64 N)
@@ -159,7 +162,8 @@ namespace HotPointEcranLobby
 		virtual FReply OnMouseMove(const FGeometry& Geo, const FPointerEvent& E) override
 		{
 			UHotPointEcranLobby* M = Maitre.Get();
-			if (M && M->GetVue() == EHotPointVueLobby::Lobby)
+			// Slate renvoie aussi des mouvements de souris immobile : posée au milieu de l'écran, elle reprenait la main sur le clavier
+			if (M && !E.GetCursorDelta().IsNearlyZero() && M->GetVue() == EHotPointVueLobby::Lobby)
 			{
 				if (const FZone* Z = Sous(Geo, E.GetScreenSpacePosition()))
 				{
@@ -457,6 +461,8 @@ namespace HotPointEcranLobby
 			{
 				const int32 N = static_cast<int32>(EHotPointOngletLobby::Nombre);
 				AllerA(*M, static_cast<EHotPointOngletLobby>((static_cast<int32>(M->Onglet) + Sens + N) % N));
+				// au clavier et à la manette, revenir sur JOUER tient LANCER LA PARTIE : Entrée lance, sans passer par le personnage
+				if (M->Onglet == EHotPointOngletLobby::Jouer) { M->Tenue = Cle(TEXT("lancer")); }
 			}
 		}
 
@@ -508,7 +514,11 @@ namespace HotPointEcranLobby
 		{
 			const bool bPolice = Moi && Moi->Camp == EHotPointEquipe::Police;
 			const bool bAccueil = M.Onglet == EHotPointOngletLobby::Jouer;
-			Arriere(T, bPolice ? TEXT("Data/Images/CHG_POLICE_1.png") : TEXT("Data/Images/CHG_VOLEUR_1.png"), bAccueil ? 0.05f : 0.55f);
+			const bool bFigurants = bAccueil || M.Onglet == EHotPointOngletLobby::Personnage;
+			// derrière les personnages en 3D, une image sans personne
+			Arriere(T, bFigurants ? (bPolice ? TEXT("Data/Images/CHG_POLICE_2.png") : TEXT("Data/Images/TITRE.png"))
+				: (bPolice ? TEXT("Data/Images/CHG_POLICE_1.png") : TEXT("Data/Images/CHG_VOLEUR_1.png")), bFigurants ? 0.32f : 0.55f);
+			if (bFigurants) { Figurants(M); }
 			BarreDuHaut(M, T);
 			if (!Canal || !Etat || !Moi || !Salon)
 			{
@@ -524,9 +534,10 @@ namespace HotPointEcranLobby
 			case EHotPointOngletLobby::Reserve: PageGrille(M, false); break;
 			case EHotPointOngletLobby::Marche: PageGrille(M, true); break;
 			case EHotPointOngletLobby::Garage: PageGarage(M); break;
+			case EHotPointOngletLobby::Personnage: PagePersonnage(M); break;
 			default: PageCarriere(); break;
 			}
-			if (M.Onglet == EHotPointOngletLobby::Jouer || M.Onglet == EHotPointOngletLobby::Equipement || M.Onglet == EHotPointOngletLobby::Reserve || M.Onglet == EHotPointOngletLobby::Carriere)
+			if (M.Onglet == EHotPointOngletLobby::Jouer || M.Onglet == EHotPointOngletLobby::Equipement || M.Onglet == EHotPointOngletLobby::Reserve || M.Onglet == EHotPointOngletLobby::Carriere || M.Onglet == EHotPointOngletLobby::Personnage)
 			{
 				BoutonLancer();
 			}
@@ -559,10 +570,10 @@ namespace HotPointEcranLobby
 			for (int32 I = 0; I < static_cast<int32>(EHotPointOngletLobby::Nombre); ++I)
 			{
 				const bool bIci = static_cast<int32>(M.Onglet) == I;
-				const float Large = 70.f + FCString::Strlen(NomsOnglets[I]) * 13.5f;
+				const float Large = 46.f + FCString::Strlen(NomsOnglets[I]) * 12.2f;
 				const uint32 K = Cle(TEXT("onglet"), I);
 				if (bIci) { Penchee(X + 6.f, 20.f, Large - 12.f, 58.f, Or); }
-				Texte(NomsOnglets[I], X + Large * 0.5f, 49.f, 29.f, bIci ? Encre : (EstTenue(K) ? Or : Blanc), Titre, 0.5f);
+				Texte(NomsOnglets[I], X + Large * 0.5f, 49.f, 26.f, bIci ? Encre : (EstTenue(K) ? Or : Blanc), Titre, 0.5f);
 				Zone(K, X, 14.f, Large, 70.f, [this, I]() { Aller(static_cast<EHotPointOngletLobby>(I)); });
 				X += Large;
 			}
@@ -641,6 +652,154 @@ namespace HotPointEcranLobby
 			if (bActif)
 			{
 				Zone(K, X, Y, L, H, Demande(EHotPointDemandeLobby::Pret, NAME_None, Moi->bPret ? 0 : 1));
+			}
+		}
+
+		// ---- Les personnages en 3D (HotPointSceneLobby) ----
+
+		void Figurants(UHotPointEcranLobby& M) const
+		{
+			const UHotPointSceneLobby* Scene = M.GetScene();
+			UTextureRenderTarget2D* Im = Scene ? Scene->GetImage() : nullptr;
+			if (!Im || !Moi)
+			{
+				return;
+			}
+			const float X0 = 960.f - UHotPointSceneLobby::Largeur * 0.5f, Y0 = 112.f;
+			// la capture donne l'opacité à l'envers : 1 là où il n'y a personne
+			FSlateImageBrush Pinceau(Im, FVector2f(Im->SizeX, Im->SizeY));
+			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(UHotPointSceneLobby::Largeur * S, UHotPointSceneLobby::Hauteur * S), FSlateLayoutTransform(P(X0, Y0))),
+				&Pinceau, ESlateDrawEffect::InvertAlpha, Blanc);
+			if (M.Onglet != EHotPointOngletLobby::Jouer)
+			{
+				return;
+			}
+			for (int32 I = 0; I < M.Montres.Num(); ++I)
+			{
+				const APlayerState* Qui = M.Montres[I].Get();
+				const FHotPointLobbyMembre* A = Etat->Membres.FindByPredicate([Qui](const FHotPointLobbyMembre& B) { return Qui && B.Joueur == Qui; });
+				if (!A) { continue; }
+				const FVector2f Ou = Scene->Tete(I) + FVector2f(X0, Y0);
+				const float Y = FMath::Max(Ou.Y - 22.f, 124.f);
+				if (M.Montres.Num() > 1)
+				{
+					Boite(Ou.X - 78.f, Y - 17.f, 156.f, 34.f, FLinearColor(0.f, 0.f, 0.f, 0.62f), 6.f);
+					Texte(A->Nom, Ou.X, Y, 22.f, A->bPret ? Vert : (A == Moi ? Or : Blanc), Gras, 0.5f, 144.f);
+				}
+			}
+			// cliquer sur soi ouvre l'onglet PERSONNAGE
+			const FVector2f Ou = Scene->Tete(0) + FVector2f(X0, Y0);
+			Zone(Cle(TEXT("figurant")), Ou.X - 80.f, Ou.Y + 10.f, 160.f, 850.f - Ou.Y, [this]() { Aller(EHotPointOngletLobby::Personnage); });
+			if (EstTenue(Cle(TEXT("figurant"))))
+			{
+				const float Yd = M.Montres.Num() > 1 ? 808.f : 112.f;
+				Boite(960.f - 120.f, Yd, 240.f, 36.f, FLinearColor(0.f, 0.f, 0.f, 0.8f), 8.f);
+				Texte(TEXT("Changer de personnage"), 960.f, Yd + 18.f, 23.f, Or, Gras, 0.5f);
+			}
+		}
+
+		// ---- PERSONNAGE ----
+
+		/** Une ligne « ◄ valeur ► » */
+		void Fleches(const TCHAR* Nom, const FString& Valeur, float Y, TFunction<void(int32)> Changer) const
+		{
+			Texte(Nom, 54.f, Y, 24.f, Blanc, Titre);
+			Panneau(106.f, Y + 18.f, 306.f, 50.f, Trait, 8.f, FondCase);
+			Texte(Valeur, 259.f, Y + 43.f, 25.f, Blanc, Gras, 0.5f, 290.f);
+			Bouton(Cle(Nom, 1), TEXT("<"), 54.f, Y + 18.f, 46.f, 50.f, false, true, [Changer]() { Changer(-1); }, 30.f);
+			Bouton(Cle(Nom, 2), TEXT(">"), 418.f, Y + 18.f, 46.f, 50.f, false, true, [Changer]() { Changer(1); }, 30.f);
+		}
+
+		/** Une rangée de huit pastilles de couleur */
+		void Pastilles(const TCHAR* Nom, float Y, const TArray<FLinearColor>& Couleurs, int32 Choisie, TFunction<void(int32)> Choisir) const
+		{
+			Texte(Nom, 54.f, Y, 24.f, Blanc, Titre);
+			for (int32 I = 0; I < Couleurs.Num(); ++I)
+			{
+				const float X = 54.f + I * 52.f;
+				const uint32 K = Cle(Nom, 10 + I);
+				Boite(X, Y + 18.f, 46.f, 46.f, I == Choisie ? Or : (EstTenue(K) ? Blanc : Trait), 10.f);
+				Boite(X + 4.f, Y + 22.f, 38.f, 38.f, Couleurs[I], 8.f);
+				Zone(K, X, Y + 18.f, 46.f, 46.f, [Choisir, I]() { Choisir(I); });
+			}
+		}
+
+		static FString Lisible(FName Nom, const TCHAR* Vide)
+		{
+			if (Nom.IsNone()) { return Vide; }
+			const FString T = Nom.ToString().Replace(TEXT("_"), TEXT(" ")).ToLower();
+			return T.Left(1).ToUpper() + T.Mid(1);
+		}
+
+		void PagePersonnage(UHotPointEcranLobby& M) const
+		{
+			using namespace HotPointPersonnages;
+			const FHotPointApparence A = M.ApparenceMontree();
+			TWeakObjectPtr<UHotPointEcranLobby> Lui(&M);
+			auto Suivant = [](const TArray<FName>& Liste, FName Ici, int32 Sens)
+			{
+				const int32 I = Liste.IndexOfByKey(Ici);
+				return Liste.Num() ? Liste[((I == INDEX_NONE ? 0 : I + Sens) + Liste.Num()) % Liste.Num()] : NAME_None;
+			};
+			TArray<FName> Tenues, Coupes, Barbes;
+			for (const FHotPointLigneTenue& T : ToutesLesTenues()) { if (TenuePermise(T, Moi->Camp)) { Tenues.Add(T.Nom); } }
+			Coupes = PiecesDeLEmplacement(EmplacementCheveux());
+			Coupes.Insert(NAME_None, 0);
+			Barbes = PiecesDeLEmplacement(EmplacementBarbe());
+			Barbes.Insert(NAME_None, 0);
+			TArray<FLinearColor> Peaux, Teintes;
+			for (const FHotPointLignePeau& L : ToutesLesPeaux()) { Peaux.Add(FLinearColor(L.r, L.g, L.b)); }
+			for (const FHotPointLigneCouleurCheveux& L : ToutesLesCouleursCheveux()) { Teintes.Add(FLinearColor(L.r, L.g, L.b)); }
+
+			Panneau(30.f, 114.f, 460.f, 890.f);
+			EnTete(TEXT("PERSONNAGE"), 54.f, 146.f, 400.f);
+			auto Poser = [Lui](TFunction<void(FHotPointApparence&)> Changer) { if (Lui.IsValid()) { FHotPointApparence B = Lui->ApparenceMontree(); Changer(B); Lui->Regler(B); } };
+			Fleches(TEXT("TENUE"), Lisible(A.Tenue, TEXT("")), 204.f, [=](int32 Sens) { Poser([=](FHotPointApparence& B) { B.Tenue = Suivant(Tenues, B.Tenue, Sens); }); });
+			Pastilles(TEXT("PEAU"), 306.f, Peaux, A.Peau, [=](int32 I) { Poser([=](FHotPointApparence& B) { B.Peau = static_cast<uint8>(I); }); });
+			Fleches(TEXT("CHEVEUX"), Lisible(A.Cheveux, TEXT("Rasé")), 404.f, [=](int32 Sens) { Poser([=](FHotPointApparence& B) { B.Cheveux = Suivant(Coupes, B.Cheveux, Sens); }); });
+			Fleches(TEXT("BARBE"), Lisible(A.Barbe, TEXT("Sans barbe")), 506.f, [=](int32 Sens) { Poser([=](FHotPointApparence& B) { B.Barbe = Suivant(Barbes, B.Barbe, Sens); }); });
+			Pastilles(TEXT("COULEUR DES CHEVEUX"), 608.f, Teintes, A.CouleurCheveux, [=](int32 I) { Poser([=](FHotPointApparence& B) { B.CouleurCheveux = static_cast<uint8>(I); }); });
+			const TCHAR* const Carrures[] = { TEXT("Mince"), TEXT("Svelte"), TEXT("Moyenne"), TEXT("Solide"), TEXT("Forte") };
+			const int32 Carrure = FMath::Clamp(FMath::RoundToInt((Curseur(A.Corpulence) + 1.f) * 2.f), 0, 4);
+			Fleches(TEXT("CARRURE"), Carrures[Carrure], 706.f, [=](int32 Sens) { Poser([=](FHotPointApparence& B) { B.Corpulence = Octet(FMath::Clamp(Carrure + Sens, 0, 4) * 0.5f - 1.f); }); });
+			Bouton(Cle(TEXT("hasard")), TEXT("Au hasard"), 54.f, 812.f, 410.f, 48.f, false, true, [=]()
+			{
+				Poser([=](FHotPointApparence& B)
+				{
+					B.Peau = static_cast<uint8>(FMath::RandHelper(FMath::Max(1, Peaux.Num())));
+					B.CouleurCheveux = static_cast<uint8>(FMath::RandHelper(FMath::Max(1, Teintes.Num())));
+					B.Cheveux = Coupes[FMath::RandHelper(Coupes.Num())];
+					B.Barbe = Barbes[FMath::RandHelper(Barbes.Num())];
+					B.Corpulence = Octet(FMath::RandHelper(5) * 0.5f - 1.f);
+				});
+			}, 24.f);
+			Texte(M.Brouillon.IsSet() ? TEXT("Enregistrement…") : TEXT("Enregistré : tu le gardes à chaque partie"), 259.f, 894.f, 21.f, M.Brouillon.IsSet() ? Doux : Vert, Normal, 0.5f, 410.f);
+			Texte(TEXT("En ville, on ne change plus de tenue"), 259.f, 926.f, 20.f, Faible, Normal, 0.5f, 410.f);
+
+			Bouton(Cle(TEXT("tourner"), 1), TEXT("<"), 560.f, 480.f, 54.f, 70.f, false, true, [Lui]() { if (Lui.IsValid()) { Lui->Angle -= 45.f; } }, 36.f);
+			Bouton(Cle(TEXT("tourner"), 2), TEXT(">"), 1306.f, 480.f, 54.f, 70.f, false, true, [Lui]() { if (Lui.IsValid()) { Lui->Angle += 45.f; } }, 36.f);
+
+			// ce que sa tenue change dans le jeu : la description donnée à la police
+			Panneau(1430.f, 114.f, 460.f, 300.f);
+			FHotPointLigneTenue L;
+			const bool bPolice = Moi->Camp == EHotPointEquipe::Police;
+			EnTete(bPolice ? TEXT("EN SERVICE") : TEXT("LES TÉMOINS"), 1454.f, 146.f, 400.f, 34.f);
+			Texte(bPolice ? TEXT("L'uniforme se reconnaît de loin :") : TEXT("Ce qu'un témoin dira de toi :"), 1454.f, 196.f, 23.f, Doux, Normal, 0.f, 410.f);
+			float Y = 234.f;
+			if (!bPolice && TrouverTenue(A.Tenue, L))
+			{
+				for (const FName Mot : Liste(L.etiquettes))
+				{
+					if (Y > 380.f) { break; }
+					Boite(1454.f, Y - 4.f, 9.f, 9.f, Or, 4.5f);
+					Texte(Lisible(Mot, TEXT("")), 1478.f, Y, 24.f, Blanc, Gras, 0.f, 390.f);
+					Y += 34.f;
+				}
+			}
+			else if (bPolice)
+			{
+				Texte(TEXT("les voleurs te voient arriver,"), 1454.f, Y, 23.f, Blanc, Gras, 0.f, 410.f);
+				Texte(TEXT("les passants te font confiance."), 1454.f, Y + 32.f, 23.f, Blanc, Gras, 0.f, 410.f);
 			}
 		}
 
@@ -1054,6 +1213,7 @@ namespace HotPointEcranLobby
 					const int32 N = Pris(A);
 					Bas = A.bKit ? FString(TEXT("Gratuit")) : (N > 0 ? FString::Printf(TEXT("Équipé %d / %d"), N, Salon->Possede(A.Nom)) : FString::Printf(TEXT("×%d"), Salon->Possede(A.Nom)));
 					Cb = N > 0 ? Or : (A.bKit ? Vert : Doux);
+					if (UHotPointLobby::EstPretee(A)) { Bas = N > 0 ? TEXT("Équipée (prêtée)") : TEXT("Prêtée : essai"); }
 					if (Salon->GetChoix().PocheSure == A.Nom) { Bas = TEXT("Poche sûre"); Cb = Or; }
 				}
 				Texte(Bas, X + Lc * 0.5f, Y + 152.f, 23.f, Cb, Gras, 0.5f, Lc - 16.f);
@@ -1417,6 +1577,7 @@ bool UHotPointEcranLobby::Tic(float Dt)
 		Canal->ServerDemander(EHotPointDemandeLobby::RetourLobby, NAME_None, 0, nullptr);
 	}
 	Poser();
+	SuivreScene(Monde, Dt);
 	if (Vue == EHotPointVueLobby::Lobby || Vue == EHotPointVueLobby::EntreeEnVille)
 	{
 		PrendreLaMain();
@@ -1424,10 +1585,84 @@ bool UHotPointEcranLobby::Tic(float Dt)
 	return true;
 }
 
+FHotPointApparence UHotPointEcranLobby::ApparenceMontree() const
+{
+	if (Brouillon.IsSet())
+	{
+		return Brouillon.GetValue();
+	}
+	const ULocalPlayer* Joueur = GetLocalPlayer();
+	const UHotPointApparenceEtat* Mien = Joueur && Joueur->GetWorld() ? UHotPointApparenceEtat::De(Joueur->GetPlayerController(Joueur->GetWorld())) : nullptr;
+	return Mien ? Mien->GetApparence() : FHotPointApparence();
+}
+
+void UHotPointEcranLobby::Regler(const FHotPointApparence& Nouvelle)
+{
+	Brouillon = Nouvelle;
+	BrouillonDepuisS = 0.f;
+	bBrouillonEnvoye = false;
+}
+
+void UHotPointEcranLobby::SuivreScene(UWorld* Monde, float Dt)
+{
+	const APlayerController* Pc = GetLocalPlayer() ? GetLocalPlayer()->GetPlayerController(Monde) : nullptr;
+	UHotPointApparenceEtat* Mien = UHotPointApparenceEtat::De(Pc);
+	if (Vue != EHotPointVueLobby::Lobby || !Mien)
+	{
+		return;
+	}
+	if (Brouillon.IsSet())
+	{
+		// rien à valider : le réglage part tout seul une demi-seconde après le dernier clic ; le serveur le vérifie
+		BrouillonDepuisS += Dt;
+		if (Brouillon.GetValue() == Mien->GetApparence()) { Brouillon.Reset(); }
+		else if (!bBrouillonEnvoye && BrouillonDepuisS > 0.5f)
+		{
+			bBrouillonEnvoye = true;
+			Mien->ServeurChoisir(Brouillon.GetValue());
+		}
+		else if (bBrouillonEnvoye && BrouillonDepuisS > 4.f) { Brouillon.Reset(); } // refusé ou camp changé : on remontre celui du serveur
+	}
+	const bool bSeul = Onglet == EHotPointOngletLobby::Personnage;
+	if (Onglet != EHotPointOngletLobby::Jouer && !bSeul)
+	{
+		return;
+	}
+	const UHotPointSalon* Salon = UHotPointSalon::De(Pc->PlayerState);
+	const FHotPointArticle* Arme = Salon ? HotPointBoutique::Trouver(Salon->GetChoix().Arme) : nullptr;
+	TArray<FHotPointFigurant> Voulus;
+	Montres.Reset();
+	Montres.Add(Pc->PlayerState);
+	Voulus.Add({ ApparenceMontree(), Arme ? Arme->Objet : NAME_None });
+	const UHotPointLobby* L = UHotPointLobby::Get(Monde);
+	const AHotPointLobbyEtat* Salle = L ? L->GetEtat() : nullptr;
+	if (Salle && !bSeul)
+	{
+		const APlayerState* Moi = Pc->PlayerState;
+		const FHotPointLobbyMembre* Ici = Salle->Membres.FindByPredicate([Moi](const FHotPointLobbyMembre& A) { return A.Joueur == Moi; });
+		for (const FHotPointLobbyMembre& A : Salle->Membres)
+		{
+			const UHotPointApparenceEtat* Sien = Ici && A.Groupe == Ici->Groupe && A.Joueur != Moi && !A.bEnVille ? UHotPointApparenceEtat::De(A.Joueur) : nullptr;
+			if (Sien && Voulus.Num() < 4)
+			{
+				Montres.Add(A.Joueur);
+				Voulus.Add({ Sien->GetApparence(), NAME_None });
+			}
+		}
+	}
+	if (Voulus[0].Apparence.Tenue.IsNone())
+	{
+		return;
+	}
+	if (!Scene) { Scene = NewObject<UHotPointSceneLobby>(this); }
+	Scene->Suivre(Monde, Voulus, bSeul ? Angle : 0.f, Dt);
+}
+
 void UHotPointEcranLobby::Passer(EHotPointVueLobby Nouvelle)
 {
 	const EHotPointVueLobby Avant = Vue;
 	Vue = Nouvelle;
+	if (Nouvelle != EHotPointVueLobby::Lobby && Scene) { Scene->Fermer(); }
 	VueDepuisS = 0.f;
 	const ULocalPlayer* Joueur = GetLocalPlayer();
 	if (UGameViewportClient* Fenetre = Joueur ? Joueur->ViewportClient.Get() : nullptr)
@@ -1539,13 +1774,13 @@ void UHotPointEcranLobby::OuvrirReglages()
 }
 
 // ============================================================================================================
-// Essais : HotPoint.Lobby.Onglet <0 à 5> [catégorie] [article]
+// Essais : HotPoint.Lobby.Onglet <0 à 6> [catégorie] [article]
 // ============================================================================================================
 
 namespace
 {
 	FAutoConsoleCommandWithWorldAndArgs CmdOnglet(TEXT("HotPoint.Lobby.Onglet"),
-		TEXT("Écran du lobby (captures) : onglet 0 à 5, puis catégorie (-1 tout) et article, ou « vu » pour fermer le bilan, « menu » pour le menu"),
+		TEXT("Écran du lobby (captures) : onglet 0 à 6, puis catégorie (-1 tout) et article, ou « vu » pour fermer le bilan, « menu » pour le menu"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
 		{
 			UHotPointEcranLobby* E = UHotPointEcranLobby::De(Monde);
@@ -1556,7 +1791,19 @@ namespace
 			const AHotPointLobbyJoueur* C = AHotPointLobbyJoueur::Local(Monde);
 			if (Args[0] == TEXT("vu")) { E->BilanVu = C ? C->Bilan.Numero : 0; return; }
 			if (Args[0] == TEXT("menu")) { E->bMenu = !E->bMenu; return; }
-			E->Onglet = static_cast<EHotPointOngletLobby>(FMath::Clamp(FCString::Atoi(*Args[0]), 0, 5));
+			if (Args[0] == TEXT("perso") && Args.Num() >= 6)
+			{
+				// perso <tenue> <peau> <cheveux> <barbe> <couleur> : comme les flèches de l'onglet PERSONNAGE (« - » : aucun)
+				FHotPointApparence A = E->ApparenceMontree();
+				A.Tenue = FName(*Args[1]);
+				A.Peau = static_cast<uint8>(FCString::Atoi(*Args[2]));
+				A.Cheveux = Args[3] == TEXT("-") ? NAME_None : FName(*Args[3]);
+				A.Barbe = Args[4] == TEXT("-") ? NAME_None : FName(*Args[4]);
+				A.CouleurCheveux = static_cast<uint8>(FCString::Atoi(*Args[5]));
+				E->Regler(A);
+				return;
+			}
+			E->Onglet = static_cast<EHotPointOngletLobby>(FMath::Clamp(FCString::Atoi(*Args[0]), 0, static_cast<int32>(EHotPointOngletLobby::Nombre) - 1));
 			E->Categorie = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : (E->Onglet == EHotPointOngletLobby::Equipement ? 0 : -1);
 			E->Article = Args.Num() > 2 ? FName(*Args[2]) : NAME_None;
 			E->Voiture = E->Article;

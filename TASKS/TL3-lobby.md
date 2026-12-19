@@ -72,6 +72,6 @@ Ordre : règles → service → départ équipé → écran → essais → rése
 
 - Essais : `.\Tools\lancer_tests.ps1 -Filtre "HotPoint.TL3+HotPoint.TL1"` ; réseau : `.\Tools\joueur\essai_lobby.ps1 -Dossier <nom> [-Police]` ; vrai lanceur : `.\Tools\joueur\controle.ps1 -Script controle_lobby_seul -Dossier <nom> -LigneEnPlus "-Titre"`.
 - Commandes d'essai : `HotPoint.Lobby.Demander camp|taille|completer|inviter|repondre|quitter|pret|acheter|prendre|poser|poche|reparer|retour`, `HotPoint.Lobby.Onglet 0..5`.
-- Attend la session principale : plus de deux armes en main (cinq armes marquées « BIENTÔT »), apparence du joueur reliée au lobby, case du fusil montrée en ville même sans fusil.
+- Fait le 19/12 au soir (`T11-armes-lobby.md`) : les cinq armes « BIENTÔT » se tiennent, personnage du joueur au lobby et en ville (onglet PERSONNAGE, `HotPoint.Lobby.Onglet 6`), case du fusil cachée sans fusil.
 - Attend le QG ou le créateur : 22 décisions du rapport ; Nakama, Steam, serveurs loués (amis, vraie recherche de joueurs).
 - Ensuite : compétences, receleur et blanchiment, tenues, sons du lobby.

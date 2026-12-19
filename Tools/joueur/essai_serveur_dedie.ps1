@@ -36,6 +36,11 @@ function Lancer([string]$Role) {
         # Journal seul. Le déroulé tir replace les joueurs à t+17.
         if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 50") | Where-Object { $_ }) -join ", " }
     }
+    if ($Deroule -eq "armes") {
+        # T11 (19/12) : les cinq armes neuves donnees par le serveur toutes les 10 s ; sonde controle_armes_mains.py
+        $sonde = "controle_armes_mains"
+        if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 50", "HotPoint.ArmesMains.Tourner 10") | Where-Object { $_ }) -join ", " }
+    }
     if ($Deroule -eq "corps") {
         # banc d'essai du saut : le serveur pose le 1er joueur sur une chaussee libre (JournalReseau 3) ; les corrections du serveur sont ecrites
         $sonde = "controle_dedie_corps"

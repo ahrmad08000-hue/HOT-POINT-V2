@@ -1,0 +1,275 @@
+// T11 (19/12) : les personnages en 3D du lobby. Voir HotPointSceneLobby.h
+
+#include "UI/HotPointSceneLobby.h"
+
+#include "Animation/AnimSequence.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "HotPoint.h"
+#include "Personnages/HotPointAssemblage.h"
+#include "Weapons/HotPointArmesDonnees.h"
+
+namespace
+{
+	const FVector SolSceneLobby(0.f, 0.f, -60000.f);
+	constexpr float ChampCameraLobby = 24.f;
+
+	TAutoConsoleVariable<float> CVarLumiereLobby(TEXT("HotPoint.Lobby.Lumiere"), 1.f,
+		TEXT("T11 : force des lampes sur les personnages du lobby (1 = réglage du jeu)"));
+	TAutoConsoleVariable<FString> CVarLampesLobby(TEXT("HotPoint.Lobby.Lampes"), TEXT(""),
+		TEXT("T11, réglage : candelas des quatre lampes du lobby, « face/remplissage/contour orange/contour bleu » ; vide = réglage du jeu"));
+
+	AActor* ActeurSceneLobby(UWorld* Monde, const FVector& Place)
+	{
+		FActorSpawnParameters P;
+		P.ObjectFlags |= RF_Transient;
+		P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		return Monde->SpawnActor<AActor>(AActor::StaticClass(), FTransform(Place), P);
+	}
+}
+
+float UHotPointSceneLobby::DecalageX(int32 Indice)
+{
+	// lui au milieu ; ses équipiers de part et d'autre
+	static const float X[] = { 0.f, -82.f, 82.f, -158.f };
+	return X[FMath::Clamp(Indice, 0, 3)];
+}
+
+bool UHotPointSceneLobby::Ouvrir(UWorld* Monde)
+{
+	if (Plateau.IsValid() && Plateau->GetWorld() == Monde && Camera.IsValid())
+	{
+		return true;
+	}
+	Fermer();
+	AActor* A = ActeurSceneLobby(Monde, SolSceneLobby);
+	if (!A)
+	{
+		return false;
+	}
+	USceneComponent* Racine = NewObject<USceneComponent>(A, TEXT("Racine"));
+	A->SetRootComponent(Racine);
+	Racine->RegisterComponent();
+	A->SetActorLocation(SolSceneLobby);
+
+	Image = NewObject<UTextureRenderTarget2D>(this, NAME_None, RF_Transient);
+	Image->ClearColor = FLinearColor(0.f, 0.f, 0.f, 1.f);
+	Image->InitCustomFormat(FMath::RoundToInt(Largeur * 1.6f), FMath::RoundToInt(Hauteur * 1.6f), PF_FloatRGBA, true);
+
+	USceneCaptureComponent2D* C = NewObject<USceneCaptureComponent2D>(A, TEXT("Camera"));
+	C->bCaptureEveryFrame = false;
+	C->bCaptureOnMovement = false;
+	C->bAlwaysPersistRenderingState = true;
+	C->CaptureSource = ESceneCaptureSource::SCS_SceneColorHDR;
+	C->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+	C->TextureTarget = Image;
+	C->FOVAngle = ChampCameraLobby;
+	// par SetShowFlagSettings et pas par ShowFlags : le composant remet ShowFlags à zéro quand il s'enregistre (SceneCaptureComponent.cpp,
+	// OnRegister -> UpdateShowFlags) ; la brume de la ville, très épaisse à cette profondeur, voilait alors les personnages de brun
+	TArray<FEngineShowFlagsSetting> Coupes;
+	for (const TCHAR* Nom : { TEXT("Atmosphere"), TEXT("Fog"), TEXT("VolumetricFog"), TEXT("Cloud"), TEXT("SkyLighting"),
+		TEXT("LumenGlobalIllumination"), TEXT("LumenReflections"), TEXT("MotionBlur"), TEXT("EyeAdaptation") })
+	{
+		FEngineShowFlagsSetting F;
+		F.ShowFlagName = Nom;
+		F.Enabled = false;
+		Coupes.Add(F);
+	}
+	C->SetShowFlagSettings(Coupes);
+	C->SetupAttachment(Racine);
+	C->RegisterComponent();
+	Camera = C;
+
+	// la principale de face à gauche (presque blanche : les tissus noirs restent noirs), un faible remplissage froid, et deux contours
+	// derrière, orange et bleu, qui détachent les personnages du fond comme sur nos images
+	struct FLampe { FVector Ou; FLinearColor Teinte; float Candelas; bool bOmbre; };
+	const FLampe Lampes[] = {
+		{ FVector(-190.f, 330.f, 290.f), FLinearColor(1.f, 0.95f, 0.88f), 40.f, true },
+		{ FVector(280.f, 260.f, 150.f), FLinearColor(0.50f, 0.66f, 1.f), 10.f, false },
+		{ FVector(190.f, -250.f, 300.f), FLinearColor(1.f, 0.62f, 0.36f), 170.f, false },
+		{ FVector(-230.f, -230.f, 260.f), FLinearColor(0.45f, 0.60f, 1.f), 110.f, false } };
+	for (const FLampe& L : Lampes)
+	{
+		USpotLightComponent* Lampe = NewObject<USpotLightComponent>(A);
+		Lampe->SetupAttachment(Racine);
+		Lampe->SetRelativeLocationAndRotation(L.Ou, (FVector(0.f, 0.f, 105.f) - L.Ou).Rotation());
+		Lampe->SetMobility(EComponentMobility::Movable);
+		Lampe->SetIntensityUnits(ELightUnits::Candelas);
+		Lampe->SetIntensity(L.Candelas);
+		Lampe->SetLightColor(L.Teinte);
+		Lampe->SetAttenuationRadius(1400.f);
+		Lampe->SetInnerConeAngle(38.f);
+		Lampe->SetOuterConeAngle(58.f);
+		Lampe->SetSourceRadius(22.f);
+		Lampe->SetCastShadows(L.bOmbre);
+		Lampe->SetLightingChannels(false, true, false);
+		Lampe->ComponentTags.Add(FName(*FString::SanitizeFloat(L.Candelas)));
+		Lampe->RegisterComponent();
+	}
+	Plateau = A;
+	return true;
+}
+
+void UHotPointSceneLobby::Placer(FPlace& P, const FHotPointFigurant& V, UWorld* Monde)
+{
+	const bool bNeuf = !P.Acteur.IsValid();
+	AActor* A = P.Acteur.Get();
+	if (bNeuf)
+	{
+		A = ActeurSceneLobby(Monde, SolSceneLobby);
+		if (!A)
+		{
+			return;
+		}
+		USkeletalMeshComponent* Corps = NewObject<USkeletalMeshComponent>(A, TEXT("Corps"));
+		Corps->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		A->SetRootComponent(Corps);
+		HotPointAssemblage::PreparerMeneur(Corps);
+		Corps->RegisterComponent();
+		if (UAnimSequence* Repos = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")))
+		{
+			Corps->PlayAnimation(Repos, true);
+			Corps->SetPosition(FMath::FRandRange(0.f, Repos->GetPlayLength()), false); // pas tous au même instant de la respiration
+		}
+		P.Acteur = A;
+	}
+	USkeletalMeshComponent* Corps = Cast<USkeletalMeshComponent>(A->GetRootComponent());
+	const bool bPieces = bNeuf || P.Apparence.Tenue != V.Apparence.Tenue || P.Apparence.Cheveux != V.Apparence.Cheveux || P.Apparence.Barbe != V.Apparence.Barbe;
+	if (bPieces) { HotPointAssemblage::Habiller(Corps, V.Apparence); }
+	else if (P.Apparence != V.Apparence) { HotPointAssemblage::Ajuster(Corps, V.Apparence); }
+
+	static const FName EtiquetteArme(TEXT("HP_ArmeLobby"));
+	if (bNeuf || P.Arme != V.Arme)
+	{
+		TArray<USceneComponent*> Anciennes;
+		for (UActorComponent* X : A->GetComponentsByTag(USceneComponent::StaticClass(), EtiquetteArme)) { Anciennes.Add(Cast<USceneComponent>(X)); }
+		for (USceneComponent* X : Anciennes)
+		{
+			const TArray<USceneComponent*> Morceaux = X->GetAttachChildren(); // ses pièces (lunette, chargeur…)
+			for (USceneComponent* M : Morceaux) { if (M) { M->DestroyComponent(); } }
+			X->DestroyComponent();
+		}
+		FHotPointLigneArmeVisuel Vu;
+		if (!V.Arme.IsNone() && HotPointArmesDonnees::TrouverVisuel(V.Arme, Vu) && !Vu.point_etui.IsNone())
+		{
+			UMeshComponent* Arme = nullptr;
+			UObject* Maillage = LoadObject<UObject>(nullptr, *Vu.maillage);
+			if (USkeletalMesh* Os = Cast<USkeletalMesh>(Maillage))
+			{
+				USkeletalMeshComponent* X = NewObject<USkeletalMeshComponent>(A);
+				X->SetSkeletalMeshAsset(Os);
+				Arme = X;
+			}
+			else if (UStaticMesh* Fixe = Cast<UStaticMesh>(Maillage))
+			{
+				UStaticMeshComponent* X = NewObject<UStaticMeshComponent>(A);
+				X->SetStaticMesh(Fixe);
+				Arme = X;
+			}
+			if (Arme)
+			{
+				Arme->ComponentTags.Add(EtiquetteArme);
+				Arme->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Arme->SetupAttachment(Corps, Vu.point_etui);
+				Arme->SetRelativeLocationAndRotation(FVector(Vu.etui_x, Vu.etui_y, Vu.etui_z), FRotator(Vu.etui_tangage, Vu.etui_lacet, Vu.etui_roulis));
+				Arme->RegisterComponent();
+				if (USkeletalMeshComponent* X = Cast<USkeletalMeshComponent>(Arme)) { HotPointArmesDonnees::MonterPieces(X, Vu.pieces, [](UPrimitiveComponent*) {}); }
+			}
+		}
+	}
+	P.Apparence = V.Apparence;
+	P.Arme = V.Arme;
+	for (UPrimitiveComponent* X : TInlineComponentArray<UPrimitiveComponent*>(A))
+	{
+		X->SetLightingChannels(false, true, false);
+		if (UMeshComponent* M = Cast<UMeshComponent>(X)) { M->bForceMipStreaming = true; } // aucune vue ne réclame ses textures
+	}
+}
+
+void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>& Voulus, float Angle, float Dt)
+{
+	if (!Monde || Voulus.Num() == 0 || !Ouvrir(Monde))
+	{
+		return;
+	}
+	const int32 N = FMath::Min(Voulus.Num(), 4);
+	while (Places.Num() > N)
+	{
+		if (AActor* A = Places.Last().Acteur.Get()) { A->Destroy(); }
+		Places.Pop();
+	}
+	bool bChange = false;
+	for (int32 I = 0; I < N; ++I)
+	{
+		const bool bNouveau = !Places.IsValidIndex(I);
+		if (bNouveau) { Places.AddDefaulted(); }
+		FPlace& P = Places[I];
+		if (bNouveau || !P.Acteur.IsValid() || P.Apparence != Voulus[I].Apparence || P.Arme != Voulus[I].Arme)
+		{
+			Placer(P, Voulus[I], Monde);
+			bChange = true;
+		}
+		if (AActor* A = P.Acteur.Get())
+		{
+			// le mannequin regarde +Y, la caméra est en +Y ; les équipiers un pas derrière, tournés vers le milieu
+			const float X = DecalageX(I);
+			A->SetActorLocationAndRotation(SolSceneLobby + FVector(X, I == 0 ? 0.f : -45.f, 0.f), FRotator(0.f, I == 0 ? Angle : X * 0.10f, 0.f));
+		}
+	}
+	// le cadre s'ouvre pour l'équipe entière (au moins 1,98 m de haut : un homme debout remplit la page)
+	float Demi = 0.f;
+	for (int32 I = 0; I < N; ++I) { Demi = FMath::Max(Demi, FMath::Abs(DecalageX(I)) + 52.f); }
+	const float Voulu = FMath::Max(202.f * Largeur / Hauteur, Demi * 2.f);
+	Champ = Champ <= 0.f ? Voulu : FMath::FInterpTo(Champ, Voulu, Dt, 6.f);
+	DepuisPhoto += Dt;
+	if (DepuisPhoto < 1.f / 32.f && !bChange)
+	{
+		return;
+	}
+	DepuisPhoto = 0.f;
+	USceneCaptureComponent2D* C = Camera.Get();
+	const float Recul = Champ * 0.5f / FMath::Tan(FMath::DegreesToRadians(ChampCameraLobby * 0.5f));
+	const float Haut = Champ * Hauteur / Largeur;
+	C->SetWorldLocationAndRotation(SolSceneLobby + FVector(0.f, Recul, Haut * 0.5f - 7.f), FRotator(0.f, -90.f, 0.f));
+	C->ShowOnlyActors.Reset();
+	for (const FPlace& P : Places) { if (AActor* A = P.Acteur.Get()) { C->ShowOnlyActors.Add(A); } }
+	if (AActor* A = Plateau.Get())
+	{
+		TArray<FString> Reglees;
+		CVarLampesLobby.GetValueOnGameThread().ParseIntoArray(Reglees, TEXT("/"));
+		int32 Rang = 0;
+		for (USpotLightComponent* L : TInlineComponentArray<USpotLightComponent*>(A))
+		{
+			const int32 N4 = Rang++;
+			const float Voulue = Reglees.IsValidIndex(N4) ? FCString::Atof(*Reglees[N4]) : L->ComponentTags.Num() ? FCString::Atof(*L->ComponentTags[0].ToString()) * CVarLumiereLobby.GetValueOnGameThread() : 0.f;
+			if (!FMath::IsNearlyEqual(L->Intensity, Voulue)) { L->SetIntensity(Voulue); }
+		}
+	}
+	C->CaptureScene();
+	bPrete = true;
+}
+
+FVector2f UHotPointSceneLobby::Tete(int32 Indice) const
+{
+	const float Px = Champ > 0.f ? Largeur / Champ : 1.f;
+	return FVector2f(Largeur * 0.5f + DecalageX(Indice) * Px * (Indice == 0 ? 1.f : 0.96f), Hauteur - (7.f + 190.f) * Px);
+}
+
+void UHotPointSceneLobby::Fermer()
+{
+	for (const FPlace& P : Places) { if (AActor* A = P.Acteur.Get()) { A->Destroy(); } }
+	Places.Reset();
+	if (AActor* A = Plateau.Get()) { A->Destroy(); }
+	Plateau.Reset();
+	Camera.Reset();
+	Image = nullptr;
+	Champ = 0.f;
+	bPrete = false;
+}

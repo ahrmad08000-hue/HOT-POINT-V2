@@ -57,6 +57,8 @@ if ($Role -like "client*") { $arguments = $arguments.Replace(', ' + $py + '"', '
 # -Extra "commande 1, commande 2" : commandes de console ajoutees au lancement (ex. retard reseau simule : NetEmulation.PktLag 100)
 if ($Extra) { $arguments = [regex]::Replace($arguments, '"-ExecCmds=([^"]*)"', { param($x) '"-ExecCmds=' + $x.Groups[1].Value + ', ' + $Extra + '"' }) }
 # -LigneEnPlus "-Option" : options de ligne de commande en plus (fiche 08 (p) : -HotPointCanaux, octets par classe)
+# T11 (19/12) : un essai ne touche jamais au personnage enregistre du createur
+$arguments += " -ProfilPersonnage=essai_$Role"
 if ($LigneEnPlus) { $arguments += " " + $LigneEnPlus }
 $debut = Get-Date
 $p = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru

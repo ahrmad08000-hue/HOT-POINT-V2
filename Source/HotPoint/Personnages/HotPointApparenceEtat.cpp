@@ -14,6 +14,7 @@
 #include "Core/HotPointEtatJoueur.h"
 #include "Player/HotPointPersonnage.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Salon/HotPointLobby.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
@@ -52,13 +53,18 @@ namespace
 		1,
 		TEXT("Écran de création du personnage (TP1) : 0 jamais, 1 oui sauf pendant les essais automatiques, 2 toujours"));
 
+	/** Lancements automatiques (photos, mesures, essais) : ni écran ni profil du joueur */
+	bool LancementAutomatique()
+	{
+		return GIsAutomationTesting || FApp::IsUnattended() || FParse::Param(FCommandLine::Get(), TEXT("SansEcranPersonnage"));
+	}
+
 	bool EcranPermis()
 	{
 		const int32 Valeur = CVarEcranCreation.GetValueOnGameThread();
 		// lancements automatiques (photos, mesures des autres sessions) : jamais d'écran, sa caméra prendrait la vue du joueur
 		// (photos météo de la carte, 06/11) ; -SansEcranPersonnage, -unattended, ou HotPoint.Personnage.Ecran 0
-		const bool bAutomatique = GIsAutomationTesting || FApp::IsUnattended() || FParse::Param(FCommandLine::Get(), TEXT("SansEcranPersonnage"));
-		return Valeur >= 2 || (Valeur == 1 && !bAutomatique);
+		return Valeur >= 2 || (Valeur == 1 && !LancementAutomatique());
 	}
 }
 
@@ -147,8 +153,37 @@ APlayerController* UHotPointApparenceEtat::JoueurLocal() const
 	return (PC && PC->IsLocalController()) ? PC : nullptr;
 }
 
+void UHotPointApparenceEtat::EnvoyerProfil(const APlayerController& PC)
+{
+	const EHotPointEquipe Equipe = EquipeDuJoueur();
+	if (EquipeEnvoyee.IsSet() && EquipeEnvoyee.GetValue() == Equipe)
+	{
+		return;
+	}
+	const bool bPremier = !EquipeEnvoyee.IsSet();
+	EquipeEnvoyee = Equipe;
+	const AHotPointLobbyJoueur* Lobby = AHotPointLobbyJoueur::Local(GetWorld());
+	const bool bAuLobby = Lobby && Lobby->bAuLobby;
+	FHotPointApparence Profil;
+	if (LancementAutomatique() || (!bAuLobby && (!bPremier || bChoisie))
+		|| !UHotPointProfilPersonnage::ChargerPourCamp(GetWorld(), Equipe == EHotPointEquipe::Police, Profil) || Profil == Apparence)
+	{
+		return;
+	}
+	ServeurChoisir(Profil);
+}
+
 void UHotPointApparenceEtat::DemarrerSiBesoin()
 {
+	if (APlayerController* Local = JoueurLocal(); Local && !Apparence.Tenue.IsNone())
+	{
+		const AHotPointLobbyJoueur* Lobby = AHotPointLobbyJoueur::Local(GetWorld());
+		if ((Lobby && Lobby->bAuLobby) || Cast<AHotPointJoueurFPS>(Local->GetPawn()))
+		{
+			EnvoyerProfil(*Local);
+			return;
+		}
+	}
 	if (bDemarre || bChoisie)
 	{
 		return;
@@ -207,17 +242,12 @@ void UHotPointApparenceEtat::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UHotPointApparenceEtat, bChoisie);
 }
 
-void UHotPointApparenceEtat::EnregistrerSiLocal()
+void UHotPointApparenceEtat::ClientAccepte_Implementation(const FHotPointApparence& Choix, bool bPolice)
 {
-	if (bChoisie && JoueurLocal())
+	if (JoueurLocal())
 	{
-		UHotPointProfilPersonnage::Enregistrer(GetWorld(), Apparence);
+		UHotPointProfilPersonnage::EnregistrerPourCamp(GetWorld(), Choix, bPolice);
 	}
-}
-
-void UHotPointApparenceEtat::OnRep_Choisie()
-{
-	EnregistrerSiLocal();
 }
 
 void UHotPointApparenceEtat::ServeurRestaurer(const FHotPointApparence& Choix)
@@ -247,11 +277,14 @@ bool UHotPointApparenceEtat::ServeurAppliquer(const FHotPointApparence& Choix, F
 		Raison = TEXT("Seul le serveur range le choix");
 		return false;
 	}
-	if (bChoisie)
+	// T11 : au lobby on change autant qu'on veut ; en ville jamais (changer de tenue effacerait la description de la police)
+	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
+	if (bChoisie && !UHotPointLobby::Retient(Etat ? Cast<AController>(Etat->GetOwner()) : nullptr))
 	{
 		Raison = TEXT("Le personnage est déjà choisi (une seule fois)");
 		return false;
 	}
+	ServeurAccorderAuCamp(); // un changement de camp pas encore vu : sinon il remplacerait ce choix juste après
 	if (!HotPointPersonnages::Valider(Choix, EquipeDuJoueur(), Raison))
 	{
 		return false;
@@ -260,7 +293,9 @@ bool UHotPointApparenceEtat::ServeurAppliquer(const FHotPointApparence& Choix, F
 	ServeurDefinir(Choix);
 	// souvenir du choix pour toute la partie (un joueur qui se déconnecte et revient ne rechoisit pas)
 	UHotPointPersonnagesSousSysteme::Retenir(Cast<APlayerState>(GetOwner()), Choix);
-	EnregistrerSiLocal();   // hôte d'une partie à écouter : pas de réplication vers soi-même
+	const bool bPolice = EquipeDuJoueur() == EHotPointEquipe::Police;
+	if (JoueurLocal()) { UHotPointProfilPersonnage::EnregistrerPourCamp(GetWorld(), Choix, bPolice); }
+	else { ClientAccepte(Choix, bPolice); }
 	return true;
 }
 

@@ -62,6 +62,12 @@ struct FHotPointEtatInterface
 	/** Les cases d'armes : 0 = arme longue (touche 1), 1 = arme de poing (touche 2) ; -1 : aucune en main */
 	int32 CaseActive = -1;
 	int32 NombreArmes = 0;
+	/** T11 : il porte une arme principale (case 1) ; sinon seul le pistolet est dessiné */
+	bool bArmePrincipale = true;
+	/** T11 : son arme principale se tient comme une arme de poing (dessin de la case 1) */
+	bool bPrincipalePoing = false;
+	/** T11 : il regarde dans une lunette (elle couvre l'écran) */
+	bool bLunette = false;
 	/** Grenades : négatif si la valeur n'est pas connue (pas de case) */
 	int32 Grenades = -1;
 

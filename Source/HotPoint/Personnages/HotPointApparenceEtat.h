@@ -40,7 +40,7 @@ public:
 	UFUNCTION(Server, Reliable)
 	void ServeurChoisir(const FHotPointApparence& Choix);
 
-	/** Serveur seulement : accepte le choix s'il est valable et que le joueur n'a pas encore choisi ; sinon Raison */
+	/** Serveur seulement : accepte le choix s'il est valable, et que le joueur est au lobby ou n'a pas encore choisi ; sinon Raison */
 	bool ServeurAppliquer(const FHotPointApparence& Choix, FString& Raison);
 
 	/** Serveur seulement : un joueur revenu dans la même partie retrouve son choix (« une seule fois » : relecture du 06/11) */
@@ -49,6 +49,10 @@ public:
 	/** Le serveur a refusé un choix : la raison, chez le seul joueur concerné */
 	UFUNCTION(Client, Reliable)
 	void ClientRefus(const FString& Raison);
+
+	/** T11 : le serveur a accepté un choix : chez ce joueur, il est enregistré sur son PC pour ce camp */
+	UFUNCTION(Client, Reliable)
+	void ClientAccepte(const FHotPointApparence& Choix, bool bPolice);
 
 	/** La dernière raison de refus reçue (écran, tests) */
 	const FString& GetDernierRefus() const { return DernierRefus; }
@@ -81,7 +85,7 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Apparence)
 	FHotPointApparence Apparence;
 
-	UPROPERTY(ReplicatedUsing = OnRep_Choisie)
+	UPROPERTY(Replicated)
 	bool bChoisie = false;
 
 	/** Le dernier personnage habillé et son apparence (rien à refaire s'ils n'ont pas changé : sortie de voiture…) */
@@ -110,11 +114,10 @@ private:
 	UFUNCTION()
 	void OnRep_Apparence();
 
-	/** Chez le joueur : le serveur a accepté son choix → enregistré sur ce PC (jamais avant l'accord) */
-	UFUNCTION()
-	void OnRep_Choisie();
-
-	void EnregistrerSiLocal();
+	/** T11 : chez le joueur, au lobby ou avec le joueur du pack FPS : envoie son personnage enregistré (jamais d'écran qui s'ouvre
+	 *  seul ; l'onglet PERSONNAGE du lobby sert à le changer), et de nouveau quand il change de camp (une tenue par camp) */
+	void EnvoyerProfil(const APlayerController& PC);
+	TOptional<EHotPointEquipe> EquipeEnvoyee;
 
 	UFUNCTION()
 	void QuandPionChange(APlayerState* Etat, APawn* NouveauPion, APawn* AncienPion);

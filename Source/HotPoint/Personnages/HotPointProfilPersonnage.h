@@ -25,6 +25,10 @@ public:
 	UPROPERTY()
 	FHotPointApparence Apparence;
 
+	/** T11 : la tenue gardée pour la police (Apparence.Tenue est celle du voleur) ; le visage et le corps sont les mêmes */
+	UPROPERTY()
+	FName TenuePolice;
+
 	/** Le nom de l'emplacement d'enregistrement du joueur de ce monde */
 	static FString Emplacement(const UWorld* Monde);
 
@@ -33,6 +37,10 @@ public:
 
 	/** Lit le choix enregistré ; faux s'il n'y en a pas */
 	static bool Charger(const UWorld* Monde, FHotPointApparence& ApparenceOut);
+	/** T11 : le choix enregistré, avec la tenue de ce camp (toujours valable pour lui) */
+	static bool ChargerPourCamp(const UWorld* Monde, bool bPolice, FHotPointApparence& ApparenceOut);
+	/** Range le choix accepté par le serveur ; la tenue de l'autre camp est gardée */
+	static bool EnregistrerPourCamp(const UWorld* Monde, const FHotPointApparence& Apparence, bool bPolice);
 	static bool Enregistrer(const UWorld* Monde, const FHotPointApparence& Apparence);
 	static bool EnregistrerDans(const FString& Nom, const FHotPointApparence& Apparence);
 

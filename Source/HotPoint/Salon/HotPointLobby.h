@@ -222,6 +222,8 @@ public:
 
 	/** Le joueur neuf peut-il tenir cette arme ? (les autres : « BIENTÔT ») */
 	static bool ArmeTenable(FName Objet);
+	/** T11 : les armes du camp sont prêtées pour un essai (HotPoint.Lobby.ArmesOuvertes, serveur) : choisies sans achat, jamais perdues ni gardées */
+	static bool EstPretee(const FHotPointArticle& Article);
 
 private:
 	void Suivre();

@@ -31,7 +31,10 @@ SUITE = [
     (4, 1, "PHOTO accueil"),
     (6, 1, "HotPoint.Lobby.Demander taille 2"),
     (6, 2, "HotPoint.Lobby.Demander acheter SOIN_TROUSSE"),
-    (7, 2, "HotPoint.Lobby.Demander acheter ARME_MITRAILLETTE_V"),   # doit etre refuse : pas encore tenue
+    (7, 2, "HotPoint.Lobby.Demander acheter ARME_MITRAILLETTE_V"),   # T11 : se vend et se tient
+    (7, 2, "HotPoint.Lobby.Onglet perso CAGOULE 6 - - 0"),            # T11 : l'autre doit le voir ainsi
+    (7, 1, "HotPoint.Lobby.Onglet perso PULL_SOMBRE 3 CHEVEUX_LONGS BARBE_LONGUE 5"),
+    (9, 2, "HotPoint.Lobby.Onglet perso UNIFORME 6 - - 0"),           # refuse : tenue de police
     (8, 1, "HotPoint.Lobby.Demander inviter"),
     (9, 1, "HotPoint.Lobby.Demander acheter GILET_CIVIL_2"),
     (9, 1, "HotPoint.Lobby.Demander acheter PLAQUE_RENFORCEE"),
@@ -49,7 +52,7 @@ SUITE = [
     (14, 1, "HotPoint.Lobby.Demander prendre OUTIL_PIED_DE_BICHE"),
     (14, 1, "HotPoint.Lobby.Demander poche SOIN_TROUSSE"),
     (14, 1, "HotPoint.Lobby.Demander prendre VOITURE_car_047"),
-    (15, 2, "HotPoint.Lobby.Demander poser ARME_FUSIL_PRET"),        # le 2e part au pistolet
+    (15, 2, "HotPoint.Lobby.Demander prendre ARME_MITRAILLETTE_V"),  # T11 : le 2e part avec sa mitraillette
     (15, 2, "HotPoint.Lobby.Demander poche SOIN_TROUSSE"),
     (16, 2, "HotPoint.Lobby.Demander camp 2"),                       # refuse : le chef choisit
     (17, 2, "PHOTO equipe de deux"),

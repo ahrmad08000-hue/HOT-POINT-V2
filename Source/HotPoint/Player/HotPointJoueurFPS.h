@@ -29,6 +29,15 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
 
 	FName LigneFPS() const;
+	/** T11 : son arme principale (touche 1), tenue par le serveur d'après le registre de munitions ; vide : il n'a que son pistolet */
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	FName ArmePrincipale() const { return ArmePrincipaleFPS; }
+	/** L'arme en main se tient comme une arme de poing (Data/Armes_Mains.csv) */
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	bool PoingFPS() const;
+	/** Il regarde dans la lunette de son arme (Data/Armes_Tir.csv, lunette) : l'écran la dessine, son corps et son arme sont cachés */
+	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
+	bool LunetteFPS() const { return bLunetteFPS; }
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	int32 CaseFPS() const { return EmplacementFPS; }
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
@@ -59,6 +68,8 @@ private:
 	UPROPERTY(Replicated)
 	int8 EmplacementFPS = -1;
 	UPROPERTY(Replicated)
+	FName ArmePrincipaleFPS;
+	UPROPERTY(Replicated)
 	bool bViseeFPS = false;
 	UPROPERTY(Replicated)
 	bool bCourseFPS = false;
@@ -88,6 +99,32 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UAnimSequence>> GestesFPS;
 
+	/** Serveur : l'arme principale suit le registre de munitions ; si elle change en main, la nouvelle est sortie */
+	void SuivreArmePrincipaleFPS(bool bLibre);
+	/** Chaque écran : l'objet en main prend le modèle, la mire et la bouche de son arme (Data/Armes_Mains.csv) */
+	void HabillerObjetFPS();
+	void RetirerHabillageFPS(AActor* Objet);
+	class USceneComponent* RepereObjetFPS(FName Etiquette) const;
+	/** Le geste du corps que l'objet en main annonce (propriétés Character_… du pack) */
+	class UAnimSequenceBase* GesteObjetFPS(const TCHAR* Nom) const;
+	void SonDuCoupFPS();
+	void RegarderDansLaLunetteFPS();
+	int32 CaseSuivanteFPS(int32 Sens) const;
+	/** Serveur : l'arme que l'objet en main représente */
+	FName ArmeEquipeeFPS;
+	TWeakObjectPtr<AActor> ObjetHabilleFPS;
+	FName LigneHabilleeFPS;
+	double RehabillerFPS = 0;
+	bool bLunetteFPS = false;
+	TWeakObjectPtr<APlayerController> LunetteChezFPS;
+	TWeakObjectPtr<AActor> ObjetCacheFPS;
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<class USoundBase>> SonsTirFPS;
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<class USoundAttenuation>> PorteesTirFPS;
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<class UNiagaraSystem>> EclairsArmesFPS;
+
 	void ActualiserGlisseFPS(bool bLibre);
 	void SuivreCameraFPS(bool bActif);
 	void ChangerModeFPS();
@@ -106,8 +143,6 @@ private:
 	TObjectPtr<class USoundBase> FinSonGlisseFPS;
 	UPROPERTY(Transient)
 	TObjectPtr<class USoundAttenuation> PorteeGlisseFPS;
-	UPROPERTY(Transient)
-	TArray<TObjectPtr<class UNiagaraSystem>> EclairsFPS;
 	UPROPERTY(Transient)
 	TArray<TSubclassOf<class UCameraShakeBase>> CamerasFPS;
 

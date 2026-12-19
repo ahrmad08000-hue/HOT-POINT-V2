@@ -25,10 +25,13 @@
 #include "Partie/HotPointViesPartie.h"
 #include "Salon/HotPointBoutique.h"
 #include "UI/HotPointTextes.h"
+#include "Weapons/HotPointArmesMains.h"
 
 namespace HotPointLobbyPrive
 {
 	// Essai à 2 joueurs (Tools/joueur/essai_lobby.ps1) : le serveur joue lui-même ce que deux sondes ne peuvent pas faire
+	TAutoConsoleVariable<int32> CVarArmesOuvertes(TEXT("HotPoint.Lobby.ArmesOuvertes"), 0,
+		TEXT("T11 : 1 = toutes les armes du camp sont prêtées au lobby, sans achat ni niveau (essai du créateur) ; 0 = il faut les acheter"));
 	TAutoConsoleVariable<int32> CVarEssai(TEXT("HotPoint.Lobby.Essai"), 0,
 		TEXT("Essai du lobby (serveur) : 1 = argent et niveau 12 à l'arrivée ; 25 s après le départ, le 1er voleur sort par l'extraction ; 45 s : fin de partie"));
 
@@ -167,8 +170,13 @@ bool UHotPointLobby::Retient(const AController* Qui)
 
 bool UHotPointLobby::ArmeTenable(FName Objet)
 {
-	// les deux armes en main du joueur neuf (HotPointJoueurFPS.cpp, NomCaseFPS) ; à allonger avec ses cases
-	return Objet == TEXT("PISTOLET") || Objet == TEXT("FUSIL_ASSAUT");
+	// T11 : une arme se vend et s'équipe dès que le joueur neuf sait la tenir (sa ligne dans Data/Armes_Mains.csv)
+	return HotPointArmesMains::Trouver(Objet) != nullptr;
+}
+
+bool UHotPointLobby::EstPretee(const FHotPointArticle& Article)
+{
+	return HotPointLobbyPrive::CVarArmesOuvertes.GetValueOnGameThread() != 0 && Article.Categorie == EHotPointCategorieArticle::Arme && !Article.bKit && ArmeTenable(Article.Objet);
 }
 
 bool UHotPointLobby::ShouldCreateSubsystem(UObject* Outer) const

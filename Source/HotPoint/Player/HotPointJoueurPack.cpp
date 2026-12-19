@@ -1209,7 +1209,7 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		return false;
 	}
 	// ---- L'ARME : où la base tient la mire, et où elle doit être devant l'œil
-	const bool bPoing = FPS ? FPS->CaseFPS() == 1 : Arme->GetAttachParentSocketName().ToString().Contains(TEXT("Pistol"));
+	const bool bPoing = FPS ? FPS->PoingFPS() : Arme->GetAttachParentSocketName().ToString().Contains(TEXT("Pistol"));
 	const float Recul = (bPoing ? CVarViseurReculPistolet : CVarViseurReculFusil).GetValueOnGameThread();
 	const USkeletalMeshComponent* Maille = Arme->FindComponentByClass<USkeletalMeshComponent>();
 	FVector Centre = FVector::ZeroVector;
@@ -1227,14 +1227,20 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 			if (Piece->GetFName() == TEXT("FrontSight")) { AvantFPS = Piece; }
 			if (Piece->GetFName() == TEXT("RearSight")) { ArriereFPS = Piece; }
 		}
-		if (!AvantFPS || !ArriereFPS) { return false; }
-		const FVector Axe = (AvantFPS->Bounds.Origin - ArriereFPS->Bounds.Origin).GetSafeNormal();
-		const FVector VersHaut = ArriereFPS->Bounds.Origin - Maille->GetComponentLocation();
+		// T11 : une arme habillée (Data/Armes_Mains.csv) porte sa ligne de mire en deux repères
+		const USceneComponent* Hausse = Arme->FindComponentByTag<USceneComponent>(TEXT("HP_Hausse"));
+		const USceneComponent* Bout = Arme->FindComponentByTag<USceneComponent>(TEXT("HP_Guidon"));
+		const bool bReperes = Hausse && Bout;
+		if (!bReperes && (!AvantFPS || !ArriereFPS)) { return false; }
+		const FVector DeArriere = bReperes ? Hausse->GetComponentLocation() : ArriereFPS->Bounds.Origin;
+		const FVector DeAvant = bReperes ? Bout->GetComponentLocation() : AvantFPS->Bounds.Origin;
+		const FVector Axe = (DeAvant - DeArriere).GetSafeNormal();
+		const FVector VersHaut = DeArriere - Maille->GetComponentLocation();
 		if (Axe.IsNearlyZero() || FVector::CrossProduct(Axe, VersHaut).IsNearlyZero()) { return false; }
 		RepereFPS = FRotationMatrix::MakeFromYZ(Axe, VersHaut).ToQuat();
-		const FVector Bord = RepereFPS.GetAxisZ() * AvantFPS->CalcBounds(FTransform::Identity).BoxExtent.GetMax();
-		Centre = ArriereFPS->Bounds.Origin + Bord;
-		Guidon = AvantFPS->Bounds.Origin + Bord;
+		const FVector Bord = bReperes ? FVector::ZeroVector : RepereFPS.GetAxisZ() * AvantFPS->CalcBounds(FTransform::Identity).BoxExtent.GetMax();
+		Centre = DeArriere + Bord;
+		Guidon = DeAvant + Bord;
 		bViseurMecanique = PartVisee > 0.f;
 		bMire = true;
 	}
@@ -5168,7 +5174,7 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 			if (!FPS) { GestesArmes(PC, Pion, DeltaTime); }
 			else if (GDemandeArme != -3)
 			{
-				FPS->DemanderCaseFPS(GDemandeArme == 9 ? (FPS->CaseFPS() == 1 ? -1 : FPS->CaseFPS()+1) : GDemandeArme);
+				FPS->DemanderCaseFPS(GDemandeArme == 9 ? (FPS->CaseFPS() == 1 ? -1 : FPS->ArmePrincipale().IsNone() ? 1 : FPS->CaseFPS()+1) : GDemandeArme);
 				GDemandeArme = -3;
 			}
 		}
