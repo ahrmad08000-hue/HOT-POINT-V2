@@ -144,7 +144,7 @@ Le **point chaud** (position, rayon, âge, description) **grandit** de 3 m/s à 
 
 ### 3.1 Le détecteur de mouvement existant
 
-`DETECTEUR_MOUVEMENT` ✅🆕 (`03` §N, 280 P) : **posé** dans un lieu, il montre les mouvements à 10 m. Il reste **tel quel**. `POLICE_SONDE` est sa version **portée à la main** (15 m, balayage 3 s, tic audible). *Inspiré de la sonde de mouvement d'Alien: Isolation (elle ne voit que ce qui bouge) et du capteur cardiaque de Pulse (R6 Siege, 9 m, batterie, vulnérable aux contre-mesures)* — voir §9.
+`DETECTEUR_MOUVEMENT` 🆕 (`03` §N, 280 P) : **posé** dans un lieu, il montre les mouvements à 10 m. Il reste **tel quel**. `POLICE_SONDE` est sa version **portée à la main** (15 m, balayage 3 s, tic audible). *Inspiré de la sonde de mouvement d'Alien: Isolation (elle ne voit que ce qui bouge) et du capteur cardiaque de Pulse (R6 Siege, 9 m, batterie, vulnérable aux contre-mesures)* — voir §9.
 
 ## 4. Les détecteurs du **voleur**
 

@@ -37,7 +37,7 @@
 | Légende V | 87 + 10 = 97 | + 3 compétences |
 | Légende XX (≈ 200 000 XP après 30) | 87 + 40 = 127 | 47 % des 272 |
 
-**Pourquoi 3 points par niveau** : avec 1 point par niveau (CSV actuel), on aurait **29 points** à 30 : 14 % de l'arbre. Pas de choix, pas de **spécialité**. Avec 3 : le niveau 30 donne **une identité** (« je suis perceur »), la Légende donne **la polyvalence**. C'est la logique de Payday 2 (le prestige élargit). À valider (`07` §7).
+**Pourquoi 3 points par niveau** : avec 1 point par niveau (CSV actuel), on aurait **29 points** à 30 : 14 % de l'arbre. Pas de choix, pas de **spécialité**. Avec 3 : le niveau 30 donne **une identité** (« je suis perceur »), la Légende donne **la polyvalence**. C'est la logique de Payday 2 (le prestige élargit). **Validé par Ahrmad le 19/12 (21:44).**
 
 ## 2. Les 64 compétences (liste complète)
 

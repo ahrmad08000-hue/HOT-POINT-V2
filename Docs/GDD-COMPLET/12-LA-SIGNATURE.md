@@ -169,7 +169,7 @@ Chaque **lieu** (les 13 grands ✅ et les lieux N2 et N3 ✅) a une jauge **Éve
 | *Payday 2 / 3* : brouilleur ; **repérage** ; passage furtif → bruyant | §8 et §9 |
 | *GTA 6* : un crime doit **atteindre** la police par un **chemin** | les **signalements** ✅ (déjà notre règle) |
 
-**Ce qui **semble nouveau** (à ma connaissance, non prouvé)** :
+**Ce qui semble nouveau** (à ma connaissance, non prouvé) :
 
 1. **Une seule table « action × canal »** pour **tout** le jeu, **partagée** par les deux camps (§4) : les autres jeux ont **un** détecteur ou **un** compteur ; ici **tout** est dans la même grammaire.
 2. **Le spectre lisible** par le joueur **dans un jeu de braquage 7 contre 7** (§3).

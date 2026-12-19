@@ -67,7 +67,7 @@
 
 ### 2.2 Les 4 combinaisons de terrain (🆕, d'après *Resident Evil 2* : combiner deux objets, **de mémoire**)
 
-Règles : **6 s**, 🔊 1, 〰 1 ; **aucun outil** ; résultat **plus faible** que la recette de l'Établi **correspondante** (`10` §3) ; Le **Savoir-faire** (`06` §6 bis) ne les touche pas : il ne raccourcit que l'Établi (`10` §2.2).
+Règles : **6 s**, 🔊 1, 〰 1 ; **aucun outil** ; résultat **plus faible** que la recette de l'Établi **correspondante** (`10` §3) ; le **Savoir-faire** (`06` §6 bis) ne les touche pas : il ne raccourcit que l'Établi (`10` §2.2).
 
 | # | Combinaison | Résultat **de fortune** | La version **soignée** (Établi) |
 |---|---|---|---|
@@ -140,7 +140,7 @@ Chaque rôle d'équipe (`04` §1.4) reçoit **trois idées de kit**, **jamais ob
 | 22 | Les **rivalités** (même policier) ? | **Oui, dans le Récit seulement** : « Némésis » | pas d'effet de jeu : **mémoire** | §6 |
 | 23 | Trop de détecteurs = écran illisible ? | **3 icônes de détection au plus** à l'écran + le spectre | lisibilité (`05` §15) | `T78` |
 | 24 | Les nouveaux détecteurs coûtent-ils cher en calcul ? | **Événementiel** : on calcule **quand on lit** | 14 joueurs + IA + circulation | `12` §13 |
-| 25 | Les détecteurs permettent-ils la **triche** ? | **Non** : le **serveur décide** ; le client **ne reçoit** une position que pendant la lecture | règle absolue du dépôt | `12` §5 |
+| 25 | Les détecteurs permettent-ils la **triche** ? | **Non** : le **serveur décide** ; le client **ne reçoit** que le **signalement** (zone approximative), jamais une position exacte | règle absolue du dépôt | `12` §5 |
 | 26 | Les nouveaux **sons** ? | **12 sons** (tic de sonde, bip de radar, drone, capteur…) ; **aucune voix** ✅ | 3 choix notés sur 20 avant de créer | §8 |
 | 27 | **Accessibilité** | **Icône + couleur + son** pour chaque canal | pas de couleur seule | `12` §3 |
 | 28 | Le **débutant** (≤ niveau 3) est-il écrasé ? | **Non** : écoute attentive **gratuite** 🆕 ; sac du débutant **protégé** ✅ | `08` R12 | `11` §4.2 |
@@ -149,7 +149,7 @@ Chaque rôle d'équipe (`04` §1.4) reçoit **trois idées de kit**, **jamais ob
 
 ## 5. Les commandes du Receleur (🆕, question 18)
 
-Au **salon** (`05` P8), le **Receleur** affiche **2 commandes** pour la prochaine partie : « **une montre précise** », « **un objet d'art d'un musée** ». Si tu **rapportes** l'objet **et** que tu **sors** (extraction ✅), il est payé **×1,3**. **Aucun mur** : tu peux **ignorer** les commandes. **Objet chaud** ✅ (`10` §8) : il reste ×0,8 vendu tout de suite ; **×1,0** après la partie au **casier de refroidissement** ; la **commande** s'**ajoute** (×1,3 sur la valeur normale).
+Au **salon** (`05` P8), le **Receleur** affiche **2 commandes** pour la prochaine partie : « **une montre précise** », « **un objet d'art d'un musée** ». Si tu **rapportes** l'objet **et** que tu **sors** (extraction ✅), il est payé **×1,3**. **Aucun mur** : tu peux **ignorer** les commandes. **Objet chaud** (`10` §4 K, validé par Ahrmad le 19/12) : il reste ×0,8 vendu tout de suite ; **×1,0** après la partie au **casier de refroidissement** ; la **commande** s'**ajoute** (×1,3 sur la valeur normale).
 
 ## 6. Le Récit du coup (🆕, la fin de partie qui apprend)
 
@@ -179,7 +179,7 @@ Au **salon** (`05` P8), le **Receleur** affiche **2 commandes** pour la prochain
 | **Fête de quartier** | 5 min | centre-ville | 🔊 −2, 👁 −2, 〰 −2 | **foule** : témoins **×2** (plus de monde) |
 | **Travaux de nuit** | 3 min | 1 rue | 🔊 −3 | **forcer sans bruit** ; un policier **n'entend plus** |
 | **Brouillard** (extension de la météo ✅) | 4 min | toute la ville | 👁 −2 | les yeux **mentent** ; la sonde gagne en valeur |
-| **Opération de police** | 3 min | 1 carrefour | 👁 +1 pour la police ; **contrôle routier** ✅ (`02` §4.4) | un **barrage** à **contourner** |
+| **Opération de police** | 3 min | 1 carrefour | 👁 +1 pour la police ; **contrôle routier** 🆕 (`02` §4.4) | un **barrage** à **contourner** |
 
 **Les 3 questions** : *abus* : attendre l'événement qui m'arrange → **tirage au hasard**, **annoncé** à tous. *Perdant* : le camp **défavorisé** a une **contre-idée** (la sonde sous le brouillard). *Identité* : oui, une ville **vivante** ✅.
 
@@ -213,4 +213,4 @@ Au **salon** (`05` P8), le **Receleur** affiche **2 commandes** pour la prochain
 | Spectateur retardé 🆕 | §4 n° 16 | `T77` |
 | 3 icônes de détection au plus, `05` §15 🆕 | §4 n° 23 | `T78` |
 
-**Essai réseau** (100 ms / 1 %) à **chacun** : serveur décide, client affiche. Détail des tâches : `07` §2.
+**Essai réseau** (100 ms / 1 %) à **chacun** : serveur décide, client affiche. Détail des tâches : `07` §3 (vague G).

@@ -1,6 +1,6 @@
 # POINT CHAUD — GDD COMPLET (19/12/2026) — À LIRE EN PREMIER
 
-> **Statut** : propositions complètes, écrites d'après les réponses d'Ahrmad du 19/12. **Ahrmad a validé les 10 points du 19/12 (21:44)** (§7 A) et m'a laissé décider en autonomie pour les documents `11`, `12`, `13`. Le reste ne remplace rien tant qu'il n'a pas dit « validé ». Après validation : fusionner dans `GAME_DESIGN.md`. En cas de contradiction : `GAME_DESIGN.md` gagne jusqu'à validation.
+> **Statut** : propositions complètes, écrites d'après les réponses d'Ahrmad du 19/12. **Ahrmad a validé les 10 points du 19/12 (21:44)** (§7 A bis) et m'a laissé décider en autonomie pour les documents `11`, `12`, `13`. Le reste ne remplace rien tant qu'il n'a pas dit « validé ». Après validation : fusionner dans `GAME_DESIGN.md`. En cas de contradiction : `GAME_DESIGN.md` gagne jusqu'à validation.
 > **Pour qui** : Claude Code (il construit), Ibrahim, Ahrmad (il juge).
 > **Tous les chiffres sont des hypothèses à régler à l'essai** (`Data/`). Rien n'est mesuré.
 > **Méthode** : 10 vrais jeux regardés avant de créer les idées (§4). Chaque règle passe les 3 questions : comment un malin en abuse, ce que vit le perdant, si elle sert l'identité du jeu.
@@ -14,8 +14,8 @@
 | 3 | **Panneaux d'amélioration** : **au salon seulement**. | `05-PANNEAUX-AMELIORATION.md` |
 | 4 | **Ne jamais créer une règle pour interdire un élément du jeu.** Si une interdiction semble utile : **demander à Ahrmad avant.** | §2 ci-dessous |
 | 5 | Le GDD doit être **complet** : objets, personnages, jeu policier, panneaux, compétences, rien d'oublié, pour que Claude Code construise tout ce qui manque. | `03` à `07` |
-| 7 (19/12, 21:44) | **Valider** les 10 points proposés ; **« arme sortie = menace »** mais **la position n'est pas dévoilée tant qu'il n'a pas tiré** (logique) ; **radars et radios** pour les deux camps, **objets construits**, **armes équipées** ; s'inspirer de *Payday* et des jeux de braquage ; **créer un système innovant** ; **organiser le GitHub** pour que Claude Code construise ; **décider en autonomie**. | `11`, `12`, `13` |
 | 6 (19/12, 21:10) | **Reconstruire les contradictions** pour que le jeu ait **un vrai sens, complexe et agréable** ; **chaque objet doit avoir des utilités** (ex. des **clés** qui ouvrent certaines choses), avec des **fonctions réfléchies et révolutionnaires** ; puis **construire le GDD**. | `08` (contradictions), `09` (clés, serrures, traces), `10` (usages de chaque objet) |
+| 7 (19/12, 21:44) | **Valider** les 10 points proposés ; **« arme sortie = menace »** mais **la position n'est pas dévoilée tant qu'il n'a pas tiré** (logique) ; **radars et radios** pour les deux camps, **objets construits**, **armes équipées** ; s'inspirer de *Payday* et des jeux de braquage ; **créer un système innovant** ; **organiser le GitHub** pour que Claude Code construise ; **décider en autonomie**. | `11`, `12`, `13` |
 
 ## 2. Principe du GDD : des conséquences, jamais de murs
 

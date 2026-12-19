@@ -1,7 +1,7 @@
 # 07 — CE QUI MANQUE ET LES TÂCHES POUR CLAUDE CODE (19/12/2026)
 
 > Pour que **Claude Code construise tout ce qui manque**. À lire avec `TASKS/_JOURNAL.md` et `TASKS/CONSIGNE.md` (règle de reprise du `CLAUDE.md`).
-> **Mise à jour du 19/12 (21:44)** : Ahrmad a **validé les points 10 à 19 du §7 B** (arme sortie : **modifié**, voir Q18) et m'a **laissé décider en autonomie** pour `11`, `12`, `13` (tâches **T58 à T78**, vague G). Il a demandé que le dépôt soit **organisé pour que Claude Code construise**.
+> **Mise à jour du 19/12 (21:44)** : Ahrmad a **validé les points 8 et 10 à 19 du §7 B** (arme sortie : **modifié**, voir Q18) et m'a **laissé décider en autonomie** pour `11`, `12`, `13` (tâches **T58 à T78**, vague G). Il a demandé que le dépôt soit **organisé pour que Claude Code construise**.
 > **Rien n'est à construire tant qu'Ahrmad n'a pas dit « validé »** sur le document concerné (sauf les points validés ci-dessus) (règle du Projet : « quand une décision est validée, mettre à jour le document »). Les tâches ci-dessous sont **prêtes à lancer** dès son feu vert, document par document.
 > Règles du dépôt à respecter (`CLAUDE.md`) : multijoueur d'abord (le **serveur décide**), essai réseau 100 ms / 1 % à chaque changement police/tir/arrestation/voiture, « fait » = essai vert **et** preuve regardée, **note sur 20** pour toute sensation, **3 choix notés sur 20** avant tout asset, jamais de `push --force` sur `main`, enregistrer avec `python -I -B Tools/enregistrer.py … --pousser`, `git lfs lock` avant un `.uasset`/`.umap`.
 
@@ -219,7 +219,7 @@ Règle de départage (`08` §0) : (1) la décision datée d'Ahrmad la plus réce
 | 6 | **Chantiers** par parties jouées, ou **tout instantané** ? | Par parties (1 à 3) |
 | 7 | **Moto, vélo, dépanneuse, blindée** : ajouter ? | Oui (ne change ni PV ni conduite gelée) |
 
-**B. Là où il faut ton avis** (pas des murs). **Les points 8 à 19 sont ✅ validés par Ahrmad le 19/12 (21:44)** ; le défaut devient une **décision** :
+**B. Là où il faut ton avis** (pas des murs). **Les points 8 et 10 à 19 sont ✅ validés par Ahrmad le 19/12 (21:44)** ; le défaut devient une **décision**. **Le point 9 (extraction à tout moment) reste ouvert** : c'est un choix déjà en attente au Projet.
 
 | # | Question | Défaut |
 |---|---|---|
