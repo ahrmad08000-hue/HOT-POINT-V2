@@ -721,7 +721,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		if (USkyLightComponent* S = LumiereCiel->FindComponentByClass<USkyLightComponent>())
 		{
 			const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
-			S->SetIntensity(FMath::Lerp(CielNuit, bDoree ? HotPointLumiere::CielForce.GetValueOnGameThread() : 1.25f, Jour) * M.Ciel + Flash * 3.f);
+			S->SetIntensity(FMath::Lerp(CielNuit, bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel + Flash * 3.f);
 			// ombres colorées (8 images) : la lumière du ciel, seule à éclairer les ombres, tire vers le violet
 			// (couleur en FColor, 0 à 1 : LightComponentBase.h l.44 ; l'intensité plus forte compense le bleu-violet sous 1)
 			const float V = FMath::Clamp(HotPointLumiere::CielViolet.GetValueOnGameThread(), 0.f, 0.5f);
@@ -841,12 +841,23 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	C = FMath::Lerp(Nuit, C * HotPointLumiere::NuagesEclat.GetValueOnGameThread(), Jour);
 	C = FMath::Lerp(C, Pluie * FMath::Max(Jour, 0.05f), FMath::Clamp(M.Gris, 0.f, 1.f));
 	NuagesPeints->SetVectorParameterValue(TEXT("Teinte"), C);
-	NuagesPeints->SetScalarParameterValue(TEXT("Presence"), Presence * (1.f - 0.5f * M.Gris));
-	// le bleu peint (couleurs des images cibles) : le jour seulement ; au couchant et sous la pluie, le ciel du pack reprend la main
-	const float Haut = FMath::SmoothStep(8.f, 20.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
-	NuagesPeints->SetScalarParameterValue(TEXT("Bleu"), FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f) * Haut * (1.f - M.Gris));
-	NuagesPeints->SetVectorParameterValue(TEXT("Horizon"), FLinearColor(0.42f, 0.68f, 1.05f) * E);
-	NuagesPeints->SetVectorParameterValue(TEXT("Zenith"), FLinearColor(0.05f, 0.20f, 0.78f) * E);
+	NuagesPeints->SetScalarParameterValue(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris));
+	// le ciel peint à toute heure (un seul style de ciel) : bleu le jour, orange et violet au ras de l'horizon, bleu profond la nuit, gris
+	// sous la pluie. Avant, l'aube et la nuit montraient le ciel du pack sous nos nuages (aube rouge, deux styles de nuages : 19/12)
+	struct FTeintes { FLinearColor Horizon, Zenith; };
+	const FTeintes Plein = { FLinearColor(0.42f, 0.68f, 1.05f), FLinearColor(0.05f, 0.20f, 0.78f) };
+	const FTeintes Ras = { FLinearColor(1.10f, 0.56f, 0.40f), FLinearColor(0.15f, 0.20f, 0.56f) };
+	const FTeintes Noir = { FLinearColor(0.030f, 0.046f, 0.110f), FLinearColor(0.005f, 0.009f, 0.036f) };
+	const FTeintes Couvert = { FLinearColor(0.40f, 0.44f, 0.50f), FLinearColor(0.20f, 0.23f, 0.29f) };
+	const float Haut = FMath::SmoothStep(4.f, 20.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
+	const float Gris = FMath::Clamp(M.Gris, 0.f, 1.f);
+	auto Meler = [&](const FLinearColor& P, const FLinearColor& R, const FLinearColor& N, const FLinearColor& G)
+	{
+		return FMath::Lerp(N, FMath::Lerp(FMath::Lerp(R, P, Haut), G, Gris) * E, Jour);
+	};
+	NuagesPeints->SetScalarParameterValue(TEXT("Bleu"), FMath::Lerp(0.98f, FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f), Haut * (1.f - Gris)));
+	NuagesPeints->SetVectorParameterValue(TEXT("Horizon"), Meler(Plein.Horizon, Ras.Horizon, Noir.Horizon, Couvert.Horizon));
+	NuagesPeints->SetVectorParameterValue(TEXT("Zenith"), Meler(Plein.Zenith, Ras.Zenith, Noir.Zenith, Couvert.Zenith));
 	if (Soleil)
 	{
 		NuagesPeints->SetVectorParameterValue(TEXT("Soleil"), FLinearColor(-Soleil->GetActorForwardVector()));
@@ -986,13 +997,13 @@ void AHotPointCiel::PiloterGoodSky(const FHotPointMeteo& M, float Heure)
 		GoodSky->SetActorHiddenInGame(bNuit);
 		if (Nuages)
 		{
-			Nuages->SetActorHiddenInGame(!bNuit);
+			Nuages->SetActorHiddenInGame(!bNuit || HotPointLumiere::NuagesPeints.GetValueOnGameThread() > 0.01f);
 		}
 	}
 	// l'heure : la même pour tous (déduite des propriétés répliquées), envoyée par pas d'une minute de jeu
 	// lumière dorée : le ciel peut être en avance ou en retard sur notre soleil (ciel bleu vif, soleil déjà bas : 8 images)
 	const float HeureCiel = (CVarLumiere.GetValueOnGameThread() == 1 && !bNuit)
-		? FMath::Clamp(Heure + HotPointLumiere::DecalageCiel.GetValueOnGameThread(), 7.f, 20.f) : Heure;
+		? FMath::Clamp(Heure + HotPointLumiere::DecalageCiel.GetValueOnGameThread(), 10.f, 20.f) : Heure;    // 10 h au moins : à 7 h, le ciel rouge du pack teintait toute la ville en lie-de-vin
 	if (CVarGoodSky.GetValueOnGameThread() == 2 && FMath::Abs(HeureCiel - GoodSkyHeure) >= 1.f / 60.f)
 	{
 		GoodSkyHeure = HeureCiel;

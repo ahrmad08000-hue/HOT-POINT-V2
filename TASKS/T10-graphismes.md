@@ -28,12 +28,14 @@ Classé par effet à l'écran :
 - [x] C. **Ciel** : bleu et nuages peints (ChatGPT, `composer_nuages.py`, `nuages_matiere.py`), visibles dès la 1re image (avant : gris 12 s, le temps de charger le ciel du pack) ; lumière dorée (`Config/DefaultEngine.ini`) ; feuillage vert (`verdir_feuillage.py`).
 - [x] D. **Joueurs habillés** (tenue tirée du camp, vue par tous) ; par les yeux : manches et gants sombres (`bras_matiere.py`). `HotPoint.Personnage.TenueFPS 0` rend le mannequin. **Piège** : `AlwaysTickPoseAndRefreshBones` garde la tête cachée dans le calcul et lève le coude devant l'œil en visée (`HotPointAssemblage::VueDesYeux`).
 - [x] E. **Mesures** : 81 images/s à 3440×1440 (pire 1 % : 43), avant la correction des passages piétons ; dernière mesure notée : 82,6 le 13/11 ; aucune mesure prise juste avant T10. Réseau 2 joueurs, 100 ms, 1 % : FINI des deux côtés, viseur à 0,000 cm. Essais : 144 verts, 2 rouges déjà connus (`TM3.Vitres.Reseau`, `TP1.Donnees.Armes`). `test_formes.py` : 1 échec sur 21 (aire d'une boucle), fichiers non touchés par T10.
+- [x] F. **Toutes les heures et la pluie** (19/12, après-midi) : le ciel peint couvre aube, couchant, nuit et pluie (teintes dans `PiloterNuagesPeints`) ; avant, aube lie-de-vin et nuages de deux styles. Photos regardées (`heures.jpg`, `Tools/graphismes/photos_heures.sh`), 4 essais `TM3.Ciel` verts. La lune et les étoiles du pack sont cachées par le ciel peint.
+- [x] G. **Import des voitures** : `importer_voitures.py` pose lui-même les autorisations (plus de voitures grises après un nouvel import) ; écrit, pas essayé.
 
 Preuves : `Saved/Claude/T10/aa1.jpg`, `aa2.jpg`, `aa3.jpg` (avant à gauche, après à droite), `joueurs.jpg`.
 
 ## 4. Note de reprise
 
 - Skills : `ue-lighting`, `ue-materials-rendering`, `ue-performance`.
-- **Pas fait** : tenue choisie à l'écran de création non reliée au joueur FPS (avec la session du lobby) ; nuit et pluie non regardées avec le nouveau ciel ; drapeaux d'usage à ajouter dans `Tools/voitures_3d/unreal/importer_voitures.py`, sinon un nouvel import refait des voitures grises ; pas de note du créateur.
+- **Pas fait** : tenue choisie à l'écran de création non reliée au joueur FPS (avec la session du lobby) ; pas de note du créateur ; un import de voitures n'a pas été relancé avec la correction ci-dessous.
 - **Hors Git** : images sources (`D:\Hot Point\HorsProjet\codex_images\`) et retouches des packs (feuillage, matières) : sur le PC d'Ibrahim, relancer `Tools/graphismes/` éditeur ouvert.
 - Verrous LFS tenus (voitures, sols, `MI_VN_Rustine`, `MI_VN_Peinture`) : à rendre après la fusion dans `main`.

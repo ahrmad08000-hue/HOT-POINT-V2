@@ -54,6 +54,30 @@ def expr(m, classe, x, y):
     return MEL.create_material_expression(m, classe, x, y)
 
 
+def autoriser(m):
+    """T10 (19/12) : sans ces autorisations, Unreal 5.9 dessine la matière en gris en jeu (circulation et voitures garées = instances)."""
+    for u in (unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, unreal.MaterialUsage.MATUSAGE_NANITE):
+        if not MEL.has_material_usage(m, u):
+            MEL.set_material_usage(m, u)
+
+
+def vitres_du_projet(dossier):
+    """T10 : les matières venues du glTF (vitres) ont pour mère celle du moteur, qui n'a pas ces autorisations : copie du projet."""
+    chemin = f"{MATIERES}/M_GLTF_HotPoint"
+    for a in EAL.list_assets(dossier, recursive=True, include_folder=False):
+        if str(EAL.find_asset_data(a).asset_class_path.asset_name) != "MaterialInstanceConstant":
+            continue
+        mi = EAL.load_asset(a)
+        mere = mi.get_editor_property("parent")
+        if mere and str(mere.get_path_name()).startswith("/InterchangeAssets/"):
+            copie = EAL.load_asset(chemin) if EAL.does_asset_exist(chemin) else EAL.duplicate_asset(mi.get_base_material().get_path_name(), chemin)
+            autoriser(copie)
+            EAL.save_loaded_asset(copie)
+            MEL.set_material_instance_parent(mi, copie)
+            MEL.update_material_instance(mi)
+            EAL.save_loaded_asset(mi)
+
+
 def param_cpd(m, classe, nom, index, x, y, defaut):
     e = expr(m, classe, x, y)
     e.set_editor_property("parameter_name", nom)
@@ -98,6 +122,7 @@ def matiere_peinture():
     MEL.connect_material_expressions(un, "", attr, "ClearCoat")
     MEL.connect_material_expressions(vernis, "", attr, "ClearCoatRoughness")
     MEL.connect_material_property(attr, "", unreal.MaterialProperty.MP_MATERIAL_ATTRIBUTES)
+    autoriser(m)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m
@@ -113,6 +138,7 @@ def matiere_detail():
     rug.set_editor_property("r", 0.5)
     MEL.connect_material_property(sommets, "", unreal.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(rug, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    autoriser(m)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m
@@ -181,6 +207,7 @@ def matiere_feu_police():
     rug = expr(m, unreal.MaterialExpressionConstant, -50, 150)
     rug.set_editor_property("r", 0.1)
     MEL.connect_material_property(rug, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    autoriser(m)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m
@@ -196,6 +223,7 @@ def importer_glb(nom, fichier=None, dest=None):
     t.save = True
     t.set_editor_property("async_", False)
     OUTILS.import_asset_tasks([t])
+    vitres_du_projet(dest)
     maillages = {}
     for a in EAL.list_assets(dest, recursive=True, include_folder=False):
         d = EAL.find_asset_data(a)
@@ -469,6 +497,7 @@ def matiere_circulation_caisse():
     MEL.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(rug, "", unreal.MaterialProperty.MP_ROUGHNESS)
     MEL.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC)
+    autoriser(m)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m
@@ -574,6 +603,7 @@ def matiere_circulation_feux():
     rug = expr(m, unreal.MaterialExpressionConstant, 50, 300)
     rug.set_editor_property("r", 0.2)
     MEL.connect_material_property(rug, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    autoriser(m)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m

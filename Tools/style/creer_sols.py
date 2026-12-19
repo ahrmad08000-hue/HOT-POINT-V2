@@ -1,4 +1,6 @@
-"""Sols au style A (S15, 13/11 ; consigne §16, note de S19 : « ce qui jure le plus : les sols », grandes surfaces à l'aspect
+"""REMPLACÉ le 19/12 par Tools/graphismes/sols_textures.py (T10) : ne plus lancer, il effacerait les sols peints.
+
+Sols au style A (S15, 13/11 ; consigne §16, note de S19 : « ce qui jure le plus : les sols », grandes surfaces à l'aspect
 photo) : une matière maîtresse sans texture photo et ses instances (bitume, trottoir, dalles, bordure, pavés, herbe).
 
   python -I Tools/style/lancer.py creer_sols      -> /Game/HotPoint/Style/M_HP_Sol et MI_HP_Sol_*
