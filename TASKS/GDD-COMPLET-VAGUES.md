@@ -1,0 +1,127 @@
+# GDD complet (19/12) — les vagues de tâches T12 à T78
+
+> Fiche d'entrée pour Claude Code. Source : `Docs/GDD-COMPLET/07-MANQUE-ET-TACHES.md` (colonnes **Skills**, **Essai**, **Asset** complètes là-bas). Commencer par `Docs/GDD-COMPLET/00-LISEZMOI.md`. Dans la colonne « Lire », `01` à `13` sont les documents de `Docs/GDD-COMPLET/` (ex. `09` = `09-ACCES-CLES-SERRURES.md`).
+
+## Comment prendre une tâche
+
+1. `TASKS/_JOURNAL.md`, `TASKS/CONSIGNE.md`, puis cette page ; `git pull` ; branche `agent/<nom>/Txx-nom` (Ahrmad : `agent/claude/…`, Ibrahim : `agent/collab/…`).
+2. Créer la fiche de la tâche d'après `TASKS/_MODELE_TACHE.md` (copier la ligne de `07` : lire, skills, dépend, essai, asset) et l'ajouter à `TASKS/_INDEX.md`.
+3. Lire **le document indiqué en « Lire »**, par section ; ouvrir les skills de la ligne (3 au plus) ; `git lfs lock` avant tout `.uasset` ou `.umap`, `unlock` après le push.
+4. **Le serveur décide de tout**. Essai réseau 100 ms / 1 % pour tout ce qui touche police, tir, arrestation, voiture. « Fait » = essai vert **et** preuve regardée ; une sensation attend la **note sur 20** d'Ahrmad.
+5. **Aucune tâche n'ajoute un mur.** Un asset (🎨) : 3 choix notés sur 20 d'abord. Les chiffres sont des **hypothèses** : les mettre dans `Data/`, jamais dans le code.
+
+## Ce qui est validé et ce qui attend
+
+- **Validés par Ahrmad le 19/12 (21:44)** : les 10 points de `Docs/GDD-COMPLET/00-LISEZMOI.md` §7 A bis (3 points par niveau, égalité = police, police = min(7 ; voleurs + 2), police au niveau 12 ou 5 par l'Académie, annonces radio sans vagues SWAT, badge et manifeste dans le Trousseau, Mandat avec bavure légère, clé balisée, objet chaud, arme sortie = menace **locale**) et l'Établi du policier.
+- **Décidés par Claude en autonomie** (`11`, `12`, `13`) : à relire par Ahrmad ; chiffres à mesurer.
+- **Questions ouvertes** : Q20 mutateurs de partie, Q21 balancer un allié, Q22 radar du voleur dans `GAME_DESIGN.md` (`Docs/GDD-COMPLET/13-…` §9).
+- `GAME_DESIGN.md` reste la source des règles en vigueur : on n'y fusionne un document qu'après le « validé » d'Ahrmad (**T58**, un document à la fois).
+
+## Les tâches, par vague
+
+
+### Vague A — Données et fondations (à faire d'abord)
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T12 | Données de carrière | `01`, `02` §5 | — |
+| T13 | Compétences | `06` | T12 |
+| T14 | Catalogue d'objets en données | `03` | — |
+
+### Vague B — Panneaux du salon (au salon seulement)
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T15 | Moteur de modules | `05` §1-2, §15 | T12, T13 |
+| T16 | P3 Atelier d'armes + mods | `05` §4, `03` §D | T14, T15 |
+| T17 | P4 Infirmerie et protection | `05` §5, `03` §F-G | T15 |
+| T18 | P5 Garage utilitaire | `05` §6 | T15 |
+| T19 | P6 Planque | `05` §7 | T15 |
+| T20 | P7 Commissariat | `05` §8 | T15, T36 |
+| T21 | P8 Marché noir | `05` §9 | T15 |
+| T22 | P9 Carrière | `01` §3-10, `05` §10 | T12 |
+| T23 | P10 Plan du coup | `01` §6, `05` §11 | T12, T22 |
+| T24 | P11 Champ d'essai | `05` §12 | T16 |
+| T25 | P14 Contacts + confiance 1-5 | `04` §3 | T12 |
+
+### Vague C — Le jeu : but du voleur et sens du policier
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T26 | But du voleur en partie | `01` §5-7 | T12, T22, T23 |
+| T27 | Ouïe + vue du policier | `02` §2.1-2.2 | T12 |
+| T28 | Dossier du recherché | `02` §2.4 | T27 |
+| T29 | Indices de scène | `02` §2.3 | T27 |
+| T30 | Radio du policier | `02` §2.5 | T27 |
+| T31 | Sommation, bavure, fouille, négociation, contrôle routier | `02` §4.1-4.4, 4.6 | T27 |
+| T32 | Caméras de la ville | `02` §4.5 | T20 |
+| T33 | Chien pisteur | `02` §2.6 | T27 |
+| T34 | Recoupement + points d'intuition | `02` §2.6 | T27 |
+| T35 | Ordres de mission | `02` §6 | T20, T31 |
+| T36 | Grades | `02` §5 | T12 |
+| T37 | Police IA logique | `02` §7 | T27, T31 |
+
+### Vague D — Objets et personnages
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T38 | Mêlée + non létal | `03` §A, C | T14 |
+| T39 | Mods en jeu | `03` §D | T16 |
+| T40 | Objets d'information | `03` §I, N | T14 |
+| T41 | Outils d'effraction et pièges du joueur | `03` §H, N | T14 |
+| T42 | Tenues et déguisements | `03` §M | T14 |
+| T43 | Civils nouveaux + comportements | `04` §4 | T27 |
+| T44 | Contacts 3D, parcours, gestes | `04` §1, §3 | T25 |
+| T45 | Véhicules ajoutés | `03` §J | T14 |
+
+### Vague F — Accès, clés, serrures et usages des objets (T47 à T57, `08` `09` `10`)
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T47 | Données d'accès | `09` §4, §15 | T14 |
+| T48 | Moteur de serrure | `09` §1-4, §16 | T47 |
+| T49 | Clés et Trousseau | `09` §5-6, `08` R6, R12 | T48, T15 |
+| T50 | Codes | `09` §8 | T48 |
+| T51 | Porteurs et cachettes | `09` §7, `04` §4.2 | T47, T49 |
+| T52 | Journal d'accès, cloneur, ruse | `09` §9, `10` §5 | T48, T42 |
+| T53 | Mandat et flagrant délit | `09` §11, `02` §2.4, §4.2 | T31, T47 |
+| T54 | Disjoncteur et courant | `09` §10 | T48 |
+| T55 | Établi, matières, recettes, Savoir-faire | `10` §2-4, `06` §6 bis, `05` P6 P8 | T15, T47 |
+| T56 | Matrice des usages branchée | `10` §5, §7 | T48, T55, T14 |
+
+### Vague G — Détection, Signature, fabrication et plaisir en plus (T58 à T78, `11` `12` `13`)
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T58 | Fusion dans `GAME_DESIGN.md` | `07` §8, `08` | « validé » d'Ahrmad par document |
+| T59 | Ménage des documents | `08` R14 | T58 |
+| T60 | Arme sortie = menace locale | `11` §2 | T43, T27 |
+| T61 | Détecteurs de la police | `11` §3, `12` §13 | T14, T30, T65 |
+| T62 | Échelle de détection du voleur | `11` §4 | T14, T21, T65 |
+| T63 | Écrire dans `GAME_DESIGN.md` | `11` §1.3, §4.1, `08` R15 | T58 |
+| T64 | Construire le radar du voleur | `11` §4.1 | T21, T63 |
+| T65 | Signature : données et composant serveur | `12` §4, §12-13 | T14 |
+| T66 | Spectre à l'écran | `12` §3 | T65 |
+| T67 | Recoupement croisé | `12` §7 | T34, T65 |
+| T68 | Masques | `12` §6 | T65 |
+| T69 | Pouls du lieu | `12` §9, `TASKS/PRODUCTION-AAA/04_lieux-securites-butin.md` | T65, T54 |
+| T70 | Essai global de la détection et de la Signature | `11` §6, `12` §13 | T60 à T69 |
+| T71 | Combinaisons de terrain | `13` §2.2 | T14, T55 |
+| T72 | 8 recettes en plus | `13` §2.3 | T55, T61, T62 |
+| T73 | Mods fixés ou vissables | `13` §1 | T16, T39, T65 |
+| T74 | Le Récit du coup | `13` §6 | T65, T26 |
+| T75 | Événements de ville | `13` §7 | T65, T68 |
+| T76 | Vigilance du quartier | `13` §4 n° 17-18, §5 | T21, T43 |
+| T77 | Spectateur retardé | `13` §4 n° 16 | — |
+| T78 | Lisibilité | `13` §4 n° 23 | T66 |
+
+### Vague E — Essai
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T46 | Essai global (rejoue aussi T57 et T70) | `07` §3, vague E | toutes les vagues |
+| T57 | Essai global des accès | `09` | T47 à T56 |
+
+## Ordre conseillé
+
+A (données) → B (panneaux du salon) → C (but du voleur, sens du policier) → D (objets, personnages) → F (accès, clés, serrures) → G (détection, Signature, fabrication) → E (essais globaux T46, T57, T70). Détail : `Docs/GDD-COMPLET/00-LISEZMOI.md` §8. **T65** (données de la Signature) passe avant **T61** et **T62**.

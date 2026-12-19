@@ -15,6 +15,7 @@ Jeu Unreal Engine 5.9 (passé de 5.8.4 les 11-12/12, `Docs/Migration-5.9/` ; C++
 - `GAME_DESIGN.md` : règles du jeu, écrites par le QG. **140 Ko : ne jamais le lire en entier** ; `grep -n "^## " GAME_DESIGN.md` donne les sections, puis lire la seule utile.
 - `STYLE.md` (visuel), `ARCHITECTURE.md` (technique ; §5 : une base par système), `AGENTS.md` (règles de travail ; §7 : garde-fous), `PROCEDURE.md` (étapes du créateur).
 - Plan de production : `TASKS/PRODUCTION-AAA/` (`LISEZMOI.md`, puis la fiche du système). Les chiffres de réglage vont dans les CSV de `Data/`.
+- GDD complet du 19/12 : `Docs/GDD-COMPLET/` (`00-LISEZMOI.md` d'abord) et ses tâches T12 à T78 (`TASKS/GDD-COMPLET-VAGUES.md`). Ce sont des propositions : elles ne passent dans `GAME_DESIGN.md` qu'après le « validé » du créateur, un document à la fois (T58). Les 10 points qu'il a déjà validés le 19/12 : `00` §7 A bis.
 - Priorité en cas de contradiction : `GAME_DESIGN.md`, puis `STYLE.md` et `ARCHITECTURE.md`, puis les fiches. Une fiche contraire se corrige d'abord.
 - `TASKS/_ARCHIVES.md` : fiches anciennes, à ne pas lire d'office.
 - Code : `graphify query "<mots>"` avant de chercher (carte `graphify-out/`) ; après un changement de code : `graphify extract . --code-only --no-gitignore` (jamais `graphify update .`).
