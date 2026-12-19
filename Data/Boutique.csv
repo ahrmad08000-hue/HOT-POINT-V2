@@ -1,5 +1,6 @@
 Name,categorie,camp,niveau,prix,monnaie,objet,quantite,kit,nom
 ARME_PISTOLET,ARME,TOUS,1,0,PROPRE,PISTOLET,1,1,Pistolet (kit de base)
+ARME_FUSIL_PRET,ARME,TOUS,1,0,PROPRE,FUSIL_ASSAUT,1,1,Fusil d'assaut prêté
 ARME_PISTOLET_LOURD_V,ARME,VOLEUR,3,180,SALE,PISTOLET_LOURD,1,0,Pistolet lourd « Taureau »
 ARME_MITRAILLETTE_V,ARME,VOLEUR,5,300,SALE,MITRAILLETTE,1,0,Mitraillette
 ARME_FUSIL_POMPE_V,ARME,VOLEUR,7,450,SALE,FUSIL_POMPE,1,0,Fusil à pompe « Bélier »

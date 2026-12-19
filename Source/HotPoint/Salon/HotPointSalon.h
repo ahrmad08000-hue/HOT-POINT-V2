@@ -63,6 +63,10 @@ struct FHotPointChoixSalon
 	/** Un article VOITURE du garage (vide : la voiture de départ) */
 	UPROPERTY(SaveGame)
 	FName Voiture;
+
+	/** TL3 : la poche sûre (GD §7.3) : un soin ou un outil qui revient même après une arrestation ou la fin de la partie */
+	UPROPERTY(SaveGame)
+	FName PocheSure;
 };
 
 UCLASS(ClassGroup = (HotPoint))
@@ -144,6 +148,36 @@ public:
 	bool ServeurCharger();
 	/** Remet un profil neuf (essais) */
 	void ServeurProfilNeuf();
+
+	// ---- TL3 (19/12) : le lobby, le départ équipé, ce qui revient (HotPointSalonDepart.cpp) ----
+
+	/** Cases du sac prises par le kit et ce choix ; Places : combien il y en a */
+	int32 CasesSac(const FHotPointChoixSalon& Quoi, int32* Places = nullptr) const;
+	/** Prend (+) ou pose (-) un article : un écart, pas la liste entière (deux clics rapides à 100 ms ne s'effacent pas) */
+	bool ServeurEquiper(FName Article, int32 Delta, FString* Raison = nullptr);
+	/** Un soin ou un outil dans la poche sûre (vide : rien) */
+	bool ServeurDefinirPocheSure(FName Article, FString* Raison = nullptr);
+	/** Le camp a changé : chaque camp garde son propre équipement préparé */
+	void ServeurAlignerCamp();
+	/** Retour au lobby : reprend l'équipement du dernier départ, dans la limite de ce qu'il possède encore */
+	void ServeurReprendreDernier();
+	/** Départ du joueur neuf : exactement son choix, une fois ; faux tant que son personnage n'est pas prêt */
+	bool ServeurEquiperJoueur(APawn* Personnage);
+	/** 2e vie du policier : le même équipement (rien n'est perdu) */
+	void ServeurReequiperPolicier(APawn* Personnage);
+	/** À chaque passage du serveur : met en main l'arme choisie */
+	void ServeurSuivreArme(APawn* Personnage);
+	/** Parti par l'extraction : ce qu'il porte encore revient dans sa réserve (moins le kit gratuit) */
+	void ServeurRendreEquipement(APawn* Personnage);
+	/** Mort, arrêté ou pas sorti : tout est perdu sauf la poche sûre (le policier ne perd rien) */
+	void ServeurPerdreEquipement(APawn* Personnage);
+	const TArray<FHotPointStock>& GetRendus() const { return RendusFin; }
+	const TArray<FHotPointStock>& GetPerdus() const { return PerdusFin; }
+	/** Essais : ce qu'il a vraiment sur lui (mains, gilet, sac) et la distance de sa voiture [m] (-1 : aucune) */
+	FString DecrireSurLui(const APawn* Personnage) const;
+	float DistanceVoiture(const APawn* Personnage) const;
+	const TArray<FHotPointStock>& GetEmportes() const { return Emportes; }
+
 	/** La case de sauvegarde de ce joueur */
 	FString CaseSauvegarde() const;
 
@@ -231,6 +265,29 @@ private:
 	bool bDernierRetour = false;
 	bool bRetourADonner = false;
 	int32 NbRefusRetour = 0;
+
+	// ---- TL3 ----
+	void ServeurEcourterChoix();
+	void DonnerMains(APawn* Personnage, const FHotPointChoixSalon& Quoi);
+	void DonnerEquipement(APawn* Personnage, const FHotPointChoixSalon& Quoi, bool bRetirer, TArray<FHotPointStock>* Donnes);
+	/** L'équipement préparé de l'autre camp */
+	UPROPERTY(SaveGame)
+	FHotPointChoixSalon ChoixAutreCamp;
+	UPROPERTY(SaveGame)
+	bool bChoixDePolice = false;
+	/** Le dernier départ : repris au retour au lobby (même après un rechargement de la carte) */
+	UPROPERTY(SaveGame)
+	FHotPointChoixSalon DernierDepart;
+	UPROPERTY(SaveGame)
+	bool bDernierDepart = false;
+	UPROPERTY(SaveGame)
+	bool bDernierDepartPolice = false;
+	/** Sorti de la réserve au départ ; puis ce qui est revenu et ce qui est perdu */
+	TArray<FHotPointStock> Emportes, RendusFin, PerdusFin;
+	FName PocheEmportee;
+	bool bEquipementClos = false;
+	FName ArmeVoulue;
+	int32 EssaisArme = 0;
 
 	bool bProfilLu = false;
 	bool bApplique = false;

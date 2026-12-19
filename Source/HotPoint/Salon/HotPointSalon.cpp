@@ -349,6 +349,21 @@ bool UHotPointSalon::Verifier(const FHotPointChoixSalon& NouveauChoix, FString& 
 		}
 		bOk = Valide(O.Article, A->Categorie, O.Quantite, Pourquoi);
 	}
+	if (bOk && !NouveauChoix.PocheSure.IsNone())
+	{
+		// TL3 : la poche sûre : un soin ou un outil possédé en plus de ceux du sac
+		const FHotPointArticle* A = HotPointBoutique::Trouver(NouveauChoix.PocheSure);
+		const FHotPointStock* DansLeSac = NouveauChoix.Objets.FindByPredicate([A](const FHotPointStock& S) { return A && S.Article == A->Nom; });
+		if (!A || (A->Categorie != EHotPointCategorieArticle::Soin && A->Categorie != EHotPointCategorieArticle::Outil))
+		{
+			Pourquoi = TEXT("poche sûre : un soin ou un outil seulement");
+			bOk = false;
+		}
+		else
+		{
+			bOk = Valide(A->Nom, A->Categorie, 1 + (DansLeSac ? DansLeSac->Quantite : 0), Pourquoi);
+		}
+	}
 	if (bOk)
 	{
 		const int32 Valeur = ValeurChoix(NouveauChoix);
@@ -725,6 +740,15 @@ void UHotPointSalon::ServeurProfilNeuf()
 	XpPolice = HotPointProgression::XpPourNiveau(NiveauPolice);
 	Reserve.Reset();
 	Choix = FHotPointChoixSalon();
+	ChoixAutreCamp = FHotPointChoixSalon();
+	DernierDepart = FHotPointChoixSalon();
+	bDernierDepart = false;
+	bChoixDePolice = EstPolicier();
+	if (HotPointBoutique::Trouver(TEXT("ARME_FUSIL_PRET")))
+	{
+		// TL3 : un nouveau joueur part avec le fusil prêté tant que le joueur neuf ne tient que deux armes (fiche TL3 (c))
+		Choix.Arme = ChoixAutreCamp.Arme = TEXT("ARME_FUSIL_PRET");
+	}
 	bDepartDemande = false;
 	bApplique = false;
 	bProfilLu = true;
@@ -1285,7 +1309,12 @@ void UHotPointSalons::Tick(float DeltaTime)
 			if (APawn* Pion = Etat->GetPawn())
 			{
 				Salon->ServeurDonnerRetour(Pion);
+				Salon->ServeurReequiperPolicier(Pion);
 			}
+		}
+		if (Salon && Salon->EstApplique())
+		{
+			Salon->ServeurSuivreArme(Etat->GetPawn());
 		}
 		if (!Salon || !Salon->EstDepartDemande() || Salon->EstApplique())
 		{
@@ -1297,6 +1326,10 @@ void UHotPointSalons::Tick(float DeltaTime)
 			if (Cast<AHotPointPersonnage>(Pion))
 			{
 				Salon->ServeurAppliquer(Pion);
+			}
+			else
+			{
+				Salon->ServeurEquiperJoueur(Pion); // TL3 : le joueur neuf
 			}
 		}
 	}

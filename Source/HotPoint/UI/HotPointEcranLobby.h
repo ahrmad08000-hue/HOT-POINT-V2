@@ -1,0 +1,96 @@
+// TL3 (19/12) : l'écran du lobby (fiche TASKS/TL3-lobby.md ; images validées : Docs/Style/salon_maquette_1511/images_v2).
+// JOUER (camp, équipe, groupe, invitations), ÉQUIPEMENT, RÉSERVE, MARCHÉ, GARAGE, CARRIÈRE, et le grand bouton LANCER LA PARTIE.
+//
+// L'écran ne décide rien : il montre ce que le serveur a envoyé (AHotPointLobbyEtat, AHotPointLobbyJoueur, UHotPointSalon) et
+// envoie des demandes (AHotPointLobbyJoueur::ServerDemander). Dessiné en Slate comme le lanceur, sur une toile de 1920 × 1080.
+// Souris ; clavier (flèches, Entrée, A et E pour les onglets, Échap) ; manette (croix, A, LB et RB, B).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Containers/Ticker.h"
+#include "Subsystems/LocalPlayerSubsystem.h"
+#include "HotPointEcranLobby.generated.h"
+
+class SWidget;
+class UTexture2D;
+
+enum class EHotPointOngletLobby : uint8
+{
+	Jouer,
+	Equipement,
+	Reserve,
+	Marche,
+	Garage,
+	Carriere,
+	Nombre
+};
+
+/** Ce que l'écran montre */
+enum class EHotPointVueLobby : uint8
+{
+	Cachee,
+	Lobby,
+	/** Lancé : en attendant que son personnage soit né et la ville chargée autour de lui */
+	EntreeEnVille,
+	/** En ville, sa partie est finie : une ligne « retour au lobby » */
+	RetourPropose
+};
+
+UCLASS()
+class UHotPointEcranLobby : public ULocalPlayerSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	static UHotPointEcranLobby* De(const UWorld* Monde);
+
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
+	/** Une image du projet (fichier de Data/ ou texture du contenu), gardée ; nulle si elle manque */
+	UTexture2D* Image(const FString& Chemin);
+
+	EHotPointVueLobby GetVue() const { return Vue; }
+	float GetVueDepuisS() const { return VueDepuisS; }
+	/** Depuis la dernière réponse du serveur (secondes) */
+	float GetMessageDepuisS() const { return MessageDepuisS; }
+
+	/** Échap puis RÉGLAGES : le menu du pack, comme depuis le titre */
+	void OuvrirReglages();
+
+	// ---- L'état de l'écran (ce qu'on regarde ; rien de cela ne part au serveur) ----
+	EHotPointOngletLobby Onglet = EHotPointOngletLobby::Jouer;
+	/** Catégorie montrée dans l'équipement, la réserve et le marché (-1 : tout) */
+	int32 Categorie = -1;
+	FName Article;
+	FName Voiture;
+	bool bMenu = false;
+	/** Le dernier bilan déjà regardé */
+	int32 BilanVu = 0;
+	/** La case tenue (clavier, manette, souris) */
+	uint32 Tenue = 0;
+
+private:
+	bool Tic(float Dt);
+	void Passer(EHotPointVueLobby Nouvelle);
+	void Poser();
+	void Retirer();
+	void PrendreLaMain();
+	void RendreLaMain();
+
+	TSharedPtr<SWidget> Ecran;
+	FTSTicker::FDelegateHandle Tictac;
+	EHotPointVueLobby Vue = EHotPointVueLobby::Cachee;
+	float VueDepuisS = 0.f;
+	float PionDepuisS = 0.f;
+	float MessageDepuisS = 1000.f;
+	int32 NumeroMessage = 0;
+	bool bReglagesOuverts = false;
+	float ReglagesDepuisS = 0.f;
+	/** Le rendu de la ville est coupé derrière le lobby (la carte graphique se repose) */
+	bool bRenduCoupe = false;
+
+	UPROPERTY(Transient)
+	TMap<FString, TObjectPtr<UTexture2D>> Images;
+};

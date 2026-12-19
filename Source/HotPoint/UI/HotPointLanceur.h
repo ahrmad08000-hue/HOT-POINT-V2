@@ -77,6 +77,8 @@ public:
 
 	const FHotPointLanceurEtat& GetEtat() const { return Etat; }
 	FHotPointLanceurEtat& GetEtatModifiable() { return Etat; }
+	/** Le titre est encore à l'écran (TL3 : le lobby s'ouvre après) */
+	bool EstALEcran() const { return Ecran.IsValid() || (bVoulu && Etat.Etape != EHotPointEtapeLanceur::Fini); }
 	UTexture2D* GetImageTitre() const { return ImageTitre; }
 	/** Secondes depuis le début du processus quand le titre s'est montré (-1 : pas encore) */
 	double GetTitreMontreS() const { return TitreMontreS; }

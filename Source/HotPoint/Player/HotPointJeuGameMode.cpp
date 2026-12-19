@@ -8,6 +8,7 @@
 #include "Police/HotPointPolice.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
+#include "Salon/HotPointLobby.h"
 
 AHotPointJeuGameMode::AHotPointJeuGameMode()
 {
@@ -18,6 +19,11 @@ AHotPointJeuGameMode::AHotPointJeuGameMode()
 
 void AHotPointJeuGameMode::RestartPlayer(AController* NouveauJoueur)
 {
+	// TL3 : tant qu'il est au lobby, le joueur n'a pas de personnage en ville
+	if (UHotPointLobby::Retient(NouveauJoueur))
+	{
+		return;
+	}
 	// T08c E11 : un agent IA ne réapparaît jamais au point de départ de la carte
 	if (UHotPointPolice* Police = UHotPointPolice::Get(this))
 	{

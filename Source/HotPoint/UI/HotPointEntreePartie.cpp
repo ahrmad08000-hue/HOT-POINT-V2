@@ -20,6 +20,7 @@
 #include "Styling/CoreStyle.h"
 #include "UObject/UObjectGlobals.h"
 #include "Widgets/SLeafWidget.h"
+#include "Salon/HotPointLobby.h"
 
 namespace HotPointEntree
 {
@@ -442,7 +443,9 @@ bool UHotPointEntreePartie::Tic(float Dt)
 	{
 		PasserEtape(2);
 	}
-	if (Etat->Etape == 2 && PC && PC->GetPawn())
+	// TL3 : au lobby, il n'y a pas de personnage : l'écran de chargement finit quand le lobby est là
+	const AHotPointLobbyJoueur* Lobby = PC && !PC->GetPawn() ? AHotPointLobbyJoueur::Local(PC->GetWorld()) : nullptr;
+	if (Etat->Etape == 2 && PC && (PC->GetPawn() || (Lobby && Lobby->bAuLobby)))
 	{
 		PasserEtape(3);
 		const double Duree = Ici - Etat->Debut;

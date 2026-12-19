@@ -2,6 +2,7 @@
 
 #include "EngineUtils.h"
 #include "Engine/World.h"
+#include "Salon/HotPointLobby.h"
 #include "TimerManager.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
@@ -150,6 +151,13 @@ void UHotPointPartie::OnWorldBeginPlay(UWorld& Monde)
 	P.ObjectFlags |= RF_Transient;
 	Etat = Monde.SpawnActor<AHotPointPartieEtat>(P);
 	PublierEtat();
+
+	// TL3 : avec le lobby, personne n'entre dans la partie sans avoir lancé ; c'est lui qui inscrit et qui démarre
+	if (UHotPointLobby::Actif(&Monde))
+	{
+		UE_LOG(LogHotPoint, Display, TEXT("Partie : en attente du lobby"));
+		return;
+	}
 
 	// les joueurs déjà là (le joueur local d'une partie solo arrive avant le départ du monde)
 	for (FConstPlayerControllerIterator It = Monde.GetPlayerControllerIterator(); It; ++It)
@@ -625,7 +633,7 @@ const UHotPointPartie::FJoueur* UHotPointPartie::Trouver(const APlayerState* Jou
 
 void UHotPointPartie::SurArrivee(AGameModeBase* Mode, APlayerController* Controleur)
 {
-	if (Mode && Mode->GetWorld() == GetWorld())
+	if (Mode && Mode->GetWorld() == GetWorld() && !UHotPointLobby::Actif(GetWorld()))
 	{
 		ServeurInscrire(Controleur);
 	}
