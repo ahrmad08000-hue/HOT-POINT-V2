@@ -47,3 +47,14 @@ Ordre : règles → service → départ équipé → écran → essais → rése
 ## (g) État
 
 - 19/12 : méthode écrite, code commencé.
+
+## (h) Arrêt du 19/12 (limite d'utilisation) : où reprendre
+
+**Le code n'est PAS dans `Source/`** : écrit mais jamais compilé, il est rangé dans `TASKS/TL3-lobby-code.patch` pour ne pas casser les compilations de la session principale (copie des fichiers entiers : dossier de notes partagé, `lobby-code-19-12/`).
+
+- Reprendre : `git apply TASKS/TL3-lobby-code.patch`, puis supprimer le patch une fois le code compilé et enregistré.
+- Écrit : règles d'équipe (`HotPointLobbyRegles`), service, état public, canal privé, retour et bilan (`HotPointLobby`), départ équipé, poche sûre, ce qui revient et ce qui est perdu (`HotPointSalonDepart`), réglages dans `Data/Salon.csv`, fusil prêté dans `Data/Boutique.csv`, branchements (`HotPointPartie.cpp`, `HotPointJeuGameMode.cpp`, `HotPointEntreePartie.cpp`, `HotPointLanceur.h`).
+- Pas écrit : l'écran (`UI/HotPointEcranLobby`), les essais `HotPoint.TL3.*`, la sonde réseau à 2 joueurs, l'habillage.
+- Pas vérifié : rien n'a été compilé, essayé ni vu dans Unreal.
+- Commande d'essai prévue : `HotPoint.Lobby.Demander camp|taille|completer|inviter|repondre|quitter|pret|acheter|prendre|poser|poche|reparer|retour`.
+- Écran : police « BoldCondensedItalic » du moteur (proche des images) ; icônes déjà dans le projet : `Content/TPSFPSCharacterSystemV2/Textures/UI/Icon*` (armes, soins, plaque) et `Content/MultiplayerFPSKIT/Materials/Textures/T_Icon_*` (crochet, couteau, munitions) ; vues des voitures dans `Saved/Claude/TC1/`.
