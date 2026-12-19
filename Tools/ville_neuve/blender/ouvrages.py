@@ -378,7 +378,8 @@ def passages_pietons(plan, pose, zones):
                 q = (p[0] + n[0] * off, p[1] + n[1] * off)
                 qa = (q[0] - u[0] * PASSAGE_BANDE[1] / 2, q[1] - u[1] * PASSAGE_BANDE[1] / 2)
                 qb = (q[0] + u[0] * PASSAGE_BANDE[1] / 2, q[1] + u[1] * PASSAGE_BANDE[1] / 2)
-                _trait(pose, qa, qb, t.z_au_point(qa, plan.relief), t.z_au_point(qb, plan.relief), PASSAGE_BANDE[0], "VN_Peinture")
+                _trait(pose, qa, qb, t.z_au_point(qa, plan.relief) + Z_MARQUAGE,
+                       t.z_au_point(qb, plan.relief) + Z_MARQUAGE, PASSAGE_BANDE[0], "VN_Peinture")
                 nb += 1
                 off += 2 * PASSAGE_BANDE[0]
     return nb

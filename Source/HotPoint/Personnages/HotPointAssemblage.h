@@ -39,10 +39,18 @@ namespace HotPointAssemblage
 
 	/** Construit les pièces de cette apparence sur ce corps meneur (remplace les précédentes) ; renvoie le nombre de pièces.
 	 *  0 sur un serveur dédié, ou si la tenue est inconnue (le meneur reste alors visible). */
-	int32 Habiller(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence);
+	int32 Habiller(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence, bool bVueDuCorps = false);
 
 	/** Habiller le mannequin d'un personnage */
 	int32 Construire(ACharacter* Personnage, const FHotPointApparence& Apparence);
+
+	/** T10 (19/12) : habiller le joueur du pack FPS. Son corps meneur reste le sien (mêmes os du mannequin, ses animations et ses
+	 *  zones de tir ne changent pas) ; caché, sauf quand le joueur regarde par ses yeux (VueDesYeux). */
+	int32 ConstruireVueDuCorps(ACharacter* Personnage, const FHotPointApparence& Apparence);
+
+	/** Sur la machine du joueur : par ses yeux (en visant), il voit les bras fins du mannequin en tissu sombre et gants, pas la manche
+	 *  du blouson, qui bouchait un tiers de l'écran ; de dos, sa tenue entière. Sans effet sur un joueur non habillé. */
+	void VueDesYeux(ACharacter* Personnage, bool bYeux);
 
 	/** Change seulement la teinte et la corpulence des pièces déjà construites (même tenue) : sans rien reconstruire */
 	void Ajuster(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence);

@@ -100,6 +100,7 @@ public:
 	FHotPointMeteo MeteoActuelle() const;
 
 	// ---- ce que le serveur décide (commandes de la console)
+	AActor* DonnerGoodSky() const { return GoodSky; }   // T10 : essais du ciel (HotPoint.Ciel.Reglage)
 	void ForcerHeure(float Heure);
 	void ForcerMeteo(FName Nom, float DureeS = -1.f);     // DureeS < 0 : DureeTransitionS ; 0 : tout de suite
 
@@ -155,6 +156,12 @@ protected:
 	int32 GoodSkyEffet = -1;           // dernier effet envoyé (orage ou aucun)
 	float SoleilElevation = -1000.f;   // dernière orientation donnée au soleil (on ne la change que par pas de 0,25° :
 	float SoleilAzimut = -1000.f;      // le cache des ombres n'est plus invalidé à chaque image)
+	/** T10 (19/12) : nuages peints (textures de ChatGPT) sur une voûte qui suit la caméra de cette machine, devant le dôme de Good SKY :
+	 *  cumulus dorés des images du créateur, que le pack n'a pas. HotPoint.Lumiere.NuagesPeints 0 : sans eux. */
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> VouteNuages;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> NuagesPeints;
+	void PoserNuagesPeints();
+	void PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation, float Jour);
 	void PoserGoodSky();
 	void GoodSkyCharge();
 	void PiloterGoodSky(const FHotPointMeteo& M, float Heure);

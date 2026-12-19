@@ -1037,7 +1037,7 @@ def matieres():
 # devant nos murs ; décor sans rôle dans le jeu (créateur : « les balcons sont inutiles ») : invisibles (ni pixel ni ombre) ;
 # INVISIBLES = () les remet
 INVISIBLES = ("VN_T_Ferronnerie", "VN_Store_1", "VN_Store_2", "VN_Store_3", "VN_Store_4", "VN_Store_5", "VN_Store_6")
-SOLS_STYLE = {"VN_Asphalte": "MI_HP_Sol_Bitume", "VN_Trottoir": "MI_HP_Sol_Trottoir", "VN_Dalle": "MI_HP_Sol_Dalle",
+SOLS_STYLE = {"VN_Asphalte": "MI_HP_Sol_Bitume", "VN_Rustine": "MI_HP_Sol_Rustine", "VN_Peinture": "MI_HP_Sol_Marquage", "VN_Trottoir": "MI_HP_Sol_Trottoir", "VN_Dalle": "MI_HP_Sol_Dalle",
               "VN_Dalle_Grise": "MI_HP_Sol_Dalle", "VN_Bordure": "MI_HP_Sol_Bordure", "VN_Paves": "MI_HP_Paves_Granit",   # 14/11 (S15, rue témoin) : pavés de granit sombres, irréguliers
              
               "VN_Beton_Sol": "MI_HP_Sol_Dalle", "VN_Herbe": "MI_HP_Sol_Herbe", "VN_Herbe_Ville": "MI_HP_Sol_Herbe",

@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurPack.h"
+#include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Salon/HotPointSalon.h"
 #include "Sac/HotPointSac.h"
@@ -1032,6 +1033,7 @@ void UHotPointChampDeVision::CacherLaTete(APawn* Pion, bool bCacher)
 				C->ComponentTags.Remove(TEXT("HotPointTete"));
 			}
 		}
+		if (AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(Ancien)) { HotPointAssemblage::VueDesYeux(FPS, false); }
 		bTeteCachee = false;
 	}
 	if (bCacher && Pion && !bTeteCachee)
@@ -1057,6 +1059,7 @@ void UHotPointChampDeVision::CacherLaTete(APawn* Pion, bool bCacher)
 				}
 			}
 		}
+		if (AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(Pion)) { HotPointAssemblage::VueDesYeux(FPS, true); }
 		bTeteCachee = true;
 		PionTete = Pion;
 	}

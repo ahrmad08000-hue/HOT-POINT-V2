@@ -9,6 +9,7 @@ commence par les deux chiffres donnés (toutes les vues de la rue témoin et des
 Saved/Claude/TM3/photos_jeu/<nom>.png. Ferme le jeu. Refuse de démarrer si un Unreal tourne déjà.
 """
 import csv
+import json
 import math
 import os
 import subprocess
@@ -71,11 +72,14 @@ def pas(monde):
     if etat["i"] >= len(VUES):
         fin(monde)
         return
-    nom, x, y, z, tangage, lacet = VUES[etat["i"]]
+    nom, x, y, z, tangage, lacet, cmds = VUES[etat["i"]]
     if etat["pas"] == "poser":
         pion.set_actor_location(unreal.Vector(x * 100, y * 100, z * 100 - YEUX_CM), False, True)
         pc.set_control_rotation(unreal.Rotator(roll=0, pitch=tangage, yaw=lacet))
-        etat["pas"], etat["attente"] = "photo", 7.0
+        for c in cmds:
+            cmd(monde, c)
+        meme = etat["i"] > 0 and VUES[etat["i"] - 1][1:6] == VUES[etat["i"]][1:6]     # autre version de la même vue : déjà chargée
+        etat["pas"], etat["attente"] = "photo", 3.5 if meme else 7.0
     elif etat["pas"] == "photo":
         cmd(monde, 'HighResShot 1920x1080 filename="%%s/%%s.png"' %% (DOSSIER, nom))
         etat["i"] += 1
@@ -136,7 +140,9 @@ def main():
     if deja:
         raise SystemExit(f"Unreal tourne déjà ({', '.join(deja)}) : on attend qu'il soit fermé")
     choix = (sys.argv[1] if len(sys.argv) > 1 else PAR_DEFAUT).split(",")
-    liste = [(n, p[0], p[1], p[2], t, l) for n, p, t, l in vues(P.Plan()) if n[:2] in choix]
+    # T10 (19/12) : plusieurs réglages de la même vue dans une seule partie : TM3_VERSIONS='{"a": ["HotPoint.Lumiere.Bloom 1"], "b": [...]}'
+    versions = json.loads(os.environ.get("TM3_VERSIONS", '{"": []}'))
+    liste = [(n + ("_" + v if v else ""), p[0], p[1], p[2], t, l, c) for n, p, t, l in vues(P.Plan()) if n[:2] in choix for v, c in versions.items()]
     os.makedirs(DOSSIER, exist_ok=True)
     temp = tempfile.mkdtemp(prefix="tm3_photos_jeu_")
     script = os.path.join(temp, "photos_jeu.py")

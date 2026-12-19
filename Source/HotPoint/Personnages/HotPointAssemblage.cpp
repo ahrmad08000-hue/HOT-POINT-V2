@@ -156,7 +156,7 @@ void HotPointAssemblage::Retirer(ACharacter* Personnage)
 	Retirer(Personnage ? Personnage->GetMesh() : nullptr);
 }
 
-int32 HotPointAssemblage::Habiller(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence)
+int32 HotPointAssemblage::Habiller(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence, bool bVueDuCorps)
 {
 	AActor* Proprietaire = Meneur ? Meneur->GetOwner() : nullptr;
 	if (!Proprietaire || Proprietaire->GetNetMode() == NM_DedicatedServer)
@@ -184,7 +184,14 @@ int32 HotPointAssemblage::Habiller(USkeletalMeshComponent* Meneur, const FHotPoi
 		Piece->SetGenerateOverlapEvents(false);
 		Piece->bUseBoundsFromLeaderPoseComponent = true;
 		// vue par les autres (et son ombre) ; invisible pour son propriétaire, comme le mannequin : PrimitiveComponent.h:153-161
-		Piece->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
+		if (!bVueDuCorps)
+		{
+			Piece->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
+		}
+		else
+		{
+			Piece->bCastHiddenShadow = true;       // cachée à son joueur quand il vise (VueDesYeux), son ombre reste
+		}
 		const TArray<FSkeletalMaterial>& Emplacements = Maillage->GetMaterials();
 		if (!Ligne.matiere.IsEmpty())
 		{
@@ -232,6 +239,20 @@ int32 HotPointAssemblage::Habiller(USkeletalMeshComponent* Meneur, const FHotPoi
 	{
 		// le meneur n'est plus dessiné, mais ses os bougent toujours (sinon les pièces se figeraient)
 		Meneur->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		if (bVueDuCorps)
+		{
+			// le mannequin ne sert qu'à la vue par les yeux (VueDesYeux) : tissu sombre et gants ; l'ombre est celle de la tenue
+			Meneur->SetOnlyOwnerSee(true);
+			Meneur->SetCastShadow(false);
+			const TCHAR* Matieres[] = { TEXT("/Game/HotPoint/Style/Joueur/MI_HP_BrasTenue_2.MI_HP_BrasTenue_2"), TEXT("/Game/HotPoint/Style/Joueur/MI_HP_BrasTenue_1.MI_HP_BrasTenue_1") };
+			for (int32 Index = 0; Index < FMath::Min<int32>(Meneur->GetNumMaterials(), UE_ARRAY_COUNT(Matieres)); ++Index)
+			{
+				if (UMaterialInterface* Matiere = LoadObject<UMaterialInterface>(nullptr, Matieres[Index]))
+				{
+					Meneur->SetMaterial(Index, Matiere);
+				}
+			}
+		}
 		Meneur->SetVisibility(false, false);
 	}
 	return Nombre;
@@ -254,4 +275,28 @@ bool HotPointAssemblage::AccrocherArme(ACharacter* Personnage, USceneComponent* 
 int32 HotPointAssemblage::Construire(ACharacter* Personnage, const FHotPointApparence& Apparence)
 {
 	return Habiller(Personnage ? Personnage->GetMesh() : nullptr, Apparence);
+}
+
+int32 HotPointAssemblage::ConstruireVueDuCorps(ACharacter* Personnage, const FHotPointApparence& Apparence)
+{
+	return Habiller(Personnage ? Personnage->GetMesh() : nullptr, Apparence, true);
+}
+
+void HotPointAssemblage::VueDesYeux(ACharacter* Personnage, bool bYeux)
+{
+	const TArray<USkeletalMeshComponent*> Tenue = Pieces(Personnage);
+	if (Tenue.Num() == 0)
+	{
+		return;
+	}
+	for (USkeletalMeshComponent* Piece : Tenue)
+	{
+		Piece->SetOwnerNoSee(bYeux);
+	}
+	USkeletalMeshComponent* Meneur = Personnage->GetMesh();
+	// Par les yeux, la tête est cachée : la tenue des bras du pack en vient (coude bas), mais le moteur garde la tête dans le calcul
+	// avec AlwaysTickPoseAndRefreshBones (SkeletalMeshComponent.cpp, ExcludeHiddenBones) et le coude monte devant l'œil. Le mannequin
+	// est alors dessiné, donc ses os bougent sans cette option ; caché, il lui faut cette option pour que la tenue suive.
+	Meneur->VisibilityBasedAnimTickOption = bYeux ? EVisibilityBasedAnimTickOption::AlwaysTickPose : EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	Meneur->SetVisibility(bYeux, false);
 }

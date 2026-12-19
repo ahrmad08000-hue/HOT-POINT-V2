@@ -6,7 +6,7 @@
 #   -Carte   par defaut la carte du lanceur (notre ville)
 #   -Retard 100          retard reseau simule chez le client 2 (le tireur) : 100 ms a l'aller et 100 ms au retour (moteur : NetEmulation)
 #   -SansRembobinage     le serveur ne remonte pas les cibles a l'instant vu par le tireur (pour comparer)
-param([string]$Carte = "", [int]$AttenteMaxMin = 16, [string]$Dossier = "dedie", [int]$Retard = 0, [switch]$SansRembobinage, [string]$Deroule = "tir", [int]$Images = 30, [switch]$TirModele, [switch]$TirAncien, [int]$Pertes = 0, [string]$ExtraServeur = "", [int]$Port = 7777, [int]$Joueurs = 2)
+param([string]$Carte = "", [int]$AttenteMaxMin = 16, [string]$Dossier = "dedie", [int]$Retard = 0, [switch]$SansRembobinage, [string]$Deroule = "tir", [string]$ExtraClient = "", [int]$Images = 30, [switch]$TirModele, [switch]$TirAncien, [int]$Pertes = 0, [string]$ExtraServeur = "", [int]$Port = 7777, [int]$Joueurs = 2)
 $r = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $d = "$r\Saved\Claude\TJ1\$Dossier"
 $debut = Get-Date
@@ -176,6 +176,8 @@ function Lancer([string]$Role) {
         if ($Role -eq "dedie") { $extra = (@($extra, "HotPoint.JoueurPack.JournalReseau 2") | Where-Object { $_ }) -join ", " }
     }
     # -TirModele : l interrupteur du modele d arme a 1 sur chaque machine (HotPoint.JoueurPack.TirModele ; il se lit chez le joueur qui tire)
+    # -ExtraClient "commande" (T10, 19/12) : une commande de console en plus chez les deux clients (comparer un reglage d'image)
+    if ($ExtraClient -and $Role -ne "dedie") { $extra = (@($extra, $ExtraClient) | Where-Object { $_ }) -join ", " }
     if ($TirModele) { $extra = (@($extra, "HotPoint.JoueurPack.TirModele 1") | Where-Object { $_ }) -join ", " }
     # -TirAncien : l interrupteur a 0 (l ancien chemin de tir), depuis que le modele est le reglage par defaut
     if ($TirAncien) { $extra = (@($extra, "HotPoint.JoueurPack.TirModele 0") | Where-Object { $_ }) -join ", " }

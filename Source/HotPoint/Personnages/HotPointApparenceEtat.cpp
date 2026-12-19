@@ -13,6 +13,7 @@
 #include "Misc/Parse.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Player/HotPointPersonnage.h"
+#include "Player/HotPointJoueurFPS.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
@@ -31,6 +32,18 @@ namespace
 	ACharacter* PersonnageHabillable(const APlayerState* Etat)
 	{
 		return Etat ? Cast<AHotPointPersonnage>(Etat->GetPawn()) : nullptr;
+	}
+
+	TAutoConsoleVariable<int32> CVarTenueFPS(
+		TEXT("HotPoint.Personnage.TenueFPS"),
+		1,
+		TEXT("T10 : 1 le joueur FPS porte la tenue de son personnage, 0 le mannequin nu du pack (pour comparer)"));
+
+	/** T10 (19/12) : le joueur du pack FPS (base du joueur depuis le 17/12) a le corps du mannequin, mêmes os que nos pièces : on
+	 *  l'habille sans toucher à son maillage meneur, donc ses animations ne se figent pas comme celles de l'ancien pack. */
+	ACharacter* PersonnageVueDuCorps(const APlayerState* Etat)
+	{
+		return Etat && CVarTenueFPS.GetValueOnGameThread() != 0 ? Cast<AHotPointJoueurFPS>(Etat->GetPawn()) : nullptr;
 	}
 
 	/** 0 : jamais d'écran ni de profil ; 1 : oui, sauf pendant les essais automatiques (ceux des autres tâches) ; 2 : toujours */
@@ -304,12 +317,16 @@ void UHotPointApparenceEtat::QuandPionChange(APlayerState* Etat, APawn* NouveauP
 int32 UHotPointApparenceEtat::Reconstruire()
 {
 	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
-	ACharacter* Personnage = PersonnageHabillable(Etat);
+	ACharacter* VueDuCorps = PersonnageVueDuCorps(Etat);
+	ACharacter* Personnage = VueDuCorps ? VueDuCorps : PersonnageHabillable(Etat);
 	if (!Personnage || Apparence.Tenue.IsNone())
 	{
 		return 0;
 	}
-	HotPointAssemblage::PreparerMeneur(Personnage);
+	if (!VueDuCorps)
+	{
+		HotPointAssemblage::PreparerMeneur(Personnage);
+	}
 	const int32 Deja = HotPointAssemblage::Pieces(Personnage).Num();
 	if (Deja > 0 && DernierPion.Get() == Personnage && DerniereApparence == Apparence)
 	{
@@ -317,5 +334,5 @@ int32 UHotPointApparenceEtat::Reconstruire()
 	}
 	DernierPion = Personnage;
 	DerniereApparence = Apparence;
-	return HotPointAssemblage::Construire(Personnage, Apparence);
+	return VueDuCorps ? HotPointAssemblage::ConstruireVueDuCorps(Personnage, Apparence) : HotPointAssemblage::Construire(Personnage, Apparence);
 }
