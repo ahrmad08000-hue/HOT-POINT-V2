@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "HotPoint.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Net/UnrealNetwork.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointPartieTypes.h"
@@ -47,6 +49,17 @@ void UHotPointCarriere::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Trahisons, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Journal, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Rivaux, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Signature, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Signatures, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Titre, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, TitresGagnes, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, DettePayee, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, DetteInterets, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Departs, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, LegendesGardees, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, PlansReussis, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, PlansRates, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, RivauxBattus, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Message, COND_OwnerOnly);
 }
 
@@ -56,6 +69,31 @@ UHotPointCarriere* UHotPointCarriere::De(const AActor* Acteur)
 	const UHotPointSalon* S = UHotPointSalon::De(Acteur);
 	const AActor* Etat = S ? S->GetOwner() : Acteur;
 	return Etat ? Etat->FindComponentByClass<UHotPointCarriere>() : nullptr;
+}
+
+namespace HotPointCarrierePrive
+{
+	const FName TitreLegende(TEXT("LEGENDE"));
+
+	/** Ce que « Partir et revenir » laisse (Data/LegendeDepart.csv) */
+	int32 ValeurDepart(FName Nom)
+	{
+		const TablesCarriere::FLegendeDepart* L = TablesCarriere::LegendeDepart().FindByPredicate([Nom](const TablesCarriere::FLegendeDepart& X) { return X.Nom == Nom; });
+		return L ? L->Valeur : 0;
+	}
+
+	FString Romain(int32 N)
+	{
+		static const TCHAR* const Dix[] = { TEXT(""), TEXT("X"), TEXT("XX"), TEXT("XXX"), TEXT("XL"), TEXT("L"), TEXT("LX"), TEXT("LXX"), TEXT("LXXX"), TEXT("XC") };
+		static const TCHAR* const Un[] = { TEXT(""), TEXT("I"), TEXT("II"), TEXT("III"), TEXT("IV"), TEXT("V"), TEXT("VI"), TEXT("VII"), TEXT("VIII"), TEXT("IX") };
+		N = FMath::Clamp(N, 0, 99);
+		return FString(Dix[N / 10]) + Un[N % 10];
+	}
+
+	const TablesCarriere::FSignature* TrouverSignature(FName Nom)
+	{
+		return TablesCarriere::Signatures().FindByPredicate([Nom](const TablesCarriere::FSignature& X) { return X.Nom == Nom; });
+	}
 }
 
 bool UHotPointCarriere::EstServeur() const
@@ -99,7 +137,8 @@ int32 UHotPointCarriere::PointsCompetence(bool bPolice) const
 			Points += (O && O->Recompense == TEXT("POINT_COMPETENCE")) ? O->RecompenseValeur : 0;
 		}
 	}
-	return Points;
+	// T22 : chaque Légende laissée derrière soi vaut un point, pour toujours
+	return Points + (bPolice ? 0 : LegendesGardees * HotPointCarrierePrive::ValeurDepart(TEXT("POINTS_COMPETENCE")));
 }
 
 // ---- Le mobile ----
@@ -118,13 +157,7 @@ bool UHotPointCarriere::ServeurChoisirMobile(FName Nom, FString* Raison)
 	if (!M) { return Refuser(TEXT("mobile inconnu"), Raison); }
 	UHotPointSalon* S = Salon();
 	if (!S) { return Refuser(TEXT("profil absent"), Raison); }
-	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
-	const UHotPointPartie* Partie = UHotPointPartie::Get(this);
-	const UHotPointViesPartie* Vies = UHotPointViesPartie::Get(this);
-	if (S->EstApplique() && Partie && Partie->EstJouee() && Vies && Vies->EstEnJeu(Etat))
-	{
-		return Refuser(TEXT("au salon seulement, pas en pleine partie"), Raison);
-	}
+	if (EnPleinePartie()) { return Refuser(TEXT("au salon seulement, pas en pleine partie"), Raison); }
 	const bool bPolice = M->Camp == TablesCarriere::ECamp::Police;
 	FHotPointMobileCarriere& Mien = Mobile(bPolice);
 	if (Mien.Mobile == Nom) { return Refuser(TEXT("c'est déjà ton mobile"), Raison); }
@@ -135,10 +168,206 @@ bool UHotPointCarriere::ServeurChoisirMobile(FName Nom, FString* Raison)
 	if (Cout > 0) { S->ServeurDonnerArgent(0, -Cout); }
 	Mien.Changements += bPremier ? 0 : 1;
 	Mien.Mobile = Nom;
+	if (!bPolice) { DettePayee = DetteInterets = DettePayeeVue = 0; }
 	Mien.Mesures.Reset(); // les objectifs en cours repartent ; les paliers déjà atteints restent
 	Message = FString::Printf(TEXT("Mobile : %s"), *M->NomAffiche);
 	UE_LOG(LogHotPoint, Display, TEXT("Carrière : %s prend le mobile %s (%d $)"), *S->CaseSauvegarde(), *Nom.ToString(), Cout);
 	Evaluer(bPolice);
+	S->ServeurSauver();
+	return true;
+}
+
+bool UHotPointCarriere::EnPleinePartie() const
+{
+	const UHotPointSalon* S = Salon();
+	const UHotPointPartie* Partie = UHotPointPartie::Get(this);
+	const UHotPointViesPartie* Vies = UHotPointViesPartie::Get(this);
+	return S && S->EstApplique() && Partie && Partie->EstJouee() && Vies && Vies->EstEnJeu(Cast<APlayerState>(GetOwner()));
+}
+
+// ---- T22 : le rang, le triangle, la signature, les titres, la dette, le départ ----
+
+int32 UHotPointCarriere::Legende(bool bPolice) const
+{
+	const UHotPointSalon* S = Salon();
+	if (!S || S->GetNiveau(bPolice) < FMath::RoundToInt(HotPointProgression::Reglage(TEXT("niveau_max"), 30.f))) { return 0; }
+	// la police : une médaille par tranche de mérite (GDD 01 §4.3)
+	return bPolice ? FMath::FloorToInt(Merite / FMath::Max(1.f, TablesCarriere::Reglage(TEXT("medaille_merite"), 1000.f)))
+		: HotPointProgression::PaliersReputation(S->GetXp(false));
+}
+
+FString UHotPointCarriere::NomRang(bool bPolice) const
+{
+	const UHotPointSalon* S = Salon();
+	if (!S) { return FString(); }
+	if (const int32 L = Legende(bPolice)) { return (bPolice ? TEXT("Médaille d'honneur ") : TEXT("Légende ")) + HotPointCarrierePrive::Romain(L); }
+	const int32 Max = FMath::RoundToInt(HotPointProgression::Reglage(TEXT("niveau_max"), 30.f));
+	const TablesCarriere::FRang* R = TablesCarriere::Rang(bPolice, FMath::Clamp(S->GetNiveau(bPolice), 1, Max));
+	return R ? R->NomAffiche : FString();
+}
+
+float UHotPointCarriere::JaugeFortune() const
+{
+	// en échelle de racine : le premier millier se voit, la fortune reste loin
+	return FMath::Sqrt(FMath::Clamp(static_cast<float>(Richesse()) / FMath::Max(1.f, TablesCarriere::Reglage(TEXT("triangle_fortune_plein"), 200000.f)), 0.f, 1.f));
+}
+
+float UHotPointCarriere::JaugeReputation(bool bPolice) const
+{
+	const UHotPointSalon* S = Salon();
+	if (!S) { return 0.f; }
+	const float Max = FMath::Max(1.f, HotPointProgression::Reglage(TEXT("niveau_max"), 30.f));
+	const float Plein = FMath::Max(1.f, TablesCarriere::Reglage(TEXT("triangle_legende_plein"), 3.f));
+	return 0.75f * FMath::Min(1.f, S->GetNiveau(bPolice) / Max) + 0.25f * FMath::Min(1.f, Legende(bPolice) / Plein);
+}
+
+float UHotPointCarriere::JaugePouvoir() const
+{
+	int32 Paliers = 0;
+	for (const FHotPointPalierMobile& P : MobileVoleur.Paliers) { Paliers += P.Palier; }
+	const float Points = RivauxBattus * TablesCarriere::Reglage(TEXT("pouvoir_rival_battu"), 5.f)
+		+ PlansReussis * TablesCarriere::Reglage(TEXT("pouvoir_plan_reussi"), 2.f)
+		+ Signatures.Num() * TablesCarriere::Reglage(TEXT("pouvoir_signature"), 4.f)
+		+ Paliers * TablesCarriere::Reglage(TEXT("pouvoir_palier_mobile"), 3.f)
+		+ Notoriete * TablesCarriere::Reglage(TEXT("pouvoir_notoriete"), 0.3f);
+	return FMath::Clamp(Points / 100.f, 0.f, 1.f);
+}
+
+bool UHotPointCarriere::PossedeSignature(FName Nom) const
+{
+	const TablesCarriere::FSignature* X = HotPointCarrierePrive::TrouverSignature(Nom);
+	return X && (X->Cout <= 0 || Signatures.Contains(Nom));
+}
+
+TArray<TPair<FName, FString>> UHotPointCarriere::Titres() const
+{
+	TArray<TPair<FName, FString>> Liste;
+	for (const FHotPointMobileCarriere* M : { &MobileVoleur, &MobilePolice })
+	{
+		for (const FHotPointPalierMobile& P : M->Paliers)
+		{
+			for (int32 N = 1; N <= P.Palier; ++N)
+			{
+				if (const TablesCarriere::FObjectif* O = TablesCarriere::Objectif(P.Mobile, N)) { Liste.Emplace(O->Nom, O->Titre); }
+			}
+		}
+	}
+	for (const TablesCarriere::FPlan& P : TablesCarriere::Plans())
+	{
+		if (TitresGagnes.Contains(P.Nom) && !P.Titre.IsEmpty()) { Liste.Emplace(P.Nom, P.Titre); }
+	}
+	if (TitresGagnes.Contains(HotPointCarrierePrive::TitreLegende)) { Liste.Emplace(HotPointCarrierePrive::TitreLegende, TEXT("Légende")); }
+	return Liste;
+}
+
+FString UHotPointCarriere::TitrePorte() const
+{
+	if (Titre.IsNone()) { return FString(); }
+	for (const TPair<FName, FString>& T : Titres()) { if (T.Key == Titre) { return T.Value; } }
+	return FString();
+}
+
+int32 UHotPointCarriere::GetDette() const
+{
+	return MobileVoleur.Mobile == TEXT("DETTE")
+		? FMath::Max(0, FMath::RoundToInt(TablesCarriere::Reglage(TEXT("dette_montant"), 20000.f)) + DetteInterets - DettePayee) : 0;
+}
+
+int32 UHotPointCarriere::PlacesSac() const
+{
+	const TablesCarriere::FMotivation* M = TablesCarriere::Motivation(MobileVoleur.Mobile);
+	return (M && M->BonusType == TEXT("SAC_PLACES") ? FMath::RoundToInt(M->BonusValeur) : 0)
+		+ (Departs > 0 ? HotPointCarrierePrive::ValeurDepart(TEXT("SAC_PLACES")) : 0); // une seule fois : jamais un sac sans fin
+}
+
+void UHotPointCarriere::DemanderSignature(FName Nom) { if (EstServeur()) { ServeurChoisirSignature(Nom); } else { RpcSignature(Nom); } }
+void UHotPointCarriere::DemanderTitre(FName Nom) { if (EstServeur()) { ServeurPorterTitre(Nom); } else { RpcTitre(Nom); } }
+void UHotPointCarriere::DemanderRembourser(int32 Dollars) { if (EstServeur()) { ServeurRembourser(Dollars); } else { RpcRembourser(Dollars); } }
+void UHotPointCarriere::DemanderPartir() { if (EstServeur()) { ServeurPartirEtRevenir(); } else { RpcPartir(); } }
+void UHotPointCarriere::RpcSignature_Implementation(FName Nom) { ServeurChoisirSignature(Nom); }
+void UHotPointCarriere::RpcTitre_Implementation(FName Nom) { ServeurPorterTitre(Nom); }
+void UHotPointCarriere::RpcRembourser_Implementation(int32 Dollars) { ServeurRembourser(Dollars); }
+void UHotPointCarriere::RpcPartir_Implementation() { ServeurPartirEtRevenir(); }
+
+bool UHotPointCarriere::ServeurChoisirSignature(FName Nom, FString* Raison)
+{
+	if (!EstServeur()) { return false; }
+	const TablesCarriere::FSignature* X = HotPointCarrierePrive::TrouverSignature(Nom);
+	UHotPointSalon* S = Salon();
+	if (!X || !S) { return Refuser(TEXT("signature inconnue"), Raison); }
+	if (EnPleinePartie()) { return Refuser(TEXT("au salon seulement, pas en pleine partie"), Raison); }
+	if (!PossedeSignature(Nom))
+	{
+		if (S->GetNiveau(false) < X->NiveauMin) { return Refuser(FString::Printf(TEXT("%s : niveau %d de voleur"), *X->NomAffiche, X->NiveauMin), Raison); }
+		if ((X->bSale ? S->GetArgentSale() : S->GetArgentPropre()) < X->Cout)
+		{
+			return Refuser(FString::Printf(TEXT("il faut %d $ %s"), X->Cout, X->bSale ? TEXT("sales") : TEXT("propres")), Raison);
+		}
+		Signatures.Add(Nom);
+		S->ServeurDonnerArgent(X->bSale ? -X->Cout : 0, X->bSale ? 0 : -X->Cout);
+	}
+	Signature = Nom;
+	Message = FString::Printf(TEXT("Signature : %s"), *X->NomAffiche);
+	S->ServeurSauver();
+	return true;
+}
+
+bool UHotPointCarriere::ServeurPorterTitre(FName Nom, FString* Raison)
+{
+	UHotPointSalon* S = Salon();
+	if (!EstServeur() || !S) { return false; }
+	if (!Nom.IsNone() && !Titres().ContainsByPredicate([Nom](const TPair<FName, FString>& T) { return T.Key == Nom; }))
+	{
+		return Refuser(TEXT("ce titre n'est pas à toi"), Raison);
+	}
+	Titre = Nom;
+	Message = Nom.IsNone() ? FString(TEXT("Aucun titre porté")) : TEXT("Titre : ") + TitrePorte();
+	S->ServeurSauver();
+	return true;
+}
+
+int32 UHotPointCarriere::ServeurRembourser(int32 Dollars)
+{
+	UHotPointSalon* S = Salon();
+	if (!EstServeur() || !S) { return 0; }
+	const int32 Paye = FMath::Min3(FMath::Max(0, Dollars), GetDette(), S->GetArgentPropre());
+	if (Paye <= 0)
+	{
+		Refuser(GetDette() > 0 ? TEXT("pas d'argent propre pour payer") : TEXT("tu ne dois rien"), nullptr);
+		return 0;
+	}
+	DettePayee += Paye;
+	S->ServeurDonnerArgent(0, -Paye);
+	Message = GetDette() > 0 ? FString::Printf(TEXT("%d $ payés, reste %d $"), Paye, GetDette()) : FString(TEXT("Tu ne dois plus rien"));
+	ServeurAvancerMesure(TEXT("DETTE_REMBOURSEE"), Paye);
+	if (GetDette() <= 0) { ServeurAvancerMesure(TEXT("DETTE_SOLDEE"), 1.0); }
+	S->ServeurSauver();
+	return Paye;
+}
+
+bool UHotPointCarriere::PeutPartir(FString* Raison) const
+{
+	const int32 Min = FMath::RoundToInt(TablesCarriere::Reglage(TEXT("legende_partir_min"), 3.f));
+	FString R;
+	if (Legende(false) < Min) { R = TEXT("il faut être Légende ") + HotPointCarrierePrive::Romain(Min); }
+	else if (EnPleinePartie()) { R = TEXT("au salon seulement, pas en pleine partie"); }
+	if (Raison) { *Raison = R; }
+	return R.IsEmpty();
+}
+
+bool UHotPointCarriere::ServeurPartirEtRevenir(FString* Raison)
+{
+	UHotPointSalon* S = Salon();
+	if (!EstServeur() || !S) { return false; }
+	FString R;
+	if (!PeutPartir(&R)) { return Refuser(R, Raison); }
+	const int32 L = Legende(false);
+	LegendesGardees += L;
+	++Departs;
+	TitresGagnes.AddUnique(HotPointCarrierePrive::TitreLegende);
+	S->ServeurRepartirVoleur();
+	Message = TEXT("Te revoilà, avec ton nom");
+	UE_LOG(LogHotPoint, Display, TEXT("Carrière : %s part et revient (Légende %d, %d gardée(s), départ %d)"), *S->CaseSauvegarde(), L, LegendesGardees, Departs);
 	S->ServeurSauver();
 	return true;
 }
@@ -299,6 +528,7 @@ bool UHotPointCarriere::ServeurRivalBattu(const FString& Nom)
 	FHotPointRival* R = EstServeur() ? Rivaux.FindByPredicate([&Nom](const FHotPointRival& X) { return X.Nom == Nom; }) : nullptr;
 	if (!R) { return false; }
 	++R->Battu;
+	++RivauxBattus;
 	ServeurNoterNotoriete(TEXT("RIVAL_BATTU"));
 	return true;
 }
@@ -352,6 +582,13 @@ void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, con
 		else if (Ligne.Extractions > 0) { ServeurAvancerMesure(TEXT("EXTRACTIONS_SANS_ARRESTATION"), 1.0); }
 		J.Renom = RenomPartie;
 	}
+	if (!Plan.IsNone() && PlanReussi >= 0)
+	{
+		++(PlanReussi > 0 ? PlansReussis : PlansRates);
+		const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([Plan](const TablesCarriere::FPlan& X) { return X.Nom == Plan; });
+		if (PlanReussi > 0 && P && !P->Titre.IsEmpty()) { TitresGagnes.AddUnique(Plan); }
+	}
+	if (!bPolice && Legende(false) > 0) { TitresGagnes.AddUnique(HotPointCarrierePrive::TitreLegende); }
 	Evaluer(bPolice); // le niveau a pu monter
 	Journal.Add(J);
 	while (Journal.Num() > FMath::Max(1, FMath::RoundToInt(TablesCarriere::Reglage(TEXT("journal_lignes_max"), 50.f)))) { Journal.RemoveAt(0); }
@@ -367,6 +604,14 @@ void UHotPointCarriere::ServeurUsure(int64 Maintenant)
 	const int64 Jours = (Maintenant - DerniereVue) / 86400;
 	const float Avant = Notoriete;
 	Notoriete = FMath::Max(0.f, Notoriete - Jours * TablesCarriere::Reglage(TEXT("notoriete_usure_pct_jour"), 1.f));
+	// La Dette : un créancier n'attend pas, mais jamais plus que le plafond (GDD 01 §2)
+	if (Jours > 0 && MobileVoleur.Mobile == TEXT("DETTE") && GetDette() > 0 && DettePayee <= DettePayeeVue)
+	{
+		const double Montant = TablesCarriere::Reglage(TEXT("dette_montant"), 20000.f);
+		const int32 Plus = FMath::RoundToInt(FMath::Min<double>(static_cast<double>(Jours), 365.0) * GetDette() * TablesCarriere::Reglage(TEXT("dette_pct_jour"), 1.f) / 100.0);
+		DetteInterets = FMath::Min(DetteInterets + Plus, FMath::RoundToInt(Montant * TablesCarriere::Reglage(TEXT("dette_plafond_pct"), 25.f) / 100.0));
+	}
+	if (Jours > 0) { DettePayeeVue = DettePayee; }
 	DerniereVue = Maintenant;
 	if (Avant != Notoriete)
 	{
@@ -381,6 +626,10 @@ void UHotPointCarriere::ServeurProfilNeuf()
 	Notoriete = Merite = 0.f;
 	DollarsExtraits = 0;
 	Trahisons = 0;
+	Signature = Titre = NAME_None;
+	Signatures.Reset();
+	TitresGagnes.Reset();
+	DettePayee = DetteInterets = DettePayeeVue = Departs = LegendesGardees = PlansReussis = PlansRates = RivauxBattus = 0;
 	Journal.Reset();
 	Rivaux.Reset();
 	Message.Reset();
@@ -417,6 +666,78 @@ namespace HotPointCarriereCommandes
 		{
 			if (UHotPointCarriere* C = Locale(Monde)) { C->DemanderMobile(Args.Num() > 0 ? FName(*Args[0]) : NAME_None); }
 		}));
+
+	FAutoConsoleCommandWithWorldAndArgs CommandeDemander(TEXT("HotPoint.Carriere.Demander"), TEXT("T22 : signature <NOM>, titre <NOM>, payer <dollars> ou partir, pour le joueur local (le serveur décide)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			UHotPointCarriere* C = Locale(Monde);
+			if (!C || Args.Num() == 0) { return; }
+			const FString Quoi = Args.Num() > 1 ? Args[1] : FString();
+			if (Args[0] == TEXT("signature")) { C->DemanderSignature(FName(*Quoi)); }
+			else if (Args[0] == TEXT("titre")) { C->DemanderTitre(Quoi.IsEmpty() ? NAME_None : FName(*Quoi)); }
+			else if (Args[0] == TEXT("payer")) { C->DemanderRembourser(FCString::Atoi(*Quoi)); }
+			else if (Args[0] == TEXT("partir")) { C->DemanderPartir(); }
+		}));
+
+#if !UE_BUILD_SHIPPING
+	// captures de l'écran Carrière : une longue carrière inventée. Jamais sur le vrai profil : seulement avec -ProfilPersonnage=essai… et sans -StableNullID (le nom fixe du créateur)
+	FAutoConsoleCommandWithWorldAndArgs CommandeExemple(TEXT("HotPoint.Carriere.Exemple"), TEXT("T22 (captures, profil d'essai seulement) : remplit la carrière ; HotPoint.Carriere.Exemple 3 = Légende III"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			UHotPointCarriere* C = Locale(Monde);
+			UHotPointSalon* S = C ? C->GetOwner()->FindComponentByClass<UHotPointSalon>() : nullptr;
+			FString Profil;
+			if (!S || !C->GetOwner()->HasAuthority() || !FParse::Value(FCommandLine::Get(), TEXT("ProfilPersonnage="), Profil) || !Profil.StartsWith(TEXT("essai"))
+				|| FParse::Param(FCommandLine::Get(), TEXT("StableNullID")))
+			{
+				UE_LOG(LogHotPoint, Warning, TEXT("Carrière : exemple refusé (profil d'essai seulement)"));
+				return;
+			}
+			S->ServeurProfilNeuf();
+			S->ServeurDefinirNiveau(false, 18);
+			S->ServeurDefinirNiveau(true, 11);
+			S->ServeurDonnerArgent(14300, 9200);
+			C->ServeurChoisirMobile(TEXT("FORTUNE"));
+			C->ServeurAvancerMesure(TEXT("DOLLARS_EXTRAITS"), 23400);
+			C->ServeurChoisirMobile(TEXT("DETTE"));
+			C->ServeurRembourser(2500);
+			C->ServeurChoisirSignature(TEXT("OEIL_OUVERT"));
+			C->ServeurPorterTitre(TEXT("FORTUNE_2"));
+			C->ServeurNoterRival(TEXT("Corbeau#4821"), TEXT("TRAHI"));
+			C->ServeurNoterRival(TEXT("Lame#0077"), TEXT("TUE"));
+			C->ServeurNoterRival(TEXT("Corbeau#4821"), TEXT("TRAHI"));
+			C->ServeurRivalBattu(TEXT("Lame#0077"));
+			static const TCHAR* const Plans[] = { TEXT("GROS_COUP"), TEXT("CAVALE"), TEXT("COUP_PROPRE"), TEXT("") };
+			for (int32 I = 0; I < 11; ++I)
+			{
+				C->ServeurDebutPartie();
+				C->ServeurNoterNotoriete(TEXT("EXTRACTION"), 3000.f + 500.f * I);
+				if (I % 3 == 2) { C->ServeurPerdreEnJeu(true); } else { C->ServeurEncaisser(); }
+				FHotPointXpPartie F;
+				F.Camp = EHotPointEquipe::Bandit;
+				F.XpTotale = 900 + 137 * I;
+				FHotPointLigneXp A;
+				A.Cle = I % 2 ? TEXT("POLICE_SEMEE_P3") : TEXT("COUP_SANS_ALERTE");
+				A.Nombre = 1;
+				A.Xp = 300;
+				F.Lignes.Add(A);
+				A.Cle = TEXT("EXTRACTION");
+				A.Xp = 250;
+				if (I % 3 != 2) { F.Lignes.Add(A); }
+				FHotPointLigneBilan L;
+				L.Dollars = I % 3 == 2 ? 0 : 1800 + 640 * I;
+				L.bGagnant = I % 3 != 2;
+				L.Extractions = I % 3 != 2 ? 1 : 0;
+				L.Arrestations = I % 3 == 2 ? 1 : 0;
+				C->ServeurFinDePartie(F, L, FName(Plans[I % 4]), I % 4 == 3 ? -1 : (I % 3 != 2 ? 1 : 0));
+			}
+			if (const int32 Legende = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0; Legende > 0)
+			{
+				const int64 Vise = HotPointProgression::XpPourNiveau(FMath::RoundToInt(HotPointProgression::Reglage(TEXT("niveau_max"), 30.f))) + static_cast<int64>(Legende) * 10000 + 2500;
+				S->ServeurEcrireFinDePartie(false, static_cast<int32>(Vise - S->GetXp(false)), 0);
+			}
+		}));
+#endif
 
 	FAutoConsoleCommandWithWorld CommandeLire(TEXT("HotPoint.Carriere.Lire"), TEXT("Écrit la carrière du joueur local dans le journal"),
 		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Monde)

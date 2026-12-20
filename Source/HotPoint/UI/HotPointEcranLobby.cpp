@@ -2,6 +2,8 @@
 
 #include "Brushes/SlateImageBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/Texture2D.h"
@@ -535,7 +537,7 @@ namespace HotPointEcranLobby
 			case EHotPointOngletLobby::Marche: PageGrille(M, true); break;
 			case EHotPointOngletLobby::Garage: PageGarage(M); break;
 			case EHotPointOngletLobby::Personnage: PagePersonnage(M); break;
-			default: PageCarriere(); break;
+			default: PageCarriere(M); break;
 			}
 			if (M.Onglet == EHotPointOngletLobby::Jouer || M.Onglet == EHotPointOngletLobby::Equipement || M.Onglet == EHotPointOngletLobby::Reserve || M.Onglet == EHotPointOngletLobby::Carriere || M.Onglet == EHotPointOngletLobby::Personnage)
 			{
@@ -812,7 +814,8 @@ namespace HotPointEcranLobby
 			Panneau(30.f, 114.f, 460.f, 890.f);
 			EnTete(TEXT("PRÉPARATION"), 54.f, 146.f, 400.f);
 			Texte(TEXT("TON CAMP"), 54.f, 200.f, 25.f, Blanc, Titre);
-			const bool bPoliceOuverte = Salon->GetNiveau(false) >= 12;
+			const UHotPointCarriere* Car = UHotPointCarriere::De(Canal->EtatJoueur);
+			const bool bPoliceOuverte = Salon->GetNiveau(false) >= 12 || (Car && Car->PoliceGardee()); // T22 : une Légende repartie la garde
 			for (int32 I = 0; I < 2; ++I)
 			{
 				const float X = 54.f + I * 210.f;
@@ -1342,45 +1345,8 @@ namespace HotPointEcranLobby
 			}
 		}
 
-		// ---- CARRIÈRE ----
-
-		void PageCarriere() const
-		{
-			for (int32 I = 0; I < 2; ++I)
-			{
-				const bool bPolice = I == 1;
-				const float X = 200.f + I * 780.f;
-				const int32 N = Salon->GetNiveau(bPolice);
-				const bool bFerme = bPolice && Salon->GetNiveau(false) < 12;
-				Panneau(X, 134.f, 740.f, 700.f, Salon->EstPolicier() == bPolice ? Or : Trait);
-				EnTete(bPolice ? TEXT("POLICIER") : TEXT("VOLEUR"), X + 34.f, 176.f, 400.f, 46.f);
-				if (bFerme)
-				{
-					Texte(TEXT("S'ouvre au niveau 12 de voleur"), X + 370.f, 460.f, 34.f, Doux, Titre, 0.5f, 660.f);
-					continue;
-				}
-				Texte(FString::Printf(TEXT("NIVEAU %d"), N), X + 706.f, 176.f, 46.f, Or, Titre, 1.f);
-				const int64 Xp = Salon->GetXp(bPolice), Haut = HotPointProgression::XpPourNiveau(N + 1);
-				Boite(X + 34.f, 236.f, 672.f, 14.f, FLinearColor(1.f, 1.f, 1.f, 0.14f));
-				Boite(X + 34.f, 236.f, 672.f * PartNiveau(bPolice), 14.f, Or);
-				Texte(FString::Printf(TEXT("%s / %s XP"), *Milliers(Xp), *Milliers(Haut)), X + 706.f, 272.f, 22.f, Doux, Normal, 1.f);
-				Texte(TEXT("PROCHAINS ARTICLES"), X + 34.f, 316.f, 28.f, Blanc, Titre);
-				TArray<const FHotPointArticle*> Suite;
-				for (const FHotPointArticle& A : HotPointBoutique::Articles())
-				{
-					if (A.PourCamp(bPolice) && A.Niveau > N) { Suite.Add(&A); }
-				}
-				Suite.StableSort([](const FHotPointArticle& A, const FHotPointArticle& B) { return A.Niveau < B.Niveau; });
-				for (int32 J = 0; J < Suite.Num() && J < 6; ++J)
-				{
-					const float Y = 344.f + J * 78.f;
-					Panneau(X + 34.f, Y, 672.f, 70.f, Trait, 8.f, FondCase);
-					DessinArticle(*Suite[J], X + 50.f, Y + 7.f, 100.f, 56.f, Doux);
-					Texte(NomCourt(*Suite[J]), X + 176.f, Y + 35.f, 25.f, Blanc, Gras, 0.f, 360.f);
-					Texte(FString::Printf(TEXT("Niveau %d"), Suite[J]->Niveau), X + 690.f, Y + 35.f, 24.f, Or, Gras, 1.f);
-				}
-			}
-		}
+		// ---- CARRIÈRE (T22) ----
+#include "UI/HotPointPageCarriere.inl"
 
 		// ---- Les fenêtres ----
 

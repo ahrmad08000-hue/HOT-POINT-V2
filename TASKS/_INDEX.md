@@ -23,6 +23,7 @@
 | `T65-signature.md` | ce que chaque action émet (bruit, vue, mouvement, chaleur, ondes), connu du serveur seul | faite le 20/12, couche 1 |
 | `T86-regle-ecran.md` | écran propre : ce qui est au repos s'efface, un seul message, TAB montre tout | construite le 20/12, couche 1 ; note à la porte 1 |
 | `T91-revelation.md` | ce que voit un débutant, puis ce qui s'ouvre à chaque niveau ; astuces des 3 premières parties | faite le 20/12, couche 1 |
+| `T22-ecran-carriere.md` | l'onglet CARRIÈRE du salon : triangle, rang, mobile, dette, journal, signatures, titres, « Partir et revenir » | construite le 20/12, couche 1 |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 
 Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.

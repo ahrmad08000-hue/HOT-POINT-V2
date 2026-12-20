@@ -131,14 +131,53 @@ public:
 	int32 PointsCompetence(bool bPolice) const;
 	/** La jauge FORTUNE : argent propre et sale, plus la valeur de sa réserve et de son garage */
 	int64 Richesse() const;
+	// ---- T22 : l'écran Carrière ----
+	/** Le palier de Légende du voleur ou la médaille du policier (0 : pas encore) */
+	int32 Legende(bool bPolice) const;
+	/** « Braqueur », « Légende II », « Médaille d'honneur I »… */
+	FString NomRang(bool bPolice) const;
+	/** Les trois branches du triangle, de 0 à 1 */
+	float JaugeFortune() const;
+	float JaugeReputation(bool bPolice) const;
+	float JaugePouvoir() const;
+	FName GetSignature() const { return Signature; }
+	bool PossedeSignature(FName Nom) const;
+	/** Le titre porté, tel qu'on le lit (vide : aucun) */
+	FString TitrePorte() const;
+	/** Tous les titres gagnés : objectifs de vie, plans, Légende */
+	TArray<TPair<FName, FString>> Titres() const;
+	/** Mobile La Dette : ce qui reste à payer, intérêts compris */
+	int32 GetDette() const;
+	int32 GetDeparts() const { return Departs; }
+	/** Paliers de Légende gardés par « Partir et revenir » (insigne pour toujours) */
+	int32 GetLegendesGardees() const { return LegendesGardees; }
+	int32 GetPlansReussis() const { return PlansReussis; }
+	int32 GetPlansRates() const { return PlansRates; }
+	bool PeutPartir(FString* Raison = nullptr) const;
+	/** Places de sac en plus : mobile La Fortune, et le départ d'une Légende */
+	int32 PlacesSac() const;
+	/** Un policier déjà ouvert le reste quand le voleur repart du niveau 1 */
+	bool PoliceGardee() const { return Departs > 0; }
 	const FString& GetMessage() const { return Message; }
 
 	// ---- Demande du joueur ----
 	/** Choisir ou changer de mobile (le camp est celui du mobile) ; au salon seulement */
 	void DemanderMobile(FName Mobile);
+	/** Porter une signature, en la payant si elle n'est pas à lui */
+	void DemanderSignature(FName Nom);
+	/** Porter un titre gagné (aucun : NAME_None) */
+	void DemanderTitre(FName Nom);
+	void DemanderRembourser(int32 Dollars);
+	/** « Partir et revenir » (GDD 01 §4.2) : le voleur repart du niveau 1 */
+	void DemanderPartir();
 
 	// ---- Serveur seulement (sans effet chez un client) ----
 	bool ServeurChoisirMobile(FName Mobile, FString* Raison = nullptr);
+	bool ServeurChoisirSignature(FName Nom, FString* Raison = nullptr);
+	bool ServeurPorterTitre(FName Nom, FString* Raison = nullptr);
+	/** Rend ce qui a été payé (jamais plus que la dette ni que son argent propre) */
+	int32 ServeurRembourser(int32 Dollars);
+	bool ServeurPartirEtRevenir(FString* Raison = nullptr);
 	/** Une source de Data/Notoriete.csv, bornée par partie ; rend ce qui a compté [%] */
 	float ServeurNoterNotoriete(FName Source, float Valeur = 1.f);
 	/** Une source de Data/MeritePolice.csv ; rend ce qui a compté */
@@ -169,9 +208,18 @@ public:
 private:
 	UFUNCTION(Server, Reliable)
 	void RpcChoisirMobile(FName Mobile);
+	UFUNCTION(Server, Reliable)
+	void RpcSignature(FName Nom);
+	UFUNCTION(Server, Reliable)
+	void RpcTitre(FName Nom);
+	UFUNCTION(Server, Reliable)
+	void RpcRembourser(int32 Dollars);
+	UFUNCTION(Server, Reliable)
+	void RpcPartir();
 
 	bool EstServeur() const;
 	UHotPointSalon* Salon() const;
+	bool EnPleinePartie() const;
 	bool Refuser(const FString& Texte, FString* Raison);
 	FHotPointMobileCarriere& Mobile(bool bPolice) { return bPolice ? MobilePolice : MobileVoleur; }
 	void EcrireMesure(FHotPointMobileCarriere& M, FName Mesure, double Valeur) const;
@@ -202,6 +250,35 @@ private:
 	TArray<FHotPointLigneJournal> Journal;
 	UPROPERTY(Replicated, SaveGame)
 	TArray<FHotPointRival> Rivaux;
+	// ---- T22 ----
+	UPROPERTY(Replicated, SaveGame)
+	FName Signature;
+	/** Payées (la gratuite est à tout le monde) */
+	UPROPERTY(Replicated, SaveGame)
+	TArray<FName> Signatures;
+	UPROPERTY(Replicated, SaveGame)
+	FName Titre;
+	/** Titres gagnés hors des objectifs de vie (plans, Légende) */
+	UPROPERTY(Replicated, SaveGame)
+	TArray<FName> TitresGagnes;
+	/** La Dette : déjà payé, et intérêts ajoutés */
+	UPROPERTY(Replicated, SaveGame)
+	int32 DettePayee = 0;
+	UPROPERTY(Replicated, SaveGame)
+	int32 DetteInterets = 0;
+	/** Ce qui était payé à la dernière usure : un versement depuis, et les intérêts s'arrêtent pour cette absence */
+	UPROPERTY(SaveGame)
+	int32 DettePayeeVue = 0;
+	UPROPERTY(Replicated, SaveGame)
+	int32 Departs = 0;
+	UPROPERTY(Replicated, SaveGame)
+	int32 LegendesGardees = 0;
+	UPROPERTY(Replicated, SaveGame)
+	int32 PlansReussis = 0;
+	UPROPERTY(Replicated, SaveGame)
+	int32 PlansRates = 0;
+	UPROPERTY(Replicated, SaveGame)
+	int32 RivauxBattus = 0;
 	UPROPERTY(Replicated)
 	FString Message;
 

@@ -749,6 +749,26 @@ void UHotPointSalon::ServeurDefinirNiveau(bool bPolice, int32 Niveau)
 	}
 }
 
+void UHotPointSalon::ServeurRepartirVoleur()
+{
+	if (!GetOwner() || !GetOwner()->HasAuthority()) { return; }
+	NiveauVoleur = FMath::Max(1, FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("niveau_depart"), 1.f)));
+	XpVoleur = HotPointProgression::XpPourNiveau(NiveauVoleur);
+	ArgentSale = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("argent_sale_depart"), 0.f));
+	ArgentPropre = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("argent_propre_depart"), 500.f));
+	// sa réserve part aussi : sinon il suffirait de tout acheter avant de repartir
+	Reserve.RemoveAll([](const FHotPointStock& R)
+	{
+		const FHotPointArticle* A = HotPointBoutique::Trouver(R.Article);
+		return !A || A->PourCamp(false);
+	});
+	FHotPointChoixSalon Neuf;
+	if (HotPointBoutique::Trouver(TEXT("ARME_FUSIL_PRET"))) { Neuf.Arme = TEXT("ARME_FUSIL_PRET"); }
+	(bChoixDePolice ? ChoixAutreCamp : Choix) = Neuf;
+	if (!bDernierDepartPolice) { bDernierDepart = false; }
+	ServeurSauver();
+}
+
 void UHotPointSalon::ServeurEcrireFinDePartie(bool bPolice, int32 Xp, int32 Dollars)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
@@ -964,6 +984,7 @@ bool UHotPointSalon::ServeurDonnerRetour(APawn* Personnage)
 	{
 		return false;
 	}
+	AgrandirSac(Personnage); // T22 : avant tout refus
 	FHotPointChoixSalon Quoi;
 	const TCHAR* Source = TEXT("kit de base");
 	if (bChoixRetour)

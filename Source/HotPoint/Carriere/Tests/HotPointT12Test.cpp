@@ -270,6 +270,24 @@ namespace HotPointT12
 				if ((CarC->GetMobile(false).PalierDe(TEXT("FORTUNE")) != 1 || CarC->GetNotorieteEnJeu() < 2.f) && Depuis < 15.0) { return false; }
 				Voir(CarC->GetMobile(false).PalierDe(TEXT("FORTUNE")) == 1 && FMath::IsNearlyEqual(CarC->GetNotorieteEnJeu(), 2.5f, 0.01f), TEXT("palier atteint et notoriété en jeu vus par le joueur"));
 				Voir(CarAutre.IsValid() && CarAutre->GetMobile(false).Mobile.IsNone() && CarAutre->GetNotorieteEnJeu() == 0.f, TEXT("l'autre joueur ne reçoit rien de sa carrière"));
+				// T22 : les mêmes tricheurs devant la signature, le titre, la dette et le nouveau départ
+				Voir(!CarC->ServeurChoisirSignature(TEXT("CLE_TORDUE")) && !CarC->ServeurPartirEtRevenir() && CarC->ServeurRembourser(50) == 0, TEXT("triche : les fonctions du serveur ne font rien chez un client"));
+				CarC->DemanderSignature(TEXT("COURONNE_FENDUE"));
+				CarC->DemanderTitre(TEXT("FORTUNE_4"));
+				CarC->DemanderPartir();
+				Passer();
+				return false;
+			case 5:
+				if ((!CarC->GetMessage().Contains(TEXT("Légende III")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
+				Voir(CarS->GetSignature().IsNone() && CarS->TitrePorte().IsEmpty() && CarS->GetDeparts() == 0, TEXT("triche : signature, titre et départ refusés par le serveur"));
+				CarC->DemanderSignature(TEXT("CLE_TORDUE"));
+				CarC->DemanderTitre(TEXT("FORTUNE_1"));
+				Passer();
+				return false;
+			case 6:
+				if ((CarC->GetSignature().IsNone() || CarC->TitrePorte().IsEmpty()) && Depuis < 15.0) { return false; }
+				Voir(CarC->GetSignature() == TEXT("CLE_TORDUE") && CarC->TitrePorte() == TEXT("Premiers billets"), TEXT("signature et titre mérités : acceptés, et vus par le joueur"));
+				Voir(CarAutre.IsValid() && CarAutre->GetSignature().IsNone(), TEXT("l'autre joueur ne reçoit pas sa signature"));
 				UGameplayStatics::DeleteGameInSlot(SalonS->CaseSauvegarde(), 0);
 				return true;
 			default:

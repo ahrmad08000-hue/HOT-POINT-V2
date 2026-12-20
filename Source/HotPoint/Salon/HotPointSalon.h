@@ -143,6 +143,8 @@ public:
 	/** Argent et niveaux (extraction, progression ; commande d'essai HotPoint.Salon.Donner) */
 	void ServeurDonnerArgent(int32 Sale, int32 Propre);
 	void ServeurDefinirNiveau(bool bPolice, int32 Niveau);
+	/** T22 : « Partir et revenir » : le voleur repart du niveau 1, argent de départ, sans ce qui s'achète pour un voleur ; la police ne bouge pas */
+	void ServeurRepartirVoleur();
 	/** T01 (06.7, 05.6) : la fin de partie écrite au profil par le serveur : XP du camp (niveau recalculé), argent (voleur : sale ;
 	 *  police : propre, gagné en service, GD §7) ; enregistré tout de suite. Rien ne vient du client. */
 	void ServeurEcrireFinDePartie(bool bPolice, int32 Xp, int32 Dollars);
@@ -271,6 +273,8 @@ private:
 
 	// ---- TL3 ----
 	void ServeurEcourterChoix();
+	/** T22 : les places de sac gagnées par la carrière, une fois par personnage */
+	void AgrandirSac(APawn* Personnage) const;
 	void DonnerMains(APawn* Personnage, const FHotPointChoixSalon& Quoi);
 	void DonnerEquipement(APawn* Personnage, const FHotPointChoixSalon& Quoi, bool bRetirer, TArray<FHotPointStock>* Donnes);
 	/** L'équipement préparé de l'autre camp */

@@ -8,6 +8,7 @@
 
 #include "Salon/HotPointSalon.h"
 
+#include "Carriere/HotPointCarriere.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Data/HotPointTablesJeu.h"
 #include "Equipement/HotPointArmure.h"
@@ -313,6 +314,8 @@ bool UHotPointSalon::ServeurEquiperJoueur(APawn* Personnage)
 			}
 		}
 	}
+	// T22 : les places de sac de sa carrière (mobile La Fortune, Légende partie et revenue)
+	if (!bPolice) { AgrandirSac(Personnage); }
 	bApplique = true;
 	bDepartDemande = false;
 	bEquipementClos = false;
@@ -327,6 +330,16 @@ bool UHotPointSalon::ServeurEquiperJoueur(APawn* Personnage)
 	}
 	ServeurSauver();
 	return true;
+}
+
+void UHotPointSalon::AgrandirSac(APawn* Personnage) const
+{
+	const UHotPointCarriere* Carriere = GetOwner() ? GetOwner()->FindComponentByClass<UHotPointCarriere>() : nullptr;
+	UHotPointSac* Sac = UHotPointSac::De(Personnage);
+	if (Sac && Carriere && Carriere->PlacesSac() > 0)
+	{
+		Sac->ServeurDefinirEmplacements(Sac->GetContenu().NbEmplacements + Carriere->PlacesSac());
+	}
 }
 
 void UHotPointSalon::ServeurReequiperPolicier(APawn* Personnage)

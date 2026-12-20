@@ -2,6 +2,7 @@
 
 #include "Salon/HotPointLobby.h"
 
+#include "Carriere/HotPointCarriere.h"
 #include "Containers/Ticker.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Engine/GameInstance.h"
@@ -335,7 +336,10 @@ void UHotPointLobby::Suivre()
 		UGameInstance* Instance = Monde->GetGameInstance();
 		UHotPointLobbyMemoire* Memoire = Instance ? Instance->GetSubsystem<UHotPointLobbyMemoire>() : nullptr;
 		const UHotPointLobbyMemoire::FSouvenir* S = Memoire ? Memoire->Souvenirs.Find(Cle) : nullptr;
-		Regles.Arriver(Id, Cle, Salon->GetNiveau(false), S ? &S->Groupe : nullptr);
+		// T22 : une Légende repartie du niveau 1 garde sa carrière de policier ouverte
+		const UHotPointCarriere* Carriere = UHotPointCarriere::De(PS);
+		const int32 Ouvre = Carriere && Carriere->PoliceGardee() ? FMath::Max(Salon->GetNiveau(false), Regles.NiveauPolice) : Salon->GetNiveau(false);
+		Regles.Arriver(Id, Cle, Ouvre, S ? &S->Groupe : nullptr);
 		Joueurs.Add(Id, PS);
 		FActorSpawnParameters P;
 		P.Owner = PC;
