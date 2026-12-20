@@ -209,6 +209,9 @@ struct FHotPointEtatInterface
 	 *  [radians, 0 devant, positif à droite] */
 	float Reperage = 0.f;
 	float ReperageAngle = 0.f;
+	/** T27 : les sons entendus : leur nom, leur angle par rapport au regard [radians] et leur éclat (1 : à l'instant, 0 : effacé) */
+	struct FSonIci { FString Nom; float Angle = 0.f; float Eclat = 0.f; };
+	TArray<FSonIci> SonsEntendus;
 	/** T01 (18/12) : les points d'extraction ouverts (voleur : place exacte ; police : zone) et sa barre de 30 s (ExtrFait < 0 : aucune) */
 	TArray<FHotPointMarqueExtraction> Extractions;
 	float ExtrFait = -1.f;

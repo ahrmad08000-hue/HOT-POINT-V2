@@ -2,6 +2,7 @@
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Player/HotPointMains.h"
+#include "Sens/HotPointSens.h"
 #include "Core/HotPointEtatJoueur.h"
 
 #include "UI/HotPointMenusPack.h"
@@ -1136,6 +1137,21 @@ namespace
 			if (!E.bAuVolant)
 			{
 				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
+			// T27 : les sons entendus : une flèche discrète autour du centre, dans leur direction approximative, qui pâlit en 10 s
+			for (const FHotPointEtatInterface::FSonIci& Son : E.SonsEntendus)
+			{
+				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
+				const FVector2f Vers(FMath::Sin(Son.Angle), -FMath::Cos(Son.Angle));
+				const FVector2f Cote(-Vers.Y, Vers.X);
+				for (int32 K = -2; K <= 2; ++K)
+				{
+					const FVector2f Q = C + (Vers * (150.f - 9.f * FMath::Abs(K)) + Cote * (11.f * K)) * S;
+					P.Boite(Q.X - 4.f * S, Q.Y - 4.f * S, 8.f * S, 8.f * S, FLinearColor(Encre.R, Encre.G, Encre.B, 0.5f * Son.Eclat), 4.f * S);
+					P.Boite(Q.X - 2.5f * S, Q.Y - 2.5f * S, 5.f * S, 5.f * S, FLinearColor(1.f, 1.f, 1.f, 0.9f * Son.Eclat), 2.5f * S);
+				}
+				const FVector2f M = C + Vers * 178.f * S;
+				P.Texte(Son.Nom, M.X, M.Y - 9.f * S, 16.f * S, FLinearColor(1.f, 1.f, 1.f, 0.85f * Son.Eclat), "BoldCondensed", FMath::Abs(Vers.X) < 0.5f ? 1 : (Vers.X > 0.f ? 0 : 2));
+			}
 				const float Rayon = AHotPointJoueurFPS::SensationTir(TEXT("indicateur_rayon_px"), 92.f) * S;
 				for (const FVector2f& Coup : E.CoupsRecus)
 				{
@@ -1949,6 +1965,16 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	Etat.bRecherche = EtatNous && !Etat.bPolice && EtatNous->EstRecherche();
 	Etat.bArme = Etat.bRecherche && EtatNous->EstArme();
 	Etat.Oubli = EtatNous ? EtatNous->GetOubli() : 0.f;
+	Etat.SonsEntendus.Reset();
+	if (const UHotPointSens* Sens = UHotPointSens::De(Pion))
+	{
+		for (const FHotPointSonEntendu& Entendu : Sens->GetEntendus())
+		{
+			const HotPointSens::FSon* Quoi = HotPointSens::Son(Entendu.Son);
+			const float Age = static_cast<float>(GetWorld()->GetTimeSeconds() - Entendu.A) / HotPointSens::Reglage(TEXT("fleche_s"), 10.f);
+			if (Quoi) { Etat.SonsEntendus.Add({ Quoi->Affiche, static_cast<float>(FMath::DegreesToRadians(FRotator::NormalizeAxis(Entendu.CapDeg - Pion->GetViewRotation().Yaw))), FMath::Clamp(1.f - Age, 0.f, 1.f) }); }
+		}
+	}
 	Etat.Reperage = (EtatNous && !Etat.bPolice) ? EtatNous->GetReperage() : 0.f;
 	if (Etat.Reperage > 0.f)
 	{
@@ -2161,6 +2187,12 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
 		Etat.Invite = Mains->Invite;
 		Etat.InviteAvancee = Mains->InviteAvancee;
+	}
+	else if (const UHotPointSens* SensIci = UHotPointSens::De(Pion); SensIci && !SensIci->Invite.IsEmpty())
+	{
+		// T27 : il observe, il écoute, ou son dernier constat
+		Etat.Invite = SensIci->Invite;
+		Etat.InviteAvancee = SensIci->InviteAvancee;
 	}
 	else if (const UHotPointSoins* Soins = Pion->FindComponentByClass<UHotPointSoins>(); Soins && !Soins->Invite.IsEmpty())
 	{

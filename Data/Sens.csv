@@ -1,0 +1,11 @@
+Name,valeur,description
+erreur_direction_deg,20,"Écart au plus entre la direction donnée et la vraie"
+fleche_s,10,"La flèche pâlit pendant ce temps"
+ecoute_portee_x,1.5,"Écoute attentive : portée multipliée"
+ecoute_vitesse_max_cm_s,250,"Plus vite, l'écoute est rompue"
+observer_s,1.5,"Temps à maintenir pour un constat"
+observer_portee_m,60,""
+choc_min_kmh,25,"Choc de voiture : vitesse au moins"
+derapage_min_deg,20,"Angle de glisse"
+derapage_min_kmh,45,""
+pas_vitesse_min_cm_s,420,"Plus vite, ses pas s'entendent"

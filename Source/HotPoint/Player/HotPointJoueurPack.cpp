@@ -3,6 +3,7 @@
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Player/HotPointMains.h"
+#include "Sens/HotPointSens.h"
 #include "Salon/HotPointSalon.h"
 #include "Sac/HotPointSac.h"
 #include "Sac/HotPointSacAuSol.h"
@@ -5040,6 +5041,14 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 					Mains->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Mains);
 					Mains->RegisterComponent();
+				}
+				// T27 : l'ouïe et la vue
+				if (Pion->IsA<AHotPointJoueurFPS>() && !UHotPointSens::De(Pion))
+				{
+					UHotPointSens* Sens = NewObject<UHotPointSens>(Pion, TEXT("HotPointSens"));
+					Sens->SetIsReplicated(true);
+					Pion->AddInstanceComponent(Sens);
+					Sens->RegisterComponent();
 				}
 				// 05.3 (04/12) : notre sac (soins, outils, butin, billets, poche sûre ; les armes restent dans l'inventaire de la base),
 				// posé par le serveur, répliqué (contenu au propriétaire seul) ; fiche 05 (m)

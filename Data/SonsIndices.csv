@@ -1,0 +1,11 @@
+Name,portee_m,camp,repetition_s,signalement,nom,description
+TIR_LEGER,60,TOUS,3,,Coup de feu léger,Pistolet ; signalement COUP_DE_FEU déjà fait par ChaleurActes
+RAFALE,80,TOUS,3,,Rafale,Arme automatique ; signalement RAFALE déjà fait par ChaleurActes
+TIR_LOURD,90,TOUS,3,,Coup de feu lourd,Fusil à pompe ou de précision
+ALARME,150,TOUS,10,,Alarme,Alarme d'un lieu ; signalement ALARME_LIEU déjà fait
+VITRE,80,TOUS,5,BRUIT_VITRE,Vitre brisée,
+PORTE_FORCEE,40,TOUS,5,BRUIT_PORTE,Porte forcée,
+DERAPAGE,120,TOUS,8,BRUIT_MOTEUR,Pneus qui crissent,
+COLLISION,100,TOUS,5,BRUIT_CHOC,Choc de voiture,
+ARRESTATION,40,TOUS,10,,Arrestation,
+PAS,15,TOUS,4,,Pas en courant,Jamais de signalement
