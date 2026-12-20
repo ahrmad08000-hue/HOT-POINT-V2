@@ -1138,10 +1138,6 @@ namespace
 			// T28 : le carnet tenu ouvert : les dossiers des recherchés, à gauche, loin du viseur
 			if (E.bCarnetOuvert)
 			{
-				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
-			// T27 : les sons entendus : une flèche discrète autour du centre, dans leur direction approximative, qui pâlit en 10 s
-			for (const FHotPointEtatInterface::FSonIci& Son : E.SonsEntendus)
-			{
 				const float X = 40.f * S, L = 470.f * S;
 				float Y = 190.f * S, H = 46.f * S;
 				for (const FHotPointEtatInterface::FDossierIci& D : E.Dossiers) { H += (30.f + 22.f * D.Lignes.Num()) * S; }
@@ -1162,6 +1158,10 @@ namespace
 				const FVector2f Cote(-Vers.Y, Vers.X);
 				for (int32 K = -2; K <= 2; ++K)
 				{
+			// T27 : les sons entendus : une flèche discrète autour du centre, dans leur direction approximative, qui pâlit en 10 s
+			for (const FHotPointEtatInterface::FSonIci& Son : E.SonsEntendus)
+			{
+				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
 					const FVector2f Q = C + (Vers * (150.f - 9.f * FMath::Abs(K)) + Cote * (11.f * K)) * S;
 					P.Boite(Q.X - 4.f * S, Q.Y - 4.f * S, 8.f * S, 8.f * S, FLinearColor(Encre.R, Encre.G, Encre.B, 0.5f * Son.Eclat), 4.f * S);
 					P.Boite(Q.X - 2.5f * S, Q.Y - 2.5f * S, 5.f * S, 5.f * S, FLinearColor(1.f, 1.f, 1.f, 0.9f * Son.Eclat), 2.5f * S);
@@ -1173,6 +1173,10 @@ namespace
 				for (const FVector2f& Coup : E.CoupsRecus)
 				{
 					TArray<FVector2f> Arc;
+			// fiche 02 (m) : d'où viennent les balles reçues : un arc rouge (45°) autour du centre, tourné vers le tireur ; aussi en visée
+			if (!E.bAuVolant)
+			{
+				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
 					for (int32 K = 0; K <= 10; ++K)
 					{
 						const float Ang = Coup.X + FMath::DegreesToRadians(-22.5f + 4.5f * K);
@@ -1359,10 +1363,6 @@ bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
 					: FString::Printf(TEXT("Toi : %d $ mis à l'abri"), L.Dollars);
 			}
 		}
-		// T01 (06.8) : son XP, calculée par le serveur et envoyée à lui seul (AHotPointProgressionJoueur) ; le profil l'a déjà enregistrée
-		Etat.FinLigne3.Reset();
-		for (TActorIterator<AHotPointProgressionJoueur> It(GetWorld()); It; ++It)
-		{
 		// T23 : le plan de cette partie, jugé par le serveur
 		if (const UHotPointCarriere* Carriere = UHotPointCarriere::De(PC->PlayerState); Carriere && Carriere->GetDernierVerdict() >= 0)
 		{
@@ -1982,10 +1982,6 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	Etat.bRecherche = EtatNous && !Etat.bPolice && EtatNous->EstRecherche();
 	Etat.bArme = Etat.bRecherche && EtatNous->EstArme();
 	Etat.Oubli = EtatNous ? EtatNous->GetOubli() : 0.f;
-	Etat.SonsEntendus.Reset();
-	if (const UHotPointSens* Sens = UHotPointSens::De(Pion))
-	{
-		for (const FHotPointSonEntendu& Entendu : Sens->GetEntendus())
 	Etat.Dossiers.Reset();
 	const APlayerController* Lecteur = Cast<APlayerController>(Pion->GetController());
 	Etat.bCarnetOuvert = Lecteur && Etat.bPolice && (Lecteur->IsInputKeyDown(HotPointTouches::Touche(TEXT("Carnet"))) || CVarCarnet.GetValueOnGameThread() != 0);
@@ -2012,6 +2008,10 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 			const HotPointSens::FSon* Quoi = HotPointSens::Son(Entendu.Son);
 			const float Age = static_cast<float>(GetWorld()->GetTimeSeconds() - Entendu.A) / HotPointSens::Reglage(TEXT("fleche_s"), 10.f);
 			if (Quoi) { Etat.SonsEntendus.Add({ Quoi->Affiche, static_cast<float>(FMath::DegreesToRadians(FRotator::NormalizeAxis(Entendu.CapDeg - Pion->GetViewRotation().Yaw))), FMath::Clamp(1.f - Age, 0.f, 1.f) }); }
+	Etat.SonsEntendus.Reset();
+	if (const UHotPointSens* Sens = UHotPointSens::De(Pion))
+	{
+		for (const FHotPointSonEntendu& Entendu : Sens->GetEntendus())
 		}
 	}
 	Etat.Reperage = (EtatNous && !Etat.bPolice) ? EtatNous->GetReperage() : 0.f;
