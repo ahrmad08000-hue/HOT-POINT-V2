@@ -1,6 +1,6 @@
 # 14 — SORTIR À TOUT MOMENT : « LA FUITE EST UN ÉVÉNEMENT VIVANT » (20/12/2026)
 
-> **Demande d'Ahrmad (20/12)** : « Le point 9 oui, mais par où et comment ? Trouve un système révolutionnaire, innovant, qui plaira. » **Il valide le principe** (s'extraire à tout moment) ; le **système ci-dessous** attend son « validé ».
+> **Demande d'Ahrmad (20/12)** : « Le point 9 oui, mais par où et comment ? Trouve un système révolutionnaire, innovant, qui plaira. »
 > **Statut** : **validé par délégation d'Ahrmad le 20/12** après autocritique (`16` §2 : 7 corrections faites ici). Tous les chiffres sont des **hypothèses** à mesurer (`Data/Extraction.csv`). **Aucun mur** : chaque limite est une **conséquence** (bruit, temps, commission, police).
 > **Légende** : ✅ existe dans le dépôt · 🟡 écrit dans une fiche, rien de construit · 🆕 proposé ici.
 > **Base** : `TASKS/PRODUCTION-AAA/96_EXTRACTION-A-TOUT-MOMENT.md` (option B, « appel au passeur »). **Ce document la remplace là où il diffère.**
@@ -15,7 +15,7 @@
 | **À quel prix ?** | **Pour toutes les filières**, la commission du réseau **20 % → 10 % → 0 %** selon l'heure (96 B) ; la Trappe demande **en plus une clé**. §7 |
 | **Ce que voit la police ?** | L'appel donne un **quartier**, jamais ta position (`11`). Le fourgon, lui, **se voit et s'entend** quand il roule. §3 |
 | **Qu'est-ce qui est nouveau ?** | Le rendez-vous **vivant** et **renégociable**, l'appel **émission de la Signature**, la **dernière ligne droite**, les **passagers clandestins**. §8 |
-| **Qu'est-ce que ça remplace ?** | Les départs de 10:00, 20:00, 30:00 et le « dès 35:00 » (**ta décision du 16/11**). §7 |
+| **Qu'est-ce que ça remplace ?** | Les départs de 10:00, 20:00, 30:00 et le « dès 35:00 » (**ta décision du 16/11**), dès que la Navette (T83) est construite. §7 |
 | **Et l'écran ?** | **Aucune barre.** Le temps se lit au **téléphone en main**, au **moteur** et aux **phares** (`15`). |
 
 ## 1. Les trois filières
@@ -136,7 +136,7 @@ Le fourgon prend **4 voleurs** au plus. **Les 10 premières secondes, les places
 | `dernier_appel_s` | 2640 (44:00) | 96 B |
 | `bonus_dernier_convoi_pct` | 25 (de 40:00) ✅ | `GAME_DESIGN.md` §1 |
 
-**Retiré** : les **départs** de 10:00, 20:00, 30:00 et le « **dès 35:00** » (**ta décision du 16/11**, `GAME_DESIGN.md` §19 : les départs fixes sont remplacés « une fois les modalités décidées » ; **donc seulement si tu valides ce document**). **Gardé** : 40:00 SWAT, 44:00 militaires ✅ (voleurs seuls, `08` R9), la **pause de 30 m** (L31) : tant qu'une force **debout** à moins de 30 m **voit** le fourgon à l'arrêt, **la montée est suspendue** ; **avant la montée**, le fourgon n'est **pas recherché** : la police peut **bloquer le passage** avec sa voiture ou **rester en vue** (pause de 30 m) ; **après la montée**, la **voiture saisie** ✅ (`GAME_DESIGN.md` §9 : à l'arrêt, un véhicule de police à moins de 6 m pendant 5 s) **s'applique** : passagers éjectés comme au §4, **aucune commission**.
+**Retiré** : les **départs** de 10:00, 20:00, 30:00 et le « **dès 35:00** » (**ta décision du 16/11**, `GAME_DESIGN.md` §19 : les départs fixes sont remplacés « une fois les modalités décidées », **validées le 20/12** : le retrait se fait quand T83 est construite). **Gardé** : 40:00 SWAT, 44:00 militaires ✅ (voleurs seuls, `08` R9), la **pause de 30 m** (L31) : tant qu'une force **debout** à moins de 30 m **voit** le fourgon à l'arrêt, **la montée est suspendue** ; **avant la montée**, le fourgon n'est **pas recherché** : la police peut **bloquer le passage** avec sa voiture ou **rester en vue** (pause de 30 m) ; **après la montée**, la **voiture saisie** ✅ (`GAME_DESIGN.md` §9 : à l'arrêt, un véhicule de police à moins de 6 m pendant 5 s) **s'applique** : passagers éjectés comme au §4, **aucune commission**.
 
 ## 8. Ce qui semble nouveau (et ce qui ne l'est pas)
 
@@ -145,7 +145,7 @@ Le fourgon prend **4 voleurs** au plus. **Les 10 premières secondes, les places
 **Ce que je n'ai pas trouvé ailleurs (non prouvé)** :
 
 1. **Le passeur est une vraie voiture** qui **traverse la ville vivante** et que **les deux camps se disputent** : la sortie **bouge**, elle n'est pas un cercle.
-2. **L'appel est une émission** de la **table unique** (`12`) : **téléphone** (suivi) contre **cabine** (exacte mais fixe). Pas de règle de plus.
+2. **L'appel est une émission** de la **table unique** (`12`) : **téléphone** (quartier tout de suite, suivi au goniomètre) contre **cabine** (exacte, mais 30 s plus tard). Pas de règle de plus.
 3. **Le rendez-vous se renégocie** en direct (« change de coin »).
 4. **La dernière ligne droite** : on peut encore tout perdre **après** être monté.
 5. **Les passagers clandestins** dans un jeu où **tout est permis entre voleurs**.
@@ -159,7 +159,7 @@ Le fourgon prend **4 voleurs** au plus. **Les 10 premières secondes, les places
 |---|---|---|---|
 | **Sortie à tout moment** | Une petite supérette à 2:00, **partir** à 3:00 | **Commission 20 %**, **peu d'XP** (l'XP suit la **valeur** ✅) ; **place rendue** (96) | Oui : s'enfuir est un **choix** |
 | **Fourgon** | Appel **leurre** pour envoyer la police ailleurs | Il **trahit ton quartier** et **bloque ton groupe 2 min** | Oui : le **vrai** criminel **trompe** |
-| **Cabine** | N'appeler que d'une cabine | La **cabine exacte** est connue ; **12** seulement | Oui |
+| **Cabine** | N'appeler que d'une cabine | La **cabine exacte** est connue **30 s plus tard** ; **12** cabines, que la police peut surveiller | Oui |
 | **Change de coin** | Rappeler sans cesse | **+20 s** et une **émission** à chaque fois | Oui : « chat et souris » |
 | **Passagers clandestins** | Remplir le fourgon d'un groupe rival | Le **groupe de l'appelant** a **10 s de priorité** ; le clandestin **ne tire pas** | Oui : tout est permis ✅ |
 | **Trappe** | Tout faire sortir par les égouts | **Clé unique**, **6 plaques**, **à découvert** plus longtemps si chargé ; **scellable** | Oui : « disparaître » |
@@ -204,7 +204,7 @@ Le fourgon prend **4 voleurs** au plus. **Les 10 premières secondes, les places
 | **T84** | Cabines et émission d'appel | `14` §3 | T65, T80 |
 | **T85** | Essais d'extraction (réseau 100 ms / 1 %) | `14` §10 | T80 à T84 |
 
-**Skills à ouvrir par Claude Code** : `ue-ai-navigation` (route du fourgon) · `ue-networking-replication` (4 passagers, sacs, arrêt) · `ue-data-assets-tables` (CSV). **Essais** : un fourgon **arrêté** par herse + barrage **dépose** ses passagers et sacs **une seule fois** ; **aucun sac dupliqué** ; **aucun voleur perdu** si l'un se déconnecte en montant ; **la police ne reçoit jamais** la position de l'appelant sauf par le **goniomètre** ou la **cabine**.
+**Skills à ouvrir par Claude Code** : `ue-ai-navigation` (route du fourgon) · `ue-networking-replication` (4 passagers, sacs, arrêt) · `ue-data-assets-tables` (CSV). **Essais** : un fourgon **arrêté** par herse + barrage **éjecte** ses passagers **avec leurs sacs** **une seule fois** ; **aucun sac dupliqué** ; **aucun voleur perdu** si l'un se déconnecte en montant ; **la police ne reçoit jamais** la position de l'appelant sauf par le **goniomètre** ou la **cabine**.
 
 ## 12. Sources (jeux regardés le 20/12, liens vérifiés)
 
