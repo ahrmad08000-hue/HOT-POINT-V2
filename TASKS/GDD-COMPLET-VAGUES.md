@@ -1,4 +1,4 @@
-# GDD complet (19/12) — les vagues de tâches T12 à T91
+# GDD complet (19/12) — les vagues de tâches T12 à T93
 
 > Fiche d'entrée pour Claude Code. Source : `Docs/GDD-COMPLET/07-MANQUE-ET-TACHES.md` (colonnes **Skills**, **Essai**, **Asset** complètes là-bas). Commencer par `Docs/GDD-COMPLET/00-LISEZMOI.md`. Dans la colonne « Lire », `01` à `13` sont les documents de `Docs/GDD-COMPLET/` (ex. `09` = `09-ACCES-CLES-SERRURES.md`).
 
@@ -10,12 +10,12 @@
 4. **Le serveur décide de tout**. Essai réseau 100 ms / 1 % pour tout ce qui touche police, tir, arrestation, voiture. « Fait » = essai vert **et** preuve regardée ; une sensation attend la **note sur 20** d'Ahrmad.
 5. **Aucune tâche n'ajoute un mur.** Un asset (🎨) : 3 choix notés sur 20 d'abord. Les chiffres sont des **hypothèses** : les mettre dans `Data/`, jamais dans le code.
 
-## Ce qui est validé et ce qui attend
+## Ce qui est validé
 
-- **Validés par Ahrmad le 19/12 (21:44)** : les 10 points de `Docs/GDD-COMPLET/00-LISEZMOI.md` §7 A bis (3 points par niveau, égalité = police, police = min(7 ; voleurs + 2), police au niveau 12 ou 5 par l'Académie, annonces radio sans vagues SWAT, badge et manifeste dans le Trousseau, Mandat avec bavure légère, clé balisée, objet chaud, arme sortie = menace **locale**) et l'Établi du policier.
-- **Décidés par Claude en autonomie** (`11`, `12`, `13`) : à relire par Ahrmad ; chiffres à mesurer.
-- **Questions ouvertes** : Q20 mutateurs de partie, Q21 balancer un allié, Q22 radar du voleur dans `GAME_DESIGN.md` (`Docs/GDD-COMPLET/13-…` §9).
-- `GAME_DESIGN.md` reste la source des règles en vigueur : on n'y fusionne un document qu'après le « validé » d'Ahrmad (**T58**, un document à la fois).
+- **20/12 (14:33) : tout le GDD complet (`00` à `16`) est validé par délégation d'Ahrmad**, après autocritique et 10 corrections (`Docs/GDD-COMPLET/16-…` §2).
+- **Ordre de construction décidé** : couche 1 (noyau) → porte 1 (partie de 45 min notée sur 20 par Ahrmad) → couche 2 → porte 2 → couche 3 (`16` §4). Démarrage : `TASKS/DEMARRAGE-GDD.md`.
+- `GAME_DESIGN.md` est mis à jour **au fil de la construction** (T58) ; d'ici là, une règle validée du GDD complet l'emporte sur l'ancienne règle qu'elle remplace.
+- Les chiffres restent des **hypothèses** : dans `Data/`, jamais dans le code.
 
 ## Les tâches, par vague
 
@@ -115,7 +115,7 @@
 | T77 | Spectateur retardé | `13` §4 n° 16 | — |
 | T78 | Lisibilité (remplacée par T86) | `15` §5 | T66 |
 
-### Vague H — Sortir à tout moment et écran propre (T79 à T91, `14` `15`) — couche 2
+### Vague H — Sortir à tout moment et écran propre (T79 à T93, `14` `15` `16`) — couches 2 et 3
 
 | N° | Tâche | Lire | Dépend |
 |---|---|---|---|
@@ -131,7 +131,9 @@
 | T88 | Téléphone (appel, minuterie) | `15` §3.2 | T80, T86 |
 | T89 | Carte papier, boussole et mini-carte discrètes | `15` §3.1 | T86 |
 | T90 | Appareils en main | `15` §3.3 | T61, T62 |
-| T91 | Révélation par le niveau (tableau à valider) | `16` §5 | T86 |
+| T91 | Révélation par le niveau (tableau décidé, à brancher) | `16` §3 | T86 |
+| T92 | Mutateurs de partie (couche 3) | `16` §5 | T68 |
+| T93 | Balancer (couche 3) | `16` §5 | T49, T25 |
 
 ### Vague E — Essai
 
@@ -140,6 +142,14 @@
 | T46 | Essai global (rejoue aussi T57 et T70) | `07` §3, vague E | toutes les vagues |
 | T57 | Essai global des accès | `09` | T47 à T56 |
 
-## Ordre conseillé
+## Ordre décidé (20/12) : par couches, pas par vagues
 
-A (données) → B (panneaux du salon) → C (but du voleur, sens du policier) → D (objets, personnages) → F (accès, clés, serrures) → G (détection, Signature, fabrication) → E (essais globaux T46, T57, T70). Détail : `Docs/GDD-COMPLET/00-LISEZMOI.md` §8. **T65** (données de la Signature) passe avant **T61** et **T62**.
+Les vagues rangent les tâches par sujet ; **l'ordre de construction suit les couches** de `Docs/GDD-COMPLET/16-…` §4 :
+
+- **Couche 1 (noyau)** : T12, T14, T22, T23, T26, T27 à T31, T36, T37, T47 à T49, T60, T65, T86, T91.
+- **Porte 1** : partie de 45 min jouée et **notée sur 20** par Ahrmad. Rien de la couche 2 avant.
+- **Couche 2 (relief)** : T79 à T81, T83, T85, T13, T15 à T21, T24, T25, T61 à T64, T66, T87 à T89, T32 à T35, T38 à T45, T50 à T56.
+- **Porte 2** : partie de 45 min + essais réseau verts ; moins d'un voleur sur quatre sorti avant 20:00.
+- **Couche 3 (éclat)** : T82, T84, T67 à T76, T90, T77, T92, T93 ; essais globaux T46, T57, T70.
+
+Détail : `Docs/GDD-COMPLET/00-LISEZMOI.md` §8. **T65** (données de la Signature) passe avant **T61** et **T62**.

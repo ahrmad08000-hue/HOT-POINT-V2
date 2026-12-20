@@ -3,6 +3,7 @@
 > Titre de travail, modifiable. Ce document contient **les règles en vigueur, et seulement elles**. Quand une règle change, on la corrige ici directement (pas d'historique : Git garde les anciennes versions).
 > Tout chiffre est une **hypothèse à tester** en jeu. Style visuel : `STYLE.md`. Plan de production du jeu complet : `PRODUCTION.md`.
 > Les décisions de détail sont prises par le QG sur délégation du créateur ; le créateur peut tout changer, surtout après les tests en jeu.
+> **20/12/2026** : le **GDD complet** (`Docs/GDD-COMPLET/`, documents `00` à `16`) est **validé par délégation du créateur**. Il entre ici **section par section au fil de la construction** (T58). D'ici là, **une règle validée du GDD complet l'emporte** sur l'ancienne règle de ce document qu'elle remplace (exemple : la sortie à tout moment, `14`, remplace les départs de 10:00, 20:00, 30:00 et « dès 35:00 » dès que T83 est construite).
 
 ## 1. Le jeu en une phrase
 

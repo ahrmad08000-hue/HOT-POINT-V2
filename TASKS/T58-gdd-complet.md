@@ -36,7 +36,8 @@ Qu'une session Claude Code puisse **tout construire** de ce que le GDD complet a
 
 - [x] Les 17 documents sont dans le dépôt, renvois entre documents vérifiés par script (0 renvoi cassé)
 - [x] Les 10 points validés le 19/12 sont marqués « validé » dans `00`, `06`, `07`, `08`, `09`, `10`
-- [ ] Chaque document est relu par Ahrmad (« validé » ou changements), puis fusionné dans `GAME_DESIGN.md` (`07` §8)
+- [x] Tous les documents validés par délégation d'Ahrmad le 20/12, après autocritique (`16` §2)
+- [ ] Fusion dans `GAME_DESIGN.md` au fil de la construction (`07` §8, T58)
 - [ ] `08` R14 (ménage) et R15 (zone du point chaud) appliqués (T59, T63)
 
 ## Rapport de l'agent (10 lignes maximum)

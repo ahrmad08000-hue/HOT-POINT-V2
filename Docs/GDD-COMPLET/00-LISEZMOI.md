@@ -1,6 +1,6 @@
 # POINT CHAUD — GDD COMPLET (19/12/2026) — À LIRE EN PREMIER
 
-> **Statut** : propositions complètes, écrites d'après les réponses d'Ahrmad du 19/12. **Ahrmad a validé les 10 points du 19/12 (21:44)** (§7 A bis) et m'a laissé décider en autonomie pour les documents `11`, `12`, `13`. **Le 20/12** : il accepte **le principe** de la sortie à tout moment (ancien point 9) ; j'ai écrit le **système** (`14`), la **règle d'écran propre** (`15`) et mon **verdict honnête** avec l'**ordre de construction** (`16`) : **ils attendent son « validé »**. Le reste ne remplace rien tant qu'il n'a pas dit « validé ». Après validation : fusionner dans `GAME_DESIGN.md`. En cas de contradiction : `GAME_DESIGN.md` gagne jusqu'à validation.
+> **Statut** : propositions complètes, écrites d'après les réponses d'Ahrmad du 19/12. **Ahrmad a validé les 10 points du 19/12 (21:44)** (§7 A bis) et m'a laissé décider en autonomie pour les documents `11`, `12`, `13`. **Le 20/12** : il accepte **le principe** de la sortie à tout moment (ancien point 9) ; j'ai écrit le **système** (`14`), la **règle d'écran propre** (`15`) et l'**autocritique** avec l'**ordre de construction** (`16`). **Le 20/12 (14:33), Ahrmad m'a délégué la validation : après autocritique et 10 corrections (`16` §2), tout le GDD complet (`00` à `16`) est VALIDÉ.** Il est fusionné dans `GAME_DESIGN.md` **au fil de la construction** (T58) ; d'ici là, **une règle validée ici l'emporte** sur l'ancienne règle de `GAME_DESIGN.md` qu'elle remplace. Les chiffres restent des hypothèses.
 > **Pour qui** : Claude Code (il construit), Ibrahim, Ahrmad (il juge).
 > **Tous les chiffres sont des hypothèses à régler à l'essai** (`Data/`). Rien n'est mesuré.
 > **Méthode** : 10 vrais jeux regardés avant de créer les idées (§4). Chaque règle passe les 3 questions : comment un malin en abuse, ce que vit le perdant, si elle sert l'identité du jeu.
@@ -79,7 +79,7 @@ Sources vérifiées le 19/12 : Wikipédia et wikis de chaque jeu, blog PlayStati
 | `04-PERSONNAGES.md` | Joueur (parcours, gestes, rôles d'équipe), contacts du salon, forces IA, civils, PNJ de métier |
 | `05-PANNEAUX-AMELIORATION.md` | **Tous les panneaux du salon** : planque, commissariat, atelier d'armes, protection, garage, contacts, carrière |
 | `06-COMPETENCES.md` | **64 compétences** (4 branches par carrière), règles, points, maîtrises, légende |
-| `07-MANQUE-ET-TACHES.md` | Ce qui manque, **tâches pour Claude Code** (T12 à T91), tables `Data/` à créer, assets à demander, questions |
+| `07-MANQUE-ET-TACHES.md` | Ce qui manque, **tâches pour Claude Code** (T12 à T93), tables `Data/` à créer, assets à demander, questions |
 | `08-CONTRADICTIONS-RECONSTRUITES.md` | Les **15 contradictions** trouvées, **reconstruites** (règle de départage, décision, raison, 3 questions, `Data/`) |
 | `09-ACCES-CLES-SERRURES.md` | **Clé, Voie, Trace** : serrures à 4 voies au moins, clés uniques avec une vie, Trousseau, codes à déduire, courant, journal d'accès, Mandat |
 | `10-USAGES-DES-OBJETS.md` | **Les 7 vies d'un objet** : usage, détournement, valeur, matière (Établi, 14 recettes), échange, trace, accès ; **tous les objets de `03`** |
@@ -88,7 +88,7 @@ Sources vérifiées le 19/12 : Wikipédia et wikis de chaque jeu, blog PlayStati
 | `13-FABRIQUER-EQUIPER-ET-PLUS-DE-PLAISIR.md` | **Armes équipées**, **objets construits**, 30 questions, Récit du coup, événements de ville, commandes du Receleur |
 | `14-SORTIR-A-TOUT-MOMENT.md` | **Sortir à tout moment** : Fourgon du passeur (route vivante), Navette (3 quais), Trappe (secrète) ; l'appel est une émission |
 | `15-ECRAN-PROPRE.md` | **L'écran propre** : l'information est dans le monde ou dans la main (poignet, téléphone, carte papier) ; couverture d'écran mesurée |
-| `16-VERDICT-ET-ORDRE-DE-CONSTRUCTION.md` | **Verdict honnête « niveau triple A »**, 5 risques, **ordre en 3 couches** avec « portes » (proposition) |
+| `16-VERDICT-ET-ORDRE-DE-CONSTRUCTION.md` | **Autocritique** (10 défauts corrigés), **validation**, **révélation par le niveau**, **ordre en 3 couches** avec « portes », Q20 à Q22 décidées |
 
 ## 6. État du jeu au 19/12 (lu dans le dépôt, branche `agent/claude/TM3-ville-neuve`, commit `92ccf7f`)
 
@@ -111,9 +111,7 @@ Sources vérifiées le 19/12 : Wikipédia et wikis de chaque jeu, blog PlayStati
 
 **A bis. Les 10 points validés par Ahrmad le 19/12 (21:44)** : 1. **3 points de compétence par niveau** · 2. **égalité de fin de partie = police** · 3. **police engagée = min (7 ; voleurs + 2)** · 4. **police au niveau 12, ou 5 par l'Académie** · 5. **annonces radio** à 20:00 et 30:00 (information seulement, pas de vagues SWAT) · 6. **badge et manifeste dans le Trousseau** · 7. **Mandat** avec bavure légère (jamais un blocage) · 8. **clé balisée** (appât de la police) · 9. **objet chaud** (×0,8 tout de suite, ×1,0 après une partie au casier de refroidissement) · 10. **« arme sortie = menace »**, **modifiée** : **la position n'est pas dévoilée tant qu'il n'a pas tiré** (`11` §2) ; **Établi du policier** (atelier du parc) aussi validé.
 
-**A quater. Le 20/12 (`14`, `15`, `16`)** : **le principe de la sortie à tout moment est accepté** (ancien point 9). **À valider** : le système `14` (Fourgon, Navette, Trappe), la règle d'écran `15`, l'ordre en trois couches `16`.
-
-**A ter. Restent ouvertes (3 questions, `13` §9)** : Q20 **mutateurs de partie** · Q21 **balancer un allié** (remise de peine) · Q22 **écrire le radar du voleur dans `GAME_DESIGN.md`**.
+**A quater. Le 20/12 : tout est validé par délégation** (`16`) : la sortie à tout moment (`14` : Fourgon, Navette, Trappe), l'écran propre (`15`), l'ordre en trois couches, la révélation par le niveau, **Q20** (mutateurs : oui, partie spéciale au choix, couche 3), **Q21** (balancer : oui, comme une conséquence inscrite au profil, couche 3), **Q22** (radar écrit dans `GAME_DESIGN.md`, T63). Les questions des §7 A et C prennent **mon défaut** (`07` §7).
 
 **B. Décisions déjà prises par Ahrmad qui interdisent quelque chose** (gardées telles quelles ; dis-moi lesquelles lever) :
 la police ne vole pas de voiture · deux armes au plus, couteau compris · pas de tir en voiture · aucune circulation de bus ni camion, voitures civiles non volables · pas de dépôt direct du butin · rien ne s'achète en partie · aucun sang · aucune voix humaine ni musique de fond · protection du débutant (niveau 3 et moins) · banque dès le niveau 20 · militaires invincibles qui ne tirent pas · tous les véhicules ont les mêmes points de vie · conduite gelée.
@@ -131,6 +129,6 @@ la dette du Parrain avec intérêts (`01` §2) · le chien policier (`02` §2.6)
 6. **Objets** par vagues (`03`) **avec leurs usages** (`10`), **personnages** (`04`).
 7. **Assets** : liste unique (`07` §6), 3 choix notés sur 20 par asset.
 8. **Détection et Signature** (`11`, `12`) puis **fabrication, armes équipées, plaisir** (`13`) : tâches **T58 à T78** (`07` §3, vague G). Les **données** de la Signature (T65) viennent **avant** les détecteurs (T61, T62).
-9. **Sortir à tout moment** (`14`) et **écran propre** (`15`) : tâches **T79 à T91** (`07` §3, vague H).
+9. **Sortir à tout moment** (`14`) et **écran propre** (`15`) : tâches **T79 à T93** (`07` §3, vague H).
 
-**Ordre proposé le 20/12 (`16` §3, à valider)** : **couche 1 « le noyau »** → **porte 1** (une partie de 45 min jouée et notée sur 20 par Ahrmad) → **couche 2 « le relief »** → porte 2 → **couche 3 « l'éclat »**. Le message de départ de Claude Code : `TASKS/DEMARRAGE-GDD.md`.
+**Ordre décidé le 20/12 (`16` §4)** : **couche 1 « le noyau »** → **porte 1** (une partie de 45 min jouée et notée sur 20 par Ahrmad) → **couche 2 « le relief »** → porte 2 → **couche 3 « l'éclat »**. Le message de départ de Claude Code : `TASKS/DEMARRAGE-GDD.md`.

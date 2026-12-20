@@ -1,5 +1,7 @@
 # 96 — S'extraire à tout moment : trois façons de faire
 
+> **Remplacée le 20/12/2026** par `Docs/GDD-COMPLET/14-SORTIR-A-TOUT-MOMENT.md` (validé par délégation du créateur) : le choix B devient le **Fourgon du passeur**, avec la **Navette** et la **Trappe**. Cette fiche reste pour l'historique et ses chiffres de base.
+
 > Session Production, 16/11/2026. Lu : `_SOCLE-COMMUN.md` (en entier), fiche 01 (en entier), fiche 03 (R1 à R5, (f)), fiche 05 (B1, B2, B4, B5, B11), fiche 07 (B2, B4, B6, B8), `GAME_DESIGN.md` §1 et §19, haut de `91_QUESTIONS-CREATEUR.md`, tables `tables/07/Interface/` et `tables/03/Signalements.csv`. Tout est **proposition** : le chef la présente au créateur, le QG écrit la règle.
 
 **Ce qu'il a demandé** (question 8, 16/11) : « le joueur peut s'extraire à tout moment ; comment et de quelle façon : à déterminer ».

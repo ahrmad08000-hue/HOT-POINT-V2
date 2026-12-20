@@ -16,10 +16,11 @@
 
 ## Attendu du créateur
 
-- Choix : extraction (B conseillé : appel au passeur) ; Mixamo oui/non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (montage `Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`).
+- Choix : ~~extraction~~ (**réglé le 20/12** : `Docs/GDD-COMPLET/14`) ; Mixamo oui/non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (montage `Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`).
 - « GO effacement » des quarantaines (liste dans `D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md` et `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+- **20/12, 14 h 40 — Claude (projet claude.ai) : GDD COMPLET VALIDÉ PAR DÉLÉGATION** du créateur, après autocritique (10 défauts corrigés : `Docs/GDD-COMPLET/16` §2). Ordre décidé en 3 couches avec portes ; Q20 à Q22 décidées ; tâches T12 à T93. **Claude Code peut commencer la couche 1** : `TASKS/DEMARRAGE-GDD.md`. Dépôt laissé **public pour le moment** (choix du créateur, 20/12). La description du Projet claude.ai est à corriger **par le créateur** (claude.ai refuse les actions d'un agent).
 - **20/12, après-midi — Claude (projet claude.ai) : sortie à tout moment, écran propre, verdict** (`Docs/GDD-COMPLET/14`, `15`, `16`, `TASKS/DEMARRAGE-GDD.md`, tâches T79 à T91) : Fourgon du passeur / Navette / Trappe ; l'information est dans le monde ou dans la main (couverture d'écran ≤ 10 %) ; ordre en 3 couches avec « portes ». **Attend le « validé » du créateur** avant de lancer Claude Code. Dépôt toujours public : à passer en privé par lui.
 - **19/12, soir — Claude (projet claude.ai) : GDD COMPLET DÉPOSÉ** (`Docs/GDD-COMPLET/`, 14 documents, fiches `TASKS/T58-gdd-complet.md` et `TASKS/GDD-COMPLET-VAGUES.md`, tâches T12 à T78) : objets, personnages, sens du policier, panneaux, compétences, accès et clés, usages des objets, détection et « Signature ». Le créateur a validé 10 points (`00` §7 A bis) ; rien n'est fusionné dans `GAME_DESIGN.md` ni construit. Attend : sa relecture et 3 réponses (`13` §9). À vérifier par lui : le dépôt s'affiche public sur GitHub.
 - **19/12, 20 h — Chef : T11 LES CINQ ARMES ET LE PERSONNAGE DU LOBBY FAITS** (fiche `TASKS/T11-armes-lobby.md`).

@@ -1,7 +1,7 @@
 # 14 — SORTIR À TOUT MOMENT : « LA FUITE EST UN ÉVÉNEMENT VIVANT » (20/12/2026)
 
 > **Demande d'Ahrmad (20/12)** : « Le point 9 oui, mais par où et comment ? Trouve un système révolutionnaire, innovant, qui plaira. » **Il valide le principe** (s'extraire à tout moment) ; le **système ci-dessous** attend son « validé ».
-> **Statut** : décidé par Claude en autonomie (« je te laisse prendre les décisions »). Tous les chiffres sont des **hypothèses** à mesurer (`Data/Extraction.csv`). **Aucun mur** : chaque limite est une **conséquence** (bruit, temps, commission, police).
+> **Statut** : **validé par délégation d'Ahrmad le 20/12** après autocritique (`16` §2 : 7 corrections faites ici). Tous les chiffres sont des **hypothèses** à mesurer (`Data/Extraction.csv`). **Aucun mur** : chaque limite est une **conséquence** (bruit, temps, commission, police).
 > **Légende** : ✅ existe dans le dépôt · 🟡 écrit dans une fiche, rien de construit · 🆕 proposé ici.
 > **Base** : `TASKS/PRODUCTION-AAA/96_EXTRACTION-A-TOUT-MOMENT.md` (option B, « appel au passeur »). **Ce document la remplace là où il diffère.**
 > **Écran** : rien de ce document n'ajoute de jauge à l'écran (`15`).
@@ -10,9 +10,9 @@
 
 | Question | Réponse |
 |---|---|
-| **Par où ?** | **Trois filières** : le **Fourgon** (partout, à la demande), la **Navette** (3 quais, gratuite, horaires publics), la **Trappe** (souterrain secret, clé). §1 |
+| **Par où ?** | **Trois filières** : le **Fourgon** (partout, à la demande), la **Navette** (3 quais, horaires publics), la **Trappe** (souterrain secret, clé). §1 |
 | **Comment ?** | Le **Fourgon** est une **vraie voiture** qui traverse la ville vers un **rendez-vous**. Les **deux camps** se le disputent. §2 |
-| **À quel prix ?** | Commission du passeur **20 % → 10 % → 0 %** selon l'heure (96 B) ; Navette **gratuite** ; Trappe : **une clé**. §6 |
+| **À quel prix ?** | **Pour toutes les filières**, la commission du réseau **20 % → 10 % → 0 %** selon l'heure (96 B) ; la Trappe demande **en plus une clé**. §7 |
 | **Ce que voit la police ?** | L'appel donne un **quartier**, jamais ta position (`11`). Le fourgon, lui, **se voit et s'entend** quand il roule. §3 |
 | **Qu'est-ce qui est nouveau ?** | Le rendez-vous **vivant** et **renégociable**, l'appel **émission de la Signature**, la **dernière ligne droite**, les **passagers clandestins**. §8 |
 | **Qu'est-ce que ça remplace ?** | Les départs de 10:00, 20:00, 30:00 et le « dès 35:00 » (**ta décision du 16/11**). §7 |
@@ -23,11 +23,12 @@
 | | **Fourgon** 🆕 | **Navette** 🆕 | **Trappe** 🆕 |
 |---|---|---|---|
 | **Où** | une **aire de rendez-vous** (ruelle, cour, parking) choisie par le passeur ; **24 aires** | **3 quais** : port, plage, rive nord ✅ | **6 plaques du collecteur** (égouts), **non marquées** |
-| **Quand** | **à tout moment** (0:00 à 44:00) | **toutes les 6 min** par quai, décalées de 2 min | **à tout moment** |
-| **Prix** | **commission** sur les dollars | **gratuit** | **clé à usage unique** (ou un pied-de-biche, bruyant) |
+| **Quand** | **à tout moment** (0:00 à 44:00) | **dès 5:00**, **toutes les 9 min** par quai, décalées de 3 min (une toutes les 3 min quelque part) | **à tout moment** |
+| **Prix** | **commission** sur les dollars (§7) | **commission** (§7) | **commission** + **clé à usage unique** (ou un pied-de-biche, bruyant) |
+| **Niveau** | **1** | **1** | **10** (clé) |
 | **Qui le sait** | la police apprend l'**appel** (quartier) | **tout le monde** (horaires affichés au quai) | **personne**, sauf témoin |
 | **Bruit** (`12`) | appel 📡 ; arrivée 🔊 3, 👁 3 | arrivée 🔊 2, 👁 3 (phares, corne) | 🔊 0 avec la clé ; 🔊 2 au pied-de-biche |
-| **Risque** | la police peut **l'arrêter en route** | la police **campe les quais** | la police **scelle** la plaque 5 min 🟡 |
+| **Risque** | la police peut **l'arrêter en route** | la police **campe les quais** | on est **à découvert** à la plaque ; la police peut **sceller** une plaque connue |
 | **Tension** | **la plus forte** (§2 à §4) | sociale : tout le monde au même quai | silencieuse : on **disparaît** |
 
 **Pourquoi trois ?** La police a **7 forces** : elle ne peut pas **tout** garder. Si elle campe les quais, tu appelles un fourgon ; si elle écoute les appels, tu prends la trappe. **C'est ce qui rend le camping inutile**, sans le **interdire**.
@@ -61,9 +62,9 @@ L'aire est la plus proche du voleur qui soit à **plus de 150 m** de toute force
 | | **Téléphone** (celui que tu portes) | **Cabine** 🆕 (décor 🆕 `10` §P, 12 dans la ville) |
 |---|---|---|
 | **Émission** | **📡 2** pendant **10 s** : le **goniomètre** de la police (`11` §3) peut te **resserrer à 60 m** | **aucune** : le goniomètre ne lit rien |
-| **Ce que sait la police** | **quartier** (≈ 250 m) autour de **toi** (`APPEL_PASSEUR`, sans délai du central) | **la cabine exacte** (une ligne fixe se localise) |
+| **Ce que sait la police** | **tout de suite** : le **quartier** (≈ 250 m) autour de **toi** (`APPEL_PASSEUR`, sans délai du central) | **30 s plus tard** : **la cabine exacte** (`APPEL_CABINE`, 20 m : le central trace la ligne fixe) |
 | **Ce que ça coûte** | rien ; **tu bouges** pendant l'appel | **aller à une cabine** ; la police peut **les surveiller** |
-| **Conseil** | « **appelle puis bouge** » | « **appelle et pars** » |
+| **Conseil** | « **appelle puis bouge** » | « **appelle et pars** : tu as 30 s d'avance » |
 
 **Pourquoi c'est bien** : deux façons d'appeler, **deux risques différents**, sans **règle** de plus : c'est la **table** de la Signature qui parle.
 
@@ -85,7 +86,7 @@ Si la police arrive avant le fourgon, le voleur **rappelle** (maintenir 2 s) : l
 Une fois **monté**, le fourgon roule **20 s** vers l'une des **3 sorties de la ville** (routes du bord de carte ✅ : campagne, vignes).
 
 - **Pendant ces 20 s**, **tout le monde voit** le fourgon rouler. La police peut le **herser** (−40 % de vitesse, 20 s ✅), le **barrer** (3 barrières ✅), le **percuter** ✅. Ni l'un ni l'autre ne le bloque **tout seul** ✅ : il faut **s'y prendre à deux**.
-- **S'il s'arrête** (moteur cassé ✅) : **les passagers sont à pied sur la route**, **plaqués au sol 5 s** 🆕, **sacs au sol 4 min** ✅ (ramassables par tous).
+- **S'il s'arrête** (moteur cassé ✅) : **les passagers sont éjectés avec leurs sacs**, **sonnés 3 s** 🆕, puis **la poursuite continue à pied** (ils restent recherchés ; la police peut les plaquer ✅). Perdre le fourgon n'est **pas** perdre la partie.
 - **S'il passe** : le voleur **sort de la partie avec son butin** (au profil ✅, butin « sale » ✅, équipement à la réserve ✅).
 - **« Déposer » ou « partir »** (96) : **lancer son sac** (G ✅) dans le fourgon = **déposer** (le sac part, toi tu restes) ; **E maintenu 2 s** = **partir**.
 
@@ -93,14 +94,14 @@ Une fois **monté**, le fourgon roule **20 s** vers l'une des **3 sorties de la 
 
 ## 5. Passagers clandestins (🆕)
 
-Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à moins de 6 m** pendant l'attente peut **monter** (« stop, prends-moi ! »). **Alliance, trahison : tout est permis entre voleurs** ✅. **Un rival monte** : il **sort avec toi**, **sans pouvoir tirer** ✅. **Un rival qui arrive après les 4 places** reste à terre, **seul avec la police**.
+Le fourgon prend **4 voleurs** au plus. **Les 10 premières secondes, les places sont au groupe de l'appelant.** Ensuite, **n'importe quel voleur** à **moins de 6 m** peut **monter** (« stop, prends-moi ! »). **Alliance, trahison : tout est permis entre voleurs** ✅. **Un rival monte** : il **sort avec toi**, **sans pouvoir tirer** ✅. **Un rival qui arrive après les 4 places** reste à terre, **seul avec la police**.
 
 ## 6. La Navette et la Trappe
 
-### 6.1 La Navette (public, gratuit, horaires affichés)
+### 6.1 La Navette (publique, horaires affichés)
 
-- **3 quais** ✅ (port, plage, rive nord). **Chaque quai** : une **navette toutes les 6 min**, **décalées de 2 min** entre quais : **il y en a une toutes les 2 min quelque part**.
-- **Fenêtre de montée : 30 s** ✅ (comme les départs d'aujourd'hui). **Aucun prix**.
+- **3 quais** ✅ (port, plage, rive nord). **Première navette à 5:00** ; **chaque quai** : une navette **toutes les 9 min**, **décalées de 3 min** entre quais : **il y en a une toutes les 3 min quelque part**.
+- **Fenêtre de montée : 30 s** ✅ (comme les départs d'aujourd'hui). **Même commission** que le Fourgon (§7). Une fois partie, la navette est **en mer** : **on ne l'arrête plus**. Son prix, c'est d'être **connue**.
 - Le **panneau d'horaires** du quai est **un objet du monde** : on **lit l'heure du prochain bateau** (pas de minuterie d'écran).
 - **La police connaît les 3 quais** : elle peut les **camper**. **C'est voulu** : c'est sa **porte** ; le voleur a deux autres filières.
 - **Dernier convoi** ✅ (40:00 à 45:00) : **+25 %** pour **toute** sortie (✅ `GAME_DESIGN.md` §1).
@@ -108,9 +109,9 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 ### 6.2 La Trappe (secret, silencieux)
 
 - **6 plaques du collecteur**, **non marquées** sur la carte. On les **trouve** : **plan du lieu** (`09` §12), **repérer** (`12` §8), ou en **voyant quelqu'un descendre**.
-- **Ouvrir** : **pied-de-biche** ✅ (`10` : soulève une plaque) **8 s**, 🔊 2 ; **`CLE_TRAPPE`** 🆕 **2 s, 🔊 0**. La clé s'obtient : **marché noir** (niveau 10, 1 500 $ sale, 1 par partie) ; **cadeau du Passeur** (confiance 3, `09` §12).
-- **Descendre** : **20 s + 5 s par palier de charge** ✅ du sac au-dessus de « léger » (4 paliers : léger, moyen, lourd, très lourd ; `Sac.csv`). **Plus on porte, plus c'est long** : **pas un mur**, une **conséquence**. Pendant la descente, on est **sous terre** (on ne peut pas être plaqué).
-- **Sceller** 🟡 : un policier qui **voit** quelqu'un descendre peut **sceller la plaque 5 min** (E maintenu 6 s, `PANNEAU_PERIMETRE` 🆕 `03` §O). C'est sa **réponse** : il **ferme** la porte, il ne **court pas après** le voleur.
+- **Ouvrir** : **pied-de-biche** ✅ (`10` : soulève une plaque) **8 s**, 🔊 2 ; **`CLE_TRAPPE`** 🆕 **2 s, 🔊 0** ; **niveau 10**. La clé s'obtient : **marché noir** (niveau 10, 1 500 $ sale, 1 par partie) ; **cadeau du Passeur** (confiance 3, `09` §12).
+- **Descendre** : **3 s + 2 s par palier de charge** ✅ au-dessus de « léger » (4 paliers : léger, moyen, lourd, très lourd ; `Sac.csv`), **à découvert** devant la plaque : on peut être vu, touché, plaqué ✅. Une fois descendu, on **sort de la partie** (pas de niveau souterrain à construire). **Plus on porte, plus c'est long** : une **conséquence**, pas un mur.
+- **Sceller** 🆕 : un policier qui **connaît** une plaque (il a vu quelqu'un l'ouvrir, ou un indice) peut la **sceller 5 min** (E maintenu 6 s, `PANNEAU_PERIMETRE` 🆕 `03` §O). C'est **préventif** : il **ferme** une porte pour la suite.
 
 ## 7. Prix, heures, et ce que ça remplace
 
@@ -124,15 +125,18 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 | `attente_max_s` | 60 | 96 B |
 | `montee_places` | 4 | §5 |
 | `fuite_s` | 20 | §4 |
-| `commission_pct` / bornes | 20 / 10 / 0 ; 15:00 et 30:00 | 96 B ; sur les **dollars**, jamais l'équipement |
+| `commission_pct` / bornes | 20 / 10 / 0 ; 15:00 et 30:00 ; **toutes les filières** | 96 B ; sur les **dollars**, jamais l'équipement ; prélevée **seulement si on sort** |
 | `rappel_s` | 120 | 96 B |
-| `navette_periode_s` / `decalage_s` / `fenetre_s` | 360 / 120 / 30 | §6.1 |
+| `navette_premiere_s` / `navette_periode_s` / `decalage_s` / `fenetre_s` | 300 / 540 / 180 / 30 | §6.1 |
+| `priorite_groupe_s` | 10 | §5 |
+| `ejection_sonne_s` | 3 | §4 |
+| `cabine_delai_s` / `cabine_precision_m` | 30 / 20 | §3.1 |
 | `trappes` / `cle_trappe_prix` | 6 / 1 500 $ sale (niveau 10) | §6.2 |
-| `trappe_descente_s` | 20 + 5 par palier de charge | §6.2 |
+| `trappe_descente_s` | 3 + 2 par palier de charge | §6.2 |
 | `dernier_appel_s` | 2640 (44:00) | 96 B |
 | `bonus_dernier_convoi_pct` | 25 (de 40:00) ✅ | `GAME_DESIGN.md` §1 |
 
-**Retiré** : les **départs** de 10:00, 20:00, 30:00 et le « **dès 35:00** » (**ta décision du 16/11**, `GAME_DESIGN.md` §19 : les départs fixes sont remplacés « une fois les modalités décidées » ; **donc seulement si tu valides ce document**). **Gardé** : 40:00 SWAT, 44:00 militaires ✅ (voleurs seuls, `08` R9), la **pause de 30 m** (L31) : tant qu'une force **debout** à moins de 30 m **voit** le fourgon à l'arrêt, **la montée est suspendue** ; **voiture saisie** 🆕 : un véhicule de police à moins de 6 m pendant 5 s **saisit le fourgon à l'arrêt** : l'appel **échoue**, **aucune commission**.
+**Retiré** : les **départs** de 10:00, 20:00, 30:00 et le « **dès 35:00** » (**ta décision du 16/11**, `GAME_DESIGN.md` §19 : les départs fixes sont remplacés « une fois les modalités décidées » ; **donc seulement si tu valides ce document**). **Gardé** : 40:00 SWAT, 44:00 militaires ✅ (voleurs seuls, `08` R9), la **pause de 30 m** (L31) : tant qu'une force **debout** à moins de 30 m **voit** le fourgon à l'arrêt, **la montée est suspendue** ; **avant la montée**, le fourgon n'est **pas recherché** : la police peut **bloquer le passage** avec sa voiture ou **rester en vue** (pause de 30 m) ; **après la montée**, la **voiture saisie** ✅ (`GAME_DESIGN.md` §9 : à l'arrêt, un véhicule de police à moins de 6 m pendant 5 s) **s'applique** : passagers éjectés comme au §4, **aucune commission**.
 
 ## 8. Ce qui semble nouveau (et ce qui ne l'est pas)
 
@@ -157,9 +161,10 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 | **Fourgon** | Appel **leurre** pour envoyer la police ailleurs | Il **trahit ton quartier** et **bloque ton groupe 2 min** | Oui : le **vrai** criminel **trompe** |
 | **Cabine** | N'appeler que d'une cabine | La **cabine exacte** est connue ; **12** seulement | Oui |
 | **Change de coin** | Rappeler sans cesse | **+20 s** et une **émission** à chaque fois | Oui : « chat et souris » |
-| **Passagers clandestins** | Monter dans le fourgon d'un rival pour rien | Il **sort avec toi**, mais **ne tire pas** ; **4 places** | Oui : tout est permis ✅ |
-| **Trappe** | Tout faire sortir par les égouts | **Clé unique**, **6 plaques**, descente **plus longue** si charge ; **scellable** 🟡 | Oui : « disparaître » |
-| **Navette** | La police campe | **Les deux autres filières** existent | Oui : une **porte** pour la police |
+| **Passagers clandestins** | Remplir le fourgon d'un groupe rival | Le **groupe de l'appelant** a **10 s de priorité** ; le clandestin **ne tire pas** | Oui : tout est permis ✅ |
+| **Trappe** | Tout faire sortir par les égouts | **Clé unique**, **6 plaques**, **à découvert** plus longtemps si chargé ; **scellable** | Oui : « disparaître » |
+| **Navette** | Sortir gratuitement dès 2:00 | **Première à 5:00** et **même commission** que les autres | Oui |
+| **Navette** (police) | La police campe les quais | **Les deux autres filières** existent | Oui : une **porte** pour la police |
 
 ## 10. Équilibre (regard `balance-check`)
 
@@ -167,14 +172,14 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 
 **Entrées** : `Data/Signalements.csv` FOUND · `Data/Sac.csv` FOUND (palier de charge) · `Data/Extraction.csv` **ABSENT** (à créer) · simulateur de partie pour la commission **ABSENT**.
 
-**Santé : NOT ASSESSED** pour les chiffres (aucune plage cible écrite). **Stratégies testées sur le papier** :
+**Santé : NOT ASSESSED** pour les chiffres (aucune plage cible écrite). **Correction du 20/12** : ma première version laissait une **stratégie dominante** (Navette gratuite toutes les 2 min = sortie éclair sans coût) ; corrigée (§6.1, §7). **Stratégies testées sur le papier** :
 
 | # | Stratégie | Domine ? | Pourquoi non |
 |---|---|---|---|
 | 1 | « Tout par la Trappe » | non | **1 clé / partie**, 6 plaques à **trouver**, descente **plus lente** chargé ; **scellable** |
 | 2 | « Tout par le Fourgon » | non | **90 s à tenir** ; police prévenue ; **20 s de fuite** attaquables |
-| 3 | « Tout par la Navette » | non | **gratuit mais connu** : la police **campe** |
-| 4 | Sortie éclair | non | **20 %**, peu d'XP |
+| 3 | « Tout par la Navette » | non | **connue** : la police **campe** ; **même commission** |
+| 4 | Sortie éclair | non | **20 %** sur **toutes** les filières, peu d'XP ; première navette à 5:00 |
 | 5 | Police : camper les aires | non | **24 aires** ; le passeur **choisit loin** de la police |
 
 **À mesurer** (critère d'acceptation, 96) : **moins d'un voleur sur quatre** parti **avant 20:00**. Au-delà : monter la commission **avant** de toucher au reste.
@@ -187,7 +192,7 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 | `AiresRDV.csv`, `GaragesPasseur.csv`, `SortiesVille.csv`, `Cabines.csv` 🆕 | positions sur la carte (24 / 6+6 / 3 / 12) | `T79` |
 | `Filieres.csv` 🆕 | 3 lignes : filière, canaux lus (`12`), prix, signalement | `T79` |
 | `Trappes.csv` 🆕 | 6 plaques, clé, scellé | `T82` |
-| `Signalements.csv` (+ `APPEL_PASSEUR`, `APPEL_CABINE`) | `11` §8 | `T79` |
+| `Signalements.csv` (+ `APPEL_PASSEUR` 0 s / 250 m, `APPEL_CABINE` 30 s / 20 m) | `11` §8 | `T79` |
 
 | N° | Tâche | Lire | Dépend |
 |---|---|---|---|

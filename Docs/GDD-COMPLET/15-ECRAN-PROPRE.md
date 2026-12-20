@@ -1,7 +1,7 @@
 # 15 — L'ÉCRAN PROPRE : LE MONDE D'ABORD, L'INFORMATION DANS LA MAIN (20/12/2026)
 
 > **Demande d'Ahrmad (20/12)** : « Le champ de vision du joueur ne doit pas être robotique : il doit être **graphiquement beau** et **pas chargé** de diverses informations. »
-> **Statut** : décidé par Claude en autonomie ; **gagne sur `11`, `12`, `13`** pour tout ce qui s'affiche (voir §6). Les chiffres sont des **hypothèses** à mesurer.
+> **Statut** : **validé par délégation d'Ahrmad le 20/12** ; **gagne sur `11`, `12`, `13`** pour tout ce qui s'affiche (voir §6). Les chiffres sont des **hypothèses** à mesurer.
 > **Légende** : ✅ existe dans le dépôt · 🟡 écrit dans une fiche · 🆕 proposé ici.
 > **Une franchise d'abord** : mes documents `11`, `12`, `13` **ajoutaient** des choses à l'écran (5 barres du spectre, pouls du lieu visible, « 3 icônes de détection »). **C'était trop.** Ce document les **retire de l'écran** et les met **dans le monde** ou **dans la main**.
 
@@ -32,7 +32,7 @@
 
 1. **Le monde d'abord.** En jeu normal, **90 % de l'image au moins** est le **monde** (§5).
 2. **Pas de minuterie permanente.** Un temps se **lit** : au **téléphone** en main, à un **panneau** (quai), au **moteur** qui approche. Jamais une **barre** collée à l'écran.
-3. **Un seul message à la fois** : une ligne courte, **4 s**, en haut au centre (le « flash info » texte ✅). Pas de pile de bandeaux.
+3. **Un seul message à la fois** : une ligne courte, **4 s**, en haut au centre (le « flash info » texte ✅). Pas de pile de bandeaux. Le message déjà construit « **REPÉRÉ : ce qui t'a trahi** » ✅ (17/12) **reste** : c'est un message d'**événement**, pas un affichage permanent.
 4. **L'interface se tait quand elle ne sert pas** : la vie et le bouclier **s'effacent** quand tout va bien (§3.1).
 5. **L'information se lit dans la main** : pour savoir, **le joueur sort un objet** (c'est un **geste**, donc un **choix** et un **risque** : il baisse l'arme, il est 👁 visible).
 
@@ -53,7 +53,7 @@
 
 | Information | **Où elle se lit** | Comment | Elle disparaît |
 |---|---|---|---|
-| **Spectre des 5 canaux** (`12` §3) | **le poignet** | **regarder le poignet** (maintenir une touche à fixer) : **4 petits segments** peints sur la montre du personnage | en **relâchant** |
+| **Spectre des 5 canaux** (`12` §3) | **le poignet** | **regarder le poignet** (maintenir une touche à fixer) : **5 petits segments** peints sur la montre du personnage (un par canal) | en **relâchant** |
 | **Fourgon, appel, temps d'attente** (`14`) | **le téléphone** | « Fourgon dans 0:42 » **sur l'écran du téléphone** en main | **rangé** ou **monté** |
 | **Horaire de la navette** (`14`) | **le panneau du quai** | un **objet du monde** qu'on **lit** | en s'éloignant |
 | **Carte** | **la carte papier** (touche M ✅) | le personnage la **déplie** (**sans pause** ✅) | **rangée** |
