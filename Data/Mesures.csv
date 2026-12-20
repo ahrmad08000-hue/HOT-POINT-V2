@@ -1,0 +1,21 @@
+Name,mode,camp,source,description
+DETTE_REMBOURSEE,SOMME,VOLEUR,T22,Dollars propres rendus au Parrain
+DETTE_SOLDEE,MAX,VOLEUR,T22,1 quand la dette est à zéro
+DOLLARS_EXTRAITS,SOMME,VOLEUR,T12,Dollars extraits (bilan de fin de partie)
+NOTORIETE,MAX,VOLEUR,T12,"Notoriété gardée, en % (après encaissement)"
+COUP_SANS_ALERTE,SOMME,VOLEUR,T12,Acte de Data/Experience.csv (feuille d'XP)
+POURSUITE_P3_3MIN,SOMME,VOLEUR,T26,Poursuite de 3 min au palier 3 ou plus
+GRAND_COUP,SOMME,VOLEUR,T26,"Grand coup réussi (yacht, musée, banque centrale…)"
+ALLIE_DELIVRE,SOMME,VOLEUR,T12,Acte de Data/Experience.csv (feuille d'XP)
+EXTRACTION_A_3,SOMME,VOLEUR,T26,Extraction à 3 ou 4 ensemble
+EXTRACTION_A_4,SOMME,VOLEUR,T26,Extraction d'une équipe de 4 au complet
+EVASION,SOMME,VOLEUR,T26,Chaleur ramenée à 0
+EVASION_P4,SOMME,VOLEUR,T12,Acte POLICE_SEMEE_P4 de la feuille d'XP
+EXTRACTIONS_SANS_ARRESTATION,SERIE,VOLEUR,T12,"Parties de suite terminées par une extraction, sans arrestation"
+CIVIL_SECOURU,SOMME,POLICE,T12,Acte de Data/Experience.csv (feuille d'XP)
+PARTIES_SANS_BAVURE,SERIE,POLICE,T31,Parties de suite sans bavure
+AFFAIRE_RESOLUE,SOMME,POLICE,T29,Scène relevée qui mène à une arrestation
+NIVEAU,MAX,TOUS,T12,Niveau de la carrière
+ALLIE_RELEVE,SOMME,POLICE,T12,Acte de Data/Experience.csv (feuille d'XP) : collègue relevé
+ARRESTATION_A_2,SOMME,POLICE,T31,Arrestation confirmée à 2 policiers ou plus
+ARRESTATION_NUMERO_1,SOMME,POLICE,T26,Arrestation du n° 1 des plus recherchés

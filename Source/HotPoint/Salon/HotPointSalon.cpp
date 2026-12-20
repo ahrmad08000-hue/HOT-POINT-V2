@@ -2,6 +2,7 @@
 
 #include "Salon/HotPointSalon.h"
 #include "Salon/HotPointLobby.h"
+#include "Carriere/HotPointCarriere.h"
 #include "Progression/HotPointProgression.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -787,6 +788,10 @@ void UHotPointSalon::ServeurProfilNeuf()
 	bApplique = false;
 	bProfilLu = true;
 	Message.Reset();
+	if (UHotPointCarriere* Carriere = GetOwner() ? GetOwner()->FindComponentByClass<UHotPointCarriere>() : nullptr)
+	{
+		Carriere->ServeurProfilNeuf(); // T12 : même profil, même sauvegarde
+	}
 }
 
 // ---- Sauvegarde (Narrative Pro) ----
@@ -852,6 +857,10 @@ bool UHotPointSalon::ServeurCharger()
 	{
 		ServeurProfilNeuf();
 		return false;
+	}
+	if (UHotPointCarriere* Carriere = Etat->FindComponentByClass<UHotPointCarriere>())
+	{
+		Carriere->ServeurProfilNeuf(); // une valeur par défaut n'est pas écrite dans la sauvegarde : on relit sur un profil vide
 	}
 	Sauvegarde->LoadActorFromRecord(Etat, Fichier->PlayerData.PlayerStateData);
 	// T01 (18/12) : la preuve, d'une partie à l'autre, que le profil écrit à la fin est relu
@@ -1158,6 +1167,14 @@ UHotPointSalon* UHotPointSalons::Assurer(APlayerState* Etat)
 		Salon->SetIsReplicated(true);
 		Salon->RegisterComponent();
 		Etat->AddInstanceComponent(Salon);
+	}
+	// T12 : la carrière, posée avant la lecture du profil (elle est dans la même sauvegarde)
+	if (!Etat->FindComponentByClass<UHotPointCarriere>())
+	{
+		UHotPointCarriere* Carriere = NewObject<UHotPointCarriere>(Etat, TEXT("CarriereHotPoint"));
+		Carriere->SetIsReplicated(true);
+		Carriere->RegisterComponent();
+		Etat->AddInstanceComponent(Carriere);
 	}
 	if (!Salon->EstProfilLu())
 	{

@@ -1,0 +1,9 @@
+Name,garde,perd,valeur,description
+NIVEAU,0,1,1,La carrière repart au niveau 1
+COMPETENCES,0,1,0,Compétences remises à zéro
+ARGENT,0,1,0,Argent sale et propre remis à zéro
+INSIGNE_LEGENDE,1,0,1,"Insigne de Légende visible, pour toujours"
+TITRE,1,0,1,Titre gardé
+TENUES,1,0,1,Tenues gardées
+SAC_PLACES,1,0,2,+2 emplacements de sac
+POINTS_COMPETENCE,1,0,1,+1 point de compétence par Légende gardée

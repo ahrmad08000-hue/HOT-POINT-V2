@@ -1,0 +1,14 @@
+Name,valeur,par_unite,pct_partie,plafond_partie,unite,description
+ARRESTATION_VIVANTE,20,0,0,100,,Arrestation vivante et confirmée
+AFFAIRE_RESOLUE,30,0,0,90,,Indices relevés qui mènent à l'arrestation
+CIVIL_SECOURU,5,0,0,25,,Civil secouru
+BUTIN_RENDU,0,0.01,0,20,dollars,1 point par 100 $ rendus ou scellés
+SOMMATION,2,0,0,10,,Sommation correcte avant la force
+PROCEDURE,5,0,0,15,,Entrée ou fouille avec mandat
+COLLEGUE_RELEVE,3,0,0,15,,Collègue relevé
+LIEU_GARDE,2,0,0,10,minute,Minute de garde d'un lieu sans cambriolage
+BAVURE_LEGERE,0,0,-5,0,,Entrer ou fouiller sans mandat ni flagrant délit : −5 % du mérite de la partie
+BAVURE,-5,0,-10,0,,Tirer sur un suspect à interpeller sans sommation : −10 % du mérite de la partie (et 5 points : sinon une bavure en début de partie ne coûterait rien)
+BAVURE_GRAVE,-15,0,-20,0,,Tirer sur un non-recherché ou frapper un menotté
+BAVURE_CIVIL,-30,0,-40,0,,Tirer sur un civil (grave × 2)
+RAPPORT_BAVURE,0,0,-25,0,,Deux bavures en 20 min : −25 % de plus

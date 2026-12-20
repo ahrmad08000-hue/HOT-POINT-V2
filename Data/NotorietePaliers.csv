@@ -1,0 +1,5 @@
+Name,nom,seuil_min_pct,temoin_s,menace_s,rabais_pct,tenue_precise,prime_visible,tableau_honneur,points_chauds_palier4,description
+INCONNU,Inconnu,0,0,0,0,0,0,0,0,Rien ne change
+REPERE,Repéré,25,-3,0,5,0,0,0,0,Les civils te reconnaissent plus vite ; petit rabais des contacts
+CRAINT,Craint,50,-3,-1,5,1,1,0,0,L'employé obéit plus vite ; tenue décrite avec précision ; prime visible
+LEGENDE_VIVANTE,Légende vivante,75,-3,-1,5,1,1,1,1,Tableau d'honneur ; un point chaud de plus au palier 4

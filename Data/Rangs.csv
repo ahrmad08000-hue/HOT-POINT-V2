@@ -1,0 +1,15 @@
+Name,camp,niveau_min,niveau_max,nom,description
+PETITE_MAIN,VOLEUR,1,4,Petite main,Personne ne te connaît
+VOYOU,VOLEUR,5,9,Voyou,Un nom de quartier
+CASSEUR,VOLEUR,10,14,Casseur,On commence à te craindre
+BRAQUEUR,VOLEUR,15,19,Braqueur,Tu fais les journaux
+CHEF_DE_COUP,VOLEUR,20,24,Chef de coup,Les autres te suivent
+CAID,VOLEUR,25,29,Caïd,Tu tiens un quartier
+PARRAIN,VOLEUR,30,30,Parrain / Marraine,Tu es au sommet
+GARDIEN,POLICE,1,4,Gardien,Tu apprends la rue
+BRIGADIER,POLICE,5,9,Brigadier,On te confie des scènes
+LIEUTENANT,POLICE,10,14,Lieutenant,Tu mènes l'enquête
+CAPITAINE,POLICE,15,19,Capitaine,Tu as ta brigade
+COMMANDANT,POLICE,20,24,Commandant,Les écrans de la ville sont à toi
+COMMISSAIRE,POLICE,25,29,Commissaire,Tu choisis tes missions
+DIVISIONNAIRE,POLICE,30,30,Divisionnaire,Toute la police te répond

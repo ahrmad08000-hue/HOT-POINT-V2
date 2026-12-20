@@ -1,0 +1,7 @@
+Name,nom,monnaie,cout,niveau_min,effet_rayon_pct,duree_min,description
+CLE_TORDUE,La Clé tordue,PROPRE,0,1,-15,10,"Une petite clé pliée, posée bien en vue"
+PLUME_NOIRE,La Plume noire,PROPRE,150,5,-15,10,Une plume peinte à l'encre
+OEIL_OUVERT,L'Œil ouvert,PROPRE,300,8,-15,10,Un œil dessiné d'un trait
+COEUR_VERRE,Le Cœur de verre,PROPRE,500,12,-15,10,Un éclat de verre taillé en cœur
+RENARD_ROUGE,Le Renard rouge,PROPRE,800,16,-15,10,Une tête de renard au pochoir
+COURONNE_FENDUE,La Couronne fendue,PROPRE,1500,25,-15,10,"Une couronne coupée en deux, en or"

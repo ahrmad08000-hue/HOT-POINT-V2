@@ -1,0 +1,7 @@
+Name,partie_gagnee,plan_reussi,titre_bilan,garde_recompense_plan,phrase
+VICTOIRE_PLEINE,1,1,Victoire pleine,1,Tout s'est passé comme prévu
+VICTOIRE_AMERE,1,0,Victoire amère,0,"Vous avez gagné, pas comme prévu"
+DEFAITE_HONORABLE,0,1,Défaite honorable,1,"Perdu, mais ton plan a marché"
+DEFAITE,0,0,Défaite,0,Rien ne s'est passé comme prévu
+VICTOIRE,1,-1,Victoire,0,"Sans plan, mais gagné"
+DEFAITE_SANS_PLAN,0,-1,Défaite,0,"Sans plan, et perdu"

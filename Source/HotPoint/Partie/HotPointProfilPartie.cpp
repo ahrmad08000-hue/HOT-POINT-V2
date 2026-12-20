@@ -1,5 +1,6 @@
 #include "Partie/HotPointProfilPartie.h"
 
+#include "Carriere/HotPointCarriere.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerState.h"
 #include "HotPoint.h"
@@ -108,6 +109,12 @@ void UHotPointProfilPartie::SurFeuilles(const TArray<FHotPointXpPartie>& Feuille
 		const FHotPointLigneBilan* L = B.Lignes.FindByPredicate([J](const FHotPointLigneBilan& X) { return X.Joueur == J; });
 		const int32 Dollars = L ? FMath::Max(L->DollarsGagnes, L->Dollars) : 0;
 		Salon->ServeurEcrireFinDePartie(F.Camp == EHotPointEquipe::Police, F.XpTotale, Dollars);
+		// T12 : la carrière après l'XP (le niveau a pu monter), puis tout est enregistré
+		if (UHotPointCarriere* Carriere = L ? UHotPointCarriere::De(J) : nullptr)
+		{
+			Carriere->ServeurFinDePartie(F, *L);
+			Salon->ServeurSauver();
+		}
 		Ecrits.Add(J);
 	}
 	UE_LOG(LogHotPoint, Display, TEXT("Profil : fin de partie écrite pour %d joueur(s)"), Ecrits.Num());
@@ -121,5 +128,15 @@ void UHotPointProfilPartie::SurMoment(EHotPointMomentPartie Ancien, EHotPointMom
 		XpDonnee.Reset();
 		Ecrits.Reset();
 		ProchainTour = -1.f;
+		if (const UHotPointPartie* P = UHotPointPartie::Get(this); P && EstServeur())
+		{
+			for (APlayerState* J : P->GetJoueurs())
+			{
+				if (UHotPointCarriere* Carriere = UHotPointCarriere::De(J))
+				{
+					Carriere->ServeurDebutPartie();
+				}
+			}
+		}
 	}
 }

@@ -1,0 +1,12 @@
+Name,camp,nom,histoire,bonus_type,bonus_valeur,bonus_parties,option_pression
+DETTE,VOLEUR,La Dette,Tu dois de l'argent à quelqu'un de dangereux.,ARGENT_SALE_PCT,10,3,DETTE_INTERET
+FORTUNE,VOLEUR,La Fortune,Tu veux sortir de la misère et avoir plus que les autres.,SAC_PLACES,1,0,
+RESPECT,VOLEUR,Le Respect,Tu veux que la ville connaisse ton nom.,NOTORIETE_PCT,5,0,
+FRISSON,VOLEUR,Le Frisson,Tu vis pour l'adrénaline des grands coups.,ENDURANCE_PCT,5,0,
+BANDE,VOLEUR,La Bande,Tu fais ça pour tes proches.,LIBERER_VITESSE_PCT,10,0,
+LIBERTE,VOLEUR,La Liberté,Ne jamais te faire prendre.,OUBLI_DUREE_PCT,-5,0,
+PROTEGER,POLICE,Protéger,Les civils passent avant tout.,MERITE_CIVILS_PCT,10,0,
+RESOUDRE,POLICE,Résoudre,Chaque scène raconte une histoire.,RELEVE_DUREE_PCT,-5,0,
+GRAVIR,POLICE,Gravir,Tu veux finir tout en haut.,MERITE_PCT,5,0,
+EQUIPE,POLICE,L'équipe,Personne ne reste derrière.,RELEVER_VITESSE_PCT,10,0,
+NUMERO_UN,POLICE,Le numéro un,Tu veux faire tomber le plus grand.,PRIME_PCT,5,0,

@@ -461,6 +461,16 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 - **Ajouter un ami** : taper `Nom#4821`, ou passer par le profil montré avec F2. L'autre doit **accepter** (pas d'ajout forcé). La liste d'amis dit qui est en ligne et dans quelle partie ; on peut **inviter** un ami dans son groupe (4 au plus) pour entrer en file ensemble, **bloquer** et **signaler**.
 - Tout cela est géré par **Nakama** (comptes, amis, groupes : `ARCHITECTURE.md` §4 et §7). Le jeu utilise les comptes, amis et groupes gérés par Nakama.
 
+### Carrière (GDD complet `01`, construite le 20/12, T12)
+
+- **Mobile** : chaque joueur choisit pourquoi il joue, un mobile par camp (6 pour le voleur, 5 pour le policier, `Data/Motivations.csv`). Chacun a **4 objectifs de vie** (`ObjectifsVie.csv`) : les trois premiers donnent de l'XP, le dernier **1 point de compétence**. Une récompense ne se touche qu'une fois.
+- **Changer de mobile** : au salon seulement ; gratuit la première fois, puis 300 $ propres ; les objectifs en cours repartent de zéro, les paliers atteints restent.
+- **Rangs** : un nom par tranche de niveaux, de Petite main à Parrain / Marraine, de Gardien à Divisionnaire (`Rangs.csv`, `Grades.csv`).
+- **Notoriété** (voleur, 0 à 100 %) : gagnée en jeu, **gardée seulement si on sort libre** ; arrêté, on perd ce qui est en jeu et 5 % de plus ; −1 % par jour réel sans jouer ; un plafond par partie et par source (`Notoriete.csv`, `NotorietePaliers.csv`). *Les gains en jeu seront branchés par T26.*
+- **Mérite** (policier) : gagné par les arrestations vivantes, les affaires, les civils secourus ; une bavure en retire toujours (`MeritePolice.csv`). *Gains en jeu : T31, T36.*
+- **Bilan** : victoire pleine, victoire amère, défaite honorable, défaite ; sans plan : victoire ou défaite simples (`Bilan.csv`). Le **journal** garde les 50 dernières parties, la liste des **rivaux** les 10 derniers.
+- Le serveur décide de tout ; seul le joueur reçoit sa carrière.
+
 ### Profil (version 1 complète)
 
 - Rempli **automatiquement** par le jeu à partir des actes du personnage. Le jeu enregistre les actes dès le début de la version 1 ; le profil n'a plus qu'à les montrer.

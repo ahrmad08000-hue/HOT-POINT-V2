@@ -1,0 +1,11 @@
+Name,valeur,description
+mobile_changements_gratuits,1,"Changements de mobile gratuits après le premier choix, par carrière (GDD 01 §2)"
+mobile_change_cout_propre,300,Ensuite : coût d'un changement de mobile [$ propres] (hypothèse : le prix d'une petite voiture ; les objectifs en cours repartent de zéro)
+notoriete_usure_pct_jour,1,Notoriété perdue par jour réel sans jouer [%] (GDD 01 §5)
+journal_lignes_max,50,Lignes gardées au journal de carrière (les plus anciennes partent)
+journal_faits_max,3,Faits marquants gardés par ligne de journal
+rivaux_max,10,Rivaux gardés (le plus ancien part)
+legende_partir_min,3,Palier de Légende à partir duquel « Partir et revenir » est offert (GDD 01 §4.2 ; branché par T22)
+medaille_merite,1000,Mérite par palier de Médaille d'honneur après le niveau 30 (hypothèse : environ 12 bonnes parties ; branché par T36)
+dette_pct_jour,1,Mobile La Dette : la dette monte de ce pourcentage par jour réel (validé le 20/12 ; branché par T22)
+dette_plafond_pct,25,… sans jamais dépasser ce pourcentage en plus

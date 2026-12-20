@@ -7,6 +7,7 @@
 //   - Au bilan (les feuilles d'XP calculées) : chacun reçoit dans son profil son XP de la partie (niveau recalculé) et son argent :
 //     voleur, ce qu'il a extrait (argent sale) ; policier, ce qu'il a saisi (argent propre gagné en service, GD §7), renfort compris.
 //     Enregistré tout de suite (sauvegarde du salon). Une seule écriture par joueur et par partie.
+//   - T12 (20/12) : la carrière (UHotPointCarriere) reçoit aussi le bilan : fortune, mesures du mobile, mérite, journal.
 // Le client n'envoie rien : tout vient du compteur et des feuilles du serveur.
 
 #pragma once

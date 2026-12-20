@@ -1,0 +1,13 @@
+Name,valeur_pct,par_unite_pct,plafond_partie_pct,immediat,unite,description
+EXTRACTION,0,0.001,10,0,dollars,1 % par 1 000 $ extraits (plafond : hypothèse)
+GRAND_COUP,5,1,10,0,rang du lieu (0 à 5),+5 à +10 % selon le lieu
+COUP_SANS_ALERTE,2,0,6,0,,+2 % par coup sans alerte
+POURSUITE,3,0,6,0,,Poursuite de plus de 2 min au palier 3 ou 4
+EVASION,3,0,6,0,,Chaleur ramenée à 0 après le palier 3 ou 4
+PRIME,0,0.001,5,0,dollars de prime,"+1 % par 1 000 $ de prime sur sa tête, une fois par partie"
+SIGNATURE,1,0,3,0,,+1 % par coup signé
+RICHESSE,0.5,0,0.5,0,,Signes extérieurs de richesse portés
+RIVAL_BATTU,3,0,3,0,,Un rival battu
+PLAN,0,1,10,0,points de %,Prime d'un Plan réussi (Data/Plans.csv)
+TRAHISON,2,0,2,1,,"Allié trahi : le nom circule, l'étiquette « traître » reste au profil"
+ARRESTATION,-5,0,5,1,,"Arrêté : perdu sur la notoriété gardée, en plus de tout ce qui n'était pas encaissé"
