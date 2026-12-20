@@ -12,7 +12,7 @@ Jeu multijoueur Unreal Engine (C++ d'abord, Blueprints en complément) : **7 vol
 | 4 | `TASKS/_JOURNAL.md`, puis `TASKS/CONSIGNE.md` | où on en est, au jour le jour ; comment les sessions travaillent |
 | 5 | `TASKS/_INDEX.md` | les fiches de travail vivantes |
 | 6 | `TASKS/PRODUCTION-AAA/LISEZMOI.md`, puis `90_ORDRE-DE-CONSTRUCTION.md` | le plan complet du jeu, jalons J1 à J5 |
-| 7 | `Docs/GDD-COMPLET/00-LISEZMOI.md`, puis `TASKS/GDD-COMPLET-VAGUES.md` | le GDD complet du 19/12 (14 documents, propositions) et ses tâches T12 à T78 |
+| 7 | `Docs/GDD-COMPLET/00-LISEZMOI.md`, puis `TASKS/GDD-COMPLET-VAGUES.md` | le GDD complet du 19/12 (17 documents, propositions) et ses tâches T12 à T91 |
 
 Références à lire **par section seulement** : `GAME_DESIGN.md` (les règles du jeu, 147 Ko : `grep -n "^## " GAME_DESIGN.md`, puis la seule section utile), `STYLE.md` (visuel), `ARCHITECTURE.md` (technique), `PROCEDURE.md` (étapes du créateur). En cas de contradiction : `GAME_DESIGN.md`, puis `STYLE.md` et `ARCHITECTURE.md`, puis les fiches.
 

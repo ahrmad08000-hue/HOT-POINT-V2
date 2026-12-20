@@ -16,7 +16,8 @@ Qu'une session Claude Code puisse **tout construire** de ce que le GDD complet a
 
 ## Fichiers autorisés
 
-- `Docs/GDD-COMPLET/` (14 documents, `00` à `13`)
+- `Docs/GDD-COMPLET/` (17 documents, `00` à `16`)
+- `TASKS/DEMARRAGE-GDD.md`
 - `TASKS/T58-gdd-complet.md`, `TASKS/GDD-COMPLET-VAGUES.md`, `TASKS/_INDEX.md`, `TASKS/_JOURNAL.md` (une ligne)
 - `README.md` et `CLAUDE.md` : un renvoi chacun, rien d'autre
 
@@ -33,14 +34,14 @@ Qu'une session Claude Code puisse **tout construire** de ce que le GDD complet a
 
 ## Critères de fin (tous obligatoires)
 
-- [x] Les 14 documents sont dans le dépôt, renvois entre documents vérifiés par script (0 renvoi cassé)
+- [x] Les 17 documents sont dans le dépôt, renvois entre documents vérifiés par script (0 renvoi cassé)
 - [x] Les 10 points validés le 19/12 sont marqués « validé » dans `00`, `06`, `07`, `08`, `09`, `10`
 - [ ] Chaque document est relu par Ahrmad (« validé » ou changements), puis fusionné dans `GAME_DESIGN.md` (`07` §8)
 - [ ] `08` R14 (ménage) et R15 (zone du point chaud) appliqués (T59, T63)
 
 ## Rapport de l'agent (10 lignes maximum)
 
-- Fait : GDD complet en 14 documents (`00` à `13`), 67 tâches T12 à T78, 15 contradictions reconstruites (`08`), système « Signature » (`12`).
+- Fait : GDD complet en 17 documents (`00` à `16`), 80 tâches T12 à T91, 15 contradictions reconstruites (`08`), système « Signature » (`12`).
 - Preuve : renvois vérifiés par script ; sources web citées dans `09` et `11` §9.
 - Reste : relecture et « validé » d'Ahrmad ; 3 questions ouvertes (`13` §9) ; tout le code (rien n'est construit).
 - Risques : tous les chiffres sont des hypothèses non mesurées (`balance-check` : NOT ASSESSED). Le dépôt est affiché **public** sur GitHub alors que le README dit « privé » : à vérifier par Ahrmad (`AGENTS.md` §7).

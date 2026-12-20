@@ -1,4 +1,4 @@
-# GDD complet (19/12) — les vagues de tâches T12 à T78
+# GDD complet (19/12) — les vagues de tâches T12 à T91
 
 > Fiche d'entrée pour Claude Code. Source : `Docs/GDD-COMPLET/07-MANQUE-ET-TACHES.md` (colonnes **Skills**, **Essai**, **Asset** complètes là-bas). Commencer par `Docs/GDD-COMPLET/00-LISEZMOI.md`. Dans la colonne « Lire », `01` à `13` sont les documents de `Docs/GDD-COMPLET/` (ex. `09` = `09-ACCES-CLES-SERRURES.md`).
 
@@ -101,7 +101,7 @@
 | T63 | Écrire dans `GAME_DESIGN.md` | `11` §1.3, §4.1, `08` R15 | T58 |
 | T64 | Construire le radar du voleur | `11` §4.1 | T21, T63 |
 | T65 | Signature : données et composant serveur | `12` §4, §12-13 | T14 |
-| T66 | Spectre à l'écran | `12` §3 | T65 |
+| T66 | Spectre : donnée au propriétaire (affichage = T87) | `12` §3 | T65 |
 | T67 | Recoupement croisé | `12` §7 | T34, T65 |
 | T68 | Masques | `12` §6 | T65 |
 | T69 | Pouls du lieu | `12` §9, `TASKS/PRODUCTION-AAA/04_lieux-securites-butin.md` | T65, T54 |
@@ -113,7 +113,25 @@
 | T75 | Événements de ville | `13` §7 | T65, T68 |
 | T76 | Vigilance du quartier | `13` §4 n° 17-18, §5 | T21, T43 |
 | T77 | Spectateur retardé | `13` §4 n° 16 | — |
-| T78 | Lisibilité | `13` §4 n° 23 | T66 |
+| T78 | Lisibilité (remplacée par T86) | `15` §5 | T66 |
+
+### Vague H — Sortir à tout moment et écran propre (T79 à T91, `14` `15`) — couche 2
+
+| N° | Tâche | Lire | Dépend |
+|---|---|---|---|
+| T79 | Données de sortie (CSV, aires, garages, cabines) | `14` §7, §11 | T14, T65 |
+| T80 | Fourgon : appel, route, arrivée, attente | `14` §2-3 | T79, T45 |
+| T81 | Montée, fuite, arrêt par la police, passagers clandestins | `14` §4-5 | T80 |
+| T82 | Trappe et clé de trappe | `14` §6.2 | T79, T48 |
+| T83 | Navette (remplace les départs fixes) | `14` §6.1 | T79 |
+| T84 | Cabines et émission d'appel | `14` §3 | T65, T80 |
+| T85 | Essais d'extraction | `14` §10-11 | T80 à T84 |
+| T86 | Règle d'écran et essai de couverture | `15` §5 | — |
+| T87 | Poignet (spectre) ; remplace T66 à l'écran | `15` §3.2 | T65, T86 |
+| T88 | Téléphone (appel, minuterie) | `15` §3.2 | T80, T86 |
+| T89 | Carte papier, boussole et mini-carte discrètes | `15` §3.1 | T86 |
+| T90 | Appareils en main | `15` §3.3 | T61, T62 |
+| T91 | Révélation par le niveau (tableau à valider) | `16` §5 | T86 |
 
 ### Vague E — Essai
 

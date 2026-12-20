@@ -46,7 +46,7 @@
 
 `graphify query "<mots>"` avant de chercher ✅ (règle du dépôt) ; après un changement : `graphify extract . --code-only --no-gitignore`.
 
-## 3. Les tâches (T12 à T78)
+## 3. Les tâches (T12 à T91)
 
 **Skills** : le `CLAUDE.md` impose d'**ouvrir** les `SKILL.md` utiles (1 à 3 par tâche) et de n'annoncer que ceux **lus** en entier. Colonne « Skills » = ceux conseillés.
 **Dépend** : à finir **avant**. **Essai** : l'essai automatique minimal. **Asset** : 🎨 = 3 choix notés sur 20 d'abord.
@@ -136,7 +136,7 @@
 | **T63** | **Écrire dans `GAME_DESIGN.md`** : zone du point chaud **dès le palier 1** (`08` R15), statut « recherché » et arme sortie (`11` §2), **radar du voleur** (idée d'Ahrmad du 15/11) | `11` §1.3, §4.1, `08` R15 | — | T58 | relecture : §5 et §8 d'accord avec `Chaleur.csv` | — |
 | **T64** | **Construire le radar du voleur** (niveau 15, 2 500 $ sale, 150 m, 20 s, « Brouillage détecté » côté police) d'après `TASKS/PRODUCTION-AAA/05_voleur-economie.md` B7 et `03_chaleur-police.md` R11 | `11` §4.1 | `ue-networking-replication`, `ue-gameplay-framework` | T21, T63 | 1 par groupe / 2 min ; signalement `RADAR` ✅ reçu ; perdu à la mort / arrestation ; réseau | 🎨 icône |
 | **T65** | **Signature : données et composant serveur** : `Canaux`, `Emissions`, `Masques`, `Detecteurs`, `Eveil` ; calcul **à la demande**, jamais à chaque image | `12` §4, §12-13 | `ue-data-assets-tables`, `ue-networking-replication` | T14 | la table donne les chiffres du CSV ; aucune valeur en dur | — |
-| **T66** | **Spectre à l'écran** (5 canaux, **propriétaire seulement**) | `12` §3 | `ue-ui-umg-slate`, `ue-networking-replication` | T65 | `COND_OwnerOnly` : l'autre camp **ne reçoit rien** ; réseau ; captures 16:9 et 21:9 | 🎨 icônes des 5 canaux |
+| **T66** | **(remplacée par T87)** Spectre : **donnée** à répliquer au **propriétaire seulement** ; l'affichage est au **poignet** | `12` §3, `15` §3.2 | `ue-networking-replication` | T65 | `COND_OwnerOnly` : l'autre camp **ne reçoit rien** ; réseau ; captures 16:9 et 21:9 | 🎨 icônes des 5 canaux |
 | **T67** | **Recoupement croisé** dans le central (2 canaux −50 %, 3 canaux −65 %) | `12` §7 | `ue-gameplay-framework` | T34, T65 | 2 canaux → −50 % ; jamais la position exacte (hors traque palier 4) | — |
 | **T68** | **Masques** : météo, heure, zones | `12` §6 | `ue-gameplay-framework` | T65 | brouillard : 👁 −2 ; orage : 🔊 −2 | — |
 | **T69** | **Pouls du lieu** : CALME → VERROUILLÉ, **branché** sur les états des lieux existants | `12` §9, `TASKS/PRODUCTION-AAA/04_lieux-securites-butin.md` | `ue-gameplay-framework`, `ue-world-level-streaming` | T65, T54 | un lieu verrouillé garde **3 voies** au moins ; réseau | — |
@@ -148,7 +148,27 @@
 | **T75** | **Événements de ville** (5 types, 3 par partie) | `13` §7 | `ue-gameplay-framework` | T65, T68 | tirage au hasard, annoncé à tous | 🎨 sons |
 | **T76** | **Vigilance du quartier** et **commandes du Receleur** | `13` §4 n° 17-18, §5 | `ue-data-assets-tables` | T21, T43 | 3 braquages en 10 min → délai des témoins 15 s → 8 s ; commande ×1,3 | — |
 | **T77** | **Spectateur retardé** (10 s, sans son des alliés) | `13` §4 n° 16 | `ue-networking-replication` | — | le spectateur n'a **aucune** donnée en direct | — |
-| **T78** | **Lisibilité** : 3 icônes de détection au plus + le spectre (`05` §15) | `13` §4 n° 23 | `ue-ui-umg-slate` | T66 | captures 16:9 et 21:9 regardées | — |
+| **T78** | **(remplacée par T86)** Lisibilité : règle de couverture d'écran | `15` §5 | `ue-ui-umg-slate` | T66 | captures 16:9 et 21:9 regardées | — |
+
+### Vague H — Sortir à tout moment et écran propre (T79 à T91, `14` `15` `16`)
+
+> Ajoutée le 20/12 à la demande d'Ahrmad (« point 9 oui, par où et comment ? » et « écran pas chargé »). **Dépend** de la vague G (Signature `T65`). **Aucune tâche n'ajoute un mur.** Chiffres = **hypothèses** (`Data/Extraction.csv`). **Couche 2** de l'ordre de construction (`16`) : **pas avant la porte 1**.
+
+| N° | Tâche | Lire | Skills | Dépend | Essai | Asset |
+|---|---|---|---|---|---|---|
+| **T79** | **Données de sortie** : `Extraction.csv`, `AiresRDV.csv`, `GaragesPasseur.csv`, `SortiesVille.csv`, `Cabines.csv`, `Filieres.csv` ; signalements `APPEL_PASSEUR`, `APPEL_CABINE` | `14` §7, §11 | `ue-data-assets-tables` | T14, T65 | aucune valeur en dur | — |
+| **T80** | **Fourgon** : appel, route dans la ville, arrivée, attente, « change de coin » | `14` §2-3 | `ue-ai-navigation`, `ue-networking-replication` | T79, T45 | réseau 100 ms / 1 % ; l'appelant jamais localisé par la police | 🎨 modèle du fourgon |
+| **T81** | **Montée, fuite 20 s, arrêt par la police, passagers clandestins** | `14` §4-5 | `ue-networking-replication`, `ue-gameplay-framework` | T80 | fourgon arrêté : passagers et sacs déposés **une seule fois**, aucun sac dupliqué | — |
+| **T82** | **Trappe** et `CLE_TRAPPE` (descente selon la charge, scellé) | `14` §6.2, `09` §12 | `ue-gameplay-framework` | T79, T48 | clé à usage unique ; descente = 20 s + 5 s par palier | 🎨 plaque, clé |
+| **T83** | **Navette** : 3 quais, horaires, panneaux, dernier convoi (remplace les départs fixes) | `14` §6.1, §7 | `ue-gameplay-framework` | T79 | horaires lisibles au quai ; aucune minuterie d'écran | 🎨 panneau d'horaires |
+| **T84** | **Cabines** et émission d'appel | `14` §3 | `ue-gameplay-framework` | T65, T80 | cabine : aucune lecture du goniomètre ; téléphone : lecture 60 m | 🎨 cabine |
+| **T85** | **Essais d'extraction** (réseau 100 ms / 1 %) | `14` §10-11 | `ue-networking-replication` | T80 à T84 | **moins d'un voleur sur quatre** parti avant 20:00 ; aucun voleur perdu si déconnexion en montant | — |
+| **T86** | **Règle d'écran** : opacité au repos, effacement, message unique, **essai de couverture** 16:9 et 21:9 | `15` §2, §3.1, §5 | `ue-ui-umg-slate` | — | ≤ 10 % (jeu normal), ≤ 18 % (combat) ; captures regardées | — |
+| **T87** | **Poignet** (spectre, pouls en chiffre) ; remplace `T66` à l'écran | `15` §3.2, `12` §3 | `ue-ui-umg-slate`, `ue-networking-replication` | T65, T86 | `COND_OwnerOnly` : l'autre camp **ne reçoit rien** | 🎨 montre |
+| **T88** | **Téléphone** (appel, minuterie du fourgon) | `15` §3.2, `14` §3 | `ue-ui-umg-slate` | T80, T86 | minuterie visible **seulement** téléphone en main | 🎨 téléphone |
+| **T89** | **Carte papier**, **boussole et mini-carte** qui s'estompent | `15` §3.1-3.2 | `ue-ui-umg-slate` | T86 | M ouvre sans pause ✅ ; fondu à l'arrêt | 🎨 carte papier |
+| **T90** | **Appareils en main** (modèles, petits écrans peints) | `15` §3.3, `11` §3-4 | `ue-ui-umg-slate`, `ue-materials-rendering` | T61, T62 | aucun appareil ne colle un rectangle à l'écran ; captures regardées | 🎨 6 appareils |
+| **T91** | **Révélation par le niveau** : tableau « niveau → ce qui apparaît » (canaux, détecteurs, filières, panneaux) à écrire dans `06` **pour validation** | `16` §2 n° 2, §5 | `ue-ui-umg-slate` | T86 | Ahrmad valide le tableau ; un nouveau joueur ne voit que vie, arme, butin, chaleur | — |
 
 ### Vague E — Essai
 
@@ -262,6 +282,6 @@ Règle de départage (`08` §0) : (1) la décision datée d'Ahrmad la plus réce
 | `11` Détection | `GAME_DESIGN.md` §5 (zone dès le palier 1, `08` R15), §6 « À terre ! », §8 (recherché) ; `Data/Signalements.csv`, `Detecteurs.csv`, `Boutique.csv` |
 | `12` Signature | `ARCHITECTURE.md` (composant de Signature, une base par système, §5) ; `Data/Canaux.csv`, `Emissions.csv`, `Masques.csv`, `Eveil.csv` |
 | `13` Fabriquer, équiper | `GAME_DESIGN.md` (objets, mods vissables, Récit) ; `Data/Combinaisons.csv`, `Recettes.csv`, `Armes_Mods.csv`, `Evenements.csv` |
-| `07` Tâches | `TASKS/_INDEX.md` (T12 à T78) ; `TASKS/_JOURNAL.md` (une ligne) |
+| `07` Tâches | `TASKS/_INDEX.md` (T12 à T91) ; `TASKS/_JOURNAL.md` (une ligne) |
 
 Le document `claude/GDD-POINT-CHAUD.md` du Projet reçoit une **note** : « GDD complet du 19/12 : voir `claude/GDD-COMPLET/` ».

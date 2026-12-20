@@ -33,7 +33,7 @@
 
 ## 3. Le spectre personnel (ce que le joueur voit)
 
-Sous l'icône « **ce qui me trahit** » ✅, **cinq petits segments** : 🔊 👁 〰 🔥 📡, chacun de **0 à 3 barres**. Ils montrent **ce que tu émets maintenant** (pas si quelqu'un te lit).
+**Au poignet, à la demande** (`15` §3.2 : **rien en permanence à l'écran**) : en **regardant sa montre** (touche à fixer, `ue-input-system`), **cinq petits segments** peints : 🔊 👁 〰 🔥 📡, chacun de **0 à 3 barres**. Ils montrent **ce que tu émets maintenant** (pas si quelqu'un te lit). Regarder la montre **baisse l'arme** et **se voit** (👁) : la lecture a un **prix**.
 
 | Ce que tu fais | Ce que tu vois |
 |---|---|
@@ -144,7 +144,7 @@ Les **dispositifs d'un lieu** se **voient** déjà ✅ (`Dispositifs.csv` : colo
 
 ## 9. Le pouls du lieu : de CALME à VERROUILLÉ (d'après le passage furtif → bruyant de *Payday*)
 
-Chaque **lieu** (les 13 grands ✅ et les lieux N2 et N3 ✅) a une jauge **Éveil** (0 à 100), le **pouls** du lieu. Elle **monte** quand une **émission** (§4) est **lue par un garde, une caméra ou un employé** du lieu ; elle **redescend** de **1 point par seconde** quand tout est calme. **Visible** du voleur sur place (un petit **pouls** discret) ; **jamais** de la police.
+Chaque **lieu** (les 13 grands ✅ et les lieux N2 et N3 ✅) a une jauge **Éveil** (0 à 100), le **pouls** du lieu. Elle **monte** quand une **émission** (§4) est **lue par un garde, une caméra ou un employé** du lieu ; elle **redescend** de **1 point par seconde** quand tout est calme. **Il se lit dans le monde** (`15` §3.2) : gardes plus nerveux, lumières, battement sourd ; le **chiffre exact** est **au poignet** ; **jamais** montré à la police.
 
 | État | Éveil | Ce que fait le lieu | Lien |
 |---|---|---|---|
@@ -212,4 +212,4 @@ Chaque **lieu** (les 13 grands ✅ et les lieux N2 et N3 ✅) a une jauge **Éve
 
 **Skills à ouvrir par Claude Code avant de coder** (règle du dépôt, `CLAUDE.md`) : `ue-networking` (+ `ue-networking-replication`) ; `ue-gameplay-framework` ; `ue-data-assets-tables` ; `balance-check`. *Je n'en annonce aucun comme utilisé ici : seul `balance-check` l'a été (`11` §6).*
 
-**Tâches** (`07` §3, vague G) : `T65` données et composant (étape 1) · `T66` spectre à l'écran (étape 2) · `T61` détecteurs de la police et `T62` échelle du voleur (étape 3, voir `11` §8) · `T67` recoupement (étape 4) · `T68` masques (étape 5) · `T69` pouls du lieu (étape 6) · `T70` essai global.
+**Tâches** (`07` §3, vague G) : `T65` données et composant (étape 1) · `T87` spectre au poignet (étape 2, remplace `T66` : `15`) · `T61` détecteurs de la police et `T62` échelle du voleur (étape 3, voir `11` §8) · `T67` recoupement (étape 4) · `T68` masques (étape 5) · `T69` pouls du lieu (étape 6) · `T70` essai global.

@@ -172,7 +172,7 @@ Le radar du niveau 15 est la **marche 7**. Avant : rien. Je construis **6 marche
 | Marche | Niveau | Outil | Ce qu'il donne | Émet ? | Prix | État |
 |---|---|---|---|---|---|---|
 | 1 | **1** | **Écoute attentive** (maintenir une touche) | portée d'écoute **+50 %** ; direction ±20° (`02` §2.2 : **même règle que le policier**) ; **ni courir ni tirer** pendant ce temps | non | gratuit | 🆕 |
-| 2 | **3** | **Voir ce qui me trahit** (écran) | icônes de ce qui te trahit ; **ton point chaud** ✅ | non | gratuit | ✅ |
+| 2 | **3** | **Voir ce qui me trahit** (**poignet**, `15` §3.2) | le spectre de ce qui te trahit ; **ton point chaud** ✅ | non | gratuit | ✅ |
 | 3 | **5** | **Jumelles** | zoom ; **voit les dispositifs** à 60 m ✅🟡 ; 🆕 reconnaît le **grade** et le **chien** d'un policier à 60 m | non | 160 P | 🟡 |
 | 4 | **7** | **Scanner radio** | lit les **appels** de la police avec **30 s de retard** (`03` §I) : « Vu », « Je poursuis », « Barrage ici »… : **où la police va** | non | 300 S | 🟡 |
 | 5 | **9** | **Détecteur d'ondes** 🆕 | **passif** : direction (**8 secteurs**) et **distance en 3 bandes** (< 25 m, < 60 m, < 120 m) de toute **émission de police** : appel radio, drone, sonde, goniomètre en lecture. **Rien entre deux émissions.** Batterie : **3 min d'écoute** au total | **non** | 450 S | 🆕 |

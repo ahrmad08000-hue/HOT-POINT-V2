@@ -138,7 +138,7 @@ Chaque rôle d'équipe (`04` §1.4) reçoit **trois idées de kit**, **jamais ob
 | 20 | Des **mutateurs** de partie (nuit noire…) ? | **À te demander** (identité du jeu) | change la **promesse** | §9 Q20 |
 | 21 | Y a-t-il un **récit** de fin de partie ? | **Oui : « Le Récit du coup »** | on **apprend** le système ; on **raconte** | §6 |
 | 22 | Les **rivalités** (même policier) ? | **Oui, dans le Récit seulement** : « Némésis » | pas d'effet de jeu : **mémoire** | §6 |
-| 23 | Trop de détecteurs = écran illisible ? | **3 icônes de détection au plus** à l'écran + le spectre | lisibilité (`05` §15) | `T78` |
+| 23 | Trop de détecteurs = écran illisible ? | **aucune icône de détection permanente** : le spectre est **au poignet**, les appareils **en main** (`15`) | écran propre (demande d'Ahrmad 20/12) | `T86` |
 | 24 | Les nouveaux détecteurs coûtent-ils cher en calcul ? | **Événementiel** : on calcule **quand on lit** | 14 joueurs + IA + circulation | `12` §13 |
 | 25 | Les détecteurs permettent-ils la **triche** ? | **Non** : le **serveur décide** ; le client **ne reçoit** que le **signalement** (zone approximative), jamais une position exacte | règle absolue du dépôt | `12` §5 |
 | 26 | Les nouveaux **sons** ? | **12 sons** (tic de sonde, bip de radar, drone, capteur…) ; **aucune voix** ✅ | 3 choix notés sur 20 avant de créer | §8 |
@@ -211,6 +211,6 @@ Au **salon** (`05` P8), le **Receleur** affiche **2 commandes** pour la prochain
 | `Evenements.csv` 🆕 | §7 | `T75` |
 | `Vigilance.csv`, `Commandes.csv` 🆕 | §4 n° 17, 18, §5 | `T76` |
 | Spectateur retardé 🆕 | §4 n° 16 | `T77` |
-| 3 icônes de détection au plus, `05` §15 🆕 | §4 n° 23 | `T78` |
+| Aucune icône de détection permanente (`15`) 🆕 | §4 n° 23 | `T86` |
 
 **Essai réseau** (100 ms / 1 %) à **chacun** : serveur décide, client affiche. Détail des tâches : `07` §3 (vague G).

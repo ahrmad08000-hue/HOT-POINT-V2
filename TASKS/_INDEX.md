@@ -17,7 +17,7 @@
 | `DIRECTION-SONORE.md`, `RECHERCHE-musique-1511.md` | musique et bruitages | sons en partie faits, rien de branché |
 | `ASSETS-A-FOURNIR.md` | assets demandés au créateur | attend ses choix |
 | `IDEES-CREATEUR-1511-pour-le-QG.md` | idées du créateur à faire écrire par le QG | à transmettre |
-| `T58-gdd-complet.md`, `GDD-COMPLET-VAGUES.md` | GDD complet du 19/12 (`Docs/GDD-COMPLET/`, 14 documents) et ses tâches T12 à T78 | documents déposés ; 10 points validés ; le reste attend le « validé » du créateur |
+| `T58-gdd-complet.md`, `GDD-COMPLET-VAGUES.md` | GDD complet du 19/12 (`Docs/GDD-COMPLET/`, 17 documents, `00` à `16`) et ses tâches T12 à T91 ; démarrage : `DEMARRAGE-GDD.md` | documents déposés ; 10 points validés ; le reste attend le « validé » du créateur |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 
 Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.
