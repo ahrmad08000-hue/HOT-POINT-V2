@@ -2,6 +2,9 @@
 
 #include "Ville/Commerces/HotPointCommerce.h"
 
+#include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
+
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -1021,7 +1024,9 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 			return;
 		}
 		// 6 s tenu : il ouvre le coffre et vide la recette dans le sac du bandit (la « clé » du QG, A9 ; voir la fiche, décision S13)
-		if (!bCleDonnee && Maintenant - DebutMenaceS >= Ligne.menace_s && Employe->EstPresent())
+		// T26 : un voleur craint est obéi plus vite
+		const HotPointCarriereTables::FPalierNotoriete* Connu = UHotPointCarriere::PalierDe(MenacePar);
+		if (!bCleDonnee && Maintenant - DebutMenaceS >= FMath::Max(1.f, Ligne.menace_s + (Connu ? Connu->MenaceS : 0.f)) && Employe->EstPresent())
 		{
 			bCleDonnee = true;
 			HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::ButinPorte, MenacePar, Employe, Employe->GetActorLocation(), TEXT("MENACE_EMPLOYE_CLE"));

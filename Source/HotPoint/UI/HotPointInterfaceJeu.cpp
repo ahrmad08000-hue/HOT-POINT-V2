@@ -1331,6 +1331,15 @@ bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
 			const HotPointCarriereTables::FPlan* Plan = HotPointCarriereTables::Plans().FindByPredicate([Carriere](const HotPointCarriereTables::FPlan& X) { return X.Nom == Carriere->GetDernierPlan(); });
 			Etat.FinLigne2 += FString(TEXT("   ·   ")) + (Carriere->GetDernierVerdict() > 0 ? TEXT("PLAN RÉUSSI") : TEXT("PLAN RATÉ")) + (Plan ? TEXT(" : ") + Plan->NomAffiche : FString());
 		}
+		// T26 : ce que sa notoriété gardée a bougé dans cette partie
+		if (const UHotPointCarriere* Carriere = UHotPointCarriere::De(PC->PlayerState); Carriere && Carriere->GetJournal().Num() > 0 && !Carriere->GetJournal().Last().bPolice && FMath::Abs(Carriere->GetJournal().Last().Renom) >= 0.1f)
+		{
+			Etat.FinLigne2 += FString::Printf(TEXT("   ·   NOTORIÉTÉ %+.1f %%"), Carriere->GetJournal().Last().Renom).Replace(TEXT("."), TEXT(","));
+		}
+		// T01 (06.8) : son XP, calculée par le serveur et envoyée à lui seul (AHotPointProgressionJoueur) ; le profil l'a déjà enregistrée
+		Etat.FinLigne3.Reset();
+		for (TActorIterator<AHotPointProgressionJoueur> It(GetWorld()); It; ++It)
+		{
 			if (It->GetOwner() == PC && It->AFeuille())
 			{
 				const FHotPointXpPartie& F = It->GetFeuille();

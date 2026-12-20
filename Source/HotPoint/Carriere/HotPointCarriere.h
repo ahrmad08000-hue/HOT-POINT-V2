@@ -14,6 +14,7 @@
 #include "HotPointCarriere.generated.h"
 
 class UHotPointSalon;
+namespace HotPointCarriereTables { struct FPalierNotoriete; }
 struct FHotPointXpPartie;
 struct FHotPointLigneBilan;
 
@@ -184,6 +185,12 @@ public:
 	void DemanderRembourser(int32 Dollars);
 	/** « Partir et revenir » (GDD 01 §4.2) : le voleur repart du niveau 1 */
 	void DemanderPartir();
+	/** T26 : E tenue (ou lâchée) sur un lieu qu'il vient de voler : laisser sa marque */
+	void DemanderSigner(bool bTenir);
+	/** T26 : il se tient dans un lieu volé par lui, pas encore signé */
+	bool PeutSigner() const { return bSignable; }
+	/** T26 : ce que sa notoriété gardée change pour lui (nul : pas de carrière) */
+	static const HotPointCarriereTables::FPalierNotoriete* PalierDe(const AActor* PionOuEtat);
 	/** Choisir son plan avant de partir (aucun : NAME_None), avec l'objet visé s'il en faut un */
 	void DemanderPlan(FName NomPlan, FName NomCible);
 
@@ -196,12 +203,14 @@ public:
 	bool ServeurPartirEtRevenir(FString* Raison = nullptr);
 	bool ServeurChoisirPlan(FName NomPlan, FName NomCible, FString* Raison = nullptr);
 	void ServeurAjouterVitrine(FName Objet);
+	void ServeurDefinirSignable(bool bOui) { bSignable = bOui; }
 	/** Une source de Data/Notoriete.csv, bornée par partie ; rend ce qui a compté [%] */
 	float ServeurNoterNotoriete(FName Source, float Valeur = 1.f);
 	/** Une source de Data/MeritePolice.csv ; rend ce qui a compté */
 	float ServeurNoterMerite(FName Source, float Valeur = 1.f);
 	/** Il a extrait ou il est rentré libre : la notoriété en jeu est gardée */
-	void ServeurEncaisser();
+	/** BonusPct : la part en plus d'un plan réussi (Le gros coup) */
+	void ServeurEncaisser(float BonusPct = 0.f);
 	/** Arrêté ou mort : la notoriété en jeu est perdue ; arrêté, il en perd aussi un peu de la gardée */
 	void ServeurPerdreEnJeu(bool bArrete);
 	/** Fait avancer une mesure (Data/Mesures.csv) et donne les paliers atteints */
@@ -236,6 +245,8 @@ private:
 	void RpcPartir();
 	UFUNCTION(Server, Reliable)
 	void RpcPlan(FName NomPlan, FName NomCible);
+	UFUNCTION(Server, Reliable)
+	void RpcSigner(bool bTenir);
 
 	bool EstServeur() const;
 	UHotPointSalon* Salon() const;
@@ -310,6 +321,8 @@ private:
 	FName DernierPlan;
 	UPROPERTY(Replicated)
 	int32 DernierVerdict = -1;
+	UPROPERTY(Replicated)
+	bool bSignable = false;
 	UPROPERTY(Replicated)
 	FString Message;
 

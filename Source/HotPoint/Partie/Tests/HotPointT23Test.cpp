@@ -6,6 +6,9 @@
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
+#include "Core/HotPointEvenements.h"
+#include "Crime/Lieux/HotPointLieu.h"
+#include "Crime/Lieux/HotPointLieux.h"
 #include "GameFramework/DefaultPawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "Partie/HotPointCompteurPartie.h"
@@ -101,9 +104,10 @@ bool FHotPointT23Plans::RunTest(const FString&)
 		TestEqual(TEXT("coup propre : moins de 100 $ n'est pas un coup"), B.V(), 0);
 		B.Extraire(100);
 		TestEqual(TEXT("coup propre : réussi sans alerte"), B.V(), 1);
-		TestTrue(TEXT("notoriété en jeu"), FMath::IsNearlyEqual(B.C->GetNotorieteEnJeu(), 2.f, 0.01f));
+		// T26 : 0,1 % des dollars, 2 % du coup sans alerte, 2 % du plan, encaissés tout de suite
+		TestTrue(TEXT("notoriété du plan encaissée"), FMath::IsNearlyEqual(B.C->GetNotoriete(), 4.199f, 0.01f));
 		B.Extraire(500);
-		TestTrue(TEXT("réussi une seule fois"), FMath::IsNearlyEqual(B.C->GetNotorieteEnJeu(), 2.f, 0.01f));
+		TestTrue(TEXT("le plan ne paie qu'une fois"), FMath::IsNearlyEqual(B.C->GetNotoriete(), 6.699f, 0.01f));
 	}
 	{
 		FBancPlan B(TEXT("COUP_PROPRE"));
@@ -221,6 +225,89 @@ bool FHotPointT23Commande::RunTest(const FString&)
 		B.W.Passer(5.f);
 		TestEqual(TEXT("bilan : plan réussi compté"), B.C->GetPlansReussis(), 1);
 		TestTrue(TEXT("bilan : journal et verdict"), B.C->GetJournal().Num() == 1 && B.C->GetJournal()[0].Plan == TEXT("DEFI") && B.C->GetDernierVerdict() == 1);
+	}
+	return true;
+}
+
+// T26 : la notoriété gagnée, perdue et encaissée ; la signature (fiche TASKS/T26-notoriete-en-partie.md)
+IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(FHotPointT26Notoriete, FHotPointTR1Test, "HotPoint.T26.Notoriete", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointT26Notoriete::RunTest(const FString&)
+{
+	HotPointCarriereTables::Recharger();
+	HotPointPartieDonnees::Recharger();
+	const auto Pres = [this](const TCHAR* Quoi, float Lu, float Voulu) { TestTrue(FString::Printf(TEXT("%s : %.3f, voulu %.3f"), Quoi, Lu, Voulu), FMath::IsNearlyEqual(Lu, Voulu, 0.02f)); };
+	{
+		FBancPlan B(NAME_None);
+		UHotPointPiste* Pi = UHotPointPiste::Get(B.W.Monde);
+		UHotPointViesPartie* V = UHotPointViesPartie::Get(B.W.Monde);
+		Pi->ServeurDefinirPalier(B.J, 3);
+		B.W.Passer(125.f);
+		Pres(TEXT("poursuite de 2 min : en jeu"), B.C->GetNotorieteEnJeu(), 3.f);
+		Pres(TEXT("rien de gardé avant l'extraction"), B.C->GetNotoriete(), 0.f);
+		Pi->ServeurDefinirPalier(B.J, 0);
+		B.W.Passer(3.f);
+		Pres(TEXT("évasion"), B.C->GetNotorieteEnJeu(), 6.f);
+		TestTrue(TEXT("arrêté"), V->ServeurSignalerArrestationConfirmee(B.J, {}));
+		Pres(TEXT("arrêté : tout ce qui était en jeu est perdu"), B.C->GetNotorieteEnJeu(), 0.f);
+		Pres(TEXT("jamais sous zéro"), B.C->GetNotoriete(), 0.f);
+		V->ServeurRetourEnJeu(B.J);
+		B.Extraire(2000);
+		Pres(TEXT("2 000 $ sans alerte : 2 + 2, encaissés"), B.C->GetNotoriete(), 4.f);
+		Pres(TEXT("plus rien en jeu"), B.C->GetNotorieteEnJeu(), 0.f);
+	}
+	{
+		// le gros coup réussi : +25 % sur ce qui est encaissé
+		FBancPlan B(TEXT("GROS_COUP"));
+		B.Extraire(2000);
+		Pres(TEXT("gros coup : (2 + 2) × 1,25"), B.C->GetNotoriete(), 5.f);
+		// pas sorti à la fin : ce qui restait en jeu est perdu
+		B.C->ServeurNoterNotoriete(TEXT("POURSUITE"));
+		B.W.Partie()->ServeurAllerA(2699.f);
+		B.W.Passer(5.f);
+		Pres(TEXT("pas sorti : la poursuite est perdue, le reste gardé"), B.C->GetNotoriete(), 5.f);
+		TestTrue(TEXT("le journal dit +5"), B.C->GetJournal().Num() == 1 && FMath::IsNearlyEqual(B.C->GetJournal()[0].Renom, 5.f, 0.05f));
+	}
+	{
+		FBancPlan B(NAME_None);
+		UHotPointPiste* Pi = UHotPointPiste::Get(B.W.Monde);
+		HotPointLieuxGeometrie::FHotPointLieuPose Pose;
+		Pose.Nom = TEXT("T26_BANQUE");
+		Pose.Ligne.type = TEXT("BANQUE");
+		Pose.Ligne.nom_affiche = TEXT("Banque d'essai");
+		Pose.Ligne.longueur_m = Pose.Ligne.largeur_m = 20.f;
+		Pose.Ligne.hauteur_m = 4.f;
+		Pose.TailleCm = FVector(2000.f, 2000.f, 400.f);
+		AHotPointLieu* Lieu = B.W.Monde->GetSubsystem<UHotPointLieux>()->PoserPourTest(Pose);
+		B.Sac();
+		APawn* Pion = B.J->GetPawn();
+		const auto Devant = [&]() { Pion->SetActorLocation(Lieu->GetActorTransform().TransformPosition(FVector(0.f, 0.f, 100.f))); return HotPointLieuxGeometrie::EstDansPose(Lieu->GetPose(), Pion->GetActorLocation()); };
+		if (!TestTrue(TEXT("il est dans la banque"), Lieu && Devant())) { return false; }
+		TestFalse(TEXT("rien volé ici : il ne signe pas"), B.P->ServeurSigner(B.J, true));
+		B.P->ServeurNoterCoup(B.J, *Lieu);
+		TestFalse(TEXT("sans signature choisie : non"), B.P->ServeurSigner(B.J, true));
+		TestTrue(TEXT("il choisit La Clé tordue"), B.C->ServeurChoisirSignature(TEXT("CLE_TORDUE")));
+		B.W.Passer(1.5f);
+		TestTrue(TEXT("l'écran peut le proposer"), B.C->PeutSigner());
+		TestTrue(TEXT("il commence"), B.P->ServeurSigner(B.J, true));
+		B.W.Passer(1.f, 0.1f);
+		B.P->ServeurSigner(B.J, false);
+		B.W.Passer(3.f, 0.1f);
+		Pres(TEXT("lâché à 1 s : rien"), B.C->GetNotorieteEnJeu(), 0.f);
+		B.P->ServeurSigner(B.J, true);
+		Pion->AddActorWorldOffset(FVector(300.f, 0.f, 0.f));
+		B.W.Passer(3.f, 0.1f);
+		Pres(TEXT("parti plus loin : rien"), B.C->GetNotorieteEnJeu(), 0.f);
+		Devant();
+		TestEqual(TEXT("pas signé : la police cherche aussi large qu'avant"), B.P->FacteurRayon(B.J), 1.f);
+		B.P->ServeurSigner(B.J, true);
+		B.W.Passer(2.5f, 0.1f);
+		Pres(TEXT("signé : +1"), B.C->GetNotorieteEnJeu(), 1.f);
+		Pres(TEXT("la police le cherche 15 % plus près"), B.P->FacteurRayon(B.J), 0.85f);
+		TestFalse(TEXT("une seule signature par lieu"), B.P->ServeurSigner(B.J, true));
+		B.Extraire(1000);
+		Pres(TEXT("grand coup : 5 + 1 + 2 + 1 encaissés"), B.C->GetNotoriete(), 9.f);
+		B.W.Passer(601.f);
+		Pres(TEXT("10 min après : la piste redevient ordinaire"), B.P->FacteurRayon(B.J), 1.f);
 	}
 	return true;
 }

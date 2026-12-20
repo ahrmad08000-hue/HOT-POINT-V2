@@ -25,6 +25,7 @@
 | `T91-revelation.md` | ce que voit un débutant, puis ce qui s'ouvre à chaque niveau ; astuces des 3 premières parties | faite le 20/12, couche 1 |
 | `T22-ecran-carriere.md` | l'onglet CARRIÈRE du salon : triangle, rang, mobile, dette, journal, signatures, titres, « Partir et revenir » | construite le 20/12, couche 1 |
 | `T23-plan-du-coup.md` | le Plan du coup choisi au salon et jugé par le serveur ; la Commande et le Trophée prêts mais fermés | construite le 20/12, couche 1 |
+| `T26-notoriete-en-partie.md` | la notoriété gagnée en jeu, encaissée à l'extraction, perdue à l'arrestation ; la signature ; l'effet des paliers | construite le 20/12, couche 1 |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 
 Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.

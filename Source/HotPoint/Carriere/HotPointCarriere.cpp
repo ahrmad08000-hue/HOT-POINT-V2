@@ -13,6 +13,7 @@
 #include "Partie/HotPointPartieTypes.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Progression/HotPointProgression.h"
+#include "Partie/HotPointPlanPartie.h"
 #include "Sac/HotPointSacTables.h"
 #include "Salon/HotPointBoutique.h"
 #include "Salon/HotPointSalon.h"
@@ -66,6 +67,7 @@ void UHotPointCarriere::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Vitrine, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, DernierPlan, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, DernierVerdict, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, bSignable, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Message, COND_OwnerOnly);
 }
 
@@ -384,6 +386,20 @@ bool UHotPointCarriere::ServeurPartirEtRevenir(FString* Raison)
 void UHotPointCarriere::DemanderPlan(FName NomPlan, FName NomCible) { if (EstServeur()) { ServeurChoisirPlan(NomPlan, NomCible); } else { RpcPlan(NomPlan, NomCible); } }
 void UHotPointCarriere::RpcPlan_Implementation(FName NomPlan, FName NomCible) { ServeurChoisirPlan(NomPlan, NomCible); }
 
+void UHotPointCarriere::DemanderSigner(bool bTenir) { if (EstServeur()) { RpcSigner_Implementation(bTenir); } else { RpcSigner(bTenir); } }
+void UHotPointCarriere::RpcSigner_Implementation(bool bTenir)
+{
+	// le serveur vérifie le lieu, l'état du voleur et le temps tenu (UHotPointPlanPartie)
+	if (UHotPointPlanPartie* P = UHotPointPlanPartie::Get(this)) { P->ServeurSigner(Cast<APlayerState>(GetOwner()), bTenir); }
+}
+
+const HotPointCarriereTables::FPalierNotoriete* UHotPointCarriere::PalierDe(const AActor* PionOuEtat)
+{
+	const APawn* Pion = Cast<APawn>(PionOuEtat);
+	const UHotPointCarriere* C = De(Pion ? Pion->GetPlayerState() : Cast<APlayerState>(PionOuEtat));
+	return C ? TablesCarriere::PalierNotoriete(C->Notoriete) : nullptr;
+}
+
 bool UHotPointCarriere::PlanOuvert(FName NomPlan)
 {
 	const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([NomPlan](const TablesCarriere::FPlan& X) { return X.Nom == NomPlan; });
@@ -526,11 +542,11 @@ float UHotPointCarriere::ServeurNoterNotoriete(FName Source, float Valeur)
 	return Delta;
 }
 
-void UHotPointCarriere::ServeurEncaisser()
+void UHotPointCarriere::ServeurEncaisser(float BonusPct)
 {
 	if (!EstServeur()) { return; }
 	const float Avant = Notoriete;
-	Notoriete = FMath::Clamp(Notoriete + NotorieteEnJeu, 0.f, 100.f);
+	Notoriete = FMath::Clamp(Notoriete + NotorieteEnJeu * (1.f + FMath::Max(0.f, BonusPct) / 100.f), 0.f, 100.f);
 	RenomPartie += Notoriete - Avant;
 	NotorieteEnJeu = 0.f;
 	Evaluer(false);

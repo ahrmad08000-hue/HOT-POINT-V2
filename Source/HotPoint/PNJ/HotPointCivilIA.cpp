@@ -1,6 +1,9 @@
 // Le cerveau d'un civil : voir HotPointCivilIA.h
 
 #include "PNJ/HotPointCivilIA.h"
+
+#include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "PNJ/HotPointFoule.h"
 #include "PNJ/HotPointPnjTables.h"
 #include "Animation/AnimSequenceBase.h"
@@ -608,7 +611,9 @@ void AHotPointCivilIA::Appeler()
 		return;
 	}
 	StopMovement();
-	Changer(EHotPointModeCivil::Appel, EHotPointEtatCivil::Appel, TEXT("APPEL"), HotPointPnjTables::Foule().appel_s);
+	// T26 : un voleur connu est reconnu plus vite
+	const HotPointCarriereTables::FPalierNotoriete* Connu = UHotPointCarriere::PalierDe(DernierAuteur.Get());
+	Changer(EHotPointModeCivil::Appel, EHotPointEtatCivil::Appel, TEXT("APPEL"), FMath::Max(3.f, HotPointPnjTables::Foule().appel_s + (Connu ? Connu->TemoinS : 0.f)));
 }
 
 void AHotPointCivilIA::Curieux(const FVector& Lieu, double DureeS)

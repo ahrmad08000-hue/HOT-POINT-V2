@@ -156,6 +156,8 @@ namespace HotPointCarriereTables
 	const FMesure* Mesure(FName Nom);
 	const FRang* Rang(bool bPolice, int32 Niveau);
 	const FPalierNotoriete* PalierNotoriete(float Pct);
+	/** Data/GrandsCoups.csv : le rang (0 à 5) d'un type de lieu qui fait un grand coup ; -1 : lieu ordinaire */
+	int32 RangGrandCoup(FName TypeLieu);
 	const FBilan* Bilan(bool bPartieGagnee, EPlan Plan);
 	/** Data/Carriere.csv */
 	float Reglage(const TCHAR* Nom, float ParDefaut);

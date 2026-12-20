@@ -92,6 +92,7 @@ void UHotPointLieux::Remettre(APawn* Bandit, const TArray<FHotPointObjetTire>& O
 	}) : nullptr;
 	if (Ici)
 	{
+		if (Objets.Num() > 0) { Plans->ServeurNoterCoup(Bandit->GetPlayerState(), **Ici); }
 		for (const FHotPointObjetTire& O : Objets) { if (O.Categorie == TEXT("OBJET")) { Plans->ServeurNoterVol(O.Objet, O.Quantite, (*Ici)->GetPose().Ligne.type); } }
 		for (const FHotPointObjetTire& O : Reste) { if (O.Categorie == TEXT("OBJET")) { Plans->ServeurNoterVol(O.Objet, -O.Quantite, (*Ici)->GetPose().Ligne.type); } }
 	}

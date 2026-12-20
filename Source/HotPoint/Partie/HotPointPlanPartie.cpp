@@ -2,6 +2,9 @@
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
+#include "Core/HotPointEvenements.h"
+#include "Crime/Lieux/HotPointLieu.h"
+#include "Crime/Lieux/HotPointLieux.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
@@ -10,6 +13,7 @@
 #include "Partie/HotPointDeconnexionPartie.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointPartieDonnees.h"
+#include "Partie/HotPointRecherchesPartie.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Piste/HotPointPiste.h"
 #include "Prison/HotPointPrison.h"
@@ -87,10 +91,18 @@ void UHotPointPlanPartie::Initialize(FSubsystemCollectionBase& Collection)
 	}
 	if (UHotPointViesPartie* V = Collection.InitializeDependency<UHotPointViesPartie>())
 	{
-		// arrêté ou mort : la cavale repart de zéro
-		HVie = V->OnViePerdue.AddLambda([this](APlayerState* J, EHotPointCauseVie, int32, const TArray<AActor*>&)
+		// arrêté ou mort : la cavale repart de zéro, et la notoriété pas encore encaissée est perdue
+		HVie = V->OnViePerdue.AddLambda([this](APlayerState* J, EHotPointCauseVie Cause, int32, const TArray<AActor*>&)
 		{
-			if (FSuivi* S = Suivre(J)) { S->PalierQuatreS = 0.f; }
+			FSuivi* S = Suivre(J);
+			if (!S) { return; }
+			S->PalierQuatreS = S->PoursuiteS = 0.f;
+			S->PalierMax = 0;
+			S->SigneDepuisS = -1.f;
+			S->TypesVoles.Reset();
+			const bool bArrete = Cause == EHotPointCauseVie::ArrestationConfirmee || Cause == EHotPointCauseVie::SeRendre
+				|| Cause == EHotPointCauseVie::DecorPresForce || Cause == EHotPointCauseVie::DeconnexionTenue;
+			if (UHotPointCarriere* C = UHotPointCarriere::De(J)) { C->ServeurPerdreEnJeu(bArrete); }
 		});
 	}
 	if (UHotPointPiste* Pi = Collection.InitializeDependency<UHotPointPiste>())
@@ -110,6 +122,10 @@ void UHotPointPlanPartie::Initialize(FSubsystemCollectionBase& Collection)
 			FSuivi* S = Suivre(J);
 			if (S && HotPointPlanPrive::Demande(S->Plan, TEXT("ALLIE_DELIVRE"))) { Reussir(J, *S); }
 		});
+	}
+	if (UHotPointEvenements* E = UHotPointEvenements::Get(this))
+	{
+		HTrahison = E->OnTrahison.AddLambda([this](AActor* Traitre, AActor*) { NoterNotoriete(HotPointPlanPrive::Etat(Traitre), TEXT("TRAHISON")); });
 	}
 	if (UHotPointDeconnexionPartie* D = Collection.InitializeDependency<UHotPointDeconnexionPartie>())
 	{
@@ -133,6 +149,7 @@ void UHotPointPlanPartie::Deinitialize()
 	if (UHotPointViesPartie* V = UHotPointViesPartie::Get(this)) { V->OnViePerdue.Remove(HVie); }
 	if (UHotPointPiste* Pi = UHotPointPiste::Get(this)) { Pi->OnSignalementTraite.Remove(HAlerte); }
 	if (UHotPointPrison* Pr = UHotPointPrison::Get(this)) { Pr->OnLiberationArrete.Remove(HLibere); }
+	if (UHotPointEvenements* E = UHotPointEvenements::Get(this)) { E->OnTrahison.Remove(HTrahison); }
 	if (UHotPointDeconnexionPartie* D = UHotPointDeconnexionPartie::Get(this)) { D->OnAbsent.Remove(HAbsent); D->OnRevenu.Remove(HRevenu); }
 	Super::Deinitialize();
 }
@@ -195,7 +212,9 @@ void UHotPointPlanPartie::Reussir(APlayerState* Voleur, FSuivi& S)
 void UHotPointPlanPartie::SurAvance(float Avant, float Apres)
 {
 	const UHotPointPartie* P = UHotPointPartie::Get(this);
-	if (!EstServeur() || !P || !P->EstJouee() || Apres < ProchainTour) { return; }
+	if (!EstServeur() || !P || !P->EstJouee()) { return; }
+	AvancerSignatures(Apres);
+	if (Apres < ProchainTour) { return; }
 	const float Passe = ProchainTour < 0.f ? 0.f : Apres - (ProchainTour - 1.f);
 	ProchainTour = Apres + 1.f;
 	const UHotPointPiste* Pi = UHotPointPiste::Get(this);
@@ -203,7 +222,25 @@ void UHotPointPlanPartie::SurAvance(float Avant, float Apres)
 	for (APlayerState* J : P->GetJoueurs())
 	{
 		FSuivi* S = Suivre(J);
-		if (!S || S->bReussi || !Pi || !V || !V->EstEnJeu(J) || Pi->GetPalier(J) < 4) { continue; }
+		if (!S || !Pi || !V || !V->EstEnJeu(J)) { continue; }
+		// ce qu'il peut signer ici (son écran le propose)
+		const AHotPointLieu* Ici = LieuASigner(J, *S);
+		if (UHotPointCarriere* C = UHotPointCarriere::De(J)) { C->ServeurDefinirSignable(Ici != nullptr); }
+		// une poursuite tenue ; une chaleur perdue après le palier 3
+		const int32 Palier = Pi->GetPalier(J);
+		S->PoursuiteS = Palier >= 3 ? S->PoursuiteS + Passe : 0.f;
+		if (S->PoursuiteS >= HotPointCarriereTables::Reglage(TEXT("poursuite_s"), 120.f))
+		{
+			S->PoursuiteS = 0.f;
+			NoterNotoriete(J, TEXT("POURSUITE"));
+		}
+		S->PalierMax = FMath::Max(S->PalierMax, Palier);
+		if (Palier == 0)
+		{
+			if (S->PalierMax >= 3) { NoterNotoriete(J, TEXT("EVASION")); }
+			S->PalierMax = 0;
+		}
+		if (S->bReussi || Palier < 4) { continue; }
 		S->PalierQuatreS += Passe;
 		if (HotPointPlanPrive::Demande(S->Plan, TEXT("SECONDES_PALIER_4")) && S->PalierQuatreS >= HotPointPlanPrive::Plan(S->Plan)->SeuilPour(S->Niveau)) { Reussir(J, *S); }
 	}
@@ -278,6 +315,23 @@ void UHotPointPlanPartie::SurExtraction(APlayerState* Voleur, int32 Dollars)
 	{
 		if (UHotPointProgressionPartie* X = UHotPointProgressionPartie::Get(this)) { X->ServeurNoterActe(Voleur, TEXT("COUP_SANS_ALERTE"), UHotPointProgressionPartie::XpDe(TEXT("BUTIN_EXTRAIT"), Dollars)); }
 	}
+	// T26 : ce que l'extraction rapporte de notoriété, puis tout ce qui était en jeu est gardé
+	ON_SCOPE_EXIT
+	{
+		if (UHotPointCarriere* Carriere = UHotPointCarriere::De(Voleur))
+		{
+			const HotPointCarriereTables::FPlan* Fait = S->bReussi ? HotPointPlanPrive::Plan(S->Plan) : nullptr;
+			Carriere->ServeurEncaisser(Fait ? Fait->BonusNotorietePct : 0.f);
+		}
+		S->TypesVoles.Reset();
+	};
+	NoterNotoriete(Voleur, TEXT("EXTRACTION"), Dollars);
+	if (bVraiCoup && !S->bAlerte) { NoterNotoriete(Voleur, TEXT("COUP_SANS_ALERTE")); }
+	if (const TFunction<int32(const APlayerState*)>& Prime = UHotPointRecherchesPartie::FournisseurPrime()) { NoterNotoriete(Voleur, TEXT("PRIME"), Prime(Voleur)); }
+	int32 Rang = -1;
+	for (const FName Type : S->TypesVoles) { Rang = FMath::Max(Rang, HotPointCarriereTables::RangGrandCoup(Type)); }
+	if (bVraiCoup && Rang >= 0) { NoterNotoriete(Voleur, TEXT("GRAND_COUP"), Rang); }
+
 	const HotPointCarriereTables::FPlan* Plan = HotPointPlanPrive::Plan(S->Plan);
 	if (!Plan) { return; }
 	const float Seuil = Plan->SeuilPour(S->Niveau);
@@ -287,4 +341,81 @@ void UHotPointPlanPartie::SurExtraction(APlayerState* Voleur, int32 Dollars)
 		|| (C == TEXT("EXTRACTION_ENSEMBLE") && bVraiCoup && S->Ensemble >= Seuil)
 		|| (C == TEXT("EXTRACTION_APRES_S") && bVraiCoup && P->GetHeurePartieS() + KINDA_SMALL_NUMBER >= Seuil);
 	if (bFait) { Reussir(Voleur, *S); }
+}
+
+// ---- T26 : la notoriété et la signature ----
+
+void UHotPointPlanPartie::NoterNotoriete(APlayerState* Voleur, FName Source, float Valeur)
+{
+	UHotPointCarriere* C = Suivre(Voleur) && Valeur >= 0.f ? UHotPointCarriere::De(Voleur) : nullptr;
+	if (C) { C->ServeurNoterNotoriete(Source, Valeur); }
+}
+
+void UHotPointPlanPartie::ServeurNoterCoup(APlayerState* Voleur, const AHotPointLieu& Lieu)
+{
+	if (FSuivi* S = Suivre(Voleur))
+	{
+		S->Coups.Add(Lieu.GetNomLieu(), Lieu.GetPose().Ligne.type);
+		S->TypesVoles.Add(Lieu.GetPose().Ligne.type);
+	}
+}
+
+const AHotPointLieu* UHotPointPlanPartie::LieuASigner(const APlayerState* Voleur, const FSuivi& S) const
+{
+	const APawn* Pion = Voleur ? Voleur->GetPawn() : nullptr;
+	const UHotPointCarriere* C = UHotPointCarriere::De(Voleur);
+	const UHotPointLieux* Lieux = GetWorld()->GetSubsystem<UHotPointLieux>();
+	if (!Pion || !Lieux || !C || C->GetSignature().IsNone() || S.Coups.Num() <= S.Signes.Num()) { return nullptr; }
+	for (const TObjectPtr<AHotPointLieu>& L : Lieux->GetLieux())
+	{
+		if (L && S.Coups.Contains(L->GetNomLieu()) && !S.Signes.Contains(L->GetNomLieu()) && HotPointLieuxGeometrie::EstDansPose(L->GetPose(), Pion->GetActorLocation())) { return L; }
+	}
+	return nullptr;
+}
+
+bool UHotPointPlanPartie::ServeurSigner(APlayerState* Voleur, bool bTenir)
+{
+	FSuivi* S = Suivre(Voleur);
+	if (!S) { return false; }
+	S->SigneDepuisS = -1.f;
+	const UHotPointViesPartie* V = UHotPointViesPartie::Get(this);
+	if (!bTenir || !V || !V->EstEnJeu(Voleur) || !LieuASigner(Voleur, *S)) { return false; }
+	S->SigneDepuisS = UHotPointPartie::Get(this)->GetHeurePartieS();
+	S->SigneOu = Voleur->GetPawn()->GetActorLocation();
+	return true;
+}
+
+void UHotPointPlanPartie::AvancerSignatures(float Heure)
+{
+	for (TPair<TWeakObjectPtr<APlayerState>, FSuivi>& Paire : Suivis)
+	{
+		FSuivi& S = Paire.Value;
+		APlayerState* J = Paire.Key.Get();
+		if (S.SigneDepuisS < 0.f) { continue; }
+		const AHotPointLieu* Lieu = LieuASigner(J, S);
+		// il doit rester sur place
+		if (!Lieu || FVector::Dist(J->GetPawn()->GetActorLocation(), S.SigneOu) > 150.f) { S.SigneDepuisS = -1.f; continue; }
+		if (Heure - S.SigneDepuisS + KINDA_SMALL_NUMBER < HotPointCarriereTables::Reglage(TEXT("signature_s"), 2.f)) { continue; }
+		S.SigneDepuisS = -1.f;
+		S.Signes.Add(Lieu->GetNomLieu());
+		UHotPointCarriere* C = UHotPointCarriere::De(J);
+		const FName Nom = C->GetSignature();
+		const HotPointCarriereTables::FSignature* Marque = HotPointCarriereTables::Signatures().FindByPredicate([Nom](const HotPointCarriereTables::FSignature& X) { return X.Nom == Nom; });
+		C->ServeurDefinirSignable(false);
+		C->ServeurNoterNotoriete(TEXT("SIGNATURE"));
+		if (!Marque) { continue; }
+		// la police reconnaît sa méthode
+		S.ConnuJusquaS = Heure + Marque->DureeMin * 60.f;
+		UHotPointPartie::Get(this)->ServeurAnnoncer(TEXT("COUP_SIGNE"), nullptr, FString::Printf(TEXT("%s : %s"), *Lieu->GetPose().Ligne.nom_affiche, *Marque->NomAffiche));
+	}
+}
+
+float UHotPointPlanPartie::FacteurRayon(const APlayerState* Voleur) const
+{
+	const FSuivi* S = Trouver(Voleur);
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	const UHotPointCarriere* C = S && P && S->ConnuJusquaS > P->GetHeurePartieS() ? UHotPointCarriere::De(Voleur) : nullptr;
+	const FName Nom = C ? C->GetSignature() : NAME_None;
+	const HotPointCarriereTables::FSignature* Marque = HotPointCarriereTables::Signatures().FindByPredicate([Nom](const HotPointCarriereTables::FSignature& X) { return X.Nom == Nom; });
+	return C && Marque ? FMath::Clamp(1.f + Marque->EffetRayonPct / 100.f, 0.1f, 1.f) : 1.f;
 }

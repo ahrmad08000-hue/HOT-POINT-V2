@@ -291,6 +291,19 @@ namespace HotPointCarriereTables
 		return Trouve;
 	}
 
+	int32 RangGrandCoup(FName TypeLieu)
+	{
+		static TMap<FName, int32> Rangs;
+		if (Rangs.IsEmpty())
+		{
+			TArray<TMap<FString, FString>> Lignes;
+			HotPointUI::LireCsv(TEXT("Data/GrandsCoups.csv"), Lignes);
+			for (const TMap<FString, FString>& L : Lignes) { Rangs.Add(FName(*HotPointUI::Chaine(L, TEXT("Name"))), FMath::RoundToInt(HotPointUI::Nombre(L, TEXT("rang")))); }
+		}
+		const int32* R = Rangs.Find(TypeLieu);
+		return R ? *R : -1;
+	}
+
 	const FBilan* Bilan(bool bPartieGagnee, EPlan Plan)
 	{
 		return Bilans().FindByPredicate([=](const FBilan& B) { return B.bPartieGagnee == bPartieGagnee && B.Plan == Plan; });

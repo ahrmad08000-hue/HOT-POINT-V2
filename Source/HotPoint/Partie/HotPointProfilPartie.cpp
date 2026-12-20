@@ -113,6 +113,8 @@ void UHotPointProfilPartie::SurFeuilles(const TArray<FHotPointXpPartie>& Feuille
 		// T12 : la carrière après l'XP (le niveau a pu monter), puis tout est enregistré
 		if (UHotPointCarriere* Carriere = L ? UHotPointCarriere::De(J) : nullptr)
 		{
+			// T26 : pas sorti avant la fin : la notoriété pas encaissée est perdue
+			if (F.Camp == EHotPointEquipe::Bandit) { Carriere->ServeurPerdreEnJeu(false); }
 			// T23 : le plan jugé pendant la partie (voleur seulement)
 			const UHotPointPlanPartie* Plans = F.Camp == EHotPointEquipe::Bandit ? UHotPointPlanPartie::Get(this) : nullptr;
 			Carriere->ServeurFinDePartie(F, *L, Plans ? Plans->GetPlan(J) : NAME_None, Plans ? Plans->Verdict(J) : -1);

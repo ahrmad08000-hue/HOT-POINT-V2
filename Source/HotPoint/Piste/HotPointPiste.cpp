@@ -1,5 +1,8 @@
 #include "Piste/HotPointPiste.h"
 
+#include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
+#include "Partie/HotPointPlanPartie.h"
 #include "Engine/World.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
@@ -525,7 +528,9 @@ void UHotPointPiste::Traiter(const FAttente& A, float Heure)
 	FHotPointPointChaud Point;
 	Point.Suspect = Voleur;
 	Point.Centre = A.S.Position;
-	Point.RayonBaseM = A.PrecisionM;
+	// T26 : un coup signé donne sa méthode à la police : elle le cherche au plus près
+	const UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
+	Point.RayonBaseM = A.PrecisionM * (Plans ? Plans->FacteurRayon(Voleur) : 1.f);
 	Point.SignaleA = Heure;
 	Point.bVoiture = A.S.bEnVoiture;
 	Point.Source = A.S.Source;
@@ -641,13 +646,16 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 		}
 		if (N >= 1 && L.TraquePeriodeS > 0.f && !S.bPlanque)
 		{
+			// T26 : Légende vivante : un point chaud de plus par tour de traque
+			const HotPointCarriereTables::FPalierNotoriete* Connu = UHotPointCarriere::PalierDe(V);
+			const float Periode = L.TraquePeriodeS / (1.f + (N >= 4 && Connu ? Connu->PointsChaudsPalier4 : 0));
 			if (S.ProchaineTraqueA < 0.f)
 			{
-				S.ProchaineTraqueA = Apres + L.TraquePeriodeS;
+				S.ProchaineTraqueA = Apres + Periode;
 			}
 			else if (Apres >= S.ProchaineTraqueA)
 			{
-				S.ProchaineTraqueA = Apres + L.TraquePeriodeS;
+				S.ProchaineTraqueA = Apres + Periode;
 				Zone(S, L.TraqueRayonM, TEXT("TRAQUE"), Apres);
 				bChange = true;
 			}

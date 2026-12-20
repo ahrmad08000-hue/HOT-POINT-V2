@@ -19,3 +19,5 @@ pouvoir_palier_mobile,3,Branche POUVOIR : par palier de mobile atteint (hypothè
 pouvoir_notoriete,0.3,Branche POUVOIR : par % de notoriété gardée (hypothèse ; la confiance des contacts s'y ajoutera avec eux)
 journal_ecran,30,Parties montrées au journal de l'écran Carrière (GDD 05 §10)
 plan_extraction_min,100,Plan du coup : une extraction sous cette somme [$] ne fait réussir ni Coup propre ni Coup en bande ni Défi (hypothèse)
+signature_s,2,Signature : durée de E tenue sur place [s]
+poursuite_s,120,Notoriété : durée au palier 3 ou 4 qui compte pour une poursuite [s]
