@@ -2,6 +2,7 @@
 #include "Core/HotPointEtatJoueur.h"
 
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointRevelation.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Weapons/HotPointSante.h"
 #include "Equipement/HotPointArmure.h"
@@ -1381,6 +1382,13 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	}
 	// 01.9 : arrêté par l'armée du bouclage, ou partie finie : l'écran de fin, même sans personnage (le joueur est spectateur)
 	const bool bEcranFin = RemplirEcranFin(PC);
+	// T91 : une partie finie compte une fois ; l'écran « arrêté par l'armée » vient avant le bilan de la même partie
+	if (bEcranFin && !bFinNotee)
+	{
+		if (Etat.FinTitre == TEXT("ARRÊTÉ PAR L'ARMÉE")) { FHotPointDebutant::NoterErreur(TEXT("BOUCLAGE")); }
+		FHotPointDebutant::NoterFinDePartie();
+	}
+	bFinNotee = bEcranFin;
 	if (!Pion || !UHotPointPackJoueur::EstPionDeLaBase(Pion))
 	{
 		if (bEcranFin)
@@ -1544,6 +1552,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					Regles.Annoncer(MoveTemp(Mot));
 				}
 				Etat.AnnoncesVues = Toutes.Num();
+				if (Etat.Vies >= 0 && Etat.Vies < ViesAvant && !Etat.bPolice) { FHotPointDebutant::NoterErreur(TEXT("VIE_PERDUE")); }
 				if (Etat.Vies != ViesAvant)
 				{
 					UE_LOG(LogHotPoint, Warning, TEXT("VIES ECRAN : %d/%d crans allumes"), Etat.Vies, Etat.ViesMax);
@@ -2427,16 +2436,20 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 				const FString T = Texte(Point.Source, false);
 				if (!T.IsEmpty())
 				{
-					Etat.Trahi = FString::Printf(TEXT("REPÉRÉ : %s · il y a %d s"), *T, FMath::FloorToInt(Age));
+					// T91 : la cause se lit à partir du niveau 3 ; avant, il sait seulement qu'on l'a vu
+					const bool bCause = HotPointRevelation::Ouvert(Moi, TEXT("REPERE_CAUSE"));
+					Etat.Trahi = bCause ? FString::Printf(TEXT("REPÉRÉ : %s · il y a %d s"), *T, FMath::FloorToInt(Age))
+						: FString::Printf(TEXT("REPÉRÉ · il y a %d s"), FMath::FloorToInt(Age));
 					CleVoleur = T;
 					if (Point.SignaleA + 1.f < TrahiVu) { TrahiVu = -1.f; } // nouvelle partie
 					if (Point.SignaleA > TrahiVu + 0.01f && Age < 5.f)
 					{
 						TrahiVu = Point.SignaleA;
+						FHotPointDebutant::NoterErreur(Point.Source);
 						FHotPointMessageEcran Mot;
 						Mot.Cle = TEXT("REPERE");
 						Mot.Cartouche = TEXT("REPÉRÉ");
-						Mot.Texte = T;
+						Mot.Texte = bCause ? T : FString(TEXT("la police sait où tu es"));
 						Mot.Couleur = Couleur(0xC8, 0x1E, 0x1E);
 						Mot.Priorite = 3;
 						Regles.Annoncer(MoveTemp(Mot));

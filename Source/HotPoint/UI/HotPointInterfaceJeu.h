@@ -281,6 +281,8 @@ private:
 	FHotPointEcranRegles Regles;
 	/** T86 : l'heure du dernier « repéré » du voleur déjà annoncé */
 	float TrahiVu = -1.f;
+	/** T91 : cette partie est déjà comptée comme finie */
+	bool bFinNotee = false;
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> MatiereCarte;

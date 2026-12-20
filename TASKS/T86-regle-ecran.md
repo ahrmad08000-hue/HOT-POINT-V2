@@ -65,5 +65,6 @@ Part de l'image couverte, comptée pixel par pixel (`HotPoint.T86.Couverture`) :
 - Première mesure **fausse** (1,1 % au calme) : la mini-carte n'était pas dessinée dans l'essai. Vu sur l'image, corrigé par un disque de même taille.
 - Photos du vrai jeu regardées, en 16:9 et en écran large : repos, TAB, combat, vie basse.
 - **L'essai de couverture demande une carte graphique** : `Tools\lancer_tests.ps1 -Filtre HotPoint.T86 -Dossier … -Editeur -Plus "-RenderOffscreen"`. Sans elle, il avertit « non mesurée ».
-- **Pas vérifié** : un message photographié dans le vrai jeu (vu seulement dans l'image d'essai) ; la vue au volant en photo ; les écrans du policier.
+- Message unique photographié dans le vrai jeu (T91).
+- **Pas vérifié** : la vue au volant en photo ; les écrans du policier.
 - **Reste à faire** : TAB n'est pas dans la page Touches du menu (ses lignes sont fixées dans l'asset du pack, `Tools/joueur/menus_11_ecrans.py`) ; on ne peut donc pas encore la changer.

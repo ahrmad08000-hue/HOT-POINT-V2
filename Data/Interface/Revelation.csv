@@ -1,0 +1,25 @@
+Name,niveau,genre,source,pret,tache,nom
+VIE,1,ECRAN,,1,,Vie et bouclier
+MUNITIONS,1,ECRAN,,1,,Munitions
+CHALEUR,1,ECRAN,,1,,Chaleur
+BOUSSOLE,1,ECRAN,,1,,Boussole
+MINI_CARTE,1,ECRAN,,1,,Mini-carte
+ECOUTE,1,ACTION,,0,T62,Écoute attentive
+CROCHETER,1,ACTION,,1,,Crocheter et forcer
+FOURGON,1,SORTIE,,0,T80,Fourgon (téléphone)
+NAVETTE,1,SORTIE,,0,T83,Navette
+CABINE,1,SORTIE,,0,T84,Cabines
+RECIT,1,ECRAN,,0,T74,Récit du coup
+REPERE_CAUSE,3,ECRAN,,1,,Voir ce qui me trahit
+POIGNET,3,APPAREIL,,0,T87,Montre au poignet
+SEUILS_LIEU,4,ACTION,,0,T69,Repérer les seuils d'un lieu
+JUMELLES,5,APPAREIL,BOUTIQUE:JUMELLES,0,T40,Jumelles
+SCANNER_RADIO,7,APPAREIL,BOUTIQUE:SCANNER_RADIO,0,T40,Scanner radio
+BROUILLEUR,8,APPAREIL,BOUTIQUE:BROUILLEUR,0,T41,Brouilleur
+SCANNER_ALARME,9,APPAREIL,BOUTIQUE:SCANNER_ALARME,0,T41,Scanner d'alarme
+DETECTEUR_ONDES,9,APPAREIL,,0,T62,Détecteur d'ondes
+TRAPPE,10,SORTIE,,0,T82,Trappe
+POLICIER,12,CAMP,PROGRESSION:niveau_deblocage_police,1,,Jouer policier
+RADAR,15,APPAREIL,,0,T64,Radar à police
+LEURRE_ONDES,16,APPAREIL,,0,T62,Leurre d'ondes
+BANQUE,20,LIEU,,0,T22,Banque

@@ -27,13 +27,18 @@ namespace HotPointEntree
 		FName Cle;
 		ECamp Camp = ECamp::Inconnu;   // Inconnu = les deux camps
 		FString Texte;
+		/** T91 : les erreurs du joueur auxquelles cette astuce répond */
+		TArray<FName> Erreurs;
 	};
 
-	/** Lit Data/Interface/Astuces.csv (colonnes Name,camp,texte) */
+	/** Lit Data/Interface/Astuces.csv (colonnes Name,camp,texte,erreurs) */
 	TArray<FAstuce> LireAstuces();
 
 	/** Choisit l'astuce suivante : de son camp ou commune, jamais la même que Precedente ; INDEX_NONE si aucune */
 	int32 ChoisirAstuce(const TArray<FAstuce>& Astuces, ECamp Camp, int32 Precedente, FRandomStream& Hasard);
+
+	/** T91 : l'astuce qui répond à cette erreur du voleur ; INDEX_NONE si aucune */
+	int32 AstuceDErreur(const TArray<FAstuce>& Astuces, FName Erreur);
 
 	/** L'état partagé entre le jeu et le dessin (le dessin peut tourner sur le fil du chargement) */
 	struct FEtat
@@ -46,6 +51,8 @@ namespace HotPointEntree
 		double Debut = 0.0;           // FPlatformTime au début du chargement
 		int32 Astuce = INDEX_NONE;
 		int64 Creneau = -1;
+		/** T91 : débutant (voleur) : cette seule astuce pendant tout le chargement */
+		int32 AstuceFixe = INDEX_NONE;
 		float Opacite = 1.f;
 		FRandomStream Hasard;
 		TArray<TSharedPtr<struct FSlateDynamicImageBrush>> ImagesVoleur, ImagesPolice;

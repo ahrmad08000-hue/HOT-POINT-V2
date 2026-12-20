@@ -441,7 +441,14 @@ namespace HotPointTR1Reseau
 				const FString Fil = IP->GetEtat().FilCentral.Num() > 0 ? IP->GetEtat().FilCentral[0] : FString();
 				E.Test->TestTrue(FString::Printf(TEXT("écran police : appel du central « %s »"), *Fil), Fil.StartsWith(TEXT("[Alarme]")));
 				E.Test->TestTrue(TEXT("écran police : rien sous la chaleur"), IP->GetEtat().Trahi.IsEmpty());
-				E.Test->TestTrue(FString::Printf(TEXT("écran voleur : ce qui l'a trahi « %s »"), *IV->GetEtat().Trahi), IV->GetEtat().Trahi.Contains(TEXT("l'alarme du lieu")));
+				// T91 : au niveau 1 il sait qu'on l'a vu, au niveau 3 il sait par quoi
+				E.Test->TestTrue(FString::Printf(TEXT("écran voleur, niveau 1 : repéré, sans la cause « %s »"), *IV->GetEtat().Trahi),
+					IV->GetEtat().Trahi.StartsWith(TEXT("REPÉRÉ")) && !IV->GetEtat().Trahi.Contains(TEXT("alarme")));
+				IConsoleVariable* Niveau = IConsoleManager::Get().FindConsoleVariable(TEXT("HotPoint.Revelation.Niveau"));
+				Niveau->Set(3);
+				IV->LirePiste(FVector::ZeroVector, E.ClientVoleur->GetFirstPlayerController()->PlayerState);
+				Niveau->Set(0);
+				E.Test->TestTrue(FString::Printf(TEXT("écran voleur, niveau 3 : ce qui l'a trahi « %s »"), *IV->GetEtat().Trahi), IV->GetEtat().Trahi.Contains(TEXT("l'alarme du lieu")));
 				E.Test->TestEqual(TEXT("écran voleur : aucun appel du central"), IV->GetEtat().FilCentral.Num(), 0);
 			}
 			return true;

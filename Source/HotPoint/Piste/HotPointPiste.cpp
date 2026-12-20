@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "HotPoint.h"
@@ -20,6 +21,7 @@
 #include "Partie/HotPointViesPartie.h"
 #include "Piste/HotPointPisteDonnees.h"
 #include "UI/HotPointTextes.h"
+#include "HAL/IConsoleManager.h"
 
 // ============================================================================================================
 // Les tables
@@ -233,6 +235,27 @@ UHotPointPiste* UHotPointPiste::Get(const UObject* Contexte)
 	const UWorld* Monde = Contexte ? Contexte->GetWorld() : nullptr;
 	return Monde ? Monde->GetSubsystem<UHotPointPiste>() : nullptr;
 }
+
+#if !UE_BUILD_SHIPPING
+namespace
+{
+	// essais et captures (T91) : le serveur seul signale ; chez un client la commande ne fait rien
+	FAutoConsoleCommandWithWorldAndArgs CommandeSignaler(TEXT("HotPoint.Piste.Signaler"),
+		TEXT("Développement : signale le premier joueur à la police. Argument : la source (Data/Signalements.csv), VU_GARDE par défaut."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			const APlayerController* PC = Monde && Monde->GetNetMode() != NM_Client ? Monde->GetFirstPlayerController() : nullptr;
+			UHotPointPiste* Piste = UHotPointPiste::Get(Monde);
+			if (!PC || !PC->PlayerState || !PC->GetPawn() || !Piste) { return; }
+			FHotPointSignalement S;
+			S.Source = Args.Num() ? FName(*Args[0]) : FName(TEXT("VU_GARDE"));
+			S.Suspect = PC->PlayerState;
+			S.Position = PC->GetPawn()->GetActorLocation();
+			const bool bPris = Piste->ServeurSignaler(S);
+			UE_LOG(LogHotPoint, Warning, TEXT("PISTE : signalement d'essai %s : %s"), *S.Source.ToString(), bPris ? TEXT("pris") : TEXT("refusé"));
+		}));
+}
+#endif
 
 bool UHotPointPiste::ShouldCreateSubsystem(UObject* Outer) const
 {
@@ -966,6 +989,15 @@ const TArray<FHotPointPointChaud>* UHotPointPiste::GetPointsRecus() const
 	if (const AHotPointPisteJoueur* C = CanalLocal.Get())
 	{
 		return &C->GetPoints();
+	}
+	// T91 : partie jouée seul ou hébergée par un joueur : cette machine est le serveur, rien n'arrive par le réseau ; le joueur assis
+	// devant lit son propre canal, et seulement le sien
+	const UWorld* Monde = GetWorld();
+	if (EstServeur() && Monde && Monde->GetNetMode() != NM_DedicatedServer)
+	{
+		const APlayerController* PC = Monde->GetFirstPlayerController();
+		const TWeakObjectPtr<AHotPointPisteJoueur>* C = PC && PC->IsLocalController() && PC->PlayerState ? Canaux.Find(PC->PlayerState) : nullptr;
+		if (C && C->IsValid()) { return &C->Get()->GetPoints(); }
 	}
 	return nullptr;
 }

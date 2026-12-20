@@ -21,6 +21,7 @@
 #include "UObject/UObjectGlobals.h"
 #include "Widgets/SLeafWidget.h"
 #include "Salon/HotPointLobby.h"
+#include "UI/HotPointRevelation.h"
 
 namespace HotPointEntree
 {
@@ -84,6 +85,9 @@ namespace HotPointEntree
 			A.Cle = FName(*C[0]);
 			A.Camp = C[1] == TEXT("VOLEUR") ? ECamp::Voleur : (C[1] == TEXT("POLICE") ? ECamp::Police : ECamp::Inconnu);
 			A.Texte = C[2];
+			TArray<FString> Noms;
+			if (C.IsValidIndex(3)) { C[3].ParseIntoArray(Noms, TEXT(";")); }
+			for (const FString& N : Noms) { A.Erreurs.Add(FName(*N)); }
 			R.Add(A);
 		}
 		return R;
@@ -100,6 +104,11 @@ namespace HotPointEntree
 			}
 		}
 		return Possibles.Num() ? Possibles[Hasard.RandHelper(Possibles.Num())] : INDEX_NONE;
+	}
+
+	int32 AstuceDErreur(const TArray<FAstuce>& Astuces, FName Erreur)
+	{
+		return Astuces.IndexOfByPredicate([Erreur](const FAstuce& A) { return A.Erreurs.Contains(Erreur); });
 	}
 
 	static const TCHAR* NomCamp(ECamp C) { return C == ECamp::Voleur ? TEXT("VOLEUR") : (C == ECamp::Police ? TEXT("POLICE") : TEXT("inconnu")); }
@@ -147,10 +156,12 @@ namespace HotPointEntree
 				const int64 Creneau = static_cast<int64>((Ici - Etat->Debut) / DureeAstuceS);
 				const bool bHorsCamp = Etat->Astuce != INDEX_NONE && Etat->Astuces.IsValidIndex(Etat->Astuce)
 					&& Etat->Astuces[Etat->Astuce].Camp != ECamp::Inconnu && Etat->Astuces[Etat->Astuce].Camp != Etat->Camp;
-				if (Creneau != Etat->Creneau || Etat->Astuce == INDEX_NONE || bHorsCamp)
+				// T91 : les trois premières parties, une seule astuce ; un policier garde les siennes
+				const bool bFixe = Etat->AstuceFixe != INDEX_NONE && Etat->Camp != ECamp::Police;
+				if (bFixe ? Etat->Astuce != Etat->AstuceFixe : (Creneau != Etat->Creneau || Etat->Astuce == INDEX_NONE || bHorsCamp))
 				{
 					Etat->Creneau = Creneau;
-					Etat->Astuce = ChoisirAstuce(Etat->Astuces, Etat->Camp, Etat->Astuce, Etat->Hasard);
+					Etat->Astuce = bFixe ? Etat->AstuceFixe : ChoisirAstuce(Etat->Astuces, Etat->Camp, Etat->Astuce, Etat->Hasard);
 					if (Etat->Astuces.IsValidIndex(Etat->Astuce))
 					{
 						UE_LOG(LogHotPoint, Display, TEXT("ENTREE : astuce %s (camp %s) a %.1f s"), *Etat->Astuces[Etat->Astuce].Cle.ToString(), NomCamp(Etat->Camp), Ici - Etat->Debut);
@@ -278,6 +289,11 @@ void UHotPointEntreePartie::Commencer()
 {
 	Etat = MakeShared<HotPointEntree::FEtat>();
 	Etat->Astuces = HotPointEntree::LireAstuces();
+	if (const FHotPointDebutant D = FHotPointDebutant::Lire(); D.EstDebutant())
+	{
+		Etat->AstuceFixe = HotPointEntree::AstuceDErreur(Etat->Astuces, D.Erreur);
+		UE_LOG(LogHotPoint, Display, TEXT("ENTREE : debutant, %d partie(s) finie(s), derniere erreur %s"), D.Finies, *D.Erreur.ToString());
+	}
 	Etat->Debut = FPlatformTime::Seconds();
 	Etat->Hasard.Initialize(static_cast<int32>(FPlatformTime::Cycles()));
 	Etat->ImageTitre = HotPointEntree::Image(TEXT("TITRE.png"), Etat->TailleImage);
