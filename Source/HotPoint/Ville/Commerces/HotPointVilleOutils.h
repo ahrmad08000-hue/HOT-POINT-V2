@@ -11,7 +11,7 @@
 
 class AActor;
 class APawn;
-class AHotPointPersonnage;
+class APawn;
 class UAnimSequence;
 class UStaticMesh;
 class USkeletalMesh;
@@ -29,13 +29,13 @@ namespace HotPointVille
 	bool EstPolicier(const AActor* Acteur);
 
 	/** Un personnage à pied, debout et libre (ni à terre, ni plaqué, ni menotté, ni en voiture) */
-	bool EstLibreAPied(const AHotPointPersonnage* Perso);
+	bool EstLibreAPied(const APawn* Perso);
 
 	/** L'arme en main (NAME_None sans arme) et si c'est une arme à feu (le couteau n'en est pas une) */
-	FName ArmeEnMain(const AHotPointPersonnage* Perso);
-	bool ArmeAFeuEnMain(const AHotPointPersonnage* Perso);
+	FName ArmeEnMain(const APawn* Perso);
+	bool ArmeAFeuEnMain(const APawn* Perso);
 	/** Une arme à feu dont le chargeur est vide (une « faute » : riposte sûre, A6) */
-	bool ArmeVide(const AHotPointPersonnage* Perso);
+	bool ArmeVide(const APawn* Perso);
 
 	/** L'œil et la direction du regard, comme la touche E (Player/HotPointPersonnage.cpp : caméra et GetViewRotation) */
 	bool Regard(const APawn* Pion, FVector& OeilOut, FVector& DirectionOut);

@@ -41,10 +41,10 @@ public:
 	void ServeurDefinirAlarme(double JusquaS);
 
 	// IHotPointInteractif
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
+	virtual void DebutMaintien(APawn* Acteur) override;
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) override;
 	virtual FHotPointEtatSonore DonnerEtatSonore() const override;
 
 	virtual void Tick(float DeltaS) override;
@@ -59,7 +59,7 @@ private:
 	void OnRep_Porteur();
 
 	void Habiller();
-	float DureeForcage(const AHotPointPersonnage* Acteur) const;
+	float DureeForcage(const APawn* Acteur) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Distributeur")
 	TObjectPtr<USceneComponent> Racine;

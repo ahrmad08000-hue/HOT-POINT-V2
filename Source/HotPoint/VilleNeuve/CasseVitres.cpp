@@ -1,5 +1,6 @@
 #include "VilleNeuve/CasseVitres.h"
 
+#include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
@@ -70,10 +71,10 @@ void AHotPointVitreProche::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(AHotPointVitreProche, MaintienS);
 }
 
-FHotPointInfoInteraction AHotPointVitreProche::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointVitreProche::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
-	if (!bDisponible || !Acteur || Acteur->EstEnVoiture())
+	if (!bDisponible || !Acteur || HotPointActeur::EnVoiture(Acteur))
 	{
 		return Info;
 	}
@@ -101,7 +102,7 @@ FHotPointInfoInteraction AHotPointVitreProche::DonnerInfoInteraction(const AHotP
 	return Info;
 }
 
-void AHotPointVitreProche::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointVitreProche::Interagir(APawn* Acteur)
 {
 	UWorld* Monde = GetWorld();
 	UHotPointCasseSousSysteme* Casse = Monde ? Monde->GetSubsystem<UHotPointCasseSousSysteme>() : nullptr;
@@ -114,12 +115,12 @@ void AHotPointVitreProche::Interagir(AHotPointPersonnage* Acteur)
 	Appliquer();
 }
 
-void AHotPointVitreProche::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointVitreProche::DebutMaintien(APawn* Acteur)
 {
 	bTenue = true;
 }
 
-void AHotPointVitreProche::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointVitreProche::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	bTenue = false;
 }

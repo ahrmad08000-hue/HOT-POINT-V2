@@ -2,6 +2,7 @@
 
 #include "Ville/Commerces/HotPointCommerceObjets.h"
 
+#include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -180,7 +181,7 @@ bool AHotPointArticle::ServeurPrendre()
 	return true;
 }
 
-FHotPointInfoInteraction AHotPointArticle::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointArticle::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	if (!Commerce || (Voleur && Voleur != Acteur))
 	{
@@ -189,7 +190,7 @@ FHotPointInfoInteraction AHotPointArticle::DonnerInfoInteraction(const AHotPoint
 	return Commerce->InfoArticle(this, Acteur);
 }
 
-void AHotPointArticle::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointArticle::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Commerce || !Acteur)
 	{
@@ -213,13 +214,13 @@ void AHotPointArticle::Interagir(AHotPointPersonnage* Acteur)
 	Commerce->ServeurAcheter(this, Acteur);
 }
 
-void AHotPointArticle::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointArticle::DebutMaintien(APawn* Acteur)
 {
 	if (!HasAuthority() || !Commerce || !Acteur || (Voleur && Voleur != Acteur))
 	{
 		return;
 	}
-	const bool bVol = !HotPointVille::EstPolicier(Acteur) && Acteur->EstForcageDemande();
+	const bool bVol = !HotPointVille::EstPolicier(Acteur) && HotPointActeur::ForcageDemande(Acteur);
 	if (bVol && !Commerce->ServeurDebutVol(this, Acteur))
 	{
 		return;
@@ -229,7 +230,7 @@ void AHotPointArticle::DebutMaintien(AHotPointPersonnage* Acteur)
 	bVolEnCours = bVol;
 }
 
-void AHotPointArticle::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointArticle::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || Voleur != Acteur)
 	{
@@ -367,7 +368,7 @@ void AHotPointCameraVille::ServeurRetablir()
 	InactiveJusquaS = 0.0;
 }
 
-FHotPointInfoInteraction AHotPointCameraVille::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointCameraVille::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	// D18 : un bandit masque la caméra (bombe de peinture), elle revient au bout de masque_duree_s
@@ -381,7 +382,7 @@ FHotPointInfoInteraction AHotPointCameraVille::DonnerInfoInteraction(const AHotP
 	return Info;
 }
 
-void AHotPointCameraVille::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointCameraVille::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !DonnerInfoInteraction(Acteur).bDisponible)
 	{
@@ -496,7 +497,7 @@ void AHotPointEnregistreur::ServeurRemettre()
 	Enregistrements.Reset();
 }
 
-FHotPointInfoInteraction AHotPointEnregistreur::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointEnregistreur::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur || bCasse || (Occupant && Occupant != Acteur))
@@ -518,7 +519,7 @@ FHotPointInfoInteraction AHotPointEnregistreur::DonnerInfoInteraction(const AHot
 	return Info;
 }
 
-void AHotPointEnregistreur::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointEnregistreur::DebutMaintien(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || bCasse || (Occupant && Occupant != Acteur))
 	{
@@ -529,7 +530,7 @@ void AHotPointEnregistreur::DebutMaintien(AHotPointPersonnage* Acteur)
 	bLectureEnCours = HotPointVille::EstPolicier(Acteur);
 }
 
-void AHotPointEnregistreur::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointEnregistreur::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || Occupant != Acteur)
 	{
@@ -540,7 +541,7 @@ void AHotPointEnregistreur::FinMaintien(AHotPointPersonnage* Acteur, bool bTermi
 	bLectureEnCours = false;
 }
 
-void AHotPointEnregistreur::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointEnregistreur::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || Occupant != Acteur || bCasse)
 	{

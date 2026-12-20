@@ -1,5 +1,7 @@
 #include "VilleNeuve/CasseMonde.h"
 
+#include "Player/HotPointActeur.h"
+#include "Player/HotPointMains.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -1221,8 +1223,8 @@ void UHotPointCasseSousSysteme::MettreAJourSolides()
 	for (FConstPlayerControllerIterator It = Monde->GetPlayerControllerIterator(); It; ++It)
 	{
 		const APlayerController* PC = It->Get();
-		const AHotPointPersonnage* Perso = PC ? Cast<AHotPointPersonnage>(PC->GetPawn()) : nullptr;
-		if (Perso && !Perso->EstEnVoiture() && (bServeur || PC->IsLocalController()))
+		const APawn* Perso = PC ? HotPointActeur::Joueur(PC->GetPawn()) : nullptr;
+		if (Perso && !HotPointActeur::EnVoiture(Perso) && (bServeur || PC->IsLocalController()))
 		{
 			Centres.Add(Perso->GetActorLocation());
 		}
@@ -1509,7 +1511,7 @@ void UHotPointCasseSousSysteme::CasserVitreParBalle(int32 Instance, const FVecto
 	}
 }
 
-void UHotPointCasseSousSysteme::CasserVitreAuCoude(int32 Objet, AHotPointPersonnage* Auteur)
+void UHotPointCasseSousSysteme::CasserVitreAuCoude(int32 Objet, APawn* Auteur)
 {
 	if (!Objets.IsValidIndex(Objet) || Objets[Objet].Vitre == INDEX_NONE || Etats[Objet] != EEtat::Intact)
 	{
@@ -1604,13 +1606,15 @@ void UHotPointCasseSousSysteme::MettreAJourVitresProches()
 			Cible = Monde->SpawnActor<AHotPointVitreProche>(AHotPointVitreProche::StaticClass(), FTransform(FVector(0.0, 0.0, -100000.0)), Param);
 		}
 		AHotPointVitreProche* V = Cible.Get();
-		const AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(PC->GetPawn());
+		const APawn* Perso = HotPointActeur::Joueur(PC->GetPawn());
+		const AHotPointPersonnage* Ancien = Cast<AHotPointPersonnage>(Perso);
+		const UHotPointMains* Mains = UHotPointMains::De(Perso);
 		// jamais déplacée pendant un maintien (sinon le maintien est coupé ou vise une autre vitre : conseil de la fouille)
-		if (!V || V->EstTenue() || (Perso && Perso->GetCibleMaintenue() == V))
+		if (!V || V->EstTenue() || (Ancien && Ancien->GetCibleMaintenue() == V) || (Mains && Mains->GetCibleTenue() == V))
 		{
 			continue;
 		}
-		if (!Perso || Perso->EstEnVoiture())
+		if (!Perso || HotPointActeur::EnVoiture(Perso))
 		{
 			V->Viser(INDEX_NONE, nullptr, Reglages.VitreMaintienS);
 			continue;

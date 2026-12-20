@@ -42,7 +42,7 @@ void AHotPointPorte::BeginPlay()
 	Battant->SetRelativeScale3D(DimensionsCm / 100.f);
 }
 
-FHotPointInfoInteraction AHotPointPorte::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointPorte::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	Info.bDisponible = true;
@@ -50,7 +50,7 @@ FHotPointInfoInteraction AHotPointPorte::DonnerInfoInteraction(const AHotPointPe
 	return Info;
 }
 
-void AHotPointPorte::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointPorte::Interagir(APawn* Acteur)
 {
 	// le serveur décide
 	if (HasAuthority())

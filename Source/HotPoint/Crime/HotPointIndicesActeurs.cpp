@@ -303,7 +303,7 @@ void AHotPointIndicesTas::OnRep_Etat()
 	Redessiner();
 }
 
-FHotPointInfoInteraction AHotPointIndicesTas::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointIndicesTas::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	const AHotPointEtatJoueur* EtatJoueur = AHotPointEtatJoueur::De(Acteur);
@@ -327,7 +327,7 @@ FHotPointInfoInteraction AHotPointIndicesTas::DonnerInfoInteraction(const AHotPo
 	return Info;
 }
 
-void AHotPointIndicesTas::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointIndicesTas::Interagir(APawn* Acteur)
 {
 	if (UHotPointIndices* Indices = UHotPointIndices::Get(this))
 	{

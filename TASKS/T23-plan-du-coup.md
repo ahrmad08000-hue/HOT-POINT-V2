@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Statut | construite (20/12) ; « Le client » et « Le trophée » jugés et essayés, mais **fermés** (voir b) ; avis d'Ahrmad à la porte 1 |
+| Statut | construite (20/12) ; « Le client » et « Le trophée » **ouverts** depuis le pont de la touche E (`T26b-pont-touche-e.md`) ; avis d'Ahrmad à la porte 1 |
 | Agent | Claude (Opus 5.5) |
 | Réseau | le joueur demande, le serveur décide ; son plan ne part qu'à lui |
 | Branche | `agent/claude/T23-plan-du-coup` |

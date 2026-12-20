@@ -249,7 +249,7 @@ public:
 	/** Serveur : une balle a touché la plaque de collision n° Instance (l'ordre de Vitres.csv) ; à défaut, la vitre sous Point */
 	void CasserVitreParBalle(int32 Instance, const FVector& Point, const FVector& Direction, AActor* Tireur);
 	/** Serveur : un joueur à pied casse cette vitre au coude (E maintenu, AHotPointVitreProche) */
-	void CasserVitreAuCoude(int32 Objet, AHotPointPersonnage* Auteur);
+	void CasserVitreAuCoude(int32 Objet, APawn* Auteur);
 	/** Serveur : casse la vitre intacte sous Point (à 30 cm près de son plan) ; vrai si une vitre a cassé */
 	bool FrapperVitre(const FVector& Point, const FVector& Direction, AActor* Auteur);
 	int32 NombreVitres() const { return Vitres.Num(); }

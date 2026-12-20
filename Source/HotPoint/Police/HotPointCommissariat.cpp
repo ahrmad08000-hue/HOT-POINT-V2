@@ -138,8 +138,9 @@ void AHotPointArmoirePolice::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(AHotPointArmoirePolice, CheminMaillage);
 }
 
-FHotPointInfoInteraction AHotPointArmoirePolice::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointArmoirePolice::DonnerInfoInteraction(const APawn* Pion) const
 {
+	const AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	FHotPointInfoInteraction Reponse;
 	const UHotPointArmes* Armes = Acteur ? Acteur->GetArmes() : nullptr;
 	if (!Armes || Acteur->EstEnVoiture())
@@ -162,8 +163,9 @@ FHotPointInfoInteraction AHotPointArmoirePolice::DonnerInfoInteraction(const AHo
 	return Reponse;
 }
 
-void AHotPointArmoirePolice::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointArmoirePolice::Interagir(APawn* Pion)
 {
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	UHotPointArmes* Armes = Acteur ? Acteur->GetArmes() : nullptr;
 	if (!HasAuthority() || !Armes || Acteur->EstEnVoiture())
 	{

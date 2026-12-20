@@ -20,6 +20,7 @@
 - « GO effacement » des quarantaines (liste dans `D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md` et `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+- **20/12, 23 h — Claude : T26b CONSTRUIT** (fiche `TASKS/T26b-pont-touche-e.md`) : la touche E du joueur à pied vole enfin toute la ville ; les 8 plans du coup sont ouverts. **Reprendre à T27** (ouïe et vue du policier, `Docs/GDD-COMPLET/02` §2.1-2.2). Rouge d'avant : `HotPoint.TM3.Vitres.Reseau`.
 - **20/12, 21 h 30 — Claude : T26 CONSTRUITE** (fiche `TASKS/T26-notoriete-en-partie.md`). Suite : le pont de la touche E pour le joueur à pied (boutiques, banque, distributeurs), puis T27.
 - **20/12, 21 h — Claude : T23 CONSTRUITE** (fiche `TASKS/T23-plan-du-coup.md`) : 6 plans du coup ouverts. « Le client » et « Le trophée » sont prêts mais fermés : le joueur à pied actuel ne peut pas fouiller boutiques et banque avec E (seul pont : la supérette, branche `agent/codex/superette`, pas réunie). Suite : T26.
 - **20/12, 19 h — Claude : T22 CONSTRUITE** (fiche `TASKS/T22-ecran-carriere.md`) : l'onglet CARRIÈRE a ses six pages. « Partir et revenir » emporte aussi la réserve de voleur et garde la police ouverte. Attend ses images d'insignes. Suite : T23.

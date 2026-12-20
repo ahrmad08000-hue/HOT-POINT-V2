@@ -166,14 +166,10 @@ bool FHotPointT23Commande::RunTest(const FString&)
 {
 	HotPointCarriereTables::Recharger();
 	HotPointPartieDonnees::Recharger();
-	IConsoleVariable* Tous = IConsoleManager::Get().FindConsoleVariable(TEXT("HotPoint.Plan.Tous"));
-	if (!TestNotNull(TEXT("réglage d'essai"), Tous)) { return false; }
 	FString R;
 	{
 		FBancPlan B(NAME_None, NAME_None, 12);
 		B.W.Partie()->ServeurAllerA(0.f);
-		TestFalse(TEXT("Le client : fermé tant qu'on ne peut pas voler l'objet"), B.C->ServeurChoisirPlan(TEXT("CLIENT"), TEXT("PARURE"), &R));
-		Tous->Set(1);
 		TestFalse(TEXT("plan inventé"), B.C->ServeurChoisirPlan(TEXT("FAUX"), NAME_None));
 		TestFalse(TEXT("client sans objet"), B.C->ServeurChoisirPlan(TEXT("CLIENT"), NAME_None));
 		TestFalse(TEXT("lingot : niveau 15"), B.C->ServeurChoisirPlan(TEXT("CLIENT"), TEXT("LINGOT"), &R));
@@ -215,7 +211,6 @@ bool FHotPointT23Commande::RunTest(const FString&)
 		TestEqual(TEXT("trophée gardé"), B.V(), 1);
 		TestTrue(TEXT("dans la vitrine, plus dans le sac, rien de payé"), B.C->GetVitrine().Contains(TEXT("MONTRE_OR")) && B.Sac()->GetContenu().Combien(TEXT("MONTRE_OR")) == 0 && Extrait(B) == 0);
 	}
-	Tous->Set(0);
 	// le bilan : écrit au journal, une fois
 	{
 		FBancPlan B(TEXT("DEFI"));

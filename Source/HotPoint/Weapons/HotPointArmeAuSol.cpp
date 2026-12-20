@@ -1,6 +1,7 @@
 // Une arme posée au sol : voir HotPointArmeAuSol.h
 
 #include "Weapons/HotPointArmeAuSol.h"
+#include "Player/HotPointActeur.h"
 #include "Weapons/HotPointArmes.h"
 #include "Weapons/HotPointArmesDonnees.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -124,10 +125,10 @@ void AHotPointArmeAuSol::AfficherModele()
 	}
 }
 
-FHotPointInfoInteraction AHotPointArmeAuSol::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointArmeAuSol::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
-	if (!EstDisponible() || !Acteur || Acteur->EstNeutralise() || Acteur->EstEnVoiture())
+	if (!EstDisponible() || !Acteur || HotPointActeur::Neutralise(Acteur) || HotPointActeur::EnVoiture(Acteur))
 	{
 		return Info;
 	}
@@ -142,7 +143,7 @@ FHotPointInfoInteraction AHotPointArmeAuSol::DonnerInfoInteraction(const AHotPoi
 	return Info;
 }
 
-void AHotPointArmeAuSol::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointArmeAuSol::Interagir(APawn* Acteur)
 {
 	if (UHotPointArmes* Armes = UHotPointArmes::De(Acteur))
 	{

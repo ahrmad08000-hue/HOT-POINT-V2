@@ -24,7 +24,7 @@ class AHotPointCameraVille;
 class AHotPointEnregistreur;
 class AHotPointLieu;
 class AHotPointObjectif;
-class AHotPointPersonnage;
+class APawn;
 class UHotPointSonnerie;
 class UStaticMeshComponent;
 class UTextRenderComponent;
@@ -93,12 +93,12 @@ public:
 
 	// ---- Serveur : les présentoirs ----
 
-	FHotPointInfoInteraction InfoArticle(const AHotPointArticle* Article, const AHotPointPersonnage* Acteur) const;
-	void ServeurAcheter(AHotPointArticle* Article, AHotPointPersonnage* Acteur);
+	FHotPointInfoInteraction InfoArticle(const AHotPointArticle* Article, const APawn* Acteur) const;
+	void ServeurAcheter(AHotPointArticle* Article, APawn* Acteur);
 	/** Début d'un vol à l'étalage : faux s'il est refusé ; le gérant qui le voit intervient peut-être (A3) */
-	bool ServeurDebutVol(AHotPointArticle* Article, AHotPointPersonnage* Acteur);
-	void ServeurFinVol(AHotPointArticle* Article, AHotPointPersonnage* Acteur, bool bTermine);
-	void ServeurManger(AHotPointArticle* Article, AHotPointPersonnage* Acteur);
+	bool ServeurDebutVol(AHotPointArticle* Article, APawn* Acteur);
+	void ServeurFinVol(AHotPointArticle* Article, APawn* Acteur, bool bTermine);
+	void ServeurManger(AHotPointArticle* Article, APawn* Acteur);
 	/** Un client PNJ au comptoir (S11, UHotPointFoule::OnClientAuComptoir) : l'employé encaisse (geste et bip) ; rien s'il est fermé ou occupé */
 	void ServeurClientAuComptoir(AActor* Client, float DureeS);
 
@@ -110,10 +110,10 @@ public:
 	void ServeurBouton(AActor* Auteur, FName Acte);
 
 	// IHotPointRoleEmploye
-	virtual FHotPointInfoInteraction InfoSurEmploye(const AHotPointEmploye* InEmploye, const AHotPointPersonnage* Acteur) const override;
-	virtual void InteragirEmploye(AHotPointEmploye* InEmploye, AHotPointPersonnage* Acteur) override;
-	virtual void DebutMaintienEmploye(AHotPointEmploye* InEmploye, AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintienEmploye(AHotPointEmploye* InEmploye, AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual FHotPointInfoInteraction InfoSurEmploye(const AHotPointEmploye* InEmploye, const APawn* Acteur) const override;
+	virtual void InteragirEmploye(AHotPointEmploye* InEmploye, APawn* Acteur) override;
+	virtual void DebutMaintienEmploye(AHotPointEmploye* InEmploye, APawn* Acteur) override;
+	virtual void FinMaintienEmploye(AHotPointEmploye* InEmploye, APawn* Acteur, bool bTermine) override;
 	virtual void EmployeTouche(AHotPointEmploye* InEmploye, AActor* Auteur) override;
 	virtual void EmployeMort(AHotPointEmploye* InEmploye, AActor* Auteur) override;
 
@@ -164,7 +164,7 @@ private:
 
 	bool EstDansLeCommerce(const FVector& Position) const;
 	bool EstBanque() const;
-	TArray<AHotPointPersonnage*> PersonnagesDedans() const;
+	TArray<APawn*> PersonnagesDedans() const;
 	AHotPointObjectif* ObjectifDuType(FName Type) const;
 	bool EmployeEstTenu() const;
 	bool EmployeArmeMaintenant(double Maintenant) const;

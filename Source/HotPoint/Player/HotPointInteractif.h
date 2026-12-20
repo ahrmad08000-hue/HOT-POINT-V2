@@ -9,7 +9,7 @@
 #include "UObject/Interface.h"
 #include "HotPointInteractif.generated.h"
 
-class AHotPointPersonnage;
+class APawn;
 
 /** Ce que ferait la touche E sur une cible, pour l'affichage et pour le serveur */
 struct FHotPointInfoInteraction
@@ -71,17 +71,17 @@ class IHotPointInteractif
 
 public:
 	/** Que ferait E pour ce joueur ? (appelé par le client pour l'affichage et par le serveur pour vérifier) */
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const = 0;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const = 0;
 
 	/** Fait l'action. Appelé sur le serveur seulement, après vérification de la portée et de la disponibilité. */
-	virtual void Interagir(AHotPointPersonnage* Acteur) = 0;
+	virtual void Interagir(APawn* Acteur) = 0;
 
 	/**
 	 * Un joueur commence à maintenir E sur cette cible (serveur seulement), pour une action qui dure (DureeMaintienS > 0),
 	 * juste après la vérification de la demande. Sert à une cible qui ne peut être tenue que par un joueur à la fois
 	 * (point de fouille, corps fouillé : T06a E4). Par défaut : rien (portes, voitures, personnages n'ont rien à changer).
 	 */
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) {}
+	virtual void DebutMaintien(APawn* Acteur) {}
 
 	/**
 	 * Le maintien de ce joueur sur cette cible s'arrête (serveur seulement). Appelé une fois, et une seule, pour chaque
@@ -89,7 +89,7 @@ public:
 	 * maintien est coupé (E relâché, nouvelle cible qui remplace celle-ci, joueur neutralisé, monté en voiture, détruit
 	 * ou déconnecté). Par défaut : rien.
 	 */
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) {}
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) {}
 
 	/**
 	 * Les sons (S7) : l'état sonore de la cible, lu à chaque image sur chaque machine qui a un joueur (voir FHotPointEtatSonore).

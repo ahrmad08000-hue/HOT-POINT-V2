@@ -45,8 +45,8 @@ public:
 	UStaticMeshComponent* GetCorps() const { return Corps; }
 
 	//~ Begin IHotPointInteractif interface
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Pion) const override;
+	virtual void Interagir(APawn* Pion) override;
 	//~ End IHotPointInteractif interface
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

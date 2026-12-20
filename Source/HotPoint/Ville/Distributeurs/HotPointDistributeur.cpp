@@ -2,6 +2,7 @@
 
 #include "Ville/Distributeurs/HotPointDistributeur.h"
 
+#include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -175,7 +176,7 @@ void AHotPointDistributeur::ServeurDefinirAlarme(double JusquaS)
 	AlarmeJusquaS = JusquaS;
 }
 
-float AHotPointDistributeur::DureeForcage(const AHotPointPersonnage* Acteur) const
+float AHotPointDistributeur::DureeForcage(const APawn* Acteur) const
 {
 	const UHotPointDistributeurs* S = UHotPointDistributeurs::Get(this);
 	const FHotPointLigneDistributeur Regles = S ? S->GetRegles() : FHotPointLigneDistributeur();
@@ -183,7 +184,7 @@ float AHotPointDistributeur::DureeForcage(const AHotPointPersonnage* Acteur) con
 	return HotPointVille::Combien(Acteur, TEXT("PIED_DE_BICHE")) > 0 ? Regles.forcer_pied_de_biche_s : Regles.forcer_s;
 }
 
-FHotPointInfoInteraction AHotPointDistributeur::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointDistributeur::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	const UHotPointDistributeurs* S = UHotPointDistributeurs::Get(this);
@@ -214,7 +215,7 @@ FHotPointInfoInteraction AHotPointDistributeur::DonnerInfoInteraction(const AHot
 	{
 		Info.DureeMaintienS = DureeMaintienS;
 	}
-	else if (Acteur->EstForcageDemande())
+	else if (HotPointActeur::ForcageDemande(Acteur))
 	{
 		Info.bDisponible = !bVide;
 		Info.DureeMaintienS = DureeForcage(Acteur);
@@ -227,14 +228,14 @@ FHotPointInfoInteraction AHotPointDistributeur::DonnerInfoInteraction(const AHot
 	return Info;
 }
 
-void AHotPointDistributeur::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointDistributeur::DebutMaintien(APawn* Acteur)
 {
 	UHotPointDistributeurs* S = UHotPointDistributeurs::Get(this);
 	if (!HasAuthority() || !Acteur || !S || (Occupant && Occupant != Acteur) || !DonnerInfoInteraction(Acteur).bDisponible)
 	{
 		return;
 	}
-	const bool bForce = Acteur->EstForcageDemande();
+	const bool bForce = HotPointActeur::ForcageDemande(Acteur);
 	FlushNetDormancy();
 	Occupant = Acteur;
 	bForcage = bForce;
@@ -250,7 +251,7 @@ void AHotPointDistributeur::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointDistributeur::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointDistributeur::Interagir(APawn* Acteur)
 {
 	UHotPointDistributeurs* S = UHotPointDistributeurs::Get(this);
 	if (!HasAuthority() || !Acteur || !S || Occupant != Acteur)
@@ -275,7 +276,7 @@ void AHotPointDistributeur::Interagir(AHotPointPersonnage* Acteur)
 	UE_LOG(LogHotPointVille, Log, TEXT("Distributeur %s, retrait de %s : %s"), *Nom.ToString(), *Acteur->GetName(), *Message);
 }
 
-void AHotPointDistributeur::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointDistributeur::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || Occupant != Acteur)
 	{

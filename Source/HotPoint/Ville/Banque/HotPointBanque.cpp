@@ -2,6 +2,7 @@
 
 #include "Ville/Banque/HotPointBanque.h"
 
+#include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -181,7 +182,7 @@ void AHotPointPorteCoffres::MettreAJourPorte()
 	Perceuse->SetVisibility(Etat == EHotPointEtatPorteCoffres::Perceuse);
 }
 
-FName AHotPointPorteCoffres::ActionPour(const AHotPointPersonnage* Acteur) const
+FName AHotPointPorteCoffres::ActionPour(const APawn* Acteur) const
 {
 	if (!Acteur || !Banque || Etat == EHotPointEtatPorteCoffres::Ouverte)
 	{
@@ -201,14 +202,14 @@ FName AHotPointPorteCoffres::ActionPour(const AHotPointPersonnage* Acteur) const
 		return NAME_None;
 	}
 	// fermée : Maj + E pose la perceuse (jour et nuit) ; E entre le code (la nuit, s'il le connaît)
-	if (Acteur->EstForcageDemande())
+	if (HotPointActeur::ForcageDemande(Acteur))
 	{
 		return TEXT("PERCEUSE");
 	}
 	return (!Banque->EstOuverte() && Banque->ConnaitLeCode(Acteur)) ? FName(TEXT("CODE")) : FName(TEXT("CODE_INCONNU"));
 }
 
-FHotPointInfoInteraction AHotPointPorteCoffres::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointPorteCoffres::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur || !Banque || (Occupant && Occupant != Acteur))
@@ -230,7 +231,7 @@ FHotPointInfoInteraction AHotPointPorteCoffres::DonnerInfoInteraction(const AHot
 	{
 		Info.Message = FText::FromString(FString::Printf(TEXT("Maj + E — Relancer la perceuse (%s s)"), *HotPointVille::TexteDuree(Ligne.perceuse_relance_s)));
 		Info.DureeMaintienS = Ligne.perceuse_relance_s;
-		Info.bDisponible = Acteur->EstForcageDemande() || Occupant == Acteur;
+		Info.bDisponible = HotPointActeur::ForcageDemande(Acteur) || Occupant == Acteur;
 	}
 	else
 	{
@@ -250,7 +251,7 @@ FHotPointInfoInteraction AHotPointPorteCoffres::DonnerInfoInteraction(const AHot
 	return Info;
 }
 
-void AHotPointPorteCoffres::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointPorteCoffres::DebutMaintien(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || (Occupant && Occupant != Acteur))
 	{
@@ -270,7 +271,7 @@ void AHotPointPorteCoffres::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointPorteCoffres::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointPorteCoffres::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || Occupant != Acteur || !Banque)
 	{
@@ -330,7 +331,7 @@ void AHotPointPorteCoffres::ServeurTemporisation(AActor* Auteur)
 	}
 }
 
-void AHotPointPorteCoffres::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointPorteCoffres::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || Occupant != Acteur)
 	{
@@ -490,7 +491,7 @@ void AHotPointPointBanque::ServeurRemettre()
 	bFait = false;
 }
 
-FHotPointInfoInteraction AHotPointPointBanque::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointPointBanque::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur || !Banque || bFait || HotPointVille::EstPolicier(Acteur) || (Occupant && Occupant != Acteur))
@@ -506,11 +507,11 @@ FHotPointInfoInteraction AHotPointPointBanque::DonnerInfoInteraction(const AHotP
 	}
 	Info.Message = FText::FromString(FString::Printf(TEXT("E — Crocheter le tiroir du directeur (%s s)\nMaj + E — Forcer (%s s, alarme)"),
 		*HotPointVille::TexteDuree(Ligne.bureau_crocheter_s), *HotPointVille::TexteDuree(Ligne.bureau_forcer_s)));
-	Info.DureeMaintienS = Occupant == Acteur ? DureeS : (Acteur->EstForcageDemande() ? Ligne.bureau_forcer_s : Ligne.bureau_crocheter_s);
+	Info.DureeMaintienS = Occupant == Acteur ? DureeS : (HotPointActeur::ForcageDemande(Acteur) ? Ligne.bureau_forcer_s : Ligne.bureau_crocheter_s);
 	return Info;
 }
 
-void AHotPointPointBanque::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointPointBanque::DebutMaintien(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || !DonnerInfoInteraction(Acteur).bDisponible)
 	{
@@ -518,7 +519,7 @@ void AHotPointPointBanque::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 	FlushNetDormancy();
 	Occupant = Acteur;
-	bForce = Genre == EHotPointPointBanque::TiroirDirecteur && Acteur->EstForcageDemande();
+	bForce = Genre == EHotPointPointBanque::TiroirDirecteur && HotPointActeur::ForcageDemande(Acteur);
 	DureeS = Genre == EHotPointPointBanque::CoffretElectrique ? Ligne.coffret_s : (bForce ? Ligne.bureau_forcer_s : Ligne.bureau_crocheter_s);
 	DebutS = HotPointVille::TempsServeur(GetWorld());
 	// forcer fait partir l'alarme tout de suite (règle de la fouille)
@@ -528,7 +529,7 @@ void AHotPointPointBanque::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointPointBanque::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointPointBanque::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || Occupant != Acteur || !Banque || bFait)
 	{
@@ -553,7 +554,7 @@ void AHotPointPointBanque::Interagir(AHotPointPersonnage* Acteur)
 	JouerSonInteraction(TEXT("BUREAU"), TEXT("OUVERTURE"), Acteur);
 }
 
-void AHotPointPointBanque::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointPointBanque::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || Occupant != Acteur)
 	{
@@ -984,9 +985,10 @@ void AHotPointBanque::ControlerZones(float DeltaS)
 {
 	// B6 : un bandit vu dans la zone privée ou la salle des coffres (par un vigile, un guichetier ou une caméra) : sa jauge monte ;
 	// pleine, l'alarme silencieuse part (une par visite) et il devient recherché (Alarme, CAMBRIOLAGE)
-	for (TActorIterator<AHotPointPersonnage> It(GetWorld()); It; ++It)
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 	{
-		AHotPointPersonnage* Perso = *It;
+		if (!HotPointActeur::Joueur(*It)) { continue; }
+		APawn* Perso = *It;
 		if (!HotPointVille::EstBandit(Perso) || !HotPointVille::EstLibreAPied(Perso) || ZoneDe(Perso->GetActorLocation()) < 2)
 		{
 			Jauges.Remove(Perso);
@@ -1039,9 +1041,9 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 		// B8 : il défend la banque : il tire sur un bandit arme à feu en main dans la banque, ou violent, qu'il voit
 		TWeakObjectPtr<AActor>* Cible = CiblesVigiles.Find(Vigile);
 		AActor* Vise = Cible ? Cible->Get() : nullptr;
-		const AHotPointPersonnage* PersoVise = Cast<AHotPointPersonnage>(Vise);
+		const APawn* PersoVise = HotPointActeur::Joueur(Vise);
 		const double* Debut = DebutRiposte.Find(Vigile);
-		if (Vise && (!PersoVise || PersoVise->EstNeutralise() || PersoVise->EstATerre() || !EstDedans(Vise->GetActorLocation())
+		if (Vise && (!PersoVise || HotPointActeur::Neutralise(PersoVise) || HotPointActeur::ATerre(PersoVise) || !EstDedans(Vise->GetActorLocation())
 			|| (Debut && Maintenant - *Debut > LigneVigile.riposte_max_s)))
 		{
 			CiblesVigiles.Remove(Vigile);
@@ -1051,9 +1053,10 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 		}
 		if (!Vise)
 		{
-			for (TActorIterator<AHotPointPersonnage> It(GetWorld()); It; ++It)
+			for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 			{
-				AHotPointPersonnage* Perso = *It;
+				if (!HotPointActeur::Joueur(*It)) { continue; }
+				APawn* Perso = *It;
 				if (!HotPointVille::EstBandit(Perso) || !HotPointVille::EstLibreAPied(Perso) || !EstDedans(Perso->GetActorLocation()))
 				{
 					continue;
@@ -1116,7 +1119,7 @@ void AHotPointBanque::SurCrime(const FHotPointCrime& Crime)
 	}
 }
 
-FHotPointInfoInteraction AHotPointBanque::InfoSurEmploye(const AHotPointEmploye* Employe, const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointBanque::InfoSurEmploye(const AHotPointEmploye* Employe, const APawn* Acteur) const
 {
 	// un vigile ne se braque pas à la touche E (il se tient en joue et se tue comme tout PNJ)
 	return FHotPointInfoInteraction();

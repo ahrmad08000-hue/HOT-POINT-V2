@@ -136,7 +136,7 @@ void UHotPointDistributeurs::FinirRechargePourTest(FName Grappe)
 	FinirRecharge(Grappe);
 }
 
-void UHotPointDistributeurs::ServeurDebutForcage(AHotPointDistributeur* Distributeur, AHotPointPersonnage* Bandit)
+void UHotPointDistributeurs::ServeurDebutForcage(AHotPointDistributeur* Distributeur, APawn* Bandit)
 {
 	if (!Distributeur || !Bandit)
 	{
@@ -159,7 +159,7 @@ void UHotPointDistributeurs::ServeurDebutForcage(AHotPointDistributeur* Distribu
 	OuvrirRecharge(Distributeur->GetGrappe());
 }
 
-int32 UHotPointDistributeurs::ServeurFinForcage(AHotPointDistributeur* Distributeur, AHotPointPersonnage* Bandit)
+int32 UHotPointDistributeurs::ServeurFinForcage(AHotPointDistributeur* Distributeur, APawn* Bandit)
 {
 	if (!Distributeur || !Bandit || Distributeur->EstVide())
 	{
@@ -178,14 +178,14 @@ int32 UHotPointDistributeurs::ServeurFinForcage(AHotPointDistributeur* Distribut
 	return Montant;
 }
 
-bool UHotPointDistributeurs::PeutRetirer(const AHotPointPersonnage* Bandit, FString& RaisonOut) const
+bool UHotPointDistributeurs::PeutRetirer(const APawn* Bandit, FString& RaisonOut) const
 {
 	if (!Bandit || HotPointVille::Combien(Bandit, TEXT("CARTE_BANCAIRE")) <= 0)
 	{
 		RaisonOut = TEXT("Pas de carte");
 		return false;
 	}
-	const FCartes* C = Cartes.Find(const_cast<AHotPointPersonnage*>(Bandit));
+	const FCartes* C = Cartes.Find(const_cast<APawn*>(Bandit));
 	if (C)
 	{
 		const double Maintenant = HotPointVille::TempsServeur(GetWorld());
@@ -203,9 +203,9 @@ bool UHotPointDistributeurs::PeutRetirer(const AHotPointPersonnage* Bandit, FStr
 	return true;
 }
 
-FString UHotPointDistributeurs::TexteRetrait(const AHotPointPersonnage* Bandit) const
+FString UHotPointDistributeurs::TexteRetrait(const APawn* Bandit) const
 {
-	const FCartes* C = Cartes.Find(const_cast<AHotPointPersonnage*>(Bandit));
+	const FCartes* C = Cartes.Find(const_cast<APawn*>(Bandit));
 	if (C && C->Codes > 0)
 	{
 		return FString::Printf(TEXT("E — Retirer avec la carte volée (%s s)"), *HotPointVille::TexteDuree(Regles.retrait_s));
@@ -214,7 +214,7 @@ FString UHotPointDistributeurs::TexteRetrait(const AHotPointPersonnage* Bandit) 
 		*HotPointVille::TexteDuree(Regles.retrait_s));
 }
 
-bool UHotPointDistributeurs::ServeurRetrait(AHotPointDistributeur* Distributeur, AHotPointPersonnage* Bandit, FString& MessageOut)
+bool UHotPointDistributeurs::ServeurRetrait(AHotPointDistributeur* Distributeur, APawn* Bandit, FString& MessageOut)
 {
 	FString Raison;
 	if (!Distributeur || !Bandit || !PeutRetirer(Bandit, Raison))

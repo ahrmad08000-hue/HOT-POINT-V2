@@ -18,7 +18,7 @@
 #include "HotPointEmploye.generated.h"
 
 class AHotPointEmploye;
-class AHotPointPersonnage;
+class APawn;
 class UAnimSequence;
 class UHotPointSante;
 class UPointLightComponent;
@@ -64,10 +64,10 @@ class IHotPointRoleEmploye
 	GENERATED_BODY()
 
 public:
-	virtual FHotPointInfoInteraction InfoSurEmploye(const AHotPointEmploye* Employe, const AHotPointPersonnage* Acteur) const = 0;
-	virtual void InteragirEmploye(AHotPointEmploye* Employe, AHotPointPersonnage* Acteur) = 0;
-	virtual void DebutMaintienEmploye(AHotPointEmploye* Employe, AHotPointPersonnage* Acteur) {}
-	virtual void FinMaintienEmploye(AHotPointEmploye* Employe, AHotPointPersonnage* Acteur, bool bTermine) {}
+	virtual FHotPointInfoInteraction InfoSurEmploye(const AHotPointEmploye* Employe, const APawn* Acteur) const = 0;
+	virtual void InteragirEmploye(AHotPointEmploye* Employe, APawn* Acteur) = 0;
+	virtual void DebutMaintienEmploye(AHotPointEmploye* Employe, APawn* Acteur) {}
+	virtual void FinMaintienEmploye(AHotPointEmploye* Employe, APawn* Acteur, bool bTermine) {}
 	/** Serveur : un coup ou une balle l'a touché sans le tuer */
 	virtual void EmployeTouche(AHotPointEmploye* Employe, AActor* Auteur) {}
 	/** Serveur : il est mort */
@@ -122,10 +122,10 @@ public:
 	void SetGraine(int32 Graine) { Hasard.Initialize(Graine); }
 
 	// IHotPointInteractif : la touche E sur l'employé passe à son rôle
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
+	virtual void DebutMaintien(APawn* Acteur) override;
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) override;
 
 	virtual void Tick(float DeltaS) override;
 

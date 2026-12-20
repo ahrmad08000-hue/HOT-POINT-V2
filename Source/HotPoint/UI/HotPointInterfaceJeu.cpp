@@ -1,6 +1,7 @@
 #include "UI/HotPointInterfaceJeu.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
+#include "Player/HotPointMains.h"
 #include "Core/HotPointEtatJoueur.h"
 
 #include "UI/HotPointMenusPack.h"
@@ -492,8 +493,12 @@ namespace
 			{
 				const FVector2f M = P.Mesure(E.Invite, 22.f * S, "BoldCondensed");
 				const float LargeurInvite = M.X + 36.f * S;
-				P.Boite(XC(800.f) - LargeurInvite * 0.5f, YB(716.f), LargeurInvite, 38.f * S, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 6.f * S);
-				P.Texte(E.Invite, XC(800.f), YB(722.f), 22.f * S, FLinearColor::White, "BoldCondensed", 1);
+				// T26b : les invites de deux lignes (crocheter / forcer) : le cadre grandit vers le haut, la barre reste dessous
+				int32 LignesInvite = 1;
+				for (const TCHAR Lettre : E.Invite) { LignesInvite += Lettre == TEXT('\n') ? 1 : 0; }
+				const float PlusHaut = FMath::Max(0.f, M.Y - 26.f * S) * (LignesInvite > 1 ? 1.f : 0.f);
+				P.Boite(XC(800.f) - LargeurInvite * 0.5f, YB(716.f) - PlusHaut, LargeurInvite, 38.f * S + PlusHaut, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 6.f * S);
+				P.Texte(E.Invite, XC(800.f), YB(722.f) - PlusHaut, 22.f * S, FLinearColor::White, "BoldCondensed", 1);
 				if (E.InviteAvancee >= 0.f)
 				{
 					P.Boite(XC(800.f) - LargeurInvite * 0.5f, YB(758.f), LargeurInvite, 6.f * S, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 3.f * S);
@@ -2150,6 +2155,12 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 02.5 : la prise du gilet de police passe avant la voiture (barre : début décidé par le serveur)
 		Etat.Invite = Prise->Invite;
 		Etat.InviteAvancee = Prise->InviteAvancee;
+	}
+	else if (const UHotPointMains* Mains = UHotPointMains::De(Pion); Mains && !Mains->Invite.IsEmpty())
+	{
+		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
+		Etat.Invite = Mains->Invite;
+		Etat.InviteAvancee = Mains->InviteAvancee;
 	}
 	else if (const UHotPointSoins* Soins = Pion->FindComponentByClass<UHotPointSoins>(); Soins && !Soins->Invite.IsEmpty())
 	{

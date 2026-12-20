@@ -177,11 +177,11 @@ public:
 
 	AHotPointPersonnage* GetConducteur() const { return Conducteur; }
 	void DefinirConducteur(AHotPointPersonnage* NouveauConducteur);
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Pion) const override;
+	virtual void Interagir(APawn* Pion) override;
 	/** TC1 E21 (12/11) : le geste de forcer (garée) ou d'ouvrir de force (conduite) pendant le maintien de E (UHotPointGestesVoiture) */
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual void DebutMaintien(APawn* Pion) override;
+	virtual void FinMaintien(APawn* Pion, bool bTermine) override;
 
 	/** Diffusé sur le serveur quand un joueur vole cette voiture */
 	FHotPointSurVolee OnVolee;

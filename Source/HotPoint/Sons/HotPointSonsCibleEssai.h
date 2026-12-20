@@ -21,8 +21,8 @@ public:
 	void ServeurDefinirEtat(FName InObjet, FName InEtat, float DureeS = 0.f, AActor* InActeur = nullptr);
 
 	// IHotPointInteractif
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Joueur) const override { return FHotPointInfoInteraction(); }
-	virtual void Interagir(AHotPointPersonnage* Joueur) override {}
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Joueur) const override { return FHotPointInfoInteraction(); }
+	virtual void Interagir(APawn* Joueur) override {}
 	virtual FHotPointEtatSonore DonnerEtatSonore() const override;
 
 protected:

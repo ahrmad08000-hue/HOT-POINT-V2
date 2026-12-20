@@ -177,8 +177,8 @@ public:
 	//~ End IHotPointCibleBalle interface
 
 	//~ Begin IHotPointInteractif interface (pendant un appel : arracher le téléphone)
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
 	//~ End IHotPointInteractif interface
 
 	/** Le maillage d'un type de civil (nul s'il manque) */

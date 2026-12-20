@@ -24,7 +24,7 @@
 class AHotPointCameraVille;
 class AHotPointCommerce;
 class AHotPointLieu;
-class AHotPointPersonnage;
+class APawn;
 class UBoxComponent;
 class UHotPointSonnerie;
 class UStaticMeshComponent;
@@ -79,10 +79,10 @@ public:
 	void ServeurTemporisation(AActor* Auteur);
 
 	// IHotPointInteractif
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
+	virtual void DebutMaintien(APawn* Acteur) override;
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) override;
 	virtual FHotPointEtatSonore DonnerEtatSonore() const override;
 
 	virtual void Tick(float DeltaS) override;
@@ -96,7 +96,7 @@ private:
 	void OnRep_Etat();
 	void Habiller();
 	void MettreAJourPorte();
-	FName ActionPour(const AHotPointPersonnage* Acteur) const;
+	FName ActionPour(const APawn* Acteur) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Banque") TObjectPtr<USceneComponent> Racine;
 	UPROPERTY(VisibleAnywhere, Category = "Banque") TObjectPtr<UStaticMeshComponent> Mur;
@@ -137,10 +137,10 @@ public:
 	bool EstFait() const { return bFait; }
 	void ServeurRemettre();
 
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
+	virtual void DebutMaintien(APawn* Acteur) override;
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) override;
 	virtual FHotPointEtatSonore DonnerEtatSonore() const override;
 
 protected:
@@ -208,8 +208,8 @@ public:
 	void ReglerPourTest(const FHotPointLigneBanque& InLigne);
 
 	// IHotPointRoleEmploye (les vigiles)
-	virtual FHotPointInfoInteraction InfoSurEmploye(const AHotPointEmploye* Employe, const AHotPointPersonnage* Acteur) const override;
-	virtual void InteragirEmploye(AHotPointEmploye* Employe, AHotPointPersonnage* Acteur) override {}
+	virtual FHotPointInfoInteraction InfoSurEmploye(const AHotPointEmploye* Employe, const APawn* Acteur) const override;
+	virtual void InteragirEmploye(AHotPointEmploye* Employe, APawn* Acteur) override {}
 	virtual void EmployeTouche(AHotPointEmploye* Employe, AActor* Auteur) override;
 	virtual void EmployeMort(AHotPointEmploye* Employe, AActor* Auteur) override;
 

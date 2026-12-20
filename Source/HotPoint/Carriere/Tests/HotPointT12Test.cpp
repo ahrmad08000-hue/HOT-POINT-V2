@@ -295,9 +295,9 @@ namespace HotPointT12
 				Passer();
 				return false;
 			case 7:
-				if ((!CarC->GetMessage().Contains(TEXT("pas encore ouvert")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
-				Voir(CarS->GetPlan().IsNone() && CarS->GetCible().IsNone(), TEXT("triche : plan inventé et plan fermé refusés par le serveur"));
-				Voir(CarC->GetMessage().Contains(TEXT("pas encore ouvert")), TEXT("le joueur lit la raison : ") + CarC->GetMessage());
+				if ((!CarC->GetMessage().Contains(TEXT("demande le niveau")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
+				Voir(CarS->GetPlan().IsNone() && CarS->GetCible().IsNone(), TEXT("triche : plan inventé et commande au-dessus de son niveau refusés par le serveur"));
+				Voir(CarC->GetMessage().Contains(TEXT("demande le niveau")), TEXT("le joueur lit la raison : ") + CarC->GetMessage());
 				CarC->DemanderPlan(TEXT("COUP_PROPRE"), TEXT("LINGOT"));
 				Passer();
 				return false;

@@ -141,11 +141,11 @@ public:
 	void RecevoirDegats(float Degats);
 
 	//~ Begin IHotPointInteractif interface (T05a : « E — Relever » pour un allié d'un personnage à terre)
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Pion) const override;
+	virtual void Interagir(APawn* Pion) override;
 	/** S5 : celui qui maintient E fait son geste (relever, dose, menotter, libérer) ; ce personnage est « tenu » (il ne rampe plus) */
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual void DebutMaintien(APawn* Pion) override;
+	virtual void FinMaintien(APawn* Pion, bool bTermine) override;
 	//~ End IHotPointInteractif interface
 
 	//~ Begin AActor interface

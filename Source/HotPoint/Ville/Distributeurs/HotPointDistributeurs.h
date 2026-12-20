@@ -14,7 +14,7 @@
 #include "HotPointDistributeurs.generated.h"
 
 class AHotPointDistributeur;
-class AHotPointPersonnage;
+class APawn;
 
 UCLASS()
 class UHotPointDistributeurs : public UWorldSubsystem
@@ -36,15 +36,15 @@ public:
 	// ---- Les règles (serveur ; appelées par le distributeur) ----
 
 	/** D6 : le premier forçage d'une grappe pendant sa visite fait sonner l'alarme de toute la grappe et ouvre la recharge */
-	void ServeurDebutForcage(AHotPointDistributeur* Distributeur, AHotPointPersonnage* Bandit);
+	void ServeurDebutForcage(AHotPointDistributeur* Distributeur, APawn* Bandit);
 	/** D4 : 55 à 160 $ chauds, le distributeur vidé jusqu'à la fin de la recharge de sa grappe ; renvoie le montant (0 : refusé) */
-	int32 ServeurFinForcage(AHotPointDistributeur* Distributeur, AHotPointPersonnage* Bandit);
+	int32 ServeurFinForcage(AHotPointDistributeur* Distributeur, APawn* Bandit);
 	/** D9 : un retrait de 10 s avec une carte volée ; vrai s'il a payé (20 à 80 $) */
-	bool ServeurRetrait(AHotPointDistributeur* Distributeur, AHotPointPersonnage* Bandit, FString& MessageOut);
+	bool ServeurRetrait(AHotPointDistributeur* Distributeur, APawn* Bandit, FString& MessageOut);
 	/** Le retrait est-il permis maintenant (carte, limite par heure) ? */
-	bool PeutRetirer(const AHotPointPersonnage* Bandit, FString& RaisonOut) const;
+	bool PeutRetirer(const APawn* Bandit, FString& RaisonOut) const;
 	/** Le texte de la ligne « E » d'un retrait (code connu, ou l'essai n sur 3) */
-	FString TexteRetrait(const AHotPointPersonnage* Bandit) const;
+	FString TexteRetrait(const APawn* Bandit) const;
 
 	/** D8 : un bandit connaît le code d'une carte (vu, noté, donné sous la menace) : son prochain retrait réussit */
 	void ServeurApprendreCode(AActor* Bandit);

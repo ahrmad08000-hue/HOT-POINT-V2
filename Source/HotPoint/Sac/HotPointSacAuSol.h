@@ -77,10 +77,10 @@ public:
 	void ServeurDefinirFin(double FinServeurS) { FinS = FinServeurS; }
 
 	//~ Begin IHotPointInteractif interface
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
-	virtual void DebutMaintien(AHotPointPersonnage* Acteur) override;
-	virtual void FinMaintien(AHotPointPersonnage* Acteur, bool bTermine) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
+	virtual void DebutMaintien(APawn* Acteur) override;
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) override;
 	//~ End IHotPointInteractif interface
 
 	//~ Begin AActor interface

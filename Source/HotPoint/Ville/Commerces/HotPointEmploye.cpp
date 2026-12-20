@@ -2,6 +2,7 @@
 
 #include "Ville/Commerces/HotPointEmploye.h"
 
+#include "Player/HotPointActeur.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
@@ -502,9 +503,9 @@ bool AHotPointEmploye::ServeurFrapper(AActor* InCible, float Degats, float Porte
 		SanteCible->RecevoirDegats(Degats, this);
 	}
 	// le coup coupe l'action du bandit (barre E) : c'est le personnage qui la coupe (accord de la fouille, commit 9558bff6)
-	if (AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(InCible))
+	if (APawn* Perso = HotPointActeur::Joueur(InCible))
 	{
-		Perso->CouperMaintien();
+		HotPointActeur::CouperMaintien(Perso);
 	}
 	return true;
 }
@@ -555,13 +556,13 @@ void AHotPointEmploye::SurMisATerre(AActor* Victime, AActor* Auteur)
 
 // ---- La touche E : son rôle répond ----
 
-FHotPointInfoInteraction AHotPointEmploye::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointEmploye::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	const IHotPointRoleEmploye* R = Role();
 	return R ? R->InfoSurEmploye(this, Acteur) : FHotPointInfoInteraction();
 }
 
-void AHotPointEmploye::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointEmploye::Interagir(APawn* Acteur)
 {
 	if (IHotPointRoleEmploye* R = Role())
 	{
@@ -569,7 +570,7 @@ void AHotPointEmploye::Interagir(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointEmploye::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointEmploye::DebutMaintien(APawn* Acteur)
 {
 	if (IHotPointRoleEmploye* R = Role())
 	{
@@ -577,7 +578,7 @@ void AHotPointEmploye::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointEmploye::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointEmploye::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (IHotPointRoleEmploye* R = Role())
 	{

@@ -3,7 +3,7 @@ GROS_COUP,VOLEUR,Le gros coup,DOLLARS_EXTRAITS,500,100,1,25,0,10,0,,Extraire au 
 COUP_PROPRE,VOLEUR,Le coup propre,COUP_SANS_ALERTE,1,0,1,0,2,0,0,,Extraire sans qu'aucune alerte ne parte,1
 COUP_EN_BANDE,VOLEUR,Le coup en bande,EXTRACTION_ENSEMBLE,3,0,3,0,0,10,0,,Extraire à 3 ou 4 ensemble,1
 CAVALE,VOLEUR,La cavale,SECONDES_PALIER_4,300,0,1,0,3,0,0,Intouchable,Tenir 5 min au palier 4 sans être arrêté,1
-CLIENT,VOLEUR,Le client,COMMANDE_LIVREE,1,0,1,0,0,0,50,,"Livrer la Commande du Fixeur : prix × 1,5",0
+CLIENT,VOLEUR,Le client,COMMANDE_LIVREE,1,0,1,0,0,0,50,,"Livrer la Commande du Fixeur : prix × 1,5",1
 SAUVETAGE,VOLEUR,Le sauvetage,ALLIE_DELIVRE,1,0,2,0,1,0,0,,Libérer un allié menotté,1
 DEFI,VOLEUR,Le défi,EXTRACTION_APRES_S,2100,0,1,0,10,0,0,,Extraire après 35:00,1
-TROPHEE,VOLEUR,Le trophée,TROPHEE_GARDE,1,0,1,0,2,0,0,,Voler un objet précis et le garder pour la vitrine,0
+TROPHEE,VOLEUR,Le trophée,TROPHEE_GARDE,1,0,1,0,2,0,0,,Voler un objet précis et le garder pour la vitrine,1

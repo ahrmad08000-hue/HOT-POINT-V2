@@ -161,8 +161,8 @@ public:
 	TArray<FVector> Suivi;
 
 	//~ Begin IHotPointInteractif interface
-	virtual FHotPointInfoInteraction DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const override;
-	virtual void Interagir(AHotPointPersonnage* Acteur) override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
+	virtual void Interagir(APawn* Acteur) override;
 	//~ End IHotPointInteractif interface
 
 	//~ Begin AActor interface

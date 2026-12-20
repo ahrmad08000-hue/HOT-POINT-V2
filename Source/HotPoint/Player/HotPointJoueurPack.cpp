@@ -2,6 +2,7 @@
 #include "Signature/HotPointSignature.h"
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Player/HotPointMains.h"
 #include "Salon/HotPointSalon.h"
 #include "Sac/HotPointSac.h"
 #include "Sac/HotPointSacAuSol.h"
@@ -3551,7 +3552,8 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	// relever un allié (UHotPointATerrePack)
 	const UHotPointATerrePack* ATerre = UHotPointATerrePack::De(Perso);
 	const UHotPointPriseGilet* Prise = UHotPointPriseGilet::De(Perso);
-	if ((Prise && (Prise->AUneCible() || Prise->GetCibleEnCours())) || (ATerre && (ATerre->AUneCible() || ATerre->GetCibleReleve())))
+	const UHotPointMains* Mains = UHotPointMains::De(Perso);
+	if ((Mains && Mains->AUneCible()) || (Prise && (Prise->AUneCible() || Prise->GetCibleEnCours())) || (ATerre && (ATerre->AUneCible() || ATerre->GetCibleReleve())))
 	{
 		Maintien = FHotPointMaintienTouche();
 		Invite.Reset();
@@ -5030,6 +5032,14 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 					Prise->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Prise);
 					Prise->RegisterComponent();
+				}
+				// 20/12 : E sur les lieux, les commerces, la banque, les distributeurs… (UHotPointMains)
+				if (Pion->IsA<AHotPointJoueurFPS>() && !UHotPointMains::De(Pion))
+				{
+					UHotPointMains* Mains = NewObject<UHotPointMains>(Pion, TEXT("HotPointMains"));
+					Mains->SetIsReplicated(true);
+					Pion->AddInstanceComponent(Mains);
+					Mains->RegisterComponent();
 				}
 				// 05.3 (04/12) : notre sac (soins, outils, butin, billets, poche sûre ; les armes restent dans l'inventaire de la base),
 				// posé par le serveur, répliqué (contenu au propriétaire seul) ; fiche 05 (m)

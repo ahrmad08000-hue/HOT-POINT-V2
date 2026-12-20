@@ -376,7 +376,7 @@ void AHotPointSacAuSol::OnRep_Apparence()
 	}
 }
 
-FHotPointInfoInteraction AHotPointSacAuSol::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointSacAuSol::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur || bEnVol || Fin != 0 || (Occupant && Occupant.Get() != Acteur))
@@ -402,7 +402,7 @@ FHotPointInfoInteraction AHotPointSacAuSol::DonnerInfoInteraction(const AHotPoin
 	return Info;
 }
 
-void AHotPointSacAuSol::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointSacAuSol::DebutMaintien(APawn* Acteur)
 {
 	if (HasAuthority() && !Occupant && Fin == 0)
 	{
@@ -411,7 +411,7 @@ void AHotPointSacAuSol::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointSacAuSol::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointSacAuSol::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (HasAuthority() && Occupant.Get() == Acteur)
 	{
@@ -420,7 +420,7 @@ void AHotPointSacAuSol::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
 	}
 }
 
-void AHotPointSacAuSol::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointSacAuSol::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || bEnVol || Fin != 0 || (Occupant && Occupant.Get() != Acteur))
 	{

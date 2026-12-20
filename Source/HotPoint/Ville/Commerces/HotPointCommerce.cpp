@@ -2,6 +2,7 @@
 
 #include "Ville/Commerces/HotPointCommerce.h"
 
+#include "Player/HotPointActeur.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 
@@ -549,11 +550,12 @@ bool AHotPointCommerce::EstDansLeCommerce(const FVector& Position) const
 	return Lieu && Lieu->EstPoseConnue() && HotPointLieuxGeometrie::EstDansPose(Lieu->GetPose(), Position);
 }
 
-TArray<AHotPointPersonnage*> AHotPointCommerce::PersonnagesDedans() const
+TArray<APawn*> AHotPointCommerce::PersonnagesDedans() const
 {
-	TArray<AHotPointPersonnage*> Dedans;
-	for (TActorIterator<AHotPointPersonnage> It(GetWorld()); It; ++It)
+	TArray<APawn*> Dedans;
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 	{
+		if (!HotPointActeur::Joueur(*It)) { continue; }
 		if (HotPointVille::EstLibreAPied(*It) && EstDansLeCommerce(It->GetActorLocation()))
 		{
 			Dedans.Add(*It);
@@ -669,8 +671,9 @@ void AHotPointCommerce::Controler()
 	bool bPres = MenacePar || Braqueur || CibleRiposte.IsValid() || BoutonAS >= 0.0 || ArmeVueDepuisS >= 0.0;
 	if (!bPres)
 	{
-		for (TActorIterator<AHotPointPersonnage> It(Monde); It; ++It)
+		for (TActorIterator<APawn> It(Monde); It; ++It)
 		{
+			if (!HotPointActeur::Joueur(*It)) { continue; }
 			if (FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) < FMath::Square(PresRapideCm))
 			{
 				bPres = true;
@@ -750,7 +753,7 @@ void AHotPointCommerce::ControlerHoraires(double Maintenant)
 		if (Employe && Employe->EstPresent() && !bAffaireEnCours && Employe->GetEtat() != EHotPointEtatEmploye::Frappe)
 		{
 			bool bBanditDedans = false;
-			for (const AHotPointPersonnage* Perso : PersonnagesDedans())
+			for (const APawn* Perso : PersonnagesDedans())
 			{
 				bBanditDedans |= HotPointVille::EstBandit(Perso);
 			}
@@ -847,7 +850,7 @@ void AHotPointCommerce::LancerRiposte(AActor* Cible, double Maintenant)
 		return;
 	}
 	++NbRipostes;
-	AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(Cible);
+	APawn* Perso = HotPointActeur::Joueur(Cible);
 	// A7 : il tire s'il a une arme et que le bandit a une arme en main ; sinon il frappe s'il le peut ; sinon il appuie sur le bouton
 	if (bArme && Perso && HotPointVille::ArmeAFeuEnMain(Perso) && HotPointVille::EstBandit(Perso))
 	{
@@ -906,9 +909,9 @@ void AHotPointCommerce::ControlerRiposte(double Maintenant)
 		return;
 	}
 	AActor* Cible = CibleRiposte.Get();
-	const AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(Cible);
+	const APawn* Perso = HotPointActeur::Joueur(Cible);
 	// elle cesse quand la cible tombe, sort de sa vue (après riposte_max_s au plus) ou quand l'employé ne peut plus
-	const bool bFini = !Employe || !Employe->EstPresent() || !Perso || Perso->EstNeutralise() || Perso->EstATerre()
+	const bool bFini = !Employe || !Employe->EstPresent() || !Perso || HotPointActeur::Neutralise(Perso) || HotPointActeur::ATerre(Perso)
 		|| Maintenant - DebutRiposteS > Ligne.riposte_max_s || HotPointVille::EstPolicier(Perso);
 	if (bFini)
 	{
@@ -985,9 +988,9 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 	{
 		return; // pendant un braquage à portée de E, la menace est comprise dedans
 	}
-	auto Vise = [this](const AHotPointPersonnage* Perso) -> bool
+	auto Vise = [this](const APawn* Perso) -> bool
 	{
-		if (!Perso || !HotPointVille::EstBandit(Perso) || !HotPointVille::ArmeAFeuEnMain(Perso) || !EstDansLeCommerce(Perso->GetActorLocation()))
+		if (!Perso || !HotPointVille::EstBandit(Perso) || !HotPointActeur::EnJoue(Perso) || !EstDansLeCommerce(Perso->GetActorLocation()))
 		{
 			return false;
 		}
@@ -1004,7 +1007,7 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 
 	if (MenacePar)
 	{
-		AHotPointPersonnage* Menaceur = Cast<AHotPointPersonnage>(MenacePar);
+		APawn* Menaceur = HotPointActeur::Joueur(MenacePar);
 		if (Menaceur && HotPointVille::EstLibreAPied(Menaceur) && Vise(Menaceur))
 		{
 			MenaceVueS = Maintenant;
@@ -1040,7 +1043,7 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 	}
 
 	// une nouvelle menace : le premier bandit qui le tient en joue
-	for (AHotPointPersonnage* Perso : PersonnagesDedans())
+	for (APawn* Perso : PersonnagesDedans())
 	{
 		if (!Vise(Perso))
 		{
@@ -1075,7 +1078,7 @@ void AHotPointCommerce::ControlerBraquage(double Maintenant)
 	{
 		return;
 	}
-	AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(Braqueur);
+	APawn* Perso = HotPointActeur::Joueur(Braqueur);
 	// A6 : la faute du dos tourné (plus de dos_tourne_deg pendant dos_tourne_s) rend la riposte sûre
 	FVector Oeil;
 	FVector Direction;
@@ -1114,8 +1117,8 @@ void AHotPointCommerce::ControlerArmes(double Maintenant)
 	{
 		return;
 	}
-	AHotPointPersonnage* Arme = nullptr;
-	for (AHotPointPersonnage* Perso : PersonnagesDedans())
+	APawn* Arme = nullptr;
+	for (APawn* Perso : PersonnagesDedans())
 	{
 		if (HotPointVille::EstBandit(Perso) && HotPointVille::ArmeAFeuEnMain(Perso) && Employe->Voit(Perso->GetActorLocation(), Ligne.vue_cone_deg, Ligne.vue_portee_m, Perso))
 		{
@@ -1166,7 +1169,7 @@ void AHotPointCommerce::ControlerArmes(double Maintenant)
 			Employe->ServeurChangerEtat(EHotPointEtatEmploye::AuPoste);
 		}
 	}
-	else if (!Arme && ArmeVuePar.IsValid() && !HotPointVille::ArmeAFeuEnMain(Cast<AHotPointPersonnage>(ArmeVuePar.Get())))
+	else if (!Arme && ArmeVuePar.IsValid() && !HotPointVille::ArmeAFeuEnMain(HotPointActeur::Joueur(ArmeVuePar.Get())))
 	{
 		// arme rangée avant la fin : il baisse les mains
 		ArmeVueDepuisS = -1.0;
@@ -1180,7 +1183,7 @@ void AHotPointCommerce::ControlerFuite(double Maintenant)
 	{
 		return;
 	}
-	for (const AHotPointPersonnage* Perso : PersonnagesDedans())
+	for (const APawn* Perso : PersonnagesDedans())
 	{
 		if (HotPointVille::EstBandit(Perso) && HotPointVille::ArmeAFeuEnMain(Perso))
 		{
@@ -1301,11 +1304,11 @@ void AHotPointCommerce::FinBraquage(bool bReussi)
 	Reveiller();
 	Braqueur = nullptr;
 	FinBraquageS = 0.0;
-	if (AHotPointPersonnage* Perso = Cast<AHotPointPersonnage>(Bandit))
+	if (APawn* Perso = HotPointActeur::Joueur(Bandit))
 	{
-		if (Perso->GetCibleMaintenue() == Employe)
+		if (HotPointActeur::CibleTenue(Perso) == Employe)
 		{
-			Perso->CouperMaintien();
+			HotPointActeur::CouperMaintien(Perso);
 		}
 	}
 	if (Employe && Employe->EstPresent())
@@ -1326,7 +1329,7 @@ void AHotPointCommerce::FinBraquage(bool bReussi)
 // La touche E sur l'employé (A6 : braquer)
 // =====================================================================================================================
 
-FHotPointInfoInteraction AHotPointCommerce::InfoSurEmploye(const AHotPointEmploye* InEmploye, const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointCommerce::InfoSurEmploye(const AHotPointEmploye* InEmploye, const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur || InEmploye != Employe || !Employe || !Employe->EstPresent() || !HotPointVille::EstBandit(Acteur))
@@ -1348,7 +1351,7 @@ FHotPointInfoInteraction AHotPointCommerce::InfoSurEmploye(const AHotPointEmploy
 	return Info;
 }
 
-void AHotPointCommerce::DebutMaintienEmploye(AHotPointEmploye* InEmploye, AHotPointPersonnage* Acteur)
+void AHotPointCommerce::DebutMaintienEmploye(AHotPointEmploye* InEmploye, APawn* Acteur)
 {
 	if (!HasAuthority() || InEmploye != Employe || !Acteur || Braqueur || !InfoSurEmploye(InEmploye, Acteur).bDisponible)
 	{
@@ -1385,7 +1388,7 @@ void AHotPointCommerce::DebutMaintienEmploye(AHotPointEmploye* InEmploye, AHotPo
 	Controler();
 }
 
-void AHotPointCommerce::InteragirEmploye(AHotPointEmploye* InEmploye, AHotPointPersonnage* Acteur)
+void AHotPointCommerce::InteragirEmploye(AHotPointEmploye* InEmploye, APawn* Acteur)
 {
 	// la fin du maintien (20 s) : le braquage réussit (si le contrôle ne l'a pas déjà conclu)
 	if (HasAuthority() && Braqueur == Acteur && !bBraquageTermine)
@@ -1394,7 +1397,7 @@ void AHotPointCommerce::InteragirEmploye(AHotPointEmploye* InEmploye, AHotPointP
 	}
 }
 
-void AHotPointCommerce::FinMaintienEmploye(AHotPointEmploye* InEmploye, AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointCommerce::FinMaintienEmploye(AHotPointEmploye* InEmploye, APawn* Acteur, bool bTermine)
 {
 	// relâché avant la fin : rien n'est remis (A6) ; il appuie 3 s plus tard
 	if (HasAuthority() && Braqueur == Acteur && !bBraquageTermine && !bTermine)
@@ -1491,7 +1494,7 @@ void AHotPointCommerce::SurCrime(const FHotPointCrime& Crime)
 // Les présentoirs (A1, A2, A3)
 // =====================================================================================================================
 
-FHotPointInfoInteraction AHotPointCommerce::InfoArticle(const AHotPointArticle* Article, const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointCommerce::InfoArticle(const AHotPointArticle* Article, const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Article || !Acteur || Etat != EHotPointEtatCommerce::Ouvert || Article->GetStock() <= 0)
@@ -1522,7 +1525,7 @@ FHotPointInfoInteraction AHotPointCommerce::InfoArticle(const AHotPointArticle* 
 	}
 	Info.bDisponible = true;
 	Info.Message = FText::FromString(Lignes);
-	const bool bVol = !bPolicier && Acteur->EstForcageDemande();
+	const bool bVol = !bPolicier && HotPointActeur::ForcageDemande(Acteur);
 	if (Article->GetVoleur() == Acteur)
 	{
 		Info.DureeMaintienS = bVol ? Ligne.etalage_s : Aliment.duree_manger_s;
@@ -1542,7 +1545,7 @@ FHotPointInfoInteraction AHotPointCommerce::InfoArticle(const AHotPointArticle* 
 	return Info;
 }
 
-void AHotPointCommerce::ServeurAcheter(AHotPointArticle* Article, AHotPointPersonnage* Acteur)
+void AHotPointCommerce::ServeurAcheter(AHotPointArticle* Article, APawn* Acteur)
 {
 	FHotPointLigneNourriture Aliment;
 	if (!HasAuthority() || !Article || !Acteur || !EstOuvert() || !Employe || !HotPointVilleTables::TrouverNourriture(Article->GetAliment(), Aliment))
@@ -1624,7 +1627,7 @@ void AHotPointCommerce::ServeurClientAuComptoir(AActor* Client, float DureeS)
 	}), 1.5f, false);
 }
 
-void AHotPointCommerce::ServeurManger(AHotPointArticle* Article, AHotPointPersonnage* Acteur)
+void AHotPointCommerce::ServeurManger(AHotPointArticle* Article, APawn* Acteur)
 {
 	// A2 : le repas mangé sur place (1,6 s) : payé puis soigné (+50, plafonné) ; la santé passe par le composant de S5
 	FHotPointLigneNourriture Aliment;
@@ -1636,7 +1639,7 @@ void AHotPointCommerce::ServeurManger(AHotPointArticle* Article, AHotPointPerson
 	{
 		return;
 	}
-	if (UHotPointSante* Sante = Acteur->GetComposantSante())
+	if (UHotPointSante* Sante = Acteur->FindComponentByClass<UHotPointSante>())
 	{
 		if (!Sante->EstATerre())
 		{
@@ -1647,7 +1650,7 @@ void AHotPointCommerce::ServeurManger(AHotPointArticle* Article, AHotPointPerson
 	HotPointSons::JouerPourTous(Article, TEXT("MANGER"), TEXT("BOUCHEE"), Acteur);
 }
 
-bool AHotPointCommerce::ServeurDebutVol(AHotPointArticle* Article, AHotPointPersonnage* Acteur)
+bool AHotPointCommerce::ServeurDebutVol(AHotPointArticle* Article, APawn* Acteur)
 {
 	if (!HasAuthority() || !Article || !Acteur || !EstOuvert() || Article->GetStock() <= 0 || HotPointVille::EstPolicier(Acteur))
 	{
@@ -1664,7 +1667,7 @@ bool AHotPointCommerce::ServeurDebutVol(AHotPointArticle* Article, AHotPointPers
 	return true;
 }
 
-void AHotPointCommerce::ServeurFinVol(AHotPointArticle* Article, AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointCommerce::ServeurFinVol(AHotPointArticle* Article, APawn* Acteur, bool bTermine)
 {
 	const bool* Vu = VolsVus.Find(Article);
 	const bool bVu = Vu && *Vu;

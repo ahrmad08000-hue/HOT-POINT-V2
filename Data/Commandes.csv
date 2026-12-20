@@ -2,7 +2,6 @@ Name,objet,lieu_type,bonus_pct,niveau_min,description,nom
 CARTOUCHES_TABAC,CARTOUCHES,TABAC,50,1,Un revendeur cherche des cartouches,Cartouches · bar-tabac
 INJECTEURS,AUTOINJECTEUR,PHARMACIE,50,2,Un médecin clandestin manque d'injecteurs,Auto-injecteurs · pharmacie
 TROUSSE,TROUSSE_SOINS,PHARMACIE,50,3,"Le même médecin, en plus pressé",Trousse de soins · pharmacie
-BILLETS_BUREAU,SAC_BILLETS,HYPERMARCHE,50,5,"Le coffre du bureau, un soir de recette",Sac de billets · hypermarché
 BIJOUX_VITRINE,BIJOUX,BIJOUTERIE,50,7,Un collier pour une cliente,Bijou de vitrine · bijouterie
 MONTRE,MONTRE_OR,BANQUE,50,10,Un collectionneur veut cette montre,Montre en or · banque
 PARURE,BIJOUX_PRESTIGE,BIJOUTERIE,50,12,"La pièce du coffre, pas une autre",Parure du coffre · bijouterie

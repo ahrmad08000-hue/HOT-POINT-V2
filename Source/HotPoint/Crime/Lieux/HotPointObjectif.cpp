@@ -2,6 +2,7 @@
 
 #include "Crime/Lieux/HotPointObjectif.h"
 
+#include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -95,7 +96,7 @@ void AHotPointObjectif::Initialiser(AHotPointLieu* InLieu, FName InTypeObjectif)
 	Etat = EHotPointEtatObjectif::Plein;
 }
 
-FHotPointInfoInteraction AHotPointObjectif::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointObjectif::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur || !Lieu || !Lieu->EstPoseConnue())
@@ -120,11 +121,11 @@ FHotPointInfoInteraction AHotPointObjectif::DonnerInfoInteraction(const AHotPoin
 	Info.Message = FText::FromString(FString::Printf(TEXT("E — Crocheter (%s s)\nMaj + E — Forcer (%s s%s)"),
 		*TexteDureeFouille(Crocheter), *TexteDureeFouille(Forcer), Lieu->ASonAlarme() ? TEXT(", alarme") : TEXT("")));
 	// pendant sa fouille, le bandit garde la durée choisie au début ; avant, Maj tenue (vue par le serveur) choisit le forçage
-	Info.DureeMaintienS = (Occupant == Acteur) ? DureeMaintienS : (Acteur->EstForcageDemande() ? Forcer : Crocheter);
+	Info.DureeMaintienS = (Occupant == Acteur) ? DureeMaintienS : (HotPointActeur::ForcageDemande(Acteur) ? Forcer : Crocheter);
 	return Info;
 }
 
-void AHotPointObjectif::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointObjectif::DebutMaintien(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || !Lieu)
 	{
@@ -146,7 +147,7 @@ void AHotPointObjectif::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 
 	// le personnage a posé sa cible : EstForcageDemande() rend maintenant le choix vu par le serveur à la demande
-	const bool bForce = Acteur->EstForcageDemande();
+	const bool bForce = HotPointActeur::ForcageDemande(Acteur);
 	ChangerObjectif();
 	Occupant = Acteur;
 	bForceEnCours = bForce;
@@ -156,7 +157,7 @@ void AHotPointObjectif::DebutMaintien(AHotPointPersonnage* Acteur)
 	Lieu->SurDebutFouille(this, Acteur, bForce);
 }
 
-void AHotPointObjectif::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointObjectif::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || !Lieu || Occupant != Acteur)
 	{
@@ -165,7 +166,7 @@ void AHotPointObjectif::Interagir(AHotPointPersonnage* Acteur)
 	Lieu->SurFinFouille(this, Acteur, bForceEnCours);
 }
 
-void AHotPointObjectif::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointObjectif::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || !Acteur || Occupant != Acteur)
 	{

@@ -347,7 +347,7 @@ bool AHotPointCivil::VientDeRetirer() const
 	return RetraitS >= 0.0 && HeureServeur() - RetraitS < HotPointPnjTables::Foule().distributeur_apres_s;
 }
 
-FHotPointInfoInteraction AHotPointCivil::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointCivil::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	// pendant son appel à la police, un bandit peut lui arracher le téléphone (T04b, Q2 A : l'appel s'arrête)
@@ -361,7 +361,7 @@ FHotPointInfoInteraction AHotPointCivil::DonnerInfoInteraction(const AHotPointPe
 	return Info;
 }
 
-void AHotPointCivil::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointCivil::Interagir(APawn* Acteur)
 {
 	if (HasAuthority() && DonnerInfoInteraction(Acteur).bDisponible)
 	{

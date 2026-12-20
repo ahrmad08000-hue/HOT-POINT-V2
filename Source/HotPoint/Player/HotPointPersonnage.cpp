@@ -1002,8 +1002,9 @@ void AHotPointPersonnage::RecevoirDegats(float Degats)
 	}
 }
 
-FHotPointInfoInteraction AHotPointPersonnage::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointPersonnage::DonnerInfoInteraction(const APawn* Pion) const
 {
+	const AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	// S5 : un corps (succombé) ne répond plus à E
 	if (ComposantBlessure && ComposantBlessure->EstMort())
 	{
@@ -1030,8 +1031,9 @@ FHotPointInfoInteraction AHotPointPersonnage::DonnerInfoInteraction(const AHotPo
 	return Info;
 }
 
-void AHotPointPersonnage::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointPersonnage::Interagir(APawn* Pion)
 {
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	if (ComposantArrestation && Acteur && ComposantArrestation->InfoInteraction(Acteur).bDisponible)
 	{
 		ComposantArrestation->ServeurInteragir(Acteur, Acteur->GetTempsVueInteraction());
@@ -1051,8 +1053,9 @@ void AHotPointPersonnage::Interagir(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointPersonnage::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointPersonnage::DebutMaintien(APawn* Pion)
 {
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	if (!HasAuthority() || !Acteur)
 	{
 		return;
@@ -1080,8 +1083,9 @@ void AHotPointPersonnage::DebutMaintien(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointPersonnage::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+void AHotPointPersonnage::FinMaintien(APawn* Pion, bool bTermine)
 {
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	if (!HasAuthority())
 	{
 		return;

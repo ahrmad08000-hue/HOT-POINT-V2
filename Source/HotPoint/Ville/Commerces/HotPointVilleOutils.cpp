@@ -2,6 +2,7 @@
 
 #include "Ville/Commerces/HotPointVilleOutils.h"
 
+#include "Player/HotPointActeur.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
@@ -81,7 +82,7 @@ EHotPointEquipe HotPointVille::EquipeDe(const AActor* Acteur)
 bool HotPointVille::EstBandit(const AActor* Acteur)
 {
 	// un personnage sans camp (essais, prototype) compte comme un bandit : seul le policier est mis à part (règle 11)
-	return Cast<AHotPointPersonnage>(Acteur) && EquipeDe(Acteur) != EHotPointEquipe::Police;
+	return HotPointActeur::Joueur(Acteur) && EquipeDe(Acteur) != EHotPointEquipe::Police;
 }
 
 bool HotPointVille::EstPolicier(const AActor* Acteur)
@@ -89,28 +90,14 @@ bool HotPointVille::EstPolicier(const AActor* Acteur)
 	return EquipeDe(Acteur) == EHotPointEquipe::Police;
 }
 
-bool HotPointVille::EstLibreAPied(const AHotPointPersonnage* Perso)
+bool HotPointVille::EstLibreAPied(const APawn* Perso)
 {
-	return Perso && !Perso->EstNeutralise() && !Perso->EstEnVoiture() && !Perso->IsHidden();
+	return Perso && !HotPointActeur::Neutralise(Perso) && !HotPointActeur::EnVoiture(Perso) && !Perso->IsHidden();
 }
 
-FName HotPointVille::ArmeEnMain(const AHotPointPersonnage* Perso)
-{
-	const UHotPointArmes* Armes = Perso ? Perso->GetArmes() : nullptr;
-	return Armes ? Armes->GetArme() : NAME_None;
-}
-
-bool HotPointVille::ArmeAFeuEnMain(const AHotPointPersonnage* Perso)
-{
-	const UHotPointArmes* Armes = Perso ? Perso->GetArmes() : nullptr;
-	return Armes && Armes->EstArmeAFeu();
-}
-
-bool HotPointVille::ArmeVide(const AHotPointPersonnage* Perso)
-{
-	const UHotPointArmes* Armes = Perso ? Perso->GetArmes() : nullptr;
-	return Armes && Armes->EstArmeAFeu() && Armes->GetChargeur() <= 0;
-}
+FName HotPointVille::ArmeEnMain(const APawn* Perso) { return HotPointActeur::Arme(Perso); }
+bool HotPointVille::ArmeAFeuEnMain(const APawn* Perso) { return HotPointActeur::ArmeAFeu(Perso); }
+bool HotPointVille::ArmeVide(const APawn* Perso) { return HotPointActeur::ArmeVide(Perso); }
 
 bool HotPointVille::Regard(const APawn* Pion, FVector& OeilOut, FVector& DirectionOut)
 {

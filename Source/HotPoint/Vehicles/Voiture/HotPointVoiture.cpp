@@ -1504,11 +1504,12 @@ bool AHotPointVoiture::PolicierSansVoitureDePolice(const AActor* Acteur) const
 	return Etat && Etat->GetEquipe() == EHotPointEquipe::Police && !EstPolice();
 }
 
-FHotPointInfoInteraction AHotPointVoiture::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointVoiture::DonnerInfoInteraction(const APawn* Pion) const
 {
 	FHotPointInfoInteraction Reponse;
 	// 08.7 : moteur cassé : personne n'y monte
 	if (bMoteurCasse && !Conducteur && !GetController())
+	const AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	{
 		Reponse.Message = FText::FromString(TEXT("Moteur cassé"));
 		return Reponse;
@@ -1547,11 +1548,12 @@ FHotPointInfoInteraction AHotPointVoiture::DonnerInfoInteraction(const AHotPoint
 	return Reponse;
 }
 
-void AHotPointVoiture::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointVoiture::Interagir(APawn* Pion)
 {
 	if (!HasAuthority() || !Acteur)
 	{
 		return;
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	}
 	// conduite : sortir le conducteur (TC1 E21) ; le serveur revérifie tout
 	if (Conducteur)
@@ -1576,16 +1578,18 @@ void AHotPointVoiture::Interagir(AHotPointPersonnage* Acteur)
 	}
 }
 
-void AHotPointVoiture::DebutMaintien(AHotPointPersonnage* Acteur)
+void AHotPointVoiture::DebutMaintien(APawn* Pion)
 {
 	HotPointGestesVoiture::ServeurDebutMaintien(this, Acteur);
 }
 
-void AHotPointVoiture::FinMaintien(AHotPointPersonnage* Acteur, bool bTermine)
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
+void AHotPointVoiture::FinMaintien(APawn* Pion, bool bTermine)
 {
 	HotPointGestesVoiture::ServeurFinMaintien(this, Acteur, bTermine);
 }
 
+	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 // ============================================================================================================
 // Commandes (serveur)
 // ============================================================================================================

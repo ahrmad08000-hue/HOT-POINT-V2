@@ -121,7 +121,7 @@ bool AHotPointSacAMain::EstDeDos(const AActor* Voleur) const
 	return FVector::DotProduct(Avant, VersVoleur) < HotPointSacTables::Reglages().sac_main_dos_cos;
 }
 
-FHotPointInfoInteraction AHotPointSacAMain::DonnerInfoInteraction(const AHotPointPersonnage* Acteur) const
+FHotPointInfoInteraction AHotPointSacAMain::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
 	if (!Acteur)
@@ -199,7 +199,7 @@ bool AHotPointSacAMain::UnTemoinVoit(const AActor* Voleur) const
 	return false;
 }
 
-void AHotPointSacAMain::Interagir(AHotPointPersonnage* Acteur)
+void AHotPointSacAMain::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur)
 	{
