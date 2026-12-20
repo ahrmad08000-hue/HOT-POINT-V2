@@ -183,6 +183,7 @@ namespace HotPointCarriereTables
 				P.NotorietePlus = HotPointUI::Nombre(L, TEXT("notoriete_plus_pct"));
 				P.BonusXpPct = HotPointUI::Nombre(L, TEXT("bonus_xp_pct"));
 				P.PrixPct = HotPointUI::Nombre(L, TEXT("prix_pct"));
+				P.bPret = Oui(L, TEXT("pret"));
 			});
 			Lire(T, TEXT("Signatures"), [&T](const FLigne& L, FName N)
 			{
@@ -201,6 +202,7 @@ namespace HotPointCarriereTables
 				FCommande& C = T.Commandes.AddDefaulted_GetRef();
 				C.Nom = N;
 				C.Objet = Nom(L, TEXT("objet"));
+				C.NomAffiche = Texte(L, TEXT("nom"));
 				C.TypeLieu = Nom(L, TEXT("lieu_type"));
 				C.BonusPct = HotPointUI::Nombre(L, TEXT("bonus_pct"));
 				C.NiveauMin = Entier(L, TEXT("niveau_min"));

@@ -154,6 +154,20 @@ public:
 	int32 GetPlansReussis() const { return PlansReussis; }
 	int32 GetPlansRates() const { return PlansRates; }
 	bool PeutPartir(FString* Raison = nullptr) const;
+	// ---- T23 : le Plan du coup ----
+	/** Une ligne de Data/Plans.csv (aucun : « Faire le maximum ») */
+	FName GetPlan() const { return Plan; }
+	/** Une ligne de Data/Commandes.csv : l'objet du Client ou du Trophée */
+	FName GetCible() const { return Cible; }
+	/** Les objets volés et gardés */
+	const TArray<FName>& GetVitrine() const { return Vitrine; }
+	/** Peut-il viser cet objet avec ce plan ? (niveau ; un trophée est du butin) */
+	/** Un plan « pret = 0 » (Data/Plans.csv) reste caché et refusé tant que le jeu ne permet pas de le réussir */
+	static bool PlanOuvert(FName NomPlan);
+	bool PeutViser(FName NomPlan, FName NomCible, FString* Raison = nullptr) const;
+	/** Le plan de la dernière partie finie : -1 sans plan, 0 raté, 1 réussi */
+	int32 GetDernierVerdict() const { return DernierVerdict; }
+	FName GetDernierPlan() const { return DernierPlan; }
 	/** Places de sac en plus : mobile La Fortune, et le départ d'une Légende */
 	int32 PlacesSac() const;
 	/** Un policier déjà ouvert le reste quand le voleur repart du niveau 1 */
@@ -170,6 +184,8 @@ public:
 	void DemanderRembourser(int32 Dollars);
 	/** « Partir et revenir » (GDD 01 §4.2) : le voleur repart du niveau 1 */
 	void DemanderPartir();
+	/** Choisir son plan avant de partir (aucun : NAME_None), avec l'objet visé s'il en faut un */
+	void DemanderPlan(FName NomPlan, FName NomCible);
 
 	// ---- Serveur seulement (sans effet chez un client) ----
 	bool ServeurChoisirMobile(FName Mobile, FString* Raison = nullptr);
@@ -178,6 +194,8 @@ public:
 	/** Rend ce qui a été payé (jamais plus que la dette ni que son argent propre) */
 	int32 ServeurRembourser(int32 Dollars);
 	bool ServeurPartirEtRevenir(FString* Raison = nullptr);
+	bool ServeurChoisirPlan(FName NomPlan, FName NomCible, FString* Raison = nullptr);
+	void ServeurAjouterVitrine(FName Objet);
 	/** Une source de Data/Notoriete.csv, bornée par partie ; rend ce qui a compté [%] */
 	float ServeurNoterNotoriete(FName Source, float Valeur = 1.f);
 	/** Une source de Data/MeritePolice.csv ; rend ce qui a compté */
@@ -216,6 +234,8 @@ private:
 	void RpcRembourser(int32 Dollars);
 	UFUNCTION(Server, Reliable)
 	void RpcPartir();
+	UFUNCTION(Server, Reliable)
+	void RpcPlan(FName NomPlan, FName NomCible);
 
 	bool EstServeur() const;
 	UHotPointSalon* Salon() const;
@@ -279,6 +299,17 @@ private:
 	int32 PlansRates = 0;
 	UPROPERTY(Replicated, SaveGame)
 	int32 RivauxBattus = 0;
+	// ---- T23 ----
+	UPROPERTY(Replicated, SaveGame)
+	FName Plan;
+	UPROPERTY(Replicated, SaveGame)
+	FName Cible;
+	UPROPERTY(Replicated, SaveGame)
+	TArray<FName> Vitrine;
+	UPROPERTY(Replicated)
+	FName DernierPlan;
+	UPROPERTY(Replicated)
+	int32 DernierVerdict = -1;
 	UPROPERTY(Replicated)
 	FString Message;
 

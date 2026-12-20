@@ -110,12 +110,13 @@ bool FHotPointTR1ProgReleve::RunTest(const FString&)
 	// police : 2 × 500 + 400 = 1 400 $ contre 1 200 $ : la police gagne
 	TestEqual(TEXT("voleur : butin 1 XP pour 2 $"), B.Ligne(FV, TEXT("BUTIN_EXTRAIT")), 600);
 	TestEqual(TEXT("voleur : extraction +300"), B.Ligne(FV, TEXT("EXTRACTION")), 300);
+	TestEqual(TEXT("voleur : coup sans alerte, la moitié de l'XP du coup (T23)"), B.Ligne(FV, TEXT("COUP_SANS_ALERTE")), 300);
 	TestEqual(TEXT("voleur : allié délivré +200"), B.Ligne(FV, TEXT("ALLIE_DELIVRE")), 200);
 	TestEqual(TEXT("voleur : 0 XP pour tirer"), B.Ligne(FV, TEXT("TIR")), 0);
 	TestEqual(TEXT("voleur : temps 450 au plus"), B.Ligne(FV, TEXT("TEMPS")), 450);
 	TestEqual(TEXT("voleur perdant : pas de bonus"), FV->BonusPct, 0);
-	TestEqual(TEXT("voleur : 1 550 XP"), FV->XpTotale, 1550);
-	TestEqual(TEXT("voleur : niveau 11 → 12 (18 925 + 1 550)"), FV->NiveauApres, 12);
+	TestEqual(TEXT("voleur : 1 850 XP"), FV->XpTotale, 1850);
+	TestEqual(TEXT("voleur : niveau 11 → 12 (18 925 + 1 850)"), FV->NiveauApres, 12);
 	TestEqual(TEXT("voleur : 1 point de compétence"), FV->PointsCompetence, 1);
 
 	TestEqual(TEXT("policier : arrestation au palier 2 = 600, une seule fois pour le même voleur"), B.Ligne(FF, TEXT("ARRESTATION")), 600);

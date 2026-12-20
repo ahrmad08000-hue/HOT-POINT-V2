@@ -13,6 +13,7 @@
 #include "Partie/HotPointPartieTypes.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Progression/HotPointProgression.h"
+#include "Sac/HotPointSacTables.h"
 #include "Salon/HotPointBoutique.h"
 #include "Salon/HotPointSalon.h"
 
@@ -60,6 +61,11 @@ void UHotPointCarriere::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, PlansReussis, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, PlansRates, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, RivauxBattus, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Plan, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Cible, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Vitrine, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, DernierPlan, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, DernierVerdict, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Message, COND_OwnerOnly);
 }
 
@@ -74,6 +80,7 @@ UHotPointCarriere* UHotPointCarriere::De(const AActor* Acteur)
 namespace HotPointCarrierePrive
 {
 	const FName TitreLegende(TEXT("LEGENDE"));
+	TAutoConsoleVariable<int32> CVarTousLesPlans(TEXT("HotPoint.Plan.Tous"), 0, TEXT("Essais : 1 accepte aussi les plans marqués « pret = 0 » dans Data/Plans.csv"), ECVF_Cheat);
 
 	/** Ce que « Partir et revenir » laisse (Data/LegendeDepart.csv) */
 	int32 ValeurDepart(FName Nom)
@@ -372,6 +379,56 @@ bool UHotPointCarriere::ServeurPartirEtRevenir(FString* Raison)
 	return true;
 }
 
+// ---- T23 : le Plan du coup ----
+
+void UHotPointCarriere::DemanderPlan(FName NomPlan, FName NomCible) { if (EstServeur()) { ServeurChoisirPlan(NomPlan, NomCible); } else { RpcPlan(NomPlan, NomCible); } }
+void UHotPointCarriere::RpcPlan_Implementation(FName NomPlan, FName NomCible) { ServeurChoisirPlan(NomPlan, NomCible); }
+
+bool UHotPointCarriere::PlanOuvert(FName NomPlan)
+{
+	const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([NomPlan](const TablesCarriere::FPlan& X) { return X.Nom == NomPlan; });
+	return P && (P->bPret || HotPointCarrierePrive::CVarTousLesPlans.GetValueOnGameThread() != 0);
+}
+
+bool UHotPointCarriere::PeutViser(FName NomPlan, FName NomCible, FString* Raison) const
+{
+	const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([NomPlan](const TablesCarriere::FPlan& X) { return X.Nom == NomPlan; });
+	const TablesCarriere::FCommande* C = TablesCarriere::Commandes().FindByPredicate([NomCible](const TablesCarriere::FCommande& X) { return X.Nom == NomCible; });
+	const UHotPointSalon* S = Salon();
+	const bool bTrophee = P && P->Condition == TEXT("TROPHEE_GARDE");
+	FHotPointLigneSacObjet Objet;
+	FString R;
+	if (!P || !S || !(bTrophee || P->Condition == TEXT("COMMANDE_LIVREE"))) { R = TEXT("ce plan ne vise pas d'objet"); }
+	else if (!C) { R = TEXT("choisis l'objet à rapporter"); }
+	else if (S->GetNiveau(false) < C->NiveauMin) { R = FString::Printf(TEXT("cet objet demande le niveau %d"), C->NiveauMin); }
+	else if (!HotPointSacTables::Objet(C->Objet, Objet) || (bTrophee && Objet.butin == 0)) { R = TEXT("cet objet ne va pas en vitrine"); }
+	if (Raison) { *Raison = R; }
+	return R.IsEmpty();
+}
+
+bool UHotPointCarriere::ServeurChoisirPlan(FName NomPlan, FName NomCible, FString* Raison)
+{
+	UHotPointSalon* S = Salon();
+	if (!EstServeur() || !S) { return false; }
+	if (EnPleinePartie()) { return Refuser(TEXT("au salon seulement, pas en pleine partie"), Raison); }
+	const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([NomPlan](const TablesCarriere::FPlan& X) { return X.Nom == NomPlan; });
+	if (!NomPlan.IsNone() && (!P || !TablesCarriere::PourCamp(P->Camp, false))) { return Refuser(TEXT("plan inconnu"), Raison); }
+	if (P && !PlanOuvert(NomPlan)) { return Refuser(TEXT("ce plan n'est pas encore ouvert"), Raison); }
+	const bool bVise = P && (P->Condition == TEXT("COMMANDE_LIVREE") || P->Condition == TEXT("TROPHEE_GARDE"));
+	FString R;
+	if (bVise && !PeutViser(NomPlan, NomCible, &R)) { return Refuser(R, Raison); }
+	Plan = NomPlan;
+	Cible = bVise ? NomCible : NAME_None;
+	Message = P ? TEXT("Plan : ") + P->NomAffiche : FString(TEXT("Sans plan"));
+	S->ServeurSauver();
+	return true;
+}
+
+void UHotPointCarriere::ServeurAjouterVitrine(FName Objet)
+{
+	if (EstServeur() && !Objet.IsNone()) { Vitrine.AddUnique(Objet); }
+}
+
 // ---- Les mesures et les paliers ----
 
 void UHotPointCarriere::EcrireMesure(FHotPointMobileCarriere& M, FName Mesure, double Valeur) const
@@ -542,17 +599,19 @@ void UHotPointCarriere::ServeurDebutPartie()
 	NotorieteEnJeu = MeriteEnJeu = RenomPartie = 0.f;
 }
 
-void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, const FHotPointLigneBilan& Ligne, FName Plan, int32 PlanReussi)
+void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, const FHotPointLigneBilan& Ligne, FName PlanJoue, int32 PlanReussi)
 {
 	if (!EstServeur()) { return; }
 	const bool bPolice = Feuille.Camp == EHotPointEquipe::Police;
 	FHotPointLigneJournal J;
 	J.Date = FDateTime::UtcNow().ToUnixTimestamp();
 	J.bPolice = bPolice;
-	J.Plan = Plan;
+	J.Plan = PlanJoue;
+	DernierPlan = PlanJoue;
+	DernierVerdict = PlanJoue.IsNone() ? -1 : PlanReussi;
 	J.Dollars = Ligne.Dollars;
 	J.Xp = Feuille.XpTotale;
-	if (const TablesCarriere::FBilan* B = TablesCarriere::Bilan(Ligne.bGagnant, Plan.IsNone() || PlanReussi < 0 ? TablesCarriere::EPlan::Aucun : (PlanReussi > 0 ? TablesCarriere::EPlan::Reussi : TablesCarriere::EPlan::Rate)))
+	if (const TablesCarriere::FBilan* B = TablesCarriere::Bilan(Ligne.bGagnant, PlanJoue.IsNone() || PlanReussi < 0 ? TablesCarriere::EPlan::Aucun : (PlanReussi > 0 ? TablesCarriere::EPlan::Reussi : TablesCarriere::EPlan::Rate)))
 	{
 		J.Bilan = B->Nom;
 	}
@@ -582,11 +641,11 @@ void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, con
 		else if (Ligne.Extractions > 0) { ServeurAvancerMesure(TEXT("EXTRACTIONS_SANS_ARRESTATION"), 1.0); }
 		J.Renom = RenomPartie;
 	}
-	if (!Plan.IsNone() && PlanReussi >= 0)
+	if (!PlanJoue.IsNone() && PlanReussi >= 0)
 	{
 		++(PlanReussi > 0 ? PlansReussis : PlansRates);
-		const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([Plan](const TablesCarriere::FPlan& X) { return X.Nom == Plan; });
-		if (PlanReussi > 0 && P && !P->Titre.IsEmpty()) { TitresGagnes.AddUnique(Plan); }
+		const TablesCarriere::FPlan* P = TablesCarriere::Plans().FindByPredicate([PlanJoue](const TablesCarriere::FPlan& X) { return X.Nom == PlanJoue; });
+		if (PlanReussi > 0 && P && !P->Titre.IsEmpty()) { TitresGagnes.AddUnique(PlanJoue); }
 	}
 	if (!bPolice && Legende(false) > 0) { TitresGagnes.AddUnique(HotPointCarrierePrive::TitreLegende); }
 	Evaluer(bPolice); // le niveau a pu monter
@@ -626,6 +685,9 @@ void UHotPointCarriere::ServeurProfilNeuf()
 	Notoriete = Merite = 0.f;
 	DollarsExtraits = 0;
 	Trahisons = 0;
+	Plan = Cible = DernierPlan = NAME_None;
+	DernierVerdict = -1;
+	Vitrine.Reset();
 	Signature = Titre = NAME_None;
 	Signatures.Reset();
 	TitresGagnes.Reset();
@@ -677,6 +739,7 @@ namespace HotPointCarriereCommandes
 			else if (Args[0] == TEXT("titre")) { C->DemanderTitre(Quoi.IsEmpty() ? NAME_None : FName(*Quoi)); }
 			else if (Args[0] == TEXT("payer")) { C->DemanderRembourser(FCString::Atoi(*Quoi)); }
 			else if (Args[0] == TEXT("partir")) { C->DemanderPartir(); }
+			else if (Args[0] == TEXT("plan")) { C->DemanderPlan(Quoi.IsEmpty() ? NAME_None : FName(*Quoi), Args.Num() > 2 ? FName(*Args[2]) : NAME_None); }
 		}));
 
 #if !UE_BUILD_SHIPPING

@@ -22,3 +22,4 @@ RECHERCHES,,,TOUS,5,radio,,LES PLUS RECHERCHÉS,Les plus recherchés : {0}
 APPEL_EXTRACTION,,,POLICE,4,radio,,APPEL D'EXTRACTION,Appel d'extraction signalé : zone sur la carte
 PASSEUR_ARRIVE,,,POLICE,4,radio,,PASSEUR SUR PLACE,Le passeur est arrivé : {0}
 PASSEUR_EN_ROUTE,,,JOUEUR,4,,,PASSEUR EN ROUTE,Le passeur arrive : {0}
+PLAN_REUSSI,,,JOUEUR,4,,,PLAN RÉUSSI,Plan réussi : {0}

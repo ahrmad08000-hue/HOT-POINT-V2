@@ -7,6 +7,7 @@
 #include "Partie/HotPointCompteurPartie.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointPartieDonnees.h"
+#include "Partie/HotPointPlanPartie.h"
 #include "Progression/HotPointProgression.h"
 #include "Salon/HotPointSalon.h"
 
@@ -112,7 +113,9 @@ void UHotPointProfilPartie::SurFeuilles(const TArray<FHotPointXpPartie>& Feuille
 		// T12 : la carrière après l'XP (le niveau a pu monter), puis tout est enregistré
 		if (UHotPointCarriere* Carriere = L ? UHotPointCarriere::De(J) : nullptr)
 		{
-			Carriere->ServeurFinDePartie(F, *L);
+			// T23 : le plan jugé pendant la partie (voleur seulement)
+			const UHotPointPlanPartie* Plans = F.Camp == EHotPointEquipe::Bandit ? UHotPointPlanPartie::Get(this) : nullptr;
+			Carriere->ServeurFinDePartie(F, *L, Plans ? Plans->GetPlan(J) : NAME_None, Plans ? Plans->Verdict(J) : -1);
 			Salon->ServeurSauver();
 		}
 		Ecrits.Add(J);

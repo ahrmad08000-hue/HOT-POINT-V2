@@ -9,6 +9,7 @@ MONTRE,OBJET,80,200,1,0.1,1,,0,TMF l.187 (ASR 7.1)
 ORDINATEUR,OBJET,80,200,1,2,1,,0,fourchette de la mallette (ASR 7.1)
 MONTRE_OR,OBJET,400,400,1,0.1,1,,0,TMF l.193 (ASR 7.1)
 BIJOUX,OBJET,150,300,1,0.5,1,,0,TMF l.77 (ASR 7.1)
+BIJOUX_PRESTIGE,OBJET,600,600,1,0.5,1,,0,lot 04 (f) ; coffre de la bijouterie
 LINGOT,OBJET,500,500,1,4,1,,0,Objets-du-jeu §7 ; charge de l'or de Payday 2 (D-S6-3)
 SAC_BILLETS,OBJET,600,600,1,3,1,,0,TMF l.265 (10 kg)
 CARTOUCHES,OBJET,9,9,10,0.3,1,,0,JEU-commerces §7 (pile de 10)

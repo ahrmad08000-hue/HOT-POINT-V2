@@ -95,6 +95,8 @@ namespace HotPointCarriereTables
 		FString NomAffiche, Titre, Description;
 		float Seuil = 0.f, SeuilParNiveau = 0.f;
 		int32 JoueursMin = 1;
+		/** 0 : caché et refusé tant que le jeu ne permet pas de le réussir */
+		bool bPret = true;
 		float BonusNotorietePct = 0.f, NotorietePlus = 0.f, BonusXpPct = 0.f, PrixPct = 0.f;
 		float SeuilPour(int32 Niveau) const { return Seuil + SeuilParNiveau * FMath::Max(0, Niveau - 1); }
 	};
@@ -113,7 +115,7 @@ namespace HotPointCarriereTables
 		FName Nom, Objet, TypeLieu;
 		float BonusPct = 0.f;
 		int32 NiveauMin = 1;
-		FString Description;
+		FString NomAffiche, Description;
 	};
 
 	struct FLegendeDepart

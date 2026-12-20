@@ -1067,9 +1067,14 @@ namespace HotPointEcranLobby
 			EnTete(TEXT("ÉQUIPEMENT"), 54.f, 150.f, 250.f, 42.f);
 			Categories(M, 48.f, 206.f, 264.f, false);
 			const int32 Valeur = Salon->ValeurChoix(Q), Plafond = Salon->Plafond();
-			Jauge(TEXT("Valeur emportée"), 54.f, 600.f, 252.f, Plafond > 0 ? static_cast<float>(Valeur) / Plafond : 0.f);
-			Texte(FString::Printf(TEXT("%s / %s"), *Milliers(Valeur), *Dollars(Plafond)), 306.f, 648.f, 24.f, Or, Gras, 1.f);
-			Texte(TEXT("La limite monte avec ton niveau."), 54.f, 684.f, 18.f, Faible, Normal, 0.f, 252.f);
+			Jauge(TEXT("Valeur emportée"), 54.f, 620.f, 252.f, Plafond > 0 ? static_cast<float>(Valeur) / Plafond : 0.f);
+			Texte(FString::Printf(TEXT("%s / %s"), *Milliers(Valeur), *Dollars(Plafond)), 306.f, 668.f, 24.f, Or, Gras, 1.f);
+			Texte(TEXT("La limite monte avec ton niveau."), 54.f, 704.f, 18.f, Faible, Normal, 0.f, 252.f);
+			if (!Salon->EstPolicier())
+			{
+				BoutonPlan(M);
+				if (M.Categorie == CategoriePlan) { PagePlan(M); return; }
+			}
 
 			// ce qu'il possède dans cette catégorie
 			Panneau(350.f, 114.f, 1000.f, 740.f);
@@ -1471,6 +1476,9 @@ UTexture2D* UHotPointEcranLobby::Image(const FString& Chemin)
 	UTexture2D* Im = nullptr;
 	if (Chemin.StartsWith(TEXT("/")))
 	{
+		// ---- PLAN DU COUP (T23) ----
+#include "UI/HotPointPagePlan.inl"
+
 		Im = LoadObject<UTexture2D>(nullptr, *(Chemin + TEXT(".") + FPaths::GetBaseFilename(Chemin)), nullptr, LOAD_Quiet | LOAD_NoWarn);
 	}
 	else if (const FString Fichier = FPaths::Combine(FPaths::ProjectDir(), Chemin); FPaths::FileExists(Fichier))

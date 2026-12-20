@@ -9,6 +9,7 @@
 #include "Partie/HotPointCompteurPartie.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointPartieDonnees.h"
+#include "Partie/HotPointPlanPartie.h"
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Piste/HotPointPiste.h"
@@ -455,6 +456,9 @@ void UHotPointExtractionPartie::Finir(FEnCours& E, float Heure)
 			continue;
 		}
 		// tout le butin sort, déposé automatiquement (rien n'est perdu pour un oubli de touche) ; +25 % après 40:00 (Sac.csv)
+		// T23 : avant, la commande livrée ou le trophée gardé (le client paie à part : ni bonus du convoi, ni commission)
+		UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
+		const int32 DuClient = Plans ? Plans->ServeurAvantExtraction(J, E.Presents.Num()) : 0;
 		int32 Dollars = 0;
 		if (C.Extraire)
 		{
@@ -474,6 +478,7 @@ void UHotPointExtractionPartie::Finir(FEnCours& E, float Heure)
 				Dollars -= Pris;
 			}
 		}
+		Dollars += DuClient;
 		if (K)
 		{
 			K->ServeurAjouterExtraction(J, Dollars);

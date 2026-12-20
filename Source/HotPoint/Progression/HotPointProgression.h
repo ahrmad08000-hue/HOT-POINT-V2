@@ -104,6 +104,8 @@ public:
 
 	/** Un acte de Data/Experience.csv (Valeur : dollars, palier, XP du coup…) ; faux si inconnu, du mauvais camp ou partie pas jouée */
 	bool ServeurNoterActe(APlayerState* Joueur, FName Acte, float Valeur = 1.f);
+	/** L'XP que vaut un acte, sans rien noter (T23 : le +50 % du coup sans alerte se compte sur l'XP du coup) */
+	static float XpDe(FName Acte, float Valeur);
 	/** Un voleur mis à terre par ce policier est mort (fin de l'agonie, ni menottes ni relève) ; bExcuse : le policier a été mis à terre
 	 *  ou éliminé pendant l'agonie (pas de malus, L20) */
 	void ServeurSignalerMortApresTerre(APlayerState* Policier, bool bExcuse = false);

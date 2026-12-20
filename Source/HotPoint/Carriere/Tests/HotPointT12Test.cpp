@@ -288,6 +288,23 @@ namespace HotPointT12
 				if ((CarC->GetSignature().IsNone() || CarC->TitrePorte().IsEmpty()) && Depuis < 15.0) { return false; }
 				Voir(CarC->GetSignature() == TEXT("CLE_TORDUE") && CarC->TitrePorte() == TEXT("Premiers billets"), TEXT("signature et titre mérités : acceptés, et vus par le joueur"));
 				Voir(CarAutre.IsValid() && CarAutre->GetSignature().IsNone(), TEXT("l'autre joueur ne reçoit pas sa signature"));
+				// T23 : le plan du coup
+				Voir(!CarC->ServeurChoisirPlan(TEXT("COUP_PROPRE"), NAME_None), TEXT("triche : la fonction du serveur ne choisit rien chez un client"));
+				CarC->DemanderPlan(TEXT("PAS_UN_PLAN"), NAME_None);
+				CarC->DemanderPlan(TEXT("CLIENT"), TEXT("LINGOT"));
+				Passer();
+				return false;
+			case 7:
+				if ((!CarC->GetMessage().Contains(TEXT("pas encore ouvert")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
+				Voir(CarS->GetPlan().IsNone() && CarS->GetCible().IsNone(), TEXT("triche : plan inventé et plan fermé refusés par le serveur"));
+				Voir(CarC->GetMessage().Contains(TEXT("pas encore ouvert")), TEXT("le joueur lit la raison : ") + CarC->GetMessage());
+				CarC->DemanderPlan(TEXT("COUP_PROPRE"), TEXT("LINGOT"));
+				Passer();
+				return false;
+			case 8:
+				if (CarC->GetPlan().IsNone() && Depuis < 15.0) { return false; }
+				Voir(CarC->GetPlan() == TEXT("COUP_PROPRE") && CarS->GetPlan() == TEXT("COUP_PROPRE") && CarS->GetCible().IsNone(), TEXT("plan choisi : accepté, et vu par le joueur"));
+				Voir(CarAutre.IsValid() && CarAutre->GetPlan().IsNone(), TEXT("l'autre joueur ne voit pas son plan"));
 				UGameplayStatics::DeleteGameInSlot(SalonS->CaseSauvegarde(), 0);
 				return true;
 			default:

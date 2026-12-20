@@ -9,6 +9,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Crime/Lieux/HotPointLieu.h"
+#include "Partie/HotPointPlanPartie.h"
 
 UHotPointLieux* UHotPointLieux::Get(const UObject* Contexte)
 {
@@ -82,6 +83,17 @@ void UHotPointLieux::Remettre(APawn* Bandit, const TArray<FHotPointObjetTire>& O
 	if (Remise)
 	{
 		Remise(Bandit, Objets, Reste);
+	}
+	// T23 : ce qui a été volé, et dans quel type de lieu (la Commande et le Trophée refusent un objet acheté)
+	UHotPointPlanPartie* Plans = Bandit ? UHotPointPlanPartie::Get(this) : nullptr;
+	const TObjectPtr<AHotPointLieu>* Ici = Plans ? Lieux.FindByPredicate([Bandit](const TObjectPtr<AHotPointLieu>& L)
+	{
+		return L && HotPointLieuxGeometrie::EstDansPose(L->GetPose(), Bandit->GetActorLocation());
+	}) : nullptr;
+	if (Ici)
+	{
+		for (const FHotPointObjetTire& O : Objets) { if (O.Categorie == TEXT("OBJET")) { Plans->ServeurNoterVol(O.Objet, O.Quantite, (*Ici)->GetPose().Ligne.type); } }
+		for (const FHotPointObjetTire& O : Reste) { if (O.Categorie == TEXT("OBJET")) { Plans->ServeurNoterVol(O.Objet, -O.Quantite, (*Ici)->GetPose().Ligne.type); } }
 	}
 }
 

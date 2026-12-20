@@ -1,4 +1,6 @@
 #include "UI/HotPointInterfaceJeu.h"
+#include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "Core/HotPointEtatJoueur.h"
 
 #include "UI/HotPointMenusPack.h"
@@ -1323,6 +1325,12 @@ bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
 		Etat.FinLigne3.Reset();
 		for (TActorIterator<AHotPointProgressionJoueur> It(GetWorld()); It; ++It)
 		{
+		// T23 : le plan de cette partie, jugé par le serveur
+		if (const UHotPointCarriere* Carriere = UHotPointCarriere::De(PC->PlayerState); Carriere && Carriere->GetDernierVerdict() >= 0)
+		{
+			const HotPointCarriereTables::FPlan* Plan = HotPointCarriereTables::Plans().FindByPredicate([Carriere](const HotPointCarriereTables::FPlan& X) { return X.Nom == Carriere->GetDernierPlan(); });
+			Etat.FinLigne2 += FString(TEXT("   ·   ")) + (Carriere->GetDernierVerdict() > 0 ? TEXT("PLAN RÉUSSI") : TEXT("PLAN RATÉ")) + (Plan ? TEXT(" : ") + Plan->NomAffiche : FString());
+		}
 			if (It->GetOwner() == PC && It->AFeuille())
 			{
 				const FHotPointXpPartie& F = It->GetFeuille();

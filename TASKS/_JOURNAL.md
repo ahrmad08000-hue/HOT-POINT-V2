@@ -20,6 +20,7 @@
 - « GO effacement » des quarantaines (liste dans `D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md` et `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+- **20/12, 21 h — Claude : T23 CONSTRUITE** (fiche `TASKS/T23-plan-du-coup.md`) : 6 plans du coup ouverts. « Le client » et « Le trophée » sont prêts mais fermés : le joueur à pied actuel ne peut pas fouiller boutiques et banque avec E (seul pont : la supérette, branche `agent/codex/superette`, pas réunie). Suite : T26.
 - **20/12, 19 h — Claude : T22 CONSTRUITE** (fiche `TASKS/T22-ecran-carriere.md`) : l'onglet CARRIÈRE a ses six pages. « Partir et revenir » emporte aussi la réserve de voleur et garde la police ouverte. Attend ses images d'insignes. Suite : T23.
 - **20/12, 17 h — Claude : T91 FAITE** (fiche `TASKS/T91-revelation.md`) : la cause d'un repérage se lit dès le niveau 3 ; une astuce liée à sa dernière erreur pendant 3 parties. Défaut corrigé : en jouant seul, on ne recevait jamais « REPÉRÉ ». GDD faux sur deux points : banque niveau 20 et Académie n'existent pas. Suite : T22.
 - **20/12, 16 h 45 — Claude : T86 CONSTRUITE** (fiche `TASKS/T86-regle-ecran.md`) : l'écran s'efface au repos, un seul message à la fois, TAB maintenu montre tout. Couvert : 3 % au calme (6,5 % avant), 6 % en combat, 8 % en fuite ; 3 essais T86 et 36 voisins verts, photos regardées. TAB n'est pas encore dans la page Touches du menu. Suite : T91.

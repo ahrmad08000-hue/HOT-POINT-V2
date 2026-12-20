@@ -6,6 +6,7 @@
 #include "Net/UnrealNetwork.h"
 #include "HotPoint.h"
 #include "Partie/HotPointPartieDonnees.h"
+#include "Partie/HotPointPlanPartie.h"
 #include "Partie/HotPointDeconnexionPartie.h"
 #include "Partie/HotPointCompteurPartie.h"
 #include "Partie/HotPointPartie.h"
@@ -342,6 +343,12 @@ void UHotPointProgressionPartie::Remettre()
 	Feuilles.Reset();
 }
 
+float UHotPointProgressionPartie::XpDe(FName NomActe, float Valeur)
+{
+	const HotPointProgression::FLigneActe* A = HotPointProgression::Acte(NomActe);
+	return A ? A->Xp + A->XpParUnite * Valeur : 0.f;
+}
+
 bool UHotPointProgressionPartie::ServeurNoterActe(APlayerState* Joueur, FName Acte, float Valeur)
 {
 	const UHotPointPartie* P = UHotPointPartie::Get(this);
@@ -453,6 +460,7 @@ void UHotPointProgressionPartie::Faire(const FHotPointBilanPartie& Bilan)
 	const int32 MortsInsigne = FMath::RoundToInt(HotPointProgression::Reglage(TEXT("malus_insigne_des_mort"), 3.f));
 	const int32 NiveauMax = FMath::RoundToInt(HotPointProgression::Reglage(TEXT("niveau_max"), 30.f));
 	const int32 PointsParNiveau = FMath::RoundToInt(HotPointProgression::Reglage(TEXT("points_par_niveau"), 1.f));
+	const UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
 	for (const FHotPointLigneBilan& L : Bilan.Lignes)
 	{
 		APlayerState* J = L.Joueur;
@@ -496,7 +504,8 @@ void UHotPointProgressionPartie::Faire(const FHotPointBilanPartie& Bilan)
 		F.XpBase = FMath::RoundToInt(Base);
 		// les bonus s'additionnent (plafond), le malus de mort du policier se retire ensuite
 		// GD §9 bis : + le renfort (camp en sous-nombre au choix), additionné à la victoire sous le même plafond
-		F.BonusPct = FMath::RoundToInt(FMath::Min(BonusMax, (L.bGagnant ? Victoire : 0.f) + static_cast<float>(L.RenfortPct)));
+		F.BonusPct = FMath::RoundToInt(FMath::Min(BonusMax, (L.bGagnant ? Victoire : 0.f) + static_cast<float>(L.RenfortPct)
+			+ (Plans ? Plans->BonusXpPct(J) : 0.f))); // T23 : + un plan réussi
 		if (L.Camp == EHotPointEquipe::Police)
 		{
 			F.MalusPct = FMath::RoundToInt(FMath::Min(MalusMax, R.MortsApresTerre * MalusPar));
