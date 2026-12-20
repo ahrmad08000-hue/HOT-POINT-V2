@@ -75,7 +75,7 @@
 | **T20** | **P7 Commissariat** (salle de briefing, tableau, laboratoire, chenil, médailles) | `05` §8 | idem | T15, T36 | même logique côté police | 🎨 3 décors |
 | **T21** | **P8 Marché noir** : cote du jour, receleur 1-5, enchères, blanchiment 3 niveaux, faussaire | `05` §9 | `balance-check` | T15 | cote inondée −10 % puis retour | — |
 | **T22** | **P9 Carrière** : écran triangle, mobile, rangs, **Légende** et « Partir et revenir », journal, signatures, rivaux, titres | `01` §3-10, `05` §10 | `ue-ui-umg-slate` | T12 | « Partir et revenir » garde ce qu'il faut ; refus sans Légende III | 🎨 insignes |
-| **T23** | **P10 Plan du coup** (8 plans), **commande** du Fixeur, choix d'**extraction** (filière : Navette, Fourgon ou Trappe, voir `14`, après le « validé » d'Ahrmad) | `01` §6, `05` §11 | `ue-gameplay-framework` | T12, T22 | plan réussi/raté juge au serveur | — |
+| **T23** | **P10 Plan du coup** (8 plans), **commande** du Fixeur, choix d'**extraction** (filière : Navette, Fourgon ou Trappe, voir `14`) | `01` §6, `05` §11 | `ue-gameplay-framework` | T12, T22 | plan réussi/raté juge au serveur | — |
 | **T24** | **P11 Champ d'essai** | `05` §12 | `ue-world-level-streaming` | T16 | carte chargée ; aucune récompense | 🎨 petit terrain |
 | **T25** | **P14 Contacts + confiance 1-5** (10 + 7), `Contacts.csv`, `Confiance.csv` | `04` §3 | `ue-ui-umg-slate` | T12 | confiance monte/descend au serveur | 🎨 17 portraits |
 
@@ -162,10 +162,10 @@
 |---|---|---|---|---|---|---|
 | **T79** | **Données de sortie** : `Extraction.csv`, `AiresRDV.csv`, `GaragesPasseur.csv`, `SortiesVille.csv`, `Cabines.csv`, `Filieres.csv` ; signalements `APPEL_PASSEUR`, `APPEL_CABINE` | `14` §7, §11 | `ue-data-assets-tables` | T14, T65 | aucune valeur en dur | — |
 | **T80** | **Fourgon** : appel, route dans la ville, arrivée, attente, « change de coin » | `14` §2-3 | `ue-ai-navigation`, `ue-networking-replication` | T79, T45 | réseau 100 ms / 1 % ; l'appelant jamais localisé par la police | 🎨 modèle du fourgon |
-| **T81** | **Montée, fuite 20 s, arrêt par la police, passagers clandestins** | `14` §4-5 | `ue-networking-replication`, `ue-gameplay-framework` | T80 | fourgon arrêté : passagers et sacs déposés **une seule fois**, aucun sac dupliqué | — |
-| **T82** | **Trappe** et `CLE_TRAPPE` (descente selon la charge, scellé) | `14` §6.2, `09` §12 | `ue-gameplay-framework` | T79, T48 | clé à usage unique ; descente = 20 s + 5 s par palier | 🎨 plaque, clé |
+| **T81** | **Montée, fuite 20 s, arrêt par la police, passagers clandestins** | `14` §4-5 | `ue-networking-replication`, `ue-gameplay-framework` | T80 | fourgon arrêté : passagers éjectés **avec leurs sacs** **une seule fois**, aucun sac dupliqué ; places du groupe prioritaires 10 s | — |
+| **T82** | **Trappe** et `CLE_TRAPPE` (descente selon la charge, scellé) | `14` §6.2, `09` §12 | `ue-gameplay-framework` | T79, T48 | clé à usage unique ; descente = 3 s + 2 s par palier, à découvert | 🎨 plaque, clé |
 | **T83** | **Navette** : 3 quais, horaires, panneaux, dernier convoi (remplace les départs fixes) | `14` §6.1, §7 | `ue-gameplay-framework` | T79 | horaires lisibles au quai ; aucune minuterie d'écran | 🎨 panneau d'horaires |
-| **T84** | **Cabines** et émission d'appel | `14` §3 | `ue-gameplay-framework` | T65, T80 | cabine : aucune lecture du goniomètre ; téléphone : lecture 60 m | 🎨 cabine |
+| **T84** | **Cabines** et émission d'appel | `14` §3 | `ue-gameplay-framework` | T65, T80 | cabine : aucune lecture du goniomètre, cabine exacte 30 s plus tard ; téléphone : quartier tout de suite, lecture 60 m | 🎨 cabine |
 | **T85** | **Essais d'extraction** (réseau 100 ms / 1 %) | `14` §10-11 | `ue-networking-replication` | T80 à T84 | **moins d'un voleur sur quatre** parti avant 20:00 ; aucun voleur perdu si déconnexion en montant | — |
 | **T86** | **Règle d'écran** : opacité au repos, effacement, message unique, **essai de couverture** 16:9 et 21:9 | `15` §2, §3.1, §5 | `ue-ui-umg-slate` | — | ≤ 10 % (jeu normal), ≤ 18 % (combat) ; captures regardées | — |
 | **T87** | **Poignet** (spectre, pouls en chiffre) ; remplace `T66` à l'écran | `15` §3.2, `12` §3 | `ue-ui-umg-slate`, `ue-networking-replication` | T65, T86 | `COND_OwnerOnly` : l'autre camp **ne reçoit rien** | 🎨 montre |
