@@ -1353,6 +1353,9 @@ namespace HotPointEcranLobby
 		// ---- CARRIÈRE (T22) ----
 #include "UI/HotPointPageCarriere.inl"
 
+		// ---- PLAN DU COUP (T23) ----
+#include "UI/HotPointPagePlan.inl"
+
 		// ---- Les fenêtres ----
 
 		void FenetreMenu(UHotPointEcranLobby& M) const
@@ -1476,9 +1479,6 @@ UTexture2D* UHotPointEcranLobby::Image(const FString& Chemin)
 	UTexture2D* Im = nullptr;
 	if (Chemin.StartsWith(TEXT("/")))
 	{
-		// ---- PLAN DU COUP (T23) ----
-#include "UI/HotPointPagePlan.inl"
-
 		Im = LoadObject<UTexture2D>(nullptr, *(Chemin + TEXT(".") + FPaths::GetBaseFilename(Chemin)), nullptr, LOAD_Quiet | LOAD_NoWarn);
 	}
 	else if (const FString Fichier = FPaths::Combine(FPaths::ProjectDir(), Chemin); FPaths::FileExists(Fichier))
