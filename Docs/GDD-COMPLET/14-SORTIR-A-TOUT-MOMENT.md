@@ -85,7 +85,7 @@ Si la police arrive avant le fourgon, le voleur **rappelle** (maintenir 2 s) : l
 Une fois **monté**, le fourgon roule **20 s** vers l'une des **3 sorties de la ville** (routes du bord de carte ✅ : campagne, vignes).
 
 - **Pendant ces 20 s**, **tout le monde voit** le fourgon rouler. La police peut le **herser** (−40 % de vitesse, 20 s ✅), le **barrer** (3 barrières ✅), le **percuter** ✅. Ni l'un ni l'autre ne le bloque **tout seul** ✅ : il faut **s'y prendre à deux**.
-- **S'il s'arrête** (moteur cassé ✅) : **les passagers sont à pied sur la route**, **plaqués au sol 5 s**, **sacs au sol 4 min** ✅ (ramassables par tous).
+- **S'il s'arrête** (moteur cassé ✅) : **les passagers sont à pied sur la route**, **plaqués au sol 5 s** 🆕, **sacs au sol 4 min** ✅ (ramassables par tous).
 - **S'il passe** : le voleur **sort de la partie avec son butin** (au profil ✅, butin « sale » ✅, équipement à la réserve ✅).
 - **« Déposer » ou « partir »** (96) : **lancer son sac** (G ✅) dans le fourgon = **déposer** (le sac part, toi tu restes) ; **E maintenu 2 s** = **partir**.
 
@@ -132,11 +132,11 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 | `dernier_appel_s` | 2640 (44:00) | 96 B |
 | `bonus_dernier_convoi_pct` | 25 (de 40:00) ✅ | `GAME_DESIGN.md` §1 |
 
-**Retiré** : les **départs** de 10:00, 20:00, 30:00 et le « **dès 35:00** » (**ta décision du 16/11**, `GAME_DESIGN.md` §19 : « cela remplace… »). **Gardé** : 40:00 SWAT, 44:00 militaires ✅ (voleurs seuls, `08` R9), la **pause de 30 m** (L31) : tant qu'une force **debout** à moins de 30 m **voit** le fourgon à l'arrêt, **la montée est suspendue** ; **voiture saisie** ✅ : un véhicule de police à moins de 6 m pendant 5 s **saisit le fourgon à l'arrêt** : l'appel **échoue**, **aucune commission**.
+**Retiré** : les **départs** de 10:00, 20:00, 30:00 et le « **dès 35:00** » (**ta décision du 16/11**, `GAME_DESIGN.md` §19 : les départs fixes sont remplacés « une fois les modalités décidées » ; **donc seulement si tu valides ce document**). **Gardé** : 40:00 SWAT, 44:00 militaires ✅ (voleurs seuls, `08` R9), la **pause de 30 m** (L31) : tant qu'une force **debout** à moins de 30 m **voit** le fourgon à l'arrêt, **la montée est suspendue** ; **voiture saisie** 🆕 : un véhicule de police à moins de 6 m pendant 5 s **saisit le fourgon à l'arrêt** : l'appel **échoue**, **aucune commission**.
 
 ## 8. Ce qui semble nouveau (et ce qui ne l'est pas)
 
-**Ce qui existe ailleurs (liens §11)** : appeler un hélicoptère **de n'importe où** avec une fusée (*Call of Duty DMZ*) ; une sortie **silencieuse** qui exige une **clé** (*Arc Raiders*) ; une sortie **payante** en voiture (*Escape from Tarkov*) ; **trois points** tirés au sort, **30 s** sur place (*Hunt: Showdown*) ; une corde que **n'importe qui peut couper** (*The Division*).
+**Ce qui existe ailleurs (liens §12)** : appeler un hélicoptère **de n'importe où** avec une fusée (*Call of Duty DMZ*) ; une sortie **silencieuse** qui exige une **clé** (*Arc Raiders*) ; une sortie **payante** en voiture (*Escape from Tarkov*) ; **trois points** tirés au sort, **30 s** sur place (*Hunt: Showdown*) ; une corde que **n'importe qui peut couper** (*The Division*).
 
 **Ce que je n'ai pas trouvé ailleurs (non prouvé)** :
 
@@ -147,7 +147,7 @@ Le fourgon prend **4 voleurs** au plus. **N'importe quel voleur** qui est **à m
 5. **Les passagers clandestins** dans un jeu où **tout est permis entre voleurs**.
 6. **Trois filières qui se répondent** : la police ne peut pas toutes les garder.
 
-> **Limite honnête** : j'ai regardé 6 jeux (§11). **Je ne dis pas « jamais fait »** ; je dis « je ne l'ai **pas trouvé** ». Si tu connais un jeu qui le fait, dis-le.
+> **Limite honnête** : j'ai regardé 6 jeux (§12). **Je ne dis pas « jamais fait »** ; je dis « je ne l'ai **pas trouvé** ». Si tu connais un jeu qui le fait, dis-le.
 
 ## 9. Les 3 questions
 
