@@ -1097,7 +1097,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 			: bCourseFPS ? CourseFPS : MarcheFPS;
 		// T11 : une arme lourde ralentit son porteur (Data/Armes.csv, vitesse_porteur_pct ; mitrailleuse 70 %)
 		FHotPointLigneArme Poids;
-		if (HotPointTablesJeu::TrouverArme(LigneFPS(), Poids) && Poids.vitesse_porteur_pct > 0.f) { Vitesse *= Poids.vitesse_porteur_pct / 100.f; }
+		if (!LigneFPS().IsNone() && HotPointTablesJeu::TrouverArme(LigneFPS(), Poids) && Poids.vitesse_porteur_pct > 0.f) { Vitesse *= Poids.vitesse_porteur_pct / 100.f; }
 		if (bViseeFPS) { Vitesse = FMath::Min(Vitesse, MarcheViseeFPS); }
 		GetCharacterMovement()->MaxWalkSpeed = Vitesse;
 		if (!bGlisseVueFPS) { GetCharacterMovement()->MaxWalkSpeedCrouched = FMath::Min(Vitesse, AccroupiFPS); }

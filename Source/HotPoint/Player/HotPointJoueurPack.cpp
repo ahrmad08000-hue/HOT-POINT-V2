@@ -3,6 +3,7 @@
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Player/HotPointMains.h"
+#include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
 #include "Salon/HotPointSalon.h"
 #include "Sac/HotPointSac.h"
@@ -5049,6 +5050,10 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 					Sens->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Sens);
 					Sens->RegisterComponent();
+					UHotPointRadio* Radio = NewObject<UHotPointRadio>(Pion, TEXT("HotPointRadio")); // T30
+					Radio->SetIsReplicated(true);
+					Pion->AddInstanceComponent(Radio);
+					Radio->RegisterComponent();
 				}
 				// 05.3 (04/12) : notre sac (soins, outils, butin, billets, poche sûre ; les armes restent dans l'inventaire de la base),
 				// posé par le serveur, répliqué (contenu au propriétaire seul) ; fiche 05 (m)

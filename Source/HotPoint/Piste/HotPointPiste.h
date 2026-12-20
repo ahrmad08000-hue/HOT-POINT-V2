@@ -96,6 +96,11 @@ public:
 	/** T28 : jusqu'où un policier joueur reconnaît ce recherché [cm] : plus loin si son dossier l'a identifié */
 	float PorteeVueCm(const APlayerState* Voleur) const;
 
+	/** T30 : ce policier voit et reconnaît ce voleur en ce moment (serveur) */
+	bool PolicierReconnait(const APawn* Policier, const APawn* Voleur) const { return PolicierVoit(Policier, Voleur); }
+	/** T30 : un policier a vérifié la zone où il se trouve : le rayon des recherches qui la couvrent se resserre (serveur) */
+	bool ServeurZoneVerifiee(const FVector& Ou, float Facteur, float MinM);
+
 	FHotPointSurSignalementTraite OnSignalementTraite;
 	/** Serveur : la piste d'un voleur est perdue (lot 03 : SWAT de chaleur qui repartent 90 s après) */
 	FHotPointSurPistePerdue OnPistePerdue;

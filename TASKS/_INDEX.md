@@ -30,6 +30,7 @@
 | `T27-ouie-et-vue.md` | sons entendus par direction approximative, écoute attentive (N), observer un voleur (V) | construit en partie le 20/12 : restent la ville étouffée et les pièges sonores |
 | `T28-dossier.md` | le dossier du recherché (J) ; deux preuves : identifié, reconnu à 70 m | construit le 20/12 ; restent le tableau du commissariat et la prime |
 | `T29-indices-de-scene.md` | pneus, vitre, serrure, affaires tombées, signature : relever ou effacer avec E | construit le 20/12 ; restent les vrais dessins (assets) et les empreintes de pas |
+| `T30-radio.md` | la radio du policier : roue de six appels écrits (touche T) | construit le 20/12 ; restent la demande de mandat (T47/T48) et le son |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 
 Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.

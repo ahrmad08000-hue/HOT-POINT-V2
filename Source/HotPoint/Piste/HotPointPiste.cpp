@@ -688,6 +688,24 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 	}
 }
 
+bool UHotPointPiste::ServeurZoneVerifiee(const FVector& Ou, float Facteur, float MinM)
+{
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	if (!EstServeur() || !P) { return false; }
+	bool bUne = false;
+	for (FSuivi& S : Suivis)
+	{
+		if (!S.bPolice) { continue; }
+		const float Rayon = S.Police.RayonA(P->GetHeurePartieS(), HotPointPisteDonnees::Reglage(TEXT("croissance_pied_m_s"), 3.f), HotPointPisteDonnees::Reglage(TEXT("croissance_voiture_m_s"), 12.f), HotPointPisteDonnees::Reglage(TEXT("rayon_max_m"), 400.f));
+		if (FVector::Dist2D(S.Police.Centre, Ou) > Rayon * 100.0) { continue; }
+		// l'âge du signalement ne change pas : une zone vérifiée n'empêche pas la piste de se perdre
+		S.Police.RayonBaseM -= Rayon - FMath::Max(FMath::Min(Rayon, MinM), Rayon * Facteur);
+		bUne = true;
+	}
+	if (bUne) { Publier(); }
+	return bUne;
+}
+
 float UHotPointPiste::PorteeVueCm(const APlayerState* Voleur) const
 {
 	const UHotPointDossiers* D = UHotPointDossiers::Get(this);

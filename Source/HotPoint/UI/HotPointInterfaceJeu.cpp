@@ -3,6 +3,7 @@
 #include "Carriere/HotPointCarriereTables.h"
 #include "Player/HotPointMains.h"
 #include "Crime/HotPointIndicesCarnet.h"
+#include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
 #include "Core/HotPointEtatJoueur.h"
 
@@ -78,6 +79,7 @@ namespace
 	TAutoConsoleVariable<int32> CVarReanimationToucheE(TEXT("HotPoint.Reanimation.ToucheE"), 0,
 		TEXT("Essais réseau (chez le joueur) : 1 = E tenu pour la réanimation, comme la touche"));
 
+	TAutoConsoleVariable<int32> CVarRadio(TEXT("HotPoint.UI.Radio"), 0, TEXT("Essais : 1 = la roue des appels radio reste ouverte (T30)"));
 	TAutoConsoleVariable<int32> CVarCarnet(TEXT("HotPoint.UI.Carnet"), 0, TEXT("Essais : 1 = le carnet du policier reste ouvert (T28)"));
 	TAutoConsoleVariable<int32> CVarConsulter(TEXT("HotPoint.Interface.Consulter"), 0,
 		TEXT("Essais et captures : 1 = comme TAB maintenu, toute l'interface allumée."));
@@ -1135,6 +1137,17 @@ namespace
 					P.Boite(Q.X - 2.5f * S, Q.Y - 2.5f * S, 5.f * S, 5.f * S, bRempli ? Plein : FLinearColor(1.f, 1.f, 1.f, 0.35f), 2.5f * S);
 				}
 			}
+			// T30 : la roue des appels radio, autour du viseur
+			for (int32 I = 0; I < E.Radio.Num(); ++I)
+			{
+				const float Ang = UE_TWO_PI * I / E.Radio.Num();
+				const FVector2f Q(T.X * 0.5f + FMath::Sin(Ang) * 250.f * S, T.Y * 0.5f - FMath::Cos(Ang) * 150.f * S);
+				const bool bIci = I == E.RadioChoix;
+				const bool bPret = E.Radio[I].AttenteS <= 0.f;
+				const FString Nom = bPret ? E.Radio[I].Nom : FString::Printf(TEXT("%s  %d"), *E.Radio[I].Nom, FMath::CeilToInt32(E.Radio[I].AttenteS));
+				P.Boite(Q.X - 95.f * S, Q.Y - 19.f * S, 190.f * S, 38.f * S, FLinearColor(Encre.R, Encre.G, Encre.B, 0.82f), 6.f * S, bIci ? FLinearColor(1.f, 0.78f, 0.2f, 1.f) : FLinearColor(1.f, 1.f, 1.f, 0.15f), (bIci ? 3.f : 1.f) * S);
+				P.Texte(Nom, Q.X, Q.Y - 11.f * S, 19.f * S, FLinearColor(1.f, 1.f, 1.f, bPret ? 1.f : 0.4f), "BoldCondensed", 1);
+			}
 			// T28 : le carnet tenu ouvert : les dossiers des recherchés, à gauche, loin du viseur
 			if (E.bCarnetOuvert)
 			{
@@ -1972,6 +1985,23 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 			Etiquette.bMenotte = bMenotte;
 			Etat.Etiquettes.Add(Etiquette);
 		}
+		// T30 : les marques reçues par radio
+		if (const UHotPointRadio* Radio = LargeurVue > 0 && HauteurVue > 0 ? UHotPointRadio::De(Pion) : nullptr)
+		{
+			for (const FHotPointMarqueRadio& M : Radio->GetMarques())
+			{
+				const HotPointRadio::FAppel* A = HotPointRadio::Appel(M.Appel);
+				const FVector Ou = (M.Suivi.IsValid() ? M.Suivi->GetActorLocation() : M.Lieu) + FVector(0.0, 0.0, 130.0);
+				FVector2D PointRadio;
+				if (!A || FVector::DotProduct((Ou - Oeil).GetSafeNormal(), Regard.Vector()) <= 0.f || !PC->ProjectWorldLocationToScreen(Ou, PointRadio, true)) { continue; }
+				FHotPointEtiquetteCorps Marque;
+				Marque.Position = FVector2f(static_cast<float>(PointRadio.X / LargeurVue), static_cast<float>(PointRadio.Y / HauteurVue));
+				Marque.Texte = A->Texte + TEXT(" · ") + M.Auteur;
+				Marque.DistanceM = static_cast<float>(FVector::Dist(Oeil, Ou) / 100.0);
+				Marque.bAllie = true;
+				Etat.Etiquettes.Add(Marque);
+			}
+		}
 	}
 
 	// la chaleur : celle de notre état de joueur, décidée par le serveur et répliquée (Heat/HotPointChaleur)
@@ -1982,6 +2012,15 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	Etat.bRecherche = EtatNous && !Etat.bPolice && EtatNous->EstRecherche();
 	Etat.bArme = Etat.bRecherche && EtatNous->EstArme();
 	Etat.Oubli = EtatNous ? EtatNous->GetOubli() : 0.f;
+	Etat.Radio.Reset();
+	if (const UHotPointRadio* Radio = UHotPointRadio::De(Pion))
+	{
+		if (Radio->bRoue || CVarRadio.GetValueOnGameThread() != 0)
+		{
+			for (const HotPointRadio::FAppel& A : HotPointRadio::Appels()) { Etat.Radio.Add({ A.Nom, Radio->Reprise(A.Cle) }); }
+			Etat.RadioChoix = Radio->bRoue ? Radio->Choix : 0;
+		}
+	}
 	Etat.Dossiers.Reset();
 	const APlayerController* Lecteur = Cast<APlayerController>(Pion->GetController());
 	Etat.bCarnetOuvert = Lecteur && Etat.bPolice && (Lecteur->IsInputKeyDown(HotPointTouches::Touche(TEXT("Carnet"))) || CVarCarnet.GetValueOnGameThread() != 0);
@@ -2226,6 +2265,10 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
 		Etat.Invite = Mains->Invite;
 		Etat.InviteAvancee = Mains->InviteAvancee;
+	}
+	else if (const UHotPointRadio* RadioIci = UHotPointRadio::De(Pion); RadioIci && !RadioIci->Invite.IsEmpty())
+	{
+		Etat.Invite = RadioIci->Invite; // T30 : l'appel est parti, ou pourquoi non
 	}
 	else if (const UHotPointSens* SensIci = UHotPointSens::De(Pion); SensIci && !SensIci->Invite.IsEmpty())
 	{

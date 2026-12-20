@@ -216,6 +216,10 @@ struct FHotPointEtatInterface
 	struct FDossierIci { FString Titre; TArray<FString> Lignes; bool bIdentifie = false; };
 	TArray<FDossierIci> Dossiers;
 	bool bCarnetOuvert = false;
+	/** T30 : la roue des appels radio, pendant que la touche est tenue : chaque appel, son attente restante, celui qui est visé */
+	struct FAppelIci { FString Nom; float AttenteS = 0.f; };
+	TArray<FAppelIci> Radio;
+	int32 RadioChoix = -1;
 	/** T01 (18/12) : les points d'extraction ouverts (voleur : place exacte ; police : zone) et sa barre de 30 s (ExtrFait < 0 : aucune) */
 	TArray<FHotPointMarqueExtraction> Extractions;
 	float ExtrFait = -1.f;
