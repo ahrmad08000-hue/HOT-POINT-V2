@@ -727,6 +727,7 @@ Détail et idées : `Docs/Propositions/Voitures-deblocage.md` et `Docs/Propositi
 - **Son** : aucune musique de fond ; aucun bruit qui n'est pas naturel ou qui n'a rien à faire là. On n'entend que la ville et l'action.
 - **Champ de vision** : réglable par le joueur, dans les réglages du jeu (section 6). Proposition du QG : de 70° à 110°, 90° par défaut.
 - **Interface en jeu** : la vie, le bouclier, l'endurance et les munitions suivent le dessin officiel du QG (https://claude.ai/artifact/371Sg9qaX8bThVCDnBeHdK : écran de jeu, états des barres, réglage du champ de vision). Les images envoyées par le créateur sont des références, pas des modèles à reproduire. Jeux regardés pour ce dessin : *Fortnite*, *Apex Legends*, *Call of Duty: Warzone*, *Arc Raiders*, *The Finals*, *Payday 3*, *GTA Online*, *Hunt: Showdown*, *The Division 2*, *Valorant*.
+- **Écran propre** (T86) : le monde garde au moins 90 % de l'image (82 % en combat ou en fuite). Ce qui est plein et au repos pâlit ou s'efface ; ce qui change, ou devient dangereux, s'allume. Pas de minuterie permanente. Un seul message à la fois, une ligne, 4 s au plus. TAB maintenu montre tout. Chiffres : `Data/Interface/RegleEcran.csv`.
 - **Bouclier** : la barre a la longueur du gilet porté (`Armure.csv`) ; sans gilet, pas de barre.
 - **Endurance** : une barre visible ; elle baisse avec la course et les autres mouvements (saut, écart, grimper : section 3, `Arrestation.csv`).
 - **Recharger** : la touche de rechargement marche toujours.

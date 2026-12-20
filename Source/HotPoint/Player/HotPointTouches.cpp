@@ -76,6 +76,7 @@ const TArray<FHotPointFonctionTouche>& HotPointTouches::Fonctions()
 		{ TEXT("Arme1"), EKeys::One, EKeys::Ampersand, false },
 		{ TEXT("Arme2"), EKeys::Two, EKeys::E_AccentAigu, false },
 		{ TEXT("Vue"), EKeys::C, EKeys::Invalid, false },
+		{ TEXT("Consulter"), EKeys::Tab, EKeys::Invalid, false },   // T86 : maintenue, toute l'interface s'allume
 	};
 	return Liste;
 }

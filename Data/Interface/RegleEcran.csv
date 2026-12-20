@@ -1,0 +1,14 @@
+Name,valeur,description
+opacite_repos_pct,35,"Vie, bouclier, recherchés : pleins et au repos (15 §3.1)"
+opacite_carte_pct,50,"Boussole et mini-carte en mouvement"
+opacite_arret_pct,15,"Boussole et mini-carte quand on ne bouge plus"
+arret_s,3,Immobile depuis ce temps : la carte s'estompe
+allume_s,4,Ce qui vient de changer reste allumé ce temps
+combat_s,8,"Après un tir, une touche ou une blessure : la vie reste allumée"
+seuil_vie_pct,50,Sous ce niveau : toujours allumé
+fondu_s,0.25,Durée d'un fondu complet
+message_s,4,Durée la plus longue d'un message ; un seul à la fois
+message_attente_max,3,Messages en attente au plus ; le moins important est jeté
+message_coupe_s,1.5,Un message plus important coupe celui à l'écran après ce temps
+couverture_normale_pct,10,"Part de l'image couverte, jeu normal (15 §5)"
+couverture_combat_pct,18,"Part de l'image couverte : combat, extraction, alarme"

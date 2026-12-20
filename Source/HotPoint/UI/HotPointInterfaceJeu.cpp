@@ -47,6 +47,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Player/HotPointJoueurPack.h"
+#include "Player/HotPointTouches.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
@@ -71,6 +72,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarReanimationToucheE(TEXT("HotPoint.Reanimation.ToucheE"), 0,
 		TEXT("Essais réseau (chez le joueur) : 1 = E tenu pour la réanimation, comme la touche"));
 
+	TAutoConsoleVariable<int32> CVarConsulter(TEXT("HotPoint.Interface.Consulter"), 0,
+		TEXT("Essais et captures : 1 = comme TAB maintenu, toute l'interface allumée."));
 	TAutoConsoleVariable<int32> CVarDiagnostics(TEXT("HotPoint.Interface.Diagnostics"), 0,
 		TEXT("Affiche les réglages de développement F6, F7 et F12."));
 	TAutoConsoleVariable<int32> CVarDemo(TEXT("HotPoint.Interface.Demo"), 0,
@@ -120,6 +123,10 @@ namespace
 		FSlateWindowElementList& Sortie;
 		const FGeometry& Geo;
 		int32 Couche;
+		/** T86 : l'opacité du bloc */
+		float A = 1.f;
+
+		FLinearColor V(const FLinearColor& C) const { return FLinearColor(C.R, C.G, C.B, C.A * A); }
 
 		void Boite(float X, float Y, float L, float H, const FLinearColor& C, float Rayon = 0.f, const FLinearColor& Bord = FLinearColor::Transparent, float Epaisseur = 0.f) const
 		{
@@ -128,16 +135,16 @@ namespace
 				return;
 			}
 			// la couleur du fond est la teinte de l'élément (celle du pinceau n'est pas lue par MakeBox) ; le bord garde la sienne
-			const FSlateRoundedBoxBrush Pinceau(FLinearColor::White, Rayon, Bord, Epaisseur);
-			FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(L, H), FSlateLayoutTransform(FVector2f(X, Y))), &Pinceau, ESlateDrawEffect::None, C);
+			const FSlateRoundedBoxBrush Pinceau(FLinearColor::White, Rayon, V(Bord), Epaisseur);
+			FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(L, H), FSlateLayoutTransform(FVector2f(X, Y))), &Pinceau, ESlateDrawEffect::None, V(C));
 		}
 
 		/** Une boîte penchée comme une italique (cases d'armes et cap encadré des photos du créateur) */
 		void Biais(float X, float Y, float L, float H, const FLinearColor& C, float Rayon, const FLinearColor& Bord, float Epaisseur, float Pente = -0.22f) const
 		{
-			const FSlateRoundedBoxBrush Pinceau(FLinearColor::White, Rayon, Bord, Epaisseur);
+			const FSlateRoundedBoxBrush Pinceau(FLinearColor::White, Rayon, V(Bord), Epaisseur);
 			const FGeometry Enfant = Geo.MakeChild(FVector2f(L, H), FSlateLayoutTransform(FVector2f(X, Y)), FSlateRenderTransform(FShear2f(Pente, 0.f)), FVector2f(0.5f, 0.5f));
-			FSlateDrawElement::MakeBox(Sortie, Couche, Enfant.ToPaintGeometry(), &Pinceau, ESlateDrawEffect::None, C);
+			FSlateDrawElement::MakeBox(Sortie, Couche, Enfant.ToPaintGeometry(), &Pinceau, ESlateDrawEffect::None, V(C));
 		}
 
 		FSlateFontInfo Police(float HauteurPx, const FName Graisse, bool bLisere) const
@@ -147,7 +154,7 @@ namespace
 			if (bLisere)
 			{
 				P.OutlineSettings.OutlineSize = 1;
-				P.OutlineSettings.OutlineColor = FLinearColor(Encre.R, Encre.G, Encre.B, 0.85f);
+				P.OutlineSettings.OutlineColor = FLinearColor(Encre.R, Encre.G, Encre.B, 0.85f * A);
 			}
 			return P;
 		}
@@ -163,12 +170,12 @@ namespace
 		{
 			const FVector2f M = Mesure(T, HauteurPx, Graisse);
 			const float X0 = Alignement == 1 ? X - M.X * 0.5f : (Alignement == 2 ? X - M.X : X);
-			FSlateDrawElement::MakeText(Sortie, Couche + 1, Geo.ToPaintGeometry(M, FSlateLayoutTransform(FVector2f(X0, Y))), T, Police(HauteurPx, Graisse, bLisere), ESlateDrawEffect::None, C);
+			FSlateDrawElement::MakeText(Sortie, Couche + 1, Geo.ToPaintGeometry(M, FSlateLayoutTransform(FVector2f(X0, Y))), T, Police(HauteurPx, Graisse, bLisere), ESlateDrawEffect::None, V(C));
 		}
 
 		void Lignes(const TArray<FVector2f>& Points, const FLinearColor& C, float Epaisseur) const
 		{
-			FSlateDrawElement::MakeLines(Sortie, Couche + 1, Geo.ToPaintGeometry(), Points, ESlateDrawEffect::None, C, true, Epaisseur);
+			FSlateDrawElement::MakeLines(Sortie, Couche + 1, Geo.ToPaintGeometry(), Points, ESlateDrawEffect::None, V(C), true, Epaisseur);
 		}
 	};
 
@@ -192,12 +199,16 @@ namespace
 	class SHotPointInterfaceJeu : public SLeafWidget
 	{
 	public:
-		SLATE_BEGIN_ARGS(SHotPointInterfaceJeu) {}
+		SLATE_BEGIN_ARGS(SHotPointInterfaceJeu) : _EtatEssai(nullptr), _CarteEssai(nullptr) {}
+			SLATE_ARGUMENT(const FHotPointEtatInterface*, EtatEssai)
+			SLATE_ARGUMENT(const FSlateBrush*, CarteEssai)
 		SLATE_END_ARGS()
 
-		void Construct(const FArguments&, UHotPointInterfaceJeu* InSource)
+		void Construct(const FArguments& InArgs, UHotPointInterfaceJeu* InSource)
 		{
 			Source = InSource;
+			EtatEssai = InArgs._EtatEssai;
+			CarteEssai = InArgs._CarteEssai;
 			SetVisibility(EVisibility::HitTestInvisible);
 		}
 
@@ -207,11 +218,12 @@ namespace
 			const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
 			const UHotPointInterfaceJeu* Src = Source.Get();
-			if (!Src || !Src->GetEtat().bValide)
+			const FHotPointEtatInterface* Lu = EtatEssai ? EtatEssai : (Src ? &Src->GetEtat() : nullptr);
+			if (!Lu || !Lu->bValide)
 			{
 				return Couche;
 			}
-			const FHotPointEtatInterface& E = Src->GetEtat();
+			const FHotPointEtatInterface& E = *Lu;
 			// ---------------------------------------------------------------- lunette (T11) : tout noir autour d'un disque, croix fine
 			// dessinée sous tout le reste de l'interface, sur l'écran entier
 			if (E.bLunette)
@@ -490,25 +502,26 @@ namespace
 			{
 				auto Ligne = [&](float YMilieu, float Valeur, float Max, const FLinearColor& C, bool bBouclier)
 				{
+					const FPeintre PV{ Sortie, Geo, Couche, bBouclier ? E.Opa.Bouclier : E.Opa.Vie };
 					const float YM = YB(YMilieu);
 					const float XI = 46.f * S;
 					if (bBouclier)
 					{
-						const FSlateRoundedBoxBrush Ecu(FLinearColor::White, FVector4(3.f * S, 3.f * S, 9.f * S, 9.f * S), Blanc, 2.f * S);
-						FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(18.f * S, 22.f * S), FSlateLayoutTransform(FVector2f(XI + 2.f * S, YM - 11.f * S))), &Ecu, ESlateDrawEffect::None, Bleu);
+						const FSlateRoundedBoxBrush Ecu(FLinearColor::White, FVector4(3.f * S, 3.f * S, 9.f * S, 9.f * S), PV.V(Blanc), 2.f * S);
+						FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(18.f * S, 22.f * S), FSlateLayoutTransform(FVector2f(XI + 2.f * S, YM - 11.f * S))), &Ecu, ESlateDrawEffect::None, PV.V(Bleu));
 					}
 					else
 					{
-						P.Boite(XI + 8.5f * S, YM - 8.f * S, 5.f * S, 16.f * S, Blanc, 2.5f * S, Encre, 1.f);
-						P.Boite(XI + 3.f * S, YM - 2.5f * S, 16.f * S, 5.f * S, Blanc, 2.5f * S, Encre, 1.f);
-						P.Boite(XI + 8.5f * S, YM - 7.f * S, 5.f * S, 14.f * S, Blanc, 2.5f * S);
+						PV.Boite(XI + 8.5f * S, YM - 8.f * S, 5.f * S, 16.f * S, Blanc, 2.5f * S, Encre, 1.f);
+						PV.Boite(XI + 3.f * S, YM - 2.5f * S, 16.f * S, 5.f * S, Blanc, 2.5f * S, Encre, 1.f);
+						PV.Boite(XI + 8.5f * S, YM - 7.f * S, 5.f * S, 14.f * S, Blanc, 2.5f * S);
 					}
 					const float XB = 82.f * S;
 					const float Long = 226.f * S * FMath::Clamp(Max, 1.f, 200.f) / 100.f;      // 226 pour 100 points
-					P.Boite(XB, YM - 7.f * S, Long, 14.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.45f), 7.f * S);
-					P.Boite(XB, YM - 7.f * S, Long, 14.f * S, Creux, 7.f * S);
-					P.Boite(XB, YM - 7.f * S, FMath::Max(Long * FMath::Clamp(Valeur / FMath::Max(Max, 1.f), 0.f, 1.f), 14.f * S * (Valeur > 0.f ? 1.f : 0.f)), 14.f * S, C, 7.f * S);
-					P.Texte(FString::FromInt(FMath::CeilToInt(FMath::Max(Valeur, 0.f))), XB + Long + 14.f * S, YM - 14.f * S, 24.f * S, bBouclier ? Blanc : C == Vert ? Blanc : C, "BoldCondensed", 0, true);
+					PV.Boite(XB, YM - 7.f * S, Long, 14.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.45f), 7.f * S);
+					PV.Boite(XB, YM - 7.f * S, Long, 14.f * S, Creux, 7.f * S);
+					PV.Boite(XB, YM - 7.f * S, FMath::Max(Long * FMath::Clamp(Valeur / FMath::Max(Max, 1.f), 0.f, 1.f), 14.f * S * (Valeur > 0.f ? 1.f : 0.f)), 14.f * S, C, 7.f * S);
+					PV.Texte(FString::FromInt(FMath::CeilToInt(FMath::Max(Valeur, 0.f))), XB + Long + 14.f * S, YM - 14.f * S, 24.f * S, bBouclier ? Blanc : C == Vert ? Blanc : C, "BoldCondensed", 0, true);
 				};
 				// menotté ou plaqué : le serveur garde la vie à 1 et intouchable ; un « 1 » rouge mentirait : l'état à la place (07.9)
 				if (EC.Etat == EHotPointEtatCorpsEcran::Menotte || EC.Etat == EHotPointEtatCorpsEcran::Plaque)
@@ -564,13 +577,14 @@ namespace
 				float XFin = T.X - 22.f * S;
 				const float YCases = YB(792.f);
 				// les dessins une couche au-dessus des fonds : sur la même, Slate regroupe les boîtes pareilles et un fond les couvrait
-				const FPeintre PDessin{ Sortie, Geo, Couche + 1 };
+				const FPeintre PDessin{ Sortie, Geo, Couche + 1, E.Opa.Cases };
+				const FPeintre PCase{ Sortie, Geo, Couche, E.Opa.Cases };
 				auto Case = [&](float Largeur, const TCHAR* Touche, bool bActive, int32 Quoi, int32 Nombre)
 				{
 					const float L = Largeur * S;
 					const float X0 = XFin - L;
 					const float Y0 = YCases;
-					P.Biais(X0, Y0, L, 58.f * S, bActive ? Couleur(0x0B, 0x0F, 0x1A, 0.78f) : Couleur(0x0B, 0x0F, 0x1A, 0.60f), 6.f * S,
+					PCase.Biais(X0, Y0, L, 58.f * S, bActive ? Couleur(0x0B, 0x0F, 0x1A, 0.78f) : Couleur(0x0B, 0x0F, 0x1A, 0.60f), 6.f * S,
 						bActive ? Alerte : Couleur(0xFF, 0xFF, 0xFF, 0.35f), (bActive ? 3.f : 1.5f) * S);
 					const FLinearColor C = bActive ? Blanc : Doux;
 					const FLinearColor Sombre = bActive ? Couleur(0xB9, 0xC2, 0xD4) : Couleur(0x8E, 0x98, 0xAE);
@@ -590,15 +604,16 @@ namespace
 					else                    // grenade : corps, bouchon, cuillère
 					{
 						B(17, 21, 26, 26, 13.f); B(24, 12, 12, 10, 2.f, true); B(35, 14, 11, 4, 2.f); B(43, 14, 4, 14, 2.f);
-						P.Texte(FString::FromInt(Nombre), X0 + L - 9.f * S, Y0 + 35.f * S, 18.f * S, Blanc, "BoldCondensed", 2, true);
+						PCase.Texte(FString::FromInt(Nombre), X0 + L - 9.f * S, Y0 + 35.f * S, 18.f * S, Blanc, "BoldCondensed", 2, true);
 					}
 					if (Touche)
 					{
-						P.Boite(X0 + L * 0.5f - 10.f * S, Y0 + 63.f * S, 20.f * S, 20.f * S, Blanc, 4.f * S, Encre, 1.f);
-						P.Texte(Touche, X0 + L * 0.5f, Y0 + 64.f * S, 15.f * S, Encre, "BoldCondensed", 1);
+						PCase.Boite(X0 + L * 0.5f - 10.f * S, Y0 + 63.f * S, 20.f * S, 20.f * S, Blanc, 4.f * S, Encre, 1.f);
+						PCase.Texte(Touche, X0 + L * 0.5f, Y0 + 64.f * S, 15.f * S, Encre, "BoldCondensed", 1);
 					}
 					XFin = X0 - 10.f * S;
 				};
+				const float XBord = XFin;
 				if (E.Grenades >= 0)
 				{
 					Case(64.f, nullptr, false, 2, E.Grenades);
@@ -612,6 +627,8 @@ namespace
 					Case(134.f, TEXT("1"), E.CaseActive == 0, E.bPrincipalePoing ? 1 : 0, 0);
 				}
 
+				// T86 : les cases effacées, les munitions glissent jusqu'au bord
+				XFin = FMath::Lerp(XBord, XFin, E.Opa.Cases);
 				if (E.bArmeEnMain)
 				{
 					// les munitions : « 26 | 120 » à gauche des cases, sans fond (photos du créateur)
@@ -645,6 +662,7 @@ namespace
 				}
 			}
 
+			const FPeintre PCarte{ Sortie, Geo, Couche, E.Opa.Carte };
 			// ---------------------------------------------------------------- boussole (haut, au centre : sans fond, le cap encadré)
 			{
 				const float XM = XC(800.f);
@@ -659,25 +677,25 @@ namespace
 						continue;
 					}
 					// un petit trait au-dessus de chaque repère
-					P.Boite(XM + DX - 1.5f * S, 13.f * S, 3.f * S, 8.f * S, Ombre);
-					P.Boite(XM + DX - 0.75f * S, 14.f * S, 1.5f * S, 6.f * S, Blanc);
+					PCarte.Boite(XM + DX - 1.5f * S, 13.f * S, 3.f * S, 8.f * S, Ombre);
+					PCarte.Boite(XM + DX - 0.75f * S, 14.f * S, 1.5f * S, 6.f * S, Blanc);
 					if (const TCHAR* Nom = NomDuCap(A))
 					{
-						P.Texte(Nom, XM + DX, 24.f * S, 26.f * S, Blanc, "BoldCondensed", 1, true);
+						PCarte.Texte(Nom, XM + DX, 24.f * S, 26.f * S, Blanc, "BoldCondensed", 1, true);
 					}
 					else
 					{
-						P.Texte(FString::FromInt(A), XM + DX, 27.f * S, 22.f * S, Couleur(0xFF, 0xFF, 0xFF, 0.92f), "BoldCondensed", 1, true);
+						PCarte.Texte(FString::FromInt(A), XM + DX, 27.f * S, 22.f * S, Couleur(0xFF, 0xFF, 0xFF, 0.92f), "BoldCondensed", 1, true);
 					}
 				}
 				// le cap : dans un cadre penché, un repère au-dessus
 				const TCHAR* NomExact = NomDuCap(Cap);
 				const FString Milieu = NomExact ? FString(NomExact) : FString::FromInt(Cap);
 				const float LM = FMath::Max(P.Mesure(Milieu, 26.f * S, "BoldCondensed").X + 24.f * S, 54.f * S);
-				P.Biais(XM - LM * 0.5f, 22.f * S, LM, 34.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.55f), 4.f * S, Blanc, 2.f * S);
-				P.Texte(Milieu, XM, 23.f * S, 26.f * S, Blanc, "BoldCondensed", 1, true);
-				P.Lignes({ FVector2f(XM - 5.f * S, 9.f * S), FVector2f(XM, 16.f * S), FVector2f(XM + 5.f * S, 9.f * S) }, Ombre, 4.f * S);
-				P.Lignes({ FVector2f(XM - 5.f * S, 9.f * S), FVector2f(XM, 16.f * S), FVector2f(XM + 5.f * S, 9.f * S) }, Blanc, 2.f * S);
+				PCarte.Biais(XM - LM * 0.5f, 22.f * S, LM, 34.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.55f), 4.f * S, Blanc, 2.f * S);
+				PCarte.Texte(Milieu, XM, 23.f * S, 26.f * S, Blanc, "BoldCondensed", 1, true);
+				PCarte.Lignes({ FVector2f(XM - 5.f * S, 9.f * S), FVector2f(XM, 16.f * S), FVector2f(XM + 5.f * S, 9.f * S) }, Ombre, 4.f * S);
+				PCarte.Lignes({ FVector2f(XM - 5.f * S, 9.f * S), FVector2f(XM, 16.f * S), FVector2f(XM + 5.f * S, 9.f * S) }, Blanc, 2.f * S);
 			}
 
 			// ---------------------------------------------------------------- 01.1 : le bandeau de la partie, sous la boussole (dessin officiel,
@@ -685,6 +703,7 @@ namespace
 			if (!E.Chrono.IsEmpty())
 			{
 				const float XM = XC(800.f);
+				const FPeintre PPartie{ Sortie, Geo, Couche, E.Opa.Partie };
 				const float Y0 = 64.f * S;
 				const FLinearColor OrB(1.f, 0.78f, 0.1f, 1.f);
 				const FString Voleurs = E.VoleursEnJeu >= 0 ? FString::Printf(TEXT("VOLEURS  %d/%d"), E.VoleursEnJeu, E.VoleursPlaces) : FString();
@@ -692,23 +711,23 @@ namespace
 				const float LC = FMath::Max(P.Mesure(E.Chrono, 30.f * S, "BoldCondensed").X + 26.f * S, 84.f * S);
 				const float LCote = 112.f * S;
 				// le chrono au centre, encadré d'or ; les deux camps de chaque côté
-				P.Boite(XM - LC * 0.5f - LCote, Y0, LC + 2.f * LCote, 38.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.72f), 4.f * S);
-				P.Boite(XM - LC * 0.5f, Y0, LC, 38.f * S, FLinearColor(0.f, 0.f, 0.f, 0.f), 4.f * S, OrB, 2.f * S);
-				P.Texte(E.Chrono, XM, Y0 + 2.f * S, 30.f * S, Blanc, "BoldCondensed", 1);
+				PPartie.Boite(XM - LC * 0.5f - LCote, Y0, LC + 2.f * LCote, 38.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.72f), 4.f * S);
+				PPartie.Boite(XM - LC * 0.5f, Y0, LC, 38.f * S, FLinearColor(0.f, 0.f, 0.f, 0.f), 4.f * S, OrB, 2.f * S);
+				PPartie.Texte(E.Chrono, XM, Y0 + 2.f * S, 30.f * S, Blanc, "BoldCondensed", 1);
 				if (!Voleurs.IsEmpty())
 				{
-					P.Texte(Voleurs, XM - LC * 0.5f - LCote * 0.5f, Y0 + 8.f * S, 19.f * S, Blanc, "BoldCondensed", 1);
-					P.Texte(Police, XM + LC * 0.5f + LCote * 0.5f, Y0 + 8.f * S, 19.f * S, Bleu, "BoldCondensed", 1);
+					PPartie.Texte(Voleurs, XM - LC * 0.5f - LCote * 0.5f, Y0 + 8.f * S, 19.f * S, Blanc, "BoldCondensed", 1);
+					PPartie.Texte(Police, XM + LC * 0.5f + LCote * 0.5f, Y0 + 8.f * S, 19.f * S, Bleu, "BoldCondensed", 1);
 				}
 				// le moment, et le prochain en or
 				const FString Ligne = E.Prochain.IsEmpty() ? E.MomentTexte : E.MomentTexte + TEXT("   ·   ");
 				const float LL = P.Mesure(Ligne, 17.f * S, "BoldCondensed").X;
 				const float LP = E.Prochain.IsEmpty() ? 0.f : P.Mesure(E.Prochain, 17.f * S, "BoldCondensed").X;
 				const float X0 = XM - (LL + LP) * 0.5f;
-				P.Texte(Ligne, X0, Y0 + 42.f * S, 17.f * S, Doux, "BoldCondensed", 0, true);
+				PPartie.Texte(Ligne, X0, Y0 + 42.f * S, 17.f * S, Doux, "BoldCondensed", 0, true);
 				if (!E.Prochain.IsEmpty())
 				{
-					P.Texte(E.Prochain, X0 + LL, Y0 + 42.f * S, 17.f * S, OrB, "BoldCondensed", 0, true);
+					PPartie.Texte(E.Prochain, X0 + LL, Y0 + 42.f * S, 17.f * S, OrB, "BoldCondensed", 0, true);
 				}
 				// 07.6 : la balance, orange (dollars extraits) contre bleu (compteur de la police), cachée à 0 contre 0
 				if (E.BalanceVoleurs > 0 || E.BalancePolice > 0)
@@ -716,10 +735,10 @@ namespace
 					const float Lb = LC + 2.f * LCote, Xb = XM - Lb * 0.5f, Yb = Y0 + 61.f * S, Hb = 4.f * S;
 					const float Part = static_cast<float>(E.BalanceVoleurs) / static_cast<float>(FMath::Max(1, E.BalanceVoleurs + E.BalancePolice));
 					const FLinearColor Orange = Couleur(0xF2, 0x6A, 0x1B);
-					P.Boite(Xb, Yb, Lb * Part, Hb, Orange, 1.f * S);
-					P.Boite(Xb + Lb * Part, Yb, Lb * (1.f - Part), Hb, Bleu, 1.f * S);
-					P.Texte(FString::Printf(TEXT("%d $"), E.BalanceVoleurs), Xb, Yb + 5.f * S, 14.f * S, Orange, "BoldCondensed", 0, true);
-					P.Texte(FString::Printf(TEXT("%d $"), E.BalancePolice), Xb + Lb, Yb + 5.f * S, 14.f * S, Bleu, "BoldCondensed", 2, true);
+					PPartie.Boite(Xb, Yb, Lb * Part, Hb, Orange, 1.f * S);
+					PPartie.Boite(Xb + Lb * Part, Yb, Lb * (1.f - Part), Hb, Bleu, 1.f * S);
+					PPartie.Texte(FString::Printf(TEXT("%d $"), E.BalanceVoleurs), Xb, Yb + 5.f * S, 14.f * S, Orange, "BoldCondensed", 0, true);
+					PPartie.Texte(FString::Printf(TEXT("%d $"), E.BalancePolice), Xb + Lb, Yb + 5.f * S, 14.f * S, Bleu, "BoldCondensed", 2, true);
 				}
 				// 01.3 : les vies, un cran par vie (fiche 01 B2) : allumé en or, perdu en creux ; la dernière pulse en rouge
 				if (E.Vies >= 0)
@@ -735,39 +754,12 @@ namespace
 						if (I < E.Vies)
 						{
 							const FLinearColor Cv = E.Vies == 1 ? Rouge * FLinearColor(1.f, 1.f, 1.f, Pulse) : OrB;
-							P.Biais(X, Yv, Lv, Hv, Cv, 2.f * S, FLinearColor(0.f, 0.f, 0.f, 0.6f), 1.f * S);
+							PPartie.Biais(X, Yv, Lv, Hv, Cv, 2.f * S, FLinearColor(0.f, 0.f, 0.f, 0.6f), 1.f * S);
 						}
 						else
 						{
-							P.Biais(X, Yv, Lv, Hv, Couleur(0x0B, 0x0F, 0x1A, 0.55f), 2.f * S, FLinearColor(1.f, 1.f, 1.f, 0.35f), 1.f * S);
+							PPartie.Biais(X, Yv, Lv, Hv, Couleur(0x0B, 0x0F, 0x1A, 0.55f), 2.f * S, FLinearColor(1.f, 1.f, 1.f, 0.35f), 1.f * S);
 						}
-					}
-					if (E.DerniereVieS > 0.f)
-					{
-						const float Ab = FMath::Clamp(E.DerniereVieS / 0.4f, 0.f, 1.f);
-						const FString Txt = TEXT("DERNIÈRE VIE");
-						const float Lt = P.Mesure(Txt, 26.f * S, "BoldCondensed").X + 40.f * S;
-						P.Biais(XM - Lt * 0.5f, Yv + 18.f * S, Lt, 36.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.8f * Ab), 4.f * S, Rouge * FLinearColor(1.f, 1.f, 1.f, Ab), 2.f * S);
-						P.Texte(Txt, XM, Yv + 20.f * S, 26.f * S, FLinearColor(1.f, 1.f, 1.f, Ab), "BoldCondensed", 1, true);
-					}
-				}
-				// 07.7 : le flash info (fiche 07 B4, (s)) : sous le bandeau et les vies, 40 % de la largeur ; cartouche à gauche (FLASH INFO,
-				// CENTRAL, SCANNER) avec l'heure de la partie ; titre en capitales et une ligne ; entrée et sortie nettes (0,15 s)
-				if (E.bFlash)
-				{
-					const float Ab = FMath::Clamp(FMath::Min(E.FlashAge / 0.15f, E.FlashTotal > 0.f ? E.FlashReste / 0.15f : 1.f), 0.f, 1.f);
-					const float Glisse = (1.f - FMath::Clamp(E.FlashAge / 0.15f, 0.f, 1.f)) * -12.f * S;
-					const float Lf = 640.f * S, Hf = E.FlashTexte.IsEmpty() ? 40.f * S : 58.f * S, Lk = 150.f * S;
-					const float Xf = XM - Lf * 0.5f, Yf = Y0 + 128.f * S + Glisse;
-					const FLinearColor Fa(1.f, 1.f, 1.f, Ab);
-					P.Boite(Xf, Yf, Lf, Hf, Couleur(0x0B, 0x0F, 0x1A, 0.8f * Ab), 3.f * S);
-					P.Biais(Xf, Yf, Lk, Hf, E.FlashCouleur * Fa, 3.f * S, FLinearColor::Transparent, 0.f);
-					P.Texte(E.FlashCartouche, Xf + Lk * 0.5f, Yf + 6.f * S, 18.f * S, FLinearColor(0.04f, 0.04f, 0.06f, Ab), "BoldCondensed", 1);
-					P.Texte(E.FlashHeure, Xf + Lk * 0.5f, Yf + Hf - 24.f * S, 15.f * S, FLinearColor(0.04f, 0.04f, 0.06f, 0.8f * Ab), "BoldCondensed", 1);
-					P.Texte(E.FlashTitre, Xf + Lk + 18.f * S, Yf + 5.f * S, 24.f * S, Blanc * Fa, "BoldCondensed", 0, true);
-					if (!E.FlashTexte.IsEmpty())
-					{
-						P.Texte(E.FlashTexte, Xf + Lk + 18.f * S, Yf + 33.f * S, 17.f * S, Doux * Fa, "BoldCondensed", 0, true);
 					}
 				}
 				// 02.30 (GD §9 bis) : voleur mort, en attente de réanimation : son prix, les médecins, qui il regarde
@@ -845,14 +837,32 @@ namespace
 				}
 			}
 
+			// ---------------------------------------------------------------- T86 : le message (un seul, une ligne, 4 s au plus), sous la boussole ; sous le bandeau quand il est là
+			if (!E.Message.EstVide() && E.MessageOpacite > 0.01f)
+			{
+				const FPeintre PM{ Sortie, Geo, Couche, E.MessageOpacite };
+				const float H = 34.f * S;
+				// trop long : les lettres rapetissent, jamais coupées
+				const float LTexte = PM.Mesure(E.Message.Texte, 20.f * S, "BoldCondensed").X;
+				const float Reduit = FMath::Min(1.f, 620.f * S / FMath::Max(1.f, LTexte));
+				const float LK = PM.Mesure(E.Message.Cartouche, 17.f * S, "BoldCondensed").X + 24.f * S;
+				const float L = LK + LTexte * Reduit + 30.f * S;
+				const float X0 = XC(800.f) - L * 0.5f;
+				const float Y0 = FMath::Lerp(68.f, 190.f, E.Chrono.IsEmpty() ? 0.f : E.Opa.Partie) * S;
+				PM.Boite(X0, Y0, L, H, FondFort, 4.f * S);
+				PM.Boite(X0, Y0, LK, H, E.Message.Couleur, 4.f * S);
+				PM.Texte(E.Message.Cartouche, X0 + LK * 0.5f, Y0 + 6.f * S, 17.f * S, Blanc, "BoldCondensed", 1, true);
+				PM.Texte(E.Message.Texte, X0 + LK + 15.f * S, Y0 + (4.f + 12.f * (1.f - Reduit)) * S, 20.f * S * Reduit, Blanc, "BoldCondensed", 0, true);
+			}
+
 			// ---------------------------------------------------------------- mini-carte ronde et quartier (haut à droite, un peu de marge)
 			const float DCarte = 190.f * S;
 			const float XCarte = T.X - DCarte - 26.f * S;
 			const float YCarte = 22.f * S;
 			float YColonne = YCarte;
-			if (const FSlateBrush* Carte = Src->GetPinceauCarte())
+			if (const FSlateBrush* Carte = EtatEssai ? CarteEssai : Src->GetPinceauCarte())
 			{
-				FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(DCarte, DCarte), FSlateLayoutTransform(FVector2f(XCarte, YCarte))), Carte, ESlateDrawEffect::None, FLinearColor::White);
+				FSlateDrawElement::MakeBox(Sortie, Couche, Geo.ToPaintGeometry(FVector2f(DCarte, DCarte), FSlateLayoutTransform(FVector2f(XCarte, YCarte))), Carte, ESlateDrawEffect::None, PCarte.V(FLinearColor::White));
 				// 07.11 / 07.12 : les points chauds reçus du serveur (police : tous les recherchés ; voleur : le sien), un anneau au rayon
 				// actuel coupé au bord du rond ; hors de la carte, un repère sur le bord dans sa direction ; joueur dedans : le bord du rond se teinte
 				{
@@ -915,9 +925,9 @@ namespace
 				const FVector2f Centre(XCarte + DCarte * 0.5f, YCarte + DCarte * 0.5f);
 				auto Tourne = [&](float X, float Y) { return Centre + FVector2f(X * FMath::Cos(R) - Y * FMath::Sin(R), X * FMath::Sin(R) + Y * FMath::Cos(R)) * S; };
 				const TArray<FVector2f> Fleche = { Tourne(0, -11), Tourne(9, 10), Tourne(0, 5), Tourne(-9, 10), Tourne(0, -11) };
-				P.Lignes(Fleche, Encre, 6.f * S);
-				P.Lignes({ Tourne(0, -10), Tourne(0, 4) }, Alerte, 7.f * S);
-				P.Lignes(Fleche, Alerte, 3.f * S);
+				PCarte.Lignes(Fleche, Encre, 6.f * S);
+				PCarte.Lignes({ Tourne(0, -10), Tourne(0, 4) }, Alerte, 7.f * S);
+				PCarte.Lignes(Fleche, Alerte, 3.f * S);
 				// GD §9 bis : les médecins clandestins (voleurs) : croix verte ouverte, orange occupée, grise fermée ; hors de la carte, sur
 				// son bord (dans leur direction). Plus grosses quand un complice attend sa réanimation
 				for (int32 I = 0; I < E.MedecinsCarteOff.Num() && I < E.MedecinsCarteEtat.Num(); ++I)
@@ -937,35 +947,37 @@ namespace
 					P.Boite(C.X - D * 0.33f, C.Y - D, D * 0.66f, 2.f * D, Teinte, 1.f * S);
 				}
 				// la touche de la grande carte, sur le bord du rond
-				P.Boite(XCarte + DCarte - 20.f * S, YCarte - 6.f * S, 26.f * S, 26.f * S, Blanc, 5.f * S, Encre, 1.f);
-				P.Texte(TEXT("M"), XCarte + DCarte - 7.f * S, YCarte - 4.f * S, 18.f * S, Encre, "BoldCondensed", 1);
+				PCarte.Boite(XCarte + DCarte - 20.f * S, YCarte - 6.f * S, 26.f * S, 26.f * S, Blanc, 5.f * S, Encre, 1.f);
+				PCarte.Texte(TEXT("M"), XCarte + DCarte - 7.f * S, YCarte - 4.f * S, 18.f * S, Encre, "BoldCondensed", 1);
 				YColonne = YCarte + DCarte + 8.f * S;
 			}
-			if (!E.Quartier.IsEmpty())
+			if (!E.Quartier.IsEmpty() && E.Opa.Quartier > 0.f)
 			{
+				const FPeintre PQ{ Sortie, Geo, Couche, E.Opa.Quartier };
 				// le nom du quartier, dans une pastille sous la carte (les joueurs et le chrono viendront dessous avec de vraies valeurs)
 				const float LT = P.Mesure(E.Quartier, 17.f * S, "Bold").X;
 				const float L = LT + 46.f * S;
 				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
-				P.Boite(X0, YColonne, L, 30.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 15.f * S);
-				P.Boite(X0 + 14.f * S, YColonne + 10.f * S, 10.f * S, 10.f * S, Alerte, 5.f * S);
-				P.Texte(E.Quartier, X0 + 32.f * S, YColonne + 5.f * S, 17.f * S, Blanc, "Bold");
-				YColonne += 38.f * S;
+				PQ.Boite(X0, YColonne, L, 30.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 15.f * S);
+				PQ.Boite(X0 + 14.f * S, YColonne + 10.f * S, 10.f * S, 10.f * S, Alerte, 5.f * S);
+				PQ.Texte(E.Quartier, X0 + 32.f * S, YColonne + 5.f * S, 17.f * S, Blanc, "Bold");
+				YColonne += 38.f * S * E.Opa.Quartier;
 			}
 			// 03.4 / 03.5 : la hauteur du panneau de droite (chaleur du voleur, plus haute s'il est recherché ; recherchés en ville pour la police)
 			const float HChaleur = E.bPolice ? ((E.NbRecherches > 0 ? 70.f : 48.f) + 8.f) * S
 				: (E.Chaleur >= 0.f ? ((E.bRecherche ? 94.f : 56.f) + 8.f) * S : 0.f);
+			const FPeintre PCh{ Sortie, Geo, Couche, E.bPolice ? E.Opa.Recherches : E.Opa.Chaleur };
 			if (E.bPolice)
 			{
 				// 03.4 / 07.12 : la police n'a pas de chaleur : elle voit combien de recherchés sont en ville, et les 3 premiers
 				const float L = 220.f * S;
 				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
-				P.Boite(X0, YColonne, L, HChaleur - 8.f * S, Fond, 4.f * S);
-				P.Texte(TEXT("RECHERCHÉS EN VILLE"), X0 + 12.f * S, YColonne + 11.f * S, 16.f * S, Blanc, "BoldCondensed");
-				P.Texte(FString::FromInt(E.NbRecherches), X0 + L - 12.f * S, YColonne + 6.f * S, 24.f * S, E.NbRecherches > 0 ? Danger : Blanc, "BoldCondensed", 2);
+				PCh.Boite(X0, YColonne, L, HChaleur - 8.f * S, Fond, 4.f * S);
+				PCh.Texte(TEXT("RECHERCHÉS EN VILLE"), X0 + 12.f * S, YColonne + 11.f * S, 16.f * S, Blanc, "BoldCondensed");
+				PCh.Texte(FString::FromInt(E.NbRecherches), X0 + L - 12.f * S, YColonne + 6.f * S, 24.f * S, E.NbRecherches > 0 ? Danger : Blanc, "BoldCondensed", 2);
 				if (!E.NomsRecherches.IsEmpty())
 				{
-					P.Texte(E.NomsRecherches, X0 + 12.f * S, YColonne + 42.f * S, 15.f * S, Danger, "Bold");
+					PCh.Texte(E.NomsRecherches, X0 + 12.f * S, YColonne + 42.f * S, 15.f * S, Danger, "Bold");
 				}
 			}
 			else if (E.Chaleur >= 0.f)
@@ -975,31 +987,33 @@ namespace
 				const float L = 220.f * S;
 				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
 				const FLinearColor Chaud = Couleur(0xFF, 0x7A, 0x3D);
-				P.Boite(X0, YColonne, L, HChaleur - 8.f * S, Fond, 4.f * S);
-				P.Texte(TEXT("CHALEUR"), X0 + 12.f * S, YColonne + 9.f * S, 16.f * S, Blanc, "BoldCondensed");
+				PCh.Boite(X0, YColonne, L, HChaleur - 8.f * S, Fond, 4.f * S);
+				PCh.Texte(TEXT("CHALEUR"), X0 + 12.f * S, YColonne + 9.f * S, 16.f * S, Blanc, "BoldCondensed");
 				if (E.bRecherche)
 				{
 					// 03.5 (GD §5) : la posture (« armé » : la police IA tire ; « à interpeller » : elle plaque et menotte) et la barre
 					// « Se faire oublier » (pleine : un palier de moins)
-					P.Texte(E.bArme ? TEXT("ARMÉ : LA POLICE TIRE") : TEXT("À INTERPELLER"), X0 + 12.f * S, YColonne + 52.f * S, 14.f * S,
+					PCh.Texte(E.bArme ? TEXT("ARMÉ : LA POLICE TIRE") : TEXT("À INTERPELLER"), X0 + 12.f * S, YColonne + 52.f * S, 14.f * S,
 						E.bArme ? Couleur(0xFF, 0x3D, 0x3D) : Alerte, "BoldCondensed");
-					P.Texte(TEXT("SE FAIRE OUBLIER"), X0 + 12.f * S, YColonne + 71.f * S, 12.f * S, FLinearColor(1.f, 1.f, 1.f, 0.7f), "BoldCondensed");
+					PCh.Texte(TEXT("SE FAIRE OUBLIER"), X0 + 12.f * S, YColonne + 71.f * S, 12.f * S, FLinearColor(1.f, 1.f, 1.f, 0.7f), "BoldCondensed");
 					const float XB = X0 + 112.f * S;
 					const float LB = X0 + L - 12.f * S - XB;
-					P.Boite(XB, YColonne + 75.f * S, LB, 6.f * S, Creux, 3.f * S);
-					P.Boite(XB, YColonne + 75.f * S, LB * FMath::Clamp(E.Oubli, 0.f, 1.f), 6.f * S, Couleur(0x6B, 0xD4, 0xFF), 3.f * S);
+					PCh.Boite(XB, YColonne + 75.f * S, LB, 6.f * S, Creux, 3.f * S);
+					PCh.Boite(XB, YColonne + 75.f * S, LB * FMath::Clamp(E.Oubli, 0.f, 1.f), 6.f * S, Couleur(0x6B, 0xD4, 0xFF), 3.f * S);
 				}
-				P.Texte(FString::FromInt(FMath::CeilToInt(FMath::Clamp(E.Chaleur, 0.f, 100.f))), X0 + L - 12.f * S, YColonne + 4.f * S, 22.f * S, Blanc, "BoldCondensed", 2);
+				PCh.Texte(FString::FromInt(FMath::CeilToInt(FMath::Clamp(E.Chaleur, 0.f, 100.f))), X0 + L - 12.f * S, YColonne + 4.f * S, 22.f * S, Blanc, "BoldCondensed", 2);
 				const float Ecart = 4.f * S;
 				const float LS = (L - 24.f * S - 3.f * Ecart) / 4.f;
 				for (int32 I = 0; I < 4; ++I)
 				{
 					const float XS = X0 + 12.f * S + I * (LS + Ecart);
 					const float Part = FMath::Clamp((E.Chaleur - I * 25.f) / 25.f, 0.f, 1.f);
-					P.Boite(XS, YColonne + 36.f * S, LS, 10.f * S, Creux, 2.f * S);
-					P.Boite(XS, YColonne + 36.f * S, LS * Part, 10.f * S, Chaud, 2.f * S);
+					PCh.Boite(XS, YColonne + 36.f * S, LS, 10.f * S, Creux, 2.f * S);
+					PCh.Boite(XS, YColonne + 36.f * S, LS * Part, 10.f * S, Chaud, 2.f * S);
 				}
 			}
+			// T86 : en détail, à la demande seulement (TAB) ; au moment où ils arrivent, le message les dit
+			const FPeintre PDetail{ Sortie, Geo, Couche, E.Opa.Details };
 			if (E.RenfortPct > 0)
 			{
 				// GD §9 bis « RENFORT » : il a rejoint le camp en sous-nombre : +30 % d'XP et d'argent, rappelé toute la partie
@@ -1007,8 +1021,8 @@ namespace
 				const float L = P.Mesure(Txt, 15.f * S, "BoldCondensed").X + 28.f * S;
 				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
 				const float Y0 = YColonne + HChaleur;
-				P.Boite(X0, Y0, L, 26.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 13.f * S);
-				P.Texte(Txt, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Couleur(0xFF, 0xC8, 0x3D), "BoldCondensed");
+				PDetail.Boite(X0, Y0, L, 26.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 13.f * S);
+				PDetail.Texte(Txt, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Couleur(0xFF, 0xC8, 0x3D), "BoldCondensed");
 			}
 			if (!E.Trahi.IsEmpty())
 			{
@@ -1016,31 +1030,22 @@ namespace
 				const float L = P.Mesure(E.Trahi, 15.f * S, "BoldCondensed").X + 28.f * S;
 				const float X0 = FMath::Min(XCarte + DCarte * 0.5f - L * 0.5f, T.X - L - 12.f * S);
 				const float Y0 = YColonne + HChaleur + (E.RenfortPct > 0 ? 34.f * S : 0.f);
-				P.Boite(X0, Y0, L, 26.f * S, FondFort, 13.f * S);
-				P.Texte(E.Trahi, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Danger, "BoldCondensed");
-			}
-			if (!E.AlerteLieu.IsEmpty() && !E.bAuVolant)
-			{
-				// 03.4 (L21) : l'alarme d'un lieu, sans délai et au lieu exact : en grand sous le bandeau de partie, quelques secondes
-				const float L = P.Mesure(E.AlerteLieu, 26.f * S, "BoldCondensed").X + 48.f * S;
-				const float X0 = T.X * 0.5f - L * 0.5f;
-				P.Boite(X0, 146.f * S, L, 42.f * S, FondFort, 6.f * S);
-				P.Boite(X0, 146.f * S, 6.f * S, 42.f * S, Couleur(0xFF, 0x3D, 0x3D), 3.f * S);
-				P.Texte(E.AlerteLieu, T.X * 0.5f, 151.f * S, 26.f * S, Couleur(0xFF, 0x3D, 0x3D), "BoldCondensed", 1);
+				PDetail.Boite(X0, Y0, L, 26.f * S, FondFort, 13.f * S);
+				PDetail.Texte(E.Trahi, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Danger, "BoldCondensed");
 			}
 			if (!E.FilCentral.IsEmpty())
 			{
 				// 07.12 : le fil écrit du central (police seulement, R3) : 4 appels au plus, les plus frais en haut ; aucune voix (P1)
 				const float X0 = 28.f * S;
 				float Y0 = 210.f * S;
-				P.Texte(TEXT("CENTRAL"), X0, Y0, 16.f * S, Alerte, "BoldCondensed", 0, true);
+				PDetail.Texte(TEXT("CENTRAL"), X0, Y0, 16.f * S, Alerte, "BoldCondensed", 0, true);
 				Y0 += 24.f * S;
 				for (const FString& Appel : E.FilCentral)
 				{
 					const float L = P.Mesure(Appel, 16.f * S, "Bold").X + 26.f * S;
-					P.Boite(X0, Y0, L, 28.f * S, FondFort, 4.f * S);
-					P.Boite(X0, Y0, 4.f * S, 28.f * S, Alerte, 2.f * S);
-					P.Texte(Appel, X0 + 14.f * S, Y0 + 4.f * S, 16.f * S, Blanc, "Bold");
+					PDetail.Boite(X0, Y0, L, 28.f * S, FondFort, 4.f * S);
+					PDetail.Boite(X0, Y0, 4.f * S, 28.f * S, Alerte, 2.f * S);
+					PDetail.Texte(Appel, X0 + 14.f * S, Y0 + 4.f * S, 16.f * S, Blanc, "Bold");
 					Y0 += 34.f * S;
 				}
 			}
@@ -1049,7 +1054,8 @@ namespace
 			// Dynamique : son ouverture est la dispersion du tir à cet instant (elle s'ouvre avec le déplacement, le saut et le tir,
 			// se referme à l'arrêt et en visée). Croix fine pour l'arme longue, plus courte et serrée avec un point pour l'arme de
 			// poing, simple point sans arme. Trait blanc à contour sombre : lisible sur clair et sur sombre. Caché dans le viseur.
-			if (!E.bDansLeViseur && !E.bLunette && !E.bAuVolant)
+			// T86 : rien sans arme en main (15 §3.1)
+			if (!E.bDansLeViseur && !E.bLunette && !E.bAuVolant && E.bArmeEnMain && E.Famille != 0)
 			{
 				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
 				const FSlateBrush* Plein = FCoreStyle::Get().GetBrush("WhiteBrush");
@@ -1066,11 +1072,6 @@ namespace
 				// (à 90° de champ sur 1 920 points : 50 points pour 3°, 152 pour 9°, 257 pour 15°), en unités du dessin
 				const float RayonModele = T.X * 0.5f * FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(E.DispersionDeg, 0.f, 60.f)))
 					/ FMath::Max(0.1f, FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(E.ChampDeg, 10.f, 170.f) * 0.5f))) / FMath::Max(0.01f, S);
-				if (E.Famille == 0 || !E.bArmeEnMain)
-				{
-					Trait(-1.5f, -1.5f, 3.f, 3.f, Blanc);
-				}
-				else
 				{
 					const bool bLongue = E.Famille == 1;
 					const float Ecart = E.bReticuleDuModele ? FMath::Clamp(RayonModele, bLongue ? 4.f : 3.f, 400.f) : FMath::Clamp(E.DispersionDeg * PxParDeg, bLongue ? 4.f : 3.f, 90.f);
@@ -1148,6 +1149,8 @@ namespace
 
 	private:
 		TWeakObjectPtr<UHotPointInterfaceJeu> Source;
+		const FHotPointEtatInterface* EtatEssai = nullptr;
+		const FSlateBrush* CarteEssai = nullptr;
 	};
 
 	double LireNombre(const UObject* Objet, const TCHAR* Nom, double Defaut)
@@ -1250,6 +1253,11 @@ void UHotPointInterfaceJeu::Deinitialize()
 {
 	Retirer();
 	Super::Deinitialize();
+}
+
+TSharedRef<SWidget> UHotPointInterfaceJeu::CreerPourEssai(const FHotPointEtatInterface* InEtat, const FSlateBrush* Carte)
+{
+	return SNew(SHotPointInterfaceJeu, nullptr).EtatEssai(InEtat).CarteEssai(Carte);
 }
 
 void UHotPointInterfaceJeu::Poser()
@@ -1420,20 +1428,8 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	const int32 ViesAvant = Etat.Vies;
 	Etat.Vies = -1;
 	Etat.bAttenteReanimation = false;
-	Etat.DerniereVieS = FMath::Max(0.f, Etat.DerniereVieS - DeltaTime);
 	Etat.RetourFondu = FMath::Max(0.f, Etat.RetourFondu - DeltaTime);
 	Etat.RetourAttente = FMath::Max(0.f, Etat.RetourAttente - DeltaTime);
-	// 07.7 : le flash info à l'écran : son temps (bandeau_s), puis il laisse la place ; tenu (0 s) jusqu'à ce qu'un autre attende
-	Etat.FlashAge += DeltaTime;
-	if (Etat.bFlash && Etat.FlashTotal > 0.f)
-	{
-		Etat.FlashReste -= DeltaTime;
-		Etat.bFlash = Etat.FlashReste > 0.f;
-	}
-	else if (Etat.bFlash && Etat.FileTitres.Num() > 0 && Etat.FlashAge > 1.f)
-	{
-		Etat.bFlash = false;
-	}
 	Etat.bMiseEnPlace = false;
 	Etat.MiseRecherches.Reset();
 	if (const UHotPointPartie* Partie = UHotPointPartie::Get(GetWorld()))
@@ -1511,8 +1507,14 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 				if (Recues > Etat.DernieresViesRecues)
 				{
 					const HotPointPartieDonnees::FLigneAnnonce* L = HotPointPartieDonnees::Annonce(TEXT("DERNIERE_VIE"));
-					Etat.DerniereVieS = L && L->BandeauS > 0.f ? L->BandeauS : 4.f;
-					UE_LOG(LogHotPoint, Warning, TEXT("VIES ECRAN : bandeau DERNIERE VIE recu du serveur (%.0f s)"), Etat.DerniereVieS);
+					FHotPointMessageEcran Mot;
+					Mot.Cartouche = TEXT("ATTENTION");
+					Mot.Texte = TEXT("DERNIÈRE VIE");
+					Mot.Couleur = Couleur(0xC8, 0x1E, 0x1E);
+					Mot.DureeS = L && L->BandeauS > 0.f ? L->BandeauS : 4.f;
+					Mot.Priorite = 3;
+					UE_LOG(LogHotPoint, Warning, TEXT("VIES ECRAN : bandeau DERNIERE VIE recu du serveur (%.0f s)"), Mot.DureeS);
+					Regles.Annoncer(MoveTemp(Mot));
 				}
 				Etat.DernieresViesRecues = Recues;
 				// 07.7 : chaque annonce reçue du serveur entre dans la file du flash info (3 au plus) ; une seule à l'écran
@@ -1527,38 +1529,21 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					const FHotPointAnnonce& A = Toutes[I];
 					if (A.Cle == FName(TEXT("DERNIERE_VIE")))
 					{
-						continue; // son propre dessin, sous les crans
+						continue; // annoncée juste au-dessus, avant les autres
 					}
 					const HotPointPartieDonnees::FLigneAnnonce* L = HotPointPartieDonnees::Annonce(A.Cle);
-					const bool bTitre = L && !L->Titre.IsEmpty();
-					Etat.FileTitres.Add(bTitre ? L->Titre : A.Texte.ToUpper());
-					Etat.FileTextes.Add(bTitre ? A.Texte : FString());
-					Etat.FileCartouches.Add(A.Destinataires == EHotPointDestinataires::Police ? TEXT("CENTRAL") : A.Destinataires == EHotPointDestinataires::Voleurs ? TEXT("SCANNER") : TEXT("FLASH INFO"));
-					Etat.FileCouleurs.Add(A.Destinataires == EHotPointDestinataires::Police ? Couleur(0x1F, 0x4F, 0xB8) : A.Destinataires == EHotPointDestinataires::Voleurs ? Couleur(0xF2, 0x6A, 0x1B) : Couleur(0xFF, 0xB0, 0x20));
 					const int32 Hs = FMath::Max(0, FMath::FloorToInt32(A.HeurePartieS));
-					Etat.FileHeures.Add(FString::Printf(TEXT("%d:%02d"), Hs / 60, Hs % 60));
-					Etat.FileDurees.Add(A.BandeauS);
-					if (Etat.FileTitres.Num() > 3)
-					{
-						// la plus ancienne en attente est jetée (fiche 07 B4 : file de 3 au plus)
-						UE_LOG(LogHotPoint, Warning, TEXT("FLASH ECRAN : file pleine : %s jete"), *Etat.FileTitres[0]);
-						Etat.FileTitres.RemoveAt(0); Etat.FileTextes.RemoveAt(0); Etat.FileCartouches.RemoveAt(0);
-						Etat.FileCouleurs.RemoveAt(0); Etat.FileHeures.RemoveAt(0); Etat.FileDurees.RemoveAt(0);
-					}
+					const bool bCentral = A.Destinataires == EHotPointDestinataires::Police, bScanner = A.Destinataires == EHotPointDestinataires::Voleurs;
+					FHotPointMessageEcran Mot;
+					Mot.Cartouche = bCentral ? TEXT("CENTRAL") : bScanner ? TEXT("SCANNER") : TEXT("FLASH INFO");
+					Mot.Couleur = bCentral ? Couleur(0x1F, 0x4F, 0xB8) : bScanner ? Couleur(0xF2, 0x6A, 0x1B) : Couleur(0xC8, 0x1E, 0x1E);
+					Mot.Texte = !A.Texte.IsEmpty() ? A.Texte : (L ? L->Titre : FString()); // une seule ligne : la phrase dit tout
+					Mot.Heure = FString::Printf(TEXT("%d:%02d"), Hs / 60, Hs % 60);
+					Mot.DureeS = A.BandeauS;
+					Mot.Priorite = 2;
+					Regles.Annoncer(MoveTemp(Mot));
 				}
 				Etat.AnnoncesVues = Toutes.Num();
-				if (!Etat.bFlash && Etat.FileTitres.Num() > 0)
-				{
-					Etat.bFlash = true;
-					Etat.FlashTitre = Etat.FileTitres[0]; Etat.FlashTexte = Etat.FileTextes[0]; Etat.FlashCartouche = Etat.FileCartouches[0];
-					Etat.FlashCouleur = Etat.FileCouleurs[0]; Etat.FlashHeure = Etat.FileHeures[0];
-					Etat.FlashTotal = Etat.FlashReste = Etat.FileDurees[0];
-					Etat.FlashAge = 0.f;
-					Etat.FileTitres.RemoveAt(0); Etat.FileTextes.RemoveAt(0); Etat.FileCartouches.RemoveAt(0);
-					Etat.FileCouleurs.RemoveAt(0); Etat.FileHeures.RemoveAt(0); Etat.FileDurees.RemoveAt(0);
-					UE_LOG(LogHotPoint, Warning, TEXT("FLASH ECRAN : affiche %s « %s » (%s, partie %s, %.0f s) ; sans son : signal pas encore livre (P4)"),
-						*Etat.FlashCartouche, *Etat.FlashTitre, *Etat.FlashTexte, *Etat.FlashHeure, Etat.FlashTotal);
-				}
 				if (Etat.Vies != ViesAvant)
 				{
 					UE_LOG(LogHotPoint, Warning, TEXT("VIES ECRAN : %d/%d crans allumes"), Etat.Vies, Etat.ViesMax);
@@ -1582,6 +1567,15 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					if (Etat.RenfortPct != RenfortAvant)
 					{
 						UE_LOG(LogHotPoint, Warning, TEXT("RENFORT ECRAN : %d %%"), Etat.RenfortPct);
+						if (Etat.RenfortPct > 0)
+						{
+							FHotPointMessageEcran Mot;
+							Mot.Cle = TEXT("RENFORT");
+							Mot.Cartouche = TEXT("RENFORT");
+							Mot.Texte = FString::Printf(TEXT("+%d %% d'XP et d'argent toute la partie"), Etat.RenfortPct);
+							Mot.Couleur = Couleur(0xB8, 0x86, 0x1B);
+							Regles.Annoncer(MoveTemp(Mot));
+						}
 					}
 					for (const FHotPointMedecinVu& Med : RV.Medecins)
 					{
@@ -2059,6 +2053,16 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 			Etat.Invite.Reset();
 		}
 	}
+
+	// T86 : la règle d'écran, sur ce qui vient d'être lu ; TAB maintenu montre tout
+	{
+		const AActor* Corps = Voiture ? Voiture : Pion;
+		const bool bConsulte = CVarConsulter.GetValueOnGameThread() != 0 || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Consulter")));
+		Regles.MettreAJour(Etat, DeltaTime, Corps->GetVelocity().Size() > 20.0, bConsulte);
+		Etat.Opa = Regles.GetOpacites();
+		Etat.Message = Regles.GetMessage();
+		Etat.MessageOpacite = Regles.GetMessageOpacite();
+	}
 }
 
 void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
@@ -2403,6 +2407,18 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 						AlerteLieuTexte = FString::Printf(TEXT("%s : %s"), *T.ToUpper(), *Lieu.ToUpper());
 						AlerteLieuJusqua = Heure + HotPointPisteDonnees::Reglage(TEXT("alerte_lieu_s"), 6.f);
 					}
+					if (Age < 3.f)
+					{
+						// T86 : un appel du central est un message ; seul le plus frais attend, une alarme au lieu exact passe devant
+						FHotPointMessageEcran Mot;
+						const bool bLieu = !Point.Lieu.IsNone();
+						Mot.Cle = bLieu ? TEXT("ALARME") : TEXT("CENTRAL");
+						Mot.Cartouche = bLieu ? TEXT("ALARME") : TEXT("CENTRAL");
+						Mot.Texte = Lieu.IsEmpty() ? T : T + TEXT(" : ") + Lieu;
+						Mot.Couleur = bLieu ? Couleur(0xC8, 0x1E, 0x1E) : Couleur(0x1F, 0x4F, 0xB8);
+						Mot.Priorite = bLieu ? 3 : 1;
+						Regles.Annoncer(MoveTemp(Mot));
+					}
 				}
 			}
 			else
@@ -2413,6 +2429,18 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 				{
 					Etat.Trahi = FString::Printf(TEXT("REPÉRÉ : %s · il y a %d s"), *T, FMath::FloorToInt(Age));
 					CleVoleur = T;
+					if (Point.SignaleA + 1.f < TrahiVu) { TrahiVu = -1.f; } // nouvelle partie
+					if (Point.SignaleA > TrahiVu + 0.01f && Age < 5.f)
+					{
+						TrahiVu = Point.SignaleA;
+						FHotPointMessageEcran Mot;
+						Mot.Cle = TEXT("REPERE");
+						Mot.Cartouche = TEXT("REPÉRÉ");
+						Mot.Texte = T;
+						Mot.Couleur = Couleur(0xC8, 0x1E, 0x1E);
+						Mot.Priorite = 3;
+						Regles.Annoncer(MoveTemp(Mot));
+					}
 				}
 			}
 		}

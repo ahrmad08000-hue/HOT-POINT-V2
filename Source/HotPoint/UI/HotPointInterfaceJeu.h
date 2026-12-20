@@ -18,6 +18,7 @@
 #include "Styling/SlateBrush.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "UI/HotPointEcranCorps.h"
+#include "UI/HotPointEcranRegles.h"
 #include "HotPointInterfaceJeu.generated.h"
 
 class SWidget;
@@ -109,19 +110,14 @@ struct FHotPointEtatInterface
 	/** 01.3 : ses vies, envoyées par le serveur sur son canal privé ; négatif : pas encore connues */
 	int32 Vies = -1;
 	int32 ViesMax = 4;
-	/** 01.3 : bandeau « DERNIÈRE VIE » (annonce DERNIERE_VIE reçue du serveur) : secondes restantes */
-	float DerniereVieS = 0.f;
 	/** 07.6 : la balance (dollars extraits par les voleurs contre compteur de la police), lue sur le compteur répliqué */
 	int32 BalanceVoleurs = 0;
 	int32 BalancePolice = 0;
-	/** 07.7 : le flash info à l'écran (un seul) et la file des suivants (3 au plus) */
-	bool bFlash = false;
-	FString FlashTitre, FlashTexte, FlashCartouche, FlashHeure;
-	FLinearColor FlashCouleur = FLinearColor::White;
-	float FlashReste = 0.f, FlashTotal = 0.f, FlashAge = 0.f;
-	TArray<FString> FileTitres, FileTextes, FileCartouches, FileHeures;
-	TArray<FLinearColor> FileCouleurs;
-	TArray<float> FileDurees;
+	/** T86 : l'opacité de chaque bloc et le seul message à l'écran (UI/HotPointEcranRegles) */
+	FHotPointOpacites Opa;
+	FHotPointMessageEcran Message;
+	float MessageOpacite = 0.f;
+	/** Annonces du serveur déjà passées au message (07.7) */
 	int32 AnnoncesVues = 0;
 	/** Le canal de partie lu la dernière fois (un nouveau canal : rien de l'ancien n'est rejoué) */
 	TWeakObjectPtr<const UObject> CanalVu;
@@ -265,6 +261,9 @@ public:
 
 	virtual void Deinitialize() override;
 
+	/** T86 (essais) : l'écran seul, dessiné depuis un état donné qui doit vivre plus longtemps que lui */
+	static TSharedRef<SWidget> CreerPourEssai(const FHotPointEtatInterface* Etat, const FSlateBrush* Carte);
+
 private:
 	void Poser();
 	void Retirer();
@@ -279,6 +278,9 @@ private:
 
 	TSharedPtr<SWidget> Ecran;
 	FHotPointEtatInterface Etat;
+	FHotPointEcranRegles Regles;
+	/** T86 : l'heure du dernier « repéré » du voleur déjà annoncé */
+	float TrahiVu = -1.f;
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> MatiereCarte;
