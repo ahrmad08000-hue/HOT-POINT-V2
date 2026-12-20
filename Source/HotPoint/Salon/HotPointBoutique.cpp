@@ -45,6 +45,10 @@ namespace
 		HotPointUI::LireCsv(TEXT("Data/Boutique.csv"), Lignes);
 		for (const TMap<FString, FString>& L : Lignes)
 		{
+			if (HotPointUI::Nombre(L, TEXT("pret"), 1.f) < 0.5f)
+			{
+				continue; // dans le catalogue, pas encore en jeu (T14)
+			}
 			FHotPointArticle A;
 			A.Nom = FName(*HotPointUI::Chaine(L, TEXT("Name")));
 			A.Categorie = TL1Categorie(HotPointUI::Chaine(L, TEXT("categorie")));
@@ -57,6 +61,7 @@ namespace
 			A.Camp = Camp == TEXT("VOLEUR") ? 1 : (Camp == TEXT("POLICE") ? 2 : 0);
 			A.Niveau = FMath::Max(1, FMath::RoundToInt(HotPointUI::Nombre(L, TEXT("niveau"), 1.f)));
 			A.Prix = FMath::Max(0, FMath::RoundToInt(HotPointUI::Nombre(L, TEXT("prix"))));
+			A.Valeur = FMath::Max(0, FMath::RoundToInt(HotPointUI::Nombre(L, TEXT("valeur"), static_cast<float>(A.Prix))));
 			A.bSale = HotPointUI::Chaine(L, TEXT("monnaie")) == TEXT("SALE");
 			A.Objet = FName(*HotPointUI::Chaine(L, TEXT("objet")));
 			A.Quantite = FMath::Max(1, FMath::RoundToInt(HotPointUI::Nombre(L, TEXT("quantite"), 1.f)));

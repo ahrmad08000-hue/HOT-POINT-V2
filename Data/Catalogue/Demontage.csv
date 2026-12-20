@@ -1,0 +1,5 @@
+Name,valeur_min,unites
+PETIT,0,1
+MOYEN,100,2
+GROS,500,4
+RARE,2000,6

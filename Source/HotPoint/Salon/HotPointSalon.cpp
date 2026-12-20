@@ -149,17 +149,17 @@ int32 UHotPointSalon::Plafond() const
 int32 UHotPointSalon::ValeurChoix(const FHotPointChoixSalon& Quoi) const
 {
 	int64 Total = 0;
-	auto Prix = [](FName Nom) -> int32
+	auto Compte = [](FName Nom) -> int32
 	{
 		const FHotPointArticle* A = HotPointBoutique::Trouver(Nom);
-		return (A && !A->bKit && !UHotPointLobby::EstPretee(*A)) ? A->Prix : 0; // une arme prêtée ne compte pas dans la valeur emportée
+		return (A && !A->bKit && !UHotPointLobby::EstPretee(*A)) ? A->Valeur : 0; // une arme prêtée ne compte pas dans la valeur emportée
 	};
-	Total += Prix(Quoi.Arme);
-	Total += Prix(Quoi.Gilet);
-	Total += static_cast<int64>(Prix(TEXT("PLAQUE_RENFORCEE"))) * FMath::Max(0, Quoi.Plaques);
+	Total += Compte(Quoi.Arme);
+	Total += Compte(Quoi.Gilet);
+	Total += static_cast<int64>(Compte(TEXT("PLAQUE_RENFORCEE"))) * FMath::Max(0, Quoi.Plaques);
 	for (const FHotPointStock& O : Quoi.Objets)
 	{
-		Total += static_cast<int64>(Prix(O.Article)) * FMath::Max(0, O.Quantite);
+		Total += static_cast<int64>(Compte(O.Article)) * FMath::Max(0, O.Quantite);
 	}
 	return static_cast<int32>(FMath::Min<int64>(Total, MAX_int32));
 }

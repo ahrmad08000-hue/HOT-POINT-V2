@@ -26,6 +26,8 @@ struct FHotPointArticle
 	uint8 Camp = 0;
 	int32 Niveau = 1;
 	int32 Prix = 0;
+	/** Ce que l'objet compte dans le plafond de valeur emportée (T14) : son prix, sauf les armes de police, au prix du voleur */
+	int32 Valeur = 0;
 	/** Payé en argent sale (marché noir) ; sinon propre */
 	bool bSale = false;
 	/** La ligne de l'autre système : Armes.csv, munitions (LEGER, LOURD), Armure.csv, SacObjets.csv, VoituresJouables.csv */
@@ -40,6 +42,8 @@ struct FHotPointArticle
 
 namespace HotPointBoutique
 {
+	/** Ce qui se vend aujourd'hui. Les lignes « pret = 0 » (T14) en sont absentes : un objet pas encore construit ne se vend jamais
+	 *  (Data/Catalogue/, Salon/HotPointCatalogue.h) */
 	const TArray<FHotPointArticle>& Articles();
 	const FHotPointArticle* Trouver(FName Nom);
 	/** L'article de la voiture de départ (kit) de ce camp */

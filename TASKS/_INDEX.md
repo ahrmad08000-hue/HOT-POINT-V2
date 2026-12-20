@@ -19,6 +19,7 @@
 | `IDEES-CREATEUR-1511-pour-le-QG.md` | idées du créateur à faire écrire par le QG | à transmettre |
 | `T58-gdd-complet.md`, `GDD-COMPLET-VAGUES.md` | GDD complet du 19/12 (`Docs/GDD-COMPLET/`, 17 documents, `00` à `16`, validés le 20/12) et ses tâches T12 à T93 ; démarrage : `DEMARRAGE-GDD.md` | validé le 20/12 ; Claude Code commence la couche 1 |
 | `T12-donnees-carriere.md` | carrière : mobile, notoriété, mérite, fortune, journal, rivaux (tables et profil serveur) | faite le 20/12, couche 1 |
+| `T14-catalogue-objets.md` | les 212 objets du GDD en données, boutique préparée (+153), armes de police enfin emportables | faite le 20/12, couche 1 |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 
 Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.

@@ -1,0 +1,213 @@
+Name,usage,detournements,trace,matiere,unites
+COUTEAU,"25 dégâts, 1/s","Couper une corde, un filet, une sangle de sac (3 s) ; crever un pneu de voiture garée (silencieux) ; fendre un scellé de caisse",pneu crevé (indice « voiture visée »),,0
+MATRAQUE,18 dégâts ; étourdit 1 s au 3e coup ; non létale,Assommer un porteur sans le tuer : sa clé garde 60 s de vie (09 §5.2) ; casser une vitrine fine (1 coup),porteur « assommé » (un civil le trouve en 60 s),METAL,1
+BATTE,"30 dégâts, lente (0,8/s) ; repousse",Casser une vitre de voiture (alternative au crochet) ; fracasser une caméra à portée ; repousser,vitre brisée (bruit 30 m),METAL,1
+MACHETTE,"35 dégâts, 1,2/s","Couper un cadenas fin (4 s) ; couper le câble d'une caméra (4 s, alternative au coffret ) ; trancher une bâche de camion",câble coupé → COUPURE (signalement 20 s),METAL,2
+POING_AMERICAIN,20 dégâts rapides (2/s),"Défoncer une boîte aux lettres / tiroir (cachette, 2 s) ; casser une vitrine fine (silencieux relatif)",boîte forcée (indice 5 min),METAL,2
+HACHE_POMPIER,40 dégâts ; ouvre une porte en 6 coups (bruit),"Ouvre une porte 6 coups (03 §A) ; casser un boîtier d'alarme incendie = évacuation : les civils sortent (plus de témoins), diversion 40 s",porte forcée ; alarme incendie (signalement 20 s),METAL,2
+BOUCLIER_ANTIEMEUTE,Bloque 80 % des tirs de face ; vitesse −25 % ; main libre : pistolet seul,Couvrir un équipier qui crochète (120°) ; planté au sol (E) : mur de tir 60 s ; pousser une barricade,aucune ; la police le reconnaît,METAL,4
+PISTOLET_SILENCIEUX,Portée d'écoute 15 m (au lieu de 60) ; 10 dégâts,Crever un pneu et éteindre une caméra sans alerte,bruit 15 m,METAL,2
+REVOLVER,"6 balles, 34 dégâts ; recul fort",Serrure et cadenas (6 balles = 6 essais) ; menace,bruit 60 m,METAL,2
+PISTOLET_MITRAILLEUR_COMPACT,"8,5 dégâts, 12 coups/s, 20 balles ; léger (vitesse de déplacement non réduite)",Caché sous un manteau (TENUE_) : menace discrète (les civils ne se méfient pas avant 3 s),aucune avant d'être sorti,METAL,4
+FUSIL_A_LEVIER,"40 dégâts, 1/s ; moyenne portée",Casser une vitre à 15 m ; cadenas et lampe de précision,bruit 60 m,METAL,4
+CARABINE_URBAINE,"22 dégâts, 3,6/s ; précise, légère",Éteindre une caméra à 60 m ; faire taire une sirène,bruit 60 m,METAL,4
+PISTOLET_SIGNAL,Tire une fusée : éclaire 20 s une zone de 25 m (visible de loin),Marqueur d'extraction (fusée visible de loin : le passeur te voit) ; leurre lumineux (la police court vers la lumière) ; éclairer un entrepôt sombre 20 s,fusée visible de loin,METAL,1
+LANCE_GRENADE,Tire une grenade à 40 m,Thermite sur un portail à 40 m ; fumée pour couvrir ; choc sur une pièce,bruit ; fumée,METAL,6
+FUSIL_PRECISION_LOURD,"90 dégâts, 0,4/s ; lourd","Arrêter un fourgon blindé (moteur, 150 m) ; lire une plaque à 150 m",bruit très fort,METAL,6
+TASER,Portée 6 m ; paralyse 3 s ; 2 cartouches ; rechargement 40 s,Griller un lecteur de badge (mort 20 s) ; stopper un chien 6 s,bruit 25 m ; « lecteur grillé »,ELECTRONIQUE,4
+SPRAY_POIVRE,"Portée 2,5 m ; aveugle 4 s (vue noire) ; 3 doses",Faire fuir un chien (piste coupée 60 s) ; dissuader un civil de te suivre,peu,METAL,1
+FUSIL_BEANBAG,18 m ; étourdit 2 s + repousse,Briser une vitrine à 15 m sans balle létale ; assommer un porteur à distance : sa clé garde 60 s,bruit 40 m,METAL,4
+BATON_ELECTRIQUE,"Mêlée ; paralyse 1,5 s","Griller un lecteur de badge ; met la cible à l'état « immobilisé » (menottes 4 s, 08 R5)",« lecteur grillé »,ELECTRONIQUE,2
+GRENADE_AVEUGLANTE,Flash 3 s ; sans dégâts (existe : CHOC ),Aveugler les caméras d'une pièce 6 s ; ouvrir une pièce (le bang étourdit les gardes),flash visible,ELECTRONIQUE,1
+LACRYMO,Nuage 8 s ; vue et sprint réduits,Vider un commerce de ses civils (plus de témoins) ; piste du chien perturbée,nuage 8 s,METAL,2
+MOD_SILENCIEUX,bouche : Portée d'écoute ÷4 ; −10 % dégâts ; plus de flash de bouche,Tir sur serrure silencieux (bruit 15 m au lieu de 80),trace faible,METAL,2
+MOD_COMPENSATEUR,bouche : Recul −20 %,Matière MÉTAL ×2 au démontage,,METAL,2
+MOD_FREIN_BOUCHE,"bouche : Recul horizontal −30 %, plus bruyant",Leurre sonore : une arme avec frein s'entend de loin,bruit,METAL,2
+MOD_CACHE_FLAMME,bouche : Moins de flash visible ; précision +3 %,Pas de lueur : le tir sur une lampe ne révèle pas ta position,peu,METAL,2
+MOD_POINT_ROUGE,optique : Visée +10 %,Cadenas à 30 m : visée sûre,,ELECTRONIQUE,2
+MOD_HOLOGRAPHIQUE,optique : Visée +15 % ; vue plus large,Lire un panneau lointain (champ plus large),,ELECTRONIQUE,2
+MOD_LUNETTE_4X,optique : Zoom ×4,Lire un post-it/clavier à 25 m (09 §8.1),,ELECTRONIQUE,4
+MOD_LUNETTE_8X,optique : Zoom ×8 (fusil de précision),Lire une plaque ou un code à 80 m ; repérer un porteur,,ELECTRONIQUE,4
+MOD_LASER,optique : Précision hanche +25 % ; visible de loin (points rouges),Marquer une cible pour un équipier ; se faire voir (points rouges),visible de loin,ELECTRONIQUE,2
+MOD_LAMPE,optique : Éclaire 25 m ; te rend visible,Éclairer les recoins sombres d'une cachette (09 §7.2),te rend visible,ELECTRONIQUE,2
+MOD_POIGNEE,crosse : Recul vertical −15 %,Prendre appui sur un mur : stabilité d'un tir de précision,,METAL,2
+MOD_CROSSE_STABLE,crosse : Balancement −20 % en visée,"Tir de précision en appui : plus long, plus sûr",,METAL,2
+MOD_CROSSE_LEGERE,crosse : Sortie de l'arme −25 %,Sortie rapide : l'arme apparaît sans bruit de sortie,,METAL,2
+MOD_CHARGEUR_ETENDU,crosse : +50 % de balles ; rechargement +20 % plus long,Tenir un long siège ; matière MÉTAL,,METAL,2
+MOD_CHARGEUR_RAPIDE,crosse : Rechargement −25 %,Rechargement rapide sous le feu,,METAL,2
+MOD_CROSSE_PLIANTE,crosse : Arme tient dans le sac,Tient dans le sac ; cache l'arme sous un manteau,aucune,METAL,2
+MUN_LEGER,,Cadenas ; matière MÉTAL ; échange Armurier,,METAL,1
+MUN_LOURD,,Serrure à clé : fait sauter ; matière MÉTAL,bruit 80 m,METAL,1
+MUN_PERFORANTE,Ignore 50 % du gilet,Perce une plaque de serrure fine (le coffre à molette ne cède pas) ; ignore le gilet,bruit,METAL,1
+MUN_TRACANTE,Traînée visible de loin ; précision d'ajustement,Marquer une cible ou un chemin pour une équipe de nuit ; traînée visible,traînée visible de loin,METAL,1
+MUN_SOUS_SONIQUE,Portée d'écoute −60 % ; −10 % dégâts,Tir sur serrure/caméra discret (−60 % d'écoute),peu de bruit,METAL,1
+MUN_FUSEE,Pour pistolet de signal,Pour PISTOLET_SIGNAL ; signal d'extraction,visible de loin,METAL,1
+MUN_BEANBAG,Pour fusil à bean-bag,Briser une vitrine fine à 15 m ; assommer un porteur à distance,bruit 40 m,METAL,1
+GRENADE_FRAG,Grenades.csv,Faire sauter un conteneur léger ; dégager un barrage,bruit fort,METAL,1
+GRENADE_FUMEE,"rayon 450 cm, 18 s",Cacher une extraction ; masquer une équipe qui force un coffre ; couper la vue d'une caméra,fumée,METAL,1
+GRENADE_CHOC,étourdit 3 s,Ouvrir une pièce (étourdit les gardes) ; aveugler les caméras 3 s,flash,METAL,1
+GRENADE_ECLAIRANTE,Éclaire 25 m pendant 20 s,Éclairer un entrepôt 20 s ; leurre lumineux,lumière visible,METAL,1
+GRENADE_FUMEE_COULEUR,Signal d'extraction/localisation ; couleur visible,Marqueur d'extraction ; signal d'équipe (couleur = rôle),visible de loin,METAL,1
+GRENADE_THERMITE,Perce une porte ou un coffre en 6 s ; bruit fort,Perce une porte/un coffre en 6 s (03 §E) ; découper un cadenas de conteneur ; fait fondre un lecteur de badge,"odeur (le chien suit, 02 §2.6) ; lueur",METAL,2
+MINE_PROXIMITE,Alerte celui qui la pose quand quelqu'un passe (pas de dégâts),Alerte ; poser sur la porte de ta planque ; piéger un coffre (alerte si un autre l'ouvre),peu,ELECTRONIQUE,2
+SOIN_PANSEMENT,+15,Civil blessé → témoin muet 30 s ; matière ÉTOFFE (recette 8),,ETOFFE,1
+SOIN_AUTOINJECTEUR,+35,Échange : au Médecin clandestin contre un soin gratuit à confiance 2,,ETOFFE,1
+SOIN_TROUSSE,+60,"Poste de soins : posée au sol, 3 équipiers se soignent en 20 s",,ETOFFE,1
+SOIN_DOSE_RELEVAGE,Relève un allié à terre,"Relève un étourdi (taser, bean-bag) ; relève un allié",,ETOFFE,1
+SOIN_PERFUSION,+100 sur 12 s ; on ne bouge pas,Pied de perfusion : un allié se soigne 12 s ; dans une voiture arrêtée : planque mobile,,ETOFFE,2
+SOIN_ADRENALINE,Vitesse +15 % pendant 15 s,Dose partagée : 2 équipiers × 8 s ; fuite à pied 15 s,,ETOFFE,2
+SOIN_ANTIDOULEUR,Ignore l'étourdissement 20 s,Tenir une charge de porte à bout portant (souffle ignoré) ; ignorer l'étourdissement,,ETOFFE,1
+SOIN_ANTI_ETOURDISSEMENT,Annule un étourdissement,Réveille un allié paralysé (taser) ; annule un étourdissement,,ETOFFE,1
+SOIN_CAFE,Endurance +20 % pendant 60 s,Offrir un café à un vigile : il baisse la garde 20 s (ruse) ; endurance +20 %,l'employé se souvient de toi,ETOFFE,1
+GILET_SERVICE,kit police,Déguisement partiel (on te prend pour un policier de loin) ; matière ÉTOFFE/MÉTAL,tenue police (09 §9),,0
+GILET_CIVIL_1,,Porté sous la veste : invisible ; plaque démontable (recette 13),,ETOFFE,1
+GILET_CIVIL_2,,Porté sous la veste : invisible ; plaque démontable (recette 13),,ETOFFE,2
+GILET_CIVIL_3,,Porté sous la veste : invisible ; plaque démontable (recette 13),,ETOFFE,4
+PLAQUE_RENFORCEE,+10 permanente,Matière MÉTAL ; bouclier de poitrine (+10 ),,METAL,2
+PLAQUE_RECHANGE,+25 en 3 s,Poser en 3 s sur un équipier ; échange Armurier,,METAL,1
+GILET_LOURD_POLICE,+90 ; vitesse −5 %,Déguisement (reconnu par la police IA) ; matière MÉTAL ×2,,METAL,4
+GILET_INTERVENTION,+120 ; vitesse −10 % ; bouclier d'épaule,Bouclier d'épaule ; couvre un équipier qui force,,METAL,6
+CASQUE_LEGER,−30 % dégâts à la tête,Cogner une vitre (casque) ; matière ÉTOFFE,,ETOFFE,2
+CASQUE_BALISTIQUE,−50 % tête ; vue −5°,Protège d'un tir lointain ; matière MÉTAL,,METAL,2
+CASQUE_INTERVENTION,−65 % tête ; viseur de visière,Visière : lit un clavier de loin (viseur de visière),,METAL,4
+PROTEGE_COU,−20 % dégâts au cou,Col relevé : description −5 % (le visage mal vu),,ETOFFE,2
+GENOUILLERES,Plongée et slide sans perte de santé,Ramper sous un faisceau/détecteur en silence (accroupi ) ; slide,,ETOFFE,1
+OUTIL_PIED_DE_BICHE,,Forcer ; soulever une plaque d'égout / une grille (sortie) ; ouvrir une caisse scellée,porte forcée,METAL,1
+OUTIL_CROCHETS_1,,Crocheter ; écouter avec ECOUTEURS (molette) ; défaire des menottes en 4 s (niveau 2 et 3),rayures (aucune avec Savoir-faire 3),METAL,2
+OUTIL_CROCHETS_2,,Crocheter ; écouter avec ECOUTEURS (molette) ; défaire des menottes en 4 s (niveau 2 et 3),rayures (aucune avec Savoir-faire 3),METAL,2
+OUTIL_CROCHETS_3,,Crocheter ; écouter avec ECOUTEURS (molette) ; défaire des menottes en 4 s (niveau 2 et 3),rayures (aucune avec Savoir-faire 3),METAL,2
+OUTIL_DISQUEUSE,,"Grille ; cadenas ; barrière d'un chantier ; couper des menottes (3 s, bruit)",étincelles ; bruit,METAL,4
+PERCEUSE,Perce un coffre (160 s ; −20 % avec la compétence),Coffre 160 s ; percer un trou-espion dans une porte (voir 10 s) ; percer un cadenas 8 s,bruit ; trou,METAL,2
+PERCEUSE_SILENCIEUSE,Pour les vibrations,Vibrations ; percer la serrure d'une porte à badge (silence) ; ouvrir le tableau électrique,peu de bruit,METAL,4
+BROUILLEUR,Coupe caméras/alarmes 60 s (portée 10 m) dispositif,Caméras/alarmes 60 s ; simule la 2e clé d'une serrure à deux clés 60 s (09 §8.4) ; masque la BALISE,brouillage (signalement ?),ELECTRONIQUE,4
+VENTOUSE,Pour vitrine,Vitrine ; soulever un couvercle de verre ; porter un tableau sans bruit,,METAL,2
+MASQUE_VOLEUR,Cache le visage (la description change ) ; les caméras ne te voient pas,Caméras ne te voient pas ; description −30 % ; prêter à un équipier = le « faux voleur » du témoin,aucun visage,ETOFFE,1
+GANTS,Pas d'empreinte sur les portes/coffres,Pas d'empreinte ; ne laisse aucune touche grasse sur un clavier (09 §8.2) ; tenir un objet chaud (thermite),aucune empreinte,ETOFFE,1
+CROCHET_VOITURE,Ouvre une voiture en 4 s (au lieu de casser la vitre),Voiture 4 s (03 §H) ; ouvrir un casier/une boîte à gants 5 s ; ouvrir la voiture d'un équipier dont la clé est perdue,rayures,METAL,2
+PINCE_COUPANTE,"Coupe une grille, un cadenas",Grille / cadenas ; couper un FIL_PIEGE ; couper une sangle de sac,,METAL,1
+LAMPE_FRONTALE,Éclaire 15 m ; te rend visible,"Lire un cadran, une molette dans le noir ; laisser allumée sur un objet : leurre pour les gardes",te rend visible,ELECTRONIQUE,1
+BROUILLEUR_ODEUR,Coupe la piste du chien (§ 02 2.6) 90 s,Chien ; masque l'odeur de thermite/brûlure (09 §3),,ELECTRONIQUE,2
+CHARGE_PORTE,Ouvre une porte renforcée d'un coup ; bruit 150 m,Porte renforcée ; ouvrir un portail d'entrepôt / fourgon ; le trou reste ouvert (raccourci pour tous) ; étourdit ceux derrière la porte,bruit 150 m,METAL,2
+SCANNER_ALARME,Montre les dispositifs d'un lieu à 15 m (sans effet de zone),Dispositifs ; montre les serrures et leurs voies (15 m) ; détecte une CLE_BALISEE (09 §11),,ELECTRONIQUE,2
+RADIO_POLICE,Appels radio (02 2.5),Faux appel (une radio volée appelle une fausse alerte : diversion 30 s) ; écouter le canal,,,0
+SCANNER_RADIO,Lit les appels police avec 30 s de retard,Capter DEMANDE_MANDAT : tu sais qu'un mandat va tomber (09 §11) ; capter les appels (30 s de retard),,ELECTRONIQUE,2
+TELEPHONE_JETABLE,"Appelle le passeur (extraction à tout moment, choix B conseillé) ou le Fixeur",Faux appel : attirer un gardien ailleurs 30 s ; appel passeur/fixeur,,ELECTRONIQUE,1
+CARTE_VILLE,Montre les points d'extraction et lieux connus (pas de position joueur),Annoter : marquer lieux et cachettes pour l'équipe ; points d'extraction,,PAPIER,1
+JUMELLES,"Zoom ×4, ×8 ; voient les dispositifs à 60 m","Lire un code en regardant l'employé taper (jusqu'à 30 m, 09 §8.1) ; voir les dispositifs",,ELECTRONIQUE,2
+DRONE_MINI,Vole 20 s au-dessus d'un lieu ; voit les gardes et dispositifs ; audible à 25 m,Lire un post-it/clavier par une fenêtre ; marquer les porteurs de clé (§ 09 §7) 20 s,audible 25 m,ELECTRONIQUE,4
+CAMERA_PORTABLE,Police : garde une preuve (la scène) ; voleur : repère de ton plan,Filmer un porteur taper son code : image figée 10 s à rejouer ; preuve (police),preuve,ELECTRONIQUE,4
+LECTEUR_PLAQUES,Police : dit si une plaque vue correspond,Plaques ; scanner une voiture garée : trouve son propriétaire (porteur de la clé de contact),,ELECTRONIQUE,4
+BALISE_COLLANTE,Police : colle une balise sur une voiture ; piste 2 min,Piste 2 min ; coller sur un fourgon/conteneur pour suivre le butin ; retirée et recollée par un voleur ailleurs,,ELECTRONIQUE,4
+MEGAPHONE,Police : sommation à 30 m (son existant : alerte),Sommation ; évacuer un lieu ; regrouper les témoins pour un seul interrogatoire,,ELECTRONIQUE,1
+LAMPE_TACTIQUE,Éclaire 25 m ; te rend visible,Éclaire ; fouiller les recoins sombres d'une cachette ; éblouir 1 s,te rend visible,ELECTRONIQUE,1
+KIT_RELEVE,Police : relever plus vite (−30 % de lecture) ; voleur : effacer −30 %,"Relever/effacer ; relever les touches grasses d'un clavier (sans lampe UV, 10 s, 09 §8.2)",,ELECTRONIQUE,2
+KIT_ROBOT,"Police : roule 40 s, voit à 20 m ; fragile",Passer sous une porte ; voir une pièce fermée ; fragile,,ELECTRONIQUE,6
+FAUSSES_PLAQUES,Le lecteur de plaques de la police ne reconnaît plus ta voiture 10 min,Lecteur ; plaques sur la voiture d'un équipier (couvre sa fuite) ; recette 1,,METAL,2
+PEINTURE_VOITURE,Change la description de ta voiture,Description ; masquer une plaque (10 min) ; marquer un lieu par un graffiti de repérage,,METAL,1
+DESOSSAGE,"Transforme une voiture volée en pièces vendues (service du Receleur, 05 P8)","Pièces → matières (MÉTAL, ÉLECTRONIQUE)",trace de la voiture volée,,0
+RESERVOIR_PLEIN,100 % au départ,Départ plein ; offert au Mécano (confiance +),,,0
+KIT_ROUE,Réparation des pneus crevés (si la crevaison existe dans DegatsVoitures.csv),Réparer un pneu d'équipier (3 s) ; matière MÉTAL,,METAL,1
+SIRENE_PORTATIVE,Police : sirène sur une voiture civile,Sirène ; faire place : les civils s'écartent 10 s,te rend visible,METAL,2
+HERSE,Crève les pneus,Pneus ; arrêter un fourgon,,METAL,2
+BARRAGE,Bloque une route,"Route ; barrer un fourgon, couper un accès",,METAL,2
+VOITURE_REMORQUAGE,Remorque une voiture abandonnée (pas jouable),Épave ; dégager une sortie bloquée ; effacer une piste (voiture abandonnée),,,0
+MOTO,"Rapide, 1 passager",Rapide ; ruelle étroite (voie de contournement 09 §3),,METAL,4
+VELO,"Silencieux, 12 m/s",Silencieux ; garé sous une fenêtre : accès au toit (contournement),,METAL,1
+VOITURE_BLINDEE,Résiste aux tirs légers ; plus lente,Lente ; mur roulant : couvre une équipe qui force ; bloque un fourgon,,METAL,6
+SAC_BASE,6 emplacements (Sac.csv) ; charge selon les classes charge_moyen/lourd/très lourd,Posé au sol : cache de fortune 4 min ; recette 7,,,0
+SAC_RENFORCE,"8 emplacements ; charge ×1,3",Passé à un équipier (6 m) par une fenêtre ; porte une charge,,ETOFFE,2
+SAC_VOYAGE,"10 emplacements ; charge ×1,6 ; vitesse −5 %",Cacher une charge lourde dans le coffre d'une voiture ; bruit de pas ↑,,ETOFFE,4
+SAC_DISCRET,6 emplacements ; on ne le voit pas sur le dos,Invisible sur le dos ; dissimule un MALLETTE,,ETOFFE,2
+SAC_SPORT,8 emplacements ; vitesse +0 ; tient dans une voiture,Tient dans le coffre de ta voiture (cache) ; tenue sport,,ETOFFE,2
+POCHE_SURE,1 objet jamais perdu,Jamais perdue : y garder une clé (09 §6),,,0
+POCHE_SURE_2,2 objets jamais perdus,Deux clés protégées ; une plaque rare,,,0
+CONTENEUR_DE_RESERVE,Agrandit la réserve du salon,Tableau à clés : +2 places de Trousseau (09 §6) ; garder doubles,,ETOFFE,2
+TENUE_CIVILE,Style seulement,Changer de tenue : la description change ; échange Faussaire,,,0
+TENUE_VOLEUR_SPORT,Vitesse +3 % ; passe pour un coureur,Coureur : passe un cordon ; vitesse +3 %,,ETOFFE,1
+TENUE_CHANTIER,Les gardes d'un chantier te laissent passer 10 s,Chantier : passe 10 s ; badge de chantier (poches) ; cônes (§7),un témoin se souvient,ETOFFE,2
+TENUE_LIVREUR,Les civils ne se méfient pas ; accès aux arrières de commerces,Arrières ; carton vide = cache d'objet chaud,idem,ETOFFE,2
+TENUE_SECURITE,Les alarmes de commerces te voient moins (−30 %),Alarmes −30 % ; fouiller les poches : passe-partout possible,idem,ETOFFE,2
+TENUE_POLICE_VOLEE,"Possible (voir 00 §7 C) : la police IA te contrôle de près (rayon de repérage ×2) ; les civils te suivent ; jamais une raison d'arrêter (GAME_DESIGN.md §9), dans l'esprit du gilet de police « objet illégal tant qu'il n'est pas repeint »",Voir 00 §7 C ; entrer dans un périmètre de scène ; réquisitionner,contrôle de près (rayon ×2),ETOFFE,2
+TENUE_LUXE,"Accès aux lieux luxueux sans alerte (banque, galerie) ; ne se salit pas",Passe sans alerte ; cadeau aux gardes de salon,,ETOFFE,4
+TENUE_NUIT,Vue des IA −15 % la nuit,Vue IA −15 % ; agent de nettoyage de nuit (badge),,ETOFFE,2
+TENUE_PLUIE,Pas de bruit de pas sur les flaques ; description −10 %,Pas de bruit de flaques ; cache un sac,,ETOFFE,1
+PRESTIGE_LUNETTES,"Notoriété +0,5 % par partie ; fait de toi une cible",Notoriété ; cible ; cadeaux au Parrain,,ETOFFE,2
+PRESTIGE_CHAINE,"Notoriété +0,5 % par partie ; fait de toi une cible",Notoriété ; cible ; cadeaux au Parrain,,PRECIEUX,4
+PRESTIGE_MONTRE,"Notoriété +0,5 % par partie ; fait de toi une cible",Notoriété ; cible ; cadeaux au Parrain,,PRECIEUX,6
+PRESTIGE_MANTEAU,"Notoriété +0,5 % par partie ; fait de toi une cible",Notoriété ; cible ; cadeaux au Parrain,,ETOFFE,6
+ALARME_PORTATIVE,Pose-la : sonne 15 s quand quelqu'un passe ; toi seul l'entends bien (portée 20 m),Planque : alerte si on y entre ; recette 2,,ELECTRONIQUE,2
+FIL_PIEGE,Fil tendu : déclenche un bruit à 40 m ; se voit de près,Seuil d'une porte : alerte ; recette 4 ; couper par pince,,METAL,1
+VERRE_BRISE,Pose sur le sol : bruit quand on marche dessus,Sous une fenêtre : alerte sonore ; recette 4,bruit,METAL,1
+LEURRE_SONORE,Joue un tir lointain pour tromper les oreilles (portée 80 m),Tir lointain ; fausse alarme (diversion 30 s),,ELECTRONIQUE,2
+LEURRE_ROUTE,Fausse voiture de police en feu bleu (visuel),Feu bleu (faux contrôle) ; faire dévier une voiture,,ELECTRONIQUE,2
+POSE_PNEU_ROUTE,Crève un pneu de passage (herse),Herse ; fourgon ; cheminement,,METAL,2
+CAMERA_PETITE,"Pose-la, 5 min ; tu vois sa vue dans ton téléphone",Surveiller une cachette ou un porteur ; voir qui prend la clé,,ELECTRONIQUE,2
+DETECTEUR_MOUVEMENT,Montre les mouvements à 10 m dans un lieu,Mouvements dans un lieu ; détecter un policier qui fouille,,ELECTRONIQUE,2
+MENOTTES,,Menotter ; attacher à un objet fixe ; clé de menottes CLE_MENOTTES,,,0
+BARRIERE_SCENE,Protège les indices (assets déjà importés),Protège les indices ; canaliser la foule,,,0
+TROUSSE_RELEVE,Relever indices,Relever ; empreintes d'un clavier,,METAL,2
+SCELLE_PREUVE,Garde un indice 10 min (même si la scène est effacée),Preuve 10 min ; garder une clé saisie en preuve,scellés,PAPIER,1
+PANNEAU_PERIMETRE,Délimite une scène de crime ; durée ×2,Scène ; fermer un accès,,METAL,1
+LAMPE_UV,Fait voir des empreintes invisibles,Touches grasses (09 §8.2) ; empreintes,,ELECTRONIQUE,2
+KIT_CHIEN,Active le chien (02 2.6),Chien ; suivre l'odeur d'un COLIS_SCELLE,,ETOFFE,2
+CAMERA_THERMIQUE,Voit les chaleurs à 30 m (pas à travers un mur),Chaleurs ; touches chaudes 45 s (09 §8.2),,ELECTRONIQUE,4
+TABLEAU_ENQUETE,Commissariat : relie les indices (05 P7),"Indices ; relier journal d'accès, témoins, clés saisies",,,0
+ARMOIRE_AU_COMMISSARIAT,(PoliceCommissariat.csv),Armes ; passe du commissariat ouvre la salle des scellés,,,0
+VEHICULE_ETAT_MAJOR,Voiture d'ordre ; radio longue portée,Radio longue ; DEMANDE_MANDAT : délai 10 s au lieu de 20,,,0
+INSIGNES,Cosmétique (01 §4.3),Grade ; cadeau de reconnaissance,,,0
+CLE_PORTE,"Ouvre une porte précise (maison, réserve, bureau) ; 40 usages",Lire l'empreinte (PATE_EMPREINTE) ; offrir un double ; jeter (ne plus être accusé),journal d'accès,METAL,1
+CLE_COFFRE,Ouvre un coffre ; 10 usages ; la moitié d'une serrure à deux clés,Ouvre un coffre (10 usages) ; la moitié d'une serrure à deux clés,journal,METAL,1
+CLE_VITRINE,"Vitrines sans alarme ( « clé du vendeur », Dispositifs.csv)",Vitrines sans alarme (clé du vendeur) ; 40 usages,journal,METAL,1
+CLE_VOITURE,"Ouvre une voiture : aucune alarme, aucune chaleur ; ta voiture de départ (08 R6)",Ouvre sans alarme ni chaleur ; ta voiture est ta cache,,,0
+PASSE_PARTOUT,Toutes les portes de service d'un bâtiment (pas les coffres),Toutes les portes de service ; change de lieu,journal (identifiant),METAL,1
+BADGE,"SacObjets.csv : niveau 1, 2 ou 3 ; un badge N ouvre les niveaux ≤ N ; le journal d'accès garde l'identifiant",Badge niveau 1-3 ; cloné,journal d'accès,ELECTRONIQUE,1
+BADGE_NUIT,Niveau 1 la nuit seulement,"Niveau 1, la nuit ; cloné",journal,ELECTRONIQUE,1
+MANIFESTE,« clé du manifeste » : le bon conteneur (CONTENEUR_PETIT),Clé du manifeste : le bon conteneur ; plan du port,,PAPIER,1
+CLE_MENOTTES,Défait des menottes en 2 s (au lieu de 5 s ),Défaire des menottes 2 s ; prise sur un policier à terre,,,0
+DOUBLE_CLE,"Comme l'original ; 10 usages, valable 3 parties","10 usages, 3 parties ; offert à un contact",moins de trace,METAL,1
+PATE_EMPREINTE,Prend l'empreinte d'une clé 3 s (porteur distrait ou à terre),"Prendre l'empreinte (3 s, porteur distrait ou à terre)",,METAL,1
+CLONEUR_BADGE,"Copie un badge 8 s à 1 m, 3 usages ; le journal accuse le porteur","Copier un badge (8 s à 1 m, 3 usages) ; recette 11",journal accuse le porteur,ELECTRONIQUE,4
+POSTIT_CODE,Porte un code lisible ; se photographie (APPAREIL_PHOTO),Lire un code ; photographier (APPAREIL_PHOTO) ; carnet des codes,,PAPIER,1
+PLAN_LIEU,"Montre serrures, dispositifs, cachettes d'un lieu","Serrures, dispositifs, cachettes du lieu ; commande du Fixeur",,PAPIER,2
+CLE_BALISEE,Appât de police : la clé trahit son porteur 2 min,Appât de police : la clé trahit son porteur 2 min,trace tracée,METAL,2
+CARNET_CODES,Note tous les codes trouvés (voleur),"Mémorise les codes trouvés (carnet du voleur, 09 §6)",,,0
+MANDAT,Entrée légale de la police (09 §11) ; valable 10 min,Entrée légale de la police (09 §11) ; bavure évitée,Mérite +,,0
+TABLEAU_PETIT,"Se trouve : musée, villa, galerie",Cacher un coffre mural (décroché) ; trophée,,ETOFFE,2
+TABLEAU_GRAND,"Se trouve : musée, villa, galerie",Derrière : coffre mural à code ; lourd (ralentit),,ETOFFE,4
+SCULPTURE,"Se trouve : musée, villa, galerie",Cale-porte ; casse une vitrine (lourde),bruit,PRECIEUX,4
+VASE_ANCIEN,"Se trouve : musée, villa, galerie",Lancé : leurre sonore (cassé),bruit,PRECIEUX,4
+COLLIER_DIAMANT,"Se trouve : bijouterie, penthouse","Diamant coupe le verre : découpe fine d'une vitrine, 8 s, silencieux",,PRECIEUX,4
+BAGUE_ORNEE,"Se trouve : bijouterie, penthouse",Diamant (idem) ; cadeau Faussaire,,PRECIEUX,4
+COLLIER_PERLES,"Se trouve : bijouterie, penthouse",Cadeau Receleur ; ostentation,,PRECIEUX,2
+STYLO_OR,"Se trouve : bijouterie, penthouse",Écrire un faux (Faussaire) ; cadeau,,PRECIEUX,2
+TABLETTE,"Se trouve : magasin, bureau",Plan du lieu + journal du gérant ; recette 6,,ELECTRONIQUE,2
+CONSOLE_JEUX,"Se trouve : magasin, bureau",Matière ÉLECTRONIQUE ; revente,,ELECTRONIQUE,2
+DISQUE_DUR,"Se trouve : magasin, bureau",Journal d'accès à la source ; revente (preuve),journal,ELECTRONIQUE,1
+CLE_USB_CRYPTEE,"Se trouve : magasin, bureau",Kit d'effacement ; échange Fixeur (recette 6),,ELECTRONIQUE,2
+ENVELOPPE_BANQUE,"Se trouve : banque, bureau",Pot-de-vin ; peut contenir un code,,PAPIER,2
+CONTRAT,"Se trouve : banque, bureau",Chantage : échange Parrain ; plan de lieu,,PAPIER,2
+REGISTRE,"Se trouve : banque, bureau",Liste des porteurs de clés d'un lieu (indique qui porte quoi),,PAPIER,2
+PILE_LINGOTS,"Se trouve : banque, coffre",Contrepoids lourd ; vendre ou garder,charge 18,PRECIEUX,6
+MONTRE_COLLECTION,"Se trouve : villa, yacht",Cadeau Parrain ; trophée,,,0
+PLAQUE_ARCHIVE,"Se trouve : villa, yacht",Matière PRÉCIEUX ; échange,,PRECIEUX,4
+TROPHEE_PLAQUE,"Se trouve : villa, yacht",Trophée (ne se vend ni ne se démonte),,,0
+CAISSE_ARMES,"Se trouve : entrepôt, port",Armes à prendre sur place ; matière MÉTAL,bruit à l'ouverture,METAL,4
+CAISSE_MUNITIONS,"Se trouve : entrepôt, port",Munitions ; recette 14,,METAL,2
+COLIS_SCELLE,"Se trouve : entrepôt, port",Odeur : le chien le suit (02 §2.6) ; échange Receleur ; jeter pour tromper la police,odeur,PAPIER,4
+TROUSSE_VOLEE,"Se trouve : ambulance, pharmacie",Soins ; matière ÉTOFFE,,ETOFFE,1
+CONTENEUR_PETIT,"Se trouve : port, clé du manifeste",Clé du manifeste ; non portable : on le vide sur place,manifeste,,0
+DECO_TABLE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,2
+DECO_FAUTEUIL,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,2
+DECO_PLANTE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,1
+DECO_LAMPE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,1
+DECO_TAPIS,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,2
+DECO_CADRE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,1
+DECO_TABLEAU,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,2
+DECO_GLOBE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,2
+DECO_ENCEINTE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,4
+DECO_ECRAN,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,4
+DECO_BAR,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,4
+DECO_VITRINE,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,4
+DECO_BILLARD,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,6
+DECO_COFFRE_TROPHEES,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,6
+DECO_MUR_HONNEUR,Décoration de la planque ; compte dans la fortune visible,Décoration seulement,,METAL,6

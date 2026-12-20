@@ -1,0 +1,213 @@
+Name,famille,nom,niveau,etat,table_jeu,ligne_jeu,tache,modele3d,effet
+COUTEAU,MELEE,Couteau,1,JEU,Armes,COUTEAU,,0,"25 dégâts, 1/s"
+MATRAQUE,MELEE,Matraque,2,A_FAIRE,,,T38,0,18 dégâts ; étourdit 1 s au 3e coup ; non létale
+BATTE,MELEE,Batte,3,A_FAIRE,,,T38,0,"30 dégâts, lente (0,8/s) ; repousse"
+MACHETTE,MELEE,Machette,6,A_FAIRE,,,T38,0,"35 dégâts, 1,2/s"
+POING_AMERICAIN,MELEE,Poing américain,4,A_FAIRE,,,T38,0,20 dégâts rapides (2/s)
+HACHE_POMPIER,MELEE,Hache de pompier,9,A_FAIRE,,,T38,0,40 dégâts ; ouvre une porte en 6 coups (bruit)
+BOUCLIER_ANTIEMEUTE,MELEE,Bouclier antiémeute,14,A_FAIRE,,,T38,1,Bloque 80 % des tirs de face ; vitesse −25 % ; main libre : pistolet seul
+PISTOLET_SILENCIEUX,ARME,Pistolet silencieux,8,A_FAIRE,,,T39,1,Portée d'écoute 15 m (au lieu de 60) ; 10 dégâts
+REVOLVER,ARME,Revolver,4,A_FAIRE,,,T39,1,"6 balles, 34 dégâts ; recul fort"
+PISTOLET_MITRAILLEUR_COMPACT,ARME,Compact,11,A_FAIRE,,,T39,1,"8,5 dégâts, 12 coups/s, 20 balles ; léger (vitesse de déplacement non réduite)"
+FUSIL_A_LEVIER,ARME,Fusil à levier,10,A_FAIRE,,,T39,1,"40 dégâts, 1/s ; moyenne portée"
+CARABINE_URBAINE,ARME,Carabine urbaine,12,A_FAIRE,,,T39,1,"22 dégâts, 3,6/s ; précise, légère"
+PISTOLET_SIGNAL,ARME,Pistolet de détresse,3,A_FAIRE,,,T39,1,Tire une fusée : éclaire 20 s une zone de 25 m (visible de loin)
+LANCE_GRENADE,ARME,Lance-grenades,22,A_FAIRE,,,T39,1,Tire une grenade à 40 m
+FUSIL_PRECISION_LOURD,ARME,Fusil lourd « Autruche »,24,A_FAIRE,,,T39,1,"90 dégâts, 0,4/s ; lourd"
+TASER,NON_LETAL,Taser,10,A_FAIRE,,,T38,0,Portée 6 m ; paralyse 3 s ; 2 cartouches ; rechargement 40 s
+SPRAY_POIVRE,NON_LETAL,Spray au poivre,4,A_FAIRE,,,T38,0,"Portée 2,5 m ; aveugle 4 s (vue noire) ; 3 doses"
+FUSIL_BEANBAG,NON_LETAL,Fusil à bean-bag,14,A_FAIRE,,,T38,0,18 m ; étourdit 2 s + repousse
+BATON_ELECTRIQUE,NON_LETAL,Bâton électrique,12,A_FAIRE,,,T38,0,"Mêlée ; paralyse 1,5 s"
+GRENADE_AVEUGLANTE,NON_LETAL,Grenade aveuglante,8,JEU,Grenades,CHOC,,0,Flash 3 s ; sans dégâts (existe : CHOC )
+LACRYMO,NON_LETAL,Lacrymogène,15,A_FAIRE,,,T38,0,Nuage 8 s ; vue et sprint réduits
+MOD_SILENCIEUX,MOD,Silencieux,8,A_FAIRE,,,T16,0,bouche : Portée d'écoute ÷4 ; −10 % dégâts ; plus de flash de bouche
+MOD_COMPENSATEUR,MOD,Compensateur,6,A_FAIRE,,,T16,0,bouche : Recul −20 %
+MOD_FREIN_BOUCHE,MOD,Frein de bouche,7,A_FAIRE,,,T16,0,"bouche : Recul horizontal −30 %, plus bruyant"
+MOD_CACHE_FLAMME,MOD,Cache-flamme,5,A_FAIRE,,,T16,0,bouche : Moins de flash visible ; précision +3 %
+MOD_POINT_ROUGE,MOD,Viseur point rouge,3,A_FAIRE,,,T16,0,optique : Visée +10 %
+MOD_HOLOGRAPHIQUE,MOD,Viseur holographique,8,A_FAIRE,,,T16,0,optique : Visée +15 % ; vue plus large
+MOD_LUNETTE_4X,MOD,Lunette ×4,12,A_FAIRE,,,T16,0,optique : Zoom ×4
+MOD_LUNETTE_8X,MOD,Lunette ×8,16,A_FAIRE,,,T16,0,optique : Zoom ×8 (fusil de précision)
+MOD_LASER,MOD,Pointeur laser,5,A_FAIRE,,,T16,0,optique : Précision hanche +25 % ; visible de loin (points rouges)
+MOD_LAMPE,MOD,Lampe d'arme,4,A_FAIRE,,,T16,0,optique : Éclaire 25 m ; te rend visible
+MOD_POIGNEE,MOD,Poignée verticale,5,A_FAIRE,,,T16,0,crosse : Recul vertical −15 %
+MOD_CROSSE_STABLE,MOD,Crosse stable,7,A_FAIRE,,,T16,0,crosse : Balancement −20 % en visée
+MOD_CROSSE_LEGERE,MOD,Crosse légère,6,A_FAIRE,,,T16,0,crosse : Sortie de l'arme −25 %
+MOD_CHARGEUR_ETENDU,MOD,Chargeur étendu,9,A_FAIRE,,,T16,0,crosse : +50 % de balles ; rechargement +20 % plus long
+MOD_CHARGEUR_RAPIDE,MOD,Chargeur rapide,10,A_FAIRE,,,T16,0,crosse : Rechargement −25 %
+MOD_CROSSE_PLIANTE,MOD,Crosse pliante,11,A_FAIRE,,,T16,0,crosse : Arme tient dans le sac
+MUN_LEGER,MUNITION,Léger (36),1,JEU,Munitions,LEGER,,0,
+MUN_LOURD,MUNITION,Lourd (50),4,JEU,Munitions,LOURD,,0,
+MUN_PERFORANTE,MUNITION,Perforante,12,A_FAIRE,,,T39,0,Ignore 50 % du gilet
+MUN_TRACANTE,MUNITION,Traçante,6,A_FAIRE,,,T39,0,Traînée visible de loin ; précision d'ajustement
+MUN_SOUS_SONIQUE,MUNITION,Sous-sonique,10,A_FAIRE,,,T39,0,Portée d'écoute −60 % ; −10 % dégâts
+MUN_FUSEE,MUNITION,Cartouche de détresse,3,A_FAIRE,,,T39,0,Pour pistolet de signal
+MUN_BEANBAG,MUNITION,Cartouche bean-bag,14,A_FAIRE,,,T38,0,Pour fusil à bean-bag
+GRENADE_FRAG,MUNITION,Frag,1,JEU,Grenades,FRAG,,0,Grenades.csv
+GRENADE_FUMEE,MUNITION,Fumée,1,JEU,Grenades,FUMEE,,0,"rayon 450 cm, 18 s"
+GRENADE_CHOC,MUNITION,Choc,1,JEU,Grenades,CHOC,,0,étourdit 3 s
+GRENADE_ECLAIRANTE,MUNITION,Éclairante,7,A_FAIRE,,,T39,0,Éclaire 25 m pendant 20 s
+GRENADE_FUMEE_COULEUR,MUNITION,Fumée colorée,5,A_FAIRE,,,T39,0,Signal d'extraction/localisation ; couleur visible
+GRENADE_THERMITE,MUNITION,Thermite,18,A_FAIRE,,,T41,0,Perce une porte ou un coffre en 6 s ; bruit fort
+MINE_PROXIMITE,MUNITION,Mine de proximité,9,A_FAIRE,,,T41,0,Alerte celui qui la pose quand quelqu'un passe (pas de dégâts)
+SOIN_PANSEMENT,SOIN,Pansement,1,JEU,Soins,PANSEMENT,,0,+15
+SOIN_AUTOINJECTEUR,SOIN,Auto-injecteur,4,JEU,Soins,AUTOINJECTEUR,,0,+35
+SOIN_TROUSSE,SOIN,Trousse de soins,9,JEU,Soins,TROUSSE_SOINS,,0,+60
+SOIN_DOSE_RELEVAGE,SOIN,Dose de relevage,6,JEU,Soins,DOSE_RELEVAGE,,0,Relève un allié à terre
+SOIN_PERFUSION,SOIN,Perfusion,15,A_FAIRE,,,T17,0,+100 sur 12 s ; on ne bouge pas
+SOIN_ADRENALINE,SOIN,Adrénaline,12,A_FAIRE,,,T17,0,Vitesse +15 % pendant 15 s
+SOIN_ANTIDOULEUR,SOIN,Antidouleur,10,A_FAIRE,,,T17,0,Ignore l'étourdissement 20 s
+SOIN_ANTI_ETOURDISSEMENT,SOIN,Contre-choc,8,A_FAIRE,,,T17,0,Annule un étourdissement
+SOIN_CAFE,SOIN,Café fort,1,A_FAIRE,,,T17,0,Endurance +20 % pendant 60 s
+GILET_SERVICE,PROTECTION,Gilet de service,1,JEU,Armure,GILET_SERVICE,,0,kit police
+GILET_CIVIL_1,PROTECTION,Gilet civil léger,2,JEU,Armure,GILET_CIVIL_1,,0,
+GILET_CIVIL_2,PROTECTION,Gilet civil,6,JEU,Armure,GILET_CIVIL_2,,0,
+GILET_CIVIL_3,PROTECTION,Gilet lourd,11,JEU,Armure,GILET_CIVIL_3,,0,
+PLAQUE_RENFORCEE,PROTECTION,Plaque renforcée,8,JEU,Armure,PLAQUE_RENFORCEE,,0,+10 permanente
+PLAQUE_RECHANGE,PROTECTION,Plaque de rechange,4,JEU,Armure,PLAQUE_RECHANGE,,0,+25 en 3 s
+GILET_LOURD_POLICE,PROTECTION,Gilet lourd police,16,A_FAIRE,,,T17,0,+90 ; vitesse −5 %
+GILET_INTERVENTION,PROTECTION,Gilet d'intervention,22,A_FAIRE,,,T17,0,+120 ; vitesse −10 % ; bouclier d'épaule
+CASQUE_LEGER,PROTECTION,Casque léger,5,A_FAIRE,,,T17,0,−30 % dégâts à la tête
+CASQUE_BALISTIQUE,PROTECTION,Casque balistique,12,A_FAIRE,,,T17,0,−50 % tête ; vue −5°
+CASQUE_INTERVENTION,PROTECTION,Casque d'intervention,20,A_FAIRE,,,T17,0,−65 % tête ; viseur de visière
+PROTEGE_COU,PROTECTION,Protège-cou,9,A_FAIRE,,,T17,0,−20 % dégâts au cou
+GENOUILLERES,PROTECTION,Genouillères,4,A_FAIRE,,,T17,0,Plongée et slide sans perte de santé
+OUTIL_PIED_DE_BICHE,OUTIL,Pied-de-biche,1,JEU,SacObjets,PIED_DE_BICHE,,0,
+OUTIL_CROCHETS_1,OUTIL,Crochets simples,2,JEU,SacObjets,CROCHETS_1,,0,
+OUTIL_CROCHETS_2,OUTIL,Crochets de précision,7,JEU,SacObjets,CROCHETS_2,,0,
+OUTIL_CROCHETS_3,OUTIL,Crochets électroniques,15,JEU,SacObjets,CROCHETS_3,,0,
+OUTIL_DISQUEUSE,OUTIL,Disqueuse,12,JEU,SacObjets,DISQUEUSE,,0,
+PERCEUSE,OUTIL,Perceuse,6,A_FAIRE,,,T41,0,Perce un coffre (160 s ; −20 % avec la compétence)
+PERCEUSE_SILENCIEUSE,OUTIL,Perceuse silencieuse,10,A_FAIRE,,,T41,0,Pour les vibrations
+BROUILLEUR,OUTIL,Brouilleur,8,A_FAIRE,,,T41,0,Coupe caméras/alarmes 60 s (portée 10 m) dispositif
+VENTOUSE,OUTIL,Ventouse,6,A_FAIRE,,,T41,0,Pour vitrine
+MASQUE_VOLEUR,OUTIL,Masque,3,A_FAIRE,,,T41,0,Cache le visage (la description change ) ; les caméras ne te voient pas
+GANTS,OUTIL,Gants,2,A_FAIRE,,,T41,0,Pas d'empreinte sur les portes/coffres
+CROCHET_VOITURE,OUTIL,Crochet voiture,5,A_FAIRE,,,T41,0,Ouvre une voiture en 4 s (au lieu de casser la vitre)
+PINCE_COUPANTE,OUTIL,Pince coupante,4,A_FAIRE,,,T41,0,"Coupe une grille, un cadenas"
+LAMPE_FRONTALE,OUTIL,Lampe frontale,1,A_FAIRE,,,T41,0,Éclaire 15 m ; te rend visible
+BROUILLEUR_ODEUR,OUTIL,Brouilleur d'odeur,12,A_FAIRE,,,T33,0,Coupe la piste du chien (§ 02 2.6) 90 s
+CHARGE_PORTE,OUTIL,Charge de porte,14,A_FAIRE,,,T41,0,Ouvre une porte renforcée d'un coup ; bruit 150 m
+SCANNER_ALARME,OUTIL,Scanner d'alarme,9,A_FAIRE,,,T41,0,Montre les dispositifs d'un lieu à 15 m (sans effet de zone)
+RADIO_POLICE,INFORMATION,Radio de police,1,A_FAIRE,,,T30,0,Appels radio (02 2.5)
+SCANNER_RADIO,INFORMATION,Scanner radio,7,A_FAIRE,,,T40,0,Lit les appels police avec 30 s de retard
+TELEPHONE_JETABLE,INFORMATION,Téléphone jetable,5,A_FAIRE,,,T40,0,"Appelle le passeur (extraction à tout moment, choix B conseillé) ou le Fixeur"
+CARTE_VILLE,INFORMATION,Carte papier,1,A_FAIRE,,,T40,0,Montre les points d'extraction et lieux connus (pas de position joueur)
+JUMELLES,INFORMATION,Jumelles,5,A_FAIRE,,,T40,0,"Zoom ×4, ×8 ; voient les dispositifs à 60 m"
+DRONE_MINI,INFORMATION,Mini-drone,14,A_FAIRE,,,T40,1,Vole 20 s au-dessus d'un lieu ; voit les gardes et dispositifs ; audible à 25 m
+CAMERA_PORTABLE,INFORMATION,Caméra portable,15,A_FAIRE,,,T40,0,Police : garde une preuve (la scène) ; voleur : repère de ton plan
+LECTEUR_PLAQUES,INFORMATION,Lecteur de plaques,10,A_FAIRE,,,T61,0,Police : dit si une plaque vue correspond
+BALISE_COLLANTE,INFORMATION,Balise collante,15,A_FAIRE,,,T61,0,Police : colle une balise sur une voiture ; piste 2 min
+MEGAPHONE,INFORMATION,Mégaphone,4,A_FAIRE,,,T31,0,Police : sommation à 30 m (son existant : alerte)
+LAMPE_TACTIQUE,INFORMATION,Lampe tactique,3,A_FAIRE,,,T40,0,Éclaire 25 m ; te rend visible
+KIT_RELEVE,INFORMATION,Kit de relevé,8,A_FAIRE,,,T29,0,Police : relever plus vite (−30 % de lecture) ; voleur : effacer −30 %
+KIT_ROBOT,INFORMATION,Robot-pisteur,25,A_FAIRE,,,T61,1,"Police : roule 40 s, voit à 20 m ; fragile"
+FAUSSES_PLAQUES,VEHICULE,Fausses plaques (jeu de 3),6,A_FAIRE,,,T18,0,Le lecteur de plaques de la police ne reconnaît plus ta voiture 10 min
+PEINTURE_VOITURE,VEHICULE,"Peinture (couleur, motif)",4,A_FAIRE,,,T18,0,Change la description de ta voiture
+DESOSSAGE,VEHICULE,Atelier de désossage,10,A_FAIRE,,,T21,0,"Transforme une voiture volée en pièces vendues (service du Receleur, 05 P8)"
+RESERVOIR_PLEIN,VEHICULE,Plein d'essence,1,A_FAIRE,,,T18,0,100 % au départ
+KIT_ROUE,VEHICULE,Kit de roue de secours,3,A_FAIRE,,,T18,0,Réparation des pneus crevés (si la crevaison existe dans DegatsVoitures.csv)
+SIRENE_PORTATIVE,VEHICULE,Sirène portative,8,A_FAIRE,,,T31,0,Police : sirène sur une voiture civile
+HERSE,VEHICULE,Herse,5,A_FAIRE,,,T31,0,Crève les pneus
+BARRAGE,VEHICULE,Barrage,5,A_FAIRE,,,T31,0,Bloque une route
+VOITURE_REMORQUAGE,VEHICULE,Dépanneuse,14,A_FAIRE,,,T45,0,Remorque une voiture abandonnée (pas jouable)
+MOTO,VEHICULE,Moto,6,A_FAIRE,,,T45,1,"Rapide, 1 passager"
+VELO,VEHICULE,Vélo,1,A_FAIRE,,,T45,1,"Silencieux, 12 m/s"
+VOITURE_BLINDEE,VEHICULE,Voiture blindée,20,A_FAIRE,,,T45,0,Résiste aux tirs légers ; plus lente
+SAC_BASE,SAC,Sac de base,1,JEU,Sac,SAC,,0,6 emplacements (Sac.csv) ; charge selon les classes charge_moyen/lourd/très lourd
+SAC_RENFORCE,SAC,Sac renforcé,6,A_FAIRE,,,T17,0,"8 emplacements ; charge ×1,3"
+SAC_VOYAGE,SAC,Sac de voyage,12,A_FAIRE,,,T17,0,"10 emplacements ; charge ×1,6 ; vitesse −5 %"
+SAC_DISCRET,SAC,Sac discret,9,A_FAIRE,,,T17,0,6 emplacements ; on ne le voit pas sur le dos
+SAC_SPORT,SAC,Sac de sport,5,A_FAIRE,,,T17,0,8 emplacements ; vitesse +0 ; tient dans une voiture
+POCHE_SURE,SAC,Poche sûre,1,JEU,Sac,SAC,,0,1 objet jamais perdu
+POCHE_SURE_2,SAC,2e poche sûre,15,A_FAIRE,,,T17,0,2 objets jamais perdus
+CONTENEUR_DE_RESERVE,SAC,Coffre de réserve,5,A_FAIRE,,,T19,0,Agrandit la réserve du salon
+TENUE_CIVILE,TENUE,Tenues civiles,1,JEU,PoliceTenues,,,0,Style seulement
+TENUE_VOLEUR_SPORT,TENUE,Tenue de sport,3,A_FAIRE,,,T42,0,Vitesse +3 % ; passe pour un coureur
+TENUE_CHANTIER,TENUE,Tenue de chantier,5,A_FAIRE,,,T42,0,Les gardes d'un chantier te laissent passer 10 s
+TENUE_LIVREUR,TENUE,Tenue de livreur,4,A_FAIRE,,,T42,0,Les civils ne se méfient pas ; accès aux arrières de commerces
+TENUE_SECURITE,TENUE,Tenue de sécurité,8,A_FAIRE,,,T42,0,Les alarmes de commerces te voient moins (−30 %)
+TENUE_POLICE_VOLEE,TENUE,Tenue de police (volée),10,A_FAIRE,,,T42,0,"Possible (voir 00 §7 C) : la police IA te contrôle de près (rayon de repérage ×2) ; les civils te suivent ; jamais une raison d'arrêter (GAME_DESIGN.md §9), dans l'esprit du gilet de police « objet illégal tant qu'il n'est pas repeint »"
+TENUE_LUXE,TENUE,Costume de luxe,12,A_FAIRE,,,T42,0,"Accès aux lieux luxueux sans alerte (banque, galerie) ; ne se salit pas"
+TENUE_NUIT,TENUE,Tenue de nuit,7,A_FAIRE,,,T42,0,Vue des IA −15 % la nuit
+TENUE_PLUIE,TENUE,Imperméable,3,A_FAIRE,,,T42,0,Pas de bruit de pas sur les flaques ; description −10 %
+PRESTIGE_LUNETTES,TENUE,Lunettes de créateur,8,A_FAIRE,,,T42,0,"Notoriété +0,5 % par partie ; fait de toi une cible"
+PRESTIGE_CHAINE,TENUE,Chaîne en or,14,A_FAIRE,,,T42,0,"Notoriété +0,5 % par partie ; fait de toi une cible"
+PRESTIGE_MONTRE,TENUE,Montre en or,22,A_FAIRE,,,T42,0,"Notoriété +0,5 % par partie ; fait de toi une cible"
+PRESTIGE_MANTEAU,TENUE,Manteau de luxe,30,A_FAIRE,,,T42,0,"Notoriété +0,5 % par partie ; fait de toi une cible"
+ALARME_PORTATIVE,PIEGE,Alarme portative,7,A_FAIRE,,,T41,0,Pose-la : sonne 15 s quand quelqu'un passe ; toi seul l'entends bien (portée 20 m)
+FIL_PIEGE,PIEGE,Fil piège,5,A_FAIRE,,,T41,0,Fil tendu : déclenche un bruit à 40 m ; se voit de près
+VERRE_BRISE,PIEGE,Verre à briser,3,A_FAIRE,,,T41,0,Pose sur le sol : bruit quand on marche dessus
+LEURRE_SONORE,PIEGE,Leurre sonore,10,A_FAIRE,,,T41,0,Joue un tir lointain pour tromper les oreilles (portée 80 m)
+LEURRE_ROUTE,PIEGE,Leurre de route,12,A_FAIRE,,,T41,0,Fausse voiture de police en feu bleu (visuel)
+POSE_PNEU_ROUTE,PIEGE,Herse portative,6,A_FAIRE,,,T41,0,Crève un pneu de passage (herse)
+CAMERA_PETITE,PIEGE,Caméra jetable,11,A_FAIRE,,,T40,0,"Pose-la, 5 min ; tu vois sa vue dans ton téléphone"
+DETECTEUR_MOUVEMENT,PIEGE,Détecteur de mouvement,9,A_FAIRE,,,T40,0,Montre les mouvements à 10 m dans un lieu
+MENOTTES,POLICE,Menottes,1,JEU,Menottes,,,0,
+BARRIERE_SCENE,POLICE,Barrière de scène,1,JEU,PolicePieces,,,0,Protège les indices (assets déjà importés)
+TROUSSE_RELEVE,POLICE,Trousse de relevé,5,A_FAIRE,,,T29,0,Relever indices
+SCELLE_PREUVE,POLICE,Sachet de preuve,5,A_FAIRE,,,T29,0,Garde un indice 10 min (même si la scène est effacée)
+PANNEAU_PERIMETRE,POLICE,Panneau de périmètre,5,A_FAIRE,,,T29,0,Délimite une scène de crime ; durée ×2
+LAMPE_UV,POLICE,Lampe UV,10,A_FAIRE,,,T50,0,Fait voir des empreintes invisibles
+KIT_CHIEN,POLICE,Laisse et récompense,15,A_FAIRE,,,T33,0,Active le chien (02 2.6)
+CAMERA_THERMIQUE,POLICE,Caméra thermique,20,A_FAIRE,,,T61,0,Voit les chaleurs à 30 m (pas à travers un mur)
+TABLEAU_ENQUETE,POLICE,Tableau d'enquête,10,A_FAIRE,,,T20,0,Commissariat : relie les indices (05 P7)
+ARMOIRE_AU_COMMISSARIAT,POLICE,Armoire d'armes,1,JEU,PoliceCommissariat,,,0,(PoliceCommissariat.csv)
+VEHICULE_ETAT_MAJOR,POLICE,Véhicule d'état-major,25,A_FAIRE,,,T36,0,Voiture d'ordre ; radio longue portée
+INSIGNES,POLICE,Insignes de grade,1,A_FAIRE,,,T36,0,Cosmétique (01 §4.3)
+CLE_PORTE,CLE,Clé de porte,1,A_FAIRE,,,T49,0,"Ouvre une porte précise (maison, réserve, bureau) ; 40 usages"
+CLE_COFFRE,CLE,Clé de coffre,1,A_FAIRE,,,T49,0,Ouvre un coffre ; 10 usages ; la moitié d'une serrure à deux clés
+CLE_VITRINE,CLE,Clé de vitrine,1,A_FAIRE,,,T51,0,"Vitrines sans alarme ( « clé du vendeur », Dispositifs.csv)"
+CLE_VOITURE,CLE,Clé de contact,1,A_FAIRE,,,T49,0,"Ouvre une voiture : aucune alarme, aucune chaleur ; ta voiture de départ (08 R6)"
+PASSE_PARTOUT,CLE,Passe-partout,1,A_FAIRE,,,T51,0,Toutes les portes de service d'un bâtiment (pas les coffres)
+BADGE,CLE,Badge d'accès,1,JEU,SacObjets,BADGE,,0,"SacObjets.csv : niveau 1, 2 ou 3 ; un badge N ouvre les niveaux ≤ N ; le journal d'accès garde l'identifiant"
+BADGE_NUIT,CLE,Badge de nuit,1,A_FAIRE,,,T51,0,Niveau 1 la nuit seulement
+MANIFESTE,CLE,Manifeste du cargo,1,JEU,SacObjets,MANIFESTE,,0,« clé du manifeste » : le bon conteneur (CONTENEUR_PETIT)
+CLE_MENOTTES,CLE,Clé de menottes,1,A_FAIRE,,,T49,0,Défait des menottes en 2 s (au lieu de 5 s )
+DOUBLE_CLE,CLE,Double de clé,8,A_FAIRE,,,T49,0,"Comme l'original ; 10 usages, valable 3 parties"
+PATE_EMPREINTE,CLE,Pâte à empreinte,6,A_FAIRE,,,T49,1,Prend l'empreinte d'une clé 3 s (porteur distrait ou à terre)
+CLONEUR_BADGE,CLE,Cloneur de badge,12,A_FAIRE,,,T52,1,"Copie un badge 8 s à 1 m, 3 usages ; le journal accuse le porteur"
+POSTIT_CODE,CLE,Post-it,1,A_FAIRE,,,T50,0,Porte un code lisible ; se photographie (APPAREIL_PHOTO)
+PLAN_LIEU,CLE,Plan du lieu,5,A_FAIRE,,,T49,0,"Montre serrures, dispositifs, cachettes d'un lieu"
+CLE_BALISEE,CLE,Clé balisée,15,A_FAIRE,,,T53,0,Appât de police : la clé trahit son porteur 2 min
+CARNET_CODES,CLE,Carnet des codes,1,A_FAIRE,,,T50,0,Note tous les codes trouvés (voleur)
+MANDAT,CLE,Mandat,1,A_FAIRE,,,T53,0,Entrée légale de la police (09 §11) ; valable 10 min
+TABLEAU_PETIT,BUTIN,Petit tableau,1,A_FAIRE,,,T21,0,"Se trouve : musée, villa, galerie"
+TABLEAU_GRAND,BUTIN,Grand tableau,1,A_FAIRE,,,T21,0,"Se trouve : musée, villa, galerie"
+SCULPTURE,BUTIN,Sculpture,1,A_FAIRE,,,T21,0,"Se trouve : musée, villa, galerie"
+VASE_ANCIEN,BUTIN,Vase ancien,1,A_FAIRE,,,T21,0,"Se trouve : musée, villa, galerie"
+COLLIER_DIAMANT,BUTIN,Collier de diamants,1,A_FAIRE,,,T21,0,"Se trouve : bijouterie, penthouse"
+BAGUE_ORNEE,BUTIN,Bague ornée,1,A_FAIRE,,,T21,0,"Se trouve : bijouterie, penthouse"
+COLLIER_PERLES,BUTIN,Collier de perles,1,A_FAIRE,,,T21,0,"Se trouve : bijouterie, penthouse"
+STYLO_OR,BUTIN,Stylo en or,1,A_FAIRE,,,T21,0,"Se trouve : bijouterie, penthouse"
+TABLETTE,BUTIN,Tablette,1,A_FAIRE,,,T21,0,"Se trouve : magasin, bureau"
+CONSOLE_JEUX,BUTIN,Console de jeux,1,A_FAIRE,,,T21,0,"Se trouve : magasin, bureau"
+DISQUE_DUR,BUTIN,Disque dur,1,A_FAIRE,,,T21,0,"Se trouve : magasin, bureau"
+CLE_USB_CRYPTEE,BUTIN,Clé USB cryptée,1,A_FAIRE,,,T21,0,"Se trouve : magasin, bureau"
+ENVELOPPE_BANQUE,BUTIN,Enveloppe de banque,1,A_FAIRE,,,T21,0,"Se trouve : banque, bureau"
+CONTRAT,BUTIN,Contrat,1,A_FAIRE,,,T21,0,"Se trouve : banque, bureau"
+REGISTRE,BUTIN,Registre,1,A_FAIRE,,,T21,0,"Se trouve : banque, bureau"
+PILE_LINGOTS,BUTIN,Pile de 5 lingots,1,A_FAIRE,,,T21,0,"Se trouve : banque, coffre"
+MONTRE_COLLECTION,BUTIN,Montre de collection,1,A_FAIRE,,,T21,0,"Se trouve : villa, yacht"
+PLAQUE_ARCHIVE,BUTIN,Plaque d'archive,1,A_FAIRE,,,T21,0,"Se trouve : villa, yacht"
+TROPHEE_PLAQUE,BUTIN,Plaque trophée,1,A_FAIRE,,,T21,0,"Se trouve : villa, yacht"
+CAISSE_ARMES,BUTIN,Caisse d'armes,1,A_FAIRE,,,T21,0,"Se trouve : entrepôt, port"
+CAISSE_MUNITIONS,BUTIN,Caisse de munitions,1,A_FAIRE,,,T21,0,"Se trouve : entrepôt, port"
+COLIS_SCELLE,BUTIN,Colis scellé,1,A_FAIRE,,,T21,0,"Se trouve : entrepôt, port"
+TROUSSE_VOLEE,BUTIN,Trousse de secours volée,1,A_FAIRE,,,T21,0,"Se trouve : ambulance, pharmacie"
+CONTENEUR_PETIT,BUTIN,Petit conteneur,1,A_FAIRE,,,T21,0,"Se trouve : port, clé du manifeste"
+DECO_TABLE,DECOR,Table basse,1,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_FAUTEUIL,DECOR,Fauteuil,1,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_PLANTE,DECOR,Grande plante,1,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_LAMPE,DECOR,Lampadaire,2,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_TAPIS,DECOR,Tapis,3,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_CADRE,DECOR,Cadre-photo,3,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_TABLEAU,DECOR,Tableau décoratif,5,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_GLOBE,DECOR,Globe,7,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_ENCEINTE,DECOR,Enceinte,8,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_ECRAN,DECOR,Grand écran,10,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_BAR,DECOR,Bar,12,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_VITRINE,DECOR,Vitrine,6,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_BILLARD,DECOR,Billard,15,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_COFFRE_TROPHEES,DECOR,Coffre à trophées,18,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible
+DECO_MUR_HONNEUR,DECOR,Mur d'honneur,20,A_FAIRE,,,T19,1,Décoration de la planque ; compte dans la fortune visible

@@ -43,7 +43,7 @@ Mêlée = **silencieuse** (portée d'écoute 8 m) et **sans munitions**. Dégât
 | REVOLVER | Revolver | 6 balles, 34 dégâts ; recul fort | 4 (S) | 280 S | 🆕 |
 | PISTOLET_MITRAILLEUR_COMPACT | Compact | 8,5 dégâts, 12 coups/s, 20 balles ; **léger** (vitesse de déplacement non réduite) | 11 | 650 S / 2 600 P | 🆕 |
 | FUSIL_A_LEVIER | Fusil à levier | 40 dégâts, 1/s ; moyenne portée | 10 | 520 S / 2 000 P | 🆕 |
-| CARABINE_URBAINE | Carabine urbaine | 22 dégâts, 5/s ; précise, légère | 12 | 780 S / 2 900 P | 🆕 |
+| CARABINE_URBAINE | Carabine urbaine | 22 dégâts, 3,6/s ; précise, légère | 12 | 780 S / 2 900 P | 🆕 |
 | PISTOLET_SIGNAL | Pistolet de détresse | Tire une fusée : **éclaire 20 s** une zone de 25 m (visible de loin) | 3 | 90 P | 🆕 |
 | LANCE_GRENADE | Lance-grenades | Tire une grenade à 40 m | 22 | 4 500 S / 7 500 P | 🆕 |
 | FUSIL_PRECISION_LOURD | Fusil lourd « Autruche » | 90 dégâts, 0,4/s ; lourd | 24 | 3 800 S / 8 500 P | 🆕 |
@@ -326,6 +326,8 @@ Mobilier du salon (cosmétique) : table, fauteuil, bar, tableau, tapis, plante, 
 | Trophées | Tout garder | Pas d'argent | Oui : vendre ou garder |
 
 ## Données à créer ou compléter (`Data/`)
+
+> **Fait par T14 (20/12), autrement que prévu ci-dessous** : tous les objets sont dans `Data/Catalogue/` (`Objets`, `Chiffres`, `Usages`, `Recettes`, `Armes`…). Un objet n'entre dans les tables du jeu que le jour où sa tâche le construit (`TASKS/T14-catalogue-objets.md`).
 
 `Armes.csv` (+10 lignes) · `Armes_Mods.csv` 🆕 (16 mods) · `NonLetal.csv` 🆕 · `Munitions.csv` (+6) · `Grenades.csv` (+4, mines) · `Soins.csv` (+5) · `Armure.csv` (+6 : gilets, casques) · `Outils.csv` 🆕 · `Information.csv` 🆕 (radio, drone, caméra) · `Vehicules.csv` (+4) · `SacObjets.csv` (+25 butins) · `Sac.csv` (+4 sacs) · `Tenues_Metier.csv` 🆕 · `PiegesJoueur.csv` 🆕 · `ObjetsPolice.csv` 🆕 · `Boutique.csv` (+150 lignes) · `Decor.csv` 🆕 · `Cles.csv` 🆕 (+ `Serrures.csv`, `Voies.csv`, `Porteurs.csv`, `Cachettes.csv`, `Codes.csv`, `Mandats.csv`, `Journal.csv`, `Trousseau.csv`, voir `09` §15) · `Usages.csv`, `Matieres.csv`, `Demontage.csv`, `Recettes.csv` 🆕 (voir `10` §9).
 
