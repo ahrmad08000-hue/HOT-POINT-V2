@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurPack.h"
+#include "Signature/HotPointSignature.h"
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Salon/HotPointSalon.h"
@@ -4790,6 +4791,7 @@ FName UHotPointPackJoueur::DeclarerTir(AActor* Auteur, FName LigneArme, double I
 {
 	UWorld* Monde = Auteur ? Auteur->GetWorld() : nullptr;
 	UHotPointJoueurPackSysteme* Systeme = Monde ? Monde->GetSubsystem<UHotPointJoueurPackSysteme>() : nullptr;
+	UHotPointSignature::ServeurTir(Auteur, LigneArme); // T65 : ce tir se lit (bruit, vue, mouvement, chaleur)
 	return Systeme ? DeclarerTirSur(UHotPointEvenements::Get(Auteur), Systeme->DernierTirDuPack, Auteur, LigneArme, InstantS) : NAME_None;
 }
 

@@ -1,0 +1,6 @@
+Name,nom,icone,couleur,son,description
+BRUIT,Bruit,ONDE_SONORE,E8B04B,SIGNATURE_BRUIT,"Ce qui s'entend : tirs, vitres, moteurs, course, outils, alarmes"
+VUE,Vue,OEIL,F2F2F2,SIGNATURE_VUE,"Ce qui se voit : posture, arme sortie, lampe, voiture"
+MOUVEMENT,Mouvement,VAGUE,5BC0DE,SIGNATURE_MOUVEMENT,Ce qui bouge : lu par une sonde ou un détecteur de mouvement
+CHALEUR,Chaleur,FLAMME,D9534F,SIGNATURE_CHALEUR,"Ce qui est chaud : corps, moteur, arme qui vient de tirer"
+ONDES,Ondes,ANTENNE,8E7CC3,SIGNATURE_ONDES,"Ce qui émet : radio, radar, brouilleur, drone"

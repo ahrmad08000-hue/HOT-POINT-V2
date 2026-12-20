@@ -1,0 +1,32 @@
+Name,nom,bruit,vue,mouvement,chaleur,ondes,duree_s,armes
+IMMOBILE,Immobile debout,0,2,0,1,0,0,
+IMMOBILE_ACCROUPI,Immobile accroupi,0,1,0,1,0,0,
+MARCHER,Marcher,0,2,1,1,0,0,
+MARCHER_ACCROUPI,Marcher accroupi,0,1,1,1,0,0,
+RAMPER,Ramper,0,0,1,1,0,0,
+COURIR,Courir ; reste lisible 1 s après,1,2,3,1,0,1,
+SAUTER,"Sauter, grimper",1,2,3,1,0,2,
+PORTE,Ouvrir une porte,1,1,1,0,0,1,
+CROCHETER,"Crocheter : délit discret, pas de signalement seul",1,1,1,1,0,0,
+FORCER,Forcer au pied-de-biche,2,2,2,1,0,0,
+PERCEUSE_SILENCIEUSE,Perceuse silencieuse,1,1,1,1,0,0,
+PERCEUSE,Perceuse,3,1,2,1,0,0,
+VITRE,Briser une vitre,2,1,2,0,0,2,
+ARME_SORTIE,"Arme sortie : seuls les yeux la lisent, la position n'est jamais dévoilée (11 §2)",0,2,0,0,0,0,
+ARME_POINTEE,Arme pointée : réaction immédiate des civils,0,3,0,0,0,0,
+TIR_PISTOLET,Tir coup par coup,2,2,2,2,0,2,PISTOLET;PISTOLET_LOURD;FUSIL_PRECISION;REVOLVER;FUSIL_A_LEVIER;CARABINE_URBAINE;PISTOLET_SIGNAL
+TIR_SILENCIEUX,Tir silencieux,1,1,2,1,0,2,PISTOLET_SILENCIEUX
+RAFALE,Rafale,2,3,3,2,0,3,MITRAILLETTE;MITRAILLEUSE;FUSIL_ASSAUT;PISTOLET_MITRAILLEUR_COMPACT
+TIR_FUSIL_POMPE,Arme très bruyante,3,3,3,2,0,3,FUSIL_POMPE;FUSIL_PRECISION_LOURD;LANCE_GRENADE
+LAMPE_LASER,Lampe d'arme ou laser allumé,0,3,0,0,0,0,
+MOTEUR,Moteur de voiture,2,3,3,3,0,0,
+MOTEUR_EMBALLE,"Dérapage, moteur emballé",3,3,3,3,0,3,
+VOITURE_ETEINTE,Voiture éteinte qui refroidit,0,2,0,2,0,45,
+SIRENE,Sirène de police,3,3,0,0,0,0,
+APPEL_RADIO,Appel radio d'un policier,1,0,0,0,2,2,
+RADAR,Radar du voleur,0,0,0,0,3,20,
+BROUILLEUR,Brouilleur,0,1,0,0,3,60,
+DRONE,Drone,1,1,1,0,2,0,
+SONDE,Sonde de police : son tic s'entend,1,0,0,0,1,6,
+ALARME_LIEU,Alarme de lieu déclenchée,3,0,0,0,1,0,
+APPAREIL_PASSIF,"Détecteur d'ondes, goniomètre, scanner : ils écoutent, ils n'émettent rien",0,0,0,0,0,0,

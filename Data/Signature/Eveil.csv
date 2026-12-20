@@ -1,0 +1,5 @@
+Name,nom,eveil_min,eveil_max,lieu_types,effet
+CALME,Calme,0,24,TOUS,Tout est normal
+EVEILLE,Éveillé,25,54,TOUS,Rondes +30 % ; menacer l'employé +2 s ; des civils partent
+ALERTE,Alerte,55,84,TOUS,L'alarme silencieuse se déclenche si elle n'est pas coupée
+VERROUILLE,Verrouillé,85,100,GRANDS,Sas et rideaux se ferment ; alerte de grand coup

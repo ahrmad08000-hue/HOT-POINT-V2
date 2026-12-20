@@ -1,0 +1,11 @@
+Name,valeur,description
+intensite_max,3,Barre la plus haute d'un canal
+course_des_cm_s,400,"Au-dessus de cette vitesse, un personnage court"
+immobile_sous_cm_s,20,"En dessous, il est immobile"
+emballe_des_pct,92,Régime moteur (part du régime limite) à partir duquel la voiture s'emballe
+precision_intensite_1,2,Précision du détecteur multipliée par ce nombre si l'intensité lue est faible
+precision_intensite_2,1,… nette
+precision_intensite_3,0.5,… forte
+bruit_1_m,10,Un bruit entendu à partir de cette distance vaut 1
+bruit_2_m,31,… 2
+bruit_3_m,81,… 3

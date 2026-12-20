@@ -1,0 +1,11 @@
+Name,nom,camp,canal,portee_m,duree_s,reprise_s,emet,precision_base_m,signalement,niveau,prix,contre
+LECTEUR_PLAQUES,Lecteur de plaques,POLICE,VUE,15,0,20,,15,PLAQUE_LUE,10,600,changer de plaque
+SONDE,Sonde d'intérieur,POLICE,MOUVEMENT,15,3,30,SONDE,8,SONDE,10,700,rester immobile ; brouilleur
+GONIOMETRE,Goniomètre,POLICE,ONDES,300,8,20,APPAREIL_PASSIF,60,GONIO,15,900,couper l'émetteur ; leurre d'ondes
+DRONE_POLICE,Drone de police,POLICE,VUE,80,30,180,DRONE,8,VU_DRONE,20,1600,"l'entendre, l'abattre, se couvrir, brouilleur"
+CAPTEURS_QUARTIER,Capteurs acoustiques du quartier,POLICE,BRUIT,250,0,0,,25,TIR_QUARTIER,25,0,silencieux ; 3 tirs en 10 s les saturent
+CAMERA_THERMIQUE,Caméra thermique,POLICE,CHALEUR,30,0,0,,0,,20,1400,"mur, eau, couverture thermique"
+JUMELLES,Jumelles,TOUS,VUE,60,0,0,,0,,5,160,"ombre, couvert, tenue"
+DETECTEUR_MOUVEMENT,Détecteur de mouvement posé,TOUS,MOUVEMENT,10,0,0,,0,,9,280,rester immobile
+DETECTEUR_ONDES,Détecteur d'ondes,VOLEUR,ONDES,120,180,0,APPAREIL_PASSIF,0,,9,450,se taire à la radio
+RADAR_POLICE,Radar à police,VOLEUR,ONDES,150,20,120,RADAR,0,,15,2500,la police reçoit « Brouillage détecté »

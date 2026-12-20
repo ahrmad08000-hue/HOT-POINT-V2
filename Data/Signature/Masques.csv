@@ -1,0 +1,14 @@
+Name,bruit,vue,mouvement,chaleur,ondes,description
+FOULE,-1,-1,-1,0,0,"Centre-ville, marché : on se fond dans la foule"
+GRAND_AXE,-2,0,0,0,0,"Grand axe, autoroute : le trafic couvre les bruits"
+METAL,-1,0,0,0,-1,"Port, entrepôts : ondes brouillées par le métal"
+CALME_NUIT,1,0,0,0,0,Quartier calme la nuit : tout s'entend
+PARC,0,-1,0,0,0,Parc : on se cache dans le feuillage
+BETON,-2,0,-1,-2,-2,"Intérieur en béton : dedans, la ville s'étouffe"
+BLINDAGE,-3,-3,-3,-3,-3,"Chambre forte, coffre"
+PLUIE,-1,0,0,0,0,Pluie
+ORAGE,-2,0,0,0,-1,"Orage : tonnerre, parasites"
+BROUILLARD,0,-2,0,0,0,Brouillard : la vue s'arrête
+NUIT,0,-1,0,0,0,"Nuit, hors d'une lumière"
+SOLEIL,0,0,0,0,0,Soleil : référence
+NUAGEUX,0,0,0,0,0,Nuageux : référence
