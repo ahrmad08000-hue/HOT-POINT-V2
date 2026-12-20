@@ -16,6 +16,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Partie/HotPointPartie.h"
 #include "Player/HotPointJoueurPack.h"
+#include "Police/HotPointProcedure.h"
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointBlessure.h"
 #include "Prison/HotPointLigneArrestation.h"
@@ -234,6 +235,8 @@ const FHotPointLigneMenottes& UHotPointATerrePack::LigneMenottes()
 			if (HotPointUI::Chaine(C, TEXT("Name")) == TEXT("MENOTTES"))
 			{
 				L.MenottesS = HotPointUI::Nombre(C, TEXT("menottes_s"), L.MenottesS);
+				L.MenottesPlaqueS = HotPointUI::Nombre(C, TEXT("menottes_plaque_s"), L.MenottesPlaqueS);
+				L.FouilleS = HotPointUI::Nombre(C, TEXT("fouille_s"), L.FouilleS);
 				L.PorteeCm = HotPointUI::Nombre(C, TEXT("menottes_portee_cm"), L.PorteeCm);
 				L.MargeReseauCm = HotPointUI::Nombre(C, TEXT("menottes_marge_reseau_cm"), L.MargeReseauCm);
 				L.BougerMaxCm = HotPointUI::Nombre(C, TEXT("menottes_bouger_max_cm"), L.BougerMaxCm);
@@ -288,6 +291,15 @@ FString UHotPointATerrePack::VerifierMenottes(const FHotPointCasCorps& Cas, cons
 	{
 		return FString::Printf(TEXT("trop loin (%.0f cm, permis %.0f)"), Cas.DistanceCm, L.PorteeCm + MargeCm);
 	}
+	return FString();
+}
+
+FString UHotPointATerrePack::VerifierFouille(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm)
+{
+	if (Cas.CampAgent != EHotPointEquipe::Police || Cas.bAgentNeutralise || Cas.bAgentEnVoiture) { return TEXT("pas un policier debout"); }
+	if (!Cas.bCible || Cas.CampCible != EHotPointEquipe::Bandit || !Cas.bCibleMenottee) { return TEXT("la cible n'est pas un voleur menotte"); }
+	if (Cas.bCibleTenueParUnAutre) { return TEXT("un autre fait deja un geste sur ce corps"); }
+	if (Cas.DistanceCm > L.PorteeCm + MargeCm) { return TEXT("trop loin"); }
 	return FString();
 }
 
@@ -556,7 +568,13 @@ float UHotPointATerrePack::DureeGeste() const
 {
 	switch (TypeGeste)
 	{
-	case EHotPointGesteSurCorps::Menotter: return LigneMenottes().MenottesS;
+	case EHotPointGesteSurCorps::Menotter:
+	{
+		// T31 : un plaqué se laisse menotter plus vite qu'un blessé à terre
+		const UHotPointSante* SM = CibleReleve ? CibleReleve->FindComponentByClass<UHotPointSante>() : nullptr;
+		return SM && !SM->EstATerre() ? LigneMenottes().MenottesPlaqueS : LigneMenottes().MenottesS;
+	}
+	case EHotPointGesteSurCorps::Fouiller: return LigneMenottes().FouilleS;
 	case EHotPointGesteSurCorps::Delivrer: return LigneMenottes().DelivranceS;
 	default:
 	{
@@ -664,6 +682,11 @@ bool UHotPointATerrePack::ServeurPlaquerCible(AActor* Cible, double HeureVue, FS
 	return true;
 }
 
+void UHotPointATerrePack::ServeurCommencerFouille_Implementation(AActor* Cible)
+{
+	ServeurDemarrerGeste(Cible, EHotPointGesteSurCorps::Fouiller);
+}
+
 void UHotPointATerrePack::ServeurCommencerDelivrance_Implementation(AActor* Cible)
 {
 	ServeurDemarrerGeste(Cible, EHotPointGesteSurCorps::Delivrer);
@@ -709,6 +732,7 @@ namespace
 		case EHotPointGesteSurCorps::Menotter: return TEXT("menottes");
 		case EHotPointGesteSurCorps::Delivrer: return TEXT("delivrance");
 		case EHotPointGesteSurCorps::Plaquer: return TEXT("plaquage");
+		case EHotPointGesteSurCorps::Fouiller: return TEXT("fouille");
 		default: return TEXT("releve");
 		}
 	}
@@ -731,6 +755,7 @@ bool UHotPointATerrePack::ServeurDemarrerGeste(AActor* Cible, EHotPointGesteSurC
 	{
 	case EHotPointGesteSurCorps::Menotter: Refus = VerifierMenottes(LireCasCorps(Moi, Cible), LM, LM.MargeReseauCm); break;
 	case EHotPointGesteSurCorps::Delivrer: Refus = VerifierDelivrance(LireCasCorps(Moi, Cible), LM, LM.DelivranceMargeCm); break;
+	case EHotPointGesteSurCorps::Fouiller: Refus = VerifierFouille(LireCasCorps(Moi, Cible), LM, LM.DelivranceMargeCm); break;
 	case EHotPointGesteSurCorps::Relever: Refus = VerifierReleve(LireCasReleve(Moi, Cible), Ligne(), Ligne().ReleveMargeReseauCm); break;
 	default: Refus = TEXT("geste inconnu"); break;
 	}
@@ -751,7 +776,7 @@ bool UHotPointATerrePack::ServeurDemarrerGeste(AActor* Cible, EHotPointGesteSurC
 	ProtectionDebut = ProtectionDe();
 	DepartGeste = Moi->GetActorLocation();
 	// un corps à terre est « tenu » (il ne rampe plus) et sa mort attend la fin d'un geste commencé (relève, menottes : L3)
-	if (Type != EHotPointGesteSurCorps::Delivrer)
+	if (Type != EHotPointGesteSurCorps::Delivrer && Type != EHotPointGesteSurCorps::Fouiller)
 	{
 		if (UHotPointSante* SC = Cible->FindComponentByClass<UHotPointSante>())
 		{
@@ -774,7 +799,7 @@ bool UHotPointATerrePack::ServeurDemarrerGeste(AActor* Cible, EHotPointGesteSurC
 /** Le geste fini ou coupé : le corps n'est plus tenu, les mains se libèrent, la mort qui attendait tombe (en dernier) */
 static void HotPointATerreLibererCorps(AActor* Moi, AActor* Cible, EHotPointGesteSurCorps Type)
 {
-	if (Type != EHotPointGesteSurCorps::Delivrer)
+	if (Type != EHotPointGesteSurCorps::Delivrer && Type != EHotPointGesteSurCorps::Fouiller)
 	{
 		if (UHotPointBlessure* BC = Cible->FindComponentByClass<UHotPointBlessure>())
 		{
@@ -785,7 +810,7 @@ static void HotPointATerreLibererCorps(AActor* Moi, AActor* Cible, EHotPointGest
 	{
 		BM->ServeurDefinirGesteMains(EHotPointGesteMains::Aucun);
 	}
-	if (Type != EHotPointGesteSurCorps::Delivrer)
+	if (Type != EHotPointGesteSurCorps::Delivrer && Type != EHotPointGesteSurCorps::Fouiller)
 	{
 		if (UHotPointSante* SC = Cible->FindComponentByClass<UHotPointSante>())
 		{
@@ -902,6 +927,7 @@ void UHotPointATerrePack::ServeurAvancer(float Dt)
 		{
 		case EHotPointGesteSurCorps::Menotter: Refus = VerifierMenottes(LireCasCorps(Moi, Cible), LM, LM.MargeReseauCm); break;
 		case EHotPointGesteSurCorps::Delivrer: Refus = VerifierDelivrance(LireCasCorps(Moi, Cible), LM, LM.DelivranceMargeCm); break;
+		case EHotPointGesteSurCorps::Fouiller: Refus = VerifierFouille(LireCasCorps(Moi, Cible), LM, LM.DelivranceMargeCm); break;
 		default: Refus = VerifierReleve(LireCasReleve(Moi, Cible), Ligne(), Ligne().ReleveMargeReseauCm); break;
 		}
 		if (Refus.IsEmpty() && Type == EHotPointGesteSurCorps::Menotter && FVector::Dist2D(Moi->GetActorLocation(), DepartGeste) > LM.BougerMaxCm)
@@ -939,6 +965,10 @@ void UHotPointATerrePack::ServeurAvancer(float Dt)
 					++NbMenottesReussies;
 					UE_LOG(LogHotPoint, Warning, TEXT("ATERRE : menottes de %s par %s %s apres %.2f s"), *Cible->GetName(), *Moi->GetName(),
 						bFait ? TEXT("REUSSIES : menotte") : TEXT("SANS EFFET (refusees par l'arrestation)"), Fait);
+				}
+				else if (Type == EHotPointGesteSurCorps::Fouiller)
+				{
+					if (UHotPointProcedure* Pr = UHotPointProcedure::De(Moi)) { Pr->ServeurFouilleFaite(Cible); }
 				}
 				else if (Type == EHotPointGesteSurCorps::Delivrer)
 				{
@@ -1210,6 +1240,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 				if (VerifierReleve(LireCasReleve(Moi, *It), L, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Relever; }
 				else if (VerifierMenottes(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Menotter; }
 				else if (VerifierDelivrance(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Delivrer; }
+				else if (VerifierFouille(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty() && !HotPointProcedure::DejaFouille(Moi, *It)) { Type = EHotPointGesteSurCorps::Fouiller; }
 				else if (VerifierPlaquage(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Plaquer; }
 				if (Type == EHotPointGesteSurCorps::Aucun)
 				{
@@ -1246,6 +1277,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		bReleveEnvoyee = true;
 		if (TypeVise == EHotPointGesteSurCorps::Plaquer) { ServeurDemanderPlaquage(CibleVisee.Get(), HeureServeur()); }
 		else if (TypeVise == EHotPointGesteSurCorps::Menotter) { ServeurCommencerMenottes(CibleVisee.Get()); }
+		else if (TypeVise == EHotPointGesteSurCorps::Fouiller) { ServeurCommencerFouille(CibleVisee.Get()); }
 		else if (TypeVise == EHotPointGesteSurCorps::Delivrer) { ServeurCommencerDelivrance(CibleVisee.Get()); }
 		else { ServeurCommencerReleve(CibleVisee.Get()); }
 	}
@@ -1297,11 +1329,11 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		if (*It != Moi && Autre && Autre->GetCibleReleve() == Moi)
 		{
 			const EHotPointGesteSurCorps T = Autre->GetTypeGeste();
-			Invite = T == EHotPointGesteSurCorps::Menotter ? TEXT("On te menotte !") : (T == EHotPointGesteSurCorps::Delivrer ? TEXT("Un allié te délivre") : TEXT("Un allié te relève"));
+			Invite = T == EHotPointGesteSurCorps::Fouiller ? TEXT("On te fouille") : T == EHotPointGesteSurCorps::Menotter ? TEXT("On te menotte !") : (T == EHotPointGesteSurCorps::Delivrer ? TEXT("Un allié te délivre") : TEXT("Un allié te relève"));
 			InviteAvancee = Autre->GetAvancementReleve();
 			Ecran.Etat = EHotPointEtatCorpsEcran::Geste;
-			Ecran.Titre = T == EHotPointGesteSurCorps::Menotter ? TEXT("ON TE MENOTTE") : (T == EHotPointGesteSurCorps::Delivrer ? TEXT("DÉLIVRANCE") : TEXT("RELÈVE"));
-			Ecran.Aide = T == EHotPointGesteSurCorps::Menotter ? TEXT("Un allié peut encore l'arrêter") : (T == EHotPointGesteSurCorps::Delivrer ? TEXT("Un allié te délivre : tu gardes tout") : TEXT("Un allié te relève"));
+			Ecran.Titre = T == EHotPointGesteSurCorps::Fouiller ? TEXT("ON TE FOUILLE") : T == EHotPointGesteSurCorps::Menotter ? TEXT("ON TE MENOTTE") : (T == EHotPointGesteSurCorps::Delivrer ? TEXT("DÉLIVRANCE") : TEXT("RELÈVE"));
+			Ecran.Aide = T == EHotPointGesteSurCorps::Fouiller ? TEXT("La police saura ce que tu portes") : T == EHotPointGesteSurCorps::Menotter ? TEXT("Un allié peut encore l'arrêter") : (T == EHotPointGesteSurCorps::Delivrer ? TEXT("Un allié te délivre : tu gardes tout") : TEXT("Un allié te relève"));
 			Ecran.Anneau = InviteAvancee;
 			return;
 		}
@@ -1416,7 +1448,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 	const EHotPointGesteSurCorps Montre = CibleReleve ? TypeGeste : (CibleVisee.IsValid() ? TypeVise : EHotPointGesteSurCorps::Aucun);
 	if (Montre != EHotPointGesteSurCorps::Aucun)
 	{
-		Invite = Montre == EHotPointGesteSurCorps::Plaquer ? TEXT("E — Plaquer") : Montre == EHotPointGesteSurCorps::Menotter ? TEXT("E (maintenir) — Menotter")
+		Invite = Montre == EHotPointGesteSurCorps::Fouiller ? TEXT("E (maintenir) — Fouiller") : Montre == EHotPointGesteSurCorps::Plaquer ? TEXT("E — Plaquer") : Montre == EHotPointGesteSurCorps::Menotter ? TEXT("E (maintenir) — Menotter")
 			: (Montre == EHotPointGesteSurCorps::Delivrer ? TEXT("E (maintenir) — Délivrer") : TEXT("E (maintenir) — Relever"));
 		InviteAvancee = CibleReleve ? GetAvancementReleve() : -1.f;
 	}

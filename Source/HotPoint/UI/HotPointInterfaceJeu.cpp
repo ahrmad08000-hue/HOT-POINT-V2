@@ -3,6 +3,7 @@
 #include "Carriere/HotPointCarriereTables.h"
 #include "Player/HotPointMains.h"
 #include "Crime/HotPointIndicesCarnet.h"
+#include "Police/HotPointProcedure.h"
 #include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -2265,6 +2266,10 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
 		Etat.Invite = Mains->Invite;
 		Etat.InviteAvancee = Mains->InviteAvancee;
+	}
+	else if (const UHotPointProcedure* ProcedureIci = UHotPointProcedure::De(Pion); ProcedureIci && !ProcedureIci->Invite.IsEmpty())
+	{
+		Etat.Invite = ProcedureIci->Invite; // T31 : sommation, bavure, fouille
 	}
 	else if (const UHotPointRadio* RadioIci = UHotPointRadio::De(Pion); RadioIci && !RadioIci->Invite.IsEmpty())
 	{

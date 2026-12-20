@@ -273,6 +273,8 @@ private:
 	/** Peut descendre sous zéro (bavures) */
 	UPROPERTY(Replicated)
 	float MeriteEnJeu = 0.f;
+	/** T31 : au moins une bavure dans cette partie (serveur) */
+	bool bBavureEnJeu = false;
 	UPROPERTY(Replicated, SaveGame)
 	int64 DollarsExtraits = 0;
 	UPROPERTY(Replicated, SaveGame)

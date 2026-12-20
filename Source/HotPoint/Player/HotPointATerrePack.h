@@ -67,6 +67,9 @@ struct FHotPointCasAbandon
 struct FHotPointLigneMenottes
 {
 	float MenottesS = 8.f;
+	/** T31 : plaqué au sol (il n'est pas blessé) : plus court qu'à terre */
+	float MenottesPlaqueS = 4.f;
+	float FouilleS = 2.f;
 	float PorteeCm = 200.f;
 	float MargeReseauCm = 100.f;
 	/** Le policier qui s'éloigne de plus de cette distance de l'endroit où il a commencé coupe ses menottes [cm] */
@@ -97,7 +100,9 @@ enum class EHotPointGesteSurCorps : uint8
 	/** 02.13 : un voleur sur un menotté */
 	Delivrer,
 	/** 02.11 : un policier sur un voleur recherché debout (E court, instantané : jamais un geste tenu) */
-	Plaquer
+	Plaquer,
+	/** T31 : un policier sur un menotté : ce que porte son sac, dit à toute la police */
+	Fouiller
 };
 
 /** Ce que le serveur sait au moment de juger des menottes ou une délivrance (règle pure, pour les essais) */
@@ -152,6 +157,7 @@ public:
 	static const FHotPointLigneMenottes& LigneMenottes();
 	static FString VerifierMenottes(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
 	static FString VerifierDelivrance(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
+	static FString VerifierFouille(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
 	static FString VerifierSeRendre(const FHotPointCasSeRendre& Cas, const FHotPointLigneMenottes& L);
 	/** 02.11 : le plaquage (vide si permis) */
 	static FString VerifierPlaquage(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
@@ -197,6 +203,8 @@ public:
 	void ServeurCommencerMenottes(AActor* Cible);
 	UFUNCTION(Server, Reliable)
 	void ServeurCommencerDelivrance(AActor* Cible);
+	UFUNCTION(Server, Reliable)
+	void ServeurCommencerFouille(AActor* Cible);
 	UFUNCTION(Server, Reliable)
 	void ServeurCommencerSeRendre();
 	UFUNCTION(Server, Reliable)

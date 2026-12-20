@@ -3,6 +3,7 @@
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Player/HotPointMains.h"
+#include "Police/HotPointProcedure.h"
 #include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
 #include "Salon/HotPointSalon.h"
@@ -4528,6 +4529,11 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	float Degats = 0.f;
 	bool bMisATerre = false;
 	FString Resultat = TEXT("rien touche");
+	// T31 : la force a ses règles : un coup injustifié part quand même, mais il coûte (jamais un tir refusé)
+	if (Impact.Victime)
+	{
+		if (UHotPointProcedure* Procedure = UHotPointProcedure::De(Tireur)) { Procedure->ServeurJugerTir(Impact.Victime); }
+	}
 	// 03.21 (R13) : la balle d'un policier ne blesse ni un civil ni un voleur non recherché : touché, mais aucun dégât ni marque
 	if (Impact.Victime && UHotPointArmes::BalleDePoliceSansEffet(Tireur, Impact.Victime))
 	{
@@ -5054,6 +5060,10 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 					Radio->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Radio);
 					Radio->RegisterComponent();
+					UHotPointProcedure* Procedure = NewObject<UHotPointProcedure>(Pion, TEXT("HotPointProcedure")); // T31
+					Procedure->SetIsReplicated(true);
+					Pion->AddInstanceComponent(Procedure);
+					Procedure->RegisterComponent();
 				}
 				// 05.3 (04/12) : notre sac (soins, outils, butin, billets, poche sûre ; les armes restent dans l'inventaire de la base),
 				// posé par le serveur, répliqué (contenu au propriétaire seul) ; fiche 05 (m)

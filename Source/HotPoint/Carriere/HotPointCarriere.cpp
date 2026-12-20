@@ -564,6 +564,7 @@ float UHotPointCarriere::ServeurNoterMerite(FName Source, float Valeur)
 	const TablesCarriere::FSourceMerite* S = TablesCarriere::Merite().FindByPredicate([Source](const TablesCarriere::FSourceMerite& X) { return X.Nom == Source; });
 	if (!EstServeur() || !S) { return 0.f; }
 	const float Avant = MeriteEnJeu;
+	if (Source.ToString().StartsWith(TEXT("BAVURE"))) { bBavureEnJeu = true; }
 	float Delta = S->Valeur + S->ParUnite * FMath::Max(0.f, Valeur);
 	const TablesCarriere::FMotivation* M = TablesCarriere::Motivation(MobilePolice.Mobile);
 	if (Delta > 0.f && M && (M->BonusType == TEXT("MERITE_PCT") || (M->BonusType == TEXT("MERITE_CIVILS_PCT") && Source == TEXT("CIVIL_SECOURU"))))
@@ -647,6 +648,8 @@ void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, con
 		const float Avant = Merite;
 		Merite = FMath::Max(0.f, Merite + MeriteEnJeu);
 		MeriteEnJeu = 0.f;
+		ServeurAvancerMesure(TEXT("PARTIES_SANS_BAVURE"), bBavureEnJeu ? 0.0 : 1.0); // T31
+		bBavureEnJeu = false;
 		J.Renom = Merite - Avant;
 	}
 	else

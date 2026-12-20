@@ -10,3 +10,4 @@ COLLISION,100,TOUS,5,BRUIT_CHOC,Choc de voiture,
 ARRESTATION,40,TOUS,10,,Arrestation,
 PAS,15,TOUS,4,,Pas en courant,Jamais de signalement
 RADIO,20,TOUS,1,,Radio de police,Un appel d'un policier : le voleur tout proche l'entend
+SOMMATION,40,TOUS,1,,Sommation,Un policier ordonne de s'arrêter

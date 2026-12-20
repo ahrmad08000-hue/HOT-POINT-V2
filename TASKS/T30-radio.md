@@ -22,7 +22,7 @@ Skills appliqués : ue-networking-replication — demande au serveur, réponse a
 
 ## (b) Reste
 
-- **Demande de mandat** (septième appel) : viendra avec les mandats et les accès (T47, T48), sans lesquels elle ne servirait à rien.
+- **Demande de mandat** (septième appel) : viendra avec les mandats (T53, après T47), sans lesquels elle ne servirait à rien.
 - Le crachotement de la radio : son à choisir par le créateur (3 choix).
 - « Civil en danger » est une marque à la main.
 - Manette : pas de touche.
