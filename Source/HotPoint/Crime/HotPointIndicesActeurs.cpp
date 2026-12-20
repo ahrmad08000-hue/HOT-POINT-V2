@@ -436,14 +436,14 @@ void AHotPointIndicesTas::Dessiner()
 			PoserCraie(TEXT("CRAIE_PAS"), (Pas % 2) + 1, Lieu + FVector(0.f, 0.f, SolLocal(Lieu)), Lacet);
 		}
 		const FVector Bout = Avant * (R.douille_dispersion_cm + 50.f + R.empreintes_nb * R.empreintes_pas_cm);
-		PoserCraie(TEXT("CRAIE_FLECHE"), Hasard.RandRange(1, 2), Bout + FVector(0.f, 0.f, SolLocal(Bout)), Lacet);
+		PoserCraie(TEXT("CRAIE_FLECHE"), Hasard.RandRange(1, 2), Bout + FVector(0.f, 0.f, SolLocal(Bout)), Lacet + 90.f); // +90 : ces flèches pointent à gauche de leur lacet (T29)
 	}
 	// trajectoire : une flèche vers la personne touchée
 	if (bTrajectoire)
 	{
 		const float Lacet = TrajectoireLacetDeg - LacetActeur;
 		const FVector Lieu = FRotator(0.f, Lacet, 0.f).Vector() * 90.f;
-		PoserCraie(TEXT("CRAIE_FLECHE"), 3, Lieu, Lacet);
+		PoserCraie(TEXT("CRAIE_FLECHE"), 3, Lieu, Lacet + 90.f);
 	}
 }
 

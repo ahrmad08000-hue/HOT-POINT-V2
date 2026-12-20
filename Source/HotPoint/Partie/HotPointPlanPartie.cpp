@@ -1,5 +1,7 @@
 #include "Partie/HotPointPlanPartie.h"
 
+#include "Crime/HotPointTraces.h"
+
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Core/HotPointEvenements.h"
@@ -403,6 +405,7 @@ void UHotPointPlanPartie::AvancerSignatures(float Heure)
 		const HotPointCarriereTables::FSignature* Marque = HotPointCarriereTables::Signatures().FindByPredicate([Nom](const HotPointCarriereTables::FSignature& X) { return X.Nom == Nom; });
 		C->ServeurDefinirSignable(false);
 		C->ServeurNoterNotoriete(TEXT("SIGNATURE"));
+		if (UHotPointTraces* Traces = UHotPointTraces::Get(this)) { Traces->ServeurPoser(TEXT("SIGNATURE"), J->GetPawn(), J->GetPawn()->GetActorLocation()); } // T29 : la carte laissée sur place
 		if (!Marque) { continue; }
 		// la police reconnaît sa méthode
 		S.ConnuJusquaS = Heure + Marque->DureeMin * 60.f;

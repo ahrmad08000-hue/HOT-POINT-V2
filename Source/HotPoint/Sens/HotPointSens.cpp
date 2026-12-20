@@ -2,6 +2,7 @@
 
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
+#include "Crime/HotPointTraces.h"
 #include "Data/HotPointTablesJeu.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -330,6 +331,7 @@ void UHotPointOuie::Tick(float Delta)
 			if (FMath::Abs(V->GetGlisseDeg()) >= HotPointSens::Reglage(TEXT("derapage_min_deg"), 20.f) && V->GetVitesseKmh() >= HotPointSens::Reglage(TEXT("derapage_min_kmh"), 45.f))
 			{
 				ServeurBruit(TEXT("DERAPAGE"), V->GetActorLocation(), P);
+				if (UHotPointTraces* Traces = UHotPointTraces::Get(W)) { Traces->ServeurPoser(TEXT("PNEUS"), P, V->GetActorLocation()); } // T29
 			}
 		}
 		else if (P->GetVelocity().Size2D() >= HotPointSens::Reglage(TEXT("pas_vitesse_min_cm_s"), 420.f)) { ServeurBruit(TEXT("PAS"), P->GetActorLocation(), P); }

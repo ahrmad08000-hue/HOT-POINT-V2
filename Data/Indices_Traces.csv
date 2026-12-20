@@ -1,0 +1,7 @@
+Name,duree_s,lecture_s,effacer_s,preuve,direction,nom,apprend
+PNEUS,90,3,1,0,1,les traces de pneus,Traces de pneus
+VITRE,120,2,1,1,0,les éclats de vitre,Vitre brisée
+PORTE_FORCEE,300,4,1,1,0,la serrure forcée,Serrure forcée
+PORTE_CROCHETEE,300,4,1,1,0,la serrure crochetée,Serrure crochetée
+SAC_VIDE,120,2,1,0,1,les affaires tombées,Vol sur un passant
+SIGNATURE,600,2,1,1,0,la carte de signature,Carte de signature

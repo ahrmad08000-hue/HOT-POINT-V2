@@ -3,6 +3,7 @@
 #include "Core/HotPointEtatJoueur.h"
 #include "Crime/HotPointIndices.h"
 #include "Crime/HotPointIndicesCarnet.h"
+#include "Crime/HotPointTraces.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -126,7 +127,8 @@ void UHotPointDossiers::SurRapport(const FHotPointRapportIndice& R)
 	if (R.Genre == TEXT("ARRESTATION") || !R.EtatSuspect.IsValid()) { return; }
 	const FName Cle(*FString::Printf(TEXT("%s_%d_%d"), *R.Genre.ToString(), FMath::RoundToInt32(R.Lieu.X / 1000.0), FMath::RoundToInt32(R.Lieu.Y / 1000.0)));
 	ServeurPreuve(R.EtatSuspect.Get(), Cle, R.Genre == TEXT("DOUILLES") ? (R.Calibre.IsEmpty() ? FString(TEXT("Douilles relevées")) : TEXT("Douilles ") + R.Calibre)
-		: R.Genre == TEXT("MORT") ? FString(TEXT("Un mort")) : FString(TEXT("Une personne à terre")), R.Lieu);
+		: R.Genre == TEXT("MORT") ? FString(TEXT("Un mort")) : R.Genre == TEXT("CHUTE") ? FString(TEXT("Une personne à terre"))
+		: HotPointTraces::Genre(R.Genre) ? HotPointTraces::Genre(R.Genre)->Apprend : R.Genre.ToString(), R.Lieu);
 }
 
 void UHotPointDossiers::SurSignalement(const FHotPointSignalement& S, const FHotPointPointChaud& P)
