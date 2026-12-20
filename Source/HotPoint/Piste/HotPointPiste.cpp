@@ -22,6 +22,7 @@
 #include "Engine/HitResult.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointViesPartie.h"
+#include "Piste/HotPointDossiers.h"
 #include "Piste/HotPointPisteDonnees.h"
 #include "UI/HotPointTextes.h"
 #include "HAL/IConsoleManager.h"
@@ -687,6 +688,14 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 	}
 }
 
+float UHotPointPiste::PorteeVueCm(const APlayerState* Voleur) const
+{
+	const UHotPointDossiers* D = UHotPointDossiers::Get(this);
+	return 100.f * (D && D->EstIdentifie(Voleur) ? HotPointPisteDonnees::Reglage(TEXT("identifie_portee_m"), 70.f) : HotPointPisteDonnees::Reglage(TEXT("vu_humain_portee_m"), 50.f));
+}
+
+namespace { APlayerState* PisteEtatDe(const AActor* A); }
+
 bool UHotPointPiste::PolicierVoit(const APawn* Policier, const APawn* Voleur) const
 {
 	const AController* C = Policier ? Policier->GetController() : nullptr;
@@ -698,7 +707,7 @@ bool UHotPointPiste::PolicierVoit(const APawn* Policier, const APawn* Voleur) co
 	const FVector Oeil = Policier->GetPawnViewLocation();
 	const FVector Cible = Voleur->GetActorLocation();
 	const FVector Vers = Cible - Oeil;
-	if (Vers.Size() > HotPointPisteDonnees::Reglage(TEXT("vu_humain_portee_m"), 50.f) * 100.f)
+	if (Vers.Size() > PorteeVueCm(PisteEtatDe(Voleur)))
 	{
 		return false;
 	}

@@ -2,6 +2,7 @@
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Player/HotPointMains.h"
+#include "Crime/HotPointIndicesCarnet.h"
 #include "Sens/HotPointSens.h"
 #include "Core/HotPointEtatJoueur.h"
 
@@ -77,6 +78,7 @@ namespace
 	TAutoConsoleVariable<int32> CVarReanimationToucheE(TEXT("HotPoint.Reanimation.ToucheE"), 0,
 		TEXT("Essais réseau (chez le joueur) : 1 = E tenu pour la réanimation, comme la touche"));
 
+	TAutoConsoleVariable<int32> CVarCarnet(TEXT("HotPoint.UI.Carnet"), 0, TEXT("Essais : 1 = le carnet du policier reste ouvert (T28)"));
 	TAutoConsoleVariable<int32> CVarConsulter(TEXT("HotPoint.Interface.Consulter"), 0,
 		TEXT("Essais et captures : 1 = comme TAB maintenu, toute l'interface allumée."));
 	TAutoConsoleVariable<int32> CVarDiagnostics(TEXT("HotPoint.Interface.Diagnostics"), 0,
@@ -1133,14 +1135,29 @@ namespace
 					P.Boite(Q.X - 2.5f * S, Q.Y - 2.5f * S, 5.f * S, 5.f * S, bRempli ? Plein : FLinearColor(1.f, 1.f, 1.f, 0.35f), 2.5f * S);
 				}
 			}
-			// fiche 02 (m) : d'où viennent les balles reçues : un arc rouge (45°) autour du centre, tourné vers le tireur ; aussi en visée
-			if (!E.bAuVolant)
+			// T28 : le carnet tenu ouvert : les dossiers des recherchés, à gauche, loin du viseur
+			if (E.bCarnetOuvert)
 			{
 				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
 			// T27 : les sons entendus : une flèche discrète autour du centre, dans leur direction approximative, qui pâlit en 10 s
 			for (const FHotPointEtatInterface::FSonIci& Son : E.SonsEntendus)
 			{
-				const FVector2f C(T.X * 0.5f, T.Y * 0.5f);
+				const float X = 40.f * S, L = 470.f * S;
+				float Y = 190.f * S, H = 46.f * S;
+				for (const FHotPointEtatInterface::FDossierIci& D : E.Dossiers) { H += (30.f + 22.f * D.Lignes.Num()) * S; }
+				if (E.Dossiers.IsEmpty()) { H += 28.f * S; }
+				P.Boite(X, Y, L, H, FLinearColor(Encre.R, Encre.G, Encre.B, 0.82f), 8.f * S);
+				P.Texte(TEXT("DOSSIERS DES RECHERCHÉS"), X + 16.f * S, Y + 10.f * S, 20.f * S, FLinearColor(1.f, 0.78f, 0.2f, 1.f));
+				Y += 40.f * S;
+				if (E.Dossiers.IsEmpty()) { P.Texte(TEXT("Aucun recherché"), X + 16.f * S, Y, 17.f * S, FLinearColor(1.f, 1.f, 1.f, 0.7f)); }
+				for (const FHotPointEtatInterface::FDossierIci& D : E.Dossiers)
+				{
+					P.Texte(D.Titre, X + 16.f * S, Y, 20.f * S, D.bIdentifie ? FLinearColor(1.f, 0.3f, 0.22f, 1.f) : FLinearColor::White);
+					Y += 26.f * S;
+					for (const FString& Ligne : D.Lignes) { P.Texte(Ligne, X + 16.f * S, Y, 16.f * S, FLinearColor(1.f, 1.f, 1.f, 0.8f)); Y += 22.f * S; }
+					Y += 4.f * S;
+				}
+			}
 				const FVector2f Vers(FMath::Sin(Son.Angle), -FMath::Cos(Son.Angle));
 				const FVector2f Cote(-Vers.Y, Vers.X);
 				for (int32 K = -2; K <= 2; ++K)
@@ -1969,6 +1986,28 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	if (const UHotPointSens* Sens = UHotPointSens::De(Pion))
 	{
 		for (const FHotPointSonEntendu& Entendu : Sens->GetEntendus())
+	Etat.Dossiers.Reset();
+	const APlayerController* Lecteur = Cast<APlayerController>(Pion->GetController());
+	Etat.bCarnetOuvert = Lecteur && Etat.bPolice && (Lecteur->IsInputKeyDown(HotPointTouches::Touche(TEXT("Carnet"))) || CVarCarnet.GetValueOnGameThread() != 0);
+	if (const AHotPointIndicesCarnet* Carnet = Etat.bCarnetOuvert ? AHotPointIndicesCarnet::De(Lecteur) : nullptr)
+	{
+		const UHotPointPartie* LaPartie = UHotPointPartie::Get(this);
+		for (const FHotPointDossier& D : Carnet->GetDossiers())
+		{
+			if (Etat.Dossiers.Num() >= 4) { break; }
+			FHotPointEtatInterface::FDossierIci& F = Etat.Dossiers.AddDefaulted_GetRef();
+			F.Titre = D.Nom + (D.bIdentifie ? TEXT("  ·  IDENTIFIÉ") : TEXT(""));
+			F.bIdentifie = D.bIdentifie;
+			const auto Ligne = [&F](const FString& T) { if (!T.IsEmpty()) { F.Lignes.Add(T.Len() > 62 ? T.Left(60) + TEXT("…") : T); } };
+			Ligne(D.Preuves);
+			Ligne(D.Methode.IsEmpty() ? FString() : TEXT("Méthode : ") + D.Methode);
+			Ligne(D.Vu);
+			FHotPointLigneCarnet Ou;
+			Ou.Texte = FString::Printf(TEXT("Il y a %d min"), LaPartie ? FMath::Max(0, FMath::FloorToInt32((LaPartie->GetHeurePartieS() - D.HeureS) / 60.f)) : 0);
+			Ou.Lieu = D.Lieu;
+			Ligne(AHotPointIndicesCarnet::TexteAffiche(Ou, Pion->GetActorLocation()));
+		}
+	}
 		{
 			const HotPointSens::FSon* Quoi = HotPointSens::Son(Entendu.Son);
 			const float Age = static_cast<float>(GetWorld()->GetTimeSeconds() - Entendu.A) / HotPointSens::Reglage(TEXT("fleche_s"), 10.f);

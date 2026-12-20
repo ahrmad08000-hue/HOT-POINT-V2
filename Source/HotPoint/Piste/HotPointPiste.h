@@ -93,6 +93,9 @@ public:
 	const TArray<FHotPointPointChaud>* GetPointsRecus() const;
 
 	/** Serveur : un signalement est traité (appels radio du lot 03 R3, essais) */
+	/** T28 : jusqu'où un policier joueur reconnaît ce recherché [cm] : plus loin si son dossier l'a identifié */
+	float PorteeVueCm(const APlayerState* Voleur) const;
+
 	FHotPointSurSignalementTraite OnSignalementTraite;
 	/** Serveur : la piste d'un voleur est perdue (lot 03 : SWAT de chaleur qui repartent 90 s après) */
 	FHotPointSurPistePerdue OnPistePerdue;

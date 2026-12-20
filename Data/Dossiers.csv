@@ -1,0 +1,9 @@
+Name,methode
+ALARME_LIEU,force les lieux
+PIEGE_LIEU,force les lieux
+ALARME_SILENCIEUSE,force les lieux
+BRUIT_VITRE,casse les vitres
+BRUIT_PORTE,force les portes
+ALARME_VOITURE,vole des voitures
+COUP_DE_FEU,tire
+RAFALE,tire en rafale

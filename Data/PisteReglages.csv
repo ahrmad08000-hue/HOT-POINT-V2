@@ -12,5 +12,7 @@ planque_longue_s,180,"03.3 (L30) : une planque occupée plus de 3 min par un rec
 planque_sac_min,200,"03.3 (L30) : valeur du sac au-delà de laquelle un non-recherché est aussi suspect"
 appels_max,4,"07.12 (R3) : appels du central à l'écran du policier, au plus"
 appel_garde_s,120,"07.12 (R3) : un appel reste 2 min dans le fil"
+identifie_preuves,2,"T28 : preuves pour identifier un voleur"
+identifie_portee_m,70,"T28 : un voleur identifié est reconnu à 70 m au lieu de 50"
 fusion_s,20,"07.12 (R3) : deux appels du même endroit à moins de 20 s sont fusionnés (×2)"
 alerte_lieu_s,6,"03.4 (L21) : duree de l alerte de lieu ecrite en grand chez le policier [s]"

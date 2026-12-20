@@ -212,6 +212,10 @@ struct FHotPointEtatInterface
 	/** T27 : les sons entendus : leur nom, leur angle par rapport au regard [radians] et leur éclat (1 : à l'instant, 0 : effacé) */
 	struct FSonIci { FString Nom; float Angle = 0.f; float Eclat = 0.f; };
 	TArray<FSonIci> SonsEntendus;
+	/** T28 : les dossiers, pendant que le policier tient la touche du carnet */
+	struct FDossierIci { FString Titre; TArray<FString> Lignes; bool bIdentifie = false; };
+	TArray<FDossierIci> Dossiers;
+	bool bCarnetOuvert = false;
 	/** T01 (18/12) : les points d'extraction ouverts (voleur : place exacte ; police : zone) et sa barre de 30 s (ExtrFait < 0 : aucune) */
 	TArray<FHotPointMarqueExtraction> Extractions;
 	float ExtrFait = -1.f;

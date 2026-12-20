@@ -29,6 +29,7 @@ void AHotPointIndicesCarnet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHotPointIndicesCarnet, Lignes);
+	DOREPLIFETIME(AHotPointIndicesCarnet, Dossiers);
 }
 
 AHotPointIndicesCarnet* AHotPointIndicesCarnet::De(const APlayerController* Joueur)
@@ -47,6 +48,26 @@ AHotPointIndicesCarnet* AHotPointIndicesCarnet::De(const APlayerController* Joue
 	return nullptr;
 }
 
+AHotPointIndicesCarnet* AHotPointIndicesCarnet::Ouvrir(APlayerController* Joueur)
+{
+	AHotPointIndicesCarnet* Carnet = De(Joueur);
+	if (!Carnet && Joueur && Joueur->GetWorld())
+	{
+		FActorSpawnParameters Parametres;
+		Parametres.Owner = Joueur;
+		Parametres.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Carnet = Joueur->GetWorld()->SpawnActor<AHotPointIndicesCarnet>(AHotPointIndicesCarnet::StaticClass(), FTransform::Identity, Parametres);
+	}
+	return Carnet;
+}
+
+void AHotPointIndicesCarnet::PublierDossiers(APlayerController* Joueur, const TArray<FHotPointDossier>& Nouveaux)
+{
+	AHotPointIndicesCarnet* Carnet = De(Joueur);
+	if (!Carnet && !Nouveaux.IsEmpty()) { Carnet = Ouvrir(Joueur); }
+	if (Carnet && Carnet->Dossiers != Nouveaux) { Carnet->Dossiers = Nouveaux; }
+}
+
 void AHotPointIndicesCarnet::Ecrire(APlayerController* Joueur, const FString& Texte, const FVector& Lieu)
 {
 	UWorld* Monde = Joueur ? Joueur->GetWorld() : nullptr;
@@ -54,14 +75,7 @@ void AHotPointIndicesCarnet::Ecrire(APlayerController* Joueur, const FString& Te
 	{
 		return;
 	}
-	AHotPointIndicesCarnet* Carnet = De(Joueur);
-	if (!Carnet)
-	{
-		FActorSpawnParameters Parametres;
-		Parametres.Owner = Joueur;
-		Parametres.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		Carnet = Monde->SpawnActor<AHotPointIndicesCarnet>(AHotPointIndicesCarnet::StaticClass(), FTransform::Identity, Parametres);
-	}
+	AHotPointIndicesCarnet* Carnet = Ouvrir(Joueur);
 	if (!Carnet)
 	{
 		return;

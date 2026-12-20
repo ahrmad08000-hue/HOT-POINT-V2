@@ -78,6 +78,7 @@ const TArray<FHotPointFonctionTouche>& HotPointTouches::Fonctions()
 		{ TEXT("Vue"), EKeys::C, EKeys::Invalid, false },
 		{ TEXT("Ecouter"), EKeys::N, EKeys::Invalid, false },     // T27 : maintenue, il entend 50 % plus loin
 		{ TEXT("Observer"), EKeys::V, EKeys::Invalid, false },    // T27 : maintenue 1,5 s sur un voleur : un constat
+		{ TEXT("Carnet"), EKeys::J, EKeys::Invalid, false },      // T28 : maintenue, les dossiers des recherchés (policier)
 		{ TEXT("Consulter"), EKeys::Tab, EKeys::Invalid, false },   // T86 : maintenue, toute l'interface s'allume
 	};
 	return Liste;
