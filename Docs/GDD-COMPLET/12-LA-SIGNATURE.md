@@ -14,7 +14,7 @@
 4. **Chaque contre-mesure coupe un canal** (silencieux, immobilité, couverture thermique, brouilleur…).
 5. **Un détecteur ne donne jamais la position** : il crée un **signalement** approximatif ✅ (la police n'apprend rien par magie).
 6. **Deux canaux différents qui confirment la même chose** resserrent la zone **plus** que deux lectures du même canal (**recoupement croisé**, §7).
-7. **Le voleur voit son propre « spectre »** : cinq barres qui disent **ce qu'il émet en ce moment** (§3). On **apprend** à se faire discret.
+7. **Le voleur peut lire son propre « spectre »** (au poignet, à la demande) : cinq barres qui disent **ce qu'il émet en ce moment** (§3). On **apprend** à se faire discret.
 8. **Les deux camps** émettent et détectent : **même table, même logique**. C'est la **symétrie** que tu as voulue (« le voleur voit la même image que la police » ✅).
 
 > **Pourquoi** : tu veux un jeu **logique**, « comme dans la vraie vie ». Dans la vraie vie, un criminel est repéré par un **bruit**, une **silhouette**, un **mouvement**, une **chaleur**, une **émission radio**. Le jeu le dit **en clair**.
@@ -204,7 +204,7 @@ Chaque **lieu** (les 13 grands ✅ et les lieux N2 et N3 ✅) a une jauge **Éve
 | Étape | Quoi | Essai |
 |---|---|---|
 | 1 | `Canaux.csv`, `Emissions.csv`, `Masques.csv` ; un composant **serveur** `USignatureComponent` qui **calcule** l'émission du pion **à la demande** (quand un détecteur lit), **jamais à chaque image** | essai automatique : la table donne les mêmes chiffres que le CSV |
-| 2 | **Spectre** à l'écran : **propriétaire seulement** (`COND_OwnerOnly`) | essai réseau 100 ms / 1 % |
+| 2 | **Spectre** au poignet (`15`, `T87`) : **propriétaire seulement** (`COND_OwnerOnly`) | essai réseau 100 ms / 1 % |
 | 3 | Détecteurs **un par un** (`11` §3, §4) : chacun crée un signalement existant ou un nouveau | un essai par détecteur ; « arme sortie » : **aucun** signalement (`11` §2.4) |
 | 4 | **Recoupement croisé** dans le central (§7) | essai : 2 canaux → −50 % |
 | 5 | **Masques** : météo et heure | essai : brouillard −2 vue |

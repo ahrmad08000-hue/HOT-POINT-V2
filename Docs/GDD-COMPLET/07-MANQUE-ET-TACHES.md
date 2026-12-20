@@ -2,6 +2,7 @@
 
 > Pour que **Claude Code construise tout ce qui manque**. À lire avec `TASKS/_JOURNAL.md` et `TASKS/CONSIGNE.md` (règle de reprise du `CLAUDE.md`).
 > **Mise à jour du 19/12 (21:44)** : Ahrmad a **validé les points 8 et 10 à 19 du §7 B** (arme sortie : **modifié**, voir Q18) et m'a **laissé décider en autonomie** pour `11`, `12`, `13` (tâches **T58 à T78**, vague G). Il a demandé que le dépôt soit **organisé pour que Claude Code construise**.
+> **Mise à jour du 20/12** : Ahrmad accepte **le principe** de la sortie à tout moment (ancien point 9) et demande un **écran propre** ; vague **H** (T79 à T91, `14` `15` `16`). **Ordre de construction proposé en trois couches** (`16` §3) : **à valider**. **T66 et T78 sont remplacées** par T87 et T86.
 > **Rien n'est à construire tant qu'Ahrmad n'a pas dit « validé »** sur le document concerné (sauf les points validés ci-dessus) (règle du Projet : « quand une décision est validée, mettre à jour le document »). Les tâches ci-dessous sont **prêtes à lancer** dès son feu vert, document par document.
 > Règles du dépôt à respecter (`CLAUDE.md`) : multijoueur d'abord (le **serveur décide**), essai réseau 100 ms / 1 % à chaque changement police/tir/arrestation/voiture, « fait » = essai vert **et** preuve regardée, **note sur 20** pour toute sensation, **3 choix notés sur 20** avant tout asset, jamais de `push --force` sur `main`, enregistrer avec `python -I -B Tools/enregistrer.py … --pousser`, `git lfs lock` avant un `.uasset`/`.umap`.
 
@@ -23,7 +24,9 @@
 | **Détection et radars** | Détecteurs de la police, échelle de détection du voleur (radio, radar, ondes), **arme sortie = menace locale** | `11` | T60 à T64 |
 | **Signature** | Table « action × canal », spectre, recoupement, masques de météo, pouls du lieu | `12` | T65 à T70 |
 | **Fabrication, armes, plaisir** | Combinaisons de terrain, 8 recettes, mods vissables, Récit du coup, événements, Vigilance, commandes, spectateur retardé | `13` | T71 à T78 |
-| **Essai** | Banc réseau pour chaque nouvelle règle serveur ; essai global | — | T46, T57, T70 |
+| **Sortir à tout moment** | Fourgon du passeur, Navette, Trappe, cabines ; l'appel est une émission | `14` | T79 à T85 |
+| **Écran propre** | Règle de couverture d'écran, poignet, téléphone, carte papier, appareils en main ; révélation par le niveau | `15`, `16` | T86 à T91 |
+| **Essai** | Banc réseau pour chaque nouvelle règle serveur ; essai global | — | T46, T57, T70, T85 |
 
 ## 2. Ce qui est déjà fait et qu'on **réutilise** (ne pas refaire)
 
@@ -71,7 +74,7 @@
 | **T20** | **P7 Commissariat** (salle de briefing, tableau, laboratoire, chenil, médailles) | `05` §8 | idem | T15, T36 | même logique côté police | 🎨 3 décors |
 | **T21** | **P8 Marché noir** : cote du jour, receleur 1-5, enchères, blanchiment 3 niveaux, faussaire | `05` §9 | `balance-check` | T15 | cote inondée −10 % puis retour | — |
 | **T22** | **P9 Carrière** : écran triangle, mobile, rangs, **Légende** et « Partir et revenir », journal, signatures, rivaux, titres | `01` §3-10, `05` §10 | `ue-ui-umg-slate` | T12 | « Partir et revenir » garde ce qu'il faut ; refus sans Légende III | 🎨 insignes |
-| **T23** | **P10 Plan du coup** (8 plans), **commande** du Fixeur, choix d'**extraction** (départs / passeur selon le choix B d'Ahrmad) | `01` §6, `05` §11 | `ue-gameplay-framework` | T12, T22 | plan réussi/raté juge au serveur | — |
+| **T23** | **P10 Plan du coup** (8 plans), **commande** du Fixeur, choix d'**extraction** (filière : Navette, Fourgon ou Trappe, voir `14`, après le « validé » d'Ahrmad) | `01` §6, `05` §11 | `ue-gameplay-framework` | T12, T22 | plan réussi/raté juge au serveur | — |
 | **T24** | **P11 Champ d'essai** | `05` §12 | `ue-world-level-streaming` | T16 | carte chargée ; aucune récompense | 🎨 petit terrain |
 | **T25** | **P14 Contacts + confiance 1-5** (10 + 7), `Contacts.csv`, `Confiance.csv` | `04` §3 | `ue-ui-umg-slate` | T12 | confiance monte/descend au serveur | 🎨 17 portraits |
 
@@ -239,12 +242,12 @@ Règle de départage (`08` §0) : (1) la décision datée d'Ahrmad la plus réce
 | 6 | **Chantiers** par parties jouées, ou **tout instantané** ? | Par parties (1 à 3) |
 | 7 | **Moto, vélo, dépanneuse, blindée** : ajouter ? | Oui (ne change ni PV ni conduite gelée) |
 
-**B. Là où il faut ton avis** (pas des murs). **Les points 8 et 10 à 19 sont ✅ validés par Ahrmad le 19/12 (21:44)** ; le défaut devient une **décision**. **Le point 9 (extraction à tout moment) reste ouvert** : c'est un choix déjà en attente au Projet.
+**B. Là où il faut ton avis** (pas des murs). **Les points 8 et 10 à 19 sont ✅ validés par Ahrmad le 19/12 (21:44)** ; le défaut devient une **décision**. **Le point 9 (extraction à tout moment) : principe accepté par Ahrmad le 20/12** ; le **système** (Fourgon, Navette, Trappe) est dans `14` et attend son « validé ».
 
 | # | Question | Défaut |
 |---|---|---|
 | 8 | **Points de compétence : 3 par niveau** (au lieu de 1) ? | 3 |
-| 9 | **Extraction à tout moment** (choix B : appel au passeur) ? | B |
+| 9 | **Extraction à tout moment** ? | **Principe accepté le 20/12** ; système proposé : `14` (le choix B de la fiche 96 devient le **Fourgon**) |
 | 10 | **Police débloquée au niveau 5 ou 12** ? | **Deux voies** : 12 automatique **ou** 5 par l'**Académie** (`08` R13) |
 | 11 | **Police engagée = min (7 ; voleurs + 2)** (`08` R10) ? | Oui |
 | 12 | **Égalité au compteur = victoire de la police** (`08` R4) ? | Oui |
@@ -282,6 +285,9 @@ Règle de départage (`08` §0) : (1) la décision datée d'Ahrmad la plus réce
 | `11` Détection | `GAME_DESIGN.md` §5 (zone dès le palier 1, `08` R15), §6 « À terre ! », §8 (recherché) ; `Data/Signalements.csv`, `Detecteurs.csv`, `Boutique.csv` |
 | `12` Signature | `ARCHITECTURE.md` (composant de Signature, une base par système, §5) ; `Data/Canaux.csv`, `Emissions.csv`, `Masques.csv`, `Eveil.csv` |
 | `13` Fabriquer, équiper | `GAME_DESIGN.md` (objets, mods vissables, Récit) ; `Data/Combinaisons.csv`, `Recettes.csv`, `Armes_Mods.csv`, `Evenements.csv` |
+| `14` Sortir à tout moment | `GAME_DESIGN.md` §1 et §19 (extraction : remplace « dès 35:00 » puis les départs fixes) ; `Data/Extraction.csv`, `AiresRDV.csv`, `Filieres.csv` ; fiche `TASKS/PRODUCTION-AAA/96_EXTRACTION-A-TOUT-MOMENT.md` marquée « remplacée par `14` » |
+| `15` Écran propre | `STYLE.md` §6 (interface : opacité au repos, couverture d'écran) ; `GAME_DESIGN.md` (interface) |
+| `16` Verdict et ordre | `TASKS/DEMARRAGE-GDD.md` ; `TASKS/_JOURNAL.md` |
 | `07` Tâches | `TASKS/_INDEX.md` (T12 à T91) ; `TASKS/_JOURNAL.md` (une ligne) |
 
 Le document `claude/GDD-POINT-CHAUD.md` du Projet reçoit une **note** : « GDD complet du 19/12 : voir `claude/GDD-COMPLET/` ».
