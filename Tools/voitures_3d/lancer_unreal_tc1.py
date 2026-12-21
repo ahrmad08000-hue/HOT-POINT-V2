@@ -3,7 +3,7 @@
 Tools/ville_neuve/lancer_unreal.py (refus si un Unreal ou une compilation tourne ; amorce sans espace dans le chemin ; journal copié
 dans Saved/Claude/TC1/<nom>.log).
 
-  python -I Tools/voitures_3d/lancer_unreal_tc1.py importer_voitures [--ecran]
+  python -I Tools/voitures_3d/lancer_unreal_tc1.py importer_voitures --rendu
 """
 import os
 import sys

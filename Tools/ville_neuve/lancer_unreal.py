@@ -87,7 +87,9 @@ def main():
                  "-dpcvars=r.Shadow.Virtual.Enable=0",
                  "-ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False"] + commun
     else:
-        ligne = [os.path.join(MOTEUR, "UnrealEditor-Cmd.exe"), projet, f"-ExecutePythonScript={amorce}", "-nullrhi"] + commun
+        # La recompilation des graphes de matériaux nécessite un moteur de rendu en 5.9.
+        rendu = ["-AllowCommandletRendering", "-RenderOffScreen"] if "--rendu" in sys.argv else ["-nullrhi"]
+        ligne = [os.path.join(MOTEUR, "UnrealEditor-Cmd.exe"), projet, f"-ExecutePythonScript={amorce}"] + rendu + commun
     debut = time.time()
     try:
         r = subprocess.run(ligne, timeout=DELAI_ECRAN_S if ecran else None)

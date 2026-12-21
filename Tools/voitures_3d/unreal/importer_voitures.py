@@ -2,7 +2,7 @@
 """Unreal sans écran (fiche TC1 E1, S2 du 11/11) : importe les voitures propres de Saved/Claude/TC1/propres/<Nom>/<Nom>_UE.glb dans
 /Game/Vehicules/Modeles3D/<Nom>/, pose la peinture du jeu sur les matières de caisse, la lumière de police sur les optiques, coupe Nanite
 sur les vitres, et construit l'ensemble visuel du plugin DVKPresentation (UDVKCarVisualSet, DA_<Nom>) : morceaux, pivots, roues, ouvrants,
-gyrophares, halos. Lancé par : python -I Tools/voitures_3d/lancer_unreal_tc1.py importer_voitures  [TC1_VOITURES=Nom1,Nom2]
+gyrophares, halos. Lancé par : python -I Tools/voitures_3d/lancer_unreal_tc1.py importer_voitures --rendu  [TC1_VOITURES=Nom1,Nom2]
 
 Méthode (vérifiée dans les en-têtes 5.8) :
   - import glTF par Interchange (AssetImportTask) : un maillage par morceau, matières et textures du fichier ; Nanite par défaut
@@ -16,11 +16,15 @@ Méthode (vérifiée dans les en-têtes 5.8) :
 """
 import json
 import os
+import sys
 
 import unreal
 
 # lancé par une amorce (exec) : __file__ est celui de l'amorce, le projet se lit dans Unreal
 RACINE = os.path.normpath(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+sys.path.insert(0, os.path.join(RACINE, "Tools", "voitures_3d", "unreal"))
+import finition
+
 PROPRES_BASE = os.path.join(RACINE, "Saved", "Claude", "TC1", "propres")
 # TC1_PROPRES=legers : les voitures allégées (Tools/voitures_3d/lot_alleger.py, fiche TC1 E22) au lieu des voitures propres d'origine ;
 # TC1_PROPRES=fideles : la chaîne fidèle (Tools/voitures_3d/blender/fidele.py, fiche TC1 du 02/12 : forme d'origine en Nanite, sans texture)
@@ -70,6 +74,11 @@ def vitres_du_projet(dossier):
         mi = EAL.load_asset(a)
         mere = mi.get_editor_property("parent")
         if mere and str(mere.get_path_name()).startswith("/InterchangeAssets/"):
+            verre = f"{MATIERES}/M_VitrageVoiture"
+            if mi.get_name().lower() == "glass" and EAL.does_asset_exist(verre):
+                finition.poser_verre(mi, EAL.load_asset(verre))
+                EAL.save_loaded_asset(mi)
+                continue
             copie = EAL.load_asset(chemin) if EAL.does_asset_exist(chemin) else EAL.duplicate_asset(mi.get_base_material().get_path_name(), chemin)
             autoriser(copie)
             EAL.save_loaded_asset(copie)
@@ -97,51 +106,17 @@ def matiere_peinture():
     rug = param_cpd(m, unreal.MaterialExpressionScalarParameter, "Rugosite", 4, -900, 150, 0.35)
     vernis = param_cpd(m, unreal.MaterialExpressionScalarParameter, "Vernis", 5, -900, 250, 0.03)
     pail = param_cpd(m, unreal.MaterialExpressionScalarParameter, "Paillettes", 6, -900, 350, 0.0)
-    # paillettes : un grain fin (bruit à haute fréquence en position monde) qui fait varier la rugosité et un peu la teinte au soleil
-    bruit = expr(m, unreal.MaterialExpressionNoise, -900, 480)
-    bruit.set_editor_property("scale", 400.0)
-    bruit.set_editor_property("quality", 1)
-    grain = expr(m, unreal.MaterialExpressionMultiply, -600, 420)
-    MEL.connect_material_expressions(bruit, "", grain, "A")
-    MEL.connect_material_expressions(pail, "", grain, "B")
-    rug2 = expr(m, unreal.MaterialExpressionSubtract, -400, 150)
-    MEL.connect_material_expressions(rug, "", rug2, "A")
-    fois = expr(m, unreal.MaterialExpressionMultiply, -500, 300)
-    MEL.connect_material_expressions(grain, "", fois, "A")
-    fois.set_editor_property("const_b", 0.15)
-    MEL.connect_material_expressions(fois, "", rug2, "B")
-    # le vernis (ClearCoat, ClearCoatRoughness) n'a pas d'entrée visible de Python (MP_CustomData0/1 « Hidden », SceneTypes.h:165) :
-    # la matière passe par « Make Material Attributes », qui les a
-    m.set_editor_property("use_material_attributes", True)
-    attr = expr(m, unreal.MaterialExpressionMakeMaterialAttributes, -200, 0)
-    un = expr(m, unreal.MaterialExpressionConstant, -400, 400)
-    un.set_editor_property("r", 1.0)
-    MEL.connect_material_expressions(couleur, "", attr, "BaseColor")
-    MEL.connect_material_expressions(metal, "", attr, "Metallic")
-    MEL.connect_material_expressions(rug2, "", attr, "Roughness")
-    MEL.connect_material_expressions(un, "", attr, "ClearCoat")
-    MEL.connect_material_expressions(vernis, "", attr, "ClearCoatRoughness")
-    MEL.connect_material_property(attr, "", unreal.MaterialProperty.MP_MATERIAL_ATTRIBUTES)
     autoriser(m)
-    MEL.recompile_material(m)
-    EAL.save_loaded_asset(m)
-    return m
+    return finition.laque(m, couleur, metal, rug, vernis, pail)
 
 
 def matiere_detail():
     """M_VoitureDetail (voitures allégées, TC1 E22) : tout ce qui n'est ni peinture, ni vitre, ni feu ; la couleur est cuite dans les
-    sommets (nœud « Vertex Color »), aucune texture ; rugosité moyenne."""
+    sommets (nœud « Vertex Color »), aucune texture ; finition par surface."""
     m = charger_ou_creer("M_VoitureDetail", MATIERES, unreal.Material, unreal.MaterialFactoryNew())
     MEL.delete_all_material_expressions(m)
-    sommets = expr(m, unreal.MaterialExpressionVertexColor, -600, 0)
-    rug = expr(m, unreal.MaterialExpressionConstant, -600, 250)
-    rug.set_editor_property("r", 0.5)
-    MEL.connect_material_property(sommets, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    MEL.connect_material_property(rug, "", unreal.MaterialProperty.MP_ROUGHNESS)
     autoriser(m)
-    MEL.recompile_material(m)
-    EAL.save_loaded_asset(m)
-    return m
+    return finition.detail(m)
 
 
 def instance_feu_rouge(feu_police):
@@ -341,6 +316,9 @@ def construire(nom, peinture, feu_police):
         # (phares, feux, rampe : émissifs), liste « hors_nanite » de la fiche (règle 2 du chef, 30/11)
         ns = sm.get_editor_property("nanite_settings")
         hors = k.endswith("_VITRE") or k in fiche.get("hors_nanite", [])
+        # La Fanal a aussi une vitre sur la caisse principale.
+        hors |= any(str(e.get_editor_property("material_slot_name")).lower() == "glass"
+                    for e in sm.get_editor_property("static_materials"))
         voulu = not hors
         if ns.get_editor_property("enabled") != voulu:
             ns.set_editor_property("enabled", voulu)
@@ -479,28 +457,8 @@ def matiere_circulation_caisse():
     MEL.delete_all_material_expressions(m)
     teinte = param_cpd(m, unreal.MaterialExpressionVectorParameter, "Teinte", 0, -900, -100, unreal.LinearColor(0.5, 0.5, 0.5, 1))
     salete = param_cpd(m, unreal.MaterialExpressionScalarParameter, "Salete", 3, -900, 150, 0.0)
-    fonce = expr(m, unreal.MaterialExpressionMultiply, -650, 150)
-    MEL.connect_material_expressions(salete, "", fonce, "A")
-    fonce.set_editor_property("const_b", -0.5)
-    un = expr(m, unreal.MaterialExpressionAdd, -500, 150)
-    MEL.connect_material_expressions(fonce, "", un, "A")
-    un.set_editor_property("const_b", 1.0)
-    base = expr(m, unreal.MaterialExpressionMultiply, -350, -50)
-    MEL.connect_material_expressions(teinte, "", base, "A")
-    MEL.connect_material_expressions(un, "", base, "B")
-    rug = expr(m, unreal.MaterialExpressionLinearInterpolate, -350, 250)
-    rug.set_editor_property("const_a", 0.3)
-    rug.set_editor_property("const_b", 0.8)
-    MEL.connect_material_expressions(salete, "", rug, "Alpha")
-    metal = expr(m, unreal.MaterialExpressionConstant, -350, 400)
-    metal.set_editor_property("r", 0.35)
-    MEL.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    MEL.connect_material_property(rug, "", unreal.MaterialProperty.MP_ROUGHNESS)
-    MEL.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC)
     autoriser(m)
-    MEL.recompile_material(m)
-    EAL.save_loaded_asset(m)
-    return m
+    return finition.circulation(m, teinte, salete)
 
 
 def matiere_circulation_feux():
@@ -654,6 +612,7 @@ def construire_legere(nom, mat_caisse, mat_feux, decor):
                     MEL.set_material_instance_vector_parameter_value(neuf, "Teinte", couleur)
                 except Exception:   # sans couleur d'origine lisible : le gris par défaut
                     pass
+                finition.couleur_rue(neuf, nom)
                 EAL.save_loaded_asset(neuf)
                 sm.set_material(index, neuf)
             elif DETAIL and fiche.get("fidele") and (nm in ("Detail", "MI_Detail") or nom_mi in ("Detail", "MI_Detail")):
