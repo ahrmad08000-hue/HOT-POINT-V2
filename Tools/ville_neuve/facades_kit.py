@@ -114,13 +114,13 @@ def choisir(table=None, zone="defaut"):
     return sortie
 
 
-def pieces_monde(r, t0, t1):
+def pieces_monde(r, t0, t1, decalage=DECALAGE_M):
     """Les pièces d'un immeuble dans le repère d'Unreal : [(pièce, (x, y, z) cm, lacet, (ex, ey, ez), mur, accent, salissure)]."""
     cx, cy, nx, ny, hp, hl = _rect(r)
     ux, uy = -ny, nx
     graine = int("".join(c for c in r["Name"] if c.isdigit()) or 1)
     sp = SPECIAUX.get(r["Name"])
-    dec, cote = (sp["decalage"], sp["cote"]) if sp else (DECALAGE_M, 0.0)
+    dec, cote = (sp["decalage"], sp["cote"]) if sp else (decalage, 0.0)
     t0, t1 = t0 - cote, t1 + cote
     L = t1 - t0
     prof = 2 * hp + 2 * dec
@@ -238,7 +238,7 @@ def mobilier_temoin(axe, bordure=0.12):
     return sortie
 
 
-def poses(table=None, zone="defaut"):
+def poses(table=None, zone="defaut", implantations=None):
     """{pièce: [(position cm, lacet, échelle, données de l'instance (8 nombres))]} et la liste des immeubles du kit (coques de
     lieux comprises)."""
     par_piece, noms = {}, []
@@ -246,7 +246,7 @@ def poses(table=None, zone="defaut"):
     # 13/11 soir (consigne §22) : les lots qui bordent la rue témoin VIEILLE_VILLE_004 reçoivent les maisons de pierre de S19
     # (Tools/facades/rue_carte.py : façades d'après l'image 3, posées sur la pente) ; les autres, le kit A
     axe = RC.troncon(RC.RUE)
-    groupes = [(r["Name"], RC.pieces_monde(r, t0, t1, axe) if axe and RC.borde(r, axe) else pieces_monde(r, t0, t1))
+    groupes = [(r["Name"], RC.pieces_monde(r, t0, t1, axe) if axe and RC.borde(r, axe) else pieces_monde(r, *(implantations or {}).get(r["Name"], (t0, t1))))
                for r, t0, t1 in choisir(table, zone)] + [("coques", coques)]
     if axe:
         groupes.append(("coques", mobilier_temoin(axe, RC.BORDURE_M)))   # pas un immeuble : rien dans noms
