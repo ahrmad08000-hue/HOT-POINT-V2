@@ -5,6 +5,8 @@
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
+#include "Crime/HotPointArmeSortie.h"
+#include "Piste/HotPointPisteDonnees.h"
 #include "PNJ/HotPointFoule.h"
 #include "PNJ/HotPointPnjTables.h"
 #include "Animation/AnimSequenceBase.h"
@@ -604,6 +606,15 @@ void AHotPointCivilIA::Appeler()
 		return;
 	}
 	bAppelerApres = false;
+	// tant que l'homme armé est là, il n'appelle pas : il fuit encore (GAME_DESIGN §6, GDD 11 §2.2)
+	AActor* Auteur = DernierAuteur.Get();
+	if (Auteur && !IaEstPolicier(Auteur) && IaArmeAFeu(Auteur)
+		&& FVector::Dist2D(Auteur->GetActorLocation(), C->GetActorLocation()) <= HotPointPnjTables::Foule().a_terre_bandit_m * 100.f)
+	{
+		DernierDanger = Auteur->GetActorLocation();
+		Fuir(DernierDanger, HotPointPisteDonnees::Reglage(TEXT("arme_fuite_s"), 10.f), true);
+		return;
+	}
 	if (!C->PeutAppeler())
 	{
 		// sans téléphone, il n'appelle pas (GAME_DESIGN §6) : il reprend sa route, méfiant
@@ -823,6 +834,7 @@ void AHotPointCivilIA::Tick(float DeltaTime)
 	VerifierBousculade();
 	VerifierVoitures();
 	VerifierCorps();
+	VerifierArmeVue();
 	if (Mode == EHotPointModeCivil::Poste)
 	{
 		VerifierCommerce();
@@ -1002,7 +1014,7 @@ void AHotPointCivilIA::VerifierMenace(float DeltaS)
 	UHotPointFoule* Foule = UHotPointFoule::Get(this);
 	// qui fuit (un tir vient de rompre une menace, une panique) ne s'arrête pas pour lever les mains (GTA V) ; couché sur ordre non plus
 	if (!C || !Foule || Mode == EHotPointModeCivil::Touche || Mode == EHotPointModeCivil::Riposte || Mode == EHotPointModeCivil::Fuite
-		|| (Mode == EHotPointModeCivil::Couche && OrdreBandit.IsValid()))
+		|| (Mode == EHotPointModeCivil::Couche && OrdreBandit.IsValid() && bCoucheSurOrdre))
 	{
 		return;
 	}
@@ -1055,6 +1067,7 @@ void AHotPointCivilIA::VerifierMenace(float DeltaS)
 			}
 			StopMovement();
 			ReactionS = 0.0;
+			OrdreBandit.Reset();
 			Menaceur = Vise;
 			MenaceS = 0.f;
 			bADonne = false;
@@ -1313,7 +1326,79 @@ bool AHotPointCivilIA::ChercherScene()
 	return true;
 }
 
+void AHotPointCivilIA::VerifierArmeVue()
+{
+	AHotPointCivil* C = Civil();
+	const UHotPointArmeSortie* Sorties = UHotPointArmeSortie::Get(this);
+	const double T = Maintenant();
+	// l'employé d'un commerce a sa propre règle (HotPointCommerce) ; qui est déjà en alerte aussi, et qui finit un geste (volé, il baisse les mains puis fuit)
+	if (!C || !Sorties || T < ProchaineArmeS || bEnFin || EstEnAlerte() || Mode == EHotPointModeCivil::Poste || ReactionS > 0.0)
+	{
+		return;
+	}
+	ProchaineArmeS = T + 0.5;
+	const FVector Yeux = C->GetActorLocation() + FVector(0.f, 0.f, 60.f);
+	const double Portee = HotPointPisteDonnees::Reglage(TEXT("arme_vue_m"), 15.f) * 100.0;
+	APawn* Vu = nullptr;
+	bool bPointee = false;
+	for (const TWeakObjectPtr<APawn>& Faible : Sorties->Armes())
+	{
+		APawn* P = Faible.Get();
+		const FVector Vers = P ? P->GetActorLocation() - Yeux : FVector::ZeroVector;
+		// devant lui ou presque ; tout près, il le sent dans son dos. Le tracé (cher) seulement après ces deux tests
+		if (!P || IaEstPolicier(P) || !IaArmeAFeu(P) || Vers.Size() > Portee || (Vers.Size2D() > 300.0 && FVector::DotProduct(Vers.GetSafeNormal2D(), C->GetActorForwardVector()) < -0.17))
+		{
+			continue;
+		}
+		FHitResult Touche;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(HotPointCivilArmeVue), false, C);
+		Q.AddIgnoredActor(P);
+		// murs, portes et voitures cachent l'arme ; les autres passants, non (une foule la cacherait à la moitié des gens)
+		FCollisionObjectQueryParams Solides(ECC_WorldStatic);
+		Solides.AddObjectTypesToQuery(ECC_WorldDynamic);
+		Solides.AddObjectTypesToQuery(ECC_Vehicle);
+		if (GetWorld()->LineTraceSingleByObjectType(Touche, Yeux, P->GetActorLocation() + FVector(0.f, 0.f, 30.f), Solides, Q))
+		{
+			continue;
+		}
+		Vu = P;
+		bPointee = HotPointActeur::EnJoue(P);
+		if (bPointee) { break; }
+	}
+	ArmeVueS = FMath::Max(0.f, ArmeVueS + (Vu ? 0.5f : -0.5f)); // un coup d'œil ailleurs ne lui fait pas tout oublier
+	ArmePointeeS = bPointee ? ArmePointeeS + 0.5f : 0.f;
+	// pointée : une seconde pour choisir sa victime, sinon elle fuirait avant d'être en joue (VerifierMenace) ; le temps « baissée » court toujours,
+	// viser par à-coups ne calme donc personne
+	if (!Vu || (bPointee ? ArmePointeeS < HotPointPisteDonnees::Reglage(TEXT("arme_pointee_s"), 1.f) : ArmeVueS < HotPointPisteDonnees::Reglage(TEXT("arme_baissee_s"), 3.f)))
+	{
+		return;
+	}
+	ArmeVueS = ArmePointeeS = 0.f;
+	DernierAuteur = Vu;
+	DernierDanger = Vu->GetActorLocation();
+	UE_LOG(LogHotPoint, Verbose, TEXT("Civil %s : arme %s vue (%s)"), *C->GetName(), bPointee ? TEXT("pointée") : TEXT("baissée"), *Vu->GetName());
+	const float Fuite = HotPointPisteDonnees::Reglage(TEXT("arme_part_fuite"), 0.4f);
+	const float Couche = HotPointPisteDonnees::Reglage(TEXT("arme_part_couche"), 0.25f);
+	const float Mains = HotPointPisteDonnees::Reglage(TEXT("arme_part_mains"), 0.25f);
+	const float R = Tirage.FRand();
+	if (R < Fuite)
+	{
+		Fuir(DernierDanger, HotPointPisteDonnees::Reglage(TEXT("arme_fuite_s"), 10.f), true);
+		// il crie et court : une partie de ceux qui tournaient le dos le suivent, comme pour un coup de feu
+		if (UHotPointFoule* Foule = UHotPointFoule::Get(this)) { Foule->Contagion(C, DernierDanger, Vu); }
+	}
+	else if (R < Fuite + Couche) { SeSoumettre(Vu, EHotPointEtatCivil::Couche, TEXT("COUCHE")); }
+	else if (R < Fuite + Couche + Mains) { SeSoumettre(Vu, EHotPointEtatCivil::MainsLevees, TEXT("MAINS_LEVEES")); }
+	else { SeSoumettre(Vu, EHotPointEtatCivil::Cache, TEXT("CACHE")); }
+}
+
 void AHotPointCivilIA::OrdreATerre(AActor* Bandit)
+{
+	SeSoumettre(Bandit, EHotPointEtatCivil::Couche, TEXT("COUCHE"));
+	bCoucheSurOrdre = true;
+}
+
+void AHotPointCivilIA::SeSoumettre(AActor* Bandit, EHotPointEtatCivil Etat, FName Groupe)
 {
 	AHotPointCivil* C = Civil();
 	if (!C || !Bandit || Mode == EHotPointModeCivil::Mort || Mode == EHotPointModeCivil::Touche || Mode == EHotPointModeCivil::Riposte)
@@ -1325,13 +1410,14 @@ void AHotPointCivilIA::OrdreATerre(AActor* Bandit)
 	Menaceur.Reset();
 	ReactionS = 0.0;
 	OrdreBandit = Bandit;
+	bCoucheSurOrdre = false;
 	OrdreFinS = 0.0;
 	DernierAuteur = Bandit;
 	DernierDanger = Bandit->GetActorLocation();
 	const EHotPointModeCivil Avant = Mode;
-	if (Mode != EHotPointModeCivil::Couche || bEnFin)
+	if (Mode != EHotPointModeCivil::Couche || bEnFin || C->GetEtat() != Etat)
 	{
-		Changer(EHotPointModeCivil::Couche, EHotPointEtatCivil::Couche, TEXT("COUCHE"), 0.0);
+		Changer(EHotPointModeCivil::Couche, Etat, Groupe, 0.0);
 	}
 	FinModeS = 0.0;
 	ModeApresFin = Avant == EHotPointModeCivil::Poste ? EHotPointModeCivil::Poste : EHotPointModeCivil::Fuite;

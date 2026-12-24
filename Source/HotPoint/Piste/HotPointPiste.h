@@ -162,6 +162,8 @@ private:
 	 *  lieu : ALARME_LIEU au lieu exact) ; une voiture volée, ALARME_VOITURE */
 	void SurCrimeCore(const struct FHotPointCrime& Crime);
 	void SurVoitureVoleeCore(AActor* Voiture, AActor* Voleur);
+	/** T60 : un passant a fini d'appeler ; rien s'il n'a pas vu qui */
+	void SurTemoin(class AHotPointCivil* Temoin, AActor* Auteur, const FVector& Ou, FName Source);
 	/** 03.3 : les sources que le serveur constate lui-même à chaque pas : vu par un policier joueur, planque longue (L30) */
 	void SourcesDuPas(float Heure);
 	/** Un policier joueur voit-il ce pion (distance, cône du regard, rien entre les deux) ? */
@@ -181,7 +183,7 @@ private:
 	TMap<TWeakObjectPtr<APlayerState>, TWeakObjectPtr<AHotPointPisteJoueur>> Canaux;
 	TWeakObjectPtr<AHotPointPisteJoueur> CanalLocal;
 	FRandomStream Hasard;
-	FDelegateHandle HAvance, HMoment, HInscrit, HParti, HCamp, HVie, HPlanque, HAbsent, HRevenu, HAbsenceFinie, HCrime, HVoitureVolee;
+	FDelegateHandle HAvance, HMoment, HInscrit, HParti, HCamp, HVie, HPlanque, HAbsent, HRevenu, HAbsenceFinie, HCrime, HVoitureVolee, HTemoin;
 	/** La piste des voleurs absents, rangée sous leur identité (L10 : se déconnecter ne la lave pas) */
 	TMap<FString, FSuivi> SuivisAbsents;
 };

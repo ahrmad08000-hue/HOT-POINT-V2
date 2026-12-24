@@ -145,6 +145,10 @@ private:
 	void VerifierVoitures();
 	void VerifierCommerce();
 	void VerifierCorps();
+	/** T60 : une arme à feu en main sous ses yeux : pointée, tout de suite ; baissée, après 3 s */
+	void VerifierArmeVue();
+	/** Il se soumet (couché, mains levées, figé) tant que le bandit armé reste là ; 10 s après, il fuit et appelle */
+	void SeSoumettre(AActor* Bandit, EHotPointEtatCivil Etat, FName Groupe);
 	void VerifierDistributeur();
 	void SuivreRiposte();
 	void SuivreOrdreATerre();
@@ -223,6 +227,13 @@ private:
 	// corps déjà vus
 	TArray<TWeakObjectPtr<AActor>> CorpsVus;
 	double ProchainCorpsS = 0.0;
+
+	// arme vue
+	double ProchaineArmeS = 0.0;
+	float ArmeVueS = 0.f;
+	float ArmePointeeS = 0.f;
+	/** Couché par « À terre ! » : il y reste, on ne le braque plus. Couché de peur : on peut encore le dévaliser */
+	bool bCoucheSurOrdre = false;
 
 	// distributeur (T06d D10)
 	TWeakObjectPtr<AActor> Distributeur;

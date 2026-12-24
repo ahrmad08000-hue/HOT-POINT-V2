@@ -33,6 +33,7 @@
 | `T30-radio.md` | la radio du policier : roue de six appels écrits (touche T) | construit le 20/12 ; restent la demande de mandat (T47/T48) et le son |
 | `T48-moteur-serrure.md` | crocheter, forcer, outil : 48 serrures lues dans les tables | construit le 24/12 ; portes de la ville à équiper |
 | `T49-cles-trousseau.md` | clés, badges et trousseau (X maintenu) | construit le 24/12 ; autres porteurs et cachettes : T51 |
+| `T60-arme-sortie.md` | arme sortie = menace locale ; départ mains vides | construit le 24/12 |
 | `REVUE-2412-code.md` | revue du code : joueur actuel, triches, calcul | corrigé le 24/12 ; `S13.Reseau` réparé, tricheur essayé |
 | `T31-procedure.md` | sommation (F), bavures, menottes 4 s sur un plaqué, fouille | construit le 20/12 ; restent contrôle routier, négociation, objets illégaux |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |

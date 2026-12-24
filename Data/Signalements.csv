@@ -9,7 +9,7 @@ VU_POLICIER_IA,0,5,2,0,0,1,"Vu par un policier IA (jauge pleine), toutes les 2 s
 VU_POLICIER_HUMAIN,0,10,5,0,0,1,"Vu par un policier joueur (étiquette rouge 1 s), toutes les 5 s tant que vu"
 COUP_DE_FEU,0,60,5,0,0,1,"Coup de feu (pistolet) entendu de loin"
 RAFALE,0,40,5,0,0,1,"Rafale"
-TEMOIN,15,50,30,0,0,1,"Témoin civil qui appelle (avec les civils)"
+TEMOIN,0,50,30,0,0,1,"Témoin civil : ses 15 s sont son appel, qu'on voit et qu'on peut couper (Foule.csv, appel_s)"
 TRACEUR_SAC,0,30,30,0,0,1,"Balise du sac (lot 04)"
 TRACEUR_VOITURE,0,20,20,0,0,1,"GPS antivol (version 1)"
 CAMERA_CARREFOUR,2,10,15,0,0,1,"Caméra de carrefour (version 1)"

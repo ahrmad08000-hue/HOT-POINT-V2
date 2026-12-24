@@ -299,6 +299,8 @@ private:
 	double ProchainTirS = 0.0;
 	/** La fuite (A4.1) : arme vue depuis, dernier bandit armé dedans */
 	double ArmeVueDepuisS = -1.0;
+	/** T60 : une arme baissée sous ses yeux (réaction BOUTON) depuis */
+	double ArmeBaisseeDepuisS = -1.0;
 	TWeakObjectPtr<APawn> ArmeVuePar;
 	double DernierArmeDedansS = -1.0;
 	/** La méfiance : jusqu'à (temps du serveur) */

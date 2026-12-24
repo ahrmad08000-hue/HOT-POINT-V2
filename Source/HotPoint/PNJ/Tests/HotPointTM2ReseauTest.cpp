@@ -882,6 +882,7 @@ static void HotPointTM2ConstruireReseau(FHotPointTM2Essai& Essai, TArray<FHotPoi
 	Etapes.Add({TEXT("bousculé par un joueur qui court : le geste dans le bon sens"), [](FHotPointTM2Essai& E)
 	{
 		E.ToutRetirer();
+		E.InviteS->FindComponentByClass<UHotPointArmes>()->ServeurChoisirArme(TEXT("COUTEAU")); // T60 : une arme à feu à la main le ferait fuir avant
 		AHotPointCivil* S = E.Poser(TEXT("CIVIL_13"), FVector(0.f, 600.f + 250.f, 0.f), 0.f);
 		E.IA(S)->CommencerActivite(TEXT("TELEPHONE"), 60.f);
 		E.Placer(E.Hote.Get(), S->GetActorLocation() - FVector(400.f, 0.f, 90.f), 0.f);
@@ -911,6 +912,7 @@ static void HotPointTM2ConstruireReseau(FHotPointTM2Essai& Essai, TArray<FHotPoi
 	Etapes.Add({TEXT("une voiture fonce : pas de côté"), [](FHotPointTM2Essai& E)
 	{
 		E.ToutRetirer();
+		E.InviteS->FindComponentByClass<UHotPointArmes>()->ServeurChoisirArme(TEXT("COUTEAU")); // T60 : une arme à feu à la main le ferait fuir avant
 		AHotPointCivil* S = E.Poser(TEXT("CIVIL_01"), FVector(1200.f, 0.f, 0.f), 90.f);
 		E.IA(S)->CommencerActivite(TEXT("TELEPHONE"), 60.f);
 		FActorSpawnParameters P;
@@ -1108,7 +1110,8 @@ static void HotPointTM2ConstruireTricheur(FHotPointTM2Essai& Essai, TArray<FHotP
 		{
 			return false;
 		}
-		E.Verifier(Loin->GetEtat() != EHotPointEtatCivil::MainsLevees, TEXT("pistolet braqué à 12 m : pas de mains levées (8 m au plus)"));
+		// T60 : à 12 m il a peur de l'arme (15 m), mais il n'est pas braqué : il ne donnera rien
+		E.Verifier(E.IA(Loin) && E.IA(Loin)->GetMode() != EHotPointModeCivil::Menace, TEXT("pistolet braqué à 12 m : pas dévalisé (8 m au plus)"));
 		E.Verifier(Pres->GetEtat() != EHotPointEtatCivil::MainsLevees, TEXT("le civil de 3 m, que le pistolet n'a jamais visé, garde les mains baissées"));
 		return true;
 	}});

@@ -70,4 +70,8 @@ struct FHotPointCrime
 	/** T48 : fait sur une serrure (HotPointSerrures) : le moteur a déjà donné le bruit et la trace de sa façon, pas d'autre */
 	UPROPERTY(BlueprintReadWrite, Category = "Crime")
 	bool bSurSerrure = false;
+
+	/** T60 : cette alarme ne s'entend pas (banque) : la police reçoit ALARME_SILENCIEUSE, le voleur n'est pas prévenu */
+	UPROPERTY(BlueprintReadWrite, Category = "Crime")
+	bool bMuette = false;
 };

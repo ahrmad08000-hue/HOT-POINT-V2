@@ -1,6 +1,7 @@
 // Un commerce ouvert : voir HotPointCommerce.h. Les numéros (A1…A9, O1…O12, P1, S1…S9) renvoient à TASKS/T06c-commerces.md.
 
 #include "Ville/Commerces/HotPointCommerce.h"
+#include "Piste/HotPointPisteDonnees.h"
 #include "Acces/HotPointCles.h"
 #include "Sac/HotPointSac.h"
 
@@ -960,7 +961,8 @@ void AHotPointCommerce::ServeurBouton(AActor* Auteur, FName Acte)
 	// le lieu sonne déjà (forçage) : c'est la même alarme, aucun crime de plus (A4, étape 2)
 	if (!(Lieu->AlarmeSonne() && !Lieu->EstAlarmeMuette()))
 	{
-		HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::Alarme, Auteur, Employe, Employe->GetActorLocation(), Acte);
+		HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::Alarme, Auteur, Employe, Employe->GetActorLocation(), Acte, 0.f,
+			!Lieu->ASonAlarme() || Lieu->GetPose().Ligne.alarme_bouton_muette != 0); // T60 : rien ne sonne, la police est prévenue en silence
 	}
 	if (Employe->EstPresent() && Employe->GetEtat() != EHotPointEtatEmploye::Riposte && Employe->GetEtat() != EHotPointEtatEmploye::Frappe)
 	{
@@ -1147,8 +1149,11 @@ void AHotPointCommerce::ControlerArmes(double Maintenant)
 	}
 	if (Ligne.reaction_arme == TEXT("BOUTON"))
 	{
-		// le guichetier : il appuie tout de suite et se cache (TB1 B3 : alarme à 0 s)
-		if (Arme && !bBoutonDeLaVisite)
+		// le guichetier : mis en joue ou témoin d'une mise en joue, il appuie tout de suite et se cache (TB1 B3 : alarme à 0 s) ; l'arme baissée,
+		// il laisse le temps de la ranger, comme le vigile (T60)
+		if (!Arme) { ArmeBaisseeDepuisS = -1.0; }
+		else if (ArmeBaisseeDepuisS < 0.0) { ArmeBaisseeDepuisS = Maintenant; }
+		if (Arme && !bBoutonDeLaVisite && (HotPointActeur::EnJoue(Arme) || Maintenant - ArmeBaisseeDepuisS >= HotPointPisteDonnees::Reglage(TEXT("arme_sommation_s"), 6.f)))
 		{
 			ServeurBouton(Arme, NAME_None);
 		}

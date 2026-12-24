@@ -249,7 +249,7 @@ void HotPointVille::Remettre(APawn* Bandit, const TArray<FHotPointObjetTire>& Ob
 // ---- Les crimes ----
 
 void HotPointVille::DiffuserCrime(const UObject* Contexte, EHotPointTypeCrime Type, AActor* Auteur, AActor* Victime, const FVector& Lieu,
-	FName Acte, float ValeurButin)
+	FName Acte, float ValeurButin, bool bMuette)
 {
 	UHotPointEvenements* Canal = UHotPointEvenements::Get(Contexte);
 	if (!Canal)
@@ -262,6 +262,7 @@ void HotPointVille::DiffuserCrime(const UObject* Contexte, EHotPointTypeCrime Ty
 	Crime.Victime = Victime;
 	Crime.Lieu = Lieu;
 	Crime.Acte = Acte;
+	Crime.bMuette = bMuette;
 	Crime.ValeurButin = ValeurButin;
 	Canal->DiffuserCrime(Crime);
 }

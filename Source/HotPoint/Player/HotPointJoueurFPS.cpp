@@ -1,5 +1,7 @@
 #include "Player/HotPointJoueurFPS.h"
 #include "Partie/HotPointReapparitionPartie.h"
+#include "Core/HotPointEtatJoueur.h"
+#include "Police/HotPointProcedure.h"
 
 #include "HotPoint.h"
 #include "Animation/AnimInstance.h"
@@ -469,6 +471,7 @@ void AHotPointJoueurFPS::ServeurCaseFPS_Implementation(int32 Indice)
 {
 	if (Indice >= -1 && Indice <= 1 && PeutUtiliserFPS() && GetWorld()->GetTimeSeconds() >= ProchaineCaseFPS)
 	{
+		bMainsVidesFPS = false;
 		EquiperFPS(Indice);
 	}
 }
@@ -1097,6 +1100,13 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs CmdDonnerArmeFPS(TEXT("HotPoint.ArmesMains.Donner"), TEXT("T11, essais, serveur : donne cette arme (Data/Armes.csv) à tous les joueurs"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde) { if (Args.Num()) { DonnerArmeATousFPS(Monde, FName(*Args[0])); } }));
 
+	FAutoConsoleCommandWithWorldAndArgs CmdCaseFPS(TEXT("HotPoint.ArmesMains.Case"), TEXT("Essais : comme la touche du joueur d'ici : -1 mains vides, 0 arme principale, 1 pistolet"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			const APlayerController* PC = Monde ? Monde->GetFirstPlayerController() : nullptr;
+			if (AHotPointJoueurFPS* J = PC && Args.Num() ? Cast<AHotPointJoueurFPS>(PC->GetPawn()) : nullptr) { J->DemanderCaseFPS(FCString::Atoi(*Args[0])); }
+		}));
+
 	TAutoConsoleVariable<float> CVarTournerArmesFPS(TEXT("HotPoint.ArmesMains.Tourner"), 0.f,
 		TEXT("T11, essais, serveur : quand deux joueurs sont là, donne une arme nouvelle toutes les N secondes (0 : jamais)"));
 
@@ -1127,6 +1137,15 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		{
 			bKitInitialFPS = true;
 			SuivreArmePrincipaleFPS(false);
+			// T60 : l'arme en main dehors rend recherché ; un voleur commence donc les mains vides, l'arme se sort par choix
+			const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(this);
+			bMainsVidesFPS = Etat && Etat->GetEquipe() != EHotPointEquipe::Police;
+			if (!bMainsVidesFPS) { EquiperFPS(ArmePrincipaleFPS.IsNone() ? 1 : 0); }
+			else if (UHotPointProcedure* Ecran = UHotPointProcedure::De(this)) { Ecran->ServeurDire(TEXT("1 OU 2 : SORTIR TON ARME. DEHORS, ELLE TE REND RECHERCHÉ"), 8.f); }
+		}
+		else if (bMainsVidesFPS && bLibre && AHotPointEtatJoueur::De(this) && AHotPointEtatJoueur::De(this)->GetEquipe() == EHotPointEquipe::Police)
+		{
+			bMainsVidesFPS = false;
 			EquiperFPS(ArmePrincipaleFPS.IsNone() ? 1 : 0);
 		}
 #if !UE_BUILD_SHIPPING

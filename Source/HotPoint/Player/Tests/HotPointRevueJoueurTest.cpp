@@ -117,7 +117,8 @@ namespace HotPointRevue
 					Voir(!Salon->ServeurChoisir(C, &Raison), TEXT("la même deux fois est refusée : ") + Raison);
 				}
 				else { Test->AddError(TEXT("pas de salon sur le voleur")); }
-				// 3. un civil devant le voleur, qui ne vise pas
+				// 3. un civil devant le voleur, qui sort son arme et ne vise pas (T60 : il commence les mains vides)
+				CastChecked<AHotPointJoueurFPS>(AS.Get())->EquiperFPS(1);
 				UHotPointFoule* Foule = UHotPointFoule::Get(Serveur.Get());
 				Civil = Foule ? Foule->FaireApparaitre(TEXT("CIVIL_01"), EHotPointRoleCivil::Passant, AS->GetActorLocation() + FVector(300.f, 0.f, -90.f), 180.f) : nullptr;
 				Passer();

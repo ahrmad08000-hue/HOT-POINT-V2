@@ -21,7 +21,8 @@ echo  JOUER ouvre LE LOBBY : camp, taille de l'equipe, equipement, marche, garag
 echo.
 echo  A PIED - nouveau joueur FPS sur la Ville Neuve
 echo     ZQSD = marcher    souris = regarder    MAJ = courir    ESPACE = sauter    CTRL = s'accroupir
-echo     1 et 2 = changer d'arme    molette = changer ou ranger    C = changer de vue
+echo     1 et 2 = sortir ou changer d'arme    molette = changer ou ranger    C = changer de vue    X maintenu = tes cles
+echo     UN VOLEUR COMMENCE LES MAINS VIDES : dehors, une arme en main te rend recherche. Range-la 30 s, hors de vue, et ca passe.
 echo     clic droit = viser    clic gauche = tirer    R = recharger    E = agir
 echo     B = simple ou automatique au fusil    CTRL en pleine course = glisser
 echo.

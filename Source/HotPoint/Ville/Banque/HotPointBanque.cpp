@@ -11,6 +11,10 @@
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 #include "Core/HotPointEvenements.h"
+#include "Crime/HotPointArmeSortie.h"
+#include "Piste/HotPointPiste.h"
+#include "Piste/HotPointPisteDonnees.h"
+#include "Police/HotPointProcedure.h"
 #include "Crime/Lieux/HotPointLieu.h"
 #include "Data/HotPointHorloge.h"
 #include "Data/HotPointLieuxGeometrie.h"
@@ -855,7 +859,7 @@ void AHotPointBanque::ServeurAlarme(AActor* Auteur, FName Acte, bool bSonore)
 	bAlarmeDeLaVisite = true;
 	++NbAlarmes;
 	// le crime d'alarme dans le lieu : la fouille ouvre la visite et la recharge (15 min) ; la piste prévient la police (B7)
-	HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::Alarme, Auteur, this, GetActorLocation(), Acte);
+	HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::Alarme, Auteur, this, GetActorLocation(), Acte, 0.f, !bSonore);
 	UE_LOG(LogHotPointVille, Log, TEXT("Banque %s : alarme %s (%s)"), *Lieu->GetNomLieu().ToString(), bSonore ? TEXT("sonore") : TEXT("silencieuse"), *GetNameSafe(Auteur));
 }
 
@@ -954,6 +958,7 @@ void AHotPointBanque::Controler()
 		bAlarmeDeLaVisite = false;
 		Jauges.Reset();
 		Violents.Reset();
+		Sommations.Reset();
 		CodesConnus.Reset();
 		if (Porte) { Porte->ServeurFermer(); }
 		if (Tiroir) { Tiroir->ServeurRemettre(); }
@@ -1038,7 +1043,7 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 		{
 			continue;
 		}
-		// B8 : il défend la banque : il tire sur un bandit arme à feu en main dans la banque, ou violent, qu'il voit
+		// B8, revu par T60 : il tire sur un bandit qui met quelqu'un en joue, ou violent, qu'il voit ; l'arme baissée : il le somme
 		TWeakObjectPtr<AActor>* Cible = CiblesVigiles.Find(Vigile);
 		AActor* Vise = Cible ? Cible->Get() : nullptr;
 		const APawn* PersoVise = HotPointActeur::Joueur(Vise);
@@ -1051,6 +1056,15 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 			Vigile->ServeurChangerEtat(EHotPointEtatEmploye::AuPoste);
 			Vise = nullptr;
 		}
+		if (const TWeakObjectPtr<AActor>* Tenu = EnRespect.Find(Vigile))
+		{
+			const APawn* P = HotPointActeur::Joueur(Tenu->Get());
+			if (Vise || !P || !HotPointVille::ArmeAFeuEnMain(P) || !HotPointVille::EstLibreAPied(P) || !EstDedans(P->GetActorLocation()))
+			{
+				EnRespect.Remove(Vigile);
+				if (!Vise) { Vigile->ServeurChangerEtat(EHotPointEtatEmploye::AuPoste); }
+			}
+		}
 		if (!Vise)
 		{
 			for (TActorIterator<APawn> It(GetWorld()); It; ++It)
@@ -1061,7 +1075,11 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 				{
 					continue;
 				}
-				const bool bMenace = HotPointVille::ArmeAFeuEnMain(Perso) || Violents.Contains(Perso);
+				const bool bMenace = HotPointActeur::EnJoue(Perso) || Violents.Contains(Perso);
+				if (!bMenace && HotPointVille::ArmeAFeuEnMain(Perso) && Vigile->Voit(Perso->GetActorLocation() + FVector(0.f, 0.f, 40.f), LigneVigile.vue_cone_deg, LigneVigile.vue_portee_m, Perso))
+				{
+					Sommer(Vigile, Perso, Maintenant);
+				}
 				if (bMenace && Vigile->Voit(Perso->GetActorLocation() + FVector(0.f, 0.f, 40.f), LigneVigile.vue_cone_deg, LigneVigile.vue_portee_m, Perso))
 				{
 					Vise = Perso;
@@ -1088,6 +1106,39 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 			}
 		}
 	}
+}
+
+void AHotPointBanque::Sommer(AHotPointEmploye* Vigile, APawn* Bandit, double Maintenant)
+{
+	const float Laisse = HotPointPisteDonnees::Reglage(TEXT("arme_sommation_s"), 6.f);
+	if (!EnRespect.Contains(Vigile))
+	{
+		EnRespect.Add(Vigile, Bandit);
+		Vigile->ServeurChangerEtat(EHotPointEtatEmploye::Riposte, Bandit); // l'arme au poing, sans tirer
+	}
+	FSommation* S = Sommations.Find(Bandit);
+	if (!S)
+	{
+		S = &Sommations.Add(Bandit);
+		S->DepuisS = Maintenant;
+		if (UHotPointProcedure* Ecran = UHotPointProcedure::De(Bandit)) { Ecran->ServeurDire(FString::Printf(TEXT("VIGILE : RANGE TON ARME (%.0f s)"), Laisse), Laisse); }
+	}
+	if (S->bAlerte || Maintenant - S->DepuisS < Laisse || !Lieu) { return; }
+	S->bAlerte = true;
+	// il n'a encore rien volé : la police est prévenue en silence, sans chaleur (la règle de l'arme sortie)
+	if (UHotPointArmeSortie* Sortie = UHotPointArmeSortie::Get(this)) { Sortie->ServeurRendreRecherche(Bandit); }
+	if (UHotPointPiste* Piste = UHotPointPiste::Get(this))
+	{
+		FHotPointSignalement A;
+		A.Source = TEXT("ALARME_SILENCIEUSE");
+		A.Suspect = Bandit->GetPlayerState();
+		A.Position = Bandit->GetActorLocation();
+		A.Lieu = Lieu->GetNomLieu();
+		A.Description = TEXT("arme visible");
+		A.Emetteur = Vigile;
+		if (A.Suspect) { Piste->ServeurSignaler(A); }
+	}
+	UE_LOG(LogHotPointVille, Log, TEXT("Banque %s : arme gardée en main malgré la sommation, alarme silencieuse (%s)"), *Lieu->GetNomLieu().ToString(), *GetNameSafe(Bandit));
 }
 
 void AHotPointBanque::SurCrime(const FHotPointCrime& Crime)

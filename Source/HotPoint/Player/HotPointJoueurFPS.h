@@ -47,6 +47,10 @@ public:
 	bool PeutUtiliserFPS() const;
 	AActor* ObjetFPS() const;
 	void DemanderCaseFPS(int32 Indice);
+	void DebutTirFPS();
+	void FinTirFPS();
+	/** Serveur : -1 mains vides, 0 arme principale, 1 pistolet */
+	void EquiperFPS(int32 Indice);
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	void LireBallesFPS(int32& Chargeur, int32& Max, int32& Reserve, float& Recharge) const;
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
@@ -88,11 +92,8 @@ private:
 	void SautFPS();
 	void AccroupirFPS();
 	void RechargerFPS();
-	void DebutTirFPS();
-	void FinTirFPS();
 	void TirerFPS();
 	void RetirerEntreesFPS();
-	void EquiperFPS(int32 Indice);
 	void AppliquerPostureFPS(bool Course, bool Visee);
 	void ActualiserAnimationsFPS();
 	/** La place du fusil devant l'épaule, pour tous ceux qui voient ce corps de l'extérieur (Data/Armes_Mains.csv, tenue_*) */
@@ -173,6 +174,8 @@ private:
 	bool bCourseDemandeeFPS = false;
 	bool bViseeDemandeeFPS = false;
 	bool bKitInitialFPS = false;
+	/** T60 : il a commencé les mains vides et n'a encore rien choisi (devenu policier, il reçoit son arme de service en main) */
+	bool bMainsVidesFPS = false;
 	bool bCourseServeurFPS = false;
 	bool bViseeServeurFPS = false;
 	UPROPERTY(Replicated)

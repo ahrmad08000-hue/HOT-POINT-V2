@@ -282,6 +282,12 @@ private:
 	TMap<TWeakObjectPtr<AHotPointEmploye>, TWeakObjectPtr<AActor>> CiblesVigiles;
 	TMap<TWeakObjectPtr<AHotPointEmploye>, double> ProchainTir;
 	TMap<TWeakObjectPtr<AHotPointEmploye>, double> DebutRiposte;
+	/** T60 : l'arme baissée sous les yeux d'un vigile : depuis quand il a sommé ce bandit (un seul avertissement par visite), et s'il a donné l'alerte */
+	struct FSommation { double DepuisS = 0.0; bool bAlerte = false; };
+	TMap<TWeakObjectPtr<AActor>, FSommation> Sommations;
+	/** Le bandit que chaque vigile tient en respect, sans tirer */
+	TMap<TWeakObjectPtr<AHotPointEmploye>, TWeakObjectPtr<AActor>> EnRespect;
+	void Sommer(AHotPointEmploye* Vigile, APawn* Bandit, double Maintenant);
 	/** Les bandits qui ont commis une violence dans la banque (les vigiles tirent sur eux) */
 	TSet<TWeakObjectPtr<AActor>> Violents;
 	FHotPointLigneCommerce LigneVigile;

@@ -22,6 +22,8 @@
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
 #include "Partie/HotPointPartie.h"
+#include "PNJ/HotPointCivil.h"
+#include "PNJ/HotPointFoule.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Piste/HotPointDossiers.h"
 #include "Piste/HotPointPisteDonnees.h"
@@ -345,6 +347,7 @@ void UHotPointPiste::Deinitialize()
 		E->OnCrime.Remove(HCrime);
 		E->OnVoitureVolee.Remove(HVoitureVolee);
 	}
+	if (UHotPointFoule* F = UHotPointFoule::Get(this)) { F->OnTemoinAppel.Remove(HTemoin); }
 	Super::Deinitialize();
 }
 
@@ -361,6 +364,7 @@ void UHotPointPiste::OnWorldBeginPlay(UWorld& Monde)
 		HCrime = E->OnCrime.AddUObject(this, &UHotPointPiste::SurCrimeCore);
 		HVoitureVolee = E->OnVoitureVolee.AddUObject(this, &UHotPointPiste::SurVoitureVoleeCore);
 	}
+	if (UHotPointFoule* F = Monde.GetSubsystem<UHotPointFoule>()) { HTemoin = F->OnTemoinAppel.AddUObject(this, &UHotPointPiste::SurTemoin); }
 	// les joueurs déjà inscrits (le service de la partie a pu les inscrire avant nous)
 	if (const UHotPointPartie* P = UHotPointPartie::Get(this))
 	{
@@ -796,7 +800,9 @@ void UHotPointPiste::SourcesDuPas(float Heure)
 			S.PlanqueDepuis = S.ProchainePlanqueLongueA = -1.f;
 			continue;
 		}
-		const bool bRecherche = GetPalier(V) >= 1;
+		// recherché sans chaleur (T60 : arme ou butin qui se voit) : un policier qui le voit le signale aussi
+		const AHotPointEtatJoueur* EtatV = Cast<AHotPointEtatJoueur>(V);
+		const bool bRecherche = GetPalier(V) >= 1 || (EtatV && EtatV->EstRecherche());
 
 		// vu par un policier joueur : l'étiquette rouge tenue 1 s (GAME_DESIGN §5) ; un voleur non recherché n'est pas signalé
 		for (APawn* Pol : Policiers)
@@ -932,7 +938,7 @@ void UHotPointPiste::SurCrimeCore(const FHotPointCrime& Crime)
 	FHotPointSignalement S;
 	if (Crime.Type == EHotPointTypeCrime::Alarme)
 	{
-		S.Source = TEXT("ALARME_LIEU");
+		S.Source = Crime.bMuette ? TEXT("ALARME_SILENCIEUSE") : TEXT("ALARME_LIEU");
 	}
 	else
 	{
@@ -949,6 +955,23 @@ void UHotPointPiste::SurCrimeCore(const FHotPointCrime& Crime)
 	S.Emetteur = Crime.Auteur;
 	const bool bPris = ServeurSignaler(S); // refusé pour un policier (N1), une partie pas jouée, une répétition trop rapprochée
 	UE_LOG(LogHotPoint, Verbose, TEXT("Piste : crime %s de %s -> %s %s"), *Crime.Acte.ToString(), *GetNameSafe(Crime.Auteur), *S.Source.ToString(), bPris ? TEXT("signalé") : TEXT("refusé"));
+}
+
+void UHotPointPiste::SurTemoin(AHotPointCivil* Temoin, AActor* Auteur, const FVector& Ou, FName Source)
+{
+	FHotPointSignalement S;
+	S.Suspect = PisteEtatDe(Auteur);
+	if (!S.Suspect)
+	{
+		return; // un corps trouvé, un bruit : il n'a vu personne
+	}
+	// un vigile en ville (Civils.csv, VU_VIGILE) est un garde ; tous les autres sont des témoins
+	S.Source = Source == TEXT("VU_VIGILE") ? TEXT("VU_GARDE") : TEXT("TEMOIN");
+	const HotPointPisteDonnees::FSource* Src = HotPointPisteDonnees::Source(S.Source);
+	// son adresse est approximative : le centre du cercle n'est pas l'endroit exact (l'endroit vrai reste dedans)
+	S.Position = Ou + FRotator(0.f, Hasard.FRandRange(0.f, 360.f), 0.f).Vector() * Hasard.FRandRange(0.15f, 0.4f) * (Src ? Src->PrecisionM : 50.f) * 100.f;
+	S.Emetteur = Temoin;
+	ServeurSignaler(S);
 }
 
 void UHotPointPiste::SurVoitureVoleeCore(AActor* Voiture, AActor* Voleur)

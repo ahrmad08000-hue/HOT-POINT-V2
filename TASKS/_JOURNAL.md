@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **24/12, nuit (Claude) — T60 ARME SORTIE CONSTRUIT, COUCHE 1 DU GDD TERMINÉE (19 sur 19)** (fiche `T60-arme-sortie.md`) : un voleur part les mains vides ; dehors, une arme en main le rend recherché, sans alerter la carte ; passants, caméra, vigile et policier réagissent chacun à leur façon ; l'appel d'un témoin arrive enfin à la police. **Suite : Porte 1, la partie de 45 min à noter sur 20 par le créateur.**
 - **24/12, nuit (Claude) — T49 CLÉS ET TROUSSEAU CONSTRUIT** (fiche `T49-cles-trousseau.md`) : un commerçant braqué donne sa clé, 3 min avant de changer la serrure ; X maintenu ouvre l'anneau (4 places) ; clé de menottes prise sur un policier à terre. Suite : T60 (arme sortie), dernière tâche de la couche 1.
 - **24/12, nuit (Claude) — ESSAIS ROUGES RÉPARÉS** (`REVUE-2412-code.md` (i)) : `S13.Reseau` vert 6 sur 6, `T08a.DeplacementsReseau` et `TS.ServeurDedie` stabilisés, meubles des magasins reconnus sur le réseau, et 4 parades attaquées par un vrai tricheur (`HotPoint.Revue.Tricheur`). Suite : T49 (clés et trousseau).
 - **24/12, soir — T48 MOTEUR DE SERRURE FAIT, ET REVUE DU CODE PAR 4 SOUS-AGENTS CORRIGÉE** (fiches `T48-moteur-serrure.md`, `REVUE-2412-code.md`) : règles qui ignoraient le joueur actuel réparées (civils, sirène, protection au retour, coin étroit), 7 triches fermées, calculs allégés (gain pas mesuré), 76 fichiers d'exemple d'Unreal effacés. Rouge connu qui reste : `S13.Reseau`. **Couche 1 du GDD : 17 tâches sur 19 ; restent T49 (clés) et T60 (arme sortie), puis la partie de 45 min de la Porte 1.**

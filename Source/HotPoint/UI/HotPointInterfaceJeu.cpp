@@ -2591,7 +2591,8 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 				if (Point.SignaleA > Vu + 0.01f)
 				{
 					Vu = Point.SignaleA;
-					const FString T = Texte(Point.Source, true);
+					FString T = Texte(Point.Source, true);
+					if (!T.IsEmpty() && !Point.Description.IsEmpty()) { T += TEXT(", ") + Point.Description; } // T60 : « Caméra, arme visible »
 					const FString Lieu = Endroit(Point);
 					FAppelCentral* Meme = Appels.FindByPredicate([&](const FAppelCentral& A)
 						{ return A.Texte == T && A.Lieu == Lieu && Point.SignaleA - A.Heure < FusionS; });

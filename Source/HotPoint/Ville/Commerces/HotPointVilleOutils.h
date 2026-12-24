@@ -74,7 +74,7 @@ namespace HotPointVille
 	// ---- Les crimes (Core, OnCrime : la piste et la chaleur écoutent, la fouille aussi pour les alarmes) ----
 
 	void DiffuserCrime(const UObject* Contexte, EHotPointTypeCrime Type, AActor* Auteur, AActor* Victime, const FVector& Lieu,
-		FName Acte, float ValeurButin = 0.f);
+		FName Acte, float ValeurButin = 0.f, bool bMuette = false);
 
 	// ---- Les places d'un lieu ----
 

@@ -432,6 +432,12 @@ void UHotPointSalon::ServeurSuivreArme(APawn* Personnage)
 	{
 		return;
 	}
+	// T60 : un voleur part les mains vides (son arme est sur lui, touche 1) ; en main dehors, elle le rendrait recherché dès la première seconde
+	if (const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(FPS); Etat && Etat->GetEquipe() != EHotPointEquipe::Police)
+	{
+		ArmeVoulue = NAME_None;
+		return;
+	}
 	++EssaisArme;
 	if (FPS->LigneFPS() == ArmeVoulue)
 	{
