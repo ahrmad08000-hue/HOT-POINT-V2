@@ -21,7 +21,8 @@
 
 ## Lignes
 
-- **24/12, nuit (Claude) — T89 CARTE (touche M)**, demandée par le créateur (fiche `T89-carte.md`) : le nom des 35 lieux est sur la carte, plus aucun sur l'écran ; il y reste un point pour la sortie la plus proche. **Porte 1 prête à jouer** (fiche `PORTE-1-essai.md`) : on attend sa note sur 20.
+- **24/12, nuit (Claude) — À REPRENDRE ICI : LES PETITS MAGASINS N'ONT PAS DE PORTE** (fiche `ENTREES-magasins.md`) : porte peinte sur un mur plein, ni joueur ni police n'entrent. Bloque la porte 1. À percer dans l'outil de la ville, avec la session « rues naturelles ».
+- **24/12, nuit (Claude) — T89 CARTE (touche M)**, demandée par le créateur (fiche `T89-carte.md`) : le nom des 35 lieux est sur la carte, plus aucun sur l'écran ; il y reste un point pour la sortie la plus proche. Porte 1 (fiche `PORTE-1-essai.md`) : pas prête, voir ci-dessus.
 - **24/12, nuit — VILLE À REDESSINER** : le créateur trouve les rues trop carrées ; il dirige lui-même la session « Ville aux rues naturelles » (fiche `TM6-rues-naturelles.md`), qui touche seule à `Tools/ville_neuve/`, `Data/VilleNeuve/` et `Content/VilleNeuve/`.
 - **24/12, nuit (Claude) — T60 ARME SORTIE CONSTRUIT, COUCHE 1 DU GDD TERMINÉE (19 sur 19)** (fiche `T60-arme-sortie.md`) : un voleur part les mains vides ; dehors, une arme en main le rend recherché, sans alerter la carte ; passants, caméra, vigile et policier réagissent chacun à leur façon ; l'appel d'un témoin arrive enfin à la police. **Suite : Porte 1, la partie de 45 min à noter sur 20 par le créateur.**
 - **24/12, nuit (Claude) — T49 CLÉS ET TROUSSEAU CONSTRUIT** (fiche `T49-cles-trousseau.md`) : un commerçant braqué donne sa clé, 3 min avant de changer la serrure ; X maintenu ouvre l'anneau (4 places) ; clé de menottes prise sur un policier à terre. Suite : T60 (arme sortie), dernière tâche de la couche 1.

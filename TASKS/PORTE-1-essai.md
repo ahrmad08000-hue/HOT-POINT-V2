@@ -2,6 +2,8 @@
 
 La couche 1 du GDD est construite (19 tâches sur 19). La couche 2 attend la note du créateur (`TASKS/DEMARRAGE-GDD.md`).
 
+**PAS PRÊTE (24/12, 23 h 59) : on ne peut pas entrer à pied dans les petits magasins (fiche `ENTREES-magasins.md`). À réparer avant la partie du créateur.**
+
 ## Comment jouer
 
 1. Double-clic sur `Tools\Jouer.bat`, camp Voleur, puis Prêt. Les 7 policiers sont joués par l'ordinateur.
@@ -22,5 +24,5 @@ Le plaisir de la partie, la clarté (« je sais quoi faire »), la police, le br
 ## Ce qu'une machine a vérifié avant
 
 - 24/12 : partie entière accélérée 12 fois, du salon au bilan, 20 scènes (`controle_porte1.py`) : aucun plantage, environ 60 images par seconde en 1600 × 900, limitées à 60.
-- Partie en temps réel : voir plus bas.
+- Partie en temps réel (45 min) : pas faite, arrêtée au bout de quelques minutes pour chercher ce défaut ; à refaire après la réparation. Sortie avec l'argent : pas essayée.
 - Une machine ne juge pas le plaisir ; elle se déplace par sauts d'un endroit à l'autre.
