@@ -1,6 +1,8 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Acces/HotPointSerrures.h"
+#include "Sac/HotPointSac.h"
 #include "Player/HotPointActeur.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Player/HotPointJoueurFPS.h"
@@ -606,7 +608,13 @@ float UHotPointATerrePack::DureeGeste() const
 		return SM && !SM->EstATerre() ? LigneMenottes().MenottesPlaqueS : LigneMenottes().MenottesS;
 	}
 	case EHotPointGesteSurCorps::Fouiller: return LigneMenottes().FouilleS;
-	case EHotPointGesteSurCorps::Delivrer: return LigneMenottes().DelivranceS;
+	case EHotPointGesteSurCorps::Delivrer:
+	{
+		// T49 : avec la clé prise sur un policier, bien plus vite
+		const UHotPointSac* Sac = UHotPointSac::De(GetOwner());
+		const HotPointSerrures::FMethode* Cle = Sac && Sac->ACle(TEXT("CLE_MENOTTES")) ? HotPointSerrures::Methode(TEXT("CLE_MENOTTES")) : nullptr;
+		return Cle ? Cle->DureeS : LigneMenottes().DelivranceS;
+	}
 	default:
 	{
 		const UHotPointSante* SC = CibleReleve ? CibleReleve->FindComponentByClass<UHotPointSante>() : nullptr;

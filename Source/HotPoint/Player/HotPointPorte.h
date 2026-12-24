@@ -31,6 +31,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "HotPoint")
 	FName Serrure;
 
+	/** T49 : le lieu de cette porte (Name de Lieux.csv) : ses clés seules l'ouvrent ; vide : aucune clé */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "HotPoint")
+	FName Lieu;
+
 	bool EstOuverte() const { return bOuverte; }
 	/** Fermée à clé : ouverte une fois, elle le reste pour tout le monde jusqu'à la fin de la partie */
 	bool EstVerrouillee() const { return !Serrure.IsNone() && !bDeverrouillee; }

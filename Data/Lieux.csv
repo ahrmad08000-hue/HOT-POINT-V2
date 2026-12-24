@@ -5,7 +5,7 @@ ARMURERIE_QUARTIER,ARMURERIE,L_Quartier_Proto,Armurerie du quartier,320,22,0,-90
 PLANQUE_QUARTIER_1,PLANQUE,L_Quartier_Proto,Planque du garage,60,-40,0,90,8,8,,,,,,0,0,0,0,0,0,,,,,,
 PLANQUE_QUARTIER_2,PLANQUE,L_Quartier_Proto,Planque de la cave,420,40,0,-90,8,8,,,,,,0,0,0,0,0,0,,,,,,
 EXTRACTION_QUARTIER,EXTRACTION,L_Quartier_Proto,Sortie du quartier,480,-40,0,90,10,10,,,,,,0,0,0,0,0,0,,,,,,
-BANQUE_1,BANQUE,L_VilleNeuve,Bank,,,,,,,,CAISSE;CAISSE;COFFRE;COFFRE;COFFRE;COFFRE;COFFRE;COFFRE,,,,2,2,4,1,1,,9,17,CAISSE:OUVERT;COFFRE:TOUJOURS,,,
+BANQUE_1,BANQUE,L_VilleNeuve,Banque,,,,,,,,CAISSE;CAISSE;COFFRE;COFFRE;COFFRE;COFFRE;COFFRE;COFFRE,,,,2,2,4,1,1,,9,17,CAISSE:OUVERT;COFFRE:TOUJOURS,,,
 ARMURERIE_1,ARMURERIE,L_VilleNeuve,Armurerie des Commerces,,,,,,,,,,,,0,0,0,1,1,,9,19,CAISSE:OUVERT,,,
 SUPERETTE_1,SUPERETTE,L_VilleNeuve,Supérette de nuit des Commerces ouest,,,,,,,,,,,,0,0,0,1,1,,,,CAISSE:OUVERT,,,
 SUPERETTE_2,SUPERETTE,L_VilleNeuve,Supérette des Commerces est,,,,,,,,,,,,0,0,0,1,1,,6,24,CAISSE:OUVERT,,,

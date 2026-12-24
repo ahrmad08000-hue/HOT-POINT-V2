@@ -216,6 +216,13 @@ struct FHotPointEtatInterface
 	struct FDossierIci { FString Titre; TArray<FString> Lignes; bool bIdentifie = false; };
 	TArray<FDossierIci> Dossiers;
 	bool bCarnetOuvert = false;
+	/** T49 : l'anneau de clés, pendant que la touche est tenue */
+	struct FCleIci { FString Nom, Usages; bool bSure = false; };
+	TArray<FCleIci> Cles;
+	bool bTrousseau = false;
+	int32 PlacesCles = 0;
+	int32 ChoixCle = 0;
+	int32 GesteCle = 0;
 	/** T30 : la roue des appels radio, pendant que la touche est tenue : chaque appel, son attente restante, celui qui est visé */
 	struct FAppelIci { FString Nom; float AttenteS = 0.f; };
 	TArray<FAppelIci> Radio;

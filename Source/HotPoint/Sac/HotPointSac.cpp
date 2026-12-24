@@ -1,6 +1,8 @@
 // Le sac d'un personnage : voir HotPointSac.h
 
 #include "Sac/HotPointSac.h"
+#include "Acces/HotPointCles.h"
+#include "Acces/HotPointSerrures.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -18,6 +20,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Player/HotPointATerrePack.h"
 #include "Player/HotPointJoueurPack.h"
+#include "Player/HotPointTouches.h"
+#include "UI/HotPointMenusPack.h"
 #include "Weapons/HotPointSante.h"
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointBlessure.h"
@@ -195,6 +199,7 @@ void UHotPointSac::ServeurRedonnerKit()
 			Contenu.Verser(Suit);
 		}
 	}
+	ServeurTrierCles(false);
 	ApresChangement();
 }
 
@@ -258,16 +263,18 @@ void UHotPointSac::EndPlay(const EEndPlayReason::Type Raison)
 			ServeurLacher(EHotPointChuteSac::Depart);
 		}
 		// la poche sûre suit le joueur : son prochain personnage la reprend (GD §7.3 : elle revient avec lui)
-		if (!Contenu.PocheSure.EstVide())
+		if (!Contenu.PocheSure.EstVide() || !Contenu.Cles.IsEmpty())
 		{
 			if (UHotPointSacs* Sacs = UHotPointSacs::Get(this))
 			{
 				FHotPointContenuSac Suit;
 				Suit.PocheSure = Contenu.PocheSure;
+				Suit.Cles = Contenu.Cles;
 				Sacs->GarderPourJoueur(Porteur() ? Porteur()->GetPlayerState() : nullptr, Suit);
 			}
 		}
 	}
+	FermerTrousseau();
 	for (USkeletalMeshComponent* Visible : { MeshDos.Get(), MeshButin.Get() })
 	{
 		if (Visible)
@@ -289,6 +296,7 @@ void UHotPointSac::TickComponent(float Delta, ELevelTick TypeTick, FActorCompone
 	}
 	AppliquerVitesse();
 	LireToucheG();
+	LireTrousseau();
 	// essais réseau : la demande de la console part au pas suivant (une demande au serveur lancée de la console reste locale)
 	if (DemandeProchainPas >= 0 && Porteur() && Porteur()->IsLocallyControlled())
 	{
@@ -389,6 +397,7 @@ void UHotPointSac::DonnerKitDeDepart()
 		if (!Suit.EstVide())
 		{
 			Contenu.Verser(Suit);
+			ServeurTrierCles(false);
 			ApresChangement();
 		}
 	}
@@ -501,7 +510,14 @@ bool UHotPointSac::Verser(FHotPointContenuSac& Source)
 	{
 		return false;
 	}
-	const bool bBouge = Contenu.Verser(Source);
+	// une clé dont la serrure a été changée pendant qu'elle traînait ne vaut plus rien
+	const UHotPointCles* Serrures = UHotPointCles::Get(this);
+	const int32 Mortes = Serrures ? Source.Cles.RemoveAll([Serrures](const FHotPointCle& C) { return !Serrures->Sert(C); }) : 0;
+	const int32 ClesAvant = Contenu.Cles.Num();
+	Contenu.PlacesCles = HotPointCles::Places(Porteur());
+	const bool bBouge = Contenu.Verser(Source) || Mortes > 0;
+	if (Contenu.Cles.Num() > ClesAvant) { ClientAvisCles(TEXT("Clé prise : ") + HotPointCles::Texte(Contenu.Cles.Last())); }
+	else if (!Source.Cles.IsEmpty()) { ClientAvisCles(TEXT("Trousseau plein : X maintenu pour jeter une clé")); }
 	if (bBouge)
 	{
 		Son(EHotPointSonSac::FermetureFermee);
@@ -659,6 +675,7 @@ void UHotPointSac::ApresChangement()
 		return;
 	}
 	const FHotPointLigneSac& R = HotPointSacTables::Reglages();
+	Contenu.PlacesCles = HotPointCles::Places(Porteur());
 	TailleButin = static_cast<uint8>(FHotPointContenuSac::Taille(Contenu.ValeurButin(), R));
 	PalierCharge = static_cast<uint8>(FHotPointContenuSac::Palier(Contenu.Charge(R), R));
 	bAButin = Contenu.ContientButin();
@@ -791,8 +808,11 @@ AHotPointSacAuSol* UHotPointSac::ServeurLacher(EHotPointChuteSac Raison)
 	}
 	const FHotPointLigneSac& R = HotPointSacTables::Reglages();
 	const float Charge = Contenu.Charge(R);
-	// la poche sûre est sur le corps : elle ne tombe jamais avec le sac
+	// la poche sûre est sur le corps : elle ne tombe jamais avec le sac ; le trousseau d'un débutant non plus (08 R12)
+	TArray<FHotPointCle> Protegees;
+	if (HotPointCles::EstProtege(P)) { Swap(Protegees, Contenu.Cles); }
 	FHotPointContenuSac Tout = Contenu.SortirTout(true);
+	Contenu.Cles.Append(Protegees);
 	if (Tout.EstVide())
 	{
 		ApresChangement();
@@ -855,7 +875,10 @@ int32 UHotPointSac::ServeurArrestationConfirmee(float PartSaisie)
 	// 100 % saisis) ; sans elle, de Sac.csv (0 % gardé)
 	const int32 PartGardeePct = PartSaisie >= 0.f ? FMath::Clamp(FMath::RoundToInt((1.f - PartSaisie) * 100.f), 0, 100) : HotPointSacTables::Reglages().arrestation_garde_pct;
 	FHotPointContenuSac Garde;
+	TArray<FHotPointCle> Protegees;
+	if (HotPointCles::EstProtege(P)) { Swap(Protegees, Contenu.Cles); }
 	const FHotPointContenuSac Saisi = Contenu.SortirPourArrestation(PartGardeePct, Garde);
+	Garde.Cles.Append(Protegees);
 	UHotPointSacs* Sacs = UHotPointSacs::Get(this);
 	if (Sacs)
 	{
@@ -886,6 +909,7 @@ void UHotPointSac::ServeurReprendreGarde()
 	if (!Suit.EstVide())
 	{
 		Contenu.Verser(Suit);
+		ServeurTrierCles(false);
 		ApresChangement();
 	}
 }
@@ -949,6 +973,134 @@ void UHotPointSac::DemanderPoser(bool bLancer)
 void UHotPointSac::ServeurDemandePoser_Implementation(bool bLancer)
 {
 	ServeurPoser(bLancer);
+}
+
+// ============================================================================================================
+// T49 : le trousseau
+// ============================================================================================================
+
+bool UHotPointSac::ServeurRecevoirCle(FName Cle, FName Lieu)
+{
+	const HotPointCles::FModele* M = HotPointCles::Modele(Cle);
+	if (!EstServeur() || !M || EstPolicierMaintenant()) { return false; }
+	FHotPointCle C;
+	C.Cle = Cle;
+	C.Lieu = Lieu;
+	C.Usages = M->Usages;
+	if (const UHotPointCles* Serrures = UHotPointCles::Get(this)) { C.Version = Serrures->Version(Lieu); }
+	Contenu.PlacesCles = HotPointCles::Places(Porteur());
+	if (!HotPointCles::Ranger(Contenu.Cles, C, Contenu.PlacesCles))
+	{
+		ClientAvisCles(TEXT("Trousseau plein : X maintenu pour jeter une clé"));
+		return false;
+	}
+	UE_LOG(LogHotPoint, Log, TEXT("CLES : %s reçoit %s de %s"), *GetNameSafe(GetOwner()), *Cle.ToString(), *Lieu.ToString());
+	ClientAvisCles(TEXT("Clé prise : ") + HotPointCles::Texte(C));
+	ApresChangement();
+	return true;
+}
+
+bool UHotPointSac::ServeurUserCle(const HotPointSerrures::FSerrure& Serrure, FName Lieu)
+{
+	if (!EstServeur()) { return false; }
+	ServeurTrierCles(false);
+	const int32 I = HotPointCles::Choisir(Contenu.Cles, Serrure, Lieu, HotPointCles::Nuit(this));
+	if (I == INDEX_NONE)
+	{
+		ClientAvisCles(TEXT("La clé ne tourne plus : la serrure a été changée"));
+		return false;
+	}
+	FHotPointCle& C = Contenu.Cles[I];
+	if (C.Usages > 0 && --C.Usages == 0)
+	{
+		ClientAvisCles(TEXT("Clé usée : ") + HotPointCles::Texte(C));
+		Contenu.Cles.RemoveAt(I);
+	}
+	ApresChangement();
+	return true;
+}
+
+void UHotPointSac::ServeurTrierCles(bool bDire)
+{
+	const UHotPointCles* Serrures = UHotPointCles::Get(this);
+	if (!EstServeur() || !Serrures) { return; }
+	const FHotPointCle* Morte = Contenu.Cles.FindByPredicate([Serrures](const FHotPointCle& C) { return !Serrures->Sert(C); });
+	if (!Morte) { return; }
+	if (bDire) { ClientAvisCles(FString::Printf(TEXT("%s : la serrure a été changée"), *HotPointCles::NomLieu(Morte->Lieu))); }
+	Contenu.Cles.RemoveAll([Serrures](const FHotPointCle& C) { return !Serrures->Sert(C); });
+	ApresChangement();
+}
+
+bool UHotPointSac::ServeurGererCle(FName Cle, FName Lieu, bool bJeter)
+{
+	ACharacter* P = Porteur();
+	const int32 I = Contenu.Cles.IndexOfByPredicate([=](const FHotPointCle& C) { return C.Est(Cle, Lieu); });
+	if (!EstServeur() || !P || I == INDEX_NONE || PorteurNeutralise() || PorteurEnVoiture()) { return false; }
+	if (bJeter)
+	{
+		FHotPointContenuSac Posee;
+		Posee.NbEmplacements = MAX_int32;
+		Posee.Cles.Add(Contenu.Cles[I]);
+		Posee.Cles[0].bSure = false;
+		Contenu.Cles.RemoveAt(I);
+		AHotPointSacAuSol::Poser(GetWorld(), P->GetActorLocation() + P->GetActorForwardVector() * HotPointSacTables::Reglages().poser_distance_cm,
+			P->GetActorRotation().Yaw + 90.f, MoveTemp(Posee), false, nullptr, EHotPointModeleSac::SacAMain02);
+	}
+	else
+	{
+		// une seule à la fois (poche_sure) : la nouvelle prend la place de l'ancienne ; redemandée, elle en sort
+		const bool bEtait = Contenu.Cles[I].bSure;
+		for (FHotPointCle& C : Contenu.Cles) { C.bSure = false; }
+		Contenu.Cles[I].bSure = !bEtait && HotPointCles::Reglage(TEXT("poche_sure")) >= 1.f;
+	}
+	ApresChangement();
+	return true;
+}
+
+void UHotPointSac::ServeurDemandeCle_Implementation(FName Cle, FName Lieu, bool bJeter) { ServeurGererCle(Cle, Lieu, bJeter); }
+
+void UHotPointSac::ClientAvisCles_Implementation(const FString& Texte)
+{
+	AvisCles = Texte;
+	FinAvisCles = FPlatformTime::Seconds() + 4.0;
+}
+
+void UHotPointSac::FermerTrousseau()
+{
+	if (!bTrousseau) { return; }
+	bTrousseau = false;
+	if (APlayerController* PC = Porteur() ? Cast<APlayerController>(Porteur()->GetController()) : nullptr) { PC->SetIgnoreLookInput(false); }
+}
+
+void UHotPointSac::LireTrousseau()
+{
+	ACharacter* P = Porteur();
+	APlayerController* PC = P && P->IsLocallyControlled() ? Cast<APlayerController>(P->GetController()) : nullptr;
+	if (!PC) { return; }
+	if (!AvisCles.IsEmpty() && FPlatformTime::Seconds() > FinAvisCles) { AvisCles.Reset(); }
+	// à terre ou menotté, la même touche abandonne ou se rend (UHotPointATerrePack) : l'anneau se ferme sans rien faire
+	const bool bPeut = !bPolice && !PorteurNeutralise() && !PorteurEnVoiture() && !UHotPointMenusPack::EstOuvert(GetWorld());
+	if (bPeut && PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Trousseau"))))
+	{
+		if (!bTrousseau)
+		{
+			bTrousseau = true;
+			MouvementCles = FVector2D::ZeroVector;
+			PC->SetIgnoreLookInput(true);
+		}
+		float DX = 0.f, DY = 0.f;
+		PC->GetInputMouseDelta(DX, DY);
+		MouvementCles += FVector2D(DX, DY) * 10.0;
+		MouvementCles.X = FMath::Clamp(MouvementCles.X, 0.0, 110.0);
+		MouvementCles.Y = FMath::Clamp(MouvementCles.Y, -25.0 * FMath::Max(0, Contenu.Cles.Num() - 1), 0.0);
+		ChoixCle = FMath::RoundToInt32(-MouvementCles.Y / 25.0);
+		GesteCle = MouvementCles.X >= 80.0 ? 2 : (MouvementCles.X >= 35.0 ? 1 : 0);
+	}
+	else if (bTrousseau)
+	{
+		FermerTrousseau();
+		if (bPeut && GesteCle > 0 && Contenu.Cles.IsValidIndex(ChoixCle)) { DemanderCle(Contenu.Cles[ChoixCle].Cle, Contenu.Cles[ChoixCle].Lieu, GesteCle == 2); }
+	}
 }
 
 void UHotPointSac::MulticastSon_Implementation(uint8 Quel)

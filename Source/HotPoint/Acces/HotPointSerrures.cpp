@@ -1,5 +1,6 @@
 #include "Acces/HotPointSerrures.h"
 
+#include "Acces/HotPointCles.h"
 #include "Crime/HotPointTraces.h"
 #include "GameFramework/Pawn.h"
 #include "HotPoint.h"
@@ -74,6 +75,7 @@ namespace HotPointSerrures
 				M.Joueurs = FCString::Atoi(*L.FindRef(TEXT("joueurs")));
 				M.bAlarme = FCString::Atoi(*L.FindRef(TEXT("alarme"))) != 0;
 				M.bTenirE = L.FindRef(TEXT("moteur")) == TEXT("E");
+				M.bCle = M.Objets.Contains(TEXT("CLE_DE_LA_SERRURE"));
 				if (FCString::Atoi(*L.FindRef(TEXT("durete_compte"))) != 0) { ComptentDurete.Add(M.Nom); }
 				T.Methodes.Add(M.Nom, M);
 			}
@@ -87,6 +89,9 @@ namespace HotPointSerrures
 				S.TypeLieu = FName(*L.FindRef(TEXT("type_lieu")));
 				S.Type = FName(*L.FindRef(TEXT("type")));
 				S.Objectif = FName(*L.FindRef(TEXT("objectif")));
+				S.Niveau = FCString::Atoi(*L.FindRef(TEXT("niveau")));
+				S.Cles = Liste(L.FindRef(TEXT("cles")));
+				S.Porteurs = Liste(L.FindRef(TEXT("porteurs")));
 				const FString* DuType = Types.Find(S.Type);
 				if (!DuType) { T.Erreurs.Add(FString::Printf(TEXT("%s : type %s inconnu"), *S.Nom.ToString(), *S.Type.ToString())); continue; }
 				const float Durete = FMath::Max(0.1f, FCString::Atof(*L.FindRef(TEXT("durete"))));
@@ -104,10 +109,11 @@ namespace HotPointSerrures
 			return T;
 		}
 
-		bool Porte(const FMethode& M, const APawn* Acteur)
+		bool Porte(const FMethode& M, const FSerrure& Serrure, const APawn* Acteur, FName Lieu)
 		{
 			if (M.Objets.IsEmpty()) { return true; }
 			const UHotPointSac* Sac = UHotPointSac::De(Acteur);
+			if (M.bCle) { return Sac && HotPointCles::Choisir(Sac->GetContenu().Cles, Serrure, Lieu, HotPointCles::Nuit(Acteur)) != INDEX_NONE; }
 			return Sac && M.Objets.ContainsByPredicate([Sac](FName O) { return Sac->GetContenu().Combien(O) > 0; });
 		}
 	}
@@ -127,13 +133,13 @@ namespace HotPointSerrures
 		return Toutes().FindByPredicate([=](const FSerrure& S) { return S.Objectif == Objectif && S.TypeLieu == TypeLieu; });
 	}
 
-	FFacon Choisir(const FSerrure& Serrure, const APawn* Acteur, bool bForte)
+	FFacon Choisir(const FSerrure& Serrure, const APawn* Acteur, bool bForte, FName Lieu)
 	{
 		FFacon Mieux;
 		for (const FFacon& F : Serrure.Facons)
 		{
 			const FMethode& M = *F.Methode;
-			if (!M.bTenirE || M.Joueurs > 1 || M.bAlarme != bForte || !SerruresInterne::Porte(M, Acteur)) { continue; }
+			if (!M.bTenirE || M.Joueurs > 1 || M.bAlarme != bForte || !SerruresInterne::Porte(M, Serrure, Acteur, Lieu)) { continue; }
 			// en force, l'outil qu'il a pris la peine de porter passe avant ses mains ; sinon la plus rapide
 			const bool bOutil = !M.Objets.IsEmpty();
 			const bool bOutilMieux = Mieux.Methode && !Mieux.Methode->Objets.IsEmpty();
@@ -163,6 +169,14 @@ namespace HotPointSerrures
 		if (!M.bAlarme) { return; }
 		if (UHotPointOuie* Ouie = M.Son.IsNone() ? nullptr : UHotPointOuie::Get(Acteur)) { Ouie->ServeurBruit(M.Son, Lieu, Acteur, M.BruitM * 100.f); }
 		if (UHotPointTraces* Traces = UHotPointTraces::Get(Acteur)) { Traces->ServeurPoser(M.Trace, Acteur, Lieu); }
+	}
+
+	bool ServeurPayer(FName Nom, const FSerrure* Serrure, APawn* Acteur, FName Lieu)
+	{
+		const FMethode* M = Methode(Nom);
+		if (!M || !M->bCle || !Serrure) { return true; }
+		UHotPointSac* Sac = UHotPointSac::De(Acteur);
+		return Sac && Sac->ServeurUserCle(*Serrure, Lieu);
 	}
 
 	void ServeurFin(const FMethode& M, APawn* Acteur, const FVector& Lieu, bool bOuverte)

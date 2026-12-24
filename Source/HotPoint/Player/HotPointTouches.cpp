@@ -81,6 +81,7 @@ const TArray<FHotPointFonctionTouche>& HotPointTouches::Fonctions()
 		{ TEXT("Sommer"), EKeys::F, EKeys::Invalid, false },      // T31 : « Police ! » (policier à pied)
 		{ TEXT("Radio"), EKeys::T, EKeys::Invalid, false },       // T30 : maintenue, la souris choisit un appel, relâcher l'envoie (policier)
 		{ TEXT("Carnet"), EKeys::J, EKeys::Invalid, false },      // T28 : maintenue, les dossiers des recherchés (policier)
+		{ TEXT("Trousseau"), EKeys::X, EKeys::Invalid, false },   // T49 : maintenue, debout : l'anneau de clés (à terre ou menotté, X abandonne)
 		{ TEXT("Consulter"), EKeys::Tab, EKeys::Invalid, false },   // T86 : maintenue, toute l'interface s'allume
 	};
 	return Liste;

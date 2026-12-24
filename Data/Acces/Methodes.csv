@@ -1,11 +1,11 @@
 Name,voie,nom,duree_s,durete_compte,bruit_m,son,trace,signalement,objets,achat,joueurs,alarme,moteur,emission,description
-CLE,INFORMATION,Clé,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,T49,,La bonne clé (colonne cles de la serrure) ; perd 1 usage
-BADGE,INFORMATION,Badge,1,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,T49,,"Un badge de niveau N ouvre les niveaux 1 à N ; perd 1 usage, même sans courant"
+CLE,INFORMATION,Clé,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,E,,La bonne clé (colonne cles de la serrure) ; perd 1 usage
+BADGE,INFORMATION,Badge,1,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,E,,"Un badge de niveau N ouvre les niveaux 1 à N ; perd 1 usage, même sans courant"
 CODE,INFORMATION,Code,3,0,0,,JOURNAL,,,0,1,0,T50,,"Un code trouvé, ou donné par un employé"
-CLE_CONTACT,INFORMATION,Clé de contact,1,0,0,,AUCUNE,,CLE_VOITURE,0,1,0,T49,,"Aucune alarme, aucune chaleur"
-CLE_MENOTTES,INFORMATION,Clé de menottes,2,0,0,,AUCUNE,,CLE_MENOTTES,0,1,0,T49,,Prise sur un policier à terre
-DEUX_CLES,INFORMATION,Deux clés ensemble,5,0,0,,JOURNAL,,CLE_COFFRE,0,2,0,T49,,"Deux joueurs tournent leur clé ensemble (Codes.csv, deux_cles_*)"
-DEUX_BADGES,INFORMATION,Deux badges ensemble,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,2,0,T49,,"Deux joueurs, un badge à chaque porte du sas"
+CLE_CONTACT,INFORMATION,Clé de contact,1,0,0,,AUCUNE,,CLE_VOITURE,0,1,0,VOITURE,,"Aucune alarme, aucune chaleur"
+CLE_MENOTTES,INFORMATION,Clé de menottes,2,0,0,,AUCUNE,,CLE_MENOTTES,0,1,0,PRISON,,Prise sur un policier à terre
+DEUX_CLES,INFORMATION,Deux clés ensemble,5,0,0,,JOURNAL,,CLE_COFFRE,0,2,0,T50,,"Deux joueurs tournent leur clé ensemble (Codes.csv, deux_cles_*)"
+DEUX_BADGES,INFORMATION,Deux badges ensemble,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,2,0,T50,,"Deux joueurs, un badge à chaque porte du sas"
 CROCHETER,HABILETE,Crocheter,6,1,3,,PORTE_CROCHETEE,,,0,1,0,E,CROCHETER,Les crochets simples sont toujours sur le voleur
 ECOUTER,HABILETE,Écouter la molette,30,1,0,,AUCUNE,,ECOUTEURS,0,1,0,T50,,3 chiffres ; un bruit à moins de 15 m fait perdre 5 s
 DEDUIRE_CODE,HABILETE,Déduire le code,12,1,0,,JOURNAL,,LAMPE_UV;CAMERA_THERMIQUE,1,1,0,T50,,"Les 4 chiffres se voient, pas leur ordre ; 3 essais"
@@ -27,7 +27,7 @@ VENTOUSE,FEU_METAL,Ventouse,6,0,3,,VITRE,,VENTOUSE,1,1,0,E,,Découpe un rond de 
 COUPER_COURANT,CONTOURNEMENT,Couper le courant,6,0,5,,AUCUNE,COUPURE_COURANT,,0,1,0,T54,,Au disjoncteur ; 90 s ; ouvre les portes de sécurité incendie
 SORTIE_SERVICE,CONTOURNEMENT,Sortie de service,8,0,2,,AUCUNE,,,0,1,0,MONDE,,Faire le tour du bâtiment
 SORTIR_SAS,CONTOURNEMENT,Ressortir du sas,5,0,0,,AUCUNE,,,0,1,0,MONDE,,Le sas rend la porte de dehors après 5 s
-BROUILLER_CLE,CONTOURNEMENT,Une clé et un brouilleur,5,0,0,,JOURNAL,,CLE_COFFRE+BROUILLEUR,1,1,0,T49,,Le brouilleur remplace la seconde clé pendant 60 s
+BROUILLER_CLE,CONTOURNEMENT,Une clé et un brouilleur,5,0,0,,JOURNAL,,CLE_COFFRE+BROUILLEUR,1,1,0,T50,,Le brouilleur remplace la seconde clé pendant 60 s
 LIBERER_EQUIPIER,CONTOURNEMENT,Libéré par un équipier,5,0,0,,AUCUNE,,,0,2,0,PRISON,,"Un autre voleur, E maintenu (Menottes.csv)"
 DEGUISEMENT,RUSE,Déguisement,10,0,0,,TEMOIN,,TENUE_CHANTIER;TENUE_LIVREUR;TENUE_SECURITE;TENUE_LUXE;TENUE_POLICE_VOLEE,1,1,0,T52,,La bonne tenue pour le lieu ; un garde qui te regarde longtemps te reconnaît
 MENACER,RUSE,Menacer celui qui sait,6,0,5,,TEMOIN,,,0,1,0,T51,,"Il ouvre, ou donne la clé ou le code (un seul) ; il a vu ta tenue"

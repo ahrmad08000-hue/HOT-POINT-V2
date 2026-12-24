@@ -1,10 +1,11 @@
 // Le contenu d'un sac : voir HotPointSacContenu.h
 
 #include "Sac/HotPointSacContenu.h"
+#include "Acces/HotPointCles.h"
 
 bool FHotPointContenuSac::EstVide() const
 {
-	return Argent <= 0 && Cases.Num() == 0 && PocheSure.EstVide();
+	return Argent <= 0 && Cases.Num() == 0 && PocheSure.EstVide() && Cles.IsEmpty();
 }
 
 bool FHotPointContenuSac::ContientButin() const
@@ -237,6 +238,8 @@ FHotPointContenuSac FHotPointContenuSac::SortirPourArrestation(int32 PartGardeeP
 		}
 	}
 	Garde.PocheSure = PocheSure;
+	Saisi.Cles = SortirCles(false);
+	Garde.Cles = SortirCles(true);
 	Vider();
 	return Saisi;
 }
@@ -248,6 +251,7 @@ FHotPointContenuSac FHotPointContenuSac::SortirTout(bool bGarderPocheSure)
 	Sorti.Argent = Argent;
 	Sorti.ArgentChaud = ArgentChaud;
 	Sorti.Cases = MoveTemp(Cases);
+	Sorti.Cles = SortirCles(!bGarderPocheSure);
 	Cases.Reset();
 	Argent = 0;
 	ArgentChaud = 0;
@@ -262,6 +266,9 @@ FHotPointContenuSac FHotPointContenuSac::SortirTout(bool bGarderPocheSure)
 bool FHotPointContenuSac::Verser(FHotPointContenuSac& Source)
 {
 	bool bBouge = false;
+	const int32 ClesAvant = Source.Cles.Num();
+	Source.Cles.RemoveAll([this](const FHotPointCle& C) { return HotPointCles::Ranger(Cles, C, PlacesCles); });
+	bBouge |= Source.Cles.Num() != ClesAvant;
 	if (Source.Argent > 0)
 	{
 		AjouterArgent(Source.Argent, false);
@@ -315,8 +322,16 @@ bool FHotPointContenuSac::Verser(FHotPointContenuSac& Source)
 	return bBouge;
 }
 
+TArray<FHotPointCle> FHotPointContenuSac::SortirCles(bool bTout)
+{
+	TArray<FHotPointCle> Sorties;
+	Cles.RemoveAll([&Sorties, bTout](const FHotPointCle& C) { if (!bTout && C.bSure) { return false; } Sorties.Add(C); return true; });
+	return Sorties;
+}
+
 void FHotPointContenuSac::Vider()
 {
+	Cles.Reset();
 	Argent = 0;
 	ArgentChaud = 0;
 	Cases.Reset();

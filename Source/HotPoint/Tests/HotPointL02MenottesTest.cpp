@@ -23,6 +23,7 @@
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointBlessure.h"
 #include "Weapons/HotPointSante.h"
+#include "Sac/HotPointSac.h"
 
 namespace HotPointL02Menottes
 {
@@ -211,6 +212,21 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("délivré à 50"), V.Sante->GetSante(), 50.f, 0.5f);
 	TestTrue(TEXT("délivré : plus neutralisé"), !UHotPointATerrePack::EstNeutralise(V.Corps));
 
+	// T49 : avec la clé prise sur un policier, 2 s, et elle ne s'use pas
+	V.Sante->RecevoirDegats(500.f, nullptr);
+	TestTrue(TEXT("menottes (clé)"), P.ATerre->ServeurDemarrerGeste(V.Corps, EHotPointGesteSurCorps::Menotter));
+	for (int32 I = 0; I < 33; ++I) { P.ATerre->ServeurAvancer(0.25f); }
+	TestTrue(TEXT("menotté de nouveau"), V.Arr->EstMenotte());
+	auto* SacA = NewObject<UHotPointSac>(A.Corps, TEXT("HotPointSac"));
+	A.Corps->AddInstanceComponent(SacA);
+	SacA->RegisterComponent();
+	TestTrue(TEXT("clé de menottes reçue"), SacA->ServeurRecevoirCle(TEXT("CLE_MENOTTES"), NAME_None));
+	TestTrue(TEXT("délivrance avec la clé"), A.ATerre->ServeurDemarrerGeste(V.Corps, EHotPointGesteSurCorps::Delivrer));
+	A.ATerre->ServeurAvancer(1.8f);
+	TestTrue(TEXT("1,8 s : pas encore"), V.Arr->EstMenotte());
+	A.ATerre->ServeurAvancer(0.3f);
+	TestTrue(TEXT("2 s : délivré, la clé reste"), !V.Arr->EstMenotte() && SacA->ACle(TEXT("CLE_MENOTTES")));
+
 	// se rendre après 30 s
 	V.Sante->RecevoirDegats(500.f, nullptr);
 	TestTrue(TEXT("de nouveau à terre"), V.Sante->EstATerre());
@@ -247,7 +263,7 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	Banc.Avancer(1.5f);
 	TestTrue(TEXT("90 s : arrestation confirmée"), W.Arr->EstSuccombe());
 	TestTrue(TEXT("cause : 90 s, pas « se rendre »"), !W.ATerre->bDernierRendu);
-	TestEqual(TEXT("menottes réussies"), P.ATerre->NbMenottesReussies, 3);
+	TestEqual(TEXT("menottes réussies"), P.ATerre->NbMenottesReussies, 4);
 	return true;
 }
 

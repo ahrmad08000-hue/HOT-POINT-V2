@@ -2,7 +2,8 @@
 // tentative : quelle façon, combien de temps, quel bruit, quelle trace. Aucune serrure ni durée n'est écrite dans le code.
 //   - E : la façon calme la plus rapide ; Maj + E : la façon forte, avec l'outil porté s'il y en a un.
 //   - Le serveur choisit et compte le temps ; un client lit la même table pour l'invite seulement.
-//   - Une façon dont la colonne « moteur » n'est pas « E » appartient à une autre tâche (clés T49, codes T50…) : elle n'est pas proposée.
+//   - Une façon dont la colonne « moteur » n'est pas « E » appartient à une autre tâche (codes T50…) : elle n'est pas proposée.
+//   - T49 : une clé n'ouvre que les serrures de son lieu : celui qui demande une façon dit lequel.
 
 #pragma once
 
@@ -28,6 +29,8 @@ namespace HotPointSerrures
 		bool bAlarme = false;
 		/** Le moteur la résout en tenant E */
 		bool bTenirE = false;
+		/** Il faut la clé ou le badge de cette serrure (HotPointCles) */
+		bool bCle = false;
 	};
 
 	struct FFacon
@@ -40,6 +43,9 @@ namespace HotPointSerrures
 	{
 		FName Nom, TypeLieu, Type, Objectif;
 		FString Affiche;
+		int32 Niveau = 0;
+		/** Les clés qui l'ouvrent (Cles.csv) et ceux qui les portent (Porteurs.csv) */
+		TArray<FName> Cles, Porteurs;
 		TArray<FFacon> Facons;
 	};
 
@@ -52,13 +58,15 @@ namespace HotPointSerrures
 	const TArray<FString>& Erreurs();
 
 	/** La façon que ce joueur emploierait ; sans méthode s'il n'en a aucune */
-	FFacon Choisir(const FSerrure& Serrure, const APawn* Acteur, bool bForte);
+	FFacon Choisir(const FSerrure& Serrure, const APawn* Acteur, bool bForte, FName Lieu = NAME_None);
 	/** « E — Crocheter (6 s) / Maj + E — Forcer (2 s, alarme) » */
 	FString Invite(const FFacon& Calme, const FFacon& Forte, bool bSonne);
 	FString Secondes(float S);
 
 	/** Serveur : la tentative commence. Une façon forte s'entend et marque la serrure tout de suite */
 	void ServeurDebut(const FMethode& Methode, APawn* Acteur, const FVector& Lieu);
+	/** Serveur : ça va s'ouvrir : une clé perd un usage. Faux si elle ne sert plus (la serrure a été changée entre-temps) */
+	bool ServeurPayer(FName Methode, const FSerrure* Serrure, APawn* Acteur, FName Lieu);
 	/** Serveur : elle s'arrête ; ouverte, une façon calme laisse sa trace */
 	void ServeurFin(const FMethode& Methode, APawn* Acteur, const FVector& Lieu, bool bOuverte);
 }

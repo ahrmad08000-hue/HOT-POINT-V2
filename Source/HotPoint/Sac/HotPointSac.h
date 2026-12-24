@@ -30,6 +30,7 @@
 class AHotPointPersonnage;
 class ACharacter;
 class UHotPointArrestation;
+namespace HotPointSerrures { struct FSerrure; }
 class AHotPointSacAuSol;
 class USkeletalMeshComponent;
 
@@ -147,6 +148,27 @@ public:
 	 */
 	bool ServeurPayer(int32 Montant);
 
+	// ---- T49 : le trousseau ----
+
+	bool ACle(FName Cle) const { return Contenu.Cles.ContainsByPredicate([Cle](const FHotPointCle& C) { return C.Cle == Cle; }); }
+	bool PlaceCle() const { return Contenu.Cles.Num() < Contenu.PlacesCles; }
+	/** Serveur : une clé entière de ce lieu entre au trousseau ; faux (et il lit pourquoi) s'il est plein, ou pour un policier */
+	bool ServeurRecevoirCle(FName Cle, FName Lieu);
+	/** Serveur : la clé qui ouvre cette serrure perd un usage ; faux s'il n'en a plus aucune */
+	bool ServeurUserCle(const HotPointSerrures::FSerrure& Serrure, FName Lieu);
+	/** Serveur : retire les clés dont la serrure a été changée ; bDire : il l'apprend */
+	void ServeurTrierCles(bool bDire);
+	/** Serveur : jeter (posée à ses pieds, un équipier peut la prendre) ou mettre en poche sûre ; faux s'il ne l'a pas ou ne peut pas */
+	bool ServeurGererCle(FName Cle, FName Lieu, bool bJeter);
+	/** Joueur local : il demande */
+	void DemanderCle(FName Cle, FName Lieu, bool bJeter) { ServeurDemandeCle(Cle, Lieu, bJeter); }
+
+	/** Joueur local : l'anneau ouvert (touche tenue), la clé visée, ce qu'il en fera en relâchant (0 rien, 1 poche sûre, 2 jeter), et le dernier mot du serveur */
+	bool bTrousseau = false;
+	int32 ChoixCle = 0;
+	int32 GesteCle = 0;
+	FString AvisCles;
+
 	/** Le nombre d'emplacements (GD §4 : améliorables par le niveau et les compétences ; le système de progression l'appelle) */
 	void ServeurDefinirEmplacements(int32 Nombre);
 
@@ -188,6 +210,13 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServeurDemandePoser(bool bLancer);
 
+	UFUNCTION(Server, Reliable)
+	void ServeurDemandeCle(FName Cle, FName Lieu, bool bJeter);
+
+	/** Clé reçue, usée, morte, refusée : lui seul le lit */
+	UFUNCTION(Client, Reliable)
+	void ClientAvisCles(const FString& Texte);
+
 	/** Un son du pack au porteur, chez chaque machine proche */
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastSon(uint8 Quel);
@@ -227,6 +256,12 @@ private:
 
 	/** Joueur local : la touche G */
 	void LireToucheG();
+
+	/** Joueur local : l'anneau du trousseau */
+	void LireTrousseau();
+	void FermerTrousseau();
+	FVector2D MouvementCles = FVector2D::ZeroVector;
+	double FinAvisCles = 0.0;
 
 	/** Machines qui affichent : les sacs vus sur le personnage */
 	void MettreAJourApparence();

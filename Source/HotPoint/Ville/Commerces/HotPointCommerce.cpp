@@ -1,6 +1,8 @@
 // Un commerce ouvert : voir HotPointCommerce.h. Les numéros (A1…A9, O1…O12, P1, S1…S9) renvoient à TASKS/T06c-commerces.md.
 
 #include "Ville/Commerces/HotPointCommerce.h"
+#include "Acces/HotPointCles.h"
+#include "Sac/HotPointSac.h"
 
 #include "Player/HotPointActeur.h"
 #include "Carriere/HotPointCarriere.h"
@@ -1036,6 +1038,12 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 			if (!Ligne.menace_ouvre.IsNone())
 			{
 				Remettre(MenacePar, { Ligne.menace_ouvre }, true);
+			}
+			// T49 : et la clé de ce qu'il n'a pas ouvert lui-même ; il changera la serrure
+			const FName Cle = HotPointCles::DuPorteur(TEXT("COMMERCANT"), Lieu->GetPose().Ligne.type, Ligne.menace_ouvre);
+			if (UHotPointSac* SacVoleur = Cle.IsNone() ? nullptr : UHotPointSac::De(MenacePar); SacVoleur && SacVoleur->ServeurRecevoirCle(Cle, Lieu->GetNomLieu()))
+			{
+				if (UHotPointCles* Cles = UHotPointCles::Get(this)) { Cles->ServeurVol(Lieu->GetNomLieu(), Employe); }
 			}
 			Employe->ServeurChangerEtat(EHotPointEtatEmploye::Remplit, MenacePar);
 		}

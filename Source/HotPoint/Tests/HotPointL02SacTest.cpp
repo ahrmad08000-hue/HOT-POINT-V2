@@ -129,7 +129,7 @@ bool FHotPointL02SacTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("butin posé : le saut revient"), Mouvement->IsJumpAllowed());
 
 	// 02.22 (04/12, M1) : arrestation confirmée : 100 % saisi (butin ET kit) avec la part que la prison donne (Arrestation.csv)
-	Sac->ServeurChargerEquipement({ TEXT("CROCHETS_1"), TEXT("PANSEMENT") }, TEXT("BADGE"));
+	Sac->ServeurChargerEquipement({ TEXT("CROCHETS_1"), TEXT("PANSEMENT") }, TEXT("CARTE_BANCAIRE"));
 	Sac->AjouterArgent(900, true);
 	const int32 Saisi = Sac->ServeurArrestationConfirmee(1.f);
 	TestEqual(TEXT("arrêté : 900 $ saisis (100 %)"), Saisi, 900);

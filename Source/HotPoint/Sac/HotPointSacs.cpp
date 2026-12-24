@@ -1,6 +1,9 @@
 // Le sous-système des sacs : voir HotPointSacs.h
 
 #include "Sac/HotPointSacs.h"
+#include "Acces/HotPointCles.h"
+#include "Crime/Lieux/HotPointLieu.h"
+#include "Crime/Lieux/HotPointObjectif.h"
 #include "Player/HotPointActeur.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -196,6 +199,15 @@ void UHotPointSacs::OnWorldBeginPlay(UWorld& Monde)
 					}
 					continue;
 				}
+				// T49 : un badge ou une clé trouvés vont au trousseau, pour le lieu qu'il fouille
+				const AHotPointObjectif* Point = Cast<AHotPointObjectif>(HotPointActeur::CibleTenue(Bandit));
+				const AHotPointLieu* Ici = Point ? Point->GetLieu() : nullptr;
+				const FName Cle = HotPointCles::DuObjet(Objet.Objet, Ici ? Ici->GetPose().Ligne.type : NAME_None);
+				if (!Cle.IsNone())
+				{
+					if (!Ici || !Sac->ServeurRecevoirCle(Cle, Ici->GetNomLieu())) { Reste.Add(Objet); }
+					continue;
+				}
 				const int32 NonRange = Sac->RecevoirObjet(Objet.Objet, Objet.Quantite, -1);
 				if (NonRange > 0)
 				{
@@ -291,7 +303,7 @@ void UHotPointSacs::GarderPourJoueur(const APlayerState* Joueur, FHotPointConten
 	{
 		return;
 	}
-	Contenu.NbEmplacements = MAX_int32;
+	Contenu.NbEmplacements = Contenu.PlacesCles = MAX_int32;
 	if (FHotPointContenuSac* Deja = Gardes.Find(Joueur))
 	{
 		Deja->Verser(Contenu);
@@ -374,6 +386,11 @@ void UHotPointSacs::Sceller(const FHotPointContenuSac& Contenu, FName Raison, co
 	const AGameStateBase* Etat = GetWorld() ? GetWorld()->GetGameState() : nullptr;
 	Scelle.TempsS = Etat ? Etat->GetServerWorldTimeSeconds() : 0.0;
 	Scelles.Add(Scelle);
+	// T49 : une clé saisie par la police, et la serrure de son lieu est changée
+	if (Raison == TEXT("ARRESTATION") || Raison == TEXT("SAISI") || Raison == TEXT("MILITAIRES"))
+	{
+		for (const FHotPointCle& C : Contenu.Cles) { if (UHotPointCles* Cles = UHotPointCles::Get(this)) { Cles->ServeurChangerSerrure(C.Lieu); } }
+	}
 	UE_LOG(LogHotPoint, Log, TEXT("Scellés : %s, %d $ (%d objets) par %s"), *Raison.ToString(), Scelle.Valeur, Scelle.Objets, Scelle.Qui.IsEmpty() ? TEXT("personne") : *Scelle.Qui);
 }
 

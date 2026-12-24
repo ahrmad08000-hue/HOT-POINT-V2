@@ -23,6 +23,7 @@
 #include "Partie/Tests/HotPointTR1Outils.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Weapons/HotPointSante.h"
+#include "Sac/HotPointSac.h"
 
 namespace HotPointL02Armure
 {
@@ -120,6 +121,7 @@ bool FHotPointL02ArmureTest::RunTest(const FString& Parameters)
 	{ FHotPointCasPriseGilet C = CasPermis(); C.DistanceCm = 301.f; TestTrue(TEXT("3,01 m : trop loin"), UHotPointPriseGilet::Verifier(C, L, M).Contains(TEXT("trop loin"))); }
 	{ FHotPointCasPriseGilet C = CasPermis(); C.DistanceCm = 250.f; TestFalse(TEXT("2,5 m sans marge (chez le joueur) : pas d'invite"), UHotPointPriseGilet::Verifier(C, L, 0.f).IsEmpty()); }
 	{ FHotPointCasPriseGilet C = CasPermis(); C.ArmureDemandeur = 49.f; TestTrue(TEXT("voleur à 49 de bouclier : permis"), UHotPointPriseGilet::Verifier(C, L, M).IsEmpty()); }
+	{ FHotPointCasPriseGilet C = CasPermis(); C.ArmureDemandeur = 100.f; C.bCleUtile = true; TestTrue(TEXT("T49 : déjà protégé, mais la clé de menottes lui manque : permis"), UHotPointPriseGilet::Verifier(C, L, M).IsEmpty()); }
 	{ FHotPointCasPriseGilet C = CasPermis(); C.ArmureDemandeur = 50.f; TestTrue(TEXT("voleur à 50 de bouclier : déjà protégé"), UHotPointPriseGilet::Verifier(C, L, M).Contains(TEXT("deja mieux"))); }
 
 	// ---- (3) le monde : un voleur, un policier ----
@@ -167,11 +169,15 @@ bool FHotPointL02ArmureTest::RunTest(const FString& Parameters)
 	V.Corps->SetActorLocation(FVector(0.f, 0.f, 100.f));
 
 	// réussie au bout de 4 s comptées par le serveur
+	auto* SacV = NewObject<UHotPointSac>(V.Corps, TEXT("HotPointSac"));
+	V.Corps->AddInstanceComponent(SacV);
+	SacV->RegisterComponent();
 	TestTrue(TEXT("4e prise commencée"), V.Prise->ServeurDemarrer(P.Corps));
 	for (int32 i = 0; i < 39; ++i) { V.Prise->ServeurAvancer(0.1f); }
 	TestTrue(TEXT("3,9 s : toujours en cours, rien donné"), V.Prise->GetCibleEnCours() == P.Corps && UHotPointPriseGilet::NomGiletDe(V.Corps).IsEmpty());
 	V.Prise->ServeurAvancer(0.15f);
 	TestEqual(TEXT("4 s : une prise réussie"), V.Prise->GetNbReussies(), 1);
+	TestTrue(TEXT("T49 : la clé de menottes vient avec"), SacV->ACle(TEXT("CLE_MENOTTES")));
 	TestEqual(TEXT("voleur : gilet de police récupéré"), UHotPointPriseGilet::NomGiletDe(V.Corps), FString(TEXT("GILET_POLICE_RECUP")));
 	TestEqual(TEXT("voleur : bouclier 50"), V.Armure->GetArmure(), 50.f);
 	TestEqual(TEXT("policier : plus de gilet"), UHotPointPriseGilet::NomGiletDe(P.Corps), FString());

@@ -99,7 +99,7 @@ HotPointSerrures::FFacon AHotPointObjectif::FaconPour(const APawn* Acteur, bool 
 		F.DureeS = Lieu->DureeFouille(bForte);
 		return F;
 	}
-	F = HotPointSerrures::Choisir(*S, Acteur, bForte);
+	F = HotPointSerrures::Choisir(*S, Acteur, bForte, Lieu->GetNomLieu());
 	const FHotPointLigneLieu& L = Lieu->GetPose().Ligne;
 	const float DuLieu = bForte ? L.fouille_rapide_s : L.fouille_discrete_s;
 	if (F.Methode && F.Methode->Objets.IsEmpty() && DuLieu > 0.f)
@@ -184,6 +184,11 @@ void AHotPointObjectif::Interagir(APawn* Acteur)
 {
 	if (!HasAuthority() || !Acteur || !Lieu || Occupant != Acteur)
 	{
+		return;
+	}
+	if (!HotPointSerrures::ServeurPayer(Methode, GetSerrure(), Acteur, Lieu->GetNomLieu()))
+	{
+		Lieu->SurFouilleCoupee(this, Acteur, bForceEnCours);
 		return;
 	}
 	Lieu->SurFinFouille(this, Acteur, bForceEnCours);

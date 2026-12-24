@@ -39,6 +39,8 @@ struct FHotPointCasPriseGilet
 	bool bCibleMorte = false;
 	FName GiletCible;
 	float DistanceCm = 0.f;
+	/** T49 : il n'a pas encore de clé de menottes, et de la place pour elle : déjà protégé, il ne prend qu'elle */
+	bool bCleUtile = false;
 };
 
 UCLASS(ClassGroup = (HotPoint))

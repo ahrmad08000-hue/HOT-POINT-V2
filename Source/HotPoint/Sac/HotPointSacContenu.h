@@ -9,6 +9,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Acces/HotPointCle.h"
 #include "Sac/HotPointSacLignes.h"
 #include "HotPointSacContenu.generated.h"
 
@@ -83,6 +84,14 @@ struct FHotPointContenuSac
 	UPROPERTY()
 	FHotPointCaseSac PocheSure;
 
+	/** T49 : le trousseau, hors des emplacements ; il tombe et se fait saisir avec le sac, sauf la clé de la poche sûre */
+	UPROPERTY()
+	TArray<FHotPointCle> Cles;
+
+	/** Les places du trousseau (HotPointCles::Places) ; un sac au sol n'a pas de limite */
+	UPROPERTY()
+	int32 PlacesCles = MAX_int32;
+
 	// ---- Lecture ----
 
 	bool EstVide() const;
@@ -140,6 +149,9 @@ struct FHotPointContenuSac
 	 * ici) ; ce qui ne tient pas reste dans `Source`. Renvoie vrai si quelque chose a bougé.
 	 */
 	bool Verser(FHotPointContenuSac& Source);
+
+	/** Sort les clés, sauf celle de la poche sûre (bTout : elle aussi) */
+	TArray<FHotPointCle> SortirCles(bool bTout);
 
 	void Vider();
 };

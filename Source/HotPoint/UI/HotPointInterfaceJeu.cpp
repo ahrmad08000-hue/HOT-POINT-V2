@@ -2,7 +2,9 @@
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Player/HotPointMains.h"
+#include "Acces/HotPointCles.h"
 #include "Crime/HotPointIndicesCarnet.h"
+#include "Sac/HotPointSac.h"
 #include "Police/HotPointProcedure.h"
 #include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
@@ -81,6 +83,7 @@ namespace
 		TEXT("Essais réseau (chez le joueur) : 1 = E tenu pour la réanimation, comme la touche"));
 
 	TAutoConsoleVariable<int32> CVarRadio(TEXT("HotPoint.UI.Radio"), 0, TEXT("Essais : 1 = la roue des appels radio reste ouverte (T30)"));
+	TAutoConsoleVariable<int32> CVarTrousseau(TEXT("HotPoint.UI.Trousseau"), 0, TEXT("Essais : 1 = le trousseau du voleur reste ouvert (T49)"));
 	TAutoConsoleVariable<int32> CVarCarnet(TEXT("HotPoint.UI.Carnet"), 0, TEXT("Essais : 1 = le carnet du policier reste ouvert (T28)"));
 	TAutoConsoleVariable<int32> CVarConsulter(TEXT("HotPoint.Interface.Consulter"), 0,
 		TEXT("Essais et captures : 1 = comme TAB maintenu, toute l'interface allumée."));
@@ -1172,6 +1175,28 @@ namespace
 					Y += 4.f * S;
 				}
 			}
+			// T49 : l'anneau tenu ouvert : ses clés, la souris choisit la clé puis ce qu'il en fait
+			if (E.bTrousseau)
+			{
+				const float X = 40.f * S, L = 470.f * S, Pas = 44.f * S;
+				float Y = 190.f * S;
+				const FLinearColor Or(1.f, 0.78f, 0.2f, 1.f);
+				P.Boite(X, Y, L, 50.f * S + Pas * FMath::Max(1, E.Cles.Num()) + 34.f * S, FLinearColor(Encre.R, Encre.G, Encre.B, 0.82f), 8.f * S);
+				P.Texte(FString::Printf(TEXT("TROUSSEAU  %d / %d"), E.Cles.Num(), E.PlacesCles), X + 16.f * S, Y + 10.f * S, 20.f * S, Or);
+				Y += 44.f * S;
+				if (E.Cles.IsEmpty()) { P.Texte(TEXT("Aucune clé"), X + 16.f * S, Y + 8.f * S, 17.f * S, FLinearColor(1.f, 1.f, 1.f, 0.7f)); Y += Pas; }
+				for (int32 I = 0; I < E.Cles.Num(); ++I)
+				{
+					const FHotPointEtatInterface::FCleIci& C = E.Cles[I];
+					const bool bIci = I == E.ChoixCle;
+					if (bIci) { P.Boite(X + 8.f * S, Y, L - 16.f * S, Pas - 4.f * S, FLinearColor(1.f, 1.f, 1.f, 0.08f), 6.f * S, Or, 2.f * S); }
+					P.Texte(C.Nom, X + 18.f * S, Y + 9.f * S, 17.f * S, FLinearColor::White);
+					P.Texte(C.bSure ? TEXT("POCHE SÛRE  ") + C.Usages : C.Usages, X + L - 18.f * S, Y + 9.f * S, 17.f * S, C.bSure ? Or : FLinearColor(1.f, 1.f, 1.f, 0.7f), "BoldCondensed", 2);
+					Y += Pas;
+				}
+				const TCHAR* Gestes[] = { TEXT("Garder"), TEXT("Poche sûre"), TEXT("Jeter") };
+				for (int32 I = 0; I < 3; ++I) { P.Texte(Gestes[I], X + (90.f + 145.f * I) * S, Y + 6.f * S, 17.f * S, !E.Cles.IsEmpty() && I == E.GesteCle ? Or : FLinearColor(1.f, 1.f, 1.f, 0.45f), "BoldCondensed", 1); }
+			}
 			// T27 : les sons entendus : une flèche discrète autour du centre, dans leur direction approximative, qui pâlit en 10 s
 			for (const FHotPointEtatInterface::FSonIci& Son : E.SonsEntendus)
 			{
@@ -2048,6 +2073,20 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 			Ligne(AHotPointIndicesCarnet::TexteAffiche(Ou, Pion->GetActorLocation()));
 		}
 	}
+	Etat.Cles.Reset();
+	const UHotPointSac* SacCles = UHotPointSac::De(Pion);
+	Etat.bTrousseau = SacCles && !Etat.bPolice && (SacCles->bTrousseau || CVarTrousseau.GetValueOnGameThread() != 0);
+	if (Etat.bTrousseau)
+	{
+		Etat.PlacesCles = SacCles->GetContenu().PlacesCles;
+		Etat.ChoixCle = SacCles->ChoixCle;
+		Etat.GesteCle = SacCles->GesteCle;
+		for (const FHotPointCle& C : SacCles->GetContenu().Cles)
+		{
+			const FString Nom = HotPointCles::Texte(C);
+			Etat.Cles.Add({ Nom.Len() > 44 ? Nom.Left(42) + TEXT("…") : Nom, C.Usages > 0 ? FString::Printf(TEXT("× %d"), C.Usages) : FString(), C.bSure });
+		}
+	}
 	Etat.SonsEntendus.Reset();
 	if (const UHotPointSens* Sens = UHotPointSens::De(Pion))
 	{
@@ -2270,6 +2309,10 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
 		Etat.Invite = Mains->Invite;
 		Etat.InviteAvancee = Mains->InviteAvancee;
+	}
+	else if (const UHotPointSac* SacAvis = UHotPointSac::De(Pion); SacAvis && !SacAvis->AvisCles.IsEmpty())
+	{
+		Etat.Invite = SacAvis->AvisCles; // T49 : clé prise, usée, morte, trousseau plein
 	}
 	else if (const UHotPointProcedure* ProcedureIci = UHotPointProcedure::De(Pion); ProcedureIci && !ProcedureIci->Invite.IsEmpty())
 	{

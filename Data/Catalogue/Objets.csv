@@ -160,9 +160,9 @@ CLE_COFFRE,CLE,Clé de coffre,1,A_FAIRE,,,T49,0,Ouvre un coffre ; 10 usages ; la
 CLE_VITRINE,CLE,Clé de vitrine,1,A_FAIRE,,,T51,0,"Vitrines sans alarme ( « clé du vendeur », Dispositifs.csv)"
 CLE_VOITURE,CLE,Clé de contact,1,A_FAIRE,,,T49,0,"Ouvre une voiture : aucune alarme, aucune chaleur ; ta voiture de départ (08 R6)"
 PASSE_PARTOUT,CLE,Passe-partout,1,A_FAIRE,,,T51,0,Toutes les portes de service d'un bâtiment (pas les coffres)
-BADGE,CLE,Badge d'accès,1,JEU,SacObjets,BADGE,,0,"SacObjets.csv : niveau 1, 2 ou 3 ; un badge N ouvre les niveaux ≤ N ; le journal d'accès garde l'identifiant"
+BADGE,CLE,Badge d'accès,1,JEU,Acces/Cles,BADGE,,0,"SacObjets.csv : niveau 1, 2 ou 3 ; un badge N ouvre les niveaux ≤ N ; le journal d'accès garde l'identifiant"
 BADGE_NUIT,CLE,Badge de nuit,1,A_FAIRE,,,T51,0,Niveau 1 la nuit seulement
-MANIFESTE,CLE,Manifeste du cargo,1,JEU,SacObjets,MANIFESTE,,0,« clé du manifeste » : le bon conteneur (CONTENEUR_PETIT)
+MANIFESTE,CLE,Manifeste du cargo,1,JEU,Acces/Cles,MANIFESTE,,0,« clé du manifeste » : le bon conteneur (CONTENEUR_PETIT)
 CLE_MENOTTES,CLE,Clé de menottes,1,A_FAIRE,,,T49,0,Défait des menottes en 2 s (au lieu de 5 s )
 DOUBLE_CLE,CLE,Double de clé,8,A_FAIRE,,,T49,0,"Comme l'original ; 10 usages, valable 3 parties"
 PATE_EMPREINTE,CLE,Pâte à empreinte,6,A_FAIRE,,,T49,1,Prend l'empreinte d'une clé 3 s (porteur distrait ou à terre)

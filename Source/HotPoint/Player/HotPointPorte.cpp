@@ -67,8 +67,8 @@ FHotPointInfoInteraction AHotPointPorte::DonnerInfoInteraction(const APawn* Acte
 		// un policier ne crochète pas : il enfonce la porte
 		const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Acteur);
 		const bool bPolice = E && E->GetEquipe() == EHotPointEquipe::Police;
-		const HotPointSerrures::FFacon Calme = bPolice ? HotPointSerrures::FFacon() : HotPointSerrures::Choisir(*S, Acteur, false);
-		const HotPointSerrures::FFacon Forte = HotPointSerrures::Choisir(*S, Acteur, true);
+		const HotPointSerrures::FFacon Calme = bPolice ? HotPointSerrures::FFacon() : HotPointSerrures::Choisir(*S, Acteur, false, Lieu);
+		const HotPointSerrures::FFacon Forte = HotPointSerrures::Choisir(*S, Acteur, true, Lieu);
 		const HotPointSerrures::FFacon& Choix = HotPointActeur::ForcageDemande(Acteur) ? Forte : Calme;
 		Info.Message = FText::FromString(HotPointSerrures::Invite(Calme, Forte, false));
 		Info.bDisponible = Occupant == Acteur || Choix.Methode != nullptr;
@@ -87,7 +87,7 @@ void AHotPointPorte::Interagir(APawn* Acteur)
 	if (EstVerrouillee())
 	{
 		// seul celui qui a tenu jusqu'au bout (HotPointMains compte le temps au serveur)
-		if (!Acteur || Occupant != Acteur) { return; }
+		if (!Acteur || Occupant != Acteur || !HotPointSerrures::ServeurPayer(Methode, HotPointSerrures::Trouver(Serrure), Acteur, Lieu)) { return; }
 		bDeverrouillee = true;
 	}
 	bOuverte = !bOuverte;
@@ -97,7 +97,7 @@ void AHotPointPorte::DebutMaintien(APawn* Acteur)
 {
 	const HotPointSerrures::FSerrure* S = EstVerrouillee() ? HotPointSerrures::Trouver(Serrure) : nullptr;
 	if (!HasAuthority() || !S || !Acteur || (Occupant && Occupant != Acteur) || !DonnerInfoInteraction(Acteur).bDisponible) { return; }
-	const HotPointSerrures::FFacon F = HotPointSerrures::Choisir(*S, Acteur, HotPointActeur::ForcageDemande(Acteur));
+	const HotPointSerrures::FFacon F = HotPointSerrures::Choisir(*S, Acteur, HotPointActeur::ForcageDemande(Acteur), Lieu);
 	if (!F.Methode) { return; }
 	Occupant = Acteur;
 	DureeEnCoursS = F.DureeS;
@@ -108,7 +108,7 @@ void AHotPointPorte::DebutMaintien(APawn* Acteur)
 void AHotPointPorte::FinMaintien(APawn* Acteur, bool bTermine)
 {
 	if (!HasAuthority() || Occupant != Acteur) { return; }
-	if (const HotPointSerrures::FMethode* M = HotPointSerrures::Methode(Methode)) { HotPointSerrures::ServeurFin(*M, Acteur, Battant->GetComponentLocation(), bTermine); }
+	if (const HotPointSerrures::FMethode* M = HotPointSerrures::Methode(Methode)) { HotPointSerrures::ServeurFin(*M, Acteur, Battant->GetComponentLocation(), bTermine && bDeverrouillee); }
 	Occupant = nullptr;
 	DureeEnCoursS = 0.f;
 	Methode = NAME_None;
@@ -132,6 +132,7 @@ void AHotPointPorte::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHotPointPorte, bOuverte);
 	DOREPLIFETIME(AHotPointPorte, Serrure);
+	DOREPLIFETIME(AHotPointPorte, Lieu);
 	DOREPLIFETIME(AHotPointPorte, bDeverrouillee);
 	DOREPLIFETIME(AHotPointPorte, Occupant);
 	DOREPLIFETIME(AHotPointPorte, DureeEnCoursS);

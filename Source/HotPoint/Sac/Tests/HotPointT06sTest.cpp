@@ -198,16 +198,16 @@ bool FHotPointT06sContenuTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Restent les 10 pansements, sans butin"), Sac.Argent == 0 && Sac.Cases.Num() == 2 && !Sac.ContientButin() && Sac.Combien(TEXT("PANSEMENT")) == 10);
 
 	// ---- Pris à un menotté : le butin seul (GD §1, §9) ; à terre, tout le sac (Q9 A) ; la poche sûre reste sur le corps (GD §7.3) ----
-	Sac.PocheSure = Case(TEXT("BADGE"), 0, 0.f, 1, false);
+	Sac.PocheSure = Case(TEXT("CARTE_BANCAIRE"), 0, 0.f, 1, false);
 	Sac.PocheSure.Quantite = 1;
 	Sac.AjouterArgent(300, true);
 	FHotPointContenuSac Menotte = Sac;
 	const FHotPointContenuSac TombeMenotte = Menotte.SortirButin();
 	TestTrue(TEXT("Pris à un menotté : seuls les 300 $ partent ; les pansements et la poche sûre restent"),
-		TombeMenotte.Argent == 300 && TombeMenotte.Cases.Num() == 0 && Menotte.Combien(TEXT("PANSEMENT")) == 10 && Menotte.PocheSure.Objet == TEXT("BADGE"));
+		TombeMenotte.Argent == 300 && TombeMenotte.Cases.Num() == 0 && Menotte.Combien(TEXT("PANSEMENT")) == 10 && Menotte.PocheSure.Objet == TEXT("CARTE_BANCAIRE"));
 	const FHotPointContenuSac TombeATerre = Sac.SortirTout(true);
 	TestTrue(TEXT("À terre : tout le sac tombe (300 $ et les pansements), la poche sûre reste sur le corps"),
-		TombeATerre.Argent == 300 && TombeATerre.Combien(TEXT("PANSEMENT")) == 10 && TombeATerre.PocheSure.EstVide() && Sac.PocheSure.Objet == TEXT("BADGE") && Sac.Cases.Num() == 0);
+		TombeATerre.Argent == 300 && TombeATerre.Combien(TEXT("PANSEMENT")) == 10 && TombeATerre.PocheSure.EstVide() && Sac.PocheSure.Objet == TEXT("CARTE_BANCAIRE") && Sac.Cases.Num() == 0);
 	TestTrue(TEXT("La poche sûre ne compte jamais comme butin"), !Sac.ContientButin() && Sac.ValeurButin() == 0);
 	Sac.Vider();
 
@@ -218,14 +218,14 @@ bool FHotPointT06sContenuTest::RunTest(const FString& Parameters)
 		Arrete.AjouterCase(Case(TEXT("CARTOUCHES"), 9, 0.3f, 10, true), 10);
 		Arrete.AjouterCase(Case(TEXT("MONTRE"), 120, 0.1f, 1, true), 1);
 		Arrete.AjouterCase(Case(TEXT("PANSEMENT"), 0, 0.1f, 5, false), 2);
-		Arrete.PocheSure = Case(TEXT("BADGE"), 0, 0.f, 1, false);
+		Arrete.PocheSure = Case(TEXT("CARTE_BANCAIRE"), 0, 0.f, 1, false);
 		Arrete.PocheSure.Quantite = 1;
 		FHotPointContenuSac Garde;
 		const FHotPointContenuSac Saisi = Arrete.SortirPourArrestation(10, Garde);
 		TestTrue(TEXT("Arrêté : saisis 900 $, 9 cartouches, la montre (objet seul) et les pansements"),
 			Saisi.Argent == 900 && Saisi.Combien(TEXT("CARTOUCHES")) == 9 && Saisi.Combien(TEXT("MONTRE")) == 1 && Saisi.Combien(TEXT("PANSEMENT")) == 2);
 		TestTrue(TEXT("Arrêté : il garde 100 $, 1 cartouche et sa poche sûre"),
-			Garde.Argent == 100 && Garde.Combien(TEXT("CARTOUCHES")) == 1 && Garde.Combien(TEXT("MONTRE")) == 0 && Garde.PocheSure.Objet == TEXT("BADGE"));
+			Garde.Argent == 100 && Garde.Combien(TEXT("CARTOUCHES")) == 1 && Garde.Combien(TEXT("MONTRE")) == 0 && Garde.PocheSure.Objet == TEXT("CARTE_BANCAIRE"));
 		TestTrue(TEXT("Arrêté : son sac est vide ; la part chaude suit (100 gardés)"), Arrete.EstVide() && Garde.ArgentChaud == 100 && Saisi.ArgentChaud == 900);
 	}
 

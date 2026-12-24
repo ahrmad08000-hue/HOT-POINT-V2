@@ -1803,7 +1803,7 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 		}
 	}
 	// 02.22, déroulé « perte » (12) : t+5 le 1er VOLEUR RECHERCHÉ, le 2e POLICIER ; t+6 le voleur porte un kit chargé, une poche sûre
-	// (BADGE), 800 $, un lingot et un gilet ; t+15 il meurt (abandon) ; t+26 de nouveau 500 $ et un gilet ; t+31 menotté, t+32 arrestation
+	// (CARTE_BANCAIRE), 800 $, un lingot et un gilet ; t+15 il meurt (abandon) ; t+26 de nouveau 500 $ et un gilet ; t+31 menotté, t+32 arrestation
 	// confirmée ; t+44 le policier meurt. Le serveur écrit chaque seconde ce que chacun porte et les sacs au sol.
 	if (Deroule == 12 && Joueurs.Num() >= 2)
 	{
@@ -1838,7 +1838,7 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 		}
 		if (T >= 6.0 && SacV && ArmV && Une(2))
 		{
-			SacV->ServeurChargerEquipement({ TEXT("CROCHETS_1"), TEXT("PANSEMENT"), TEXT("PANSEMENT"), TEXT("PANSEMENT") }, TEXT("BADGE"));
+			SacV->ServeurChargerEquipement({ TEXT("CROCHETS_1"), TEXT("PANSEMENT"), TEXT("PANSEMENT"), TEXT("PANSEMENT") }, TEXT("CARTE_BANCAIRE"));
 			SacV->AjouterArgent(800, true);
 			SacV->RecevoirObjet(TEXT("LINGOT"), 1, 500);
 			ArmV->ServeurEquiperGilet(TEXT("GILET_CIVIL_2"));

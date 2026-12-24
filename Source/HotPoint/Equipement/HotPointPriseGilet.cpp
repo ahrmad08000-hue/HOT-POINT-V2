@@ -1,6 +1,7 @@
 // La prise du gilet de police : voir HotPointPriseGilet.h
 
 #include "Equipement/HotPointPriseGilet.h"
+#include "Sac/HotPointSac.h"
 #include "Player/HotPointATerrePack.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -139,7 +140,7 @@ FString UHotPointPriseGilet::Verifier(const FHotPointCasPriseGilet& Cas, const F
 	{
 		return FString::Printf(TEXT("trop loin (%.0f cm, permis %.0f)"), Cas.DistanceCm, L.PorteeCm + MargeCm);
 	}
-	if (Cas.ArmureDemandeur >= L.ArmureSuffisante)
+	if (Cas.ArmureDemandeur >= L.ArmureSuffisante && !Cas.bCleUtile)
 	{
 		return FString::Printf(TEXT("deja mieux protege (%.0f)"), Cas.ArmureDemandeur);
 	}
@@ -158,6 +159,8 @@ FHotPointCasPriseGilet UHotPointPriseGilet::LireCas(const AActor* Demandeur, con
 	Cas.bDemandeurEnVoiture = UHotPointPackJoueur::VoitureDe(Demandeur) != nullptr;
 	const UHotPointArmure* AD = Demandeur ? Demandeur->FindComponentByClass<UHotPointArmure>() : nullptr;
 	Cas.ArmureDemandeur = AD ? AD->GetArmure() : 0.f;
+	const UHotPointSac* Sac = UHotPointSac::De(Demandeur);
+	Cas.bCleUtile = Sac && !Sac->ACle(TEXT("CLE_MENOTTES")) && Sac->PlaceCle();
 	Cas.bCible = Cible != nullptr && Cible != Demandeur;
 	if (!Cas.bCible)
 	{
@@ -281,6 +284,17 @@ void UHotPointPriseGilet::ServeurAvancer(float Dt)
 		return;
 	}
 	AActor* Cible = CibleEnCours;
+	// T49 : la clé de menottes vient avec, dans le même geste
+	if (UHotPointSac* Sac = UHotPointSac::De(Moi)) { Sac->ServeurRecevoirCle(TEXT("CLE_MENOTTES"), NAME_None); }
+	if (A && A->GetArmure() >= Ligne().ArmureSuffisante)
+	{
+		++NbReussies;
+		UE_LOG(LogHotPoint, Warning, TEXT("GILET : %s, deja protege, ne prend que la cle de menottes de %s"), *Moi->GetName(), *Cible->GetName());
+		CibleEnCours = nullptr;
+		DebutS = 0.0;
+		Ecoule = 0.f;
+		return;
+	}
 	UHotPointArmure* AC = Cible->FindComponentByClass<UHotPointArmure>();
 	if (!A)
 	{
@@ -389,14 +403,17 @@ void UHotPointPriseGilet::TickLocal(float DeltaTime)
 		bDemandeEnvoyee = true;
 		ServeurCommencer(CibleVisee.Get());
 	}
+	const FHotPointCasPriseGilet CasVise = LireCas(Moi, CibleEnCours ? CibleEnCours.Get() : CibleVisee.Get());
+	const TCHAR* Quoi = CasVise.ArmureDemandeur >= L.ArmureSuffisante ? TEXT("E (maintenir) — Prendre la clé de menottes")
+		: (CasVise.bCleUtile ? TEXT("E (maintenir) — Prendre le gilet de police et la clé de menottes") : TEXT("E (maintenir) — Prendre le gilet de police"));
 	if (CibleEnCours)
 	{
-		Invite = TEXT("E (maintenir) — Prendre le gilet de police");
+		Invite = Quoi;
 		InviteAvancee = GetAvancement();
 	}
 	else if (CibleVisee.IsValid())
 	{
-		Invite = TEXT("E (maintenir) — Prendre le gilet de police");
+		Invite = Quoi;
 		InviteAvancee = -1.f;
 	}
 	else

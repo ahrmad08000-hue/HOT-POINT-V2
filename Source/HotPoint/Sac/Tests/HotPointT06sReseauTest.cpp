@@ -1042,7 +1042,7 @@ static void HotPointT06sConstruireReseau(FHotPointT06sEssai& Essai, TArray<FHotP
 		E.Civils.Add(Allie); // suivi seulement
 		E.Verifier(E.InviteS->GetComposantSante()->ServeurRelever(Allie), TEXT("l'invité est relevé par un allié"));
 		UHotPointSac* SacS = E.Sac(E.InviteS.Get());
-		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("BADGE"));
+		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("CARTE_BANCAIRE"));
 		SacS->AjouterArgent(300, true);
 		if (AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(E.InviteS.Get()))
 		{
@@ -1080,7 +1080,7 @@ static void HotPointT06sConstruireReseau(FHotPointT06sEssai& Essai, TArray<FHotP
 			const int32 ArgentAllie = E.Sac(Allie)->GetArgent();
 			E.Verifier(SacS->ServeurPrendre(Allie) && E.Sac(Allie)->GetArgent() == ArgentAllie + 300 && SacS->GetArgent() == 0,
 				TEXT("un voleur lui prend son butin (300 $)"));
-			E.Verifier(SacS->GetContenu().Combien(TEXT("PANSEMENT")) == 1 && SacS->GetContenu().PocheSure.Objet == TEXT("BADGE"),
+			E.Verifier(SacS->GetContenu().Combien(TEXT("PANSEMENT")) == 1 && SacS->GetContenu().PocheSure.Objet == TEXT("CARTE_BANCAIRE"),
 				TEXT("son équipement et sa poche sûre restent sur lui"));
 			// puis il porte de nouveau du butin, et il succombe : l'arrestation est confirmée
 			SacS->AjouterArgent(1000, true);
@@ -1105,7 +1105,7 @@ static void HotPointT06sConstruireReseau(FHotPointT06sEssai& Essai, TArray<FHotP
 		E.Verifier(E.SolPres(E.InviteS->GetActorLocation(), 300.0) == nullptr && SacS->GetContenu().EstVide(), TEXT("rien ne tombe au sol ; son sac est vide"));
 		const APawn* Pion = E.InviteS.Get();
 		const FHotPointContenuSac Garde = E.Sacs()->ReprendrePourJoueur(Pion->GetPlayerState());
-		E.Verifier(Garde.Argent == 0 && Garde.Combien(TEXT("CARTOUCHES")) == 0 && Garde.PocheSure.Objet == TEXT("BADGE"),
+		E.Verifier(Garde.Argent == 0 && Garde.Combien(TEXT("CARTOUCHES")) == 0 && Garde.PocheSure.Objet == TEXT("CARTE_BANCAIRE"),
 			TEXT("il ne garde que sa poche sûre, pour son personnage suivant"));
 		return true;
 	}});
@@ -1732,10 +1732,10 @@ static void HotPointT06sConstruireCycle(FHotPointT06sEssai& Essai, TArray<FHotPo
 		UHotPointSac* SacS = E.Sac(E.InviteS.Get());
 		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("LINGOT"));
 		E.Verifier(SacS->GetContenu().PocheSure.EstVide(), TEXT("un lingot ne va pas dans la poche sûre (du butin)"));
-		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("BADGE"));
+		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("CARTE_BANCAIRE"));
 		SacS->AjouterArgent(500, true);
 		const int32 Perdu = SacS->ServeurFinDePartie();
-		E.Verifier(Perdu == 500 && SacS->GetArgent() == 0 && SacS->GetContenu().Cases.Num() == 0 && SacS->GetContenu().PocheSure.Objet == TEXT("BADGE"),
+		E.Verifier(Perdu == 500 && SacS->GetArgent() == 0 && SacS->GetContenu().Cases.Num() == 0 && SacS->GetContenu().PocheSure.Objet == TEXT("CARTE_BANCAIRE"),
 			TEXT("45:00 : 500 $ et le pansement perdus, le badge de la poche sûre gardé"));
 	}, nullptr});
 
@@ -1753,7 +1753,7 @@ static void HotPointT06sConstruireCycle(FHotPointT06sEssai& Essai, TArray<FHotPo
 			}
 			AHotPointPersonnage* X = Cast<AHotPointPersonnage>(E.Civils.Last().Get());
 			UHotPointSac* SacX = E.Sac(X);
-			SacX->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("BADGE"));
+			SacX->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("CARTE_BANCAIRE"));
 			SacX->AjouterArgent(600, true);
 			E.Point = X->GetActorLocation();
 			E.Civils.Add(X->GetPlayerState());
@@ -1784,7 +1784,7 @@ static void HotPointT06sConstruireCycle(FHotPointT06sEssai& Essai, TArray<FHotPo
 			return false;
 		}
 		AHotPointPersonnage* Y = Cast<AHotPointPersonnage>(E.Civils.Last().Get());
-		E.Verifier(Y && E.Sac(Y) && E.Sac(Y)->GetContenu().PocheSure.Objet == TEXT("BADGE"), TEXT("son personnage suivant retrouve le badge de sa poche sûre (GD §7.3)"));
+		E.Verifier(Y && E.Sac(Y) && E.Sac(Y)->GetContenu().PocheSure.Objet == TEXT("CARTE_BANCAIRE"), TEXT("son personnage suivant retrouve le badge de sa poche sûre (GD §7.3)"));
 		return true;
 	}});
 
@@ -1802,7 +1802,7 @@ static void HotPointT06sConstruireCycle(FHotPointT06sEssai& Essai, TArray<FHotPo
 			}
 			AHotPointPersonnage* X = Cast<AHotPointPersonnage>(E.Civils.Last().Get());
 			UHotPointSac* SacX = E.Sac(X);
-			SacX->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("BADGE"));
+			SacX->ServeurChargerEquipement({ TEXT("PANSEMENT") }, TEXT("CARTE_BANCAIRE"));
 			SacX->AjouterArgent(2000, true);
 			E.Point = X->GetActorLocation();
 			E.ScellesAvant = E.Sacs()->GetScelles().Num();
@@ -1838,7 +1838,7 @@ static void HotPointT06sConstruireCycle(FHotPointT06sEssai& Essai, TArray<FHotPo
 		}
 		AHotPointPersonnage* Y = Cast<AHotPointPersonnage>(E.Civils.Last().Get());
 		const UHotPointSac* SacY = Y ? E.Sac(Y) : nullptr;
-		E.Verifier(SacY && SacY->GetArgent() == 0 && SacY->GetContenu().PocheSure.Objet == TEXT("BADGE") && SacY->GetContenu().Combien(TEXT("CROCHETS_1")) == 1,
+		E.Verifier(SacY && SacY->GetArgent() == 0 && SacY->GetContenu().PocheSure.Objet == TEXT("CARTE_BANCAIRE") && SacY->GetContenu().Combien(TEXT("CROCHETS_1")) == 1,
 			TEXT("au QG, son personnage suivant a son kit et le badge de sa poche sûre, aucun argent"));
 		E.Verifier(E.SolPres(E.Point, 300.0) == nullptr, TEXT("le corps disparu n'a rien laissé au sol"));
 		return true;
@@ -2014,12 +2014,12 @@ static void HotPointT06sConstruireCycle(FHotPointT06sEssai& Essai, TArray<FHotPo
 			E.Test->AddError(TEXT("Pas de sous-système Forces"));
 			return;
 		}
-		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT"), TEXT("CROCHETS_1") }, TEXT("BADGE"));
+		SacS->ServeurChargerEquipement({ TEXT("PANSEMENT"), TEXT("CROCHETS_1") }, TEXT("CARTE_BANCAIRE"));
 		SacS->AjouterArgent(800, true);
 		SacS->RecevoirObjet(TEXT("MONTRE"), 1, 150);
 		E.Point = E.InviteS->GetActorLocation();
 		HotPointT06sReseau::DiffuserMilitaires(*Forces, E.InviteS->GetPlayerState(), E.InviteS.Get(), E.Hote.Get());
-		E.Verifier(SacS->GetArgent() == 0 && SacS->GetContenu().Cases.Num() == 0 && SacS->GetContenu().PocheSure.Objet == TEXT("BADGE"),
+		E.Verifier(SacS->GetArgent() == 0 && SacS->GetContenu().Cases.Num() == 0 && SacS->GetContenu().PocheSure.Objet == TEXT("CARTE_BANCAIRE"),
 			TEXT("800 $, la montre, le pansement et les crochets saisis ; le badge de la poche sûre gardé"));
 		const TArray<FHotPointScelle>& Scelles = E.Sacs()->GetScelles();
 		E.Verifier(Scelles.Num() == E.ScellesAvant + 1 && Scelles.Last().Raison == TEXT("MILITAIRES") && Scelles.Last().Valeur == 950,
