@@ -224,6 +224,75 @@ def matiere(tex):
     return m
 
 
+def matiere_parquet(tex):
+    """Lames de chene verni au format reel, quelle que soit la taille de la salle."""
+    nom = "M_FAC_Parquet"
+    chemin = DOSSIER + "/" + nom
+    m = EAL.load_asset(chemin) if EAL.does_asset_exist(chemin) else OUTILS.create_asset(
+        nom, DOSSIER, unreal.Material, unreal.MaterialFactoryNew())
+    MEL.delete_all_material_expressions(m)
+    code = r"""
+float2 p = Pos.xy;
+float2 uv = p / float2(155.0, 17.5);
+float rangee = floor(uv.y);
+uv.x += frac(rangee * 0.618034);
+float2 id = floor(uv);
+float hasard = frac(sin(dot(fmod(id, 4096.0),float2(12.9898,78.233)))*43758.5453);
+float2 local = frac(uv);
+float2 e = local - 0.5;
+float2 dist = (0.5-abs(e))*float2(155.0,17.5);
+float2 empreinte = max(fwidth(p),0.015);
+float2 joint = 1.0-smoothstep(float2(0,0),0.16+empreinte,dist);
+joint *= saturate(0.26/empreinte);
+float2 biseau = sign(e)*joint;
+float bord = max(joint.x,joint.y);
+// Le veinage change de phase a chaque lame. Les derivees restent continues aux joints.
+float2 bois = p/float2(235.0,32.0);
+float2 coord = bois + float2(hasard,hasard*7.0);
+float3 grain = Texture2DSampleGrad(Grain,GrainSampler,coord,ddx(bois),ddy(bois)).rgb;
+float onde = sin(6.2831853*(local.y*13.0 + grain.b*1.35 + hasard*2.7 + 0.24*sin(9.0*local.x)));
+float fil = onde*(1.0-smoothstep(0.18,0.82,empreinte.y));
+float3 chene = lerp(float3(0.20,0.102,0.051), float3(0.36,0.208,0.112),hasard);
+chene *= (0.75+0.47*grain.r+0.052*fil)*(1.0-0.60*bord);
+Rug = saturate(0.28+0.105*hasard+0.08*(grain.b-0.5)+0.30*bord);
+Normale = normalize(float3(0.16*biseau + float2(0.012,0.035)*(grain.rg-0.5),1.0));
+return chene;
+"""
+    noeud = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -400, 0)
+    noeud.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    sorties = []
+    for nom_sortie, ty in (("Rug", unreal.CustomMaterialOutputType.CMOT_FLOAT1), ("Normale", unreal.CustomMaterialOutputType.CMOT_FLOAT3)):
+        sortie = unreal.CustomOutput()
+        sortie.set_editor_property("output_name", nom_sortie)
+        sortie.set_editor_property("output_type", ty)
+        sorties.append(sortie)
+    noeud.set_editor_property("additional_outputs", sorties)
+    entrees = []
+    for nom_entree in ("Pos", "Grain"):
+        entree = unreal.CustomInput()
+        entree.set_editor_property("input_name", nom_entree)
+        entrees.append(entree)
+    noeud.set_editor_property("inputs", entrees)
+    noeud.set_editor_property("code", code)
+    grain = MEL.create_material_expression(m, unreal.MaterialExpressionTextureObject, -850, 150)
+    grain.set_editor_property("texture", tex)
+    grain.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    position = MEL.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -850, 0)
+    prop = unreal.MaterialProperty
+    liens = [MEL.connect_material_expressions(grain, "", noeud, "Grain"),
+             MEL.connect_material_expressions(position, "", noeud, "Pos"),
+             MEL.connect_material_property(noeud, "", prop.MP_BASE_COLOR),
+             MEL.connect_material_property(noeud, "Rug", prop.MP_ROUGHNESS),
+             MEL.connect_material_property(noeud, "Normale", prop.MP_NORMAL)]
+    m.set_editor_property("used_with_instanced_static_meshes", True)
+    m.set_editor_property("used_with_nanite", True)
+    m.set_editor_property("tangent_space_normal", False)
+    erreurs = MEL.recompile_material(m)
+    if not all(liens) or erreurs or not EAL.save_loaded_asset(m, False):
+        raise RuntimeError(f"Parquet : {liens} {erreurs}")
+    return m
+
+
 def matiere_vitre():
     """M_FAC_Vitre : le verre transparent des devantures (on voit la boutique), plus opaque et plus brillant de biais (Fresnel) ;
     il reflète le ciel. Translucide : pas de Nanite pour ses pièces (4 à 7 carrés par immeuble)."""
@@ -494,8 +563,10 @@ def main():
     mat = matiere(tex)
     maillages, boites = {}, {}
     verre = matiere_vitre()
+    parquet = matiere_parquet(tex)
+    special = {"SM_FAC_Vitre.fbx": verre, "SM_FAC_Int_Sol.fbx": parquet}
     for chemin in sorted(glob.glob(os.path.join(FBX, "SM_FAC_*.fbx"))):
-        sm, boite = importer_piece(chemin, verre if chemin.endswith("SM_FAC_Vitre.fbx") else mat)
+        sm, boite = importer_piece(chemin, special.get(os.path.basename(chemin), mat))
         court = sm.get_name()[len("SM_FAC_"):]
         maillages[court], boites[court] = sm, boite
     bilan["boites_cm"] = boites

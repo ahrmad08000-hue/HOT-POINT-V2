@@ -22,12 +22,23 @@ float a = c.a * dedans * saturate(Presence) * smoothstep(-0.5, 2.5, el);
 // le bleu peint : du clair à l'horizon au profond en haut ; plus clair et plus chaud vers le soleil
 float3 bleu = lerp(Horizon.rgb, Zenith.rgb, pow(saturate(el / 62.0), 0.55));
 float s = saturate(dot(d, normalize(Soleil.xyz)));
-bleu += float3(1.0, 0.72, 0.42) * (0.30 * pow(s, 6.0) + 0.5 * pow(s, 60.0)) * Horizon.b;
+// Couronne diffuse dans la brume du soir et disque attenue sous la pluie.
+// Transmission est la transmission du ciel, calculee avec la meteo de la partie.
+float direct = saturate(Transmission);
+float bas = 1.0 - smoothstep(0.02, 0.68, Soleil.z);
+float3 ambre = lerp(float3(1.0, 0.91, 0.81), float3(1.0, 0.56, 0.29), bas);
+float horizon = 1.0 - smoothstep(0.0, 23.0, el);
+bleu += ambre * direct * (bas * horizon * (0.12 + 0.44*pow(s, 3.0)) + 0.38*pow(s, 7.0) + 0.84*pow(s, 72.0));
 float ab = saturate(Bleu) * smoothstep(-2.0, 1.0, el);
-bleu += float3(1.0, 0.86, 0.62) * (7.0 * smoothstep(0.99955, 0.99975, s) + 0.9 * pow(s, 900.0)) * Horizon.b;      // le disque du soleil et sa couronne
+bleu += ambre * direct * (16.0 * smoothstep(0.99993, 0.999976, s) + 2.1 * pow(s, 1250.0));
+// La couronne est chaude, le dessous des nuages tire vers la pervenche.
+float volume = dot(c.rgb,float3(0.28,0.57,0.15));
 float3 nuage = c.rgb * Teinte.rgb;
+float3 relief = lerp(float3(0.64,0.65,1.22),float3(1.13,1.06,0.99),smoothstep(0.18,0.68,volume));
+nuage *= lerp(float3(1,1,1),relief,direct);
 nuage = lerp(lerp(nuage, Horizon.rgb * 1.15, 0.28), nuage, smoothstep(0.0, 14.0, el));      // l'air voile les nuages lointains
-nuage += c.rgb * float3(1.0, 0.75, 0.45) * 0.5 * pow(s, 8.0) * Teinte.r;
+float bord = 4.0*c.a*(1.0-c.a);
+nuage += (c.rgb + 0.42*bord) * ambre * (0.23 + 0.90*bas) * pow(s, 5.0) * direct;
 Alpha = a + ab * (1.0 - a);
 return (nuage * a + bleu * ab * (1.0 - a)) / max(Alpha, 1e-4);
 """
@@ -45,7 +56,7 @@ o.set_editor_property("output_name", "Alpha")
 o.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
 c.set_editor_property("additional_outputs", [o])
 L = []
-for n in ("Pos", "Cam", "Tex", "Teinte", "Presence", "Decalage", "Bleu", "Horizon", "Zenith", "Soleil"):
+for n in ("Pos", "Cam", "Tex", "Teinte", "Presence", "Decalage", "Bleu", "Horizon", "Zenith", "Soleil", "Transmission"):
     e = unreal.CustomInput()
     e.set_editor_property("input_name", n)
     L.append(e)
@@ -65,7 +76,10 @@ q = M.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -8
 q.set_editor_property("parameter_name", "Decalage")
 b = M.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -800, 650)
 b.set_editor_property("parameter_name", "Bleu")
-extra = [M.connect_material_expressions(b, "", c, "Bleu")]
+soleil_direct = M.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -800, 1500)
+soleil_direct.set_editor_property("parameter_name", "Transmission")
+soleil_direct.set_editor_property("default_value", 1.0)
+extra = [M.connect_material_expressions(b, "", c, "Bleu"), M.connect_material_expressions(soleil_direct, "", c, "Transmission")]
 for k, (n, val) in enumerate((("Horizon", (0.42, 0.68, 1.05)), ("Zenith", (0.05, 0.20, 0.78)), ("Soleil", (0.5, 0.5, 0.5)))):
     w = M.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -800, 750 + 200 * k)
     w.set_editor_property("parameter_name", n)

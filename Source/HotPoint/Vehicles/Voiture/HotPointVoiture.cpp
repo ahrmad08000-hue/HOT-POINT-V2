@@ -29,10 +29,13 @@
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Styling/CoreStyle.h"
-#include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SBox.h"
-#include "Widgets/Text/STextBlock.h"
+#include "Widgets/SLeafWidget.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Fonts/FontMeasure.h"
+#include "Rendering/DrawElements.h"
+#include "Player/HotPointJoueurPack.h"
 #include "Components/BoxComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -2406,6 +2409,88 @@ void AHotPointVoiture::MettreAJourSon(float Delta)
 	}
 }
 
+namespace HotPointInstruments
+{
+	/** Affichage local, sans interpolation de la vitesse ni de la réserve répliquée. */
+	class SCompteur final : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SCompteur) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&, AHotPointVoiture* Source)
+		{
+			Voiture = Source;
+			SetVisibility(EVisibility::HitTestInvisible);
+			ForceVolatile(true);
+		}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Sortie,
+			int32 Couche, const FWidgetStyle&, bool) const override
+		{
+			const AHotPointVoiture* V = Voiture.Get();
+			if (!V) return Couche;
+			const FHotPointTableauVoiture& B = V->GetTableau();
+			const FVector2f T = Geo.GetLocalSize();
+			const FVector2f Marge = T * (HotPointReglages::MargeEcran() / 100.f);
+			const float S = (T.Y - 2.f * Marge.Y) / 900.f * HotPointReglages::TailleInterface() / 100.f;
+			const FVector2f Base = T - Marge - FVector2f(334.f, 196.f) * S;
+			const FLinearColor Fond = FLinearColor::FromSRGBColor(FColor(7, 18, 33, 224));
+			const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(255, 195, 43));
+			const FLinearColor Glace = FLinearColor::FromSRGBColor(FColor(87, 238, 222));
+			const FLinearColor Blanc = FLinearColor::White;
+			const FLinearColor Froid(0.61f, 0.73f, 0.81f);
+			const FLinearColor Cuve(0.061f, 0.098f, 0.138f);
+			const FSlateRoundedBoxBrush Plat(Blanc, 1.5f * S);
+			auto Bloc = [&](float X, float Y, float L, float H, const FLinearColor& Teinte)
+			{
+				if (L <= 0.f) return;
+				// Le décalage suit la même pente pour toutes les bandes.
+				const FVector2f Ancre = Base + FVector2f(X + (81.f - Y - H * 0.5f) * 0.105f, Y) * S;
+				FSlateDrawElement::MakeBox(Sortie, ++Couche, Geo.ToPaintGeometry(FVector2f(L, H) * S, FSlateLayoutTransform(Ancre),
+					FSlateRenderTransform(FShear2D(-0.105f, 0.f)), FVector2f(0.5f, 0.5f)), &Plat, ESlateDrawEffect::None, Teinte);
+			};
+			const auto Mesure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+			auto Inscrire = [&](const FString& Mot, float X, float Y, float Taille, const FLinearColor& Teinte, float Align = 0.f)
+			{
+				const auto Police = FCoreStyle::GetDefaultFontStyle("BoldItalic", FMath::Max(7, FMath::RoundToInt(Taille * S * 0.75f)));
+				const FVector2f Dims(Mesure->Measure(Mot, Police));
+				const FVector2f Place = Base + FVector2f(X, Y) * S - FVector2f(Dims.X * Align, Dims.Y * 0.5f);
+				FSlateDrawElement::MakeText(Sortie, ++Couche, Geo.ToPaintGeometry(Dims, FSlateLayoutTransform(Place)), Mot, Police, ESlateDrawEffect::None, Teinte);
+			};
+			Bloc(0, 0, 298, 164, Fond);
+			Bloc(294, 0, 4, 164, B.bTurbo ? Glace : Or);
+			const float Regime = FMath::Clamp(B.Regime / FMath::Max(1.f, V->GetRegimeLimite()), 0.f, 1.f);
+			for (int32 I = 0; I < 20; ++I)
+			{
+				const FLinearColor Plein = I >= 17 ? FLinearColor(1.f, 0.105f, 0.04f) : (B.bTurbo ? Glace : Or);
+				Bloc(18.f + I * 13.f, 12, 10.5f, 5, I + 0.5f <= Regime * 20.f ? Plein : Cuve);
+			}
+			const int32 Vitesse = FMath::RoundToInt(FMath::Abs(V->GetVitesseKmh()));
+			Inscrire(FString::FromInt(Vitesse), 175, 64, 86, Blanc, 1.f);
+			const FString Rapport = B.Rapport < 0 ? TEXT("R") : (B.Rapport == 0 ? TEXT("N") : FString::FromInt(B.Rapport));
+			Inscrire(Rapport, 245, 47, 36, Or, 0.5f);
+			Inscrire(TEXT("KM/H"), 245, 85, 20, Froid, 0.5f);
+			Inscrire(B.bTurbo ? TEXT("NITRO  •  ACTIVE") : TEXT("NITRO  /  MAJ"), 17, 119, 18, Glace);
+			Inscrire(FString::Printf(TEXT("%d %%"), int32(B.Nitro)), 269, 119, 19, Blanc, 1.f);
+			Bloc(18, 137, 258, 10, Cuve);
+			Bloc(18, 137, 258 * FMath::Clamp(B.Nitro / 100.f, 0.f, 1.f), 10, Glace);
+			if (V->GetModeConduite() == EHotPointModeConduite::Pack && (B.Derive > 0 || B.DeriveTotale > 0))
+			{
+				Bloc(0, -42, 298, 36, Fond);
+				Inscrire(FString::Printf(TEXT("%d ×%.1f   /   TOTAL %d"), B.Derive, B.Multiplicateur * 0.1f, B.DeriveTotale), 160, -24, 17, Or, 0.5f);
+			}
+			return Couche;
+		}
+	private:
+		TWeakObjectPtr<AHotPointVoiture> Voiture;
+	};
+}
+
+TSharedRef<SWidget> AHotPointVoiture::CreerCompteur()
+{
+	return SNew(HotPointInstruments::SCompteur, this);
+}
+
 void AHotPointVoiture::MettreAJourEcran(bool bVoulu)
 {
 	if (!bVoulu)
@@ -2431,16 +2516,7 @@ void AHotPointVoiture::MettreAJourEcran(bool bVoulu)
 	{
 		return;
 	}
-	// en bas à droite, comme un compteur
-	const TWeakObjectPtr<AHotPointVoiture> Faible(this);
-	EcranTableau = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 32.f, 32.f)).Visibility(EVisibility::HitTestInvisible)
-		[
-			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.55f)).Padding(FMargin(16.f, 8.f))
-			[
-				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 18)).Justification(ETextJustify::Right)
-					.Text_Lambda([Faible]() { return Faible.IsValid() ? FText::FromString(Faible->TexteTableauBord()) : FText::GetEmpty(); })
-			]
-		];
+	EcranTableau = CreerCompteur();
 	Local->ViewportClient->AddViewportWidgetContent(EcranTableau.ToSharedRef(), 400);
 	VueTableau = Local->ViewportClient;
 }
@@ -2484,6 +2560,58 @@ void AHotPointVoiture::SuivreBraquageCopie(float EmpattementCm, float BraquageMa
 	}
 }
 
+void AHotPointVoiture::EclairerRoute(bool bAllume, bool bFrein)
+{
+	if (!bAllume && EclairageRoute.IsEmpty()) return;
+	if (bAllume && EclairageRoute.IsEmpty())
+	{
+		for (int32 I = 0; I < 4; ++I)
+		{
+			const bool bArriere = I >= 2;
+			USpotLightComponent* Feu = NewObject<USpotLightComponent>(this);
+			Feu->SetupAttachment(Corps);
+			Feu->SetMobility(EComponentMobility::Movable);
+			Feu->SetCastShadows(false);
+			Feu->ShadowResolutionScale = 0.5f;
+			Feu->SetIntensityUnits(ELightUnits::Candelas);
+			Feu->SetInnerConeAngle(bArriere ? 23.f : 9.f);
+			Feu->SetOuterConeAngle(bArriere ? 46.f : 23.f);
+			Feu->SetSourceRadius(bArriere ? 12.f : 9.f);
+			Feu->SetLightColor(bArriere ? FLinearColor(1.f, 0.016f, 0.005f) : FLinearColor(1.f, 0.93f, 0.82f));
+			Feu->SetAttenuationRadius(bArriere ? 320.f : 3400.f);
+			Feu->SetMaxDrawDistance(bArriere ? 3500.f : 7500.f);
+			Feu->SetMaxDistanceFadeRange(1400.f);
+			Feu->SetVolumetricScatteringIntensity(0.f);
+			Feu->SetIndirectLightingIntensity(0.f);
+			Feu->SetRelativeRotation(bArriere ? FRotator(-35, 180, 0) : FRotator(-5, I ? 6 : -6, 0));
+			Feu->SetIntensity(bArriere ? 0.8f : 165.f);
+			Feu->RegisterComponent();
+			EclairageRoute.Add(Feu);
+		}
+	}
+	// Les optiques suivent la boîte de chaque modèle, même si la caméra masque sa carrosserie.
+	if (bAllume)
+	{
+		const double Z = GetSolSousCentreLocal().Z + 67.0;
+		// Dégager les pare-chocs qui dépassent la boîte de collision.
+		const double X = DemiBoiteCm.X + 32.0;
+		const double Y = DemiBoiteCm.Y * 0.73;
+		const bool bOmbres = IsLocallyControlled() && IsPlayerControlled();
+		for (int32 I = 0; I < 2; ++I)
+		{
+			const double Cote = I ? Y : -Y;
+			EclairageRoute[I]->SetRelativeLocation(FVector(X, Cote, Z));
+			EclairageRoute[I]->SetCastShadows(bOmbres);
+			EclairageRoute[2 + I]->SetRelativeLocation(FVector(-X, Cote, Z));
+			EclairageRoute[2 + I]->SetIntensity(bFrein ? 3.2f : 0.8f);
+		}
+	}
+	for (USpotLightComponent* Feu : EclairageRoute)
+	{
+		if (Feu->GetVisibleFlag() != bAllume) Feu->SetVisibility(bAllume);
+	}
+}
+
 void AHotPointVoiture::MettreAJourVisuel(float Delta)
 {
 	using namespace HotPointVoitureForme;
@@ -2518,7 +2646,7 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 	// les centres des roues posés à l'écran (repère du corps), pour la voiture détaillée ; sa vitesse d'avance
 	FVector CentresRoues[4];
 	const double VitesseAvance = FVector::DotProduct(GetVelocity(), GetActorForwardVector());
-	// E10 : phares la nuit (heure du ciel ; nuit avant 7 h et après 20 h 30, comme la circulation), feux stop quand la voiture ralentit
+	// E10 : phares en marche la nuit ou sous la pluie, feux stop quand la voiture ralentit
 	// de plus de 2,5 m/s² au-dessus de 2 m/s (gardés 0,3 s) : déduits sur chaque machine de l'état déjà répliqué, rien de neuf au réseau
 	if (Visuel3D && Delta > 0.f)
 	{
@@ -2537,12 +2665,14 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 			if (const AHotPointCiel* Ciel = CielVu.Get())
 			{
 				const float Heure = Ciel->HeureActuelle();
-				bNuitVue = Heure < 7.f || Heure > 20.5f;
+				bNuitVue = Heure < 7.f || Heure > 20.5f || Ciel->MeteoActuelle().Pluie > 0.35f;
 			}
 		}
 		const double Deceleration = (VitesseAvancePrecedente - VitesseAvance) / Delta;
 		FreinTenuS = (Deceleration > 250.0 && FMath::Abs(VitesseAvance) > 200.0) ? 0.3f : FMath::Max(0.f, FreinTenuS - Delta);
-		Visuel3D->DefinirPhares(bNuitVue, FreinTenuS > 0.f);
+		const bool bEnMarche = !bMoteurCasse && (Conducteur || GetController() || bPiloteAuto);
+		Visuel3D->DefinirPhares(bNuitVue && bEnMarche, FreinTenuS > 0.f);
+		EclairerRoute(bNuitVue && bEnMarche, FreinTenuS > 0.f);
 		Visuel3D->DefinirFeux(GyropharesVoulus(), false);
 	}
 	VitesseAvancePrecedente = VitesseAvance;

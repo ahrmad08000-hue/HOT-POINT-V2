@@ -13,10 +13,8 @@
 
 #include "AudioDevice.h"
 #include "Components/AudioComponent.h"
-#include "Components/SkyLightComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/Engine.h"
-#include "Engine/SkyLight.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -353,7 +351,7 @@ void UHotPointAmbiance::LireTemps(HotPointAmbiance::FEtat& E) const
 		E.Heure = C->HeureActuelle();
 		const FHotPointMeteo M = C->MeteoActuelle();
 		E.Pluie = FMath::Clamp(M.Pluie, 0.f, 1.f);
-		E.Humidite = FMath::Clamp(M.Humidite, 0.f, 1.f);
+		E.Humidite = C->GetHumiditeSol();
 		E.Eclairs = FMath::Clamp(M.Eclairs, 0.f, 1.f);
 		E.Nuages = FMath::Clamp((M.Nuages + 0.15f) / 0.95f, 0.f, 1.f);   // Meteo.csv : -0,15 (soleil) à 0,8 (orage)
 		E.Brume = M.Brume;
@@ -825,30 +823,26 @@ void UHotPointAmbiance::MettreAJourTonnerre(float Dt)
 		return;
 	}
 	const HotPointAmbiance::FCouche& C = Couches[V->Index];
-	// l'éclair vu : la lumière du ciel saute au-dessus de ce que donne l'heure (AHotPointCiel::Appliquer : + 3 × flash) ;
-	// sans ciel lisible (essais, autre carte), des éclairs au rythme du ciel (6 à 18 s) pendant l'orage
+	// Un numéro par éclair local : aucun seuil de lumière qui se déclenche au soleil,
+	// et aucun flash perdu entre deux mises à jour de l'ambiance.
 	bool bEclair = false;
 	const AHotPointCiel* LeCiel = Ciel.Get();
-	const USkyLightComponent* Lumiere = (LeCiel && LeCiel->LumiereCiel) ? LeCiel->LumiereCiel->GetLightComponent() : nullptr;
-	if (HeureForcee < 0.f && Lumiere)
+	if (HeureForcee < 0.f && LeCiel)
 	{
-		float Elevation = 0.f, Azimut = 0.f;
-		AHotPointCiel::PositionSoleil(Etat.Heure, Elevation, Azimut);
-		const float Jour = FMath::SmoothStep(-4.f, 6.f, Elevation);
-		const float Base = FMath::Lerp(LeCiel->CielNuit, 1.25f, Jour) * LeCiel->MeteoActuelle().Ciel;
-		bEclair = Lumiere->Intensity > Base + 1.5f;
+		const uint32 Numero = LeCiel->GetNumeroEclair();
+		bEclair = Numero != 0 && Numero != DernierEclair && Etat.Eclairs > 0.5f;
+		DernierEclair = Numero;
 	}
 	else if (Etat.Eclairs > 0.5f && Horloge >= ProchainEclairSimule)
 	{
 		bEclair = true;
 		ProchainEclairSimule = Horloge + Hasard.FRandRange(6.f, 18.f);
 	}
-	if (bEclair && !bEclairPrecedent)
+	if (bEclair)
 	{
 		const float U = FMath::Pow(Hasard.FRand(), 0.8f);
 		SimulerEclair(FMath::Lerp(Reglages.TonnerreDistanceMinM, Reglages.TonnerreDistanceMaxM, U));
 	}
-	bEclairPrecedent = bEclair;
 	for (int32 k = Tonnerres.Num() - 1; k >= 0; --k)
 	{
 		if (Horloge < Tonnerres[k].Quand)

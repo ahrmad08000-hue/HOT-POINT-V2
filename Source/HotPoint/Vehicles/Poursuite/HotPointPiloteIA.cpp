@@ -302,6 +302,12 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Decider(const AHotPointVoiture& Moi, 
 
 	bDemiTour = false;
 	Touches = Comportement == EComportement::Poursuivre ? Poursuivre(Moi, Vue, Conduite, Ici, Maintenant) : Fuir(Moi, Vue, Conduite, Ici, Maintenant);
+	// Simuler le relâchement après épuisement, même si la cible reste loin.
+	// Attendre une réserve utile avant une nouvelle poussée, sans écourter celle en cours.
+	if (Touches.bNitro && !Moi.GetTableau().bTurbo && Moi.GetTurbo01() < 0.30f)
+	{
+		Touches.bNitro = false;
+	}
 	// encore lancée en arrière (après une marche arrière, un choc) : les roues braquées la tournent dans l'autre sens (la rotation suit
 	// le signe de la vitesse) ; le volant inversé la tourne du côté voulu jusqu'à ce qu'elle reparte en avant
 	if (Moi.GetVitesseKmh() < -CoinceKmh)

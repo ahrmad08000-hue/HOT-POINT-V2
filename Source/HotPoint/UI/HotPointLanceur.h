@@ -6,8 +6,7 @@
 //   3. une touche : JOUER, RÉGLAGES, QUITTER (flèches, Entrée, souris).
 // Le monde de jeu se charge DERRIÈRE l'écran (rien n'attend le titre ; il est posé dès que le joueur local existe).
 // Seulement dans le vrai lanceur (Tools\Jouer.bat passe -Titre) : jamais sur un serveur, dans un essai automatique ni dans les outils.
-// Pas encore : la cinématique d'ouverture du 1er lancement et la musique du titre (chef, P4) ; le jeu s'ouvre encore sur la ville,
-// pas sur le salon (lot 06).
+// Le thème du titre continue dans le salon (UHotPointBandeSon).
 // L'image n'est pas dans le dépôt (quota des gros fichiers de GitHub dépassé) : elle est lue sur le disque, Data/Images/TITRE.png ;
 // absente, un fond dessiné (crépuscule) la remplace.
 
@@ -57,6 +56,7 @@ struct HOTPOINT_API FHotPointLanceurEtat
 	bool Touche();
 	/** Flèche haut (-1) ou bas (+1) dans le menu, en boucle */
 	void Deplacer(int32 Sens);
+	void RetourTitre();
 	/** Entrée sur le choix tenu ; rend le choix (Jouer : l'étape passe à Fini) */
 	EHotPointChoixLanceur Valider();
 
@@ -87,6 +87,9 @@ public:
 	void SurTouche();
 	void SurDeplacer(int32 Sens);
 	void SurValider();
+	void SurRetour();
+	bool UtiliseManette() const { return bManette; }
+	void IndiquerManette(bool bActive) { bManette = bActive; }
 	void SurSurvol(int32 Choix);
 
 	/** Pose l'écran tout de suite (commande HotPoint.Lanceur.Ouvrir : contrôles sans fenêtre) */
@@ -99,6 +102,7 @@ private:
 	void PrendreLaMain();
 	void Appliquer(EHotPointChoixLanceur Choix);
 
+	bool bManette = false;
 	FHotPointLanceurEtat Etat;
 	TSharedPtr<SWidget> Ecran;
 	FTSTicker::FDelegateHandle Tictac;

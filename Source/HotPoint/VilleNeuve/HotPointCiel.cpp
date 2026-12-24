@@ -7,6 +7,9 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Engine/DirectionalLight.h"
@@ -51,8 +54,8 @@ static TAutoConsoleVariable<int32> CVarGoodSky(TEXT("HotPoint.Ciel.GoodSky"), 2,
 static const TCHAR* CheminGoodSky = TEXT("/Game/GoodSkyV3/Blueprints/BP_GoodSkyV3.BP_GoodSkyV3_C");
 // rendu cartoon (S15, 13/11, consigne §16) : post-traitement /Game/HotPoint/Style/MI_PP_Toon (lumière en 3 tons doux, trait fin) posé
 // dans l'enveloppe de la carte de chaque machine qui dessine ; 0 = rendu normal ; changeable en pleine partie
-static TAutoConsoleVariable<int32> CVarToon(TEXT("HotPoint.Rendu.Toon"), 0,
-	TEXT("Rendu cartoon : 0 = normal, 1 = léger, 2 = moyen, 3 = fort (post-traitement MI_PP_Toon* et textures aplaties)"));
+static TAutoConsoleVariable<int32> CVarToon(TEXT("HotPoint.Rendu.Toon"), 2,
+	TEXT("Rendu cartoon : 0 = normal, 1 = léger, 2 = moyen, 3 = fort (ombres colorées et silhouettes)"));
 static const TCHAR* CheminsToon[] = { TEXT(""), TEXT("/Game/HotPoint/Style/MI_PP_Toon.MI_PP_Toon"),
 	TEXT("/Game/HotPoint/Style/MI_PP_Toon_Moyen.MI_PP_Toon_Moyen"), TEXT("/Game/HotPoint/Style/MI_PP_Toon_Fort.MI_PP_Toon_Fort") };
 // la lumière des 8 images du créateur (S15, 13/11 au soir ; STYLE.md §1, consigne §17-§18) : fin d'après-midi dorée, soleil chaud
@@ -67,6 +70,10 @@ static TAutoConsoleVariable<float> CVarHeureDepart(TEXT("HotPoint.Ciel.HeureDepa
 // orangée ; on règle en jeu, plusieurs versions dans un même lancement, sans recompiler)
 namespace HotPointLumiere
 {
+	static TAutoConsoleVariable<float> ApresPluie(TEXT("HotPoint.Lumiere.ApresPluie"), 0.96f,
+		TEXT("Eau restant au sol au lancement (0 : sec). Sans incidence sur la conduite."));
+	static TAutoConsoleVariable<float> Rue(TEXT("HotPoint.Lumiere.Rue"), 1.f, TEXT("Éclairage des lampadaires (0 : disques au sol, 1 : normal)"));
+	static TAutoConsoleVariable<int32> Relief(TEXT("HotPoint.Lumiere.Relief"), 1, TEXT("Éclairage adaptatif de la ville (0 : sans correction adaptative)"));
 	static TAutoConsoleVariable<float> Saturation(TEXT("HotPoint.Lumiere.Saturation"), 1.08f, TEXT("Saturation de l'image (1 = neutre)"));
 	static TAutoConsoleVariable<float> Contraste(TEXT("HotPoint.Lumiere.Contraste"), 1.03f, TEXT("Contraste (1 = neutre)"));
 	static TAutoConsoleVariable<float> OmbresViolet(TEXT("HotPoint.Lumiere.OmbresViolet"), 0.06f, TEXT("Ombres tirées vers le violet (0 = neutre)"));
@@ -87,10 +94,6 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<float> DecalageCiel(TEXT("HotPoint.Lumiere.DecalageCiel"), -1.5f,
 		TEXT("Heures ajoutées à l'heure envoyée à Good SKY (négatif : ciel encore bleu quand le soleil est déjà bas)"));
 }
-// textures aplaties par niveau (moins de grain photo sur le bitume et les murs ; Engine/Private/Texture2D.cpp l.81)
-// 13/11 14 h 50 : ramené à 0 : l'aplatissement floutait aussi les masques de découpe des feuilles (arbres nus en 1600 x 900)
-static const float BiaisTexturesToon[] = { 0.f, 0.f, 0.f, 0.f };
-
 namespace HotPointGoodSky
 {
 	/** Appelle la fonction Nom de l'objet si elle existe ; Valeur va dans son premier paramètre d'entrée (nombre, octet ou
@@ -344,6 +347,7 @@ void AHotPointCiel::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(AHotPointCiel, DebutTransition);
 	DOREPLIFETIME(AHotPointCiel, ProchainChangement);
 	DOREPLIFETIME(AHotPointCiel, DureeTransition);
+	DOREPLIFETIME(AHotPointCiel, EauDepart);
 }
 
 double AHotPointCiel::Maintenant() const
@@ -415,6 +419,7 @@ void AHotPointCiel::RetirerHorloge()
 
 void AHotPointCiel::EndPlay(const EEndPlayReason::Type Raison)
 {
+	MasquerHalos(false);
 	RetirerHorloge();
 	if (GoodSky)
 	{
@@ -439,6 +444,21 @@ FHotPointMeteo AHotPointCiel::MeteoActuelle() const
 void AHotPointCiel::BeginPlay()
 {
 	Super::BeginPlay();
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		RepererLanternes();
+		if (Soleil)
+		{
+			if (UDirectionalLightComponent* L = Soleil->FindComponentByClass<UDirectionalLightComponent>())
+			{
+				// Ombres de contact sur 12 cm, indépendantes du champ de vision.
+				L->ContactShadowLengthInWS = true;
+				L->ContactShadowLength = 12.f;
+				L->ContactShadowCastingIntensity = 0.65f;
+				L->MarkRenderStateDirty();
+			}
+		}
+	}
 	PoserHorloge();
 	PoserGoodSky();
 	PoserNuagesPeints();
@@ -454,6 +474,7 @@ void AHotPointCiel::BeginPlay()
 	}
 	if (HasAuthority())
 	{
+		EauDepart = FMath::Clamp(HotPointLumiere::ApresPluie.GetValueOnGameThread(), 0.f, 1.f);
 		const float HeureVoulue = CVarHeureDepart.GetValueOnGameThread();
 		HeureReference = HeureVoulue >= 0.f ? FMath::Fmod(HeureVoulue, 24.f) : HeureDeDepart;
 		TempsReference = Maintenant();
@@ -556,6 +577,7 @@ void AHotPointCiel::ForcerMeteo(FName Nom, float DureeS)
 	MeteoApres = static_cast<uint8>(k);
 	DebutTransition = Maintenant();
 	DureeTransition = DureeS < 0.f ? DureeTransitionS : DureeS;
+	if (DureeTransition <= 0.f) { EauDepart = 0.f; } // Un ordre instantané remplace les conditions de départ.
 	ProchainChangement = DebutTransition + FMath::FRandRange(Meteos[k].DureeMinH, Meteos[k].DureeMaxH) * 3600.0 * MinutesParJour / 1440.0;
 }
 
@@ -642,10 +664,7 @@ void AHotPointCiel::Tick(float DeltaSeconds)
 			{
 				Etalonnage->Settings.WeightedBlendables.Array.Add(FWeightedBlendable(1.f, MatiereToon));
 			}
-			if (IConsoleVariable* Biais = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MipMapLODBias")))
-			{
-				Biais->Set(BiaisTexturesToon[Niveau], ECVF_SetByCode);
-			}
+			UE_LOG(LogTemp, Display, TEXT("HotPointCiel : cartoon %d, matière %s"), Niveau, *GetNameSafe(MatiereToon.Get()));
 			ToonNiveauPose = Niveau;
 		};
 		if (Niveau > 0)
@@ -661,6 +680,20 @@ void AHotPointCiel::Tick(float DeltaSeconds)
 	Appliquer(DeltaSeconds);
 }
 
+float AHotPointCiel::EauResiduelle(double Secondes, float Depart)
+{
+	// Le temps du serveur donne la même chaussée à une connexion tardive.
+	return FMath::Max(0.f, FMath::Clamp(Depart, 0.f, 1.f) - static_cast<float>(FMath::Max(0.0, Secondes) / 300.0));
+}
+
+float AHotPointCiel::EvoluerHumidite(float Avant, float Cible, float Dt, bool bInstantane)
+{
+	Cible = FMath::Clamp(Cible, 0.f, 1.f);
+	if (bInstantane) return Cible;
+	const float Vitesse = Cible > Avant ? 1.f / 60.f : 1.f / 300.f;
+	return FMath::FInterpConstantTo(Avant, Cible, FMath::Max(0.f, Dt), Vitesse);
+}
+
 void AHotPointCiel::Appliquer(float DeltaSeconds)
 {
 	float Elevation = 0.f, Azimut = 0.f;
@@ -674,13 +707,19 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 	{
 		if (T >= ProchainEclair)
 		{
-			FinEclair = T + 0.18;
+			++NumeroEclair;
+			FinEclair = T + 0.32;
 			ProchainEclair = T + FMath::FRandRange(6.0, 18.0);
 		}
-		Flash = T < FinEclair ? 1.f : 0.f;
+		// Attaque immédiate, puis extinction progressive sur la ville.
+		Flash = float(FMath::SmoothStep(0.0, 0.28, FinEclair - T));
 	}
 
 	const float Jour = FMath::SmoothStep(-4.f, 6.f, Elevation);
+	const bool bRelief = CVarLumiere.GetValueOnGameThread() == 1 && HotPointLumiere::Relief.GetValueOnGameThread() != 0;
+	const float Clair = 1.f - FMath::Clamp(M.Gris, 0.f, 1.f);
+	const float SoleilBas = Jour * Clair * (1.f - FMath::SmoothStep(7.f, 35.f, Elevation));
+	const float Relief = bRelief ? Jour : 0.f;
 	if (Soleil)
 	{
 		if (UDirectionalLightComponent* L = Soleil->FindComponentByClass<UDirectionalLightComponent>())
@@ -721,11 +760,13 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		if (USkyLightComponent* S = LumiereCiel->FindComponentByClass<USkyLightComponent>())
 		{
 			const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
-			S->SetIntensity(FMath::Lerp(CielNuit, bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel + Flash * 3.f);
+			S->SetIntensity(FMath::Lerp(CielNuit, bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
 			// ombres colorées (8 images) : la lumière du ciel, seule à éclairer les ombres, tire vers le violet
 			// (couleur en FColor, 0 à 1 : LightComponentBase.h l.44 ; l'intensité plus forte compense le bleu-violet sous 1)
 			const float V = FMath::Clamp(HotPointLumiere::CielViolet.GetValueOnGameThread(), 0.f, 0.5f);
-			const FLinearColor Teinte = bDoree ? FLinearColor(1.f - V, 1.f - 1.4f * V, 1.f) : FLinearColor::White;
+			const FLinearColor Base = bDoree ? FLinearColor(1.f - V, 1.f - 1.4f * V, 1.f) : FLinearColor::White;
+			// Le ciel débouche les façades à contre-jour sans blanchir le soleil.
+			const FLinearColor Teinte = FMath::Lerp(Base, FLinearColor(1.f - V * 0.65f, 1.f - V * 0.35f, 1.f), Relief);
 			if (!S->GetLightColor().Equals(Teinte, 0.02f))
 			{
 				S->SetLightColor(Teinte);
@@ -736,17 +777,37 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 	{
 		if (UExponentialHeightFogComponent* B = Brume->FindComponentByClass<UExponentialHeightFogComponent>())
 		{
-			B->SetFogDensity(M.Brume);
+			// Profondeur des rues au soleil rasant. La météo garde la main par temps couvert.
+			B->SetFogDensity(M.Brume + (bRelief ? Clair * (0.0040f + 0.002f * SoleilBas) : 0.f));
 			const FLinearColor Gris(0.32f, 0.34f, 0.37f);
-			B->SetFogInscatteringColor(FMath::Lerp(TeinteBrume, Gris, M.Gris) * FMath::Lerp(BrumeNuit, 1.f, Jour));
+			// Le voile bleuté sépare les plans lointains sans affecter la rue devant le joueur.
+			const FLinearColor Air = FMath::Lerp(TeinteBrume, FLinearColor(0.26f, 0.38f, 0.69f), 0.80f * Relief);
+			B->SetFogInscatteringColor(FMath::Lerp(Air, Gris, M.Gris) * FMath::Lerp(BrumeNuit, 1.f, Jour));
 			B->SetDirectionalInscatteringColor(LueurBrume * (1.f - M.Gris) * Jour);
 		}
 	}
 	if (Etalonnage)
 	{
+		FPostProcessSettings& Image = Etalonnage->Settings;
+		const FPostProcessSettings& Initial = ReglagesOrigine;
+		const bool bActif = Relief > 0.f;
+		// Gamma limité aux ombres : garder le noir des silhouettes et le détail des tenues.
+		Image.bOverride_ColorGammaShadows = bActif || Initial.bOverride_ColorGammaShadows;
+		Image.ColorGammaShadows = Initial.ColorGammaShadows;
+		Image.bOverride_BloomThreshold = bActif || Initial.bOverride_BloomThreshold;
+		Image.BloomThreshold = Initial.BloomThreshold;
+		Image.bOverride_VignetteIntensity = bActif || Initial.bOverride_VignetteIntensity;
+		Image.VignetteIntensity = Initial.VignetteIntensity;
+		if (bActif)
+		{
+			Image.ColorGammaShadows.W *= 1.f + Relief * (0.070f + 0.045f * SoleilBas);
+			// Réserver le halo aux reflets et aux sources, surtout sous la pluie.
+			Image.BloomThreshold = FMath::Lerp(Initial.BloomThreshold, 1.35f - 0.55f * SoleilBas, Relief);
+			Image.VignetteIntensity = FMath::Lerp(Initial.VignetteIntensity, 0.27f, Relief);
+		}
 		// la nuit et le ciel couvert assombrissent l'image (sinon l'œil de la caméra s'habitue et tout reste clair)
 		Etalonnage->Settings.bOverride_AutoExposureBias = true;
-		Etalonnage->Settings.AutoExposureBias = BiaisDeBase + FMath::Lerp(ExpositionNuit, 0.f, Jour) + M.Exposition + Flash * 2.f
+		Etalonnage->Settings.AutoExposureBias = BiaisDeBase + FMath::Lerp(ExpositionNuit, 0.f, Jour) + M.Exposition + (bRelief ? 0.55f * M.Gris * (1.f - Jour) : 0.f) + Flash * 2.f
 			+ (CVarLumiere.GetValueOnGameThread() == 1 ? Jour * FMath::Clamp(HotPointLumiere::Exposition.GetValueOnGameThread(), -2.f, 2.f) : 0.f);
 	}
 	if (GoodSky)
@@ -776,16 +837,22 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 	}
 	PiloterNuagesPeints(M, Elevation, Jour);
 	// le sol mouille vite sous la pluie et sèche lentement
-	const float Cible = M.Humidite;
-	const float Vitesse = Cible > HumiditeSol ? 1.f / 60.f : 1.f / 300.f;
-	HumiditeSol = DureeTransition <= 0.f ? Cible : FMath::FInterpConstantTo(HumiditeSol, Cible, DeltaSeconds, Vitesse);
+	HumiditeMeteo = EvoluerHumidite(HumiditeMeteo, M.Humidite, DeltaSeconds, DureeTransition <= 0.f);
+	// Une transition progressive conserve le séchage initial, même si le ciel change.
+	HumiditeSol = FMath::Max(HumiditeMeteo, EauResiduelle(T, EauDepart));
 	if (ParametresMeteo)
 	{
 		UKismetMaterialLibrary::SetScalarParameterValue(this, ParametresMeteo, TEXT("Humidite"), HumiditeSol);
 		UKismetMaterialLibrary::SetScalarParameterValue(this, ParametresMeteo, TEXT("Pluie"), M.Pluie);
-		// fenêtres allumées (M_VN_Vitres) : dès que le soleil descend sous 6°, et un peu par temps sombre
+		// fenêtres allumées (M_VN_Vitres) : dès le soir et par temps sombre
 		UKismetMaterialLibrary::SetScalarParameterValue(this, ParametresMeteo, TEXT("Nuit"),
-			FMath::Clamp(1.f - Jour + 0.35f * M.Gris * (1.f - Jour * 0.5f), 0.f, 1.f));
+			FMath::Clamp(1.f - Jour + 0.15f * SoleilBas + 0.35f * M.Gris * (1.f - Jour * 0.5f), 0.f, 1.f));
+	}
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		// Allumage progressif au crépuscule et sous le ciel d'orage.
+		const float Soir = 1.f - FMath::SmoothStep(-2.f, 14.f, Elevation);
+		EclairerRue(DeltaSeconds, FMath::Lerp(Soir, 1.f, 0.45f * M.Gris * M.Gris));
 	}
 	// le rideau de pluie suit la caméra de cette machine
 	const bool Pleut = M.Pluie > 0.02f && PluieDyn;
@@ -801,6 +868,294 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 			}
 		}
 	}
+}
+
+// Repères peints de la ville côtière. Le kit place X le long de la façade, +Y vers la rue.
+// On lit les pièces déjà posées, donc ni table parallèle ni modification de la carte partagée.
+namespace HotPointFacades
+{
+	static TAutoConsoleVariable<int32> Actives(TEXT("HotPoint.Ville.Facades"), 1,
+		TEXT("Au chargement : détails du centre et repères du front de mer (0 pour désactiver)"));
+
+	struct FDecor
+	{
+		TArray<FTransform> Fleurs, Lampes, Lierre, Fer, Fonds, Filets, Soleils, Vagues, Chassis, Bois, Email;
+		TArray<TPair<FTransform, int32>> Noms;
+
+		void Lire(UInstancedStaticMeshComponent& Source, FName Nom)
+		{
+			const bool bVolets = Nom == TEXT("SM_FAC_Etage_Fenetre_Volets");
+			const bool bFenetre = bVolets || Nom == TEXT("SM_FAC_Etage_Fenetre");
+			const bool bPorte = Nom == TEXT("SM_FAC_RDC_Porte");
+			const bool bCommerce = Nom == TEXT("SM_FAC_RDC_Porte_Commerce");
+			const bool bVitrine = Nom == TEXT("SM_FAC_RDC_Vitrine");
+			if (!(bFenetre || bPorte || bCommerce || bVitrine) || !Source.GetVisibleFlag()) return;
+			for (int32 I = 0; I < Source.GetInstanceCount(); ++I)
+			{
+				FTransform T;
+				if (!Source.GetInstanceTransform(I, T, true)) continue;
+				const FVector P = T.GetLocation();
+				if (P.Z > 1530.0 || P.Y > 0.0 || P.X > 12000.0) continue;
+				// Motif stable par emplacement, indépendant de l'ordre des instances et du réseau.
+				const uint32 Graine = HashCombineFast(GetTypeHash(FMath::RoundToInt(P.X)), GetTypeHash(FMath::RoundToInt(P.Y)));
+				FRandomStream Hasard{int32(Graine ^ uint32(FMath::RoundToInt(P.Z)))};
+				const double Milieu = 150.0 * T.GetScale3D().X;
+				const FQuat Q = T.GetRotation();
+				auto Pose = [&](double X, double Y, double Z, FVector E = FVector::OneVector, FQuat R = FQuat::Identity)
+				{
+					return FTransform(Q * R, P + Q.RotateVector(FVector(X, Y, Z)), E);
+				};
+				if (bFenetre)
+				{
+					// L'appui a 25 cm de profondeur. Le feuillage retombe depuis le bac.
+					if (Hasard.FRand() >= (bVolets ? 0.47f : 0.23f)) continue;
+					const double Z = 85.0 * T.GetScale3D().Z;
+					Fleurs.Add(Pose(Milieu, 0, Z, FVector(1.0, 1.0, Hasard.FRandRange(1.05f, 1.55f))));
+					if (Hasard.FRand() < 0.34f)
+					{
+						const double X = Milieu + (Hasard.FRand() < 0.5f ? -32 : 32);
+						const double Largeur = Hasard.FRandRange(0.19f, 0.32f);
+						const double Hauteur = Hasard.FRandRange(0.16f, 0.34f);
+						Lierre.Add(Pose(X - 80 * Largeur, 22, Z + 14 - 215 * Hauteur, FVector(Largeur, 0.65, Hauteur)));
+					}
+					continue;
+				}
+				if (bVitrine)
+				{
+					// Le vitrage du kit est à 15,6 cm du nu, le mur de fond à 90 cm.
+					// Les vitrines fermées seules reçoivent un châssis et une étagère en retrait.
+					const double K = T.GetScale3D().X;
+					const double Montant = (Graine % 2 ? 99 : 201) * K;
+					Chassis.Add(Pose(Montant, -14, 182, FVector(0.065, 0.09, 2.40)));
+					Chassis.Add(Pose(Milieu, -13, 249, FVector(2.42 * K, 0.095, 0.08)));
+					if (Graine % 4 == 0) continue;
+					const double H = Hasard.FRandRange(88.f, 127.f);
+					Bois.Add(Pose(Milieu, -51, H, FVector(2.51 * K, 0.56, 0.085)));
+					Chassis.Add(Pose(Milieu, -75, (H + 55) / 2, FVector(2.51 * K, 0.1, (H - 55) / 100)));
+					// Variation des présentoirs selon la travée, sans toucher aux portes.
+					if (Graine % 3 == 0)
+						Fleurs.Add(Pose(Milieu, -64, H + 4.25, FVector(1.42, 1.42, 1.45)));
+					else
+					{
+						const double Haut = Hasard.FRandRange(25.f, 62.f);
+						const double A = (Graine % 2 ? 194 : 106) * K;
+						Email.Add(Pose(A, -52, H + 4.25 + Haut * 0.5, FVector(0.49 * K, 0.38, Haut / 100)));
+						Bois.Add(Pose(A + 48 * K, -49, H + 16.25, FVector(0.38 * K, 0.34, 0.24)));
+					}
+					continue;
+				}
+				if (bPorte)
+				{
+					Lampes.Add(Pose(39, 0, 283));
+					continue;
+				}
+				// Noms de résidences sur les bandeaux existants, sans simuler une entrée jouable.
+				const bool bQuais = P.Y > -25000;
+				if (bQuais || (P.X > -33000 && P.X < -11500 && P.Y < -41500))
+				{
+					const FTransform Plaque = Pose(Milieu, 17.5, 353, FVector::OneVector, FRotator(0, 90, 0).Quaternion());
+					// Deux plaques visibles au même carrefour ne portent pas le même nom.
+					uint32 Pris = 0;
+					for (const auto& Autre : Noms)
+					{
+						if (FVector::DistSquared2D(Plaque.GetLocation(), Autre.Key.GetLocation()) < FMath::Square(5500.0))
+							Pris |= 1u << Autre.Value;
+					}
+					for (int32 Essai = 0; Essai < 8; ++Essai)
+					{
+						const int32 Variante = int32((Graine + Essai) % 8) + (bQuais ? 0 : 8);
+						if (Pris & (1u << Variante)) continue;
+						Noms.Emplace(Plaque, Variante);
+						break;
+					}
+				}
+				if (Graine % 3 == 0) continue;
+				// Potence au-dessus du store. Disque émaillé à deux faces, vague et soleil couchant.
+				// Le cylindre du moteur a son axe en Z. On le tourne selon X pour la vue depuis la rue.
+				const FQuat Axe = FRotator(90, 0, 0).Quaternion();
+				Fer.Add(Pose(Milieu, 88, 411, FVector(0.065, 1.76, 0.065)));
+				Fer.Add(Pose(Milieu, 113, 398, FVector(0.06, 0.06, 0.28)));
+				Filets.Add(Pose(Milieu, 113, 355, FVector(0.92, 0.92, 0.09), Axe));
+				Fonds.Add(Pose(Milieu, 113, 355, FVector(0.83, 0.83, 0.105), Axe));
+				Soleils.Add(Pose(Milieu, 113, 366, FVector(0.345, 0.345, 0.12), Axe));
+				Vagues.Add(Pose(Milieu, 113, 348, FVector(0.13, 0.65, 0.055)));
+				Vagues.Add(Pose(Milieu, 113, 337, FVector(0.13, 0.42, 0.045)));
+			}
+		}
+
+		void Poser(AActor& Proprietaire)
+		{
+			if (Fleurs.IsEmpty() && Lampes.IsEmpty() && Lierre.IsEmpty() && Fonds.IsEmpty() && Noms.IsEmpty() && Chassis.IsEmpty()) return;
+			UMaterialInterface* Peinture = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/VilleNeuve/Materiaux/M_VN_Base.M_VN_Base"));
+			auto Groupe = [&](const TArray<FTransform>& Pieces, const TCHAR* Chemin, int32 Portee, FColor Teinte = FColor::Transparent, float Lueur = 0.f)
+			{
+				if (Pieces.IsEmpty()) return;
+				UStaticMesh* Modele = LoadObject<UStaticMesh>(nullptr, Chemin);
+				if (!Modele || (Teinte.A && !Peinture)) return;
+				auto* G = NewObject<UInstancedStaticMeshComponent>(&Proprietaire, NAME_None, RF_Transient);
+				G->SetMobility(EComponentMobility::Static);
+				G->SetStaticMesh(Modele);
+				G->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				G->SetGenerateOverlapEvents(false);
+				G->SetCanEverAffectNavigation(false);
+				G->SetCullDistances(Portee * 80, Portee * 100);
+				G->SetCastShadow(false);
+				if (Teinte.A)
+				{
+					auto* M = UMaterialInstanceDynamic::Create(Peinture, G);
+					M->SetVectorParameterValue(TEXT("Couleur"), FLinearColor::FromSRGBColor(Teinte));
+					M->SetScalarParameterValue(TEXT("Lumiere"), Lueur);
+					G->SetMaterial(0, M);
+				}
+				G->AddInstances(Pieces, false, false, false);
+				G->RegisterComponent();
+			};
+			Groupe(Fleurs, TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Bac_Fenetre.SM_FAC_Bac_Fenetre"), 68);
+			Groupe(Lampes, TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Lanterne_Mur.SM_FAC_Lanterne_Mur"), 80);
+			Groupe(Lierre, TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Lierre.SM_FAC_Lierre"), 75);
+			const TCHAR* Barre = TEXT("/Engine/BasicShapes/Cube.Cube");
+			const TCHAR* Disque = TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
+			Groupe(Fer, Barre, 115, FColor(34, 41, 54));
+			Groupe(Chassis, Barre, 95, FColor(48, 41, 43));
+			Groupe(Bois, Barre, 75, FColor(164, 87, 47));
+			Groupe(Email, Barre, 75, FColor(27, 105, 117));
+			Groupe(Filets, Disque, 115, FColor(255, 178, 53), 0.45f);
+			Groupe(Fonds, Disque, 115, FColor(12, 60, 75), 0.15f);
+			Groupe(Soleils, Disque, 115, FColor(255, 121, 51), 1.25f);
+			Groupe(Vagues, Barre, 115, FColor(255, 235, 175), 0.85f);
+			static const TCHAR* const Plaques[] = {
+				TEXT("LES EMBRUNS"), TEXT("LE LEVANT"), TEXT("LES VOILES"), TEXT("LA MARINE"), TEXT("LE PONANT"), TEXT("LE PHARE"), TEXT("LES DUNES"), TEXT("LA RADE"),
+				TEXT("LA TERRASSE"), TEXT("LES ORANGERS"), TEXT("LE JARDIN"), TEXT("LES OLIVIERS"), TEXT("LE MIDI"), TEXT("LA PINÈDE"), TEXT("LES ARCADES"), TEXT("LE PATIO")
+			};
+			for (const auto& Entree : Noms)
+			{
+				auto* Lettre = NewObject<UTextRenderComponent>(&Proprietaire, NAME_None, RF_Transient);
+				Lettre->SetWorldTransform(Entree.Key);
+				Lettre->SetHorizontalAlignment(EHTA_Center);
+				Lettre->SetVerticalAlignment(EVRTA_TextCenter);
+				Lettre->SetWorldSize(39.f);
+				Lettre->SetText(FText::FromString(Plaques[Entree.Value]));
+				Lettre->SetTextRenderColor(FColor(21, 47, 58));
+				Lettre->SetCastShadow(false);
+				Lettre->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Lettre->SetCanEverAffectNavigation(false);
+				Lettre->SetCullDistance(5500.f);
+				Lettre->RegisterComponent();
+			}
+			UE_LOG(LogTemp, Display, TEXT("Facades du centre : %d bacs, %d lampes, %d lierres, %d disques, %d inscriptions"), Fleurs.Num(), Lampes.Num(), Lierre.Num(), Fonds.Num(), Noms.Num());
+		}
+	};
+}
+
+void AHotPointCiel::RepererLanternes()
+{
+	HotPointFacades::FDecor Decor;
+	const bool bFacades = HotPointFacades::Actives.GetValueOnGameThread() != 0;
+	// Mêmes modèles que Cassables.csv. Lire la carte une fois, sans créer un acteur par mât.
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		for (UInstancedStaticMeshComponent* Mats : TInlineComponentArray<UInstancedStaticMeshComponent*>(*It))
+		{
+			if (!Mats->GetStaticMesh() || !Mats->GetInstanceCount()) continue;
+			const FName Nom = Mats->GetStaticMesh()->GetFName();
+			if (bFacades) Decor.Lire(*Mats, Nom);
+			if (Nom == TEXT("SM_VN_Halo_Sol"))
+			{
+				if (Mats->GetVisibleFlag()) Halos.Add(Mats);
+				continue;
+			}
+			const bool bDouble = Nom == TEXT("SM_StreetLight_02");
+			const bool bModerne = Nom == TEXT("SM_Lamp_1");
+			if (!bDouble && !bModerne && Nom != TEXT("SM_VN_Mob_Lampadaire")) continue;
+			const double Haut = Mats->GetStaticMesh()->GetBoundingBox().Max.Z;
+			for (int32 I = 0; I < Mats->GetInstanceCount(); ++I)
+			{
+				FTransform Pose;
+				if (!Mats->GetInstanceTransform(I, Pose, true)) continue;
+				const FVector Centre = Pose.TransformPosition(FVector(0, 0, Haut)) - FVector(0, 0, 35);
+				// Bras des deux modèles modernes vers -Y local (Packs.csv, mobilier.py).
+				const FVector Bras = Pose.GetRotation().RotateVector(FVector(0, bDouble ? -440 : (bModerne ? -140 : 0), 0));
+				Lanternes.Add(FLanterne{Mats, I, Centre + Bras, bModerne || bDouble});
+				if (bDouble) Lanternes.Add(FLanterne{Mats, I, Centre - Bras, true});
+			}
+		}
+	}
+	Decor.Poser(*this);
+	UE_LOG(LogTemp, Display, TEXT("HotPointCiel : %d lanternes, %d groupes de halos"), Lanternes.Num(), Halos.Num());
+}
+
+void AHotPointCiel::MasquerHalos(bool bMasquer)
+{
+	if (bMasquer == bHalosMasques) return;
+	for (const auto& Groupe : Halos)
+	{
+		if (Groupe.IsValid()) Groupe->SetVisibility(!bMasquer);
+	}
+	bHalosMasques = bMasquer;
+}
+
+void AHotPointCiel::EclairerRue(float DeltaSeconds, float Force)
+{
+	AttenteEclairage -= DeltaSeconds;
+	if (AttenteEclairage > 0.f || Lanternes.IsEmpty()) return;
+	AttenteEclairage = 0.1f;
+	const float Dose = FMath::Clamp(HotPointLumiere::Rue.GetValueOnGameThread(), 0.f, 4.f);
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const bool bActif = Dose > 0.f && PC && PC->PlayerCameraManager;
+	MasquerHalos(bActif);
+	constexpr int32 Limite = 16;
+	constexpr float Rayon = 8500.f;
+	struct FCandidat { int32 Numero; float Distance; };
+	TArray<FCandidat, TInlineAllocator<48>> Proches;
+	if (bActif && Force > 0.001f)
+	{
+		const FVector Vue = PC->PlayerCameraManager->GetCameraLocation();
+		for (int32 I = 0; I < Lanternes.Num(); ++I)
+		{
+			const FLanterne& L = Lanternes[I];
+			const double D2 = FVector::DistSquared(Vue, L.Tete);
+			if (D2 >= Rayon * Rayon || !L.Mats.IsValid()) continue;
+			// La casse réduit l'instance à 0,001, puis la remet à sa taille d'origine.
+			FTransform Pose;
+			if (L.Mats->GetInstanceTransform(L.Index, Pose) && Pose.GetMaximumAxisScale() > 0.01)
+			{
+				Proches.Add(FCandidat{I, float(FMath::Sqrt(D2))});
+			}
+		}
+		Proches.Sort([](const FCandidat& A, const FCandidat& B) { return A.Distance < B.Distance; });
+	}
+
+	// Fondu avant la limite, même sur les avenues où les mâts sont très rapprochés.
+	const float Fin = Proches.Num() > Limite ? Proches[Limite].Distance : Rayon;
+	const int32 Nombre = FMath::Min(Limite, Proches.Num());
+	for (int32 I = 0; I < Nombre; ++I)
+	{
+		if (!Faisceaux.IsValidIndex(I))
+		{
+			USpotLightComponent* F = NewObject<USpotLightComponent>(this);
+			F->SetMobility(EComponentMobility::Movable);
+			F->SetVisibility(false);
+			F->SetCastShadows(false);
+			F->SetWorldRotation(FRotator(-90, 0, 0));
+			F->SetIntensityUnits(ELightUnits::Candelas);
+			F->SetInnerConeAngle(28.f);
+			F->SetOuterConeAngle(55.f);
+			F->SetSourceRadius(15.f);
+			F->SetIndirectLightingIntensity(0.f);
+			F->SetVolumetricScatteringIntensity(0.f);
+			F->RegisterComponent();
+			Faisceaux.Add(F);
+		}
+		const FLanterne& L = Lanternes[Proches[I].Numero];
+		USpotLightComponent* F = Faisceaux[I];
+		F->SetWorldLocation(L.Tete);
+		F->SetAttenuationRadius(L.bModerne ? 1750.f : 1150.f);
+		F->SetLightColor(L.bModerne ? FLinearColor(1.f, 0.91f, 0.77f) : FLinearColor(1.f, 0.61f, 0.32f));
+		const float Fondu = 1.f - FMath::SmoothStep(0.65f * Fin, Fin, Proches[I].Distance);
+		F->SetIntensity((L.bModerne ? 105.f : 34.f) * Dose * Force * Fondu);
+		F->SetVisibility(true);
+	}
+	for (int32 I = Nombre; I < Faisceaux.Num(); ++I) Faisceaux[I]->SetVisibility(false);
 }
 
 // ---- nuages peints (T10, 19/12)
@@ -835,27 +1190,31 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	}
 	VouteNuages->SetWorldLocation(PC->PlayerCameraManager->GetCameraLocation());
 	// couleur : crème le jour, orange puis rose au couchant, bleu nuit ensuite ; gris sous la pluie
-	const FLinearColor Midi(1.f, 0.97f, 0.93f), Dore(1.f, 0.86f, 0.70f), Couchant(1.f, 0.50f, 0.34f), Nuit(0.020f, 0.026f, 0.050f), Pluie(0.42f, 0.45f, 0.50f);
+	const FLinearColor Midi(1.f, 0.97f, 0.93f), Dore(1.f, 0.86f, 0.70f), Couchant(1.f, 0.50f, 0.34f), Nuit(0.009f, 0.014f, 0.031f), Pluie(0.42f, 0.45f, 0.50f);
 	FLinearColor C = Elevation > 25.f ? FMath::Lerp(Dore, Midi, FMath::Clamp((Elevation - 25.f) / 25.f, 0.f, 1.f))
 		: FMath::Lerp(Couchant, Dore, FMath::Clamp(Elevation / 25.f, 0.f, 1.f));
 	C = FMath::Lerp(Nuit, C * HotPointLumiere::NuagesEclat.GetValueOnGameThread(), Jour);
 	C = FMath::Lerp(C, Pluie * FMath::Max(Jour, 0.05f), FMath::Clamp(M.Gris, 0.f, 1.f));
 	NuagesPeints->SetVectorParameterValue(TEXT("Teinte"), C);
-	NuagesPeints->SetScalarParameterValue(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris));
+	NuagesPeints->SetScalarParameterValue(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris) * (1.f - 0.12f * Jour * (1.f - FMath::SmoothStep(5.f, 45.f, Elevation))));
 	// le ciel peint à toute heure (un seul style de ciel) : bleu le jour, orange et violet au ras de l'horizon, bleu profond la nuit, gris
 	// sous la pluie. Avant, l'aube et la nuit montraient le ciel du pack sous nos nuages (aube rouge, deux styles de nuages : 19/12)
 	struct FTeintes { FLinearColor Horizon, Zenith; };
-	const FTeintes Plein = { FLinearColor(0.42f, 0.68f, 1.05f), FLinearColor(0.05f, 0.20f, 0.78f) };
-	const FTeintes Ras = { FLinearColor(1.10f, 0.56f, 0.40f), FLinearColor(0.15f, 0.20f, 0.56f) };
-	const FTeintes Noir = { FLinearColor(0.030f, 0.046f, 0.110f), FLinearColor(0.005f, 0.009f, 0.036f) };
+	const FTeintes Plein = { FLinearColor(0.26f, 0.77f, 1.30f), FLinearColor(0.019f, 0.225f, 0.92f) };
+	const FTeintes Ras = { FLinearColor(1.42f, 0.65f, 0.54f), FLinearColor(0.24f, 0.12f, 0.57f) };
+	const FTeintes Noir = { FLinearColor(0.016f, 0.034f, 0.094f), FLinearColor(0.003f, 0.004f, 0.027f) };
 	const FTeintes Couvert = { FLinearColor(0.40f, 0.44f, 0.50f), FLinearColor(0.20f, 0.23f, 0.29f) };
-	const float Haut = FMath::SmoothStep(4.f, 20.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
+	const float Haut = FMath::SmoothStep(2.f, 30.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
 	const float Gris = FMath::Clamp(M.Gris, 0.f, 1.f);
+	// La brume laisse deviner la lumiere du couchant derriere les nuages.
 	auto Meler = [&](const FLinearColor& P, const FLinearColor& R, const FLinearColor& N, const FLinearColor& G)
 	{
 		return FMath::Lerp(N, FMath::Lerp(FMath::Lerp(R, P, Haut), G, Gris) * E, Jour);
 	};
-	NuagesPeints->SetScalarParameterValue(TEXT("Bleu"), FMath::Lerp(0.98f, FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f), Haut * (1.f - Gris)));
+	NuagesPeints->SetScalarParameterValue(TEXT("Bleu"), FMath::Lerp(0.98f, FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f), Jour * (1.f - Gris)));
+	// Le disque suit la visibilite du soleil, y compris quand la lampe directionnelle sert de lune.
+	const float Transmission = FMath::SmoothStep(-0.5f, 4.f, Elevation) * FMath::Square(1.f - Gris);
+	NuagesPeints->SetScalarParameterValue(TEXT("Transmission"), Transmission);
 	NuagesPeints->SetVectorParameterValue(TEXT("Horizon"), Meler(Plein.Horizon, Ras.Horizon, Noir.Horizon, Couvert.Horizon));
 	NuagesPeints->SetVectorParameterValue(TEXT("Zenith"), Meler(Plein.Zenith, Ras.Zenith, Noir.Zenith, Couvert.Zenith));
 	if (Soleil)

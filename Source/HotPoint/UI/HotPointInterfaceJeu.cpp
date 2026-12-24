@@ -306,27 +306,31 @@ namespace
 				}
 				return Couche;
 			}
-			// ---------------------------------------------------------------- T01 étape 4 (01.12) : la mise en place (20 s, personne ne bouge)
+			// Le décompte prend la place du chrono. Préserver la vue sur le capot et le viseur,
+			// même si le joueur roule déjà pendant la préparation de la manche.
 			if (E.bMiseEnPlace)
 			{
-				const FLinearColor Or(0.91f, 0.73f, 0.29f, 1.f);
-				// sous le viseur : le haut de l'écran porte déjà le bandeau « C'EST PARTI » de l'annonce DEPART (vu sur ecran_1, ext06)
-				const float Y0 = 520.f;
-				const float Haut = 196.f + 40.f * FMath::Max(1, E.MiseRecherches.Num());
-				P.Boite(XC(560.f), Y0 * S, 480.f * S, Haut * S, FLinearColor(0.02f, 0.025f, 0.04f, 0.78f));
-				P.Boite(XC(560.f), Y0 * S, 480.f * S, 3.f * S, Or);
-				P.Texte(TEXT("LA PARTIE COMMENCE DANS"), T.X * 0.5f, (Y0 + 16.f) * S, 20.f * S, FLinearColor(1.f, 1.f, 1.f, 0.75f), "BoldCondensed", 1);
-				P.Texte(E.MiseCompte, T.X * 0.5f, (Y0 + 44.f) * S, 56.f * S, Or, "BoldCondensed", 1);
-				P.Texte(TEXT("LES PLUS RECHERCHÉS"), T.X * 0.5f, (Y0 + 128.f) * S, 18.f * S, FLinearColor(1.f, 1.f, 1.f, 0.75f), "BoldCondensed", 1);
-				if (E.MiseRecherches.IsEmpty())
+				const FLinearColor Jaune = Couleur(255, 195, 46);
+				const float X = XC(800.f);
+				P.Boite(X - 133.f * S, 65.f * S, 266.f * S, 56.f * S, Couleur(8, 19, 32, 0.93f), 5.f * S);
+				P.Boite(X - 129.f * S, 118.f * S, 258.f * S, 3.f * S, Jaune);
+				P.Texte(TEXT("DÉPART DANS"), X - 46.f * S, 80.f * S, 22.f * S, Blanc, "BoldCondensed", 1);
+				P.Texte(E.MiseCompte, X + 75.f * S, 69.f * S, 38.f * S, Jaune, "BoldItalic", 1);
+				if (!E.MiseRecherches.IsEmpty())
 				{
-					P.Texte(TEXT("aucune prime en jeu"), T.X * 0.5f, (Y0 + 160.f) * S, 20.f * S, FLinearColor(1.f, 1.f, 1.f, 0.6f), "Regular", 1);
+					const float Y = 114.f * S;
+					float Largeur = 252.f * S;
+					for (const FString& Prime : E.MiseRecherches)
+					{
+						Largeur = FMath::Max(Largeur, P.Mesure(Prime, 18.f * S, "BoldCondensed").X + 30.f * S);
+					}
+					P.Boite(24.f * S, Y, Largeur, (46.f + 29.f * E.MiseRecherches.Num()) * S, FondFort, 4.f * S);
+					P.Texte(TEXT("LES PLUS RECHERCHÉS"), 38.f * S, Y + 9.f * S, 19.f * S, Jaune, "BoldCondensed");
+					for (int32 I = 0; I < E.MiseRecherches.Num(); ++I)
+					{
+						P.Texte(E.MiseRecherches[I], 38.f * S, Y + (38.f + 29.f * I) * S, 18.f * S, Blanc, "BoldCondensed");
+					}
 				}
-				for (int32 i = 0; i < E.MiseRecherches.Num(); ++i)
-				{
-					P.Texte(E.MiseRecherches[i], T.X * 0.5f, (Y0 + 160.f + 40.f * i) * S, 24.f * S, i == 0 ? Or : Blanc, "Bold", 1);
-				}
-				P.Boite(XC(560.f), (Y0 + Haut - 3.f) * S, 480.f * S, 3.f * S, Or);
 			}
 			// ---------------------------------------------------------------- banc d'essai du corps : le réglage de saut en service (haut à gauche)
 			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageCorps.IsEmpty())
@@ -714,7 +718,7 @@ namespace
 
 			// ---------------------------------------------------------------- 01.1 : le bandeau de la partie, sous la boussole (dessin officiel,
 			// fiche 07 B2) : « VOLEURS 5/7 · 12:34 · POLICE 7/7 », puis le moment et le prochain ; noir et or
-			if (!E.Chrono.IsEmpty())
+			if (!E.bMiseEnPlace && !E.Chrono.IsEmpty())
 			{
 				const float XM = XC(800.f);
 				const FPeintre PPartie{ Sortie, Geo, Couche, E.Opa.Partie };
@@ -862,7 +866,7 @@ namespace
 				const float LK = PM.Mesure(E.Message.Cartouche, 17.f * S, "BoldCondensed").X + 24.f * S;
 				const float L = LK + LTexte * Reduit + 30.f * S;
 				const float X0 = XC(800.f) - L * 0.5f;
-				const float Y0 = FMath::Lerp(68.f, 190.f, E.Chrono.IsEmpty() ? 0.f : E.Opa.Partie) * S;
+				const float Y0 = (E.bMiseEnPlace ? 132.f : FMath::Lerp(68.f, 190.f, E.Chrono.IsEmpty() ? 0.f : E.Opa.Partie)) * S;
 				PM.Boite(X0, Y0, L, H, FondFort, 4.f * S);
 				PM.Boite(X0, Y0, LK, H, E.Message.Couleur, 4.f * S);
 				PM.Texte(E.Message.Cartouche, X0 + LK * 0.5f, Y0 + 6.f * S, 17.f * S, Blanc, "BoldCondensed", 1, true);
@@ -1038,7 +1042,7 @@ namespace
 				PDetail.Boite(X0, Y0, L, 26.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 13.f * S);
 				PDetail.Texte(Txt, X0 + 14.f * S, Y0 + 4.f * S, 15.f * S, Couleur(0xFF, 0xC8, 0x3D), "BoldCondensed");
 			}
-			if (!E.Trahi.IsEmpty())
+			if (!E.Trahi.IsEmpty() && !(E.Message.Cle == TEXT("REPERE") && !E.Message.EstVide() && E.MessageOpacite > 0.01f))
 			{
 				// 07.11 : ce qui a trahi le voleur, sous sa chaleur (il voit ce que la police sait de lui, R2)
 				const float L = P.Mesure(E.Trahi, 15.f * S, "BoldCondensed").X + 28.f * S;

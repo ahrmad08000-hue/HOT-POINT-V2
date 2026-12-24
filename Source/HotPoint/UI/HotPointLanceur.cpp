@@ -11,6 +11,8 @@
 #include "HotPoint.h"
 #include "HotPointChargement.h"
 #include "ImageUtils.h"
+#include "Kismet/GameplayStatics.h"
+#include "Ambiance/HotPointBandeSon.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Paths.h"
@@ -70,6 +72,11 @@ bool FHotPointLanceurEtat::Touche()
 	}
 }
 
+void FHotPointLanceurEtat::RetourTitre()
+{
+	if (Etape == EHotPointEtapeLanceur::Menu) Passer(EHotPointEtapeLanceur::Titre);
+}
+
 void FHotPointLanceurEtat::Deplacer(int32 Sens)
 {
 	if (Etape == EHotPointEtapeLanceur::Menu)
@@ -127,6 +134,14 @@ namespace HotPointLanceurEcran
 				return FReply::Unhandled();
 			}
 			const FKey Touche = Evenement.GetKey();
+			L->IndiquerManette(Touche.IsGamepadKey());
+			// Maintenir Entrée, Échap ou B ne doit jamais traverser deux écrans.
+			if (Evenement.IsRepeat() && (L->GetEtat().Etape != EHotPointEtapeLanceur::Menu ||
+				Touche == EKeys::Escape || Touche == EKeys::Gamepad_FaceButton_Right ||
+				Touche == EKeys::Enter || Touche == EKeys::SpaceBar || Touche == EKeys::Gamepad_FaceButton_Bottom))
+			{
+				return FReply::Handled();
+			}
 			if (L->GetEtat().Etape == EHotPointEtapeLanceur::Menu)
 			{
 				if (Touche == EKeys::Up || Touche == EKeys::Z || Touche == EKeys::W || Touche == EKeys::Gamepad_DPad_Up || Touche == EKeys::Gamepad_LeftStick_Up)
@@ -136,6 +151,10 @@ namespace HotPointLanceurEcran
 				else if (Touche == EKeys::Down || Touche == EKeys::S || Touche == EKeys::Gamepad_DPad_Down || Touche == EKeys::Gamepad_LeftStick_Down)
 				{
 					L->SurDeplacer(1);
+				}
+				else if (Touche == EKeys::Escape || Touche == EKeys::Gamepad_FaceButton_Right)
+				{
+					L->SurRetour();
 				}
 				else if (Touche == EKeys::Enter || Touche == EKeys::SpaceBar || Touche == EKeys::Gamepad_FaceButton_Bottom)
 				{
@@ -154,6 +173,8 @@ namespace HotPointLanceurEcran
 			{
 				return FReply::Unhandled();
 			}
+			if (Evenement.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Handled();
+			L->IndiquerManette(false);
 			if (L->GetEtat().Etape == EHotPointEtapeLanceur::Menu)
 			{
 				const int32 Sous = ChoixSous(Geo, Evenement.GetScreenSpacePosition());
@@ -171,6 +192,7 @@ namespace HotPointLanceurEcran
 		virtual FReply OnMouseMove(const FGeometry& Geo, const FPointerEvent& Evenement) override
 		{
 			UHotPointLanceur* L = Lanceur.Get();
+			if (Evenement.GetCursorDelta().IsNearlyZero()) return FReply::Unhandled();
 			const int32 Sous = L && L->GetEtat().Etape == EHotPointEtapeLanceur::Menu ? ChoixSous(Geo, Evenement.GetScreenSpacePosition()) : -1;
 			if (Sous >= 0)
 			{
@@ -236,16 +258,34 @@ namespace HotPointLanceurEcran
 			// la lisibilité : le haut et le bas assombris (panneaux noirs translucides, jamais un noir plat)
 			TArray<FSlateGradientStop> Voile;
 			Voile.Add(FSlateGradientStop(FVector2f(0.f, 0.f), FLinearColor(0.f, 0.f, 0.f, 0.45f)));
-			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.30f), FLinearColor(0.f, 0.f, 0.f, 0.f)));
+			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.34f), FLinearColor(0.005f, 0.007f, 0.016f, 0.38f)));
 			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.55f), FLinearColor(0.f, 0.f, 0.f, 0.f)));
 			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y), FLinearColor(0.f, 0.f, 0.f, 0.78f)));
 			FSlateDrawElement::MakeGradient(Sortie, Couche + 2, Geo.ToPaintGeometry(), Voile, Orient_Horizontal);
 
-			Logo(Sortie, Geo, Couche + 3, T, S, T.Y * 0.30f, 1.f);
+			// Le titre reste raccord avec le chargement. Ouvrir le menu libère le virage entre les voitures.
+			if (E.Etape == EHotPointEtapeLanceur::Menu)
+			{
+				const float X = T.X * 0.065f;
+				const float Y = T.Y * 0.115f;
+				const float Largeur = FMath::Min(1150.f * S, T.X);
+				TArray<FSlateGradientStop> Ombre;
+				Ombre.Emplace(FVector2f(0.f, 0.f), FLinearColor(0.003f, 0.009f, 0.021f, 0.96f));
+				Ombre.Emplace(FVector2f(Largeur * 0.44f, 0.f), FLinearColor(0.004f, 0.012f, 0.029f, 0.72f));
+				Ombre.Emplace(FVector2f(Largeur, 0.f), FLinearColor(0.004f, 0.012f, 0.029f, 0.f));
+				FSlateDrawElement::MakeGradient(Sortie, Couche + 3, Geo.ToPaintGeometry(), Ombre, Orient_Vertical);
+				Texte(Sortie, Geo, Couche + 4, TEXT("POINT CHAUD"), 108.f * S, TEXT("BoldItalic"), Blanc, X, Y, false);
+				Boite(Sortie, Geo, Couche + 4, X, Y + 134.f * S, 214.f * S, 9.f * S, Or);
+			}
+			else
+			{
+				Logo(Sortie, Geo, Couche + 3, T, S, T.Y * 0.30f, 1.f);
+			}
 			if (E.Etape == EHotPointEtapeLanceur::Titre)
 			{
-				const float Pulse = 0.35f + 0.65f * (0.5f + 0.5f * FMath::Sin(Temps * 3.2f));
-				Texte(Sortie, Geo, Couche + 3, TEXT("APPUYEZ SUR UNE TOUCHE"), 26.f * S, TEXT("Bold"), FLinearColor(1.f, 1.f, 1.f, Pulse), T.X * 0.5f, T.Y * 0.78f, true);
+				const float Pulse = 0.72f + 0.28f * (0.5f + 0.5f * FMath::Sin(Temps * 3.2f));
+				Boite(Sortie, Geo, Couche + 3, T.X * 0.5f - 245.f * S, T.Y * 0.78f - 14.f * S, 490.f * S, 66.f * S, FLinearColor(0.005f, 0.009f, 0.018f, 0.85f), 5.f * S);
+				Texte(Sortie, Geo, Couche + 4, TEXT("APPUYEZ SUR UNE TOUCHE"), 28.f * S, TEXT("Bold"), FLinearColor(1.f, 1.f, 1.f, Pulse), T.X * 0.5f, T.Y * 0.78f, true);
 			}
 			else if (E.Etape == EHotPointEtapeLanceur::Menu)
 			{
@@ -253,15 +293,25 @@ namespace HotPointLanceurEcran
 				{
 					const FBox2f Case = CaseChoix(T, S, I);
 					const bool bTenu = I == E.Selection;
+					const FLinearColor Lettre = bTenu ? FLinearColor(0.008f, 0.012f, 0.020f) : Blanc;
 					if (bTenu)
 					{
-						// la case tenue : panneau noir translucide, liseré d'or à gauche
-						Boite(Sortie, Geo, Couche + 3, Case.Min.X, Case.Min.Y, Case.GetSize().X, Case.GetSize().Y, FLinearColor(0.f, 0.f, 0.f, 0.55f), 4.f * S);
-						Boite(Sortie, Geo, Couche + 4, Case.Min.X, Case.Min.Y, 6.f * S, Case.GetSize().Y, Or);
+						const FSlateRoundedBoxBrush Fond(FLinearColor::White, 3.f * S);
+						FSlateDrawElement::MakeBox(Sortie, Couche + 4, Geo.ToPaintGeometry(Case.GetSize(), FSlateLayoutTransform(Case.Min),
+							FSlateRenderTransform(FShear2D(-0.15f, 0.f)), FVector2f(0.5f, 0.5f)), &Fond, ESlateDrawEffect::None, Or);
 					}
-					Texte(Sortie, Geo, Couche + 5, Choix[I], 40.f * S, TEXT("BoldItalic"), bTenu ? Or : Doux, Case.GetCenter().X, Case.GetCenter().Y - 26.f * S, true);
+					const float Taille = (bTenu ? 41.f : 34.f) * S;
+					Texte(Sortie, Geo, Couche + 5, Choix[I], Taille, TEXT("BoldItalic"), Lettre, Case.Min.X + 32.f * S, Case.GetCenter().Y - 0.61f * Taille, false);
+					if (bTenu)
+					{
+						const float X = Case.Max.X - (36.f + 3.f * FMath::Cos(Temps * 4.f)) * S;
+						const float Y = Case.GetCenter().Y;
+						TArray<FVector2f> Fleche = { {X - 9.f * S, Y - 10.f * S}, {X + S, Y}, {X - 9.f * S, Y + 10.f * S} };
+						FSlateDrawElement::MakeLines(Sortie, Couche + 5, Geo.ToPaintGeometry(), Fleche, ESlateDrawEffect::None, Lettre, true, 3.f * S);
+					}
 				}
-				Texte(Sortie, Geo, Couche + 5, TEXT("↑ ↓  CHOISIR      ENTRÉE  VALIDER"), 18.f * S, TEXT("Regular"), FLinearColor(1.f, 1.f, 1.f, 0.55f), T.X * 0.5f, T.Y - 56.f * S, true);
+				const TCHAR* Aide = L->UtiliseManette() ? TEXT("CROIX   CHOISIR       A   VALIDER       B   RETOUR") : TEXT("↑ ↓   CHOISIR       ENTRÉE   VALIDER       ÉCHAP   RETOUR");
+				Texte(Sortie, Geo, Couche + 5, Aide, 21.f * S, TEXT("Bold"), Doux, T.X * 0.065f, T.Y - 80.f * S, false);
 			}
 			return Couche + 6;
 		}
@@ -269,9 +319,9 @@ namespace HotPointLanceurEcran
 	private:
 		static FBox2f CaseChoix(const FVector2f& T, float S, int32 I)
 		{
-			const float L = 380.f * S, H = 64.f * S;
-			const float Y = T.Y * 0.56f + I * (H + 14.f * S);
-			return FBox2f(FVector2f(T.X * 0.5f - L * 0.5f, Y), FVector2f(T.X * 0.5f + L * 0.5f, Y + H));
+			const float X = T.X * 0.065f, L = FMath::Min(482.f * S, T.X * 0.76f), H = 86.f * S;
+			const float Y = T.Y * 0.325f + I * (H + 10.f * S);
+			return FBox2f(FVector2f(X, Y), FVector2f(X + L, Y + H));
 		}
 
 		int32 ChoixSous(const FGeometry& Geo, const FVector2D& Ecran) const
@@ -309,6 +359,7 @@ namespace HotPointLanceurEcran
 		/** « POINT CHAUD » blanc, gras, en italique, souligné d'or */
 		static void Logo(FSlateWindowElementList& Sortie, const FGeometry& Geo, int32 Couche, const FVector2f& T, float S, float Y, float A)
 		{
+			Texte(Sortie, Geo, Couche, TEXT("POINT CHAUD"), 132.f * S, TEXT("BoldItalic"), FLinearColor(0.f, 0.f, 0.f, 0.65f * A), T.X * 0.5f + 2.f * S, Y + 5.f * S, true);
 			const float Largeur = Texte(Sortie, Geo, Couche, TEXT("POINT CHAUD"), 132.f * S, TEXT("BoldItalic"), FLinearColor(1.f, 1.f, 1.f, A), T.X * 0.5f, Y, true);
 			Boite(Sortie, Geo, Couche, T.X * 0.5f - Largeur * 0.36f, Y + 150.f * S, Largeur * 0.72f, 7.f * S, Or * FLinearColor(1.f, 1.f, 1.f, A));
 		}
@@ -528,21 +579,40 @@ void UHotPointLanceur::Retirer()
 	Ecran.Reset();
 }
 
+static void SonLanceur(ULocalPlayer* Local, EHotPointSon Son)
+{
+	if (auto* Bande = Local->GetSubsystem<UHotPointBandeSon>()) Bande->Interface(Son);
+}
+
+void UHotPointLanceur::SurRetour()
+{
+	if (Etat.Etape != EHotPointEtapeLanceur::Menu) return;
+	Etat.RetourTitre();
+	SonLanceur(GetLocalPlayer(), EHotPointSon::Retour);
+}
+
 void UHotPointLanceur::SurTouche()
 {
+	const bool bTitre = Etat.Etape == EHotPointEtapeLanceur::Titre;
 	Etat.Touche();
+	if (bTitre) SonLanceur(GetLocalPlayer(), EHotPointSon::Valider);
 }
 
 void UHotPointLanceur::SurDeplacer(int32 Sens)
 {
+	const int32 Avant = Etat.Selection;
 	Etat.Deplacer(Sens);
+	if (Etat.Selection != Avant) SonLanceur(GetLocalPlayer(), EHotPointSon::Survol);
 }
 
 void UHotPointLanceur::SurSurvol(int32 Choix)
 {
 	if (Etat.Etape == EHotPointEtapeLanceur::Menu)
 	{
+		bManette = false;
+		const int32 Avant = Etat.Selection;
 		Etat.Selection = FMath::Clamp(Choix, 0, FHotPointLanceurEtat::NombreChoix - 1);
+		if (Etat.Selection != Avant) SonLanceur(GetLocalPlayer(), EHotPointSon::Survol);
 	}
 }
 
@@ -552,6 +622,7 @@ void UHotPointLanceur::SurValider()
 	{
 		return;
 	}
+	SonLanceur(GetLocalPlayer(), EHotPointSon::Valider);
 	Appliquer(Etat.Valider());
 }
 

@@ -37,14 +37,14 @@ bool FHotPointT02tTurboReglagesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("turbo_ecran = 1 (en service)"), E.turbo_ecran, 1.f);
 	TestEqual(TEXT("tremblement : 1 cm"), E.turbo_tremblement_position_cm, 1.f);
 	TestEqual(TEXT("tremblement : 35 Hz"), E.turbo_tremblement_position_hz, 35.f);
-	TestEqual(TEXT("tremblement : 0,1°"), E.turbo_tremblement_rotation_deg, 0.1f);
+	TestEqual(TEXT("tremblement : 0,07° (20/12, plus doux)"), E.turbo_tremblement_rotation_deg, 0.07f);
 	TestEqual(TEXT("tremblement : 25 Hz"), E.turbo_tremblement_rotation_hz, 25.f);
 	TestEqual(TEXT("tremblement : entrée 0,1 s"), E.turbo_tremblement_entree_s, 0.1f);
 	TestEqual(TEXT("tremblement : sortie 0,5 s"), E.turbo_tremblement_sortie_s, 0.5f);
 	TestEqual(TEXT("lignes : départ 0,2"), E.turbo_effet_depart, 0.2f);
 	TestEqual(TEXT("lignes : montée 0,2 s"), E.turbo_montee_s, 0.2f);
 	TestEqual(TEXT("lignes : retombée 0,6 s"), E.turbo_retombee_s, 0.6f);
-	// S17 (13/11, « le turbo, c'est trop enfantin ») : plus aucune ligne dessinée par-dessus l'image (turbo_lignes_nombre = 0)
+	// S17 (13/11, « le turbo, c'est trop enfantin ») : plus de lignes voyantes ; 20/12 : 18 traits fins, pâles et sur les bords (essai Boost)
 	TestTrue(TEXT("lignes : aucune ou plus, centre libre et longueur entre 0 et 1, opacité entre 0 et 1"),
 		E.turbo_lignes_nombre >= 0.f && E.turbo_lignes_centre_libre > 0.f && E.turbo_lignes_centre_libre < 1.f && E.turbo_lignes_longueur > 0.f
 		&& E.turbo_lignes_longueur < 1.f && E.turbo_lignes_opacite > 0.f && E.turbo_lignes_opacite <= 1.f);
@@ -178,10 +178,13 @@ bool FHotPointT02tTurboBoostTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	// S17 (13/11) : turbo réaliste : ni anneau, ni lignes, ni coup sec ; la vue s'ouvre en douceur (au moins 0,3 s)
-	TestTrue(TEXT("boost : champ ouvert en douceur (5 à 20°, en 0,3 s au moins), pas d'anneau, pas de lignes, flamme toujours"),
-		E.turbo_champ_deg >= 5.f && E.turbo_champ_deg <= 20.f && E.turbo_champ_montee_s >= 0.3f && E.turbo_champ_coup_deg >= 0.f && E.turbo_champ_coup_deg <= 15.f
-		&& E.turbo_coup_s >= 0.1f && E.turbo_coup_s <= 1.f && E.turbo_anneau_opacite == 0.f && E.turbo_lignes_nombre == 0.f && E.turbo_flamme_toujours > 0.5f);
+	// S17 (13/11) : turbo réaliste, sans anneau. 20/12 : la vue s'ouvre en 0,24 s avec un léger coup, et des traits discrets sur les bords.
+	// Garde-fou contre le « trop enfantin » du créateur : traits peu nombreux, fins, pâles, jamais au centre.
+	TestTrue(TEXT("boost : traits absents ou discrets (24 au plus, 3 px, opacité 0,3, 60 % du centre libre)"), E.turbo_lignes_nombre == 0.f
+		|| (E.turbo_lignes_nombre <= 24.f && E.turbo_lignes_epaisseur_px <= 3.f && E.turbo_lignes_opacite <= 0.3f && E.turbo_lignes_centre_libre >= 0.6f));
+	TestTrue(TEXT("boost : champ ouvert en douceur (5 à 20°, en 0,2 s au moins), coup de 5° au plus, pas d'anneau, flamme toujours"),
+		E.turbo_champ_deg >= 5.f && E.turbo_champ_deg <= 20.f && E.turbo_champ_montee_s >= 0.2f && E.turbo_champ_coup_deg >= 0.f && E.turbo_champ_coup_deg <= 5.f
+		&& E.turbo_coup_s >= 0.1f && E.turbo_coup_s <= 1.f && E.turbo_anneau_opacite == 0.f && E.turbo_flamme_toujours > 0.5f);
 	TestTrue(TEXT("boost réaliste : flamme (20 à 150 cm), air chaud (indice 1 à 1,2), traînées (0 à 500 cm)"),
 		E.boost_realiste > 0.5f && E.boost_flamme_longueur_cm >= 20.f && E.boost_flamme_longueur_cm <= 150.f && E.boost_chaleur_indice >= 1.f && E.boost_chaleur_indice <= 1.2f
 		&& E.boost_trainee_longueur_cm >= 0.f && E.boost_trainee_longueur_cm <= 500.f);

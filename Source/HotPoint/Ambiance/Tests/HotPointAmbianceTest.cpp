@@ -299,7 +299,13 @@ bool FHotPointTSADonnees::RunTest(const FString& Parameters)
 	HotPointAmbiance::FCarte Carte;
 	FString ErreurCarte;
 	TestTrue(TEXT("carte de L_VilleNeuve lue"), HotPointAmbiance::LireCarte(FPaths::ProjectDir() / TEXT("Data/VilleNeuve"), Carte, ErreurCarte));
-	TestTrue(TEXT("mer, fleuve, barrage, autoroute"), Carte.Mer.Num() > 3 && Carte.Fleuve.Num() > 2 && Carte.Barrage.Num() > 1 && Carte.Autoroutes.Num() > 0);
+	TestTrue(TEXT("mer et fleuve"), Carte.Mer.Num() > 3 && Carte.Fleuve.Num() > 2);
+	// Le plan actuel n'a ni barrage ni autoroute : leurs couches se taisent (SourcePlusProche). S'ils reviennent dans
+	// Routes.csv, la carte doit les lire ; s'ils n'y sont pas, elle ne doit pas en garder d'un ancien graphe.
+	FString Routes;
+	TestTrue(TEXT("Routes.csv lu"), FFileHelper::LoadFileToString(Routes, *(FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Routes.csv"))));
+	TestEqual(TEXT("autoroute : la carte suit Routes.csv"), Carte.Autoroutes.Num() > 0, Routes.Contains(TEXT(",AUTOROUTE,")));
+	TestEqual(TEXT("barrage : la carte suit Routes.csv"), Carte.Barrage.Num() > 1, Routes.Contains(TEXT("\nBARRAGE,")));
 	TestTrue(TEXT("plus de 600 bâtiments"), Carte.Batiments.Num() > 600);
 	for (const HotPointAmbiance::FCouche& C : Couches)
 	{
@@ -347,13 +353,17 @@ bool FHotPointTSACalcul::RunTest(const FString& Parameters)
 	TestEqual(TEXT("au cœur du centre : CENTRE = 1"), Z.FindRef(FName(TEXT("CENTRE"))), 1.f, 0.01f);
 	TestEqual(TEXT("au cœur du centre : HORS = 0"), Z.FindRef(FName(TEXT("HORS"))), 0.f, 0.01f);
 	// au bord d'un quartier isolé : la moitié du quartier et la moitié de HORS, à puissance constante (racine de 0,5 chacun)
-	const HotPointAmbiance::FQuartier* Village = Carte.Quartiers.FindByPredicate([](const HotPointAmbiance::FQuartier& Q) { return Q.Type == FName(TEXT("VILLAGE")); });
-	if (TestNotNull(TEXT("quartier VILLAGE"), Village))
+	// Le premier côté du parc de l'Arc reste à plus de 35 m des autres zones de Quartiers.csv.
+	const HotPointAmbiance::FQuartier* Parc = Carte.Quartiers.FindByPredicate([](const HotPointAmbiance::FQuartier& Q) { return Q.Nom == FName(TEXT("PARC_ARC")); });
+	if (TestNotNull(TEXT("quartier PARC_ARC"), Parc))
 	{
-		const FVector2D Bord = (Village->Poly[0] + Village->Poly[1]) * 0.5f;
+		const FVector2D Bord = (Parc->Poly[0] + Parc->Poly[1]) * 0.5f;
 		HotPointAmbiance::PoidsZones(Carte, Bord, R.FonduZoneM * 100.f, Z);
-		TestEqual(TEXT("bord du village : VILLAGE ≈ 0,71"), Z.FindRef(FName(TEXT("VILLAGE"))), FMath::Sqrt(0.5f), 0.03f);
-		TestEqual(TEXT("bord du village : puissance totale 1"), FMath::Square(Z.FindRef(FName(TEXT("VILLAGE")))) + FMath::Square(Z.FindRef(FName(TEXT("HORS")))), 1.f, 0.03f);
+		const float Dedans = Z.FindRef(FName(TEXT("PARC")));
+		const float Dehors = Z.FindRef(FName(TEXT("HORS")));
+		TestEqual(TEXT("bord du parc : PARC ≈ 0,71"), Dedans, FMath::Sqrt(0.5f), 0.03f);
+		TestEqual(TEXT("bord du parc : HORS ≈ 0,71"), Dehors, FMath::Sqrt(0.5f), 0.03f);
+		TestEqual(TEXT("bord du parc : puissance totale 1"), FMath::Square(Dedans) + FMath::Square(Dehors), 1.f, 0.03f);
 	}
 	const HotPointAmbiance::FBatiment* Bar = HotPointTSA::BatimentDUsage(Carte, FName(TEXT("BAR")));
 	if (TestNotNull(TEXT("un bar sur la carte"), Bar))

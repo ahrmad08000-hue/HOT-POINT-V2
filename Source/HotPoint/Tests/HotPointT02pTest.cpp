@@ -526,6 +526,60 @@ bool FHotPointT02pLogiqueRotationTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT02pRelanceTest, "HotPoint.T02p.Logique.Relance", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointT02pRelanceTest::RunTest(const FString& Parameters)
+{
+	using namespace HotPointT02p;
+	FHotPointLigneConduitePoursuite L;
+	if (!ReglagesDefaut(*this, L)) return false;
+	for (const int32 Hz : { 30, 60, 120 })
+	{
+		FHotPointConduitePoursuite C;
+		C.Configurer(L);
+		C.Reinitialiser();
+		FHotPointSolRoue Sols[4];
+		FHotPointCorpsPoursuite Corps = CorpsPose(C, L, 21.f, Sols);
+		FHotPointEntreesVoiture T;
+		T.Gaz = 1.f;
+		auto Avancer = [&](float Kmh, int32 Nombre)
+		{
+			Corps.VitesseCmS = FVector(Kmh / 0.036, 0., 0.);
+			double X = 0.;
+			for (int32 I = 0; I < Nombre; ++I) X = C.Pas(Corps, T, Sols, 1.f / Hz, false).Force.X;
+			return X;
+		};
+		const double Normal = Avancer(80.f, Hz);
+		T.bNitro = true;
+		const double Debut = Avancer(80.f, 1);
+		const double Plein = Avancer(80.f, Hz / 4);
+		TestTrue(TEXT("Montée de la poussée au déclenchement"), Normal < Debut && Debut < Plein && Plein > Normal * 1.8);
+		const float Avant = C.Mesures().Turbo01;
+		Avancer(L.vitesse_max_kmh, 1);
+		TestTrue(TEXT("À la pointe, le réservoir ne se vide plus"), !C.Mesures().bTurbo && C.Mesures().Turbo01 >= Avant);
+		Avancer(L.vitesse_max_kmh * 0.97f, 3);
+		TestFalse(TEXT("Pas de pompage près de la pointe"), C.Mesures().bTurbo);
+		Avancer(80.f, 1);
+		TestTrue(TEXT("Relance après ralentissement"), C.Mesures().bTurbo);
+		T.Frein = 1.f;
+		Avancer(80.f, 1);
+		TestFalse(TEXT("Le frein coupe le turbo"), C.Mesures().bTurbo);
+		T.Frein = 0.f;
+		T.Gaz = 0.f;
+		Avancer(80.f, 1);
+		TestFalse(TEXT("Lever le pied coupe sans retard"), C.Mesures().bTurbo);
+		T.Gaz = 1.f;
+		Avancer(80.f, Hz * 8);
+		TestTrue(TEXT("La touche tenue après épuisement laisse recharger"), !C.Mesures().bTurbo && C.Mesures().Turbo01 > 0.25f);
+		T.bNitro = false;
+		Avancer(80.f, 1);
+		T.bNitro = true;
+		Avancer(80.f, 1);
+		TestTrue(TEXT("Un nouvel appui utilise la recharge"), C.Mesures().bTurbo);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT02pLogiquePasTest, "HotPoint.T02p.Logique.Pas", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FHotPointT02pLogiquePasTest::RunTest(const FString& Parameters)
@@ -1046,9 +1100,10 @@ namespace HotPointT02pPlat
 	/** 0 à 100 km/h [s] ; vitesse de pointe [km/h], atteinte dans ce délai depuis l'arrêt [s] */
 	constexpr double CentViseS = 3.5, CentToleranceS = 0.4;
 	/* 29/11 (« elle va trop vite dans la ville ») : 240 ± 10 → 150 ± 5 */ constexpr double PointeKmh = 150.0, PointeToleranceKmh = 5.0, PointeDelaiS = 25.0;
-	/** Turbo : lancée à 40 km/h (2e virtuelle), 3 s avec et sans : au moins 8 km/h de plus, jauge de 100 à 40 % (± 3) ; il marche dès la
+	/** Turbo : lancée à 40 km/h (2e virtuelle), 3 s avec et sans : au moins 8 km/h de plus ; la jauge baisse seulement pendant qu'il
+	 *  pousse (vide en turbo_vidage_s, ± 3 %) et il ne se coupe qu'à la vitesse de pointe (20/12, relu le 24/12) ; il marche dès la
 	 *  1re virtuelle (lancée à 15 km/h, 0,5 s) */
-	constexpr double TurboDepartKmh = 40.0, TurboDureeS = 3.0, TurboGainMinKmh = 8.0, TurboJaugeFin = 0.40, TurboJaugeTolerance = 0.03;
+	constexpr double TurboDepartKmh = 40.0, TurboDureeS = 3.0, TurboGainMinKmh = 8.0, TurboActifMinS = 1.5, TurboJaugeTolerance = 0.03;
 	constexpr double TurboPremierKmh = 15.0, TurboPremierDureeS = 0.5;
 	/** T02u, le turbo doublé : 0 à 100 km/h, accélérateur et Maj depuis l'arrêt [s] au plus (calcul de l'étude du 03/11 avec la formule du
 	 *  code : 1,53 s avec turbo_adherence_long_g 2,0 ; 2,07 s si le plafond restait à 1,4 g ; 2,15 s avec l'ancien turbo à +60 %) */
@@ -1078,7 +1133,7 @@ namespace HotPointT02pPlat
 	 *  550 °/s² avant T02u, 120 à 250 avec le pack) au plus EntreeACoupPartMax de celui de l'entrée d'avant (mesurée juste après, F6) ;
 	 *  vitesse gardée au bout de 1,5 s au moins EntreeVitesseGardeeMin (avant T02u, sans gaz : 70 → 19 km/h) */
 	/* 29/11 (drift 15/20, « il ne répond pas assez ») : plancher 0,4 → 0,35 s ; l'à-coup, lui, reste borné (EntreeVirageACoupMax) */
-	constexpr double EntreeKmh = 80.0, EntreeDureeS = 1.5, EntreeT20MinS = 0.35, EntreeT20MaxS = 0.9, EntreeACoupPartMax = 0.75;
+	constexpr double EntreeKmh = 80.0, EntreeDureeS = 1.5, /* 20/12 : frein à main en 0,45 s au lieu de 0,66 (0,33 s mesuré à 144 i/s) */ EntreeT20MinS = 0.30, EntreeT20MaxS = 0.9, EntreeACoupPartMax = 0.75;
 	constexpr double EntreeVitesseGardeeMin = 0.85, EntreeGlisseDeg = 20.0, EntreeFenetreS = 0.1;
 	/** La fenêtre de l'à-coup comptée en pas de physique (6 pas de 1/60 s = EntreeFenetreS : la même à toutes les cadences d'images) */
 	constexpr int32 EntreeFenetrePas = 6;
@@ -1511,7 +1566,25 @@ namespace HotPointT02pPlat
 					E.M(TEXT("turbo_phase")) = 2.0;
 					E.M(TEXT("turbo_t0")) = E.Maintenant;
 					E.M(TEXT("turbo_jauge0")) = 0.0;
+					E.M(TEXT("turbo_jauge_min")) = 1.0;
+					E.M(TEXT("turbo_actif_s")) = 0.0;
+					E.M(TEXT("turbo_avant_t")) = E.Maintenant;
+					E.M(TEXT("turbo_coupe_kmh")) = 0.0;
 					return false;
+				}
+				// le temps où il pousse vraiment, la jauge la plus basse, et la vitesse où il se coupe la première fois
+				if (Mesures.bTurbo)
+				{
+					E.M(TEXT("turbo_actif_s")) += E.Maintenant - E.M(TEXT("turbo_avant_t"));
+				}
+				else if (E.M(TEXT("turbo_actif_s")) > 0.0 && E.M(TEXT("turbo_coupe_kmh")) == 0.0)
+				{
+					E.M(TEXT("turbo_coupe_kmh")) = V->GetVitesseKmh();
+				}
+				E.M(TEXT("turbo_avant_t")) = E.Maintenant;
+				if (T > 0.25)
+				{
+					E.M(TEXT("turbo_jauge_min")) = FMath::Min(E.M(TEXT("turbo_jauge_min")), static_cast<double>(V->GetTurbo01()));
 				}
 				if (T > 0.05 && T < 0.25)
 				{
@@ -1523,12 +1596,17 @@ namespace HotPointT02pPlat
 				}
 				const double Avec = V->GetVitesseKmh();
 				const double Sans = E.M(TEXT("turbo_sans"));
-				const double Jauge = V->GetTurbo01();
+				const double Jauge = E.M(TEXT("turbo_jauge_min"));
+				const double ActifS = E.M(TEXT("turbo_actif_s"));
+				const double CoupeKmh = E.M(TEXT("turbo_coupe_kmh"));
+				const double TurboJaugeFin = 1.0 - ActifS / 5.0;     // GAME_DESIGN §16 : jauge vide en 5 s
 				E.Ecrire(FString::Printf(TEXT("turbo : depuis %.0f km/h (rapport virtuel %.0f), %.0f s à fond : %.1f km/h avec le turbo, %.1f km/h sans (+%.1f km/h, visé au moins +%.0f) ; jauge %.0f %% au départ, %.1f %% après %.0f s (visé %.0f ± %.0f %%)"),
 					TurboDepartKmh, E.M(TEXT("turbo_rapport")), TurboDureeS, Avec, Sans, Avec - Sans, TurboGainMinKmh, 100.0 * E.M(TEXT("turbo_jauge0")), 100.0 * Jauge, TurboDureeS,
 					100.0 * TurboJaugeFin, 100.0 * TurboJaugeTolerance));
 				E.Verifier(E.M(TEXT("turbo_rapport")) == 2.0, FString::Printf(TEXT("turbo : à 40 km/h, la 2e virtuelle (%.0f)"), E.M(TEXT("turbo_rapport"))));
 				E.Verifier(Avec - Sans >= TurboGainMinKmh, FString::Printf(TEXT("turbo : 3 s de turbo donnent %.1f km/h de plus (au moins %.0f)"), Avec - Sans, TurboGainMinKmh));
+				E.Verifier(ActifS >= TurboActifMinS && (CoupeKmh == 0.0 || CoupeKmh >= 0.95 * PointeKmh),
+					FString::Printf(TEXT("turbo : pousse %.2f s (au moins %.1f), coupé à %.0f km/h (jamais avant %.0f)"), ActifS, TurboActifMinS, CoupeKmh, 0.95 * PointeKmh));
 				E.Verifier(E.M(TEXT("turbo_jauge0")) >= 0.97 && FMath::Abs(Jauge - TurboJaugeFin) <= TurboJaugeTolerance,
 					FString::Printf(TEXT("turbo : jauge de %.0f %% à %.1f %% en 3 s (100 → %.0f ± %.0f %%)"), 100.0 * E.M(TEXT("turbo_jauge0")), 100.0 * Jauge, 100.0 * TurboJaugeFin, 100.0 * TurboJaugeTolerance));
 				E.Commander(0.f, 1.f, 0.f, false);

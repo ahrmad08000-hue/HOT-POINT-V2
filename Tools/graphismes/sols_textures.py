@@ -40,8 +40,16 @@ if (Melange > 0.5)
 }
 // grandes variations douces (usure, poussière) : 2 échelles
 float g = B.n(p / max(TailleVariation, 1.0)) * 0.65 + B.n(p / max(TailleVariation * 0.31, 1.0) + 31.0) * 0.35;
-float3 c = lerp(Couleur.rgb, Couleur2.rgb, saturate((g - 0.5) * 1.6 + 0.5) * Variation);
-c *= lerp(1.0, saturate(c1 * 2.0 * 0.5) * 2.0, Detail);
+// Coups de brosse larges : aplats de couleur et details discrets, sans modifier
+// la geographie des flaques. Les teintes vertes identifient le gazon du parc.
+float feuille = smoothstep(0.10, 0.40, (Couleur.g - Couleur.r) / max(Couleur.g, 0.01));
+float asphalte = (1.0 - smoothstep(0.105, 0.20, Couleur.r)) * (1.0 - feuille);
+float tache = smoothstep(0.23, 0.80, g);
+float3 c = lerp(Couleur.rgb, Couleur2.rgb, tache * Variation);
+c *= lerp(float3(1,1,1), float3(0.90,1.08,1.42), asphalte);
+c = lerp(c, lerp(float3(0.048,0.19,0.056),float3(0.245,0.435,0.070),tache), feuille);
+float detailPeint = lerp(0.65, 0.40, max(asphalte, feuille));
+c *= lerp(1.0, saturate(c1) * 2.0, Detail * detailPeint);
 if (Joints > 0.5)
 {
     float2 d = abs(frac(p / max(PasJoints, 1.0) + 0.5) - 0.5) * PasJoints;
@@ -49,12 +57,28 @@ if (Joints > 0.5)
     c = lerp(c, c * CouleurJoints.rgb, 1.0 - smoothstep(LargeurJoints * 0.5, LargeurJoints * 0.5 + 0.6, dj));
 }
 float rug = saturate(Rugosite + (r1.z - 0.5) * ContrasteRug + (g - 0.5) * 0.12);
-// pluie : plus sombre, luisant ; flaques dans les creux larges
+// Les grandes plaques polies accrochent le soleil rasant. La pierre verticale et
+// le gazon restent diffus. Le grain fin ne doit pas morceler les reflets lointains.
 float eau = saturate(Humide);
-float flaque = eau * smoothstep(0.56, 0.70, B.n(p / 260.0 + 7.0)) * plat * Flaques;
-c *= lerp(1.0, 0.55, eau);
-rug = lerp(lerp(rug, rug * 0.45, eau), 0.04, flaque);
-float2 n2 = r1.xy * Relief * (1.0 - flaque);
+float solDur = plat * saturate(Flaques);
+float poli = smoothstep(0.26, 0.80, 0.72*g + 0.28*c1.g);
+float grain = saturate(0.5 + 2.8*(r1.z - 0.5));
+rug = lerp(rug, clamp(rug - 0.055 - 0.17*poli + 0.09*(grain-0.5), 0.34, 0.96), solDur);
+float flaque = 0.0;
+float film = 0.0;
+if (eau > 0.001 && solDur > 0.0)
+{
+    // Eau retenue dans les creux. Les deux echelles et les granulats cassent les bords.
+    float creux = 0.64*B.n(p / 265.0 + 7.0) + 0.25*B.n(p / 61.0 - 4.0) + 0.11*grain;
+    float niveau = creux - lerp(0.91, 0.54, eau);
+    flaque = smoothstep(-0.035, 0.085, niveau) * solDur * eau;
+    film = eau * solDur * (0.50 + 0.50*smoothstep(-0.42, 0.04, niveau));
+}
+c *= lerp(1.0, lerp(0.70, 0.49, film), eau);
+rug = lerp(rug, rug * 0.57, eau);
+rug = lerp(rug, 0.18 + 0.08*grain, film);
+rug = lerp(rug, 0.065 + 0.045*grain, flaque);
+float2 n2 = r1.xy * Relief * lerp(0.74, 0.47, max(asphalte,feuille)) * (1.0 - 0.22*solDur) * (1.0 - 0.56*film) * (1.0 - 0.97*flaque);
 float3 t = plat > 0.5 ? float3(1, 0, 0) : float3(cote, 0);
 float3 b = plat > 0.5 ? float3(0, 1, 0) : float3(0, 0, 1);
 Normale = normalize(N + t * n2.x + b * n2.y);

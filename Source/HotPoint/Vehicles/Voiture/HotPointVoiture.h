@@ -230,6 +230,9 @@ public:
 	int32 GetNbEntreesHorsBornes() const { return NbEntreesHorsBornes; }
 	/** Le texte du tableau de bord de celui qui conduit (vitesse, rapport, régime ; nitro ; dérive) */
 	FString TexteTableauBord() const;
+
+	/** Même widget pour le jeu et la mesure de couverture du HUD. */
+	TSharedRef<SWidget> CreerCompteur();
 	/** Le tableau de bord est à l'écran (sur la machine du conducteur) */
 	bool TableauBordAffiche() const { return EcranTableau.IsValid(); }
 	/** Le son de la voiture (moteur, pneus, vent), calculé par notre code */
@@ -581,6 +584,9 @@ private:
 	TWeakObjectPtr<class AHotPointCiel> CielVu;
 	double ProchaineLectureCiel = 0.0;
 	bool bNuitVue = false;
+	// Deux feux de croisement et deux reflets de freinage, créés seulement au premier allumage.
+	UPROPERTY(Transient) TArray<TObjectPtr<class USpotLightComponent>> EclairageRoute;
+	void EclairerRoute(bool bAllume, bool bFrein);
 	double VitesseAvancePrecedente = 0.0;
 	float FreinTenuS = 0.f;
 

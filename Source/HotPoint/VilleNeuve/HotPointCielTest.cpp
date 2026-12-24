@@ -98,4 +98,19 @@ bool FHotPointCielHorloge::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielChaussee, "HotPoint.TM3.Ciel.Chaussee",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielChaussee::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("Sol initial borne"), AHotPointCiel::EauResiduelle(-1.0, 1.1f), 1.f);
+	TestEqual(TEXT("Arrivee apres une minute"), AHotPointCiel::EauResiduelle(60.0, 0.96f), 0.76f, 0.001f);
+	TestEqual(TEXT("Sol sec apres cinq minutes"), AHotPointCiel::EauResiduelle(300.0, 1.f), 0.f);
+	TestEqual(TEXT("Depart a sec"), AHotPointCiel::EauResiduelle(0.0, 0.f), 0.f);
+	TestEqual(TEXT("Pluie, 30 secondes"), AHotPointCiel::EvoluerHumidite(0.f, 1.f, 30.f, false), 0.5f, 0.001f);
+	TestEqual(TEXT("Séchage, 30 secondes"), AHotPointCiel::EvoluerHumidite(1.f, 0.f, 30.f, false), 0.9f, 0.001f);
+	TestEqual(TEXT("Pas de dépassement"), AHotPointCiel::EvoluerHumidite(0.1f, 0.f, 60.f, false), 0.f);
+	TestEqual(TEXT("Changement instantané"), AHotPointCiel::EvoluerHumidite(0.f, 2.f, 0.f, true), 1.f);
+	return true;
+}
+
 #endif

@@ -39,3 +39,35 @@ Preuves : `Saved/Claude/T10/aa1.jpg`, `aa2.jpg`, `aa3.jpg` (avant à gauche, apr
 - **Pas fait** : tenue choisie à l'écran de création non reliée au joueur FPS (avec la session du lobby) ; pas de note du créateur ; un import de voitures n'a pas été relancé avec la correction ci-dessous.
 - **Hors Git** : images sources (`D:\Hot Point\HorsProjet\codex_images\`) et retouches des packs (feuillage, matières) : sur le PC d'Ibrahim, relancer `Tools/graphismes/` éditeur ouvert.
 - Verrous LFS tenus (voitures, sols, `MI_VN_Rustine`, `MI_VN_Peinture`) : à rendre après la fusion dans `main`.
+
+## 5. Rendu cartoon de la ville existante (20/12/2026)
+
+- **Vérifié en jeu** — ciel, sols, végétation, ombres et lumière des salons. Le niveau 2 est actif au démarrage. F8 fait défiler les niveaux 3, 0, 1 et 2. Le niveau 0 coupe le filtre et conserve les nouvelles matières et la lumière.
+- **Preuves** — comparatif local `Saved/Claude/T10/comparatif_cartoon.html`, 12 captures en jeu et 14 tests Unreal réussis dans `Saved/Claude/T10/verification_cartoon_final.log`.
+- **Intégration** — `Config/DefaultGame.ini` inclut les matières de `/Game/HotPoint/Style` dans les données à préparer pour la distribution. Les huit PNG de `Data/Images/` sont locaux, hors Git. Originaux conservés dans `Saved/Claude/T10/avant_cartoon_*.png`.
+- **Budget** — 1 816 crédits indiqués par ElevenLabs pour les huit illustrations du titre, des salons et des chargements. Détail dans `Docs/Licences/LISTE.md`.
+- **Limites** — géométrie des personnages et des véhicules inchangée. Restent à valider le ressenti du créateur, la version distribuable et les droits des illustrations avant diffusion.
+
+
+## 20/12/2026 — Première passe sur les interfaces de POINT CHAUD
+
+- Menu principal à gauche de la poursuite, sélection jaune et pause assortie. Illustration d’ouverture conservée.
+- Au volant, compteur Slate lié à la voiture, régime, rapport et nitro. Décompte sous la boussole, rappel de descente masqué dès 12 km/h. Un seul avertissement de repérage à la fois.
+- Marché en liste, objet agrandi et solde près de l’achat. Après relecture indépendante, validation sécurisée au changement de page, raccourcis droite/gauche et capitales accentuées corrigés.
+- Compilation HotPointEditor Win64 Development réussie. 33 tests Unreal réussis dont TL3.NavigationMarche et T86.Couverture dans Saved/Claude/T10/tests_interface_final.log.
+- Avec le compteur réel dans le test, le HUD au départ couvre 7,31 % en 1920 × 1080 et 5,42 % en 3440 × 1440. En conduite courante, 6,28 % et 4,64 %.
+- Comparatif local Saved/Claude/T10/interfaces_avant_apres.html, six paires de captures en jeu. Trajets différents à vitesse et décompte identiques.
+- Limites de cette passe, les aperçus du marché utilisent les icônes 2D existantes. Restent les modèles et les matières, la vérification à la manette physique et le test de la version distribuable.
+- Budget supplémentaire de cette passe, 0 crédit ElevenLabs.
+
+
+## 21/12/2026 — Centre et quais, première passe sur la carte existante
+
+- Dans HotPointCiel.cpp, repères soleil et vagues, noms de résidences espacés de 55 m par nom, lanternes, plantations, châssis et présentoirs selon les pièces déjà placées. Aucun changement de terrain ou de réseau routier.
+- Décor local sans collisions, sans effet sur la navigation. Les groupes d’objets utilisent les modèles du projet. Les pièces de façade sont incluses dans DefaultGame.ini. HotPoint.Ville.Facades à 0 avant chargement désactive ces ajouts.
+- Relecture indépendante suivie de corrections sur les appuis hauts, les doublons des plaques et le lierre. Le verre reste très lumineux sous certains angles.
+- Saved/Claude/T10/atlas_ville.html réunit 12 comparaisons de 9 jeux avec liens et crédits. Les références en ligne sont réservées à l’étude. Les propositions de carte, de conduite et de santé sont à tester.
+- Vérification dans la ville existante, 5 cadrages jour et pluie, 10 captures finales en 1920 × 1080. Au crépuscule le premier essai précède la reprise des vitrines. Journal capture_facades_final.log.
+- Compilation HotPointEditor Development réussie et 25 tests Unreal passés dans tests_facades_final.log. La couverture visuelle des façades a été vérifiée sur les captures.
+- Prochaines priorités, volumes de toiture, vues sur le fleuve et relief. Mesurer le coût sur les cartes graphiques visées et vérifier la version distribuable avant validation.
+- Budget supplémentaire de cette passe, 0 crédit ElevenLabs.

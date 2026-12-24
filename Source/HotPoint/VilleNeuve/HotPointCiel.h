@@ -25,6 +25,8 @@ class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 class SWidget;
+class USpotLightComponent;
+class UInstancedStaticMeshComponent;
 struct FStreamableHandle;
 
 /** Une météo : ses réglages (une ligne de Meteo.csv). */
@@ -98,6 +100,11 @@ public:
 	 *  carte ») ; minuit = 00:00. */
 	static FString TexteHeure(float Heure);
 	FHotPointMeteo MeteoActuelle() const;
+	// Les sons et les matériaux doivent suivre le même séchage.
+	float GetHumiditeSol() const { return HumiditeSol; }
+	static float EauResiduelle(double Secondes, float Depart);
+	static float EvoluerHumidite(float Avant, float Cible, float Dt, bool bInstantane);
+	uint32 GetNumeroEclair() const { return NumeroEclair; }
 
 	// ---- ce que le serveur décide (commandes de la console)
 	AActor* DonnerGoodSky() const { return GoodSky; }   // T10 : essais du ciel (HotPoint.Ciel.Reglage)
@@ -117,6 +124,7 @@ protected:
 	UPROPERTY(Replicated) double DebutTransition = -1000.0;
 	UPROPERTY(Replicated) double ProchainChangement = 0.0;
 	UPROPERTY(Replicated) float DureeTransition = 90.f;
+	UPROPERTY(Replicated) float EauDepart = 0.f;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RideauPluie;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> PluieDyn;
@@ -130,16 +138,35 @@ protected:
 	void RetirerHorloge();
 
 	TArray<FHotPointMeteo> Meteos;
-	float HumiditeSol = 0.f;        // suit la pluie avec retard (le sol sèche lentement)
+	float HumiditeMeteo = 0.f;      // séchage de la pluie tombée pendant la partie
+	float HumiditeSol = 0.f;        // humidité effective, y compris les restes de l'averse initiale
 	float BiaisDeBase = 0.f;
 	FLinearColor TeinteBrume = FLinearColor::White;
 	FLinearColor LueurBrume = FLinearColor::White;
+	uint32 NumeroEclair = 0;
 	double FinEclair = 0.0;
 	double ProchainEclair = 0.0;
 
 	double Maintenant() const;
 	void ChoisirSuivante(double Quand);
 	void Appliquer(float DeltaSeconds);
+
+	// Les mâts sont des instances cassables. Seuls les plus proches ont une lumière locale.
+	struct FLanterne
+	{
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Mats;
+		int32 Index;
+		FVector Tete;
+		bool bModerne;
+	};
+	TArray<FLanterne> Lanternes;
+	TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Halos;
+	UPROPERTY(Transient) TArray<TObjectPtr<USpotLightComponent>> Faisceaux;
+	float AttenteEclairage = 0.f;
+	bool bHalosMasques = false;
+	void RepererLanternes();
+	void EclairerRue(float DeltaSeconds, float Force);
+	void MasquerHalos(bool bMasquer);
 
 	/** Ciel Good SKY de cette machine (non répliqué, transitoire) ; nul sur un serveur dédié ou si HotPoint.Ciel.GoodSky vaut 0. */
 	UPROPERTY(Transient) TObjectPtr<AActor> GoodSky;

@@ -178,9 +178,9 @@ def main(releve_chemin=RELEVE):
             k.append(l)
     for i, l in enumerate(k):
         l["Name"] = "ARMURERIE_KIT_%04d" % i
-    # les lignes des autres types (la lumière de la banque : Tools/commerces/kit_banque.py) restent
+    # Conserver aussi les plafonniers de la salle lors de la regeneration du mobilier.
     chemin_kit = os.path.join(data, "Commerces_Kit.csv")
-    autres = [l for l in lire(chemin_kit) if l["type"] != "ARMURERIE"] if os.path.exists(chemin_kit) else []
+    autres = [l for l in lire(chemin_kit) if l["type"] != "ARMURERIE" or l["role"] == "LUMIERE"] if os.path.exists(chemin_kit) else []
     ecrire(chemin_kit, tete_kit, k + autres)
 
     chemin = os.path.join(data, "Commerces_Mobilier.csv")

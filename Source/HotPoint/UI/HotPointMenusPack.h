@@ -72,6 +72,9 @@ public:
 	/** Avant le prochain regard sur la page affichée [s] */
 	float ProchainSuivi = 0.f;
 
+	/** Écran déjà habillé pour cette instance du menu. */
+	TWeakObjectPtr<UUserWidget> PauseHabillee;
+
 	FTimerHandle Enregistrement;
 };
 

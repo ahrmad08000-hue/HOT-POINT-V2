@@ -19,7 +19,7 @@ import time
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRANCHE = "agent/claude/TM3-ville-neuve"
 INDEX = os.path.join(RACINE, ".git", "index-enregistrer")
-SIGNATURE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+SIGNATURE = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
 
 def git(*args, index=None, sans_erreur=False):

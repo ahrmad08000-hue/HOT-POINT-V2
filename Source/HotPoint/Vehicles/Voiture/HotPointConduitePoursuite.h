@@ -150,6 +150,8 @@ private:
 	/** Réserve de turbo (0 à 1) et turbo allumé (il tient jusqu'à vide) */
 	float Turbo = 1.f;
 	bool bTurboActif = false;
+	bool bTurboEpuise = false;
+	float PressionTurbo = 0.f;
 	bool bMarcheArriere = false;
 	/** Frein tenu presque à l'arrêt depuis cette durée [s] (passage en marche arrière) */
 	float TempsFreinArret = 0.f;

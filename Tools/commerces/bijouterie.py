@@ -156,7 +156,7 @@ def kit_bijoux():
                        "rayon_m": "%.0f" % LAMPE_RAYON_M, "couleur": LAMPE_COULEUR,
                        "notes": "S13 (13/11 soir) : lumière dorée de la bijouterie (image 6), Tools/commerces/bijouterie.py"})
     tete, autres = lire(KIT)
-    ecrire(KIT, tete, [l for l in autres if l["type"] != "BIJOUTERIE"] + lignes)
+    ecrire(KIT, tete, [l for l in autres if l["type"] != "BIJOUTERIE" or l["Name"].startswith("BIJOUTERIE_INT_")] + lignes)
     nb = sum(1 for l in lignes if l["role"] == "CONTENU_VITRINE")
     print(f"bijoux : plateau {sorte} à {h:.1f} cm, {long_:.0f} × {prof:.0f} cm ; {nb} bijoux, {len(VITRINES)} vitrines, {len(LAMPES)} lampes"
           + ("" if not rapport else " ; " + " ; ".join(rapport)))

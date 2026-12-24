@@ -58,3 +58,19 @@
 
 
 > 15/11/2026 : **Unreal Engine Skills** (dépôt GitHub quodsoler/unreal-engine-skills, licence MIT, version f3742d7 du 28/09/2026) : 23 fiches de méthode Unreal 5.8 pour Claude Code (texte seul, aucun code repris dans le jeu), copiées dans `.claude/skills/ue-*` (hors Git), avec la licence (`.claude/skills/LICENCE_ue-skills_MIT.txt`). Demande du créateur du 15/11 (« tu es libre de les installer »).
+
+> 19/12/2026 — **POINT CHAUD, visuels 2K**. Huit images générées avec ElevenLabs (FLUX.2 Pro) pour ce projet, utilisation des crédits autorisée par le créateur. Vérifier la licence commerciale du forfait actif à la date de génération avant diffusion commerciale.
+>
+> - `Data/Images/` (local, hors Git) — `TITRE.png` pour le chargement et le menu, `LOBBY_VOLEUR.png` et `LOBBY_POLICE.png` pour les personnages et les équipes.
+> - `Content/HotPoint/Style/Sols/` — bitume, trottoir, pierre et herbe dans les huit textures `T_HP_Sol_*` correspondantes (couleur et relief/rugosité).
+> - `Content/VilleNeuve/Textures/decor_detail.uasset` — détail des reliefs du décor.
+
+> 20/12/2026 — **Finitions des commerces**. Parquet procédural du projet (`Content/VilleNeuve/Facades/M_FAC_Parquet.uasset`), appliqué à `SM_FAC_Int_Sol` pour la banque, les armureries, les supérettes et la bijouterie. Les murs, plafonds, diffuseurs et le retour de comptoir réemploient les éléments déjà intégrés au jeu, listés dans `Data/Commerces_Kit.csv`. Aucune génération payante supplémentaire.
+
+> 20/12/2026 — **POINT CHAUD, illustrations cartoon**. Trois visuels générés avec ElevenLabs Creative Studio (FLUX.2 Pro, 681 crédits au total) remplacent les précédents dans `Data/Images/` (local, hors Git). `TITRE.png` illustre la poursuite sur les quais pour le titre et le menu. `LOBBY_VOLEUR.png` et `LOBBY_POLICE.png` servent de décors au garage et au commissariat. Confirmer les droits commerciaux de la formule utilisée avant diffusion.
+
+> 20/12/2026 — **POINT CHAUD, écrans de chargement cartoon**. Cinq visuels supplémentaires générés avec ElevenLabs Creative Studio (FLUX.2 Pro, 1 135 crédits, soit 1 816 crédits pour les huit illustrations) dans `Data/Images/` (local, hors Git). `CHG_VOLEUR_1.png`, `CHG_VOLEUR_2.png`, `CHG_VOLEUR_3.png`, `CHG_POLICE_1.png` et `CHG_POLICE_2.png` illustrent les entrées en partie. Les numéros 2 illustrent aussi le choix du camp. Même vérification des droits avant diffusion.
+
+> 20/12/2026 — **POINT CHAUD, conduite et interface**. Dans `Content/HotPoint/Audio/`, `HP_Route` (musique instrumentale de conduite, ElevenLabs Music v2), `HP_Nitro`, `HP_Carrosserie` et `HP_Contact` (effets de conduite, ElevenLabs Sound Effects v2) ont été préparés à partir des prises du projet ElevenLabs. Les coûts remontés totalisent 515 crédits, variantes incluses. Confirmer les droits commerciaux de la formule avant diffusion.
+>
+> Dans le même dossier, `HP_Salon`, `HP_Clic`, `HP_Valider`, `HP_Survol`, `HP_Retour` et `HP_Lancer` réemploient les sources approuvées du projet `Docs/Sons/valides/MU_salon_45s.mp3` et `UI_*.mp3`. Usages au titre, dans les menus et le salon. Les deux boucles musicales sont calées à 92 battements par minute.

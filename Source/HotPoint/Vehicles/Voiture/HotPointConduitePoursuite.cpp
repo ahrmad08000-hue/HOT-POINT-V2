@@ -281,6 +281,8 @@ void FHotPointConduitePoursuite::Reinitialiser()
 	GazLisse = 0.f;
 	Turbo = 1.f;
 	bTurboActif = false;
+	bTurboEpuise = false;
+	PressionTurbo = 0.f;
 	bMarcheArriere = false;
 	TempsFreinArret = 0.f;
 	EffetFreinMain = 0.f;
@@ -392,7 +394,12 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 
 	// ---- 3. volant, marche arrière, gaz lissé ----
 	Volant = VolantSuivant(Volant, Touches.Volant, VitesseKmh, Dt, R);
+	// Direction plus fine autour du centre à haute vitesse. Garder la pleine course
+	// pour les épingles et le contre-braquage en dérive.
+	const float Precision = 0.32f * FMath::SmoothStep(55.f, 145.f, VitesseKmh) * (1.f - EffetDrift);
+	const float Direction = Volant * (1.f - Precision * (1.f - FMath::Abs(Volant)));
 	const bool bFreinMain = Touches.bFreinMain;
+	if (!Touches.bNitro) bTurboEpuise = false;
 	const bool bGazTenu = Touches.Gaz > SeuilTouche;
 	const bool bFreinTenu = Touches.Frein > SeuilTouche;
 	if (bMarcheArriere)
@@ -491,14 +498,26 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		{
 			// turbo : Maj, assez de réserve (une fois allumé, il tient jusqu'à vide), du gaz, en avant, moteur vivant
 			const float ReserveMin = bTurboActif ? 0.f : R.turbo_minimum_pct / 100.f;
-			bTurboActif = Touches.bNitro && Turbo > ReserveMin && GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse;
+			// Couper juste avant la pointe. Deux seuils évitent de rallumer la flamme
+			// en boucle quand la résistance de l'air ralentit légèrement la voiture.
+			const float Pointe = R.vitesse_max_kmh * (1.f + R.turbo_pointe_pct / 100.f);
+			const float SeuilKmh = Pointe * (bTurboActif ? 0.99f : 0.95f);
+			bTurboActif = Touches.bNitro && !bTurboEpuise && Turbo > ReserveMin && bGazTenu && !bFreinTenu
+				&& GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse && Vf * KmhParMS < SeuilKmh;
+			// Montée brève et progressive pour garder le contrôle en sortie de virage.
+			if (bTurboActif) PressionTurbo = FMath::Min(1.f, PressionTurbo + Dt / 0.09f);
 			// la poussée (vers l'avant, ou l'arrière en marche arrière jusqu'à marche_arriere_max_kmh) ; frein à main tiré : la part
 			// frein_main_poussee_part (T02u, l'élan gardé ; entrée d'avant, F6 : rien)
 			const float PartPoussee = bEntreeAncienne ? (bFreinMain ? 0.f : 1.f) : FMath::Lerp(1.f, FMath::Clamp(R.frein_main_poussee_part, 0.f, 1.f), FreinMain01);
 			float Poussee = 0.f;
 			if (PartPoussee > 0.f && !bMoteurCasse)
 			{
-				Poussee = PartPoussee * (bMarcheArriere ? -PousseeAvecPointe(Vf, GazLisse, 1.f, R.marche_arriere_max_kmh / KmhParMS, R) : PousseeN(Vf, GazLisse, bTurboActif, R));
+				Poussee = bMarcheArriere ? -PousseeAvecPointe(Vf, GazLisse, 1.f, R.marche_arriere_max_kmh / KmhParMS, R) : PousseeN(Vf, GazLisse, false, R);
+				if (bTurboActif)
+				{
+					Poussee = FMath::Lerp(Poussee, PousseeN(Vf, GazLisse, true, R), PressionTurbo);
+				}
+				Poussee *= PartPoussee;
 			}
 			// le frein à main freine contre le glissement (plus bas) ; jamais plus que ce qui arrête la voiture dans le pas ; T02u : de
 			// frein_main_decel_g sans gaz (demi-tour) à frein_main_decel_gaz_g gaz à fond (la glisse garde l'élan), à la part du frein à main
@@ -550,7 +569,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 
 		// ROTATION : la rotation visée ; frein à main au-delà de la glisse permise, la rotation qui l'augmente encore s'éteint (T02u : à
 		// proportion de la part du frein à main)
-		float Visee = RotationViseeRadS(Volant, Vf, FreinMain01, R);
+		float Visee = RotationViseeRadS(Direction, Vf, FreinMain01, R);
 		if (bEntreeAncienne)
 		{
 			if (FreinMain01 > 0.f && FMath::Abs(GlisseDeg) > R.glisse_max_deg && Visee * GlisseDeg < 0.f)
@@ -653,7 +672,10 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	Commande.bRemettreSurRoues = TempsSurToit > 0.f && TempsSurToit >= R.remise_sur_roues_s;
 
 	// ---- 6. turbo, mesures ----
+	if (!bTurboActif) PressionTurbo = 0.f;
 	Turbo = TurboSuivant(Turbo, bTurboActif, Dt, R);
+	// Après épuisement, attendre un nouvel appui au lieu de brûler chaque recharge.
+	if (bTurboActif && Turbo <= UE_KINDA_SMALL_NUMBER) bTurboEpuise = true;
 	// S17 : le drift recharge le turbo (jamais pendant qu'il brûle)
 	if (bDrift && !bTurboActif && FMath::Abs(GlisseDeg) >= R.drift_recharge_angle_deg)
 	{
@@ -662,7 +684,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	MesuresPas.bDrift = bDrift;
 	MesuresPas.DriftAngleViseDeg = DriftAngleVise;
 	MesuresPas.GlisseDeg = GlisseDeg;
-	MesuresPas.BraquageDeg = Volant * BraquageMaxDeg(VitesseKmh, R);
+	MesuresPas.BraquageDeg = Direction * BraquageMaxDeg(VitesseKmh, R);
 	MesuresPas.AccelLateraleG = ForceLaterale / Poids;
 	RegimeEtRapport(Vf, GazLisse, bMarcheArriere, R, MesuresPas.Regime, MesuresPas.Rapport);
 	MesuresPas.Charge01 = GazLisse;

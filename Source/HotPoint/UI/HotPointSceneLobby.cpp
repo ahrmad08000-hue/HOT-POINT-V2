@@ -20,6 +20,13 @@ namespace
 {
 	const FVector SolSceneLobby(0.f, 0.f, -60000.f);
 	constexpr float ChampCameraLobby = 24.f;
+	constexpr float RetraitEquipe = 45.f;
+	constexpr float MargeSol = 7.f;
+
+	float ReculCameraLobby(float Champ)
+	{
+		return Champ * 0.5f / FMath::Tan(FMath::DegreesToRadians(ChampCameraLobby * 0.5f));
+	}
 
 	TAutoConsoleVariable<float> CVarLumiereLobby(TEXT("HotPoint.Lobby.Lumiere"), 1.f,
 		TEXT("T11 : force des lampes sur les personnages du lobby (1 = réglage du jeu)"));
@@ -92,9 +99,9 @@ bool UHotPointSceneLobby::Ouvrir(UWorld* Monde)
 	struct FLampe { FVector Ou; FLinearColor Teinte; float Candelas; bool bOmbre; };
 	const FLampe Lampes[] = {
 		{ FVector(-190.f, 330.f, 290.f), FLinearColor(1.f, 0.95f, 0.88f), 40.f, true },
-		{ FVector(280.f, 260.f, 150.f), FLinearColor(0.50f, 0.66f, 1.f), 10.f, false },
-		{ FVector(190.f, -250.f, 300.f), FLinearColor(1.f, 0.62f, 0.36f), 170.f, false },
-		{ FVector(-230.f, -230.f, 260.f), FLinearColor(0.45f, 0.60f, 1.f), 110.f, false } };
+		{ FVector(280.f, 260.f, 150.f), FLinearColor(0.50f, 0.68f, 1.f), 17.f, false },
+		{ FVector(190.f, -250.f, 300.f), FLinearColor(1.f, 0.54f, 0.27f), 137.f, false },
+		{ FVector(-230.f, -230.f, 260.f), FLinearColor(0.29f, 0.53f, 1.f), 138.f, false } };
 	for (const FLampe& L : Lampes)
 	{
 		USpotLightComponent* Lampe = NewObject<USpotLightComponent>(A);
@@ -220,7 +227,7 @@ void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>&
 		{
 			// le mannequin regarde +Y, la caméra est en +Y ; les équipiers un pas derrière, tournés vers le milieu
 			const float X = DecalageX(I);
-			A->SetActorLocationAndRotation(SolSceneLobby + FVector(X, I == 0 ? 0.f : -45.f, 0.f), FRotator(0.f, I == 0 ? Angle : X * 0.10f, 0.f));
+			A->SetActorLocationAndRotation(SolSceneLobby + FVector(X, I == 0 ? 0.f : -RetraitEquipe, 0.f), FRotator(0.f, I == 0 ? Angle : X * 0.10f, 0.f));
 		}
 	}
 	// le cadre s'ouvre pour l'équipe entière (au moins 1,98 m de haut : un homme debout remplit la page)
@@ -235,9 +242,9 @@ void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>&
 	}
 	DepuisPhoto = 0.f;
 	USceneCaptureComponent2D* C = Camera.Get();
-	const float Recul = Champ * 0.5f / FMath::Tan(FMath::DegreesToRadians(ChampCameraLobby * 0.5f));
+	const float Recul = ReculCameraLobby(Champ);
 	const float Haut = Champ * Hauteur / Largeur;
-	C->SetWorldLocationAndRotation(SolSceneLobby + FVector(0.f, Recul, Haut * 0.5f - 7.f), FRotator(0.f, -90.f, 0.f));
+	C->SetWorldLocationAndRotation(SolSceneLobby + FVector(0.f, Recul, Haut * 0.5f - MargeSol), FRotator(0.f, -90.f, 0.f));
 	C->ShowOnlyActors.Reset();
 	for (const FPlace& P : Places) { if (AActor* A = P.Acteur.Get()) { C->ShowOnlyActors.Add(A); } }
 	if (AActor* A = Plateau.Get())
@@ -253,13 +260,18 @@ void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>&
 		}
 	}
 	C->CaptureScene();
+	ChampCapture = Champ; // Le dessin Slate peut tourner plus vite que la capture.
 	bPrete = true;
 }
 
-FVector2f UHotPointSceneLobby::Tete(int32 Indice) const
+FVector2f UHotPointSceneLobby::Projeter(int32 Indice, float Altitude) const
 {
-	const float Px = Champ > 0.f ? Largeur / Champ : 1.f;
-	return FVector2f(Largeur * 0.5f + DecalageX(Indice) * Px * (Indice == 0 ? 1.f : 0.96f), Hauteur - (7.f + 190.f) * Px);
+	if (ChampCapture <= 0.f) { return FVector2f(Largeur * 0.5f, Hauteur); }
+	const float Recul = ReculCameraLobby(ChampCapture);
+	const float Perspective = Indice == 0 ? 1.f : Recul / (Recul + RetraitEquipe);
+	const float Px = Largeur / ChampCapture;
+	return FVector2f(Largeur * 0.5f, Hauteur * 0.5f)
+		+ FVector2f(DecalageX(Indice) * Px, Hauteur * 0.5f - (MargeSol + Altitude) * Px) * Perspective;
 }
 
 void UHotPointSceneLobby::Fermer()
@@ -271,5 +283,6 @@ void UHotPointSceneLobby::Fermer()
 	Camera.Reset();
 	Image = nullptr;
 	Champ = 0.f;
+	ChampCapture = 0.f;
 	bPrete = false;
 }

@@ -438,7 +438,7 @@ struct FHotPointLigneEffets : public FTableRowBase
 
 	/** Tremblement : tangage et lacet [degrés] (pas de roulis) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
-	float turbo_tremblement_rotation_deg = 0.1f;
+	float turbo_tremblement_rotation_deg = 0.07f;
 
 	/** … à cette fréquence [Hz] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
@@ -454,15 +454,15 @@ struct FHotPointLigneEffets : public FTableRowBase
 
 	/** Lignes de vitesse (montée et descente : turbo_effet_depart, turbo_montee_s, turbo_retombee_s) : leur nombre */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
-	float turbo_lignes_nombre = 0.f;
+	float turbo_lignes_nombre = 18.f;
 
 	/** Le centre reste libre jusqu'à cette part du rayon de l'écran (0 : centre ; 1 : coin) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
-	float turbo_lignes_centre_libre = 0.42f;
+	float turbo_lignes_centre_libre = 0.69f;
 
 	/** Longueur d'une ligne, en part du rayon de l'écran */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
-	float turbo_lignes_longueur = 0.4f;
+	float turbo_lignes_longueur = 0.2f;
 
 	/** Une ligne traverse de centre_libre au coin ce nombre de fois par seconde, à 150 km/h (proportionnel à la vitesse, de ×0,5 à ×1,5) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
@@ -470,11 +470,11 @@ struct FHotPointLigneEffets : public FTableRowBase
 
 	/** Épaisseur d'une ligne [pixels, pour un écran de 1080 de haut] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
-	float turbo_lignes_epaisseur_px = 9.f;
+	float turbo_lignes_epaisseur_px = 2.5f;
 
 	/** Opacité d'une ligne au plus fort (0 à 1) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboEcran")
-	float turbo_lignes_opacite = 0.75f;
+	float turbo_lignes_opacite = 0.26f;
 
 	// ---- Le boost « dessin animé » (S17, 12/11 : « l'effet de boost doit être vraiment beau ») : repères Rocket League, Need for Speed
 	//      Heat et Unbound, Mario Kart 8, Burnout Paradise, Forza Horizon ; lignes en pointe façon manga (Fortnite, ROB RUN) ----
@@ -489,15 +489,15 @@ struct FHotPointLigneEffets : public FTableRowBase
 
 	/** … atteint en cette durée [s] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboBoost")
-	float turbo_champ_montee_s = 0.5f;
+	float turbo_champ_montee_s = 0.24f;
 
 	/** … et rendu en cette durée [s] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboBoost")
-	float turbo_champ_retombee_s = 0.8f;
+	float turbo_champ_retombee_s = 0.65f;
 
 	/** Le coup de départ : au moment où le turbo s'allume, le champ s'ouvre encore de ce chiffre [degrés], qui s'éteint en turbo_coup_s */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboBoost")
-	float turbo_champ_coup_deg = 0.f;
+	float turbo_champ_coup_deg = 2.5f;
 
 	/** Durée du coup de départ : élan du champ et anneau qui part du centre de l'écran [s] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TurboBoost")

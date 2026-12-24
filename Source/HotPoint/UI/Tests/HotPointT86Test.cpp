@@ -11,7 +11,7 @@
 
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/TextureRenderTarget2D.h"
-#include "Fonts/FontMeasure.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HotPoint.h"
 #include "ImageUtils.h"
@@ -19,7 +19,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Slate/WidgetRenderer.h"
-#include "Styling/CoreStyle.h"
+#include "Widgets/SOverlay.h"
 #include "TextureResource.h"
 #include "UI/HotPointInterfaceJeu.h"
 
@@ -202,6 +202,10 @@ bool FHotPointT86Couverture::RunTest(const FString&)
 		FHotPointEcranRegles R;
 		Jouer(R, S.E, 12.f);
 		Scenes.Add(S);
+		S.Nom = TEXT("depart_volant");
+		S.E.bMiseEnPlace = true;
+		S.E.MiseCompte = TEXT("0:08");
+		Scenes.Add(S);
 	}
 	{
 		// le pire moment d'un combat : blessé, recherché, il tire, on le repère, un message
@@ -250,16 +254,20 @@ bool FHotPointT86Couverture::RunTest(const FString&)
 	const FString Dossier = FPaths::ProjectSavedDir() / TEXT("Claude/T86");
 	for (const FIntPoint Taille : { FIntPoint(1920, 1080), FIntPoint(3440, 1440) })
 	{
-		// le compteur de la voiture (HotPointVoiture::MettreAJourEcran) est un autre écran, de taille fixe : sa boîte est ajoutée au compte
-		const FVector2D Ligne = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(TEXT("188 km/h     5     7200 tr/min"), FCoreStyle::GetDefaultFontStyle("Bold", 18));
-		const double Compteur = (Ligne.X + 32.0) * (Ligne.Y * 2.0 + 16.0);
 		for (const FScene& S : Scenes)
 		{
 			FWidgetRenderer Rendu(true, true);
 			UTextureRenderTarget2D* Cible = FWidgetRenderer::CreateTargetFor(FVector2D(Taille), TF_Bilinear, true);
 			Cible->ClearColor = FLinearColor::Transparent;
 			Cible->UpdateResourceImmediate(true);
-			const TSharedRef<SWidget> Ecran = UHotPointInterfaceJeu::CreerPourEssai(&S.E, &Carte);
+			TSharedRef<SWidget> Ecran = UHotPointInterfaceJeu::CreerPourEssai(&S.E, &Carte);
+			if (S.E.bAuVolant)
+			{
+				const TSharedRef<SWidget> Interface = Ecran;
+				Ecran = SNew(SOverlay)
+					+ SOverlay::Slot()[Interface]
+					+ SOverlay::Slot()[GetMutableDefault<AHotPointVoiture>()->CreerCompteur()];
+			}
 			// deux passes : les lettres et la matière se chargent à la première ; ReadPixels attend la fin du rendu
 			Rendu.DrawWidget(Cible, Ecran, FVector2D(Taille), 0.f);
 			Rendu.DrawWidget(Cible, Ecran, FVector2D(Taille), 0.f);
@@ -267,7 +275,7 @@ bool FHotPointT86Couverture::RunTest(const FString&)
 			Cible->GameThread_GetRenderTargetResource()->ReadPixels(Pixels);
 			int64 Couverts = 0;
 			for (const FColor& P : Pixels) { Couverts += P.A > 8 ? 1 : 0; }
-			const double Part = 100.0 * (Couverts + (S.E.bAuVolant ? Compteur : 0.0)) / FMath::Max(1, Taille.X * Taille.Y);
+			const double Part = 100.0 * Couverts / FMath::Max(1, Taille.X * Taille.Y);
 			UE_LOG(LogHotPoint, Display, TEXT("T86 : %s en %d × %d : %.2f %% de l'image couverte (limite %.0f)"), S.Nom, Taille.X, Taille.Y, Part, S.Limite);
 			TestTrue(FString::Printf(TEXT("%s : l'interface est bien dessinée"), S.Nom), Part > 0.5);
 			if (S.Limite > 0.f)

@@ -54,7 +54,7 @@ void AHotPointControleurJoueur::Tick(float Delta)
 			return;
 		}
 	}
-	else if (Cast<AHotPointVoiture>(GetPawn()))
+	else if (const AHotPointVoiture* Auto = Cast<AHotPointVoiture>(GetPawn()); Auto && Auto->GetVitesseSolKmh() < 12.f)
 	{
 		MessageInteraction->Afficher(FText::FromString(TEXT("E — Descendre")), -1.f);
 		return;

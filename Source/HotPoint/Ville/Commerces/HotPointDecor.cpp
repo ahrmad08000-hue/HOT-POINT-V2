@@ -3,10 +3,11 @@
 #include "Ville/Commerces/HotPointDecor.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
-#include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Crime/Lieux/HotPointLieu.h"
@@ -273,12 +274,26 @@ void HotPointDecor::ConstruireKit(AActor* Proprietaire, USceneComponent* Racine,
 			{
 				continue;
 			}
-			UPointLightComponent* Lampe = NewObject<UPointLightComponent>(Proprietaire, FName(*FString::Printf(TEXT("KitLumiere_%d"), Out.Lumieres.Num())));
+			USpotLightComponent* Lampe = NewObject<USpotLightComponent>(Proprietaire, FName(*FString::Printf(TEXT("KitLumiere_%d"), Out.Lumieres.Num())));
 			Lampe->SetupAttachment(Racine);
 			Lampe->SetRelativeLocation(Pose.GetLocation());
 			Lampe->SetMobility(EComponentMobility::Movable);
-			Lampe->SetCastShadows(false);
-			Lampe->SetIntensity(Ligne.intensite);
+			// Plafonniers : un seul faisceau avec ombre par salle. Une ombre de spot
+			// demande une vue, contre six pour la lampe ponctuelle de l'ancien kit.
+			const bool bBanque = Ligne.type == TEXT("BANQUE");
+			const bool bCentral = FMath::IsNearlyZero(Ligne.y_m) && (!bBanque || FMath::IsNearlyZero(Ligne.x_m));
+			Lampe->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
+			Lampe->SetInnerConeAngle(bBanque ? 41.f : 35.f);
+			Lampe->SetOuterConeAngle(bBanque ? 68.f : 63.f);
+			Lampe->SetSourceRadius(bBanque ? 48.f : 22.f);
+			Lampe->SetSoftSourceRadius(bBanque ? 56.f : 28.f);
+			Lampe->SetCastShadows(bCentral);
+			Lampe->SetIntensityUnits(ELightUnits::Candelas);
+			// Intensites du kit en unites historiques (100 pour une candela).
+			Lampe->SetIntensity(Ligne.intensite * 0.01f);
+			Lampe->MaxDrawDistance = bBanque ? 8500.f : 4900.f;
+			Lampe->MaxDistanceFadeRange = 1400.f;
+			Lampe->SetVolumetricScatteringIntensity(0.1f);
 			Lampe->SetAttenuationRadius(FMath::Max(100.f, Ligne.rayon_m * 100.f));
 			TArray<FString> Couleur;
 			Ligne.couleur.ParseIntoArray(Couleur, TEXT(":"));
@@ -308,7 +323,18 @@ void HotPointDecor::ConstruireKit(AActor* Proprietaire, USceneComponent* Racine,
 		Objet->SetCanEverAffectNavigation(false);
 		Objet->SetRelativeTransform(Pose);
 		// les petits objets ne font pas d'ombre et disparaissent au loin (règle des intérieurs : tenir les images par seconde)
-		Objet->SetCastShadow(bBloque);
+		// Les parements habillent la face interne de la coque existante. Les ouvertures
+		// et les collisions restent sous la responsabilité du bâtiment.
+		const bool bParement = Ligne.role == TEXT("PAREMENT");
+		Objet->SetCastShadow(bBloque || bParement);
+		Objet->bCastShadowAsTwoSided = bParement;
+		if (Ligne.role == TEXT("DIFFUSEUR"))
+		{
+			if (UMaterialInterface* Verre = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/VilleNeuve/Materiaux/MI_VN_Lumiere.MI_VN_Lumiere")))
+			{
+				Objet->SetMaterial(0, Verre);
+			}
+		}
 		if (Ligne.distance_m > 0.f)
 		{
 			Objet->SetCullDistance(Ligne.distance_m * 100.f);

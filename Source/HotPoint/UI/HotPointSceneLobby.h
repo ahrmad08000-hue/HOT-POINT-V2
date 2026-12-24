@@ -36,7 +36,8 @@ public:
 
 	UTextureRenderTarget2D* GetImage() const { return bPrete ? Image.Get() : nullptr; }
 	/** Où se trouve la tête de ce figurant dans le cadre (pixels de la toile) */
-	FVector2f Tete(int32 Indice) const;
+	FVector2f Tete(int32 Indice) const { return Projeter(Indice, 190.f); }
+	FVector2f Pieds(int32 Indice) const { return Projeter(Indice, 0.f); }
 
 private:
 	struct FPlace
@@ -49,6 +50,7 @@ private:
 	bool Ouvrir(UWorld* Monde);
 	void Placer(FPlace& P, const FHotPointFigurant& V, UWorld* Monde);
 	static float DecalageX(int32 Indice);
+	FVector2f Projeter(int32 Indice, float Altitude) const;
 
 	TArray<FPlace> Places;
 	TWeakObjectPtr<AActor> Plateau;
@@ -56,6 +58,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTextureRenderTarget2D> Image;
 	float Champ = 0.f;
+	float ChampCapture = 0.f;
 	float DepuisPhoto = 1.f;
 	bool bPrete = false;
 };

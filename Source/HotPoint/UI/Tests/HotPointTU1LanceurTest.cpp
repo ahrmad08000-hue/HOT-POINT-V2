@@ -20,6 +20,17 @@ bool FHotPointTU1LanceurTest::RunTest(const FString&)
 		}
 	};
 
+	{
+		FHotPointLanceurEtat E;
+		E.Etape = EHotPointEtapeLanceur::Titre;
+		E.Touche();
+		E.Deplacer(-1);
+		E.RetourTitre();
+		TestTrue(TEXT("Retour depuis Quitter sans fermer le jeu"), E.Etape == EHotPointEtapeLanceur::Titre);
+		E.Touche();
+		TestEqual(TEXT("Le menu se rouvre sur Jouer"), E.Selection, 0);
+	}
+
 	// 1er lancement
 	{
 		FHotPointLanceurEtat E;

@@ -2,6 +2,8 @@
 
 #include "Vehicles/Voiture/HotPointSonVoiture.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Ambiance/HotPointBandeSon.h"
+#include "Engine/LocalPlayer.h"
 #include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
@@ -557,7 +559,7 @@ void UHotPointSonVoiture::MettreAJour(float Delta)
 	if (const AHotPointCiel* C = Ciel.Get())
 	{
 		const FHotPointMeteo M = C->MeteoActuelle();
-		EtatSon.Mouille = FMath::Clamp(M.Humidite, 0.f, 1.f);
+		EtatSon.Mouille = C->GetHumiditeSol();
 		EtatSon.Pluie = bVoitureDeLEcoute ? FMath::Clamp(M.Pluie, 0.f, 1.f) : 0.f;
 	}
 	// dans l'habitacle : la caméra est dans la boîte de la voiture (vues intérieures)
@@ -841,6 +843,12 @@ void UHotPointSonVoiture::Choc(const FVector& Point, const FVector& Normale, flo
 	const bool bPleinChoc = Maintenant - DernierPleinChocS >= 0.5;
 	const float Force01 = FMath::Clamp((VitesseChocKmh - R.ChocMinKmh) / FMath::Max(R.ChocFortKmh - R.ChocMinKmh, 1.f), 0.f, 1.f);
 	const int32 Force = Force01 < 0.33f ? 1 : (Force01 < 0.75f ? 2 : 3);
+	// Couche intérieure seulement pour le conducteur. La collision spatialisée reste audible de tous.
+	const APlayerController* PC = Cast<APlayerController>(V->GetController());
+	if (ULocalPlayer* Local = PC ? PC->GetLocalPlayer() : nullptr)
+	{
+		if (auto* B = Local->GetSubsystem<UHotPointBandeSon>()) B->Impact(Force01);
+	}
 	const float ChocGainDb = R.ChocGainDb, CrashMinKmh = R.CrashMinKmh, VerreMinKmh = R.VerreMinKmh;
 	if (bFamille)
 	{

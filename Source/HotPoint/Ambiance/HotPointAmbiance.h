@@ -147,7 +147,7 @@ protected:
 	TArray<FBruit> Bruits;
 	struct FTonnerre { double Quand; float DistanceM; };
 	TArray<FTonnerre> Tonnerres;
-	bool bEclairPrecedent = false;
+	uint32 DernierEclair = 0;
 	double ProchainEclairSimule = 0.0;
 	int32 HeureCloche = -1;
 	int32 CoupsRestants = 0;

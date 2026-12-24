@@ -3,6 +3,9 @@
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
+#include "Components/SizeBox.h"
+#include "Components/Border.h"
+#include "Styling/CoreStyle.h"
 #include "Components/Slider.h"
 #include "Components/Widget.h"
 #include "Engine/Engine.h"
@@ -468,6 +471,40 @@ namespace
 		const UUserWidget* Maitre = WidgetMaitre(Monde);
 		const FObjectPropertyBase* P = Maitre ? CastField<FObjectPropertyBase>(Maitre->GetClass()->FindPropertyByName(TEXT("CurrentContent"))) : nullptr;
 		return P ? Cast<UUserWidget>(P->GetObjectPropertyValue_InContainer(Maitre)) : nullptr;
+	}
+
+	// Le pack reste propriétaire des actions, des animations et de la navigation.
+	// Habiller uniquement les instances du premier écran, jamais les pages de réglages.
+	void HabillerPause(UUserWidget* Page)
+	{
+		auto Titrer = [](UWidgetTree* Arbre, const TCHAR* Nom, const TCHAR* Libelle, int32 Taille)
+		{
+			if (auto* T = Cast<UTextBlock>(Arbre->FindWidget(Nom)))
+			{
+				T->SetFont(FCoreStyle::GetDefaultFontStyle("BoldItalic", Taille));
+				T->SetText(Libelle ? FText::FromString(Libelle) : T->GetText().ToUpper());
+			}
+		};
+		UWidgetTree* Arbre = Page->WidgetTree;
+		const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(255, 195, 43));
+		Titrer(Arbre, TEXT("TextBlock_102"), TEXT("EN PAUSE"), 65);
+		Titrer(Arbre, TEXT("TextBlock_2"), TEXT("POINT CHAUD"), 22);
+		if (auto* T = Cast<UTextBlock>(Arbre->FindWidget(TEXT("TextBlock_2")))) T->SetColorAndOpacity(FSlateColor(Or));
+		if (auto* Zone = Cast<USizeBox>(Arbre->FindWidget(TEXT("SizeBox_0")))) Zone->SetWidthOverride(465.f);
+		for (const TCHAR* Id : {TEXT("Continue"), TEXT("Settings"), TEXT("ReturnMainMenu")})
+		{
+			auto* Entree = Cast<UUserWidget>(Arbre->FindWidget(Id));
+			if (!Entree || !Entree->WidgetTree) continue;
+			UWidgetTree* Sous = Entree->WidgetTree;
+			Titrer(Sous, TEXT("Label"), nullptr, 26);
+			Titrer(Sous, TEXT("LabelHover"), nullptr, 26);
+			Entree->SetRenderShear(FVector2D(-7., 0.));
+			if (auto* B = Cast<UButton>(Sous->FindWidget(TEXT("ButtonArea")))) B->SetBackgroundColor(Or);
+			for (const TCHAR* Cle : {TEXT("ButtonHoverBG"), TEXT("Border_0")})
+			{
+				if (auto* B = Cast<UBorder>(Sous->FindWidget(Cle))) B->SetBrushColor(Or);
+			}
+		}
 	}
 
 	void CliquerEn(const FVector2D& Place)
@@ -1151,7 +1188,13 @@ void UHotPointMenusPack::Suivre(UWorld* Monde, float DeltaTime)
 	// Les onglets d'une page (Affichage, Qualité) sont des écrans que le pack construit lui-même, sans prévenir : on relie leurs
 	// barres en regardant la page affichée dix fois par seconde tant que le menu est ouvert.
 	Etat->Ecoutes.RemoveAll([](const TObjectPtr<UHotPointBarreReglage>& E) { return !E || !E->Barre.IsValid(); });
-	const int32 Reliees = RelierLesBarres(PageAffichee(Monde), Etat, Monde);
+	UUserWidget* Page = PageAffichee(Monde);
+	if (Page && Page->WidgetTree && Page != Etat->PauseHabillee.Get() && Page->GetClass()->GetFName() == TEXT("WB_PauseMenu_C"))
+	{
+		HabillerPause(Page);
+		Etat->PauseHabillee = Page;
+	}
+	const int32 Reliees = RelierLesBarres(Page, Etat, Monde);
 	if (Reliees > 0)
 	{
 		UE_LOG(LogHotPoint, Log, TEXT("Menus du pack : page affichée, %d barres de plus reliées à nos réglages"), Reliees);

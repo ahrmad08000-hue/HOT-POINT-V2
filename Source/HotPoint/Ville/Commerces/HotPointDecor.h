@@ -71,7 +71,7 @@ namespace HotPointDecor
 	/**
 	 * Pose les lignes du kit sous Racine (au repère du lieu) : un composant par objet (le moteur regroupe les dessins), noms
 	 * stables (les mêmes sur chaque machine). bVisuels faux (serveur dédié) : seulement ce qui bloque (meubles), ni petits objets
-	 * ni lumières. Les lumières ne font pas d'ombre (la scène du pack en ombres de cube fait planter le pilote, 13/11).
+	 * ni lumières. Un projecteur central par salle porte les ombres, sans ombre de cube.
 	 */
 	void ConstruireKit(AActor* Proprietaire, USceneComponent* Racine, const TArray<FHotPointLigneKit>& Lignes, bool bVisuels, FKit& Out);
 

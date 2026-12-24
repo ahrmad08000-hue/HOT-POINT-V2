@@ -110,7 +110,7 @@ namespace
 			}
 			TArray<FSlateGradientStop> Voile;
 			Voile.Add(FSlateGradientStop(FVector2f(0.f, 0.f), FLinearColor(0.f, 0.f, 0.f, 0.45f)));
-			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.30f), FLinearColor(0.f, 0.f, 0.f, 0.f)));
+			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.34f), FLinearColor(0.005f, 0.007f, 0.016f, 0.38f)));
 			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.55f), FLinearColor(0.f, 0.f, 0.f, 0.f)));
 			Voile.Add(FSlateGradientStop(FVector2f(0.f, T.Y), FLinearColor(0.f, 0.f, 0.f, 0.78f)));
 			FSlateDrawElement::MakeGradient(Sortie, Couche + 2, Geo.ToPaintGeometry(), Voile, Orient_Horizontal);
@@ -140,6 +140,7 @@ namespace
 
 		static void Logo(FSlateWindowElementList& Sortie, const FGeometry& Geo, int32 Couche, const FVector2f& T, float S, float Y, float A)
 		{
+			Texte(Sortie, Geo, Couche, TEXT("POINT CHAUD"), 132.f * S, TEXT("BoldItalic"), FLinearColor(0.f, 0.f, 0.f, 0.65f * A), T.X * 0.5f + 2.f * S, Y + 5.f * S);
 			const float Largeur = Texte(Sortie, Geo, Couche, TEXT("POINT CHAUD"), 132.f * S, TEXT("BoldItalic"), FLinearColor(1.f, 1.f, 1.f, A), T.X * 0.5f, Y);
 			Boite(Sortie, Geo, Couche, T.X * 0.5f - Largeur * 0.36f, Y + 150.f * S, Largeur * 0.72f, 7.f * S, Or * FLinearColor(1.f, 1.f, 1.f, A));
 		}
