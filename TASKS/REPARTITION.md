@@ -18,7 +18,7 @@ Pas d'autre mission pour Codex tant que celle-ci n'est pas finie. À chaque arr�
 - **Lobby complet** (session à part, demande du créateur du 19/12) : `05.4` départ équipé, `05.6` retours et pertes, `07.15` salon ; fiche `TL3-lobby.md`, rapport pour le QG `RAPPORT-QG-LOBBY.md`.
 - **J2** : `07.14` « ce que tu risques », `07.13` mini-carte, `08.13` voiture de police, `08.14` voiture saisie, `08.9` feu et explosion, `08.3` heure de départ.
 - **Réunir** les branches de Codex dans la branche commune ; retirer `RPG_Engine` après la note du créateur.
-- **Rouges connus** : `TM3.Vitres.Reseau`, essais `TSA` périmés ; réparer, ne pas désactiver.
+- **Rouges connus** : essais `TSA` périmés ; réparer, ne pas désactiver.
 - **Migration 5.9** : restes des tâches 8 (rendu, performance), 9, 10, 11, 13.
 - **Après J2** (J3 à J5) : lieux N2 et N3, forces, circulation, salon, sons, langues, comptes ; chaque chose avec sa fiche.
 - **Fin de J2** : `08.23` essai privé à 2 PC et `01.17` partie entière de 45 min, **après** la mission 3 de Codex.

@@ -94,3 +94,13 @@ Skills appliqués : `ue-mcp` (écriture par l'éditeur ouvert, un acteur par ajo
 - **Preuves** : photos 02, 18, 42, 50, 55, 58, 60, 61, 62 (jour), 50, 55, 58, 60 (22 h et pluie). `choc_decor.py` : voiture à 100 km/h, témoin 30 m parcourus, arrêtée net par l'arbre, le banc et le massif. Images par seconde du haut des toits (3440 x 1440) : 60 (pire 1 % : 54), GPU 16,2 ms ; sans la forêt 15,7 ms ; sans les murs 15,9 ms.
 - **Essais** : `TM3.Casse`, `TM3.Ciel`, `TM3.Reseau`, `T06a.Pose`, `T06a.Reperes`, `TSA.VilleNeuve`, `test_outils.py` (9) verts. `TM3.Vitres.Reseau` rouge, comme avant.
 - **Pas fait** : deux murs de pierre étroits de la rue témoin (photo 50, à droite) restent nus ; relief des sommets lui-même inchangé ; autres cartes graphiques et version à distribuer non essayées ; pas encore de note du créateur.
+
+## 24/12/2026, nuit — Claude : `HotPoint.TM3.Vitres.Reseau` réparé
+
+Skills appliqués : `superpowers:systematic-debugging` (cause prouvée au journal avant de corriger), `ue-networking` (le serveur décide de la position ; essai avec retard et pertes).
+
+- **Cause** : l'essai, pas le jeu. Son sol était « mobile » dans une carte jamais enregistrée. La correction de position du serveur est alors relative à ce sol, que l'invité ne sait pas nommer : Unreal jette la correction (436 lignes « ignoring server correction », `CharacterMovementComponent.cpp` 5.9, l.11290 à 11297). L'invité restait à 14 m du lampadaire.
+- **Correction** : sol et mur fixes ; l'essai vérifie d'abord que l'invité a bien reçu son déplacement.
+- **Preuve** : vert 3 fois sur 3, 0 correction jetée, invité arrêté à 49 cm du poteau chez lui et sur le serveur (50 ms par sens, 1 % de pertes). `TM3.Reseau` et `TM3.Casse` (7) verts.
+- **En passant** : compilation cassée selon le regroupement des fichiers (`Fond` déclaré deux fois, `HotPointLanceur.cpp`) : variable renommée, rien ne change à l'écran.
+- **À savoir** : `TM3.Reseau`, `S13.Reseau` et `S13.ServeurDedie` ont le même sol mobile et jettent aussi des corrections ; ils sont verts (S13 : le 20/12), mais mesurent moins bien la position de l'invité.

@@ -82,6 +82,10 @@ namespace HotPointCasseVitresEssai
 			Boite->GetStaticMeshComponent()->SetStaticMesh(Cube);
 			Boite->SetActorScale3D(Place.GetScale3D());
 			Boite->GetStaticMeshComponent()->SetCollisionProfileName(TEXT("BlockAll"));
+			// fixe, comme le sol de la ville : sur un sol mobile, la correction du serveur est relative à ce sol, que l'invité ne sait pas
+			// nommer dans une carte jamais enregistrée ; il jetait alors toutes les corrections, ce déplacement d'office compris
+			// (CharacterMovementComponent.cpp, UE 5.9, l.11290 à 11297 ; rouge du 12/12 au 24/12)
+			Boite->GetStaticMeshComponent()->SetMobility(EComponentMobility::Static);
 		}
 		return Boite;
 	}
@@ -217,6 +221,18 @@ public:
 			AHotPointPersonnage* InviteChezLui = InviteI.Get();
 			if (!InviteChezLui || T < 0.5)
 			{
+				return false;
+			}
+			if (!bDeplacementRecu)
+			{
+				// le déplacement d'office du serveur doit arriver chez l'invité avant qu'il marche (sinon l'essai mesure autre chose)
+				if (FVector::Dist2D(InviteChezLui->GetActorLocation(), Invite->GetActorLocation()) > 50.0)
+				{
+					return T > 5.0 ? Echouer(FString::Printf(TEXT("l'invité n'a pas reçu son déplacement par le serveur (écart %.0f cm)"),
+						FVector::Dist2D(InviteChezLui->GetActorLocation(), Invite->GetActorLocation()))) : false;
+				}
+				bDeplacementRecu = true;
+				DebutEtape = Horloge - 0.5;
 				return false;
 			}
 			if (T < 3.0)
@@ -525,6 +541,7 @@ private:
 	bool bSolideDesDeux = false;
 	bool bArreteDevant = false;
 	bool bPoteauCasse = false;
+	bool bDeplacementRecu = false;
 	bool bPasseApresCasse = false;
 	double YServeurDevant = 0.0;
 	double YInviteDevant = 0.0;

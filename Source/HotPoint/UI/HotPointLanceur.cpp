@@ -296,9 +296,9 @@ namespace HotPointLanceurEcran
 					const FLinearColor Lettre = bTenu ? FLinearColor(0.008f, 0.012f, 0.020f) : Blanc;
 					if (bTenu)
 					{
-						const FSlateRoundedBoxBrush Fond(FLinearColor::White, 3.f * S);
+						const FSlateRoundedBoxBrush FondChoix(FLinearColor::White, 3.f * S);
 						FSlateDrawElement::MakeBox(Sortie, Couche + 4, Geo.ToPaintGeometry(Case.GetSize(), FSlateLayoutTransform(Case.Min),
-							FSlateRenderTransform(FShear2D(-0.15f, 0.f)), FVector2f(0.5f, 0.5f)), &Fond, ESlateDrawEffect::None, Or);
+							FSlateRenderTransform(FShear2D(-0.15f, 0.f)), FVector2f(0.5f, 0.5f)), &FondChoix, ESlateDrawEffect::None, Or);
 					}
 					const float Taille = (bTenu ? 41.f : 34.f) * S;
 					Texte(Sortie, Geo, Couche + 5, Choix[I], Taille, TEXT("BoldItalic"), Lettre, Case.Min.X + 32.f * S, Case.GetCenter().Y - 0.61f * Taille, false);
