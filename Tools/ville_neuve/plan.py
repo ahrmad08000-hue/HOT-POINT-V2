@@ -14,7 +14,8 @@ l'englobe avec une bande nue de MARGE_SOL_M (bords non jouables) ; le décor (mo
 
 Tableaux de Data/VilleNeuve/ :
   TypesRoutes.csv  une ligne par type de route (voies, largeurs, vitesse visée, rayon de virage et pente maximum)
-  Routes.csv       une ligne par tronçon : forme LIGNE (points « x:y|x:y », coins arrondis au rayon coin_m), BOUCLE (ligne
+  Routes.csv       une ligne par tronçon : forme LIGNE (points « x:y|x:y », coins arrondis au rayon coin_m), COURBE (courbe douce
+                   attirée par les points), BOUCLE (ligne
                    fermée, tous les coins arrondis), ELLIPSE ou ARC (centre, demi-axes nord-sud et est-ouest, angles), FLEUVE
                    (suit le fleuve à decalage_m, + à gauche du courant, l'île écarte d'autant) ou ILE (dans l'île, à
                    decalage_m de son bord, + à gauche du courant) ; niveau SOL (suit le relief), PONT (comme SOL, mais seul à
@@ -26,7 +27,7 @@ Tableaux de Data/VilleNeuve/ :
                    zone de jeu, intérieur des murs invisibles)
   Quartiers.csv    polygones des quartiers (style et hauteurs des bâtiments), type_rues (facultatif : type imposé à toutes ses rues)
                    et motif de leurs rues (rues.py : GRILLE, ANCIEN,
-                   BOUCLES, COURBES ou AUCUN ; pas_m, angle_deg, ecart_deg, centre) ; leurs rues deviennent des tronçons
+                   BOUCLES, COURBES, AUCUN, ou NATUREL : rues courbes de RuesTracees.csv, faites par rues_naturelles.py ; pas_m, angle_deg, ecart_deg, centre) ; leurs rues deviennent des tronçons
                    {QUARTIER}_{k:03d}, arrivés sur les routes qui bordent le quartier
   LieuxPlan.csv    les lieux, posés au bord de la route permise la plus proche d'un point visé (cible x:y), du côté de ce point,
                    à recul_m du bord de la route -> Lieux_VilleNeuve.csv (format T06a ; lacet_deg = lacet d'Unreal, le lieu
@@ -195,6 +196,26 @@ def arrondir_coins(points, rayon):
         sortie.append(t2)
         depart = t2
     sortie.append(points[-1])
+    return sortie
+
+
+def courbe(points):
+    """Une courbe douce attirée par les points (B-spline cubique, forme COURBE, TM6) : elle part du premier vers le deuxième,
+    finit au dernier en venant de l'avant-dernier, et arrondit les autres (rayons larges, aucun coude)."""
+    if len(points) < 3:
+        return list(points)
+
+    def miroir(a, b):
+        return (2 * a[0] - b[0], 2 * a[1] - b[1])
+
+    p = [miroir(points[0], points[1])] + list(points) + [miroir(points[-1], points[-2])]
+    sortie = []
+    for i in range(len(p) - 3):
+        m = max(2, int(math.ceil(dist(p[i + 1], p[i + 2]) / PAS_M)))
+        for k in range(m + (i == len(p) - 4)):
+            t = k / m
+            poids = ((1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6)
+            sortie.append(tuple(sum(w * p[i + n][j] for n, w in enumerate(poids)) for j in (0, 1)))
     return sortie
 
 
@@ -480,7 +501,12 @@ class Troncon:
         self.rampe = nombre(l, "rampe_m")
         self.tracee = self.forme == "TRACEE"      # rue tracée par rues.py
         ferme = False
-        if self.forme in ("LIGNE", "BOUCLE", "TRACEE"):
+        if self.forme == "COURBE":
+            self.points = densifier(courbe(lire_points(l["points"])))
+        elif self.forme == "NATURELLE":
+            self.points = densifier(l["_points"])      # déjà courbe (rues_naturelles.py)
+            self.tracee = True
+        elif self.forme in ("LIGNE", "BOUCLE", "TRACEE"):
             brut = l["_points"] if self.tracee else lire_points(l["points"])
             ferme = l["_boucle"] if self.tracee else self.forme == "BOUCLE"
             coin = nombre(l, "coin_m", self.type.rayon_min)
@@ -603,6 +629,16 @@ class Plan:
             motif = (q.get("motif") or "AUCUN").upper()
             if motif == "AUCUN":
                 continue
+            if motif == "NATUREL":
+                # TM6 (24/12) : rues courbes écrites une fois pour toutes par rues_naturelles.py (retouchables à la main)
+                chemin = os.path.join(self.dossier, "RuesTracees.csv")
+                rues_q = [r for r in lire_csv("RuesTracees.csv", self.dossier) if r["quartier"] == q["Name"]] \
+                    if os.path.exists(chemin) else []
+                self.rues_par_quartier[q["Name"]] = len(rues_q)
+                for r in rues_q:
+                    self.troncons.append(Troncon({"Name": r["Name"], "type": r["type"], "forme": "NATURELLE", "niveau": "SOL",
+                                                  "_points": lire_points(r["points"])}, self.types, self.fleuve))
+                continue
             centre = lire_points(q["centre"])[0] if q.get("centre") else None
             tracees = R.rues({"poly": q["poly"], "motif": motif, "pas_m": nombre(q, "pas_m", 100),
                               "angle_deg": nombre(q, "angle_deg"), "ecart_deg": nombre(q, "ecart_deg"), "centre": centre,
@@ -677,6 +713,15 @@ class Plan:
                             break
                     if lie:
                         break
+                if lie:
+                    # TM6 : deux rues bout contre bout, posées sur l'axe d'une troisième qui passe tout droit : un vrai croisement
+                    for o, j in proches:
+                        if not o.boucle and min(dist(p, o.points[0]), dist(p, o.points[-1])) < 2.0:
+                            continue
+                        d, q, u = distance_segment(p, o.points[j], o.points[j + 1])
+                        if d < 0.5 and abs(z - o.z[j] - (o.z[j + 1] - o.z[j]) * u) < ECART_NIVEAU_M:
+                            bruts.append((q, {t.nom, o.nom}, {(t.nom, i)}, o.type.largeur))
+                            break
                 if not lie:
                     meilleur = None
                     for o, j in proches:
