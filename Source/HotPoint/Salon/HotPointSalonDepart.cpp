@@ -17,6 +17,7 @@
 #include "HotPoint.h"
 #include "Munitions/HotPointMunitionsJoueur.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "Sac/HotPointSac.h"
 #include "Sac/HotPointSacTables.h"
 #include "Salon/HotPointBoutique.h"
@@ -145,6 +146,16 @@ bool UHotPointSalon::ServeurEquiper(FName Article, int32 Delta, FString* Raison)
 	}
 	FHotPointChoixSalon Q = Choix;
 	const bool bMettre = Delta > 0;
+	// T36 : acheté comme voleur (niveau 5), un objet de grade ne se prend pas comme policier sans ce grade
+	if (int32 Requis = 0; bMettre && EstPolicier())
+	{
+		const FString Grade = HotPointCarriereTables::NomGrade(HotPointCarriereTables::GradeQuiOuvre(A->Objet), &Requis);
+		if (GetNiveau(true) < Requis)
+		{
+			Repondre(false, FString::Printf(TEXT("grade %s, niveau %d requis"), *Grade, Requis), Raison);
+			return false;
+		}
+	}
 	switch (A->Categorie)
 	{
 	case EHotPointCategorieArticle::Arme:
@@ -354,6 +365,56 @@ void UHotPointSalon::ServeurReequiperPolicier(APawn* Personnage)
 		DonnerEquipement(Personnage, DernierDepart, false, nullptr);
 		UE_LOG(LogHotPoint, Warning, TEXT("LOBBY DEPART : %s (police) reequipe au commissariat"), *CaseSauvegarde());
 	}
+}
+
+int32 UHotPointSalon::ServeurReprendreArmoire(APawn* Personnage, bool bSoins, bool bGilet, bool bOutils)
+{
+	using namespace HotPointSalonDepart;
+	if (!GetOwner() || !GetOwner()->HasAuthority() || !EstPolicier()) { return 0; }
+	const bool bParti = bDernierDepart && bDernierDepartPolice && bApplique;
+	int32 Donnes = 0;
+	if (UHotPointSac* Sac = UHotPointSac::De(Personnage))
+	{
+		// ce qu'il avait en partant : le kit gratuit et ses achats ; seulement ce qui manque, donc jamais plus qu'au départ
+		TMap<FName, int32> Voulus[2];
+		for (const TPair<FName, int32>& K : Kit(true))
+		{
+			Voulus[ArticleDe(K.Key, EHotPointCategorieArticle::Outil, true) ? 1 : 0].FindOrAdd(K.Key) += K.Value;
+		}
+		for (const FHotPointStock& O : bParti ? DernierDepart.Objets : TArray<FHotPointStock>())
+		{
+			const FHotPointArticle* A = HotPointBoutique::Trouver(O.Article);
+			const bool bOutil = A && A->Categorie == EHotPointCategorieArticle::Outil;
+			if (bOutil || (A && A->Categorie == EHotPointCategorieArticle::Soin)) { Voulus[bOutil ? 1 : 0].FindOrAdd(A->Objet) += O.Quantite * FMath::Max(1, A->Quantite); }
+		}
+		for (int32 I = 0; I < 2; ++I)
+		{
+			if (!(I ? bOutils : bSoins)) { continue; }
+			for (const TPair<FName, int32>& V : Voulus[I])
+			{
+				int32 Manque = V.Value;
+				for (const FHotPointCaseSac& Case : Sac->GetContenu().Cases) { if (!Case.EstVide() && Case.Objet == V.Key) { Manque -= Case.Quantite; } }
+				if (Manque > 0) { Donnes += FMath::Max(0, Manque - Sac->RecevoirObjet(V.Key, Manque, 0)); }
+			}
+		}
+	}
+	UHotPointArmure* Armure = bGilet ? UHotPointArmure::De(Personnage) : nullptr;
+	if (Armure)
+	{
+		const FHotPointArticle* A = bParti ? HotPointBoutique::Trouver(DernierDepart.Gilet) : nullptr;
+		const FName Gilet = A ? A->Objet : Armure->GetGilet();
+		if (!Gilet.IsNone() && (Armure->GetGilet() != Gilet || Armure->GetArmure() < Armure->GetArmureMax()))
+		{
+			Armure->ServeurEquiperGilet(Gilet, A ? DernierDepart.Plaques : Armure->GetPlaquesRenforcees());
+			++Donnes;
+		}
+		if (const int32 Manque = (bParti ? Combien(DernierDepart.Objets, PlaqueRechange) : 0) - Armure->GetPlaquesRechange(); Manque > 0)
+		{
+			Armure->ServeurAjouterPlaquesRechange(Manque);
+			Donnes += Manque;
+		}
+	}
+	return Donnes;
 }
 
 void UHotPointSalon::DonnerMains(APawn* Personnage, const FHotPointChoixSalon& Quoi)

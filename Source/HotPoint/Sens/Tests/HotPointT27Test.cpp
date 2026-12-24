@@ -18,6 +18,7 @@
 #include "PlayInEditorDataTypes.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Salon/HotPointSalon.h"
 #include "Sens/HotPointSens.h"
 #include "Settings/LevelEditorPlaySettings.h"
 #include "Tests/AutomationCommon.h"
@@ -73,6 +74,7 @@ namespace HotPointT27
 			{
 			case 1:
 				if (Depuis < 2.0) { return false; }
+				UHotPointSalon::De(PolicierS->GetPlayerState())->ServeurDefinirNiveau(true, 5, false); // T36 : observer demande le grade de Brigadier
 				O->OnConstat.AddLambda([this](const FHotPointConstat& C) { ++Constats; Dernier = C; });
 				Voir(Bruit(TEXT("TIR_LEGER")) == 1, TEXT("coup de feu à 50 m : le policier l'entend"));
 				Voir(Bruit(TEXT("TIR_LEGER")) == 0, TEXT("le même bruit tout de suite après : compté une fois"));

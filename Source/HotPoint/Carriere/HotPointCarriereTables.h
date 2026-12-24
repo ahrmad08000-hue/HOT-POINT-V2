@@ -60,7 +60,8 @@ namespace HotPointCarriereTables
 	{
 		FName Nom;
 		int32 PointsIntuition = 0;
-		TArray<FName> Objets, Pouvoirs;
+		/** Ce que CE grade ajoute (les grades du dessous restent ouverts) ; Armoire : ce que l'armoire du commissariat rend */
+		TArray<FName> Objets, Pouvoirs, Armoire;
 	};
 
 	struct FSourceNotoriete
@@ -155,6 +156,14 @@ namespace HotPointCarriereTables
 	const FObjectif* Objectif(FName Mobile, int32 Palier);
 	const FMesure* Mesure(FName Nom);
 	const FRang* Rang(bool bPolice, int32 Niveau);
+	/** T36 : le numéro du grade de ce niveau de policier (1 : Gardien … 7 : Divisionnaire) */
+	int32 NumeroGrade(int32 NiveauPolice);
+	/** T36 : le numéro du grade qui ouvre cet objet, ce pouvoir ou cette part de l'armoire ; 0 : aucun grade demandé */
+	int32 GradeQuiOuvre(FName Quoi);
+	/** T36 : le nom d'un grade et son premier niveau */
+	FString NomGrade(int32 Numero, int32* NiveauMin = nullptr);
+	/** « Niveau 6 » (voleur), « Brigadier · niv. 6 » (police) */
+	FString LibelleNiveau(bool bPolice, int32 Niveau);
 	const FPalierNotoriete* PalierNotoriete(float Pct);
 	/** Data/GrandsCoups.csv : le rang (0 à 5) d'un type de lieu qui fait un grand coup ; -1 : lieu ordinaire */
 	int32 RangGrandCoup(FName TypeLieu);

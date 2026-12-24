@@ -230,7 +230,7 @@ void FHotPointEcranSalon::Reconstruire()
 		{
 			continue;
 		}
-		const bool bVerrouille = Niveau < A.Niveau;
+		const bool bVerrouille = Niveau < A.NiveauPour(bCampPolice);
 		const bool bSale = A.bSale && !bCampPolice;
 		const FName Nom = A.Nom;
 		ListeBoutique->AddSlot().AutoHeight().Padding(0.f, 2.f)
@@ -240,7 +240,7 @@ void FHotPointEcranSalon::Reconstruire()
 			[
 				SNew(STextBlock).Font(TL1Police(13)).ColorAndOpacity(bVerrouille ? FLinearColor(1.f, 1.f, 1.f, 0.4f) : FLinearColor::White)
 					.Text(FText::FromString(FString::Printf(TEXT("[%s] %s — %d $ %s%s"), *HotPointBoutique::NomCategorie(A.Categorie), *A.NomAffiche, A.Prix,
-						bSale ? TEXT("sale") : TEXT("propre"), bVerrouille ? *FString::Printf(TEXT(" — niveau %d"), A.Niveau) : TEXT(""))))
+						bSale ? TEXT("sale") : TEXT("propre"), bVerrouille ? *FString::Printf(TEXT(" — niveau %d"), A.NiveauPour(bCampPolice)) : TEXT(""))))
 			]
 			+ SHorizontalBox::Slot().AutoWidth()
 			[

@@ -1,6 +1,7 @@
 #include "Police/HotPointProcedure.h"
 
 #include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -130,12 +131,18 @@ FName UHotPointProcedure::ServeurJugerTir(AActor* Victime)
 	Bavures.RemoveAll([T](double Le) { return T - Le > HotPointProcedure::R(TEXT("rapport_bavure_s"), 1200.f); });
 	Bavures.Add(T);
 	const bool bRapport = Bavures.Num() >= 2;
+	FString Rapport = TEXT("RAPPORT DE BAVURE : deux en moins de 20 minutes");
 	if (bRapport)
 	{
-		if (C) { C->ServeurNoterMerite(TEXT("RAPPORT_BAVURE")); }
+		if (C)
+		{
+			const int32 Avant = C->GetGrade();
+			C->ServeurNoterMerite(TEXT("RAPPORT_BAVURE"));
+			if (C->GetGrade() < Avant) { Rapport = FString::Printf(TEXT("RAPPORT DE BAVURE : tu redeviens %s jusqu'à la fin de la partie"), *HotPointCarriereTables::NomGrade(C->GetGrade())); }
+		}
 		Bavures.Reset();
 	}
-	ClientDire(bRapport ? TEXT("RAPPORT DE BAVURE : deux en moins de 20 minutes") : Faute == TEXT("BAVURE") ? TEXT("BAVURE : tir sans sommation") : TEXT("BAVURE GRAVE : cette personne ne risquait pas la force"), 5.f);
+	ClientDire(bRapport ? *Rapport : Faute == TEXT("BAVURE") ? TEXT("BAVURE : tir sans sommation") : TEXT("BAVURE GRAVE : cette personne ne risquait pas la force"), 5.f);
 	UE_LOG(LogHotPoint, Display, TEXT("T31 : %s de %s sur %s%s"), *Faute.ToString(), *P->GetName(), *Victime->GetName(), bRapport ? TEXT(", rapport") : TEXT(""));
 	return Faute;
 }

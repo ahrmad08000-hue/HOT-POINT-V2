@@ -27,6 +27,7 @@
 #include "Player/HotPointATerrePack.h"
 #include "Police/HotPointProcedure.h"
 #include "Prison/HotPointArrestation.h"
+#include "Salon/HotPointSalon.h"
 #include "Sens/HotPointSens.h"
 #include "Settings/LevelEditorPlaySettings.h"
 #include "Tests/AutomationCommon.h"
@@ -83,6 +84,7 @@ namespace HotPointT31
 			{
 			case 1:
 				if (Depuis < 2.0) { return false; }
+				UHotPointSalon::De(PolicierS->GetPlayerState())->ServeurDefinirNiveau(true, 10, false); // T36 : Lieutenant ; après son rapport de bavure, Brigadier : il fouille encore
 				Etat->ServeurDefinirRecherche(true);
 				Etat->ServeurDefinirPosture(false);
 				Voir(!VS->Sommer(), TEXT("triche : un voleur ne somme personne"));

@@ -459,9 +459,9 @@ void CarriereArticles(bool bPolice) const
 	TArray<const FHotPointArticle*> Suite;
 	for (const FHotPointArticle& A : HotPointBoutique::Articles())
 	{
-		if (A.PourCamp(bPolice) && A.Niveau > N) { Suite.Add(&A); }
+		if (A.PourCamp(bPolice) && A.NiveauPour(bPolice) > N) { Suite.Add(&A); }
 	}
-	Suite.StableSort([](const FHotPointArticle& A, const FHotPointArticle& B) { return A.Niveau < B.Niveau; });
+	Suite.StableSort([bPolice](const FHotPointArticle& A, const FHotPointArticle& B) { return A.NiveauPour(bPolice) < B.NiveauPour(bPolice); });
 	if (Suite.Num() == 0) { Texte(TEXT("Tout est ouvert."), CarX + CarL * 0.5f, CarY + 360.f, 30.f, Doux, Gras, 0.5f); }
 	for (int32 J = 0; J < Suite.Num() && J < 16; ++J)
 	{
@@ -469,6 +469,6 @@ void CarriereArticles(bool bPolice) const
 		Panneau(X, Y, 716.f, 68.f, Trait, 8.f, FondCase);
 		DessinArticle(*Suite[J], X + 16.f, Y + 6.f, 100.f, 56.f, Doux);
 		Texte(NomCourt(*Suite[J]), X + 142.f, Y + 34.f, 25.f, Blanc, Gras, 0.f, 400.f);
-		Texte(FString::Printf(TEXT("Niveau %d"), Suite[J]->Niveau), X + 696.f, Y + 34.f, 24.f, Or, Gras, 1.f);
+		Texte(HotPointCarriereTables::LibelleNiveau(bPolice, Suite[J]->NiveauPour(bPolice)), X + 696.f, Y + 34.f, 24.f, Or, Gras, 1.f);
 	}
 }

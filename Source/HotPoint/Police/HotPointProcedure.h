@@ -37,6 +37,8 @@ public:
 	/** Serveur : ce policier vient de toucher quelqu'un d'une balle ; rend la bavure notée, ou rien */
 	FName ServeurJugerTir(AActor* Victime);
 	void ServeurFouilleFaite(AActor* Menotte);
+	/** Serveur : une ligne à l'écran de ce joueur seul */
+	void ServeurDire(const FString& Texte, float DureeS) { ClientDire(Texte, DureeS); }
 
 	/** Chez le voleur : sommé jusqu'à cette heure (0 : non) */
 	bool EstSomme() const;

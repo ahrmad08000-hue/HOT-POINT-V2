@@ -1,6 +1,7 @@
 // La boutique du salon : voir HotPointBoutique.h
 
 #include "Salon/HotPointBoutique.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "HotPoint.h"
 #include "UI/HotPointTextes.h"
 
@@ -81,6 +82,13 @@ namespace
 			}
 		}
 	}
+}
+
+int32 FHotPointArticle::NiveauPour(bool bPolice) const
+{
+	int32 Grade = 0;
+	if (bPolice) { HotPointCarriereTables::NomGrade(HotPointCarriereTables::GradeQuiOuvre(Objet), &Grade); }
+	return FMath::Max(Niveau, Grade);
 }
 
 namespace HotPointBoutique

@@ -142,7 +142,7 @@ public:
 	void ServeurVoitureAbimee();
 	/** Argent et niveaux (extraction, progression ; commande d'essai HotPoint.Salon.Donner) */
 	void ServeurDonnerArgent(int32 Sale, int32 Propre);
-	void ServeurDefinirNiveau(bool bPolice, int32 Niveau);
+	void ServeurDefinirNiveau(bool bPolice, int32 Niveau, bool bSauver = true);
 	/** T22 : « Partir et revenir » : le voleur repart du niveau 1, argent de départ, sans ce qui s'achète pour un voleur ; la police ne bouge pas */
 	void ServeurRepartirVoleur();
 	/** T01 (06.7, 05.6) : la fin de partie écrite au profil par le serveur : XP du camp (niveau recalculé), argent (voleur : sale ;
@@ -170,6 +170,8 @@ public:
 	bool ServeurEquiperJoueur(APawn* Personnage);
 	/** 2e vie du policier : le même équipement (rien n'est perdu) */
 	void ServeurReequiperPolicier(APawn* Personnage);
+	/** T36 : l'armoire du commissariat rend ce qui lui manque de son départ (soins, gilet, outils) ; rend le nombre d'objets donnés */
+	int32 ServeurReprendreArmoire(APawn* Personnage, bool bSoins, bool bGilet, bool bOutils);
 	/** À chaque passage du serveur : met en main l'arme choisie */
 	void ServeurSuivreArme(APawn* Personnage);
 	/** Parti par l'extraction : ce qu'il porte encore revient dans sa réserve (moins le kit gratuit) */

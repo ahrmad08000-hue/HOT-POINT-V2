@@ -1,12 +1,18 @@
 // Le commissariat qui fonctionne : voir HotPointCommissariat.h
 
 #include "Police/HotPointCommissariat.h"
+#include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
 #include "Data/HotPointLignesJeu.h"
 #include "Data/HotPointTableJoueur.h"
 #include "Data/HotPointTablesJeu.h"
+#include "Munitions/HotPointMunitionsJoueur.h"
+#include "Player/HotPointActeur.h"
 #include "Player/HotPointPersonnage.h"
+#include "Police/HotPointProcedure.h"
+#include "Salon/HotPointSalon.h"
 #include "Police/HotPointForces.h"
 #include "Prison/HotPointArrestation.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
@@ -142,6 +148,19 @@ FHotPointInfoInteraction AHotPointArmoirePolice::DonnerInfoInteraction(const APa
 {
 	const AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	FHotPointInfoInteraction Reponse;
+	if (Pion && !Acteur && UHotPointMunitionsJoueur::De(Pion))
+	{
+		// le joueur actuel : le serveur sait seul ce qui lui manque, il le dit après E
+		if (HotPointActeur::EnVoiture(Pion) || HotPointActeur::Neutralise(Pion)) { return Reponse; }
+		const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(Pion);
+		const bool bPolice = Etat && Etat->GetEquipe() == EHotPointEquipe::Police;
+		const UHotPointCarriere* Carriere = UHotPointCarriere::De(Pion->GetPlayerState());
+		Reponse.bDisponible = true;
+		Reponse.DureeMaintienS = bPolice ? 0.f : 2.f;
+		Reponse.Message = FText::FromString(!bPolice ? FString(TEXT("E (maintenir) — Forcer l'armoire"))
+			: FString::Printf(TEXT("E — Se réarmer (%s)"), *HotPointCarriereTables::NomGrade(Carriere ? Carriere->GetGrade() : 1)));
+		return Reponse;
+	}
 	const UHotPointArmes* Armes = Acteur ? Acteur->GetArmes() : nullptr;
 	if (!Armes || Acteur->EstEnVoiture())
 	{
@@ -166,6 +185,7 @@ FHotPointInfoInteraction AHotPointArmoirePolice::DonnerInfoInteraction(const APa
 void AHotPointArmoirePolice::Interagir(APawn* Pion)
 {
 	AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
+	if (HasAuthority() && Pion && !Acteur) { ServeurServir(Pion); return; }
 	UHotPointArmes* Armes = Acteur ? Acteur->GetArmes() : nullptr;
 	if (!HasAuthority() || !Armes || Acteur->EstEnVoiture())
 	{
@@ -183,18 +203,70 @@ void AHotPointArmoirePolice::Interagir(APawn* Pion)
 	HotPointSons::JouerPourTous(this, TEXT("RATELIER"), TEXT("OUVERTURE"), Acteur);
 	if (!bPolice)
 	{
-		// entrer sans droit dans l'armoire de la police : l'alarme du commissariat (GAME_DESIGN §8 : une alarme rend recherché)
-		if (UHotPointEvenements* Canal = UHotPointEvenements::Get(this))
-		{
-			FHotPointCrime Crime;
-			Crime.Type = EHotPointTypeCrime::Alarme;
-			Crime.Auteur = Acteur;
-			Crime.Lieu = GetActorLocation();
-			Crime.Acte = TEXT("CAMBRIOLAGE");
-			Canal->DiffuserCrime(Crime);
-		}
+		Alarme(Acteur);
 	}
 	UE_LOG(LogHotPoint, Display, TEXT("Commissariat : %s se réarme à l'armoire (+%d munitions)%s"), *Acteur->GetName(), Pris, bPolice ? TEXT("") : TEXT(" : cambriolage"));
+}
+
+void AHotPointArmoirePolice::Alarme(APawn* Voleur)
+{
+	// entrer sans droit dans l'armoire de la police : l'alarme du commissariat (GAME_DESIGN §8 : une alarme rend recherché)
+	if (UHotPointEvenements* Canal = UHotPointEvenements::Get(this))
+	{
+		FHotPointCrime Crime;
+		Crime.Type = EHotPointTypeCrime::Alarme;
+		Crime.Auteur = Voleur;
+		Crime.Lieu = GetActorLocation();
+		Crime.Acte = TEXT("CAMBRIOLAGE");
+		Canal->DiffuserCrime(Crime);
+	}
+}
+
+int32 AHotPointArmoirePolice::ServeurServir(APawn* Pion)
+{
+	UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(Pion);
+	const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(Pion);
+	if (!HasAuthority() || !Mu || !Etat || HotPointActeur::EnVoiture(Pion) || HotPointActeur::Neutralise(Pion)) { return 0; }
+	const bool bPolice = Etat->GetEquipe() == EHotPointEquipe::Police;
+	// les munitions de ses armes, jusqu'au plafond (Munitions.csv)
+	TSet<FName> Calibres;
+	for (const TPair<FName, int32>& C : Mu->GetRegistre().Chargeurs)
+	{
+		int32 Capacite = 0;
+		float DureeS = 0.f;
+		FName Calibre;
+		if (FHotPointRegistreMunitions::LireArme(C.Key, Capacite, DureeS, Calibre)) { Calibres.Add(Calibre); }
+	}
+	int32 Balles = 0;
+	for (const FName Calibre : Calibres) { Balles += Mu->ServeurDonner(Calibre, 10000); }
+	int32 Objets = 0;
+	double Attente = 0.0;
+	const UHotPointCarriere* Carriere = UHotPointCarriere::De(Pion->GetPlayerState());
+	UHotPointSalon* Salon = UHotPointSalon::De(Pion->GetPlayerState());
+	if (bPolice && Carriere && Salon && Carriere->GradeOuvre(TEXT("ARMOIRE_SOINS")))
+	{
+		// un délai : sinon un policier viderait l'armoire pour toute son équipe, un sac à la fois
+		const double T = GetWorld()->GetTimeSeconds();
+		const double* Avant = DerniereReprise.Find(Pion->GetPlayerState());
+		Attente = Avant ? *Avant + HotPointCarriereTables::Reglage(TEXT("armoire_reprise_s"), 120.f) - T : 0.0;
+		if (Attente <= 0.0)
+		{
+			Objets = Salon->ServeurReprendreArmoire(Pion, true, Carriere->GradeOuvre(TEXT("ARMOIRE_GILET")), Carriere->GradeOuvre(TEXT("ARMOIRE_OUTILS")));
+			if (Objets > 0) { DerniereReprise.Add(Pion->GetPlayerState(), T); }
+		}
+	}
+	if (UHotPointProcedure* Pr = UHotPointProcedure::De(Pion); Pr && bPolice)
+	{
+		FString Texte = Balles + Objets == 0 ? FString(TEXT("Armoire : rien à reprendre")) : TEXT("Armoire :") + (Balles > 0 ? FString::Printf(TEXT(" +%d balles"), Balles) : FString()) + (Objets > 0 ? FString::Printf(TEXT(" +%d équipement%s"), Objets, Objets > 1 ? TEXT("s") : TEXT("")) : FString());
+		if (Attente > 0.0) { Texte += FString::Printf(TEXT(" (équipement dans %d s)"), FMath::CeilToInt32(Attente)); }
+		Pr->ServeurDire(Texte, 3.f);
+	}
+	if (Balles + Objets == 0) { return 0; }
+	++NbReArmements;
+	HotPointSons::JouerPourTous(this, TEXT("RATELIER"), TEXT("OUVERTURE"), Pion);
+	if (!bPolice) { Alarme(Pion); }
+	UE_LOG(LogHotPoint, Display, TEXT("Commissariat : %s à l'armoire : +%d balles, +%d équipement(s)%s"), *Pion->GetName(), Balles, Objets, bPolice ? TEXT("") : TEXT(" : cambriolage"));
+	return Balles + Objets;
 }
 
 // ============================================================================================================

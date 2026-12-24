@@ -3,6 +3,7 @@
 #include "Salon/HotPointSalon.h"
 #include "Salon/HotPointLobby.h"
 #include "Carriere/HotPointCarriere.h"
+#include "Carriere/HotPointCarriereTables.h"
 #include "Progression/HotPointProgression.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -266,9 +267,10 @@ bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison)
 		Repondre(false, TEXT("déjà dans ton kit de base"), Raison);
 		return false;
 	}
-	if (GetNiveau(bPolice) < A->Niveau)
+	if (const int32 Requis = A->NiveauPour(bPolice); GetNiveau(bPolice) < Requis)
 	{
-		Repondre(false, FString::Printf(TEXT("niveau %d requis"), A->Niveau), Raison);
+		const FString Grade = bPolice ? HotPointCarriereTables::NomGrade(HotPointCarriereTables::NumeroGrade(Requis)) : FString();
+		Repondre(false, Grade.IsEmpty() ? FString::Printf(TEXT("niveau %d requis"), Requis) : FString::Printf(TEXT("grade %s, niveau %d requis"), *Grade, Requis), Raison);
 		return false;
 	}
 	if (A->Categorie == EHotPointCategorieArticle::Voiture && Possede(Article) > 0)
@@ -740,12 +742,13 @@ void UHotPointSalon::ServeurDonnerArgent(int32 Sale, int32 Propre)
 	}
 }
 
-void UHotPointSalon::ServeurDefinirNiveau(bool bPolice, int32 Niveau)
+void UHotPointSalon::ServeurDefinirNiveau(bool bPolice, int32 Niveau, bool bSauver)
 {
 	if (GetOwner() && GetOwner()->HasAuthority())
 	{
 		(bPolice ? NiveauPolice : NiveauVoleur) = FMath::Clamp(Niveau, 1, 100);
-		ServeurSauver();
+		if (UHotPointCarriere* C = GetOwner()->FindComponentByClass<UHotPointCarriere>()) { C->ServeurActualiserGrade(); }
+		if (bSauver) { ServeurSauver(); }
 	}
 }
 
@@ -781,6 +784,7 @@ void UHotPointSalon::ServeurEcrireFinDePartie(bool bPolice, int32 Xp, int32 Doll
 	XpCamp = FMath::Max<int64>(XpCamp, HotPointProgression::XpPourNiveau(NiveauCamp)) + FMath::Max(0, Xp);
 	NiveauCamp = FMath::Clamp(FMath::Max(NiveauCamp, HotPointProgression::Niveau(XpCamp)), 1, 100);
 	(bPolice ? ArgentPropre : ArgentSale) += FMath::Max(0, Dollars);
+	if (UHotPointCarriere* C = GetOwner()->FindComponentByClass<UHotPointCarriere>()) { C->ServeurActualiserGrade(); }
 	UE_LOG(LogHotPoint, Display, TEXT("Profil : %s %s +%d XP (%lld, niveau %d), +%d $ %s"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"),
 		bPolice ? TEXT("police") : TEXT("voleur"), Xp, XpCamp, NiveauCamp, Dollars, bPolice ? TEXT("propres") : TEXT("sales"));
 	ServeurSauver();
@@ -886,6 +890,7 @@ bool UHotPointSalon::ServeurCharger()
 	// T01 (18/12) : la preuve, d'une partie à l'autre, que le profil écrit à la fin est relu
 	UE_LOG(LogHotPoint, Display, TEXT("Profil : %s lu : voleur niveau %d (%lld XP), police niveau %d (%lld XP), %d $ sales, %d $ propres"),
 		*Case, NiveauVoleur, XpVoleur, NiveauPolice, XpPolice, ArgentSale, ArgentPropre);
+	if (UHotPointCarriere* C = Etat->FindComponentByClass<UHotPointCarriere>()) { C->ServeurActualiserGrade(); }
 	bProfilLu = true;
 	bApplique = false;
 	return true;

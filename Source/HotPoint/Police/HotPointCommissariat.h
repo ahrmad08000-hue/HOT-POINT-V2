@@ -34,6 +34,8 @@ class AHotPointArmoirePolice : public AActor, public IHotPointInteractif
 
 public:
 	AHotPointArmoirePolice();
+	/** T36, serveur : sert le joueur actuel selon son grade (un voleur : des munitions, et l'alarme) ; rend le nombre de choses données */
+	int32 ServeurServir(APawn* Pion);
 
 	/** Le maillage (QAPoliceStation), posé par le serveur avant l'apparition, envoyé à tous */
 	void DefinirMaillage(const FString& Chemin);
@@ -62,6 +64,10 @@ private:
 	FString CheminMaillage;
 
 	int32 NbReArmements = 0;
+
+	void Alarme(APawn* Voleur);
+	/** T36 : quand chaque policier a repris autre chose que des munitions */
+	TMap<TWeakObjectPtr<APlayerState>, double> DerniereReprise;
 };
 
 /** Un élément de décor du commissariat (QAPoliceStation : casiers, banc, extincteur…), posé par le serveur, envoyé à tous */

@@ -1,4 +1,5 @@
 #include "Sens/HotPointSens.h"
+#include "Carriere/HotPointCarriere.h"
 
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -109,6 +110,8 @@ bool UHotPointSens::PeutObserver(const APawn* Cible) const
 	const AHotPointEtatJoueur* Lui = AHotPointEtatJoueur::De(Cible);
 	if (!P || !Cible || !Moi || !Lui || Moi->GetEquipe() != EHotPointEquipe::Police || Lui->GetEquipe() != EHotPointEquipe::Bandit
 		|| HotPointActeur::Neutralise(P) || FVector::Dist(P->GetActorLocation(), Cible->GetActorLocation()) > 100.f * HotPointSens::Reglage(TEXT("observer_portee_m"), 60.f)) { return false; }
+	// T36 : observer s'apprend au grade de Brigadier (Data/Grades.csv)
+	if (const UHotPointCarriere* C = UHotPointCarriere::De(P->GetPlayerState()); C && !C->GradeOuvre(TEXT("OBSERVER"))) { return false; }
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(Observer), false, P);
 	TArray<AActor*> Portes;
 	P->GetAttachedActors(Portes, true, true);
@@ -205,6 +208,14 @@ void UHotPointSens::TickComponent(float Delta, ELevelTick Type, FActorComponentT
 		if (T - ObserveIciDepuis > DureeObserver + 0.5) { bConstatFait = true; }
 	}
 	else if (T < ConstatJusqua) { Invite = TexteConstat; }
+	else if (bO)
+	{
+		// la touche tenue sans le grade : dire pourquoi il ne se passe rien
+		const AHotPointEtatJoueur* Moi = AHotPointEtatJoueur::De(P);
+		const UHotPointCarriere* C = UHotPointCarriere::De(P->GetPlayerState());
+		FString Raison;
+		if (Moi && Moi->GetEquipe() == EHotPointEquipe::Police && C && !C->GradeOuvre(TEXT("OBSERVER"), &Raison)) { Invite = TEXT("Observer : ") + Raison; }
+	}
 	else if (bToucheEcoute) { Invite = TEXT("Écoute attentive"); }
 }
 

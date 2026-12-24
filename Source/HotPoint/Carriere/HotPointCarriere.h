@@ -174,6 +174,12 @@ public:
 	/** Un policier déjà ouvert le reste quand le voleur repart du niveau 1 */
 	bool PoliceGardee() const { return Departs > 0; }
 	const FString& GetMessage() const { return Message; }
+	// ---- T36 : les grades ----
+	/** Son grade de policier en ce moment (1 : Gardien … 7) : celui de son niveau, moins ce qu'un rapport de bavure lui a retiré */
+	int32 GetGrade() const { return Grade; }
+	bool GradeSuspendu() const { return GradesPerdus > 0; }
+	/** Son grade ouvre-t-il cet objet, ce pouvoir, cette part de l'armoire (Data/Grades.csv) ? Sinon la raison, lisible */
+	bool GradeOuvre(FName Quoi, FString* Raison = nullptr) const;
 
 	// ---- Demande du joueur ----
 	/** Choisir ou changer de mobile (le camp est celui du mobile) ; au salon seulement */
@@ -211,6 +217,8 @@ public:
 	/** Il a extrait ou il est rentré libre : la notoriété en jeu est gardée */
 	/** BonusPct : la part en plus d'un plan réussi (Le gros coup) */
 	void ServeurEncaisser(float BonusPct = 0.f);
+	/** T36 : après un changement de niveau, un rapport de bavure ou un début de partie */
+	void ServeurActualiserGrade();
 	/** Arrêté ou mort : la notoriété en jeu est perdue ; arrêté, il en perd aussi un peu de la gardée */
 	void ServeurPerdreEnJeu(bool bArrete);
 	/** Fait avancer une mesure (Data/Mesures.csv) et donne les paliers atteints */
@@ -273,6 +281,11 @@ private:
 	/** Peut descendre sous zéro (bavures) */
 	UPROPERTY(Replicated)
 	float MeriteEnJeu = 0.f;
+	UPROPERTY(Replicated)
+	uint8 Grade = 1;
+	/** Retirés jusqu'à la fin de la partie */
+	UPROPERTY(Replicated)
+	uint8 GradesPerdus = 0;
 	/** T31 : au moins une bavure dans cette partie (serveur) */
 	bool bBavureEnJeu = false;
 	UPROPERTY(Replicated, SaveGame)

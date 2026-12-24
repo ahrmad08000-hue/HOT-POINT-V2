@@ -47,6 +47,8 @@ void UHotPointCarriere::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, NotorieteEnJeu, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Merite, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, MeriteEnJeu, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, Grade, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointCarriere, GradesPerdus, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, DollarsExtraits, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Trahisons, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Journal, COND_OwnerOnly);
@@ -213,6 +215,28 @@ FString UHotPointCarriere::NomRang(bool bPolice) const
 	const int32 Max = FMath::RoundToInt(HotPointProgression::Reglage(TEXT("niveau_max"), 30.f));
 	const TablesCarriere::FRang* R = TablesCarriere::Rang(bPolice, FMath::Clamp(S->GetNiveau(bPolice), 1, Max));
 	return R ? R->NomAffiche : FString();
+}
+
+void UHotPointCarriere::ServeurActualiserGrade()
+{
+	const UHotPointSalon* S = Salon();
+	if (!EstServeur() || !S) { return; }
+	Grade = static_cast<uint8>(FMath::Max(1, TablesCarriere::NumeroGrade(S->GetNiveau(true)) - GradesPerdus));
+}
+
+bool UHotPointCarriere::GradeOuvre(FName Quoi, FString* Raison) const
+{
+	const int32 Requis = TablesCarriere::GradeQuiOuvre(Quoi);
+	static const FName Tout(TEXT("TOUS_ACCES"));
+	if (Grade >= Requis || Grade >= FMath::Max(1, TablesCarriere::GradeQuiOuvre(Tout))) { return true; }
+	if (Raison)
+	{
+		int32 Niveau = 1;
+		const FString Nom = TablesCarriere::NomGrade(Requis, &Niveau);
+		*Raison = GradesPerdus > 0 && Grade + GradesPerdus >= Requis ? FString::Printf(TEXT("grade %s suspendu jusqu'à la fin de la partie"), *Nom)
+			: FString::Printf(TEXT("grade %s requis (niveau %d)"), *Nom, Niveau);
+	}
+	return false;
 }
 
 float UHotPointCarriere::JaugeFortune() const
@@ -565,6 +589,12 @@ float UHotPointCarriere::ServeurNoterMerite(FName Source, float Valeur)
 	if (!EstServeur() || !S) { return 0.f; }
 	const float Avant = MeriteEnJeu;
 	if (Source.ToString().StartsWith(TEXT("BAVURE"))) { bBavureEnJeu = true; }
+	if (Source == TEXT("RAPPORT_BAVURE"))
+	{
+		// T36 (GDD 02 §5 : le grade s'affaiblit avec les bavures) : jamais plus bas que Gardien
+		GradesPerdus = static_cast<uint8>(FMath::Min(GradesPerdus + FMath::RoundToInt(TablesCarriere::Reglage(TEXT("grade_rapport_perdu"), 1.f)), GradesPerdus + Grade - 1));
+		ServeurActualiserGrade();
+	}
 	float Delta = S->Valeur + S->ParUnite * FMath::Max(0.f, Valeur);
 	const TablesCarriere::FMotivation* M = TablesCarriere::Motivation(MobilePolice.Mobile);
 	if (Delta > 0.f && M && (M->BonusType == TEXT("MERITE_PCT") || (M->BonusType == TEXT("MERITE_CIVILS_PCT") && Source == TEXT("CIVIL_SECOURU"))))
@@ -614,6 +644,8 @@ void UHotPointCarriere::ServeurDebutPartie()
 	if (!EstServeur()) { return; }
 	DejaCompte.Reset();
 	NotorieteEnJeu = MeriteEnJeu = RenomPartie = 0.f;
+	GradesPerdus = 0;
+	ServeurActualiserGrade();
 }
 
 void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, const FHotPointLigneBilan& Ligne, FName PlanJoue, int32 PlanReussi)
@@ -650,6 +682,7 @@ void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, con
 		MeriteEnJeu = 0.f;
 		ServeurAvancerMesure(TEXT("PARTIES_SANS_BAVURE"), bBavureEnJeu ? 0.0 : 1.0); // T31
 		bBavureEnJeu = false;
+		GradesPerdus = 0;
 		J.Renom = Merite - Avant;
 	}
 	else
@@ -668,6 +701,7 @@ void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, con
 	}
 	if (!bPolice && Legende(false) > 0) { TitresGagnes.AddUnique(HotPointCarrierePrive::TitreLegende); }
 	Evaluer(bPolice); // le niveau a pu monter
+	ServeurActualiserGrade();
 	Journal.Add(J);
 	while (Journal.Num() > FMath::Max(1, FMath::RoundToInt(TablesCarriere::Reglage(TEXT("journal_lignes_max"), 50.f)))) { Journal.RemoveAt(0); }
 	UE_LOG(LogHotPoint, Display, TEXT("Carrière : %s, fin de partie %s : %s, %d $, renom %+.1f, %d ligne(s) au journal, %lld $ extraits en tout"),
@@ -726,6 +760,7 @@ void UHotPointCarriere::PrepareForSave_Implementation()
 void UHotPointCarriere::Load_Implementation()
 {
 	ServeurUsure(FDateTime::UtcNow().ToUnixTimestamp());
+	ServeurActualiserGrade();
 }
 
 // ============================================================================================================

@@ -661,7 +661,7 @@ namespace HotPointEcranLobby
 				Texte(TEXT("SALE"), 1480.f, 64.f, 19.f, Faible, Gras, 1.f);
 				Texte(Dollars(Salon->GetArgentSale()), 1496.f, 64.f, 26.f, Or, Gras);
 				Texte(Moi->Nom, 1874.f, 30.f, 25.f, Blanc, Gras, 1.f, 210.f);
-				Texte(FString::Printf(TEXT("Niveau %d"), N), 1874.f, 56.f, 20.f, Doux, Normal, 1.f);
+				Texte(HotPointCarriereTables::LibelleNiveau(bPolice, N), 1874.f, 56.f, 20.f, Doux, Normal, 1.f);
 				Boite(1674.f, 74.f, 200.f, 6.f, FLinearColor(1.f, 1.f, 1.f, 0.16f));
 				Boite(1674.f, 74.f, 200.f * PartNiveau(bPolice), 6.f, Or);
 			}
@@ -1298,7 +1298,7 @@ namespace HotPointEcranLobby
 			{
 				const FHotPointArticle& A = *Liste[Premier + I];
 				const float X = 350.f + (I % 5) * (Lc + 8.f), Y = Haut + (I / 5) * (Hc + 8.f);
-				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.Niveau;
+				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
 				const bool bTenir = Tenable(A);
 				if (bMarche)
 				{
@@ -1309,7 +1309,7 @@ namespace HotPointEcranLobby
 					const bool bDispo = bNiveau && bTenir;
 					DessinArticle(A, 366.f, LigneY + 18.f, 92.f, 76.f, bDispo ? Blanc : Faible);
 					Texte(NomCourt(A), 476.f, LigneY + 37.f, 26.f, bDispo ? Blanc : Doux, Gras, 0.f, 270.f);
-					const FString Prix = !bTenir ? FString(TEXT("BIENTÔT")) : (!bNiveau ? FString::Printf(TEXT("Niveau %d"), A.Niveau) : Dollars(A.Prix));
+					const FString Prix = !bTenir ? FString(TEXT("BIENTÔT")) : (!bNiveau ? HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)) : Dollars(A.Prix));
 					Texte(Prix, 476.f, LigneY + 79.f, 23.f, bDispo ? (A.bSale ? Or : Vert) : Faible, Gras);
 					if (const int32 Nb = Salon->Possede(Id)) Texte(FString::Printf(TEXT("× %d"), Nb), 739.f, LigneY + 79.f, 22.f, Doux, Gras, 1.f);
 					continue;
@@ -1379,11 +1379,11 @@ namespace HotPointEcranLobby
 			}
 			if (bMarche)
 			{
-				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.Niveau;
+				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
 				const int32 Bourse = A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre();
 				const bool bOk = Tenable(A) && bNiveau && Bourse >= A.Prix;
 				Texte(FString::Printf(TEXT("Tu en as %d"), Salon->Possede(A.Nom)), 1640.f, 800.f, 24.f, Doux, Normal, 0.5f);
-				Bouton(Cle(TEXT("acheter")), !Tenable(A) ? FString(TEXT("BIENTÔT")) : (!bNiveau ? FString::Printf(TEXT("NIVEAU %d"), A.Niveau) : TEXT("ACHETER · ") + Dollars(A.Prix)), 1440.f, 830.f, 400.f, 84.f, true, bOk,
+				Bouton(Cle(TEXT("acheter")), !Tenable(A) ? FString(TEXT("BIENTÔT")) : (!bNiveau ? HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)).ToUpper() : TEXT("ACHETER · ") + Dollars(A.Prix)), 1440.f, 830.f, 400.f, 84.f, true, bOk,
 					Demande(EHotPointDemandeLobby::Acheter, A.Nom), 42.f);
 				Texte(!Tenable(A) ? TEXT("Cette arme arrive dans une prochaine version") : (bNiveau && !bOk ? (A.bSale ? TEXT("Pas assez d'argent sale") : TEXT("Pas assez d'argent propre")) : TEXT("")), 1640.f, 946.f, 22.f, Rouge, Gras, 0.5f, 460.f);
 			}
@@ -1425,11 +1425,11 @@ namespace HotPointEcranLobby
 				const bool bIci = M.Voiture.IsNone() ? Nom == Prise : Nom == M.Voiture;
 				Vue = bIci ? &A : Vue;
 				const bool bMienne = A.bKit || Salon->Possede(Nom) > 0;
-				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.Niveau;
+				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
 				Case(Cle(TEXT("voiture"), Nom), 48.f, Y, 444.f, 73.f, bIci, [this, Nom]() { if (Maitre.IsValid()) { Maitre->Voiture = Nom; } });
 				DessinArticle(A, 58.f, Y + 6.f, 120.f, 61.f, bMienne ? Blanc : (bNiveau ? Doux : FLinearColor(1.f, 1.f, 1.f, 0.25f)));
 				Texte(NomCourt(A), 194.f, Y + 25.f, 25.f, bNiveau || bMienne ? Blanc : Faible, Titre, 0.f, 280.f);
-				const FString Bas = Nom == Prise ? TEXT("Choisie") : (Salon->EstAbimee(Nom) ? TEXT("À réparer") : (bMienne ? TEXT("À toi") : (bNiveau ? Dollars(A.Prix) : FString::Printf(TEXT("Niveau %d"), A.Niveau))));
+				const FString Bas = Nom == Prise ? TEXT("Choisie") : (Salon->EstAbimee(Nom) ? TEXT("À réparer") : (bMienne ? TEXT("À toi") : (bNiveau ? Dollars(A.Prix) : HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)))));
 				Texte(Bas, 194.f, Y + 52.f, 21.f, Nom == Prise ? Or : (Salon->EstAbimee(Nom) ? Rouge : (bMienne ? Doux : (bNiveau ? Vert : Faible))), Gras);
 			}
 			if (!Vue) { M.Voiture = NAME_None; return; }
@@ -1452,7 +1452,7 @@ namespace HotPointEcranLobby
 				}
 			}
 			const bool bMienne = A.bKit || Salon->Possede(A.Nom) > 0;
-			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.Niveau;
+			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
 			if (A.Nom == Prise)
 			{
 				Bouton(Cle(TEXT("garage")), TEXT("VÉHICULE CHOISI"), 660.f, 860.f, 600.f, 92.f, true, false, []() {}, 52.f);
@@ -1468,7 +1468,7 @@ namespace HotPointEcranLobby
 			else
 			{
 				const bool bOk = bNiveau && (A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre()) >= A.Prix;
-				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(A.Prix) : FString::Printf(TEXT("NIVEAU %d"), A.Niveau), 660.f, 860.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
+				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(A.Prix) : HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)).ToUpper(), 660.f, 860.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
 				if (bNiveau && !bOk) { Texte(TEXT("Pas assez d'argent propre"), 960.f, 978.f, 24.f, Rouge, Gras, 0.5f); }
 			}
 		}

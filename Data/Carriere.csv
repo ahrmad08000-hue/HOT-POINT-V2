@@ -21,3 +21,5 @@ journal_ecran,30,Parties montrées au journal de l'écran Carrière (GDD 05 §10
 plan_extraction_min,100,Plan du coup : une extraction sous cette somme [$] ne fait réussir ni Coup propre ni Coup en bande ni Défi (hypothèse)
 signature_s,2,Signature : durée de E tenue sur place [s]
 poursuite_s,120,Notoriété : durée au palier 3 ou 4 qui compte pour une poursuite [s]
+grade_rapport_perdu,1,"Grades retirés jusqu'à la fin de la partie par un rapport de bavure (T36 ; jamais sous Gardien)"
+armoire_reprise_s,120,"Armoire du commissariat : délai avant de reprendre encore soins, gilet ou outils [s] (T36 ; les munitions n'attendent pas)"

@@ -1,6 +1,7 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Carriere/HotPointCarriere.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "HotPoint.h"
 #include "Animation/AnimSequenceBase.h"
@@ -294,12 +295,16 @@ FString UHotPointATerrePack::VerifierMenottes(const FHotPointCasCorps& Cas, cons
 	return FString();
 }
 
+/** T36 : jugé en dernier, donc tout le reste est bon */
+static const TCHAR* const RefusGrade = TEXT("grade trop bas pour fouiller");
+
 FString UHotPointATerrePack::VerifierFouille(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm)
 {
 	if (Cas.CampAgent != EHotPointEquipe::Police || Cas.bAgentNeutralise || Cas.bAgentEnVoiture) { return TEXT("pas un policier debout"); }
 	if (!Cas.bCible || Cas.CampCible != EHotPointEquipe::Bandit || !Cas.bCibleMenottee) { return TEXT("la cible n'est pas un voleur menotte"); }
 	if (Cas.bCibleTenueParUnAutre) { return TEXT("un autre fait deja un geste sur ce corps"); }
 	if (Cas.DistanceCm > L.PorteeCm + MargeCm) { return TEXT("trop loin"); }
+	if (!Cas.bAgentPeutFouiller) { return RefusGrade; }
 	return FString();
 }
 
@@ -412,6 +417,12 @@ FHotPointCasCorps UHotPointATerrePack::LireCasCorps(const AActor* Agent, const A
 	Cas.bCibleMorte = SC && SC->EstMort();
 	const UHotPointArrestation* A = Cible->FindComponentByClass<UHotPointArrestation>();
 	Cas.bCibleMenottee = A && A->EstMenotte();
+	if (Cas.bCibleMenottee && Cas.CampAgent == EHotPointEquipe::Police)
+	{
+		const APawn* Pion = Cast<APawn>(Agent);
+		const UHotPointCarriere* C = Pion ? UHotPointCarriere::De(Pion->GetPlayerState()) : nullptr;
+		Cas.bAgentPeutFouiller = !C || C->GradeOuvre(TEXT("FOUILLE"));
+	}
 	Cas.bCibleLiberable = Cas.bCibleMenottee && A->EstLiberable() && !A->EstArreteParMilitaires();
 	Cas.bCiblePlaquee = A && A->EstPlaque();
 	Cas.bCibleProtegee = A && A->EstProtege();
@@ -1223,6 +1234,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		ProchaineRecherche = 0.1f;
 		CibleVisee.Reset();
 		TypeVise = EHotPointGesteSurCorps::Aucun;
+		bGradeManque = false;
 		if (!EstNeutralise(Moi))
 		{
 			FVector Oeil;
@@ -1244,6 +1256,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 				else if (VerifierPlaquage(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Plaquer; }
 				if (Type == EHotPointGesteSurCorps::Aucun)
 				{
+					bGradeManque |= VerifierFouille(LireCasCorps(Moi, *It), LM, 0.f) == RefusGrade;
 					continue;
 				}
 				const FVector Vers = (It->GetActorLocation() - Moi->GetActorLocation()).GetSafeNormal2D();
@@ -1451,6 +1464,12 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		Invite = Montre == EHotPointGesteSurCorps::Fouiller ? TEXT("E (maintenir) — Fouiller") : Montre == EHotPointGesteSurCorps::Plaquer ? TEXT("E — Plaquer") : Montre == EHotPointGesteSurCorps::Menotter ? TEXT("E (maintenir) — Menotter")
 			: (Montre == EHotPointGesteSurCorps::Delivrer ? TEXT("E (maintenir) — Délivrer") : TEXT("E (maintenir) — Relever"));
 		InviteAvancee = CibleReleve ? GetAvancementReleve() : -1.f;
+	}
+	else if (bGradeManque)
+	{
+		FString Raison;
+		const UHotPointCarriere* C = UHotPointCarriere::De(Cast<APawn>(Moi)->GetPlayerState());
+		if (C && !C->GradeOuvre(TEXT("FOUILLE"), &Raison)) { Invite = TEXT("Fouiller : ") + Raison; }
 	}
 }
 

@@ -112,6 +112,8 @@ struct FHotPointCasCorps
 	/** À terre, mort ou menotté */
 	bool bAgentNeutralise = false;
 	bool bAgentEnVoiture = false;
+	/** T36 : son grade de policier ouvre la fouille */
+	bool bAgentPeutFouiller = true;
 	bool bCible = false;
 	EHotPointEquipe CampCible = EHotPointEquipe::Aucune;
 	bool bCibleRecherchee = false;
@@ -340,4 +342,6 @@ private:
 	bool bAbandonEnvoye = false;
 	bool bSeRendreEnvoye = false;
 	EHotPointGesteSurCorps TypeVise = EHotPointGesteSurCorps::Aucun;
+	/** T36 : un menotté est là, mais son grade n'ouvre pas la fouille */
+	bool bGradeManque = false;
 };

@@ -38,6 +38,8 @@ struct FHotPointArticle
 	FString NomAffiche;
 
 	bool PourCamp(bool bPolice) const { return Camp == 0 || Camp == (bPolice ? 2 : 1); }
+	/** Le niveau demandé à ce camp : pour un policier, au moins celui du grade qui ouvre l'objet (T36 : jumelles, voleur 5, Lieutenant 10) */
+	int32 NiveauPour(bool bPolice) const;
 };
 
 namespace HotPointBoutique

@@ -134,6 +134,7 @@ namespace HotPointCarriereTables
 				G.PointsIntuition = Entier(L, TEXT("points_intuition"));
 				G.Objets = Liste(L, TEXT("ouvre_objets"));
 				G.Pouvoirs = Liste(L, TEXT("ouvre_pouvoirs"));
+				G.Armoire = Liste(L, TEXT("ouvre_armoire"));
 			});
 			Lire(T, TEXT("Notoriete"), [&T](const FLigne& L, FName N)
 			{
@@ -281,6 +282,32 @@ namespace HotPointCarriereTables
 		return Dernier;
 	}
 
+	int32 NumeroGrade(int32 NiveauPolice)
+	{
+		const FRang* R = Rang(true, NiveauPolice);
+		return R ? 1 + Grades().IndexOfByPredicate([R](const FGrade& G) { return G.Nom == R->Nom; }) : 0;
+	}
+
+	int32 GradeQuiOuvre(FName Quoi)
+	{
+		return 1 + Grades().IndexOfByPredicate([Quoi](const FGrade& G) { return G.Objets.Contains(Quoi) || G.Pouvoirs.Contains(Quoi) || G.Armoire.Contains(Quoi); });
+	}
+
+	FString NomGrade(int32 Numero, int32* NiveauMin)
+	{
+		if (!Grades().IsValidIndex(Numero - 1)) { return FString(); }
+		const FName Nom = Grades()[Numero - 1].Nom;
+		const FRang* R = Rangs().FindByPredicate([Nom](const FRang& X) { return X.Nom == Nom; });
+		if (NiveauMin) { *NiveauMin = R ? R->NiveauMin : 1; }
+		return R ? R->NomAffiche : Nom.ToString();
+	}
+
+	FString LibelleNiveau(bool bPolice, int32 Niveau)
+	{
+		const FRang* R = bPolice ? Rang(true, Niveau) : nullptr;
+		return R ? FString::Printf(TEXT("%s · niv. %d"), *R->NomAffiche, Niveau) : FString::Printf(TEXT("Niveau %d"), Niveau);
+	}
+
 	const FPalierNotoriete* PalierNotoriete(float Pct)
 	{
 		const FPalierNotoriete* Trouve = nullptr;
@@ -359,6 +386,14 @@ namespace HotPointCarriereTables
 		for (const FRang& R : T.Rangs)
 		{
 			if (R.Camp == ECamp::Police && !ParNom(T.Grades, R.Nom)) { Dire(FString::Printf(TEXT("Grades.csv : %s absent"), *R.Nom.ToString())); }
+		}
+		// les grades se suivent du plus bas au plus haut : leur place dans le fichier est leur numéro (T36)
+		for (int32 G = 0, Avant = 0; G < T.Grades.Num(); ++G)
+		{
+			int32 Min = 0;
+			NomGrade(G + 1, &Min);
+			if (Min <= Avant) { Dire(FString::Printf(TEXT("Grades.csv : %s n'est pas à sa place"), *T.Grades[G].Nom.ToString())); }
+			Avant = Min;
 		}
 		if (T.Paliers.Num() == 0 || T.Paliers[0].SeuilMin != 0.f) { Dire(TEXT("NotorietePaliers.csv : le premier palier doit partir de 0")); }
 		for (const FSourceNotoriete& S : T.Notoriete)
