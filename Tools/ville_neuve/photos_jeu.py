@@ -60,7 +60,7 @@ def pas(monde):
     pion = pc.get_controlled_pawn() if pc else None
     if etat["pas"] == "attendre":
         cmd(monde, "HotPoint.Heure %(heure)s")
-        cmd(monde, "HotPoint.Meteo SOLEIL 0")
+        cmd(monde, "HotPoint.Meteo %(meteo)s 0")
         if pion is None:
             etat["attente"] = 2.0
             return
@@ -128,6 +128,11 @@ def vues(plan):
               ("55_rive_mer",) + vise(sol(-732.1 + 12.0, -97.9 - 18.0, 1.7), sol(-732.1, -97.9, 0.6)),
               ("56_toit_dehors",) + vise(sol(-25.0, -170.0, 19.0), sol(-62.0, -204.0, 11.0)),
               ("57_banc",) + vise(sol(-338.2 - 0.73 * -4 - 0.69 * 3, -39.8 + 0.69 * 4 + 0.73 * 3, 1.7), sol(-338.2, -39.8, 0.5)),
+              # 24/12 : murs de côté habillés (pignons.py), pelouse du bord de mer (marina.py), forêt des montagnes (foret.py)
+              ("58_pignon",) + vise((-384.7 + 0.756 * 38, -622.8 - 0.654 * 38, 24.0), (-384.7, -622.8, 11.0)),
+              ("60_marina_rond",) + vise(sol(-751.0 + 13.0, 606.0 - 9.0, 1.7), sol(-751.0, 606.0, 1.2)),
+              ("61_marina_route",) + vise(sol(-697.0, 380.0, 1.7), sol(-745.0, 291.0, 2.0)),
+              ("62_montagnes",) + vise(sol(-100.0, 100.0, 45.0), (900.0, 300.0, 120.0)),
               ("02_ensemble",) + vise((-1750.0, -150.0, 1050.0), (-100.0, 80.0, 0.0))]
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}
@@ -152,7 +157,7 @@ def main():
     temp = tempfile.mkdtemp(prefix="tm3_photos_jeu_")
     script = os.path.join(temp, "photos_jeu.py")
     with open(script, "w", encoding="utf-8") as f:
-        f.write(SCRIPT % {"vues": liste, "dossier": DOSSIER.replace("\\", "/"), "heure": HEURE})
+        f.write(SCRIPT % {"vues": liste, "dossier": DOSSIER.replace("\\", "/"), "heure": HEURE, "meteo": os.environ.get("TM3_METEO", "SOLEIL")})
     journal = os.path.join(temp, "jeu.log")
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointJeuGameMode", "-game", "-windowed", "-RenderOffScreen",   # 13/11 soir (chef) : le créateur travaille sur ce PC : aucune fenêtre ne lui prend clavier et souris

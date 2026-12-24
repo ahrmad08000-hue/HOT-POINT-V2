@@ -64,5 +64,40 @@ class EssaisMoulures(unittest.TestCase):
         self.assertEqual((len(gardees), len(otees)), (2, 3))
 
 
+class EssaisFinVille(unittest.TestCase):
+    """24/12 : côtés aveugles dégagés ou non (pignons.degage)."""
+
+    def test_un_mur_ou_un_immeuble_devant_cache_le_cote(self):
+        import pignons as G
+        p, n = (5.0, 5.0), (1.0, 0.0)
+        self.assertTrue(G.degage({}, {}, "A", p, n, 3.0))
+        mur = {(0, 0): [((6.0, 0.0, 6.0, 9.0, -1, 0), 0.0, 10.0)]}
+        self.assertFalse(G.degage(mur, {}, "A", p, n, 3.0))
+        self.assertTrue(G.degage(mur, {}, "A", p, n, 12.0), "au-dessus du voisin : dégagé")
+        loin = {(0, 0): [((8.0, 0.0, 8.0, 9.0, -1, 0), 0.0, 10.0)]}
+        self.assertTrue(G.degage(loin, {}, "A", p, n, 3.0))
+        rect = {(0, 0): [("B", (9.0, 5.0, 1.0, 0.0, 3.0, 4.0), 10.0)]}
+        self.assertFalse(G.degage({}, rect, "A", p, n, 3.0))
+        self.assertTrue(G.degage({}, rect, "B", p, n, 3.0), "son propre immeuble ne compte pas")
+
+
+class EssaiDehors(unittest.TestCase):
+    def test_l_habillage_est_du_cote_dehors_du_mur_aveugle(self):
+        # le dehors d'un côté s'éloigne du centre de l'immeuble (premier jet du 24/12 : 37 cm dans le mur)
+        import math
+        import facades_kit as FK
+        import pignons as G
+        centres = {r["Name"]: FK._rect(r)[:2] for r in FK.lire()}
+        cotes = G.cotes_du_kit(FK)
+        self.assertGreater(len(cotes), 1000)
+        for nom, _, g, x_, n, long_, *_ in cotes:
+            m = (g[0] + x_[0] * long_ / 2, g[1] + x_[1] * long_ / 2)
+            c = centres[nom]
+            self.assertGreater((m[0] - c[0]) * n[0] + (m[1] - c[1]) * n[1], -long_ / 2, nom)
+        dehors = sum(math.dist((g[0] + x_[0] * L / 2 + n[0], g[1] + x_[1] * L / 2 + n[1]), centres[k])
+                     > math.dist((g[0] + x_[0] * L / 2, g[1] + x_[1] * L / 2), centres[k]) for k, _, g, x_, n, L, *_ in cotes)
+        self.assertGreater(dehors / len(cotes), 0.97)
+
+
 if __name__ == "__main__":
     unittest.main()

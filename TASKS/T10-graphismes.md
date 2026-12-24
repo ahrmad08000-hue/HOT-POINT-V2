@@ -83,3 +83,14 @@ Skills utilisés : `ue-testing-debugging` (essai qui décrit la règle, attentes
 - Preuves regardées : `Saved/Claude/TM3/photos_jeu/*_apres2412.png` et `*_apres2412b.png` (vues 42, 50, 54 à 57).
 - **Pas fait** : relief des montagnes, pignons nus (vue 50), grande pelouse de la marina encore vide au milieu, coût sur d'autres cartes graphiques, version distribuable. Pas vérifié : une voiture contre les nouveaux arbres et bancs, la nuit et la pluie sur les berges. Pas de note du créateur.
 - **Essais** : `TM3.Casse`, `TM3.Ciel`, `TM3.Reseau`, `T06a.Pose`, `T06a.Reperes` verts ; `test_outils.py`, `test_rues.py` verts. Rouges d'avant, identiques sur la version précédente : `TM3.Vitres.Reseau`, `test_packs.py` (2), `test_decalques.py` (1), `test_vitrines.py` (module `ambiance_vitrines` introuvable).
+
+## 24/12/2026, soir — Claude : « Finir la ville » (murs de côté, pelouse du bord de mer, montagnes)
+
+Skills appliqués : `ue-mcp` (écriture par l'éditeur ouvert, un acteur par ajout, enregistré seul), `ue-testing-debugging` (preuve par rayon avant de corriger, témoin sans obstacle dans l'essai de choc).
+
+- **Murs de côté** (`pignons.py`, acteur `VN_Pignons`) : le kit laisse toujours ses côtés droit et gauche aveugles. 263 côtés dégagés sur 5 m ou plus reçoivent des fenêtres aux couleurs de leur immeuble (elles s'allument la nuit) ; 159 petits morceaux reçoivent du lierre. En bas, mur plein : aucune fausse porte. Deux premiers essais rejetés : partis des anciens murs cuits, puis posés 37 cm dans le mur (dans Unreal, le dehors d'une pièce du kit est +Y).
+- **Pelouse du bord de mer** (`marina.py`, `VN_Marina`) : 43 motifs (bosquets, ronds de repos) ; troncs, bancs et massifs solides, pour s'abriter pendant une poursuite.
+- **Montagnes** (`foret.py`, `VN_Foret_Montagnes`) : 9 856 arbres légers, plus clairsemés en montant ; les carrés de forêt aux bords nets ont disparu. `VN_Arbre_Pin_loin` (3 030 arbres en forme de soucoupe) prend le modèle du feuillu lointain ; une reconstruction complète de la carte le remettrait : relancer `foret.appliquer()` après.
+- **Preuves** : photos 02, 18, 42, 50, 55, 58, 60, 61, 62 (jour), 50, 55, 58, 60 (22 h et pluie). `choc_decor.py` : voiture à 100 km/h, témoin 30 m parcourus, arrêtée net par l'arbre, le banc et le massif. Images par seconde du haut des toits (3440 x 1440) : 60 (pire 1 % : 54), GPU 16,2 ms ; sans la forêt 15,7 ms ; sans les murs 15,9 ms.
+- **Essais** : `TM3.Casse`, `TM3.Ciel`, `TM3.Reseau`, `T06a.Pose`, `T06a.Reperes`, `TSA.VilleNeuve`, `test_outils.py` (9) verts. `TM3.Vitres.Reseau` rouge, comme avant.
+- **Pas fait** : deux murs de pierre étroits de la rue témoin (photo 50, à droite) restent nus ; relief des sommets lui-même inchangé ; autres cartes graphiques et version à distribuer non essayées ; pas encore de note du créateur.
