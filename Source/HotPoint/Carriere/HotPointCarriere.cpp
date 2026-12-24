@@ -47,7 +47,7 @@ void UHotPointCarriere::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, NotorieteEnJeu, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Merite, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, MeriteEnJeu, COND_OwnerOnly);
-	DOREPLIFETIME_CONDITION(UHotPointCarriere, Grade, COND_OwnerOnly);
+	DOREPLIFETIME(UHotPointCarriere, Grade); // à tous : ses barrettes se voient sur l'épaule
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, GradesPerdus, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, DollarsExtraits, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointCarriere, Trahisons, COND_OwnerOnly);
@@ -221,7 +221,9 @@ void UHotPointCarriere::ServeurActualiserGrade()
 {
 	const UHotPointSalon* S = Salon();
 	if (!EstServeur() || !S) { return; }
+	const uint8 Avant = Grade;
 	Grade = static_cast<uint8>(FMath::Max(1, TablesCarriere::NumeroGrade(S->GetNiveau(true)) - GradesPerdus));
+	if (Grade != Avant) { GetOwner()->ForceNetUpdate(); } // l'état du joueur ne part sinon qu'une fois par seconde
 }
 
 bool UHotPointCarriere::GradeOuvre(FName Quoi, FString* Raison) const

@@ -136,6 +136,55 @@ void HotPointAssemblage::Ajuster(ACharacter* Personnage, const FHotPointApparenc
 	Ajuster(Personnage ? Personnage->GetMesh() : nullptr, Apparence);
 }
 
+int32 HotPointAssemblage::PoserBarrettes(USkeletalMeshComponent* Meneur, int32 Grade)
+{
+	AActor* Proprietaire = Meneur ? Meneur->GetOwner() : nullptr;
+	if (!Proprietaire || Proprietaire->GetNetMode() == NM_DedicatedServer) { return 0; }
+	// cousues sur cette chemise-là (Tools/personnages_coudre_barrettes.py : ses os, ses poids) : elles ne vont sur aucun autre haut
+	static const FName Chemise(TEXT("SKM_Police_Shirt_Blue"));
+	static const FName Etiquette(TEXT("HotPoint.Barrettes"));
+	const USkeletalMeshComponent* Haut = nullptr;
+	USkeletalMeshComponent* Barrettes = nullptr;
+	for (USkeletalMeshComponent* Piece : Pieces(Proprietaire))
+	{
+		if (Piece->ComponentHasTag(Etiquette)) { Barrettes = Piece; }
+		else if (Piece->GetSkeletalMeshAsset() && Piece->GetSkeletalMeshAsset()->GetFName() == Chemise) { Haut = Piece; }
+	}
+	USkeletalMesh* Maillage = Haut && Grade >= 1 && Grade <= 7
+		? LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("/Game/Personnages/Grades/SKM_Barrettes_%d.SKM_Barrettes_%d"), Grade, Grade)) : nullptr;
+	if (!Maillage)
+	{
+		if (Barrettes)
+		{
+			Proprietaire->RemoveInstanceComponent(Barrettes);
+			Barrettes->DestroyComponent();
+		}
+		return 0;
+	}
+	if (Barrettes)
+	{
+		if (Barrettes->GetSkeletalMeshAsset() != Maillage) { Barrettes->SetSkeletalMeshAsset(Maillage); }
+		return 1;
+	}
+	// une pièce de la tenue comme les autres : retirée, cachée et montrée avec elles
+	Barrettes = NewObject<USkeletalMeshComponent>(Proprietaire, NAME_None, RF_Transient);
+	Barrettes->ComponentTags.Add(EtiquettePiece());
+	Barrettes->ComponentTags.Add(Etiquette);
+	Barrettes->SetSkeletalMeshAsset(Maillage);
+	Barrettes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Barrettes->SetGenerateOverlapEvents(false);
+	Barrettes->bUseBoundsFromLeaderPoseComponent = true;
+	Barrettes->SetCastShadow(false);
+	Barrettes->SetCullDistance(7000.f); // illisible au-delà ; les jumelles reconnaissent un grade à 60 m (GDD 11)
+	Barrettes->SetFirstPersonPrimitiveType(Haut->FirstPersonPrimitiveType);
+	Barrettes->SetOwnerNoSee(Haut->bOwnerNoSee);
+	Barrettes->SetupAttachment(Meneur);
+	Barrettes->RegisterComponent();
+	Proprietaire->AddInstanceComponent(Barrettes);
+	Barrettes->SetLeaderPoseComponent(Meneur, true);
+	return 1;
+}
+
 void HotPointAssemblage::Retirer(USkeletalMeshComponent* Meneur)
 {
 	AActor* Proprietaire = Meneur ? Meneur->GetOwner() : nullptr;

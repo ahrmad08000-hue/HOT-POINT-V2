@@ -7,6 +7,8 @@
 #include "Components/BoxComponent.h"
 #include "Editor.h"
 #include "Engine/Engine.h"
+#include "Engine/SkeletalMesh.h"
+#include "Materials/Material.h"
 #include "EngineUtils.h"
 #include "FileHelpers.h"
 #include "GameFramework/GameStateBase.h"
@@ -26,6 +28,7 @@
 #include "Carriere/HotPointCarriere.h"
 #include "Player/HotPointATerrePack.h"
 #include "Carriere/HotPointCarriereTables.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Equipement/HotPointArmure.h"
 #include "Partie/Tests/HotPointTR1Outils.h"
 #include "Player/HotPointMains.h"
@@ -119,6 +122,8 @@ namespace HotPointT36
 			case 4:
 				if (Depuis < 1.0) { return false; }
 				Voir(ChezLui->GetGrade() == 2, TEXT("niveau 5 : Brigadier, il le sait chez lui"));
+				Voir(Barrettes(Chez(VoleurC->GetWorld(), PolicierS.Get())) == TEXT("SKM_Barrettes_2 x1"), TEXT("le voleur voit ses barrettes : ") + Barrettes(Chez(VoleurC->GetWorld(), PolicierS.Get())));
+				Voir(Barrettes(Chez(PolicierC->GetWorld(), VoleurS.Get())).IsEmpty(), TEXT("un voleur n'en porte pas"));
 				SensC->DemanderObserver(Chez(PolicierC->GetWorld(), VoleurS.Get()));
 				Passer();
 				return false;
@@ -188,6 +193,7 @@ namespace HotPointT36
 				return false;
 			case 10:
 				if (Depuis < 1.5) { return false; }
+				Voir(Barrettes(Chez(VoleurC->GetWorld(), PolicierS.Get())) == TEXT("SKM_Barrettes_1 x1"), TEXT("après son rapport, le voleur lui voit une barrette de moins"));
 				Voir(ChezLui->GetGrade() == 1 && UHotPointATerrePack::InviteDe(PolicierC.Get()).Contains(TEXT("suspendu")), TEXT("il lit pourquoi : ") + UHotPointATerrePack::InviteDe(PolicierC.Get()));
 				Carriere->ServeurDebutPartie();
 				Voir(Carriere->GetGrade() == 2 && Refus().IsEmpty(), TEXT("partie suivante : son grade revient"));
@@ -198,6 +204,16 @@ namespace HotPointT36
 		}
 
 		FString Refus() const { return UHotPointATerrePack::VerifierFouille(UHotPointATerrePack::LireCasCorps(PolicierS.Get(), VoleurS.Get()), UHotPointATerrePack::LigneMenottes(), 1e6f); }
+		static FString Barrettes(const AActor* A)
+		{
+			FString Nom;
+			int32 N = 0;
+			for (const USkeletalMeshComponent* C : TInlineComponentArray<USkeletalMeshComponent*>(A))
+			{
+				if (C->ComponentHasTag(TEXT("HotPoint.Barrettes"))) { Nom = GetNameSafe(C->GetSkeletalMeshAsset()); ++N; }
+			}
+			return N ? FString::Printf(TEXT("%s x%d"), *Nom, N) : FString();
+		}
 		static void Vider(UHotPointSac* Sac)
 		{
 			FHotPointContenuSac C = Sac->GetContenu();
@@ -295,6 +311,19 @@ bool FHotPointT36Regles::RunTest(const FString&)
 	T::Verifier(Erreurs);
 	for (const FString& E : Erreurs) { AddError(E); }
 	const TPair<int32, int32> Attendus[] = { { 1, 1 }, { 4, 1 }, { 5, 2 }, { 9, 2 }, { 10, 3 }, { 15, 4 }, { 20, 5 }, { 25, 6 }, { 29, 6 }, { 30, 7 }, { 60, 7 } };
+	// les barrettes des 7 grades : là, et d'une matière permise sur un maillage à os (sinon le jeu les dessine en gris uni)
+	for (int32 G = 1; G <= 7; ++G)
+	{
+		const FString Nom = FString::Printf(TEXT("SKM_Barrettes_%d"), G);
+		const USkeletalMesh* M = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("/Game/Personnages/Grades/%s.%s"), *Nom, *Nom));
+		if (!TestNotNull(*Nom, M)) { continue; }
+		TestEqual(Nom + TEXT(" : tissu et or"), M->GetMaterials().Num(), 2);
+		for (const FSkeletalMaterial& Matiere : M->GetMaterials())
+		{
+			const UMaterial* Base = Matiere.MaterialInterface ? Matiere.MaterialInterface->GetMaterial() : nullptr;
+			TestTrue(Nom + TEXT(" : matière permise sur un maillage à os"), Base && Base->GetUsageByFlag(MATUSAGE_SkeletalMesh));
+		}
+	}
 	for (const TPair<int32, int32>& A : Attendus) { TestEqual(FString::Printf(TEXT("niveau %d"), A.Key), T::NumeroGrade(A.Key), A.Value); }
 
 	// chaque objet de grade vendu à la boutique y demande bien le premier niveau de son grade

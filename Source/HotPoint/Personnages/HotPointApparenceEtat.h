@@ -15,6 +15,7 @@
 #include "HotPointApparenceEtat.generated.h"
 
 class ACharacter;
+class USkeletalMeshComponent;
 class APawn;
 class APlayerController;
 class APlayerState;
@@ -91,6 +92,9 @@ private:
 	/** Le dernier personnage habillé et son apparence (rien à refaire s'ils n'ont pas changé : sortie de voiture…) */
 	TWeakObjectPtr<ACharacter> DernierPion;
 	FHotPointApparence DerniereApparence;
+	/** T36 : les barrettes déjà posées : sur quel haut, quel grade */
+	TWeakObjectPtr<USkeletalMeshComponent> HautGarni;
+	int32 GradeGarni = 0;
 
 	/** Serveur : le camp vu au dernier contrôle (un changement de camp remet une tenue permise) */
 	EHotPointEquipe EquipeConnue = EHotPointEquipe::Aucune;
@@ -101,6 +105,9 @@ private:
 	bool bDemarre = false;
 
 	TSharedPtr<FHotPointEcranCreation> Ecran;
+
+	/** T36, chaque machine qui dessine : les barrettes suivent le grade et la tenue */
+	void SuivreGrade();
 
 	/** Le contrôleur du joueur de cet état, s'il est sur cette machine ; nul sinon */
 	APlayerController* JoueurLocal() const;

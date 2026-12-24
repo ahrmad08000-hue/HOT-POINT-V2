@@ -56,6 +56,10 @@ namespace HotPointAssemblage
 	void Ajuster(USkeletalMeshComponent* Meneur, const FHotPointApparence& Apparence);
 	void Ajuster(ACharacter* Personnage, const FHotPointApparence& Apparence);
 
+	/** T36 : les barrettes dorées de ce grade (1 à 7) sur les deux épaules de la chemise de police ; 0, ou une autre tenue : rien.
+	 *  Sans effet si elles y sont déjà. Rend 1 si elles sont portées. */
+	int32 PoserBarrettes(USkeletalMeshComponent* Meneur, int32 Grade);
+
 	/** Retire les pièces et rend le meneur visible */
 	void Retirer(USkeletalMeshComponent* Meneur);
 	void Retirer(ACharacter* Personnage);

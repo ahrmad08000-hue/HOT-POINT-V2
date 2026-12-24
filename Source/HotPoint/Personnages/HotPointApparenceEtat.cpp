@@ -1,6 +1,8 @@
 // Personnalisation des joueurs (TP1) : l'apparence d'un joueur, gardée par le serveur. Voir HotPointApparenceEtat.h
 
 #include "Personnages/HotPointApparenceEtat.h"
+#include "Carriere/HotPointCarriere.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Personnages/HotPointAssemblage.h"
 #include "Personnages/HotPointEcranCreation.h"
 #include "Personnages/HotPointProfilPersonnage.h"
@@ -144,6 +146,22 @@ void UHotPointApparenceEtat::TickComponent(float Delta, ELevelTick TypeTick, FAc
 		ServeurAccorderAuCamp();
 	}
 	DemarrerSiBesoin();
+	SuivreGrade();
+}
+
+void UHotPointApparenceEtat::SuivreGrade()
+{
+	ACharacter* Personnage = DernierPion.Get();
+	const UHotPointCarriere* Carriere = Personnage && GetNetMode() != NM_DedicatedServer ? GetOwner()->FindComponentByClass<UHotPointCarriere>() : nullptr;
+	if (!Carriere) { return; }
+	const int32 Grade = EquipeDuJoueur() == EHotPointEquipe::Police ? Carriere->GetGrade() : 0;
+	// une tenue refaite a de nouvelles pièces : la première sert de repère
+	if (HautGarni.IsValid() && GradeGarni == Grade) { return; }
+	const TArray<USkeletalMeshComponent*> Pieces = HotPointAssemblage::Pieces(Personnage);
+	if (Pieces.Num() == 0) { return; }
+	HautGarni = Pieces[0];
+	GradeGarni = Grade;
+	HotPointAssemblage::PoserBarrettes(Personnage->GetMesh(), Grade);
 }
 
 APlayerController* UHotPointApparenceEtat::JoueurLocal() const

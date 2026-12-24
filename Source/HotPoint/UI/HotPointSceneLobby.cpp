@@ -193,6 +193,8 @@ void UHotPointSceneLobby::Placer(FPlace& P, const FHotPointFigurant& V, UWorld* 
 	}
 	P.Apparence = V.Apparence;
 	P.Arme = V.Arme;
+	P.Grade = V.Grade;
+	HotPointAssemblage::PoserBarrettes(Corps, V.Grade);
 	for (UPrimitiveComponent* X : TInlineComponentArray<UPrimitiveComponent*>(A))
 	{
 		X->SetLightingChannels(false, true, false);
@@ -218,7 +220,7 @@ void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>&
 		const bool bNouveau = !Places.IsValidIndex(I);
 		if (bNouveau) { Places.AddDefaulted(); }
 		FPlace& P = Places[I];
-		if (bNouveau || !P.Acteur.IsValid() || P.Apparence != Voulus[I].Apparence || P.Arme != Voulus[I].Arme)
+		if (bNouveau || !P.Acteur.IsValid() || P.Apparence != Voulus[I].Apparence || P.Arme != Voulus[I].Arme || P.Grade != Voulus[I].Grade)
 		{
 			Placer(P, Voulus[I], Monde);
 			bChange = true;

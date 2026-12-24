@@ -329,6 +329,24 @@ namespace HotPointEcranLobby
 				&Pinceau, ESlateDrawEffect::None, Couleur);
 		}
 
+		/** T36 : les barrettes d'un grade, comme sur l'épaule : une fine vaut 1, une large vaut 4 (Y : milieu ; Ancre 0 gauche, 1 droite) */
+		void Barrettes(float X, float Y, float H, int32 Grade, float Ancre = 0.f) const
+		{
+			if (Grade < 1) { return; }
+			const float Fine = H * 0.16f, Large = H * 0.40f, Vide = H * 0.13f, Marge = H * 0.18f;
+			const int32 Fines = Grade % 4, Nombre = Fines + (Grade >= 4 ? 1 : 0);
+			const float L = Marge * 2.f + (Grade >= 4 ? Large : 0.f) + Fines * Fine + (Nombre - 1) * Vide;
+			float Xb = X - L * Ancre;
+			Boite(Xb, Y - H * 0.5f, L, H, FLinearColor(0.012f, 0.018f, 0.045f), H * 0.12f);
+			Xb += Marge;
+			for (int32 I = 0; I < Nombre; ++I)
+			{
+				const float Lb = I == 0 && Grade >= 4 ? Large : Fine;
+				Boite(Xb, Y - H * 0.36f, Lb, H * 0.72f, Or, Fine * 0.3f);
+				Xb += Lb + Vide;
+			}
+		}
+
 		void Ligne2(const TArray<FVector2f>& Points, const FLinearColor& Couleur, float Epaisseur = 1.5f) const
 		{
 			TArray<FVector2f> Q;
@@ -661,7 +679,8 @@ namespace HotPointEcranLobby
 				Texte(TEXT("SALE"), 1480.f, 64.f, 19.f, Faible, Gras, 1.f);
 				Texte(Dollars(Salon->GetArgentSale()), 1496.f, 64.f, 26.f, Or, Gras);
 				Texte(Moi->Nom, 1874.f, 30.f, 25.f, Blanc, Gras, 1.f, 210.f);
-				Texte(HotPointCarriereTables::LibelleNiveau(bPolice, N), 1874.f, 56.f, 20.f, Doux, Normal, 1.f);
+				const float Lg = Texte(HotPointCarriereTables::LibelleNiveau(bPolice, N), 1874.f, 56.f, 20.f, Doux, Normal, 1.f);
+				if (bPolice) { Barrettes(1874.f - Lg - 10.f, 56.f, 18.f, HotPointCarriereTables::NumeroGrade(N), 1.f); }
 				Boite(1674.f, 74.f, 200.f, 6.f, FLinearColor(1.f, 1.f, 1.f, 0.16f));
 				Boite(1674.f, 74.f, 200.f * PartNiveau(bPolice), 6.f, Or);
 			}
@@ -964,7 +983,8 @@ namespace HotPointEcranLobby
 				}
 				Texte(A.Nom, bCouronne ? 98.f : 72.f, Y + 22.f, 24.f, &A == Moi ? Or : Blanc, Gras, 0.f, bCouronne ? 160.f : 186.f);
 				Texte(A.bEnVille ? TEXT("EN VILLE") : (A.bPret ? TEXT("PRÊT") : TEXT("PAS PRÊT")), 350.f, Y + 22.f, 19.f, A.bEnVille ? Doux : (A.bPret ? Vert : Faible), Gras, 1.f);
-				Texte(FString::Printf(TEXT("Niv. %d"), A.Niveau), 450.f, Y + 22.f, 20.f, Doux, Normal, 1.f);
+				if (A.Camp == EHotPointEquipe::Police) { Barrettes(450.f, Y + 22.f, 22.f, HotPointCarriereTables::NumeroGrade(A.Niveau), 1.f); }
+				else { Texte(FString::Printf(TEXT("Niv. %d"), A.Niveau), 450.f, Y + 22.f, 20.f, Doux, Normal, 1.f); }
 			}
 			Y += 8.f;
 			if (Groupe.Num() > 1)
@@ -1766,7 +1786,7 @@ void UHotPointEcranLobby::SuivreScene(UWorld* Monde, float Dt)
 	TArray<FHotPointFigurant> Voulus;
 	Montres.Reset();
 	Montres.Add(Pc->PlayerState);
-	Voulus.Add({ ApparenceMontree(), Arme ? Arme->Objet : NAME_None });
+	Voulus.Add({ ApparenceMontree(), Arme ? Arme->Objet : NAME_None, Salon ? HotPointCarriereTables::NumeroGrade(Salon->GetNiveau(true)) : 0 });
 	const UHotPointLobby* L = UHotPointLobby::Get(Monde);
 	const AHotPointLobbyEtat* Salle = L ? L->GetEtat() : nullptr;
 	if (Salle && !bSeul)
@@ -1779,7 +1799,7 @@ void UHotPointEcranLobby::SuivreScene(UWorld* Monde, float Dt)
 			if (Sien && Voulus.Num() < 4)
 			{
 				Montres.Add(A.Joueur);
-				Voulus.Add({ Sien->GetApparence(), NAME_None });
+				Voulus.Add({ Sien->GetApparence(), NAME_None, HotPointCarriereTables::NumeroGrade(A.Niveau) });
 			}
 		}
 	}

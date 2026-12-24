@@ -143,7 +143,8 @@ void CarriereParcours(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPoli
 	}
 	Panneau(X, CarY, L, 250.f, Or);
 	Insigne(X + 88.f, CarY + 96.f, 62.f, NumeroRang, FMath::Max(Legende, bPolice ? 0 : Car.GetLegendesGardees()));
-	Texte(Haut(Car.NomRang(bPolice)), X + 178.f, CarY + 52.f, 46.f, Blanc, Titre, 0.f, L - 360.f);
+	const float LargeRang = Texte(Haut(Car.NomRang(bPolice)), X + 178.f, CarY + 52.f, 46.f, Blanc, Titre, 0.f, L - 360.f);
+	if (bPolice) { Barrettes(X + 200.f + LargeRang, CarY + 52.f, 38.f, HotPointCarriereTables::NumeroGrade(Niveau)); }
 	Texte(FString::Printf(TEXT("NIVEAU %d"), Niveau), X + L - 28.f, CarY + 52.f, 34.f, Or, Titre, 1.f);
 	const FString Porte = Car.TitrePorte();
 	Texte(Porte.IsEmpty() ? FString(TEXT("Aucun titre porté")) : TEXT("« ") + Porte + TEXT(" »"), X + 178.f, CarY + 96.f, 25.f, Porte.IsEmpty() ? Faible : Or, Gras, 0.f, L - 220.f);

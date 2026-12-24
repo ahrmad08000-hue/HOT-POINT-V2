@@ -397,6 +397,8 @@ int32 HotPointAllure::Habiller(USkeletalMeshComponent* Meneur, const FHotPointAl
 	Teintes.CouleurCheveux = Allure.CouleurCheveux;
 	Teintes.Corpulence = 128;
 	HotPointAssemblage::Ajuster(Meneur, Teintes);
+	// un policier IA est Gardien : sans barrette, on le reconnaîtrait d'un joueur
+	HotPointAssemblage::PoserBarrettes(Meneur, 1);
 
 	if (Nombre > 0)
 	{

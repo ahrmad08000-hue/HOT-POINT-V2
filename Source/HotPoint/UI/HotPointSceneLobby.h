@@ -19,6 +19,8 @@ struct FHotPointFigurant
 	FHotPointApparence Apparence;
 	/** L'arme rangée sur lui ; aucune : on ne la connaît pas (équipier) */
 	FName Arme;
+	/** T36 : le grade que montrent ses épaules (sans effet sur une tenue de voleur) */
+	int32 Grade = 0;
 };
 
 UCLASS()
@@ -45,6 +47,7 @@ private:
 		TWeakObjectPtr<AActor> Acteur;
 		FHotPointApparence Apparence;
 		FName Arme;
+		int32 Grade = 0;
 	};
 
 	bool Ouvrir(UWorld* Monde);
