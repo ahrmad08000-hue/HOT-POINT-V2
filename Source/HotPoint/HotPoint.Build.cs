@@ -58,20 +58,7 @@ public class HotPoint : ModuleRules
 		}
 
 		PublicIncludePaths.AddRange(new string[] {
-			"HotPoint",
-			"HotPoint/Variant_Platforming",
-			"HotPoint/Variant_Platforming/Animation",
-			"HotPoint/Variant_Combat",
-			"HotPoint/Variant_Combat/AI",
-			"HotPoint/Variant_Combat/Animation",
-			"HotPoint/Variant_Combat/Gameplay",
-			"HotPoint/Variant_Combat/Interfaces",
-			"HotPoint/Variant_Combat/UI",
-			"HotPoint/Variant_SideScrolling",
-			"HotPoint/Variant_SideScrolling/AI",
-			"HotPoint/Variant_SideScrolling/Gameplay",
-			"HotPoint/Variant_SideScrolling/Interfaces",
-			"HotPoint/Variant_SideScrolling/UI"
+			"HotPoint"
 		});
 
 		// Uncomment if you are using Slate UI
