@@ -100,7 +100,10 @@ void HotPointDecor::Construire(AActor* Proprietaire, USceneComponent* Racine, co
 			// composants d'instances (damier gris, essai du 13/11). Seules les rangées d'articles (PRODUITS, des milliers) restent en instances.
 			if (Total == 1 || !bProduits)
 			{
-				UStaticMeshComponent* Composant = NewObject<UStaticMeshComponent>(Proprietaire);
+				// nommé par sa ligne de table, le même sur chaque machine : un joueur debout dessus l'a pour base de déplacement, et sa machine
+				// doit la reconnaître dans les corrections du serveur, sinon elle les jette (AHotPointLieu::AjouterBlocLieu)
+				UStaticMeshComponent* Composant = NewObject<UStaticMeshComponent>(Proprietaire, FName(*FString::Printf(TEXT("Decor_%d_%d"), Index, I)));
+				Composant->SetNetAddressable();
 				Composant->SetStaticMesh(Maillage);
 				Composant->SetupAttachment(Racine);
 				Composant->SetRelativeTransform(Pose);
@@ -235,10 +238,12 @@ void HotPointDecor::ConstruireKit(AActor* Proprietaire, USceneComponent* Racine,
 	{
 		return;
 	}
-	// un composant par objet, nommé par son rang (le même sur chaque machine). Pas de composant d'instances : les matières des packs
+	// un composant par objet, nommé par sa ligne (la même sur chaque machine, serveur dédié compris : lui saute les objets sans collision). Pas de composant d'instances : les matières des packs
 	// ne sont pas faites pour (essai du 13/11 : damier gris), et le moteur regroupe lui-même les dessins d'un même maillage
+	int32 Rang = -1;
 	for (const FHotPointLigneKit& Ligne : Lignes)
 	{
+		++Rang;
 		const FTransform Pose(FRotator(Ligne.tangage_deg, Ligne.lacet_deg, Ligne.roulis_deg), FVector(Ligne.x_m, Ligne.y_m, Ligne.z_m) * 100.f,
 			FVector(Ligne.ech_x, Ligne.ech_y, Ligne.ech_z));
 		if (Ligne.role == TEXT("PORTE_OUVERTE"))
@@ -254,7 +259,8 @@ void HotPointDecor::ConstruireKit(AActor* Proprietaire, USceneComponent* Racine,
 		if (Ligne.role == TEXT("MUR_INVISIBLE"))
 		{
 			// une boîte (taille en m dans ech_x/y/z) qui ne bloque que les personnages : les vrais murs arrêtent balles et caméra
-			UBoxComponent* Mur = NewObject<UBoxComponent>(Proprietaire, FName(*FString::Printf(TEXT("KitMur_%d"), Out.MursInvisibles.Num())));
+			UBoxComponent* Mur = NewObject<UBoxComponent>(Proprietaire, FName(*FString::Printf(TEXT("KitMur_%d"), Rang)));
+			Mur->SetNetAddressable();
 			Mur->SetupAttachment(Racine);
 			Mur->SetRelativeLocationAndRotation(Pose.GetLocation(), FRotator(0.f, Ligne.lacet_deg, 0.f));
 			Mur->SetBoxExtent(FVector(Ligne.ech_x, Ligne.ech_y, Ligne.ech_z) * 50.f);
@@ -316,7 +322,8 @@ void HotPointDecor::ConstruireKit(AActor* Proprietaire, USceneComponent* Racine,
 			++Out.Manquants;
 			continue;
 		}
-		UStaticMeshComponent* Objet = NewObject<UStaticMeshComponent>(Proprietaire, FName(*FString::Printf(TEXT("Kit_%d"), Out.Instances)));
+		UStaticMeshComponent* Objet = NewObject<UStaticMeshComponent>(Proprietaire, FName(*FString::Printf(TEXT("Kit_%d"), Rang)));
+		Objet->SetNetAddressable();
 		Objet->SetStaticMesh(Maillage);
 		Objet->SetupAttachment(Racine);
 		Objet->SetMobility(EComponentMobility::Movable);

@@ -32,7 +32,7 @@
 | `T29-indices-de-scene.md` | pneus, vitre, serrure, affaires tombées, signature : relever ou effacer avec E | construit le 20/12 ; restent les vrais dessins (assets) et les empreintes de pas |
 | `T30-radio.md` | la radio du policier : roue de six appels écrits (touche T) | construit le 20/12 ; restent la demande de mandat (T47/T48) et le son |
 | `T48-moteur-serrure.md` | crocheter, forcer, outil : 48 serrures lues dans les tables | construit le 24/12 ; portes de la ville à équiper |
-| `REVUE-2412-code.md` | revue du code : joueur actuel, triches, calcul | corrigé le 24/12 ; `S13.Reseau` à réparer |
+| `REVUE-2412-code.md` | revue du code : joueur actuel, triches, calcul | corrigé le 24/12 ; `S13.Reseau` réparé, tricheur essayé |
 | `T31-procedure.md` | sommation (F), bavures, menottes 4 s sur un plaqué, fouille | construit le 20/12 ; restent contrôle routier, négociation, objets illégaux |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 

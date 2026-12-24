@@ -1567,6 +1567,9 @@ private:
 			Boite->GetStaticMeshComponent()->SetStaticMesh(Cube);
 			Boite->SetActorScale3D(FVector(2.f, 3.f, 1.5f));
 			Boite->GetStaticMeshComponent()->SetCollisionProfileName(TEXT("BlockAll"));
+			// fixe : deux boîtes posées à part n'ont pas d'identité réseau ; mobile, l'invité jetterait les corrections reçues debout dessus et un
+			// seul écart en donnerait vingt (CharacterMovementComponent.cpp, ClientAdjustPosition_Implementation : base relative introuvable)
+			Boite->GetStaticMeshComponent()->SetMobility(EComponentMobility::Static);
 		}
 		return Boite;
 	}

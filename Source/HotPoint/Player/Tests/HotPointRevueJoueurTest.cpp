@@ -14,6 +14,9 @@
 #include "Partie/HotPointViesPartie.h"
 #include "Player/HotPointATerrePack.h"
 #include "Player/HotPointJoueurPack.h"
+#include "GameFramework/GameNetworkManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Salon/HotPointLobby.h"
 #include "Salon/HotPointSalon.h"
 #include "Vehicles/Voiture/HotPointSonVoiture.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
@@ -44,13 +47,17 @@ namespace HotPointRevue
 	class FCommande : public IAutomationLatentCommand
 	{
 	public:
-		FCommande(FAutomationTestBase* InTest, TWeakObjectPtr<AWorldSettings> InReglages, TSubclassOf<AGameModeBase> InMode)
-			: Test(InTest), Reglages(InReglages), ModeAvant(InMode) {}
+		FCommande(FAutomationTestBase* InTest, TWeakObjectPtr<AWorldSettings> InReglages, TSubclassOf<AGameModeBase> InMode, bool bInTricheur)
+			: Test(InTest), Reglages(InReglages), ModeAvant(InMode), bTricheur(bInTricheur) {}
 
 		virtual bool Update() override
 		{
 			const bool bFini = Avancer();
-			if (bFini && Reglages.IsValid()) { Reglages->DefaultGameMode = ModeAvant; }
+			if (bFini)
+			{
+				if (Reglages.IsValid()) { Reglages->DefaultGameMode = ModeAvant; }
+				if (bTricheur) { UHotPointLobby::ForcerActif(TOptional<bool>()); Parade(true); }
+			}
 			return bFini;
 		}
 
@@ -78,6 +85,7 @@ namespace HotPointRevue
 			}
 			if (!AS.IsValid() || !AC.IsValid() || !BS.IsValid() || !BC.IsValid() || !PorteS.IsValid()) { Test->AddError(TEXT("un des joueurs ou la porte a disparu")); return true; }
 			const double Depuis = FPlatformTime::Seconds() - DebutEtape;
+			if (bTricheur) { return Tricher(Depuis); }
 			UHotPointMains* MA = UHotPointMains::De(AC.Get());
 			UHotPointMains* MB = UHotPointMains::De(BC.Get());
 			AHotPointPorte* PB = Copie(BC->GetWorld(), PorteS.Get());
@@ -221,6 +229,122 @@ namespace HotPointRevue
 			}
 		}
 
+		/** Le voleur a une machine trafiquée : tout part de chez lui, on regarde ce que le serveur en fait */
+		bool Tricher(double Depuis)
+		{
+			UHotPointSalon* S = UHotPointSalon::De(AS->GetPlayerState());
+			UHotPointSalon* C = UHotPointSalon::De(AC->GetPlayerState());
+			APlayerController* PC = Cast<APlayerController>(AC->GetController());
+			const FName Soin(TEXT("SOIN_PANSEMENT"));
+			switch (Etape)
+			{
+			case 1:
+				if ((!S || !C || Depuis < 2.0) && Depuis < 15.0) { return false; }
+				if (!S || !C || !PC) { Test->AddError(TEXT("pas de salon sur le voleur")); return true; }
+				S->ServeurDonnerArgent(5000, 5000);
+				Objets = S->Possede(Soin);
+				// 1. quarante achats d'un coup (la boutique est ouverte : sans lobby, rien d'autre ne les retient)
+				for (int32 I = 0; I < 40; ++I) { C->DemanderAchat(Soin); }
+				Passer();
+				return false;
+			case 2:
+			{
+				if (Depuis < 2.0) { return false; }
+				Voir(S->Possede(Soin) - Objets == 15, FString::Printf(TEXT("40 demandes d'un coup : %d servies (15 par seconde)"), S->Possede(Soin) - Objets));
+				Objets = S->Possede(Soin);
+				ChoixAvant = S->GetChoix().Objets.Num();
+				// 2. il est en ville et passe quand même des commandes à la boutique
+				UHotPointLobby* L = UHotPointLobby::Get(Serveur.Get());
+				if (!L) { Test->AddError(TEXT("pas de lobby")); return true; }
+				FHotPointLobbyRegles& R = const_cast<FHotPointLobbyRegles&>(L->GetRegles());
+				const int32 Id = AS->GetPlayerState()->GetPlayerId();
+				R.Arriver(Id, TEXT("REVUE"), 1);
+				R.Membre(Id)->bEnVille = true;
+				UHotPointLobby::ForcerActif(true);
+				Commander(C, Soin);
+				Passer();
+				return false;
+			}
+			case 3:
+				if (Depuis < 1.5) { return false; }
+				Voir(S->Possede(Soin) == Objets && S->GetChoix().Objets.Num() == ChoixAvant, FString::Printf(TEXT("en ville : ni achat (%d, %d avant) ni changement de matériel"), S->Possede(Soin), Objets));
+				const_cast<FHotPointLobbyRegles&>(UHotPointLobby::Get(Serveur.Get())->GetRegles()).Membre(AS->GetPlayerState()->GetPlayerId())->bEnVille = false;
+				Commander(C, Soin);
+				Passer();
+				return false;
+			case 4:
+				if (Depuis < 1.5) { return false; }
+				Voir(S->Possede(Soin) == Objets + 1 && S->GetChoix().Objets.Num() == 1, TEXT("au lobby : les mêmes demandes passent"));
+				UHotPointLobby::ForcerActif(TOptional<bool>());
+				// 3. il prend le nom d'un autre, puis fait écrire son profil
+				Case = S->CaseSauvegarde();
+				PC->SetName(TEXT("RevueVictime"));
+				Passer();
+				return false;
+			case 5:
+				if (AS->GetPlayerState()->GetPlayerName() != TEXT("RevueVictime") && Depuis < 5.0) { return false; }
+				Voir(AS->GetPlayerState()->GetPlayerName() == TEXT("RevueVictime"), TEXT("le serveur a bien pris le nouveau nom"));
+				C->DemanderAchat(Soin);
+				Passer();
+				return false;
+			case 6:
+				if (Depuis < 1.5) { return false; }
+				Voir(S->Possede(Soin) == Objets + 2, TEXT("l'achat d'après est servi"));
+				Voir(S->CaseSauvegarde() == Case && UGameplayStatics::DoesSaveGameExist(Case, 0) && !UGameplayStatics::DoesSaveGameExist(TEXT("HotPointSalon_RevueVictime"), 0),
+					TEXT("son profil reste le sien ; celui de l'autre n'est ni lu ni écrit"));
+				UGameplayStatics::DeleteGameInSlot(Case, 0); // le profil de cet essai
+				Passer();
+				return false;
+			// 4. son horloge va trois fois trop vite : honnête, puis triche sans la parade (elle marche vraiment), puis avec
+			case 7: return Courir(Depuis, 1.f, true, Honnete);
+			case 8: return Courir(Depuis, 3.f, false, SansParade);
+			case 9: return Courir(Depuis, 3.f, true, AvecParade);
+			default:
+				Voir(Honnete > 500.0, FString::Printf(TEXT("4 s de course honnête : %.1f m"), Honnete / 100.0));
+				Voir(SansParade > Honnete * 2.0, FString::Printf(TEXT("horloge x3, parade éteinte : %.1f m (la triche marche)"), SansParade / 100.0));
+				Voir(AvecParade < Honnete * 1.25, FString::Printf(TEXT("horloge x3, parade allumée : %.1f m"), AvecParade / 100.0));
+				return true;
+			}
+		}
+
+		static void Commander(UHotPointSalon* C, FName Article)
+		{
+			C->DemanderAchat(Article);
+			FHotPointChoixSalon Choix;
+			FHotPointStock Un;
+			Un.Article = Article;
+			Un.Quantite = 1;
+			Choix.Objets = { Un };
+			C->DemanderChoix(Choix);
+		}
+
+		static void Parade(bool bAllumee) { GetMutableDefault<AGameNetworkManager>()->bMovementTimeDiscrepancyDetection = bAllumee; }
+
+		/** Court 4 s vers l'est depuis sa machine ; la distance est celle du serveur. Ne finit jamais l'essai */
+		bool Courir(double Depuis, float Horloge, bool bParade, double& Distance)
+		{
+			if (Depart.IsZero())
+			{
+				Parade(bParade);
+				Placer(AS.Get(), 500.f, -6500.f);
+				Depart = AS->GetActorLocation();
+				return false;
+			}
+			if (Depuis < 1.5) { return false; }
+			if (Depuis < 5.5)
+			{
+				AC->CustomTimeDilation = Horloge;
+				AC->AddMovementInput(FVector::ForwardVector, 1.f, true);
+				return false;
+			}
+			AC->CustomTimeDilation = 1.f;
+			if (Depuis < 7.0) { return false; }
+			Distance = FVector::Dist2D(AS->GetActorLocation(), Depart);
+			Depart = FVector::ZeroVector;
+			Passer();
+			return false;
+		}
+
 		EHotPointModeCivil Mode() const
 		{
 			const AHotPointCivilIA* IA = Civil.IsValid() ? Cast<AHotPointCivilIA>(Civil->GetController()) : nullptr;
@@ -310,6 +434,14 @@ namespace HotPointRevue
 		FAutomationTestBase* Test = nullptr;
 		TWeakObjectPtr<AWorldSettings> Reglages;
 		TSubclassOf<AGameModeBase> ModeAvant;
+		bool bTricheur = false;
+		int32 Objets = 0;
+		int32 ChoixAvant = 0;
+		FString Case;
+		FVector Depart = FVector::ZeroVector;
+		double Honnete = 0.0;
+		double SansParade = 0.0;
+		double AvecParade = 0.0;
 		int32 Etape = 0;
 		double Debut = FPlatformTime::Seconds();
 		double DebutEtape = 0.0;
@@ -323,13 +455,12 @@ namespace HotPointRevue
 	};
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointRevueReseau, "HotPoint.Revue.JoueurActuel", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
-bool FHotPointRevueReseau::RunTest(const FString&)
+static bool HotPointRevueLancer(FAutomationTestBase* Test, bool bTricheur)
 {
-	if (!TestTrue(TEXT("carte d'essai"), FEditorFileUtils::LoadMap(TEXT("/Game/Maps/L_Quartier_Proto"), false, false))) { return false; }
+	if (!Test->TestTrue(TEXT("carte d'essai"), FEditorFileUtils::LoadMap(TEXT("/Game/Maps/L_Quartier_Proto"), false, false))) { return false; }
 	UWorld* Editeur = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
 	AWorldSettings* Carte = Editeur ? Editeur->GetWorldSettings() : nullptr;
-	if (!TestNotNull(TEXT("réglages de la carte"), Carte)) { return false; }
+	if (!Test->TestNotNull(TEXT("réglages de la carte"), Carte)) { return false; }
 	const TSubclassOf<AGameModeBase> ModeAvant = Carte->DefaultGameMode;
 	Carte->DefaultGameMode = AHotPointModeFPS::StaticClass();
 
@@ -350,9 +481,15 @@ bool FHotPointRevueReseau::RunTest(const FString&)
 	FRequestPlaySessionParams Parametres;
 	Parametres.EditorPlaySettings = Jeu;
 	ADD_LATENT_AUTOMATION_COMMAND(FHotPointDemarrerPIE(Parametres));
-	ADD_LATENT_AUTOMATION_COMMAND(HotPointRevue::FCommande(this, Carte, ModeAvant));
+	ADD_LATENT_AUTOMATION_COMMAND(HotPointRevue::FCommande(Test, Carte, ModeAvant, bTricheur));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointRevueReseau, "HotPoint.Revue.JoueurActuel", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointRevueReseau::RunTest(const FString&) { return HotPointRevueLancer(this, false); }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointRevueTricheur, "HotPoint.Revue.Tricheur", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointRevueTricheur::RunTest(const FString&) { return HotPointRevueLancer(this, true); }
 
 #endif

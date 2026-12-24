@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **24/12, nuit (Claude) — ESSAIS ROUGES RÉPARÉS** (`REVUE-2412-code.md` (i)) : `S13.Reseau` vert 6 sur 6, `T08a.DeplacementsReseau` et `TS.ServeurDedie` stabilisés, meubles des magasins reconnus sur le réseau, et 4 parades attaquées par un vrai tricheur (`HotPoint.Revue.Tricheur`). Suite : T49 (clés et trousseau).
 - **24/12, soir — T48 MOTEUR DE SERRURE FAIT, ET REVUE DU CODE PAR 4 SOUS-AGENTS CORRIGÉE** (fiches `T48-moteur-serrure.md`, `REVUE-2412-code.md`) : règles qui ignoraient le joueur actuel réparées (civils, sirène, protection au retour, coin étroit), 7 triches fermées, calculs allégés (gain pas mesuré), 76 fichiers d'exemple d'Unreal effacés. Rouge connu qui reste : `S13.Reseau`. **Couche 1 du GDD : 17 tâches sur 19 ; restent T49 (clés) et T60 (arme sortie), puis la partie de 45 min de la Porte 1.**
 - **24/12, nuit (Claude)** : **T47 CONSTRUIT** (fiche `TASKS/T47-donnees-acces.md`) : 47 serrures, 35 façons d'ouvrir, clés, codes, cachettes, en données ; rien ne change encore en jeu. Suite : T48 (moteur de serrure, serveur).
 - **24/12, nuit (Claude)** : **arme tenue à travers la tête : RÉPARÉ** pour soi et pour les autres joueurs, 7 armes (T37 (f)). Suite : T47.

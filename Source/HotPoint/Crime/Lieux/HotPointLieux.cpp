@@ -58,8 +58,19 @@ AHotPointLieu* UHotPointLieux::PoserPourTest(const HotPointLieuxGeometrie::FHotP
 	{
 		return nullptr;
 	}
+#if WITH_DEV_AUTOMATION_TESTS
+	PosesDEssai().Add(Pose.Nom, Pose);
+#endif
 	return PoserLieu(*Monde, Pose);
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+TMap<FName, HotPointLieuxGeometrie::FHotPointLieuPose>& UHotPointLieux::PosesDEssai()
+{
+	static TMap<FName, HotPointLieuxGeometrie::FHotPointLieuPose> Poses;
+	return Poses;
+}
+#endif
 
 AHotPointLieu* UHotPointLieux::PoserLieu(UWorld& Monde, const HotPointLieuxGeometrie::FHotPointLieuPose& Pose)
 {

@@ -133,6 +133,13 @@ void AHotPointLieu::PreparerLieu()
 				break;
 			}
 		}
+#if WITH_DEV_AUTOMATION_TESTS
+		if (const HotPointLieuxGeometrie::FHotPointLieuPose* Essai = bPoseConnue ? nullptr : UHotPointLieux::PosesDEssai().Find(NomLieu))
+		{
+			Pose = *Essai;
+			bPoseConnue = true;
+		}
+#endif
 		if (!bPoseConnue)
 		{
 			UE_LOG(LogHotPointLieux, Warning, TEXT("Lieu %s reçu mais absent des tables de cette carte : ni murs ni règles"), *NomLieu.ToString());

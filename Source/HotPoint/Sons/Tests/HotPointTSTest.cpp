@@ -1060,7 +1060,9 @@ namespace HotPointTS
 	/** Sons d'événement : envoyés aux seuls joueurs à portée ; une ligne ACTEUR à l'acteur seul */
 	static FHotPointTSEtape Evenements()
 	{
-		return {TEXT("sons d'événement du serveur"), nullptr, [](FHotPointTSBanc& E)
+		const TSharedRef<int32> Pres = MakeShared<int32>(0);
+		const TSharedRef<int32> Acteur = MakeShared<int32>(0);
+		return {TEXT("sons d'événement du serveur"), nullptr, [Pres, Acteur](FHotPointTSBanc& E)
 		{
 			UHotPointSonsInteraction* SonsS = FHotPointTSBanc::Sons(E.S());
 			AHotPointPersonnage* J = E.Joueur();
@@ -1069,22 +1071,29 @@ namespace HotPointTS
 				E.ViderJournaux();
 				const FVector Ici = J->GetActorLocation();
 				const FVector Loin = Ici + FVector(10000.f, 0.f, 0.f);
-				int32 Pres = 0;
-				for (int32 K = 0; K < 5; ++K)
-				{
-					Pres += SonsS->JouerPourTous(nullptr, TEXT("DISTRIBUTEUR"), TEXT("TOUCHE"), nullptr, &Ici);
-				}
+				E.T0 = E.Maintenant;
+				*Pres = *Acteur = 0;
 				const int32 Envoyes = SonsS->JouerPourTous(nullptr, TEXT("DISTRIBUTEUR"), TEXT("TOUCHE"), nullptr, &Loin);
-				int32 Acteur = 0;
-				for (int32 K = 0; K < 3; ++K)
+				E.Verifier(Envoyes == 0, TEXT("touches à 100 m de tous : aucun envoi"));
+			}
+			// un appui toutes les 0,15 s, comme un vrai joueur : cinq sons dans la même image partent dans un seul paquet, et 1 % de pertes les perd
+			// tous à la fois (0 reçu sur 5, vu le 24/12)
+			if (E.Compte < 5)
+			{
+				if (E.Maintenant - E.T0 < 0.15 * E.Compte)
 				{
-					Acteur += SonsS->JouerPourTous(J, TEXT("TELEPHONE"), TEXT("APPEL"), J, &Ici);
+					return false;
+				}
+				const FVector Ici = J->GetActorLocation();
+				*Pres += SonsS->JouerPourTous(nullptr, TEXT("DISTRIBUTEUR"), TEXT("TOUCHE"), nullptr, &Ici);
+				*Acteur += E.Compte < 3 ? SonsS->JouerPourTous(J, TEXT("TELEPHONE"), TEXT("APPEL"), J, &Ici) : 0;
+				if (++E.Compte < 5)
+				{
+					return false;
 				}
 				const int32 ProchesAttendus = (E.Mode == EMode::Hote) ? 2 : 1;   // l'hôte est à 2,5 m du joueur (étape d'avant)
-				E.Verifier(Pres == 5 * ProchesAttendus, FString::Printf(TEXT("touches à côté du joueur : %d envois (%d attendus)"), Pres, 5 * ProchesAttendus));
-				E.Verifier(Envoyes == 0, TEXT("touches à 100 m de tous : aucun envoi"));
-				E.Verifier(Acteur == 3, FString::Printf(TEXT("tonalité d'appel (ACTEUR) : %d envois, au seul joueur qui appelle"), Acteur));
-				E.Compte = 1;
+				E.Verifier(*Pres == 5 * ProchesAttendus, FString::Printf(TEXT("touches à côté du joueur : %d envois (%d attendus)"), *Pres, 5 * ProchesAttendus));
+				E.Verifier(*Acteur == 3, FString::Printf(TEXT("tonalité d'appel (ACTEUR) : %d envois, au seul joueur qui appelle"), *Acteur));
 				E.T0 = E.Maintenant;
 				return false;
 			}

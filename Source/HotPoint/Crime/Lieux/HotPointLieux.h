@@ -51,6 +51,10 @@ public:
 
 	/** Serveur : pose un lieu donné (essais) */
 	AHotPointLieu* PoserPourTest(const HotPointLieuxGeometrie::FHotPointLieuPose& Pose);
+#if WITH_DEV_AUTOMATION_TESTS
+	/** Essais : les lieux posés par PoserPourTest, pour que l'invité (même programme) bâtisse ceux qui ne sont pas dans les tables */
+	static TMap<FName, HotPointLieuxGeometrie::FHotPointLieuPose>& PosesDEssai();
+#endif
 
 	/** La remise du butin : par défaut tout est accepté ; argent-sac branche ici son sac (même module) */
 	void SetRemise(FHotPointRemiseButin InRemise) { Remise = MoveTemp(InRemise); }
