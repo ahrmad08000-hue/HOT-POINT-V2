@@ -58,6 +58,8 @@ const TCHAR* AHotPointPolicierIA::NomAction(EHotPointActionPolicier A)
 	case EHotPointActionPolicier::Avancer: return TEXT("Avancer");
 	case EHotPointActionPolicier::Couvrir: return TEXT("Couvrir");
 	case EHotPointActionPolicier::Tirer: return TEXT("Tirer");
+	case EHotPointActionPolicier::Sommer: return TEXT("Sommer");
+	case EHotPointActionPolicier::Secourir: return TEXT("Secourir");
 	default: return TEXT("Aucune");
 	}
 }
@@ -170,6 +172,7 @@ void AHotPointPolicierIA::Combattre(float DeltaS)
 		{
 			Police->RendreJeton(this);
 		}
+		Police->SommerPuisAgir(this, C, false);
 		Interpeller(C, Arrestation, DeltaS);
 		return;
 	}
@@ -179,6 +182,17 @@ void AHotPointPolicierIA::Combattre(float DeltaS)
 	if (L.combat_tireurs_par_cible <= 0)
 	{
 		Interpeller(C, Arrestation, DeltaS); // une force qui ne tire pas (militaires : ils ont leur propre contrôleur)
+		return;
+	}
+	// T37 : il crie d'abord, face à lui, et ne tire qu'après (sauf si l'autre vient de tirer)
+	if (!Police->SommerPuisAgir(this, C, true))
+	{
+		Action = EHotPointActionPolicier::Sommer;
+		if (GetMoveStatus() != EPathFollowingStatus::Idle)
+		{
+			StopMovement();
+		}
+		Moi->SetActorRotation(FRotator(0.f, (C->GetActorLocation() - Moi->GetActorLocation()).Rotation().Yaw, 0.f));
 		return;
 	}
 	DefinirCourse(true);

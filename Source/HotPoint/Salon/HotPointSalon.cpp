@@ -313,6 +313,15 @@ bool UHotPointSalon::Verifier(const FHotPointChoixSalon& NouveauChoix, FString& 
 			Motif = FString::Printf(TEXT("%s : pas pour ton camp"), *A->NomAffiche);
 			return false;
 		}
+		// T36 : acheté comme voleur (niveau 5), un objet de grade ne se prend pas comme policier sans ce grade ; jugé ici, là où passent
+		// tous les choix, donc aussi ceux qu'un joueur enverrait sans le menu
+		int32 NiveauGrade = 0;
+		const FString Grade = bPolice ? HotPointCarriereTables::NomGrade(HotPointCarriereTables::GradeQuiOuvre(A->Objet), &NiveauGrade) : FString();
+		if (bPolice && GetNiveau(true) < NiveauGrade)
+		{
+			Motif = FString::Printf(TEXT("%s : grade %s, niveau %d requis"), *A->NomAffiche, *Grade, NiveauGrade);
+			return false;
+		}
 		if (Possede(Nom) < Combien)
 		{
 			Motif = FString::Printf(TEXT("%s : tu n'en as pas assez"), *A->NomAffiche);

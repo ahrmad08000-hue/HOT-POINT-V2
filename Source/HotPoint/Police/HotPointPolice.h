@@ -139,6 +139,22 @@ public:
 	/** Ce recherché est-il « armé » (une violence signalée depuis son dernier palier perdu) ? La police IA ne tire que sur lui */
 	bool EstArme(const AActor* Recherche) const;
 
+	// ---- T37 : logique de la police IA (fiche TASKS/T37-police-ia.md) ----
+
+	/**
+	 * Un agent face à ce recherché : le premier crie, une fois pour tous. Vrai quand il peut agir : tout de suite pour un « à
+	 * interpeller » (il crie et court) ; après 1,5 s pour un « armé » ; sans attendre s'il vient de tirer ou de frapper.
+	 */
+	bool SommerPuisAgir(AHotPointPolicierIA* Agent, APawn* Recherche, bool bArme);
+	/** Il a tiré ou frappé un agent il y a moins de `ia_attaque_recente_s` */
+	bool VientDAttaquer(const AActor* Qui) const;
+	/** Cet agent vient d'être touché : attaqué par plusieurs voleurs, il demande du renfort */
+	void SurAgentTouche(AHotPointPolicierIA* Agent, AActor* Auteur);
+	bool VientDEtreTouche(const AHotPointPolicierIA* Agent) const;
+	bool EstPoste(const AHotPointPolicierIA* Agent) const;
+	int32 GetNbSommations() const { return NbSommations; }
+	int32 GetNbRenforts() const { return NbRenforts; }
+
 	/** Essais : rend ce recherché « armé » (ou non) sans passer par un crime */
 	void DefinirArmePourTest(AActor* Recherche, bool bArme);
 
@@ -239,6 +255,13 @@ private:
 
 	/** Les recherchés « armés » et le palier qu'ils avaient à leur dernière violence (la posture retombe sous ce palier) */
 	TMap<TWeakObjectPtr<APlayerState>, int32> Armes;
+	/** T37 : la dernière sommation et la dernière attaque de chaque recherché ; ce que chaque agent a reçu [heure du monde] */
+	TMap<TWeakObjectPtr<const AActor>, double> Sommations;
+	TMap<TWeakObjectPtr<const AActor>, double> Attaques;
+	struct FAgentTouche { TMap<TWeakObjectPtr<const AActor>, double> Par; double Renfort = -1e9; };
+	TMap<TWeakObjectPtr<const AHotPointPolicierIA>, FAgentTouche> Touches;
+	int32 NbSommations = 0;
+	int32 NbRenforts = 0;
 	/** Essais : acteurs « armés » sans état de joueur */
 	TSet<TWeakObjectPtr<AActor>> ArmesSansEtat;
 

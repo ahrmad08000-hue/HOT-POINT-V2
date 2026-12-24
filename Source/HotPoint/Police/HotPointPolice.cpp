@@ -3,6 +3,12 @@
 #include "Police/HotPointPolice.h"
 #include "Police/HotPointPolicierIA.h"
 #include "Police/HotPointMilitaireIA.h"
+#include "Police/HotPointProcedure.h"
+#include "PNJ/HotPointCivil.h"
+#include "PNJ/HotPointFoule.h"
+#include "Engine/DamageEvents.h"
+#include "TimerManager.h"
+#include "Sens/HotPointSens.h"
 #include "Weapons/HotPointArmes.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -106,6 +112,13 @@ void UHotPointPolice::OnWorldBeginPlay(UWorld& Monde)
 		}
 		if (UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(&Monde))
 		{
+			// La ville (T37, 24/12, Tools/ville_neuve/navigation.py) apporte ses chemins déjà calculés, enregistrés avec la carte : rien à refaire
+			const ANavigationData* Donnees = Nav->GetDefaultNavDataInstance(FNavigationSystem::DontCreate);
+			if (Donnees && Donnees->GetRuntimeGenerationMode() == ERuntimeGenerationType::Static)
+			{
+				UE_LOG(LogHotPoint, Display, TEXT("Police : chemins de la carte calculés d'avance (%s)"), *Donnees->GetName());
+				return;
+			}
 			Nav->Build();
 			UE_LOG(LogHotPoint, Display, TEXT("Police : construction complète du maillage de navigation demandée au départ (serveur) ; %d surfaces retirées de la navigation (bouchons d'îlots, sol du gabarit)"), Exclus);
 		}
@@ -218,6 +231,7 @@ void UHotPointPolice::SurCrime(const FHotPointCrime& Crime)
 {
 	// une violence signalée rend son auteur « armé » (ChaleurActes.csv, colonne « violence ») ; la posture garde le palier du moment
 	// et retombe quand il en perd un sans nouvelle violence (GAME_DESIGN §5)
+	if (Crime.Type == EHotPointTypeCrime::Tir && Crime.Auteur && PeutAgir()) { Attaques.Add(Crime.Auteur, GetWorld()->GetTimeSeconds()); } // chaque balle
 	if (!PeutAgir() || Crime.Acte.IsNone())
 	{
 		return;
@@ -240,6 +254,76 @@ void UHotPointPolice::SurCrime(const FHotPointCrime& Crime)
 	{
 		UE_LOG(LogHotPoint, Display, TEXT("Police : %s est « armé » (%s, palier %d) : la police IA peut tirer"), *Etat->GetPlayerName(), *Crime.Acte.ToString(), Palier);
 	}
+}
+
+bool UHotPointPolice::VientDAttaquer(const AActor* Qui) const
+{
+	const double* Le = Attaques.Find(Qui);
+	return Le && GetWorld()->GetTimeSeconds() - *Le < HotPointSens::Reglage(TEXT("ia_attaque_recente_s"), 5.f);
+}
+
+bool UHotPointPolice::SommerPuisAgir(AHotPointPolicierIA* Agent, APawn* Recherche, bool bArme)
+{
+	if (bArme && VientDAttaquer(Recherche)) { return true; }
+	const APawn* Moi = Agent ? Agent->GetPawn() : nullptr;
+	if (!Moi || !Recherche) { return false; }
+	const double T = GetWorld()->GetTimeSeconds();
+	const double* Le = Sommations.Find(Recherche);
+	if (!Le || T - *Le > HotPointSens::Reglage(TEXT("sommation_vaut_s"), 30.f))
+	{
+		// un « à interpeller » encore loin : il court d'abord, il criera à portée de voix
+		if (!bArme && FVector::Dist(Moi->GetActorLocation(), Recherche->GetActorLocation()) > HotPointSens::Reglage(TEXT("sommation_portee_m"), 15.f) * 100.f) { return true; }
+		for (auto It = Sommations.CreateIterator(); It; ++It) { if (!It.Key().IsValid()) { It.RemoveCurrent(); } }
+		Le = &Sommations.Add(Recherche, T);
+		++NbSommations;
+		if (UHotPointOuie* Ouie = UHotPointOuie::Get(this)) { Ouie->ServeurBruit(TEXT("SOMMATION"), Moi->GetActorLocation(), const_cast<APawn*>(Moi)); }
+		if (UHotPointProcedure* Sien = UHotPointProcedure::De(Recherche)) { Sien->ServeurEtreSomme(); }
+		UE_LOG(LogHotPoint, Display, TEXT("T37 : %s somme %s (%s)"), *Agent->GetName(), *Recherche->GetName(), bArme ? TEXT("armé") : TEXT("à interpeller"));
+	}
+	return !bArme || T - *Le >= HotPointSens::Reglage(TEXT("ia_sommation_s"), 1.5f);
+}
+
+bool UHotPointPolice::EstPoste(const AHotPointPolicierIA* Agent) const
+{
+	return Agent && Postes.ContainsByPredicate([Agent](const FPoste& P) { return P.Agent.Get() == Agent; });
+}
+
+bool UHotPointPolice::VientDEtreTouche(const AHotPointPolicierIA* Agent) const
+{
+	const FAgentTouche* A = Touches.Find(Agent);
+	const double T = GetWorld()->GetTimeSeconds();
+	if (A) { for (const auto& P : A->Par) { if (T - P.Value < HotPointSens::Reglage(TEXT("ia_attaque_recente_s"), 5.f)) { return true; } } }
+	return false;
+}
+
+void UHotPointPolice::SurAgentTouche(AHotPointPolicierIA* Agent, AActor* Auteur)
+{
+	const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Auteur);
+	const APawn* Moi = Agent ? Agent->GetPawn() : nullptr;
+	if (!Moi || !E || E->GetEquipe() == EHotPointEquipe::Police || !PeutAgir()) { return; }
+	const double T = GetWorld()->GetTimeSeconds();
+	Attaques.Add(Auteur, T);
+	for (auto It = Touches.CreateIterator(); It; ++It) { if (!It.Key().IsValid()) { It.RemoveCurrent(); } }
+	FAgentTouche& A = Touches.FindOrAdd(Agent);
+	A.Par.Add(Auteur, T);
+	const float Fenetre = HotPointSens::Reglage(TEXT("ia_renfort_fenetre_s"), 10.f);
+	for (auto It = A.Par.CreateIterator(); It; ++It) { if (!It.Key().IsValid() || T - It.Value() > Fenetre) { It.RemoveCurrent(); } }
+	if (A.Par.Num() < HotPointSens::Reglage(TEXT("ia_renfort_voleurs"), 2.f) || T - A.Renfort < HotPointSens::Reglage(TEXT("ia_renfort_reprise_s"), 30.f)) { return; }
+	A.Renfort = T;
+	++NbRenforts;
+	const FVector Lieu = Moi->GetActorLocation();
+	if (UHotPointOuie* Ouie = UHotPointOuie::Get(this)) { Ouie->ServeurBruit(TEXT("RADIO"), Lieu, const_cast<APawn*>(Moi)); } // les voleurs tout proches entendent sa radio
+	TArray<AHotPointPolicierIA*> Libres = GetPoliciers();
+	const double Portee = HotPointSens::Reglage(TEXT("ia_renfort_portee_m"), 150.f) * 100.0;
+	Libres.RemoveAll([&](const AHotPointPolicierIA* P) { return P == Agent || !P->GetPawn() || FVector::Dist(P->GetPawn()->GetActorLocation(), Lieu) > Portee; });
+	Libres.Sort([&Lieu](const AHotPointPolicierIA& X, const AHotPointPolicierIA& Y) { return FVector::DistSquared(X.GetPawn()->GetActorLocation(), Lieu) < FVector::DistSquared(Y.GetPawn()->GetActorLocation(), Lieu); });
+	int32 Venus = 0;
+	for (AHotPointPolicierIA* P : Libres)
+	{
+		if (Venus >= HotPointSens::Reglage(TEXT("ia_renfort_nb"), 3.f)) { break; }
+		Venus += P->AllerVoir(Lieu, 30.f) ? 1 : 0;
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("T37 : %s demande du renfort (%d voleurs) : %d agents viennent"), *Agent->GetName(), A.Par.Num(), Venus);
 }
 
 void UHotPointPolice::SurChaleur(AActor* Joueur, float Ancienne, float Nouvelle)
@@ -1186,3 +1270,37 @@ void UHotPointPolice::Avancer(float DeltaS)
 
 	EcrireJauges();
 }
+
+#if !UE_BUILD_SHIPPING
+/** T37, essais (serveur) : devant le premier joueur, une violence signalée puis un policier IA à 14 m ; « secours » : un délit, et un civil blessé près de lui */
+static FAutoConsoleCommandWithWorldAndArgs CmdEssaiPoliceIA(TEXT("HotPoint.Police.EssaiIA"), TEXT("T37, essais : « sommation » ou « secours » devant le joueur"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+	{
+		UHotPointPolice* Police = UHotPointPolice::Get(Monde);
+		UHotPointEvenements* Canal = UHotPointEvenements::Get(Monde);
+		APlayerController* PC = Monde ? Monde->GetFirstPlayerController() : nullptr;
+		APawn* P = PC ? PC->GetPawn() : nullptr;
+		if (!Police || !Canal || !P || Monde->GetNetMode() == NM_Client) { return; }
+		// envoyé au tic suivant : lancé par Python, le moteur jouerait les appels réseau en local
+		const bool bSecours = Args.Num() && Args[0] == TEXT("secours");
+		Monde->GetTimerManager().SetTimerForNextTick([Police, Canal, P, bSecours]
+		{
+			FHotPointCrime Crime;
+			Crime.Type = EHotPointTypeCrime::Alarme;
+			Crime.Auteur = P;
+			Crime.Lieu = P->GetActorLocation();
+			Crime.Acte = bSecours ? TEXT("CAMBRIOLAGE") : TEXT("TIR_PISTOLET");
+			Canal->DiffuserCrime(Crime);
+			const FVector Avant = P->GetActorForwardVector().GetSafeNormal2D();
+			const FVector Pieds = P->GetActorLocation() - FVector(0.f, 0.f, 90.f) + Avant * 1400.f;
+			if (AHotPointPolicierIA* Agent = Police->PoserPolicier(Pieds, (-Avant).Rotation().Yaw)) { Agent->DefinirZone(P->GetActorLocation(), 2000.f); }
+			if (UHotPointFoule* Foule = bSecours ? UHotPointFoule::Get(P) : nullptr)
+			{
+				if (AHotPointCivil* C = Foule->FaireApparaitre(TEXT("CIVIL_01"), EHotPointRoleCivil::Passant, Pieds - Avant * 500.f + FVector(-Avant.Y, Avant.X, 0.f) * 250.f, 0.f))
+				{
+					C->TakeDamage(20.f, FPointDamageEvent(20.f, FHitResult(), Avant, nullptr), nullptr, nullptr);
+				}
+			}
+		});
+	}));
+#endif

@@ -103,6 +103,8 @@ public:
 	/** 02.2 (serveur) : la mort au bout de l'agonie, annoncée une seule fois ; l'auteur est celui qui l'a mis à terre (peut être nul) */
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FHotPointSurMortSante, UHotPointSante* /*Sante*/, AActor* /*Auteur*/);
 	FHotPointSurMortSante OnMort;
+	/** T37 (serveur) : quelqu'un vient de le toucher, même si le gilet a tout pris */
+	FHotPointSurMortSante OnTouche;
 
 	//~ Begin UActorComponent interface
 	virtual void BeginPlay() override;

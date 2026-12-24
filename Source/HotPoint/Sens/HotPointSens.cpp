@@ -17,6 +17,9 @@
 #include "Sac/HotPointSac.h"
 #include "UI/HotPointMenusPack.h"
 #include "UI/HotPointTextes.h"
+#include "Police/HotPointPolice.h"
+#include "Police/HotPointPolicierIA.h"
+#include "Salon/HotPointSalon.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 
 namespace HotPointSens
@@ -37,6 +40,7 @@ namespace HotPointSens
 				const FString Sig = HotPointUI::Chaine(L, TEXT("signalement"));
 				S.Signalement = Sig.IsEmpty() ? NAME_None : FName(*Sig);
 				S.Affiche = HotPointUI::Chaine(L, TEXT("nom"));
+				S.bIA = HotPointUI::Nombre(L, TEXT("ia")) > 0.f;
 			}
 		}
 		return Liste;
@@ -60,6 +64,11 @@ namespace HotPointSens
 	bool Entend(const FSon& S, float DistanceCm, bool bEcoute)
 	{
 		return DistanceCm <= S.PorteeCm * (bEcoute ? Reglage(TEXT("ecoute_portee_x"), 1.5f) : 1.f);
+	}
+
+	bool EntendIA(const FSon& S, float DistanceCm, bool bNovice)
+	{
+		return S.bIA && DistanceCm <= S.PorteeCm * (bNovice ? Reglage(TEXT("ia_novice_ecoute_x"), 0.7f) : 1.f);
 	}
 
 	float CapAnnonce(float CapDeg, FRandomStream& Hasard)
@@ -272,6 +281,7 @@ int32 UHotPointOuie::ServeurBruit(FName Nom, const FVector& Lieu, AActor* Auteur
 		bPolicier |= E && E->GetEquipe() == EHotPointEquipe::Police;
 		++N;
 	}
+	bPolicier |= AlerterIA(*S, Lieu, Auteur);
 	// un bruit nouveau devient un signalement seulement si un policier l'a entendu
 	const APawn* PA = Cast<APawn>(Auteur);
 	UHotPointPiste* Piste = UHotPointPiste::Get(W);
@@ -288,6 +298,35 @@ int32 UHotPointOuie::ServeurBruit(FName Nom, const FVector& Lieu, AActor* Auteur
 	return N;
 }
 
+bool UHotPointOuie::AlerterIA(const HotPointSens::FSon& S, const FVector& Lieu, AActor* Auteur)
+{
+	UHotPointPolice* Police = UHotPointPolice::Get(this);
+	const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Auteur);
+	if (!S.bIA || !Police || !E || E->GetEquipe() == EHotPointEquipe::Police) { return false; }
+	const UHotPointSalon* Salon = UHotPointSalon::De(Auteur);
+	const bool bNovice = Salon && Salon->GetNiveau(false) <= HotPointSens::Reglage(TEXT("ia_novice_niveau_max"), 4.f);
+	TArray<TPair<double, AHotPointPolicierIA*>> Ceux;
+	for (AHotPointPolicierIA* Agent : Police->GetPoliciers())
+	{
+		const APawn* P = Agent->GetPawn();
+		if (!P || HotPointActeur::Neutralise(P)) { continue; }
+		const double D = FVector::Dist(P->GetActorLocation(), Lieu);
+		if (HotPointSens::EntendIA(S, D, bNovice)) { Ceux.Emplace(D, Agent); }
+	}
+	Ceux.Sort([](const TPair<double, AHotPointPolicierIA*>& A, const TPair<double, AHotPointPolicierIA*>& B) { return A.Key < B.Key; });
+	int32 Places = FMath::RoundToInt(HotPointSens::Reglage(TEXT("ia_ecoute_nb"), 2.f));
+	for (const TPair<double, AHotPointPolicierIA*>& C : Ceux)
+	{
+		if (Places <= 0) { break; }
+		// comme un joueur : la distance se devine, la direction est fausse de 20° au plus, jamais la position
+		const FVector Moi = C.Value->GetPawn()->GetActorLocation();
+		const FVector Vers = Lieu - Moi;
+		const FVector Cru = Moi + FRotator(0.0, HotPointSens::CapAnnonce(Vers.Rotation().Yaw, Hasard), 0.0).Vector() * Vers.Size2D() + FVector(0.0, 0.0, Vers.Z);
+		if (C.Value->AllerVoir(Cru, HotPointSens::Reglage(TEXT("ia_ecoute_duree_s"), 20.f))) { --Places; }
+	}
+	return Ceux.Num() > 0;
+}
+
 void UHotPointOuie::SurCrime(const FHotPointCrime& Crime)
 {
 	const FVector Ou = Crime.Lieu.IsNearlyZero() && Crime.Auteur ? Crime.Auteur->GetActorLocation() : Crime.Lieu;
@@ -296,7 +335,8 @@ void UHotPointOuie::SurCrime(const FHotPointCrime& Crime)
 		FHotPointLigneActeChaleur L;
 		const FName Arme = HotPointActeur::Arme(Cast<APawn>(Crime.Auteur));
 		FHotPointLigneArme A;
-		const bool bRafale = HotPointTablesJeu::TrouverActeChaleur(Crime.Acte, L) && L.signalement == TEXT("RAFALE");
+		// les balles qui suivent la première d'une rafale n'ont pas d'acte : rien à chercher dans la table
+		const bool bRafale = !Crime.Acte.IsNone() && HotPointTablesJeu::TrouverActeChaleur(Crime.Acte, L) && L.signalement == TEXT("RAFALE");
 		const bool bLourd = !Arme.IsNone() && HotPointTablesJeu::TrouverArme(Arme, A) && A.chargeur > 0 && A.chargeur <= 8 && A.cadence_par_s < 2.f;
 		ServeurBruit(bRafale ? TEXT("RAFALE") : bLourd ? TEXT("TIR_LOURD") : TEXT("TIR_LEGER"), Ou, Crime.Auteur);
 	}

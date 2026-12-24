@@ -13,6 +13,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Sens/HotPointSens.h"
 #include "HotPoint.h"
 #include "Misc/ScopeExit.h"
 #include "Navigation/PathFollowingComponent.h"
@@ -668,7 +669,7 @@ void AHotPointCivilIA::ReagirPourEssai(EHotPointModeCivil Reaction, const FVecto
 	}
 }
 
-void AHotPointCivilIA::SurTouche(AActor* Auteur, float Degats)
+void AHotPointCivilIA::SurTouche(AActor* Auteur, float Degats, bool bBalle)
 {
 	AHotPointCivil* C = Civil();
 	if (!C || Mode == EHotPointModeCivil::Mort)
@@ -681,7 +682,8 @@ void AHotPointCivilIA::SurTouche(AActor* Auteur, float Degats)
 	DernierDanger = Auteur ? Auteur->GetActorLocation() : C->GetActorLocation();
 	Menaceur.Reset();
 	// à terre (geste de S5), puis relevé (TM2, décision du 08/11 ; repère : les piétons de GTA V)
-	Changer(EHotPointModeCivil::Touche, EHotPointEtatCivil::Activite, NAME_None, Tirage.FRandRange(F.a_terre_min_s, F.a_terre_max_s));
+	Changer(EHotPointModeCivil::Touche, EHotPointEtatCivil::Activite, NAME_None,
+		bBalle ? HotPointSens::Reglage(TEXT("civil_blesse_balle_s"), 20.f) : Tirage.FRandRange(F.a_terre_min_s, F.a_terre_max_s)); // T37 : une balle, il attend de l'aide
 	if (UHotPointBlessure* B = C->GetBlessure())
 	{
 		B->ServeurPnjATerre(Auteur);

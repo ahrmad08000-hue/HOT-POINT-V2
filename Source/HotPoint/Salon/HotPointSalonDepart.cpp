@@ -146,16 +146,6 @@ bool UHotPointSalon::ServeurEquiper(FName Article, int32 Delta, FString* Raison)
 	}
 	FHotPointChoixSalon Q = Choix;
 	const bool bMettre = Delta > 0;
-	// T36 : acheté comme voleur (niveau 5), un objet de grade ne se prend pas comme policier sans ce grade
-	if (int32 Requis = 0; bMettre && EstPolicier())
-	{
-		const FString Grade = HotPointCarriereTables::NomGrade(HotPointCarriereTables::GradeQuiOuvre(A->Objet), &Requis);
-		if (GetNiveau(true) < Requis)
-		{
-			Repondre(false, FString::Printf(TEXT("grade %s, niveau %d requis"), *Grade, Requis), Raison);
-			return false;
-		}
-	}
 	switch (A->Categorie)
 	{
 	case EHotPointCategorieArticle::Arme:

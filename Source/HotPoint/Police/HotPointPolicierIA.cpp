@@ -7,6 +7,12 @@
 #include "Data/HotPointTablesJeu.h"
 #include "Player/HotPointPersonnage.h"
 #include "Prison/HotPointArrestation.h"
+#include "Prison/HotPointBlessure.h"
+#include "PNJ/HotPointCivil.h"
+#include "PNJ/HotPointFoule.h"
+#include "Player/HotPointActeur.h"
+#include "Sens/HotPointSens.h"
+#include "Weapons/HotPointSante.h"
 #include "HotPoint.h"
 #include "CollisionQueryParams.h"
 #include "Engine/EngineTypes.h"
@@ -67,6 +73,11 @@ void AHotPointPolicierIA::OnPossess(APawn* Pion)
 		Simple->SetIsABot(true);
 	}
 	bVitesseAppliquee = false;
+	if (UHotPointSante* Sante = Pion ? Pion->FindComponentByClass<UHotPointSante>() : nullptr)
+	{
+		Sante->OnTouche.RemoveAll(this);
+		Sante->OnTouche.AddUObject(this, &AHotPointPolicierIA::SurTouche);
+	}
 }
 
 void AHotPointPolicierIA::DefinirForce(EHotPointForce NouvelleForce, const FHotPointLigneForce& LigneDeLaForce)
@@ -207,6 +218,10 @@ void AHotPointPolicierIA::Avancer(float DeltaS)
 		AppliquerVitesse();
 	}
 	Voir(DeltaS);
+	if (Secourir(DeltaS))
+	{
+		return;
+	}
 	if (Etat == EHotPointEtatPolicier::Arrivee || Etat == EHotPointEtatPolicier::Recherche)
 	{
 		Marcher(DeltaS);
@@ -435,6 +450,10 @@ void AHotPointPolicierIA::Voir(float DeltaS)
 
 void AHotPointPolicierIA::Marcher(float DeltaS)
 {
+	if (SuivreBruit(DeltaS))
+	{
+		return;
+	}
 	if (!bZoneConnue)
 	{
 		return; // rien à chercher encore
@@ -485,4 +504,171 @@ void AHotPointPolicierIA::OnMoveCompleted(FAIRequestID RequestID, const FPathFol
 {
 	Super::OnMoveCompleted(RequestID, Resultat);
 	PauseRestanteS = Ligne.recherche_pause_s;
+}
+
+// ---- T37 (24/12, fiche TASKS/T37-police-ia.md) : écouter, porter renfort, secourir ----
+
+const AActor* AHotPointPolicierIA::GetVictime() const { return Victime.Get(); }
+
+bool AHotPointPolicierIA::VaVoir() const
+{
+	return GetWorld()->GetTimeSeconds() < BruitJusqua;
+}
+
+bool AHotPointPolicierIA::AllerVoir(const FVector& Lieu, float DureeS)
+{
+	const UHotPointPolice* Police = Central();
+	const bool bLibre = Etat == EHotPointEtatPolicier::Arrivee || Etat == EHotPointEtatPolicier::Recherche;
+	if (!HasAuthority() || !GetPawn() || !bLibre || Victime.IsValid() || HotPointActeur::Neutralise(GetPawn()) || (Police && Police->EstPoste(this)))
+	{
+		return false;
+	}
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	FNavLocation Sol;
+	if (!Nav || !Nav->ProjectPointToNavigation(Lieu, Sol, FVector(1500.f, 1500.f, 1000.f)))
+	{
+		return false;
+	}
+	StopMovement();
+	BruitLieu = Sol.Location;
+	BruitJusqua = GetWorld()->GetTimeSeconds() + DureeS;
+	bCherche = true;
+	SuivreS = 0.f;
+	return true;
+}
+
+bool AHotPointPolicierIA::SuivreBruit(float DeltaS)
+{
+	if (!bCherche)
+	{
+		return false;
+	}
+	APawn* Moi = GetPawn();
+	const double T = GetWorld()->GetTimeSeconds();
+	if (!Moi || T >= BruitJusqua)
+	{
+		// rien trouvé : il reprend sa zone
+		bCherche = false;
+		StopMovement();
+		DefinirCourse(false);
+		PauseRestanteS = 0.f;
+		if (bZoneConnue)
+		{
+			ChangerEtat(EstDansLaZone() ? EHotPointEtatPolicier::Recherche : EHotPointEtatPolicier::Arrivee);
+		}
+		return false;
+	}
+	if (FVector::Dist2D(Moi->GetActorLocation(), BruitLieu) < 300.f)
+	{
+		// sur place : il regarde tout autour, un tour en trois secondes
+		if (GetMoveStatus() != EPathFollowingStatus::Idle)
+		{
+			StopMovement();
+		}
+		BruitJusqua = FMath::Min(BruitJusqua, T + 3.0);
+		Moi->AddActorWorldRotation(FRotator(0.f, 120.f * DeltaS, 0.f));
+		return true;
+	}
+	DefinirCourse(true);
+	SuivreS -= DeltaS;
+	if (GetMoveStatus() == EPathFollowingStatus::Idle && SuivreS <= 0.f)
+	{
+		SuivreS = 0.5f;
+		if (MoveToLocation(BruitLieu, 200.f, true, true, true, false) == EPathFollowingRequestResult::Failed)
+		{
+			BruitJusqua = T;
+		}
+		else
+		{
+			bADejaMarche = true;
+		}
+	}
+	return true;
+}
+
+bool AHotPointPolicierIA::Secourir(float DeltaS)
+{
+	APawn* Moi = GetPawn();
+	UHotPointPolice* Police = Central();
+	const auto Laisser = [this]
+	{
+		if (Victime.IsValid())
+		{
+			StopMovement();
+			DefinirCourse(false);
+			PauseRestanteS = 0.f;
+			Action = EHotPointActionPolicier::Aucune;
+		}
+		Victime.Reset();
+		SecoursS = 0.f;
+		return false;
+	};
+	const bool bMenace = Etat == EHotPointEtatPolicier::Vu && Police && Police->EstArme(Cible.Get());
+	if (!Moi || !Police || Force != EHotPointForce::Police || !CombatPermis() || bMenace || Police->VientDEtreTouche(this) || Police->EstPoste(this) || HotPointActeur::Neutralise(Moi))
+	{
+		return Laisser();
+	}
+	const auto ATerre = [](const AHotPointCivil* C) { return C && !C->EstMort() && C->GetBlessure() && C->GetBlessure()->EstATerre(); };
+	const double Portee = HotPointSens::Reglage(TEXT("ia_secours_portee_m"), 25.f) * 100.0;
+	if (!Victime.IsValid())
+	{
+		ChercheVictimeS -= DeltaS;
+		if (ChercheVictimeS > 0.f)
+		{
+			return false;
+		}
+		ChercheVictimeS = 0.5f;
+		const UHotPointFoule* Foule = UHotPointFoule::Get(this);
+		double Mieux = Portee;
+		for (AHotPointCivil* C : Foule ? Foule->Civils() : TArray<AHotPointCivil*>())
+		{
+			const double D = FVector::Dist(Moi->GetActorLocation(), C->GetActorLocation());
+			// un seul agent par blessé : frapper un passant n'arrête pas toute la police
+			if (D < Mieux && ATerre(C) && !Police->GetPoliciers().ContainsByPredicate([C](const AHotPointPolicierIA* P) { return P->GetVictime() == C; }))
+			{
+				Mieux = D;
+				Victime = C;
+			}
+		}
+		if (!Victime.IsValid())
+		{
+			return false;
+		}
+		StopMovement();
+		SuivreS = 0.f;
+	}
+	AHotPointCivil* C = Victime.Get();
+	if (!ATerre(C) || FVector::Dist(Moi->GetActorLocation(), C->GetActorLocation()) > Portee * 1.5)
+	{
+		return Laisser();
+	}
+	Action = EHotPointActionPolicier::Secourir;
+	SuivreS -= DeltaS;
+	if (FVector::Dist2D(Moi->GetActorLocation(), C->GetActorLocation()) > 170.f)
+	{
+		SecoursS = 0.f;
+		DefinirCourse(true);
+		SuivreA(C, 60.f);
+		return true;
+	}
+	if (GetMoveStatus() != EPathFollowingStatus::Idle)
+	{
+		StopMovement();
+	}
+	SecoursS += DeltaS;
+	if (SecoursS >= HotPointSens::Reglage(TEXT("ia_secours_s"), 3.f))
+	{
+		C->GetBlessure()->ServeurPnjRelever();
+		UE_LOG(LogHotPoint, Display, TEXT("T37 : %s relève le civil %s"), *GetName(), *C->GetName());
+		return Laisser();
+	}
+	return true;
+}
+
+void AHotPointPolicierIA::SurTouche(UHotPointSante* Sante, AActor* Auteur)
+{
+	if (UHotPointPolice* Police = Central())
+	{
+		Police->SurAgentTouche(this, Auteur);
+	}
 }

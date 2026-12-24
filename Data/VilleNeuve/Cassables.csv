@@ -1,6 +1,6 @@
 Name,cassable,maillages,forme,rayon_m,perte_pct,perte_max_kmh,masse_kg,envol,eclats,couleur_eclats,retour_s,son,valeur,note
 ARBRE_PLATANE,1,SM_VN_Arbre_Platane|SM_MM00293-Tree_01|SM_MM00293-Tree_02|SM_MM00293-Tree_03_Var2,poteau,0.35,12,25,600,1.05,6,#5A4630,180,wood_crash_designed,,grand arbre des avenues : le plus freinant ; rayon du tronc multiplié par l'échelle de l'arbre
-ARBRE_FEUILLU,1,SM_VN_Arbre_Feuillu|SM_BeechTree01|SM_BeechTree02|SM_BeechTree03,poteau,0.25,10,20,300,1.1,5,#4E6B2E,180,wood_crash_designed,,
+ARBRE_FEUILLU,1,SM_VN_Arbre_Feuillu|SM_BeechTree01|SM_BeechTree02|SM_BeechTree03|SM_Columnar_Aspen_1,poteau,0.25,10,20,300,1.1,5,#4E6B2E,180,wood_crash_designed,,
 ARBRE_CONIFERE,1,SM_VN_Arbre_Conifere|SM_Pine_1,poteau,0.25,10,20,300,1.1,5,#2F4A2A,180,wood_crash_designed,,forêts des collines
 ARBRE_PIN,1,SM_VN_Arbre_Pin,poteau,0.25,10,20,300,1.1,5,#3B4F2A,180,wood_crash_designed,,
 ARBRE_PALMIER,1,SM_VN_Arbre_Palmier|SM_VN_Arbre_Palmier_2|SM_VN_Arbre_Palmier_3|SM_Windmill_Palm_1|SM_Coconut_Tree_1,poteau,0.22,8,16,250,1.1,4,#6B5A3A,180,wood_crash_designed,,

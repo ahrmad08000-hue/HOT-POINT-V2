@@ -273,7 +273,7 @@ bool FHotPointT08aTablesTest::RunTest(const FString& Parameters)
 	FHotPointLigneJoueur Joueur;
 	if (TestTrue(TEXT("Joueur.csv : ligne JOUEUR"), HotPointTableJoueur::Trouver(Joueur)))
 	{
-		TestTrue(TEXT("Joueur.csv : marche 3,5 m/s, course 6 m/s (fiche T08a, A1)"), FMath::IsNearlyEqual(Joueur.vitesse_marche_cm_s, 350.f) && FMath::IsNearlyEqual(Joueur.vitesse_course_cm_s, 600.f));
+		TestTrue(TEXT("Joueur.csv : marche 4,1 m/s, course 5 m/s (reprises du joueur actuel le 14/12)"), FMath::IsNearlyEqual(Joueur.vitesse_marche_cm_s, 410.f) && FMath::IsNearlyEqual(Joueur.vitesse_course_cm_s, 500.f));
 		const FHotPointLigneJoueur Defaut;
 		TestTrue(TEXT("Joueur.csv : capsule égale aux valeurs par défaut de la ligne (A20 : Unreal reprend celle du personnage par défaut en se relevant)"), FMath::IsNearlyEqual(Joueur.rayon_capsule_cm, Defaut.rayon_capsule_cm) && FMath::IsNearlyEqual(Joueur.demi_hauteur_capsule_cm, Defaut.demi_hauteur_capsule_cm));
 	}

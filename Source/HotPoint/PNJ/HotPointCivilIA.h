@@ -73,7 +73,7 @@ public:
 	void Contagion(const FVector& Lieu, AActor* Auteur);
 
 	/** Touché sans mourir */
-	void SurTouche(AActor* Auteur, float Degats);
+	void SurTouche(AActor* Auteur, float Degats, bool bBalle = false);
 	void SurMort();
 
 	/** Une activité sur place (groupe de Gestes.csv), pour `DureeS` ; `Ou` et `Lacet` : une place précise (banc, abribus) */

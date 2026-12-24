@@ -88,13 +88,20 @@ bool UHotPointProcedure::Sommer()
 		Sien->Recue.MeriteLe = T;
 		if (UHotPointCarriere* C = UHotPointCarriere::De(P)) { C->ServeurNoterMerite(TEXT("SOMMATION")); }
 	}
-	// sommer encore un fuyard ne remet pas sa fuite à zéro
-	if (T - Sien->Recue.Le > HotPointProcedure::R(TEXT("sommation_vaut_s"), 30.f)) { Sien->Recue.bFui = false; }
-	if (!Sien->Recue.bFui) { Sien->Recue.Ou = Mieux->GetActorLocation(); }
-	Sien->Recue.Le = T;
-	Sien->ClientDire(TEXT("POLICE ! NE BOUGEZ PLUS !"), HotPointProcedure::R(TEXT("sommation_s"), 3.f));
+	Sien->ServeurEtreSomme();
 	ClientDire(TEXT("Sommation faite"), 1.5f);
 	return true;
+}
+
+void UHotPointProcedure::ServeurEtreSomme()
+{
+	if (!GetOwner()->HasAuthority()) { return; }
+	const double T = GetWorld()->GetTimeSeconds();
+	// sommer encore un fuyard ne remet pas sa fuite à zéro
+	if (T - Recue.Le > HotPointProcedure::R(TEXT("sommation_vaut_s"), 30.f)) { Recue.bFui = false; }
+	if (!Recue.bFui) { Recue.Ou = GetOwner()->GetActorLocation(); }
+	Recue.Le = T;
+	ClientDire(TEXT("POLICE ! NE BOUGEZ PLUS !"), HotPointProcedure::R(TEXT("sommation_s"), 3.f));
 }
 
 FName UHotPointProcedure::ServeurJugerTir(AActor* Victime)

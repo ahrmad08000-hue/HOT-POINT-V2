@@ -49,7 +49,11 @@ enum class EHotPointActionPolicier : uint8
 	/** « armé », sans jeton d'attaque : il se met à couvert */
 	Couvrir,
 	/** « armé », avec un jeton : il tire par rafales */
-	Tirer
+	Tirer,
+	/** T37 : « armé » qui ne tire pas : il vient de crier et attend */
+	Sommer,
+	/** T37 : il va relever un civil blessé */
+	Secourir
 };
 
 UCLASS()
@@ -73,6 +77,10 @@ public:
 
 	/** La zone de recherche à couvrir (centre et rayon en cm) : donnée par le central à chaque zone de Heat */
 	void DefinirZone(const FVector& Centre, float RayonCm);
+	/** T37 (serveur) : va voir à cet endroit (bruit entendu, renfort) en courant ; faux s'il est occupé, posté ou à terre */
+	bool AllerVoir(const FVector& Lieu, float DureeS);
+	bool VaVoir() const;
+	const AActor* GetVictime() const;
 	bool ZoneConnue() const { return bZoneConnue; }
 	const FVector& GetZoneCentre() const { return ZoneCentre; }
 	float GetZoneRayonCm() const { return ZoneRayonCm; }
@@ -129,6 +137,11 @@ private:
 	void Avancer(float DeltaS);
 	void Voir(float DeltaS);
 	void Marcher(float DeltaS);
+	/** T37 : il cherche le bruit ; vrai tant que cela l'occupe */
+	bool SuivreBruit(float DeltaS);
+	/** T37 : un civil blessé tout près passe avant la poursuite, jamais sous la menace ; vrai tant que cela l'occupe */
+	bool Secourir(float DeltaS);
+	void SurTouche(class UHotPointSante* Sante, AActor* Auteur);
 	void ChangerEtat(EHotPointEtatPolicier Nouveau);
 
 	/** Ce personnage est-il une cible possible (recherché, pas un policier, pas caché dans une voiture) ? */
@@ -184,6 +197,13 @@ private:
 	float Jauge = 0.f;
 	/** Temps avant la prochaine demande de chemin [s] (pause entre deux points, ou nouvel essai après un échec) */
 	float PauseRestanteS = 0.f;
+
+	FVector BruitLieu = FVector::ZeroVector;
+	double BruitJusqua = 0.0;
+	bool bCherche = false;
+	TWeakObjectPtr<class AHotPointCivil> Victime;
+	float SecoursS = 0.f;
+	float ChercheVictimeS = 0.f;
 
 	EHotPointActionPolicier Action = EHotPointActionPolicier::Aucune;
 	float DecisionS = 0.f;

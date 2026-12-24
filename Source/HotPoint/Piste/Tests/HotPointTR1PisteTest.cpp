@@ -192,6 +192,32 @@ bool FHotPointTR1PistePaliers::RunTest(const FString&)
 }
 
 // ------------------------------------------------------------------------------------------------------------
+IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(FHotPointTR1PisteRecoupement, FHotPointTR1Test, "HotPoint.TR1.Piste.Recoupement", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointTR1PisteRecoupement::RunTest(const FString&)
+{
+	// T37 (GDD 02 §2.6) : trois sources de 30 m sans délai ; positions en mètres
+	FBanc B;
+	APlayerState* V = B.JoueurAvecPion(EHotPointEquipe::Bandit, TEXT("Voleur1"), FVector(0, 0, 0));
+	B.Pi->ServeurDefinirPalier(V, 1);
+	B.P->ServeurAllerA(300.f);
+	const auto Rayon = [&] { return B.Pi->GetPointPolice(V) ? B.Pi->GetPointPolice(V)->RayonBaseM : -1.f; };
+	B.Signaler(TEXT("ALARME_LIEU"), V, FVector(0, 0, 0));
+	TestEqual(TEXT("une source : 30 m"), Rayon(), 30.f);
+	B.Signaler(TEXT("ALARME_LIEU"), V, FVector(20, 0, 0));
+	TestEqual(TEXT("la même source répétée ne prouve rien"), Rayon(), 30.f);
+	B.Signaler(TEXT("PIEGE_LIEU"), V, FVector(100, 0, 0));
+	TestTrue(TEXT("deux sources proches : −35 %"), FMath::IsNearlyEqual(Rayon(), 19.5f, 0.01f));
+	B.Signaler(TEXT("ALARME_SILENCIEUSE"), V, FVector(60, 0, 0));
+	TestTrue(TEXT("trois : −50 %"), FMath::IsNearlyEqual(Rayon(), 15.f, 0.01f));
+	B.Signaler(TEXT("PIEGE_LIEU"), V, FVector(500, 0, 0));
+	TestEqual(TEXT("trop loin des autres : 30 m"), Rayon(), 30.f);
+	B.Passer(61.f);
+	B.Signaler(TEXT("ALARME_LIEU"), V, FVector(500, 0, 0));
+	TestEqual(TEXT("trop tard : 30 m"), Rayon(), 30.f);
+	return true;
+}
+
+// ------------------------------------------------------------------------------------------------------------
 IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(FHotPointTR1PisteLieuExact, FHotPointTR1Test, "HotPoint.TR1.Piste.LieuExact", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FHotPointTR1PisteLieuExact::RunTest(const FString&)
 {

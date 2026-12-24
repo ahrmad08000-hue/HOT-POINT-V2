@@ -75,6 +75,8 @@ namespace HotPointCasseReseauEssai
 			Boite->GetStaticMeshComponent()->SetStaticMesh(Cube);
 			Boite->SetActorScale3D(Place.GetScale3D());
 			Boite->GetStaticMeshComponent()->SetCollisionProfileName(TEXT("BlockAll"));
+			// fixe, comme la ville : sur un sol mobile l'invité jette les corrections de position du serveur (voir CasseVitresReseauTest.cpp)
+			Boite->GetStaticMeshComponent()->SetMobility(EComponentMobility::Static);
 		}
 		return Boite;
 	}

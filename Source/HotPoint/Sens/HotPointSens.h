@@ -22,11 +22,15 @@ namespace HotPointSens
 		float RepetitionS = 0.f;
 		FName Signalement;
 		FString Affiche;
+		/** T37 : un policier IA qui l'entend va voir */
+		bool bIA = false;
 	};
 	const TArray<FSon>& Sons();
 	const FSon* Son(FName Nom);
 	float Reglage(const TCHAR* Nom, float ParDefaut);
 	bool Entend(const FSon& S, float DistanceCm, bool bEcoute);
+	/** T37 : un policier IA l'entend-il ? Moins bien si l'auteur est un voleur novice */
+	bool EntendIA(const FSon& S, float DistanceCm, bool bNovice);
 	/** Le cap annoncé : le vrai, décalé au hasard, puis arrondi à 5° ; jamais plus de erreur_direction_deg d'écart */
 	float CapAnnonce(float CapDeg, FRandomStream& Hasard);
 }
@@ -121,6 +125,8 @@ public:
 	FHotPointSurConstat OnConstat;
 
 private:
+	/** T37 : les agents IA les plus proches vont voir (lieu approché) ; vrai si l'un d'eux a entendu */
+	bool AlerterIA(const HotPointSens::FSon& S, const FVector& Lieu, AActor* Auteur);
 	void SurCrime(const FHotPointCrime& Crime);
 	void SurArrestation(AActor* Policier, AActor* Bandit);
 	void SurChoc(AHotPointVoiture* Voiture, AActor* Autre, float VitesseKmh, FVector Point, FVector Normale);

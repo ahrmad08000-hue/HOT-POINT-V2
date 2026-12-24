@@ -1,4 +1,5 @@
 """Essais de decalques.py (S9 decor-ville, 11/11). python -I -B Tools/ville_neuve/test_decalques.py"""
+import csv
 import math
 import os
 import sys
@@ -41,7 +42,12 @@ class Decalques(unittest.TestCase):
 
     def test_les_tags_sont_a_hauteur_d_homme(self):
         tags = [x for x in self.poses if x[0] == "TAG"]
-        self.assertGreater(len(tags), 50)
+        # la ville d'aujourd'hui n'a plus que le port parmi les quartiers tagués (12 bâtiments) : au moins 1,5 tag par façade
+        (famille,) = [f for f in self.familles if f["nom"] == "TAG"]
+        with open(os.path.join(os.path.dirname(D.__file__), "..", "..", "Data", "VilleNeuve", "Batiments_VilleNeuve.csv"), encoding="utf-8") as f:
+            bats = [b for b in csv.DictReader(f) if b["quartier"] in famille["quartiers"]]
+        self.assertGreater(len(bats), 0)
+        self.assertGreater(len(tags), 1.5 * len(bats))
         for t in tags:
             self.assertTrue(math.isfinite(t[4]))
 

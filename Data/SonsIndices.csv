@@ -1,13 +1,13 @@
-Name,portee_m,camp,repetition_s,signalement,nom,description
-TIR_LEGER,60,TOUS,3,,Coup de feu léger,Pistolet ; signalement COUP_DE_FEU déjà fait par ChaleurActes
-RAFALE,80,TOUS,3,,Rafale,Arme automatique ; signalement RAFALE déjà fait par ChaleurActes
-TIR_LOURD,90,TOUS,3,,Coup de feu lourd,Fusil à pompe ou de précision
-ALARME,150,TOUS,10,,Alarme,Alarme d'un lieu ; signalement ALARME_LIEU déjà fait
-VITRE,80,TOUS,5,BRUIT_VITRE,Vitre brisée,
-PORTE_FORCEE,40,TOUS,5,BRUIT_PORTE,Porte forcée,
-DERAPAGE,120,TOUS,8,BRUIT_MOTEUR,Pneus qui crissent,
-COLLISION,100,TOUS,5,BRUIT_CHOC,Choc de voiture,
-ARRESTATION,40,TOUS,10,,Arrestation,
-PAS,15,TOUS,4,,Pas en courant,Jamais de signalement
-RADIO,20,TOUS,1,,Radio de police,Un appel d'un policier : le voleur tout proche l'entend
-SOMMATION,40,TOUS,1,,Sommation,Un policier ordonne de s'arrêter
+Name,portee_m,camp,repetition_s,signalement,nom,ia,description
+TIR_LEGER,60,TOUS,3,,Coup de feu léger,1,Pistolet ; signalement COUP_DE_FEU déjà fait par ChaleurActes
+RAFALE,80,TOUS,3,,Rafale,1,Arme automatique ; signalement RAFALE déjà fait par ChaleurActes
+TIR_LOURD,90,TOUS,3,,Coup de feu lourd,1,Fusil à pompe ou de précision
+ALARME,150,TOUS,10,,Alarme,1,Alarme d'un lieu ; signalement ALARME_LIEU déjà fait
+VITRE,80,TOUS,5,BRUIT_VITRE,Vitre brisée,1,
+PORTE_FORCEE,40,TOUS,5,BRUIT_PORTE,Porte forcée,1,
+DERAPAGE,120,TOUS,8,BRUIT_MOTEUR,Pneus qui crissent,0,
+COLLISION,100,TOUS,5,BRUIT_CHOC,Choc de voiture,0,
+ARRESTATION,40,TOUS,10,,Arrestation,0,
+PAS,15,TOUS,4,,Pas en courant,0,Jamais de signalement
+RADIO,20,TOUS,1,,Radio de police,0,Un appel d'un policier : le voleur tout proche l'entend
+SOMMATION,40,TOUS,1,,Sommation,0,Un policier ordonne de s'arrêter

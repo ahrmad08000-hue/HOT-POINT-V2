@@ -134,6 +134,7 @@ void UHotPointSante::RecevoirDegats(float Degats, AActor* Auteur, bool bSansGile
 	{
 		return;
 	}
+	OnTouche.Broadcast(this, Auteur);
 	// TJ1 e3 (15/11) : le gilet encaisse d'abord (GAME_DESIGN §6 « Armure » : « une barre à part qui absorbe les dégâts avant les 100
 	// points de santé »). Le composant du gilet (S14) attendait cet appel, qui n'avait jamais été posé : aucun gilet n'encaissait.
 	if (!bSansGilet)

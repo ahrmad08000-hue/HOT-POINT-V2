@@ -237,7 +237,7 @@ float AHotPointCivil::TakeDamage(float Degats, const FDamageEvent& Evenement, AC
 	}
 	else if (AHotPointCivilIA* IA = Cast<AHotPointCivilIA>(GetController()))
 	{
-		IA->SurTouche(Auteur, Degats);
+		IA->SurTouche(Auteur, Degats, Evenement.IsOfType(FPointDamageEvent::ClassID));
 	}
 	return Degats;
 }

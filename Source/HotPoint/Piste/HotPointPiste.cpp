@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "HotPoint.h"
+#include "Sens/HotPointSens.h"
 #include "Partie/HotPointPartieDonnees.h"
 #include "Partie/HotPointDeconnexionPartie.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -532,6 +533,12 @@ void UHotPointPiste::Traiter(const FAttente& A, float Heure)
 	// T26 : un coup signé donne sa méthode à la police : elle le cherche au plus près
 	const UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
 	Point.RayonBaseM = A.PrecisionM * (Plans ? Plans->FacteurRayon(Voleur) : 1.f);
+	// T37 (GDD 02 §2.6) : des sources DIFFÉRENTES, proches dans le temps et le lieu, se recoupent ; la même répétée ne prouve rien
+	S.Recents.RemoveAll([&](const FSuivi::FRecent& R) { return R.Source == A.S.Source || Heure - R.A > HotPointSens::Reglage(TEXT("recoupement_s"), 60.f); });
+	int32 Sources = 1;
+	for (const FSuivi::FRecent& R : S.Recents) { Sources += FVector::Dist2D(R.Ou, A.S.Position) <= HotPointSens::Reglage(TEXT("recoupement_m"), 150.f) * 100.f ? 1 : 0; }
+	S.Recents.Add({ A.S.Source, A.S.Position, Heure });
+	Point.RayonBaseM *= Sources >= 3 ? HotPointSens::Reglage(TEXT("recoupement_3_x"), 0.5f) : Sources == 2 ? HotPointSens::Reglage(TEXT("recoupement_2_x"), 0.65f) : 1.f;
 	Point.SignaleA = Heure;
 	Point.bVoiture = A.S.bEnVoiture;
 	Point.Source = A.S.Source;
@@ -597,6 +604,7 @@ void UHotPointPiste::Perdre(FSuivi& S)
 {
 	S.bPolice = false;
 	S.bVuParLui = false;
+	S.Recents.Reset();
 	UE_LOG(LogHotPoint, Display, TEXT("Piste : piste perdue (%s)"), S.Voleur.IsValid() ? *S.Voleur->GetPlayerName() : TEXT("?"));
 	OnPistePerdue.Broadcast(S.Voleur.Get());
 }

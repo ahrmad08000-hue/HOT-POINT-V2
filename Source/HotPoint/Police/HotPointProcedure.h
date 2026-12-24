@@ -34,6 +34,8 @@ public:
 	void Demander() { ServeurSommer(); }
 	/** Serveur : somme le recherché le plus au centre de son regard ; vrai si quelqu'un a été sommé */
 	bool Sommer();
+	/** Serveur, chez le voleur : il vient d'être sommé (par un joueur ou un policier IA) */
+	void ServeurEtreSomme();
 	/** Serveur : ce policier vient de toucher quelqu'un d'une balle ; rend la bavure notée, ou rien */
 	FName ServeurJugerTir(AActor* Victime);
 	void ServeurFouilleFaite(AActor* Menotte);

@@ -145,6 +145,9 @@ private:
 		float ProchainePlanqueLongueA = -1.f;
 		/** 03.3 : depuis quand chaque policier joueur le voit (étiquette rouge 1 s) */
 		TMap<TWeakObjectPtr<APlayerState>, float> VuParPolicierDepuis;
+		/** T37 : ce qui a été signalé il y a peu, pour recouper (une entrée par source) */
+		struct FRecent { FName Source; FVector Ou; float A; };
+		TArray<FRecent> Recents;
 	};
 
 	bool EstServeur() const;

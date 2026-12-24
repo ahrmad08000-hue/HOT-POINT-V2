@@ -58,6 +58,11 @@
 #include "UObject/UnrealType.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
+#include "Engine/DamageEvents.h"
+#include "PNJ/HotPointCivil.h"
+#include "PNJ/HotPointFoule.h"
+#include "Prison/HotPointBlessure.h"
+#include "Sens/HotPointSens.h"
 #include "Core/HotPointEvenements.h"
 #include "Core/HotPointTypes.h"
 #include "Data/HotPointTableCsv.h"
@@ -2277,6 +2282,189 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT07bServeurDedieTest, "HotPoint.T07b.S
 bool FHotPointT07bServeurDedieTest::RunTest(const FString& Parameters)
 {
 	return HotPointS10LancerReseau(this, true, ConstruireReseauCombat);
+}
+
+// ============================================================================================================
+// T37 (24/12) : la police IA logique (fiche TASKS/T37-police-ia.md)
+// ============================================================================================================
+
+static AHotPointPolicierIA* AgentLoin(FHotPointS10Essai& E, float X, float Y, float Lacet)
+{
+	AHotPointPolicierIA* Agent = E.Police()->CreerAgent(SolDeRue(E.S(), E.P()->GetActorLocation() + FVector(X, Y, 0.f)), Lacet, EHotPointForce::Police);
+	if (Agent)
+	{
+		E.Police()->InscrireHorsQuota(Agent);
+		E.Acteurs.Add(Agent);
+	}
+	return Agent;
+}
+
+/** Les agents de l'étape précédente s'en vont */
+static void Renvoyer(FHotPointS10Essai& E)
+{
+	for (AHotPointPolicierIA* A : AgentsEssai(E)) { E.Police()->RetirerPolicier(A); }
+	E.Acteurs.Reset();
+}
+
+static void ConstruireLogique(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Etapes)
+{
+	Etapes.Add({ TEXT("T37 : la rue, navigation prête"), [](FHotPointS10Essai& E)
+	{
+		ActiverCombat(true);
+		E.Police()->DefinirPlacesPourTest(0);
+	}, [](FHotPointS10Essai& E) { return PreparerRue(E); }, 100.f });
+
+	Etapes.Add({ TEXT("T37 écoute : une vitre brisée, les deux plus proches y vont, le troisième garde sa zone"), [](FHotPointS10Essai& E)
+	{
+		Etat(E.P())->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
+		// dos tourné : ils n'ont que leurs oreilles
+		for (float X : { 2500.f, 3500.f, 4500.f }) { AgentLoin(E, X, 0.f, 0.f); }
+		int32 I = 0;
+		for (AHotPointPolicierIA* A : AgentsEssai(E)) { E.Mesures.Add(FString::Printf(TEXT("d%d"), I++), FVector::Dist2D(A->GetPawn()->GetActorLocation(), E.P()->GetActorLocation())); }
+		UHotPointOuie::Get(E.S())->ServeurBruit(TEXT("VITRE"), E.P()->GetActorLocation(), E.P());
+		const TArray<AHotPointPolicierIA*> L = AgentsEssai(E);
+		E.Verifier(L.Num() == 3 && L[0]->VaVoir() && L[1]->VaVoir() && !L[2]->VaVoir(), TEXT("Deux agents sur trois vont voir"));
+	}, [](FHotPointS10Essai& E)
+	{
+		if (E.Depuis < 4.0) { return false; }
+		const TArray<AHotPointPolicierIA*> L = AgentsEssai(E);
+		for (int32 I = 0; I < 2 && I < L.Num(); ++I)
+		{
+			const double D = FVector::Dist2D(L[I]->GetPawn()->GetActorLocation(), E.P()->GetActorLocation());
+			E.Verifier(D < E.Mesures[FString::Printf(TEXT("d%d"), I)] - 700.0, FString::Printf(TEXT("Agent %d s'approche du bruit (%.0f m)"), I + 1, D / 100.0));
+		}
+		E.Verifier(L.Num() > 0 && !L[0]->GetCible(), TEXT("Le voleur n'est pas recherché : entendu, jamais pris pour cible"));
+		return true;
+	} });
+
+	Etapes.Add({ TEXT("T37 écoute : rien trouvé, ils arrêtent de chercher ; un pas ne les attire pas"), [](FHotPointS10Essai& E)
+	{
+		UHotPointOuie::Get(E.S())->ServeurBruit(TEXT("PAS"), E.P()->GetActorLocation(), E.P());
+	}, [](FHotPointS10Essai& E)
+	{
+		bool bUn = false;
+		for (const AHotPointPolicierIA* A : AgentsEssai(E)) { bUn = bUn || A->VaVoir(); }
+		if (bUn && E.Depuis < 25.0) { return false; }
+		E.Verifier(!bUn, FString::Printf(TEXT("Plus personne ne cherche (%.0f s)"), E.Depuis));
+		Renvoyer(E);
+		return true;
+	}, 30.f });
+
+	Etapes.Add({ TEXT("T37 renfort : un agent touché par un voleur, puis par deux"), [](FHotPointS10Essai& E)
+	{
+		AHotPointPolicierIA* Victime = AgentLoin(E, 1500.f, 0.f, 0.f);
+		AHotPointPolicierIA* Ami = AgentLoin(E, 5500.f, 0.f, 0.f);
+		AHotPointPersonnage* Complice = Poser(E.S(), SolDeRue(E.S(), E.P()->GetActorLocation() + FVector(-300.f, 0.f, 0.f)), EHotPointEquipe::Bandit);
+		E.A2 = Complice;
+		UHotPointSante* S = Victime->GetPawn()->FindComponentByClass<UHotPointSante>();
+		S->RecevoirDegats(1.f, E.P());
+		S->RecevoirDegats(1.f, E.P());
+		E.Verifier(E.Police()->GetNbRenforts() == 0 && !Ami->VaVoir(), TEXT("Un seul voleur, deux coups : pas de renfort"));
+		S->RecevoirDegats(1.f, Complice);
+		E.Verifier(E.Police()->GetNbRenforts() == 1 && Ami->VaVoir(), TEXT("Deux voleurs : l'agent libre à 40 m vient"));
+		S->RecevoirDegats(1.f, Complice);
+		E.Verifier(E.Police()->GetNbRenforts() == 1, TEXT("Une seule demande par 30 s"));
+		E.Mesures.Add(TEXT("ami"), Ami->GetPawn()->GetActorLocation().X);
+	}, [](FHotPointS10Essai& E)
+	{
+		if (E.Depuis < 3.0) { return false; }
+		const TArray<AHotPointPolicierIA*> L = AgentsEssai(E);
+		E.Verifier(L.Num() == 2 && L[1]->GetPawn()->GetActorLocation().X < E.Mesures[TEXT("ami")] - 600.0, TEXT("Il court vers son collègue"));
+		Renvoyer(E);
+		if (E.A2.IsValid()) { E.A2->Destroy(); }
+		return true;
+	} });
+
+	Etapes.Add({ TEXT("T37 secours : un civil blessé d'abord, le « à interpeller » ensuite, sans un tir"), [](FHotPointS10Essai& E)
+	{
+		Crime(E.S(), E.P(), TEXT("CAMBRIOLAGE"), EHotPointTypeCrime::Alarme);
+		AHotPointPolicierIA* Agent = AgentFace(E, SolDeRue(E.S(), E.P()->GetActorLocation() + FVector(1300.f, 0.f, 0.f)), EHotPointForce::Police);
+		AHotPointCivil* C = UHotPointFoule::Get(E.S())->FaireApparaitre(TEXT("CIVIL_01"), EHotPointRoleCivil::Passant, SolDeRue(E.S(), E.P()->GetActorLocation() + FVector(1300.f, 700.f, 0.f)), 0.f);
+		E.A2 = C;
+		if (E.Verifier(Agent && C, TEXT("Un agent et un civil posés"))) { C->TakeDamage(20.f, FPointDamageEvent(20.f, FHitResult(), FVector::ForwardVector, nullptr), nullptr, nullptr); }
+	}, [](FHotPointS10Essai& E)
+	{
+		const AHotPointCivil* C = Cast<AHotPointCivil>(E.A2.Get());
+		const bool bATerre = C && C->GetBlessure() && C->GetBlessure()->EstATerre();
+		const TArray<AHotPointPolicierIA*> L = AgentsEssai(E);
+		if (L.Num() == 1 && L[0]->GetVictime() == C) { E.Mesures.Add(TEXT("secouru"), 1.0); }
+		const UHotPointArrestation* A = E.P()->FindComponentByClass<UHotPointArrestation>();
+		if (bATerre) { E.Verifier(!A->EstPlaque() && !A->EstMenotte(), TEXT("Tant que le civil est à terre, il ne plaque personne")); }
+		else if (!E.Mesures.Contains(TEXT("debout"))) { E.Mesures.Add(TEXT("debout"), E.Depuis); }
+		if (!A->EstMenotte() && E.Depuis < 40.0) { return false; }
+		E.Verifier(E.Mesures.Contains(TEXT("secouru")) && E.Mesures.FindRef(TEXT("debout")) < 15.0, FString::Printf(TEXT("Civil relevé par l'agent en %.1f s (seul : 20 s)"), E.Mesures.FindRef(TEXT("debout"))));
+		E.Verifier(A->EstMenotte(), TEXT("Puis il interpelle le voleur"));
+		E.Verifier(L.Num() == 1 && L[0]->GetNbTirs() == 0, TEXT("Aucun tir"));
+		E.Verifier(E.Police()->GetNbSommations() == 1, TEXT("Il a crié une fois"));
+		return true;
+	}, 50.f });
+
+	Etapes.Add({ TEXT("T37 : fin"), [](FHotPointS10Essai& E) { ActiverCombat(false); }, nullptr });
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT37LogiqueTest, "HotPoint.T37.Logique", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT37LogiqueTest::RunTest(const FString& Parameters)
+{
+	const HotPointSens::FSon* Vitre = HotPointSens::Son(TEXT("VITRE"));
+	const HotPointSens::FSon* Pas = HotPointSens::Son(TEXT("PAS"));
+	if (TestTrue(TEXT("Sons lus"), Vitre && Pas))
+	{
+		TestTrue(TEXT("Vitre à 70 m : l'IA entend un voleur confirmé"), HotPointSens::EntendIA(*Vitre, 7000.f, false));
+		TestFalse(TEXT("... pas un novice (56 m)"), HotPointSens::EntendIA(*Vitre, 7000.f, true));
+		TestTrue(TEXT("... novice à 50 m : si"), HotPointSens::EntendIA(*Vitre, 5000.f, true));
+		TestFalse(TEXT("Un pas n'attire jamais l'IA"), HotPointSens::EntendIA(*Pas, 100.f, false));
+	}
+	return HotPointS10LancerQuartier(this, ConstruireLogique);
+}
+
+/** « Armé » sans avoir tiré à l'instant : deux agents, un seul cri, aucune balle avant 1,5 s ; en réseau, l'invité est touché ensuite */
+static void ConstruireSommation(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Etapes)
+{
+	Etapes.Add({ TEXT("T37 sommation : la rue, navigation prête"), [](FHotPointS10Essai& E)
+	{
+		ActiverCombat(true);
+		E.Police()->DefinirPlacesPourTest(0);
+	}, [](FHotPointS10Essai& E) { return PreparerRue(E); }, 100.f });
+
+	Etapes.Add({ TEXT("T37 sommation : ils crient, attendent, puis tirent"), [](FHotPointS10Essai& E)
+	{
+		// une violence signalée, sans coup de feu à l'instant
+		Crime(E.S(), E.P(), TEXT("TIR_PISTOLET"), EHotPointTypeCrime::Alarme);
+		E.Verifier(E.Police()->EstArme(E.P()) && !E.Police()->VientDAttaquer(E.P()), TEXT("« Armé », mais il ne tire pas"));
+		for (float Y : { -200.f, 200.f }) { AgentFace(E, SolDeRue(E.S(), E.P()->GetActorLocation() + FVector(1200.f, Y, 0.f)), EHotPointForce::Police); }
+		const UHotPointSante* Sante = E.P()->FindComponentByClass<UHotPointSante>();
+		E.Mesures.Add(TEXT("sante"), Sante ? Sante->GetSante() : 0.0);
+	}, [](FHotPointS10Essai& E)
+	{
+		int32 Tirs = 0;
+		for (const AHotPointPolicierIA* A : AgentsEssai(E)) { Tirs += A->GetNbTirs(); }
+		if (E.Police()->GetNbSommations() > 0 && !E.Mesures.Contains(TEXT("cri"))) { E.Mesures.Add(TEXT("cri"), E.S()->GetTimeSeconds()); }
+		if (Tirs > 0 && !E.Mesures.Contains(TEXT("tir"))) { E.Mesures.Add(TEXT("tir"), E.S()->GetTimeSeconds()); }
+		const APawn* Vu = E.bReseau ? E.PionClient.Get() : E.PionServeur.Get();
+		const UHotPointSante* Sante = Vu ? Vu->FindComponentByClass<UHotPointSante>() : nullptr;
+		const bool bTouche = Sante && (Sante->GetSante() < E.Mesures[TEXT("sante")] - 1.0 || Sante->EstATerre());
+		if (!bTouche && E.Depuis < 30.0) { return false; }
+		const double Delai = E.Mesures.FindRef(TEXT("tir")) - E.Mesures.FindRef(TEXT("cri"));
+		E.Verifier(E.Police()->GetNbSommations() == 1, FString::Printf(TEXT("Un seul cri pour deux agents (%d)"), E.Police()->GetNbSommations()));
+		E.Verifier(E.Mesures.Contains(TEXT("tir")) && Delai >= 1.4, FString::Printf(TEXT("Première balle %.2f s après le cri"), Delai));
+		E.Verifier(bTouche, E.bReseau ? TEXT("L'invité voit sa santé baisser chez lui") : TEXT("Il est touché"));
+		Ecrire(FString::Printf(TEXT("T37 sommation : première balle %.2f s après le cri"), Delai));
+		return true;
+	}, 40.f });
+
+	Etapes.Add({ TEXT("T37 sommation : fin"), [](FHotPointS10Essai& E) { ActiverCombat(false); }, nullptr });
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT37SommationTest, "HotPoint.T37.Sommation", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT37SommationTest::RunTest(const FString& Parameters)
+{
+	return HotPointS10LancerQuartier(this, ConstruireSommation);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT37ReseauTest, "HotPoint.T37.ServeurDedie", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT37ReseauTest::RunTest(const FString& Parameters)
+{
+	return HotPointS10LancerReseau(this, true, ConstruireSommation);
 }
 
 } // namespace HotPointS10
