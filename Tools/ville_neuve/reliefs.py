@@ -140,6 +140,39 @@ def calculer(table=None, zone="defaut"):
     return sortie
 
 
+def avec_mur(poses, murs, module):
+    """24/12 (vues 50 et 34) : les poses de `module` qui ont vraiment un mur derrière elles. Sur les lots en pointe, le rectangle de
+    Batiments_VilleNeuve.csv n'est pas le vrai mur : 50 moulures du centre flottaient en l'air. murs : [(x0, y0, x1, y1, z bas,
+    z haut)] en m, relevés dans les maillages cuits (construire.murs_des_batiments). Rend (gardées, ôtées)."""
+    m = MODULES[module]
+    demi = (m["mn"] + m["mx"]) / 200.0                      # milieu du module le long de son axe y (m)
+    dz = 0.05 if module == "bandeau" else 0.1               # juste au-dessus du bas du module : dans le mur qu'il doit toucher
+    cases = {}
+    for g in murs:
+        for i in range(int(min(g[0], g[2]) // 10), int(max(g[0], g[2]) // 10) + 1):
+            for j in range(int(min(g[1], g[3]) // 10), int(max(g[1], g[3]) // 10) + 1):
+                cases.setdefault((i, j), []).append(g)
+    gardees, otees = [], []
+    for p in poses:
+        l = math.radians(p[3])
+        nx, ny = math.cos(l), math.sin(l)                   # travers du module (vers la rue) ; son long : (-ny, nx)
+        cx, cy = p[0] / 100 - ny * demi * p[4][1], p[1] / 100 + nx * demi * p[4][1]
+        z = p[2] / 100 + dz
+        tenu = False
+        for i in (int((cx - 1) // 10), int((cx + 1) // 10)):
+            for j in (int((cy - 1) // 10), int((cy + 1) // 10)):
+                for g in cases.get((i, j), ()):
+                    if not g[4] - 0.3 <= z <= g[5] + 0.3:
+                        continue
+                    if max(abs((g[k] - cx) * nx + (g[k + 1] - cy) * ny) for k in (0, 2)) > 0.6:
+                        continue
+                    t = sorted(-(g[k] - cx) * ny + (g[k + 1] - cy) * nx for k in (0, 2))
+                    if t[0] <= 0.3 and t[1] >= -0.3:
+                        tenu = True
+        (gardees if tenu else otees).append(p)
+    return gardees, otees
+
+
 # 13/11 (chef : « pose aussi le vrai grillage de CityStreets là où il a du sens : port, entrepôt, parkings, terrains, arrière des
 # commerces ») : grillage de 4 m x 3 m (kits.MODULES_CLOTURE["grillage"]) autour de la cour des bâtiments du port et derrière ceux de
 # la zone commerciale, à 3 m du mur, côté rue ouvert ; un module qui toucherait une rue (trottoir compris) ou un autre bâtiment

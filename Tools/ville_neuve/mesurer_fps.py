@@ -31,6 +31,8 @@ RESOLUTION = ("3440", "1440")   # l'écran du créateur (fiche TM3)
 POSITIONS = """import json, unreal
 etat = {"t": 0.0, "cache": None}
 CACHER = %(cacher)s
+VUE = %(vue)s            # 24/12 : (x, y, z en m, lacet) : mesurer ailleurs qu'au départ
+ACTEUR = %(acteur)r      # 24/12 : cet acteur est caché (mesure avec / sans)
 def cacher():
     # S9 (mesure A/B) : cache ce que S9 a ajouté (décalques, maillages des packs) pour mesurer son coût, même PC, même moment
     monde = unreal.find_object(None, "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve")
@@ -47,7 +49,26 @@ def cacher():
                 c.set_visibility(False)
                 n += 1
     return n
+def placer():
+    monde = unreal.find_object(None, "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve")
+    pc = unreal.GameplayStatics.get_player_controller(monde, 0) if monde else None
+    pion = pc.get_controlled_pawn() if pc else None
+    if not pion:
+        return False
+    if VUE:
+        for c in pion.get_components_by_class(unreal.CharacterMovementComponent):
+            c.set_movement_mode(unreal.MovementMode.MOVE_FLYING, 0)
+        pion.set_actor_location(unreal.Vector(*(v * 100 for v in VUE[:3])), False, True)
+        pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=VUE[3]))
+    if ACTEUR:
+        l = [a for a in unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.Actor) if a.get_actor_label() == ACTEUR]
+        for a in l:
+            a.set_actor_hidden_in_game(True)
+        etat["acteurs"] = len(l)
+    return True
 def tic(dt):
+    if (VUE or ACTEUR) and not etat.get("place"):
+        etat["place"] = placer()
     if CACHER and etat["cache"] is None:
         etat["cache"] = cacher()
     etat["t"] += dt
@@ -61,7 +82,7 @@ def tic(dt):
         res["joueur_z_m"] = pion.get_actor_location().z / 100 if pion else None
         classe = unreal.load_class(None, "/Script/HotPoint.HotPointVoiture")
         res["voitures_z_m"] = [v.get_actor_location().z / 100 for v in unreal.GameplayStatics.get_all_actors_of_class(monde, classe)] if classe else []
-    res["caches"] = etat["cache"]
+    res["caches"] = etat["cache"] if CACHER else etat.get("acteurs")
     if monde:   # 13/11 : preuve à l'écran du lanceur du créateur (même commande que Tools/Essayer_ville_neuve.bat)
         unreal.SystemLibrary.execute_console_command(monde, "HighResShot 1")
     json.dump(res, open(r"%(sortie)s", "w"))
@@ -69,7 +90,7 @@ etat["h"] = unreal.register_slate_post_tick_callback(tic)
 """
 SANS_S9 = ("/Game/DZ_Assets/", "/Game/Mega_Street_Props_Pack/", "/Game/Fab_VilleNeuve/", "/Game/CityStreets/Meshes/TrashProps/",
            "/Game/CityStreets/Meshes/Foliage/")
-MISE_EN_ROUTE = 100        # les premières images (démarrage, préparation) : comptées à part
+MISE_EN_ROUTE = int(os.environ.get("TM3_FPS_CHAUFFE", "100"))        # les premières images (démarrage, préparation) : comptées à part
 ATTENTE_MAX_S = 420
 SIGNES_DE_PANNE = ["ne roulera pas", "Fatal error"]   # (une chute sous la carte n'écrit rien : on relève les hauteurs)
 
@@ -86,7 +107,9 @@ def main():
     with open(script, "w", encoding="utf-8") as f:
         # S9 : TM3_FPS_SANS_S9=1 : mesure sans les ajouts de S9 (comparaison A/B dans les mêmes conditions)
         cacher = SANS_S9 if os.environ.get("TM3_FPS_SANS_S9") == "1" else ()
-        f.write(POSITIONS % {"attente": ATTENTE_POSITIONS_S, "sortie": positions, "cacher": repr(cacher)})
+        f.write(POSITIONS % {"attente": ATTENTE_POSITIONS_S, "sortie": positions, "cacher": repr(cacher),
+                             "acteur": os.environ.get("TM3_FPS_CACHER", ""),
+                             "vue": repr(tuple(float(v) for v in os.environ.get("TM3_FPS_VUE", "").split(",") if v))})
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointJeuGameMode", "-game", "-windowed", "-RenderOffScreen",   # 13/11 soir (chef) : le créateur travaille sur ce PC : aucune fenêtre ne lui prend clavier et souris
              f"-ResX={RESOLUTION[0]}", f"-ResY={RESOLUTION[1]}", "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0",

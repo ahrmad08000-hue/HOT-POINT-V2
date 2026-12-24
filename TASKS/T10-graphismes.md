@@ -71,3 +71,15 @@ Preuves : `Saved/Claude/T10/aa1.jpg`, `aa2.jpg`, `aa3.jpg` (avant à gauche, apr
 - Compilation HotPointEditor Development réussie et 25 tests Unreal passés dans tests_facades_final.log. La couverture visuelle des façades a été vérifiée sur les captures.
 - Prochaines priorités, volumes de toiture, vues sur le fleuve et relief. Mesurer le coût sur les cartes graphiques visées et vérifier la version distribuable avant validation.
 - Budget supplémentaire de cette passe, 0 crédit ElevenLabs.
+
+## 24/12/2026 — Claude : suite de la liste de Codex (toits, bord de l'eau)
+
+Skills utilisés : `ue-testing-debugging` (essai qui décrit la règle, attentes alignées sur les réglages voulus) ; `ue-mcp` (lecture seule d'abord, `appliquer_moulures.lancer(False)`, puis écriture ; travail précédent enregistré avant).
+
+- **Moulures en l'air (vue 50)**. Cause : sur les lots en pointe, `Batiments_VilleNeuve.csv` décrit un rectangle, pas le vrai mur. Défaut du 13/11, pas de Codex. Règle unique `reliefs.avec_mur` : pas de mur derrière, pas de moulure ; appelée aussi par `construire.reliefs` (une reconstruction ne les remet pas ; ce chemin n'a pas été lancé). Carte : 41 corniches et 9 bandeaux ôtés, 1 111 moulures gardées. Outil : `appliquer_moulures.py`.
+- **Panneaux d'ardoise (vue 34) : fausse alerte.** L'appareil photo était à l'intérieur du comble. Du dehors (vue 56), les toits sont fermés.
+- **Berges** : `rives.py`, un seul acteur `VN_Rives` (le supprimer rend la carte d'avant) sur 3,8 km de pelouse : 138 massifs, 408 arbustes, 73 bancs tournés vers l'eau, 91 arbres ; la moitié du bord reste ouverte. Boîtes invisibles pour les troncs et les bancs ; les arbustes se traversent. Modèles déjà dans le projet.
+- **Mesure au bord de mer** (3440 × 1440, 1 505 images après chauffe) : avec 87 images/s (pire 1 % : 76), carte graphique 10,8 ms ; sans 84 (79), 10,6 ms. Écart dans le bruit. `mesurer_fps.py` accepte `TM3_FPS_VUE` et `TM3_FPS_CACHER`.
+- Preuves regardées : `Saved/Claude/TM3/photos_jeu/*_apres2412.png` et `*_apres2412b.png` (vues 42, 50, 54 à 57).
+- **Pas fait** : relief des montagnes, pignons nus (vue 50), grande pelouse de la marina encore vide au milieu, coût sur d'autres cartes graphiques, version distribuable. Pas vérifié : une voiture contre les nouveaux arbres et bancs, la nuit et la pluie sur les berges. Pas de note du créateur.
+- **Essais** : `TM3.Casse`, `TM3.Ciel`, `TM3.Reseau`, `T06a.Pose`, `T06a.Reperes` verts ; `test_outils.py`, `test_rues.py` verts. Rouges d'avant, identiques sur la version précédente : `TM3.Vitres.Reseau`, `test_packs.py` (2), `test_decalques.py` (1), `test_vitrines.py` (module `ambiance_vitrines` introuvable).

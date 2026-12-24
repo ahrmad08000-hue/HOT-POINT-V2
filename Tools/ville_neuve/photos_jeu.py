@@ -123,6 +123,11 @@ def vues(plan):
               ("51_rue_temoin_mi_pente",) + vise(sol(-20.0, -557.0, 1.7), sol(-100.0, -536.0, 1.2)),
               ("52_rue_temoin_montee",) + vise(sol(-110.0, -535.0, 1.7), (175.0, -575.0, 45.0)),
               ("53_basilique",) + vise(sol(40.0, -470.0, 3.0), (175.0, -575.0, 50.0)),       # contrôle : la basilique de près
+              # 24/12 : les berges plantées (rives.py) au fleuve et à la mer ; le toit de la vue 34 vu du dehors ; les moulures du coin
+              ("54_rive_fleuve",) + vise(sol(-338.2 + 0.73 * 9 - 0.69 * 16, -39.8 + 0.69 * 9 + 0.73 * 16, 1.7), sol(-338.2, -39.8, 0.6)),
+              ("55_rive_mer",) + vise(sol(-732.1 + 12.0, -97.9 - 18.0, 1.7), sol(-732.1, -97.9, 0.6)),
+              ("56_toit_dehors",) + vise(sol(-25.0, -170.0, 19.0), sol(-62.0, -204.0, 11.0)),
+              ("57_banc",) + vise(sol(-338.2 - 0.73 * -4 - 0.69 * 3, -39.8 + 0.69 * 4 + 0.73 * 3, 1.7), sol(-338.2, -39.8, 0.5)),
               ("02_ensemble",) + vise((-1750.0, -150.0, 1050.0), (-100.0, 80.0, 0.0))]
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}

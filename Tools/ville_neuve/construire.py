@@ -1908,6 +1908,29 @@ def _remplacer_matieres(comp, maillage, table):
     return n
 
 
+def murs_des_batiments():
+    """24/12 : les murs verticaux des immeubles cuits de la carte chargée (SM_VN_Batiments_*) : [(x0, y0, x1, y1, z bas, z haut)] en m,
+    pour reliefs.avec_mur (pas de moulure là où il n'y a pas de mur)."""
+    murs = set()
+    for a in ACTEURS.get_all_level_actors():
+        for c in a.get_components_by_class(unreal.StaticMeshComponent):
+            sm = c.static_mesh
+            if not sm or not sm.get_name().startswith("SM_VN_Batiments_"):
+                continue
+            t = c.get_world_transform()
+            for i in range(sm.get_num_sections(0)):
+                v, tri, *_ = unreal.ProceduralMeshLibrary.get_section_from_static_mesh(sm, 0, i)
+                pts = [unreal.MathLibrary.transform_location(t, p).to_tuple() for p in v]
+                tri = list(tri)
+                for k in range(0, len(tri), 3):
+                    q = [pts[n] for n in tri[k:k + 3]]
+                    xy = sorted({(round(p[0], 1), round(p[1], 1)) for p in q})
+                    if len(xy) == 2:
+                        murs.add((xy[0][0] / 100, xy[0][1] / 100, xy[1][0] / 100, xy[1][1] / 100,
+                                  min(p[2] for p in q) / 100, max(p[2] for p in q) / 100))
+    return murs
+
+
 def reliefs():
     """13/11 (consigne §13, budget de S15) : corniches et bandeaux du pack City le long des façades côté rue (reliefs.py) ; un
     composant à instances par maillage (une poignée d'appels de dessin), sans collision, fin d'affichage à 150 m, ombre pour la
@@ -1917,8 +1940,11 @@ def reliefs():
     sauf = {r["Name"] for r, _, _ in FK.choisir()}          # chef : les corniches du pack City ne servent plus sur les immeubles du kit
     poses = R.calculer(table=[r for r in R.lire() if r["Name"] not in sauf])
     faits = {}
+    murs = murs_des_batiments()
     for nom, liste in sorted(poses.items()):
         m = R.MODULES[nom]
+        if murs:
+            liste, _ = R.avec_mur(liste, murs, nom)
         if not liste or not EAL.does_asset_exist(m["chemin"]):
             continue
         a = ACTEURS.spawn_actor_from_class(unreal.Actor, unreal.Vector(0, 0, 0))

@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I n'ajoute pas le dossier du script
 sys.dont_write_bytecode = True
 import lancer_unreal  # noqa: E402
+import reliefs  # noqa: E402
 
 
 class EssaisLanceur(unittest.TestCase):
@@ -39,6 +40,28 @@ class EssaisLanceur(unittest.TestCase):
         self.assertTrue(lancer_unreal.erreur_du_script(journal, "construire"))
         autre = "LogPython: Error:   File \"C:/Users/Ahramd/Epic Games/UE_5.9/Engine/Plugins/x/init_unreal.py\", line 5\n"
         self.assertFalse(lancer_unreal.erreur_du_script(autre, "construire"))
+
+
+class EssaisMoulures(unittest.TestCase):
+    """24/12 : pas de moulure en l'air (vue 50) : chaque pose de reliefs.poser doit toucher un mur réel."""
+
+    def poses(self, module, z_cm):
+        return reliefs.poser(module, (0.0, 0.0), (1000.0, 0.0), z_cm, (0.0, 1.0))
+
+    def test_les_moulures_devant_un_vrai_mur_restent(self):
+        for module, z in (("bandeau", 450.0), ("corniche", 1060.0)):
+            poses = self.poses(module, z)
+            gardees, otees = reliefs.avec_mur(poses, [(0.0, 0.0, 10.0, 0.0, 0.0, 11.0)], module)
+            self.assertEqual((len(gardees), len(otees)), (5, 0), module)
+
+    def test_les_moulures_sans_mur_sont_otees(self):
+        poses = self.poses("corniche", 1060.0)
+        for murs in ([], [(0.0, 3.0, 10.0, 3.0, 0.0, 11.0)], [(0.0, 0.0, 0.0, 10.0, 0.0, 11.0)], [(0.0, 0.0, 10.0, 0.0, 0.0, 8.0)]):
+            self.assertEqual(len(reliefs.avec_mur(poses, murs, "corniche")[1]) >= 4, True, murs)
+
+    def test_un_mur_court_ne_garde_que_ses_moulures(self):
+        gardees, otees = reliefs.avec_mur(self.poses("bandeau", 450.0), [(0.0, 0.0, 4.0, 0.0, 0.0, 11.0)], "bandeau")
+        self.assertEqual((len(gardees), len(otees)), (2, 3))
 
 
 if __name__ == "__main__":
