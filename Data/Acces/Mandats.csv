@@ -1,0 +1,6 @@
+Name,valeur,description
+delai_s,20,"Entre l'appel DEMANDE_MANDAT et le mandat"
+duree_s,600,"Durée d'un mandat"
+rayon_m,150,"Autour du dernier lieu connu du voleur"
+preuves_min,2,"Preuves au dossier pour demander (voleur identifié)"
+flagrant_delit_s,30,"Entrée du voleur vue depuis moins de ce temps : ni mandat ni bavure"

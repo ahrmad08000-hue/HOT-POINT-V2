@@ -20,6 +20,7 @@
 - « GO effacement » des quarantaines (liste dans `D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md` et `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+- **24/12, nuit (Claude)** : **T47 CONSTRUIT** (fiche `TASKS/T47-donnees-acces.md`) : 47 serrures, 35 façons d'ouvrir, clés, codes, cachettes, en données ; rien ne change encore en jeu. Suite : T48 (moteur de serrure, serveur).
 - **24/12, nuit (Claude)** : **arme tenue à travers la tête : RÉPARÉ** pour soi et pour les autres joueurs, 7 armes (T37 (f)). Suite : T47.
 - **24/12, nuit (Claude)** : **REVUE + T37 CONSTRUIT** (fiche `TASKS/T37-police-ia.md`). Défaut grave réparé : la police IA ne pouvait pas marcher dans la vraie ville (aucun chemin) ; `Tools/ville_neuve/navigation.py`, **à refaire après chaque changement de la ville**. Police IA : va voir les bruits, crie avant de tirer, appelle du renfort, relève les blessés. 64 essais verts. Suite : T47 à T49, T60.
 - **24/12, nuit (Claude)** : barrettes dorées des 7 grades (choix du créateur), visibles de tous (T36 (d)).

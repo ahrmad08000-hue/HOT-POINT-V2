@@ -1,0 +1,13 @@
+Name,valeur,description
+chiffres,4,"Longueur d'un code de digicode"
+essais,3,"Essais avant l'alarme silencieuse"
+alarme_delai_s,20,"Délai de l'alarme silencieuse après le dernier essai raté (Dispositifs.csv, ALARME_SILENCIEUSE)"
+touches_grasses_s,0,"Traces vues à la lampe UV ; 0 : toute la partie"
+touches_chaudes_s,45,"Traces vues à la caméra thermique après une saisie"
+chiffre_vu_nu_m,6,"Voir un employé taper un chiffre, à l'œil nu"
+chiffre_vu_jumelles_m,30,"La même chose aux jumelles"
+molette_chiffres,3,"Chiffres d'un coffre à molette"
+molette_bruit_m,15,"Un bruit plus proche dérange l'écoute"
+molette_perte_s,5,"Temps perdu à chaque bruit"
+deux_cles_ecart_m,4,"Distance entre les deux serrures"
+deux_cles_ensemble_s,3,"Écart permis entre les deux tours de clé"

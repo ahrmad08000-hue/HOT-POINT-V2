@@ -1,0 +1,11 @@
+Name,valeur,description
+places,4,"Clés, badges et cartes portés, à part du sac"
+places_par_legende,1,"Place de plus par palier de Légende"
+places_legende_max,4,"Plafond des places de Légende"
+places_tableau_cles,2,"Module de planque Tableau à clés"
+places_max,10,"Plafond de tout"
+poche_sure,1,"Clés gardées dans la poche sûre"
+niveau_protege,3,"Jusqu'à ce niveau, un voleur arrêté garde son trousseau"
+serrure_changee_s,180,"Le porteur volé s'en aperçoit et change la serrure"
+porteur_trouve_s,60,"Un porteur assommé est trouvé par un civil après ce temps, au plus tôt"
+double_parties,3,"Parties pendant lesquelles un double du Faussaire marche"

@@ -1,0 +1,8 @@
+Name,ordre,nom,description
+INFORMATION,1,Information,"Clé, badge ou code : rapide et sans bruit, mais il faut l'avoir trouvé ; s'écrit au journal d'accès"
+HABILETE,2,Habileté,"Crocheter, écouter la molette, déduire un code : lent et presque sans bruit"
+FORCE,3,Force,"Forcer, pied-de-biche, hache, vitre : rapide, fort, laisse une scène claire"
+FEU_METAL,4,Feu et métal,"Perceuse, thermite, pince, ventouse : il faut l'outil"
+CONTOURNEMENT,5,Contournement,"Courant, sortie de service, sas : passer à côté de la serrure"
+RUSE,6,Ruse,"Déguisement, menace, badge cloné : quelqu'un se souvient de toi"
+PATIENCE,7,Patience,"Entrer en client, attendre la minuterie : ne coûte que du temps"

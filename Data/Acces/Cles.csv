@@ -1,0 +1,13 @@
+Name,objet,types_serrure,niveau,usages,copiable,trace,nuit,description
+CLE_PORTE,CLE_PORTE,CLE;BLINDEE;CADENAS,0,40,1,JOURNAL,0,"Une porte ou un cadenas précis"
+CLE_COFFRE,CLE_COFFRE,PETIT_COFFRE;MOLETTE;VIBRATIONS;DEUX_CLES;MINUTERIE,0,10,1,JOURNAL,0,"Un coffre précis"
+CLE_VITRINE,CLE_VITRINE,VITRINE,0,40,1,JOURNAL,0,"Les vitrines d'un lieu, sans alarme"
+CLE_VOITURE,CLE_VOITURE,VOITURE,0,0,0,AUCUNE,0,"Une voiture précise ; 0 : ne s'use pas ; celle de sa voiture ne se perd jamais"
+PASSE_PARTOUT,PASSE_PARTOUT,CLE,0,40,0,JOURNAL,0,"Toutes les portes de service d'un bâtiment, jamais les coffres"
+BADGE_1,BADGE,BADGE;SAS,1,40,1,JOURNAL,0,"Employé"
+BADGE_2,BADGE,BADGE;SAS,2,10,1,JOURNAL,0,"Cadre"
+BADGE_3,BADGE,BADGE;SAS,3,5,0,JOURNAL,0,"Direction : carte à puce, ne se copie pas"
+BADGE_NUIT,BADGE_NUIT,BADGE;SAS,1,40,1,JOURNAL,1,"Niveau 1, la nuit seulement"
+MANIFESTE,MANIFESTE,CADENAS,0,1,0,AUCUNE,0,"Donne le bon conteneur et son cadenas"
+CLE_MENOTTES,CLE_MENOTTES,MENOTTES,0,0,0,AUCUNE,0,"0 : ne s'use pas"
+DOUBLE_CLE,DOUBLE_CLE,CLE;BLINDEE;CADENAS;PETIT_COFFRE;MOLETTE;VIBRATIONS;DEUX_CLES;MINUTERIE;VITRINE,0,10,0,JOURNAL,0,"Copie du Faussaire : la même serrure que l'original, 3 parties"

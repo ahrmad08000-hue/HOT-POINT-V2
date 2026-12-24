@@ -1,0 +1,6 @@
+Name,valeur,description
+lecture_police_s,6,"E maintenu à l'ordinateur du lieu"
+effacer_voleur_s,20,"E maintenu à l'ordinateur du lieu (moins 30 % avec le kit de relevé)"
+effacer_bruit_m,10,"Bruit du clavier"
+lignes_max,20,"Passages gardés par lieu, les plus récents"
+efface_visible,1,"La police lit « journal effacé » : une trace plus grosse que le journal"
