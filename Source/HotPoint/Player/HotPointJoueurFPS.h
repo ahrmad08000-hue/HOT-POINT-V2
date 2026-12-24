@@ -95,6 +95,8 @@ private:
 	void EquiperFPS(int32 Indice);
 	void AppliquerPostureFPS(bool Course, bool Visee);
 	void ActualiserAnimationsFPS();
+	/** La place du fusil devant l'épaule, pour tous ceux qui voient ce corps de l'extérieur (Data/Armes_Mains.csv, tenue_*) */
+	void PlacerArmeFPS(float DeltaTime);
 	void JouerGesteFPS(bool Recharge);
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<class UAnimSequence>> GestesFPS;
@@ -179,6 +181,8 @@ private:
 	float AccroupiFPS = 0;
 	float CourseFPS = 0;
 	float ZoomFPS = 0;
+	float PartDehorsFPS = 1.f;
+	TWeakObjectPtr<UActorComponent> TenueFPS;
 	/** Le coup visible sur l'image (ressort amorti : position et vitesse), le roulis, et l'alternance du roulis */
 	float CoupVuePitch = 0, VitesseVuePitch = 0, CoupVueRoulis = 0, VitesseVueRoulis = 0;
 	int32 NumeroCoupVue = 0;

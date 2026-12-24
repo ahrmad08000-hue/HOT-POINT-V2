@@ -107,6 +107,11 @@ def tic(dt):
             if d > 2.0 and une_fois("autre"):
                 noter("ARME %s vue chez l'autre : %s, distance %.0f cm" % (arme, str(autres[0].arme_principale()) if autres else "personne", autres[0].get_distance_to(pion) if autres else 0))
                 commander("shot showui")
+            # 24/12 : le meme joueur, en joue puis pendant sa recharge
+            for quand, nom in ((4.35, "en joue"), (6.0, "recharge")):
+                if d > quand and une_fois(nom):
+                    noter("ARME %s vue chez l'autre, %s" % (arme, nom))
+                    commander("shot showui")
         if len(e["vues"]) == len(ARMES) and d > 8.6:
             finir(True)
             if ROLE == "seul":

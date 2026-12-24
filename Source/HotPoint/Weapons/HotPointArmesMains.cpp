@@ -58,6 +58,8 @@ namespace
 			A.SonVolume = N(TEXT("son_volume"), 1.f);
 			A.SonPorteeM = N(TEXT("son_portee_m"), 130.f);
 			A.Eclair = T(TEXT("eclair"));
+			A.TenueLieu = FVector(N(TEXT("tenue_x"), 0.f), N(TEXT("tenue_y"), 0.f), N(TEXT("tenue_z"), 0.f));
+			A.TenueTour = FRotator(N(TEXT("tenue_tangage"), 0.f), N(TEXT("tenue_lacet"), 0.f), N(TEXT("tenue_roulis"), 0.f));
 			Tout.Add(FName(*T(TEXT("Name"))), MoveTemp(A));
 		}
 		return Tout;

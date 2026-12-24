@@ -20,7 +20,8 @@
 - « GO effacement » des quarantaines (liste dans `D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md` et `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
-- **24/12, nuit (Claude)** : **REVUE + T37 CONSTRUIT** (fiche `TASKS/T37-police-ia.md`). Défaut grave réparé : la police IA ne pouvait pas marcher dans la vraie ville (aucun chemin) ; `Tools/ville_neuve/navigation.py`, **à refaire après chaque changement de la ville**. Police IA : va voir les bruits, crie avant de tirer, appelle du renfort, relève les blessés. 64 essais verts. Reste : la tenue du fusil vue par les autres joueurs. Suite : T47 à T49, T60.
+- **24/12, nuit (Claude)** : **arme tenue à travers la tête : RÉPARÉ** pour soi et pour les autres joueurs, 7 armes (T37 (f)). Suite : T47.
+- **24/12, nuit (Claude)** : **REVUE + T37 CONSTRUIT** (fiche `TASKS/T37-police-ia.md`). Défaut grave réparé : la police IA ne pouvait pas marcher dans la vraie ville (aucun chemin) ; `Tools/ville_neuve/navigation.py`, **à refaire après chaque changement de la ville**. Police IA : va voir les bruits, crie avant de tirer, appelle du renfort, relève les blessés. 64 essais verts. Suite : T47 à T49, T60.
 - **24/12, nuit (Claude)** : barrettes dorées des 7 grades (choix du créateur), visibles de tous (T36 (d)).
 - **24/12, nuit (Claude)** : **T36 CONSTRUIT** (fiche `TASKS/T36-grades.md`) : grades de police en jeu (observer et fouiller dès Brigadier, armoire par grade, rapport de bavure = un grade de moins jusqu'à la fin de la partie). Réparé : l'armoire du commissariat ne répondait pas au joueur actuel. On attend : le choix des insignes (3 choix à proposer) et sa note sur la ville. Suite : T37, puis T47 à T49, T60.
 - **24/12, nuit (Claude)** : `TM3.Vitres.Reseau` RÉPARÉ (le défaut était dans l'essai : son sol mobile faisait jeter les corrections du serveur) ; vert 3 fois sur 3. Détail : `T10-graphismes.md`. Suite : T36 (grades de police).

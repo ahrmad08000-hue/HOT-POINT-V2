@@ -38,6 +38,9 @@ struct FHotPointArmeMains
 	FString GesteTir, SonTir;
 	float SonHauteur = 1.f, SonVolume = 1.f, SonPorteeM = 130.f;
 	FString Eclair;
+	/** Sa place sur le corps vu de l'extérieur [cm et degrés, repère de l'os ik_hand_gun], ajoutée à celle du pack */
+	FVector TenueLieu = FVector::ZeroVector;
+	FRotator TenueTour = FRotator::ZeroRotator;
 };
 
 namespace HotPointArmesMains

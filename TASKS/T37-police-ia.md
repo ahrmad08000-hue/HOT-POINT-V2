@@ -41,5 +41,13 @@ Trois questions :
 - Ni le renfort ni la venue sur un bruit n'ont été regardés à l'écran (essais seulement). Rien n'a été joué à la main.
 - Les chemins ignorent les voitures garées et la circulation : un agent peut buter contre une voiture (non observé).
 - Pas fait : chien (T33), points d'intuition (T34), un joueur policier qui relève un civil, le son du cri (au choix du créateur), message de renfort aux policiers humains.
-- **Tenue du fusil vue par les autres joueurs** : arme au visage, avant-bras derrière la nuque (`Saved/Claude/TJ1/revue_corps/`). Pas encore corrigé.
+- `HotPoint.T08a.DeplacementsReseau` (ancien personnage) rate rarement : 22 corrections pendant l'escalade, 2 passages sur 23 ; vert 3 fois sur 3 relancé seul. Cause pas cherchée.
 - `foret.py` : le remplacement du modèle `VN_Arbre_Pin_loin` serait perdu si la carte était entièrement reconstruite.
+
+## (f) Tenue de l'arme vue de l'extérieur : RÉPARÉE (24/12)
+- **Vu** : à la 3e personne et chez les autres joueurs, l'arme traversait la tête et l'avant-bras passait derrière la nuque (depuis le 17/12).
+- **Cause** : la place de l'arme se mesure **depuis la tête**, et elle restait à (0, 0, 0). Le pack la remplit par des messages d'un client que nous refusons (`ROS_PoseLocRot`), sans remplaçant. Première piste fausse : écrire `ItemPoseLoc` ne changeait rien ; le schéma `ABP_FP_ArmsProcedural`, exporté en texte, a donné les vraies cases.
+- **Fait** : `PlacerArmeFPS` (`Source/HotPoint/Player/HotPointJoueurFPS.cpp`) écrit sur chaque machine `HandLocation` / `HandRotation` (son propre corps), `BaseLocRep` et `AimLocRep` (les autres joueurs), d'après l'arme répliquée. Rien ne circule en plus. Vue par les yeux et visée : place inchangée.
+- **Réglage** : `Data/Armes_Mains.csv`, colonnes `tenue_*` (X vers le haut, Y devant, Z à droite, en cm depuis la tête). Essais : `HotPoint.FPS.TenueArme "x y z tangage lacet roulis"`.
+- **Preuves regardées** : les 7 armes de côté, de trois quarts et par les yeux (`Saved/Claude/TJ1/tenue6/planche.png`) ; 5 armes vues par un deuxième joueur, à la hanche, en joue et en recharge, serveur dédié, 100 ms et 1 % (`Saved/Claude/TJ1/tenue_reseau2/planche.png`). Essais : 62 verts, 1 rouge (ligne ci-dessus).
+- **Non vérifié** : en course, accroupi, à plat ventre et en sautant ; rien joué à la main.

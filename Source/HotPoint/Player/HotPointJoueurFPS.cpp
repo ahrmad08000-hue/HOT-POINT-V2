@@ -876,6 +876,61 @@ void AHotPointJoueurFPS::ActualiserAnimationsFPS()
 	bRechargeVueFPS = bRecharge;
 }
 
+static TAutoConsoleVariable<FString> CVarTenueArmeFPS(TEXT("HotPoint.FPS.TenueArme"), TEXT(""),
+	TEXT("Essais : place de l'arme sur le corps vu de l'extérieur, « x y z tangage lacet roulis » ; vide : Data/Armes_Mains.csv"));
+
+void AHotPointJoueurFPS::PlacerArmeFPS(float DeltaTime)
+{
+	// Le pack envoie cette place par ROS_PoseLocRot, message d'un client que l'on refuse (n'importe quelle pose passerait). Sans elle,
+	// le fusil restait à zéro, c'est-à-dire dans la tête (la place se mesure depuis elle). Chaque machine l'écrit elle-même d'après l'arme répliquée : rien ne circule.
+	// Dans sa propre vue par les yeux (ou en visée), l'arme est déjà placée devant l'œil par la caméra : la place du pack reste nulle.
+	const bool bYeux = IsLocallyControlled() && (HotPointReglages::VuePremierePersonne() || bViseeFPS);
+	PartDehorsFPS = FMath::FInterpConstantTo(PartDehorsFPS, bYeux ? 0.f : 1.f, DeltaTime, 5.f);
+	FVector Lieu = FVector::ZeroVector;
+	FRotator Tour = FRotator::ZeroRotator;
+	if (const FHotPointArmeMains* Tenue = LigneFPS().IsNone() ? nullptr : HotPointArmesMains::Trouver(LigneFPS()))
+	{
+		Lieu = Tenue->TenueLieu;
+		Tour = Tenue->TenueTour;
+	}
+	const FString Essai = CVarTenueArmeFPS.GetValueOnGameThread();
+	TArray<FString> V;
+	if (!Essai.IsEmpty() && Essai.ParseIntoArray(V, TEXT(" "), true) == 6)
+	{
+		Lieu = FVector(FCString::Atof(*V[0]), FCString::Atof(*V[1]), FCString::Atof(*V[2]));
+		Tour = FRotator(FCString::Atof(*V[3]), FCString::Atof(*V[4]), FCString::Atof(*V[5]));
+	}
+	const float Part = FMath::SmoothStep(0.f, 1.f, PartDehorsFPS);
+	Lieu *= Part;
+	Tour = FQuat::Slerp(FQuat::Identity, Tour.Quaternion(), Part).Rotator();
+	const auto Ecrire = [](UObject* Objet, const TCHAR* Nom, const UScriptStruct* Type, const void* Valeur)
+	{
+		const FStructProperty* P = Objet ? FindFProperty<FStructProperty>(Objet->GetClass(), Nom) : nullptr;
+		if (P && P->Struct == Type) { P->CopyCompleteValue(P->ContainerPtrToValuePtr<void>(Objet), Valeur); }
+	};
+	const UScriptStruct* V3 = TBaseStructure<FVector>::Get();
+	const UScriptStruct* R3 = TBaseStructure<FRotator>::Get();
+	// Le schéma d'animation lit deux endroits : le composant du pack pour son propre corps, ces variables du joueur pour les autres
+	Ecrire(this, TEXT("BaseLocRep"), V3, &Lieu);
+	Ecrire(this, TEXT("BaseRotRep"), R3, &Tour);
+	// En joue, vu des autres : l'arme monte à l'œil droit (X vers le haut, Z vers la droite), à la même distance
+	const FVector EnJoue = Lieu.IsZero() ? Lieu : FVector(-2.f, Lieu.Y, 4.f);
+	Ecrire(this, TEXT("AimLocRep"), V3, &EnJoue);
+	Ecrire(this, TEXT("AimRotRep"), R3, &Tour);
+	if (IsLocallyControlled())
+	{
+		if (!TenueFPS.IsValid())
+		{
+			for (UActorComponent* C : GetComponents())
+			{
+				if (C && C->GetClass()->GetName() == TEXT("AC_ProceduralAnimation_C")) { TenueFPS = C; break; }
+			}
+		}
+		for (const TCHAR* Nom : {TEXT("HandLocation"), TEXT("HandTargetLocation")}) { Ecrire(TenueFPS.Get(), Nom, V3, &Lieu); }
+		for (const TCHAR* Nom : {TEXT("HandRotation"), TEXT("HandTargetRotation")}) { Ecrire(TenueFPS.Get(), Nom, R3, &Tour); }
+	}
+}
+
 void AHotPointJoueurFPS::ChangerModeFPS()
 {
 	FHotPointLigneArmeTir Regles;
@@ -1106,6 +1161,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 	{
 		HabillerObjetFPS();
 		RegarderDansLaLunetteFPS();
+		PlacerArmeFPS(Dt);
 	}
 	ActualiserAnimationsFPS();
 }
