@@ -20,6 +20,9 @@ namespace HotPointUI
 	float Nombre(const TMap<FString, FString>& Ligne, const TCHAR* Colonne, float ParDefaut = 0.f);
 	FString Chaine(const TMap<FString, FString>& Ligne, const TCHAR* Colonne);
 
+	/** En majuscules, accents compris (« MUSÉE ») : FString::ToUpper ne change que les lettres sans accent */
+	inline FString Majuscules(const FString& T) { return FText::FromString(T).ToUpper().ToString(); }
+
 	/** Un réglage de l'interface : ligne `Nom` de Data/Interface.csv (colonnes Name, valeur) ; `ParDefaut` s'il manque */
 	float Reglage(const TCHAR* Nom, float ParDefaut);
 

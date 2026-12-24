@@ -58,6 +58,9 @@
 #include "Misc/Paths.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Player/HotPointTouches.h"
+#include "UI/HotPointGrandeCarte.h"
+#include "UI/HotPointTextes.h"
+#include "Engine/Texture2D.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
@@ -83,6 +86,7 @@ namespace
 		TEXT("Essais réseau (chez le joueur) : 1 = E tenu pour la réanimation, comme la touche"));
 
 	TAutoConsoleVariable<int32> CVarRadio(TEXT("HotPoint.UI.Radio"), 0, TEXT("Essais : 1 = la roue des appels radio reste ouverte (T30)"));
+	TAutoConsoleVariable<int32> CVarGrandeCarte(TEXT("HotPoint.UI.Carte"), 0, TEXT("Essais : 1 = la carte de la ville reste ouverte (T89)"));
 	TAutoConsoleVariable<int32> CVarTrousseau(TEXT("HotPoint.UI.Trousseau"), 0, TEXT("Essais : 1 = le trousseau du voleur reste ouvert (T49)"));
 	TAutoConsoleVariable<int32> CVarCarnet(TEXT("HotPoint.UI.Carnet"), 0, TEXT("Essais : 1 = le carnet du policier reste ouvert (T28)"));
 	TAutoConsoleVariable<int32> CVarConsulter(TEXT("HotPoint.Interface.Consulter"), 0,
@@ -192,6 +196,8 @@ namespace
 		}
 	};
 
+#include "UI/HotPointPageCarte.inl"
+
 	const TCHAR* NomDuCap(int32 Degres)
 	{
 		switch (Degres)
@@ -289,7 +295,7 @@ namespace
 			{
 				PE.Boite(0.f, 0.f, TE.X, TE.Y, FLinearColor(0.02f, 0.025f, 0.04f, 0.86f));
 				P.Boite(XC(560.f), 300.f * S, 480.f * S, 3.f * S, FLinearColor(E.FinCouleur.R, E.FinCouleur.G, E.FinCouleur.B, 0.9f));
-				P.Texte(E.FinSousTitre.ToUpper(), T.X * 0.5f, 318.f * S, 20.f * S, FLinearColor(1.f, 1.f, 1.f, 0.75f), "BoldCondensed", 1);
+				P.Texte(HotPointUI::Majuscules(E.FinSousTitre), T.X * 0.5f, 318.f * S, 20.f * S, FLinearColor(1.f, 1.f, 1.f, 0.75f), "BoldCondensed", 1);
 				P.Texte(E.FinTitre, T.X * 0.5f, 352.f * S, 64.f * S, E.FinCouleur, "BoldCondensed", 1);
 				P.Texte(E.FinLigne, T.X * 0.5f, 452.f * S, 20.f * S, Blanc, "Regular", 1);
 				if (!E.FinLigne2.IsEmpty())
@@ -308,6 +314,11 @@ namespace
 					P.Texte(E.FinBas, T.X * 0.5f, (YBas + 22.f) * S, 18.f * S, FLinearColor(1.f, 1.f, 1.f, 0.7f), "BoldCondensed", 1);
 				}
 				return Couche;
+			}
+			// T89 : la carte de la ville (touche M) prend l'écran, sans arrêter la partie
+			if (E.bGrandeCarte && E.ImageVille && E.CarteCoteCm > 0.0)
+			{
+				return PeindreGrandeCarte(E, Sortie, GeoEcran, Geo, Couche);
 			}
 			// Le décompte prend la place du chrono. Préserver la vue sur le capot et le viseur,
 			// même si le joueur roule déjà pendant la préparation de la manche.
@@ -338,7 +349,7 @@ namespace
 			// ---------------------------------------------------------------- banc d'essai du corps : le réglage de saut en service (haut à gauche)
 			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageCorps.IsEmpty())
 			{
-				P.Texte(FString::Printf(TEXT("SAUT : %s  (F6)"), *E.ReglageCorps.ToUpper()), 28.f * S, 26.f * S, 18.f * S, FLinearColor(1.f, 0.78f, 0.1f, 1.f), "BoldCondensed", 0, true);
+				P.Texte(FString::Printf(TEXT("SAUT : %s  (F6)"), *HotPointUI::Majuscules(E.ReglageCorps)), 28.f * S, 26.f * S, 18.f * S, FLinearColor(1.f, 0.78f, 0.1f, 1.f), "BoldCondensed", 0, true);
 			}
 			// et l'interrupteur du tir (ancien, ou nouveau avec dispersion), juste dessous
 			if (CVarDiagnostics.GetValueOnGameThread() && !E.ReglageTir.IsEmpty())
@@ -382,16 +393,16 @@ namespace
 			// ---------------------------------------------------------------- T01 : les points d'extraction ouverts (voleur vert, police bleu ; rouge « en cours »)
 			for (const FHotPointMarqueExtraction& M : E.Extractions)
 			{
-				const FVector2f TM = PE.Mesure(M.Texte, 16.f * S, "BoldCondensed");
-				// la marque et son texte restent entiers à l'écran (le texte d'un point au bord n'est pas coupé)
+				if (!M.bEcran) { continue; }
+				// T89 : le nom du point est sur la carte (M) ; ici la marque, la distance et le temps qui reste
+				const FVector2f TM = PE.Mesure(M.Detail, 14.f * S, "BoldCondensed");
 				const float Demi = TM.X * 0.5f + 12.f * S;
 				const FVector2f Ici(FMath::Clamp(M.Position.X * TE.X, Demi, FMath::Max(Demi, TE.X - Demi)), M.Position.Y * TE.Y);
 				const FLinearColor C = M.bEnCours ? Danger : M.bZone ? Bleu : Vert;
 				const float Cote = (M.bZone ? 22.f : 16.f) * S;
 				PE.Boite(Ici.X - Cote * 0.5f, Ici.Y - Cote * 0.5f, Cote, Cote, Voile(C, M.bZone ? 0.35f : 0.9f), Cote * 0.5f, Encre, 2.f * S);
-				PE.Boite(Ici.X - TM.X * 0.5f - 10.f * S, Ici.Y + 14.f * S, TM.X + 20.f * S, 44.f * S, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 6.f * S);
-				PE.Texte(M.Texte, Ici.X, Ici.Y + 16.f * S, 16.f * S, C, "BoldCondensed", 1);
-				PE.Texte(M.Detail, Ici.X, Ici.Y + 36.f * S, 14.f * S, Doux, "BoldCondensed", 1, true);
+				PE.Boite(Ici.X - TM.X * 0.5f - 10.f * S, Ici.Y + 14.f * S, TM.X + 20.f * S, 24.f * S, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 6.f * S);
+				PE.Texte(M.Detail, Ici.X, Ici.Y + 17.f * S, 14.f * S, Doux, "BoldCondensed", 1, true);
 			}
 			// ---------------------------------------------------------------- T01 : sa barre d'extraction (30 s ; pause si une force debout voit le cercle)
 			if (E.ExtrFait >= 0.f)
@@ -400,9 +411,9 @@ namespace
 				const float X0 = TE.X * 0.5f - L * 0.5f;
 				const float Y0 = TE.Y * 0.68f;
 				const FLinearColor C = E.bExtrFini ? FLinearColor(1.f, 0.78f, 0.1f, 1.f) : E.bExtrPause ? Alerte : Vert;
-				const FString Titre = E.bExtrFini ? FString::Printf(TEXT("BUTIN DÉPOSÉ · %s"), *E.ExtrNom)
+				const FString Titre = E.bExtrFini ? FString(TEXT("BUTIN DÉPOSÉ"))
 					: E.bExtrPause ? FString(TEXT("PAUSE : POLICE EN VUE"))
-					: FString::Printf(TEXT("EXTRACTION · %s · %.0f s"), *E.ExtrNom, FMath::Max(0.f, E.ExtrDuree - E.ExtrFait));
+					: FString::Printf(TEXT("EXTRACTION · %.0f s"), FMath::Max(0.f, E.ExtrDuree - E.ExtrFait));
 				PE.Boite(X0, Y0, L, 52.f * S, FondFort, 8.f * S);
 				PE.Texte(Titre, TE.X * 0.5f, Y0 + 6.f * S, 18.f * S, C, "BoldCondensed", 1);
 				PE.Boite(X0 + 14.f * S, Y0 + 34.f * S, L - 28.f * S, 8.f * S, Creux, 4.f * S);
@@ -799,7 +810,7 @@ namespace
 						P.Texte(M, XM, Y, 18.f * S, Doux, "BoldCondensed", 1);
 						Y += Hl;
 					}
-					P.Texte(E.ReanimationRegarde.IsEmpty() ? FString(TEXT("PERSONNE À REGARDER")) : FString::Printf(TEXT("TU REGARDES %s"), *E.ReanimationRegarde.ToUpper()),
+					P.Texte(E.ReanimationRegarde.IsEmpty() ? FString(TEXT("PERSONNE À REGARDER")) : FString::Printf(TEXT("TU REGARDES %s"), *HotPointUI::Majuscules(E.ReanimationRegarde)),
 						XM, Y + 6.f * S, 16.f * S, Doux, "BoldCondensed", 1);
 				}
 				// 07.20 bis : l'écran « Retour en jeu : choisis dans ta réserve » (fiche 07 (r)) : minuteur, réserve, plafond, « Valider »
@@ -971,18 +982,6 @@ namespace
 				PCarte.Boite(XCarte + DCarte - 20.f * S, YCarte - 6.f * S, 26.f * S, 26.f * S, Blanc, 5.f * S, Encre, 1.f);
 				PCarte.Texte(TEXT("M"), XCarte + DCarte - 7.f * S, YCarte - 4.f * S, 18.f * S, Encre, "BoldCondensed", 1);
 				YColonne = YCarte + DCarte + 8.f * S;
-			}
-			if (!E.Quartier.IsEmpty() && E.Opa.Quartier > 0.f)
-			{
-				const FPeintre PQ{ Sortie, Geo, Couche, E.Opa.Quartier };
-				// le nom du quartier, dans une pastille sous la carte (les joueurs et le chrono viendront dessous avec de vraies valeurs)
-				const float LT = P.Mesure(E.Quartier, 17.f * S, "Bold").X;
-				const float L = LT + 46.f * S;
-				const float X0 = XCarte + DCarte * 0.5f - L * 0.5f;
-				PQ.Boite(X0, YColonne, L, 30.f * S, Couleur(0x0B, 0x0F, 0x1A, 0.80f), 15.f * S);
-				PQ.Boite(X0 + 14.f * S, YColonne + 10.f * S, 10.f * S, 10.f * S, Alerte, 5.f * S);
-				PQ.Texte(E.Quartier, X0 + 32.f * S, YColonne + 5.f * S, 17.f * S, Blanc, "Bold");
-				YColonne += 38.f * S * E.Opa.Quartier;
 			}
 			// 03.4 / 03.5 : la hauteur du panneau de droite (chaleur du voleur, plus haute s'il est recherché ; recherchés en ville pour la police)
 			const float HChaleur = E.bPolice ? ((E.NbRecherches > 0 ? 70.f : 48.f) + 8.f) * S
@@ -1578,7 +1577,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 						Etat.MiseCompte = MinSec(FMath::CeilToFloat(Reste));
 						for (const FHotPointRecherche& R : Partie->GetRecherches())
 						{
-							Etat.MiseRecherches.Add(FString::Printf(TEXT("%d   %s   ·   PRIME %s $"), R.Rang, *R.Nom.ToUpper(),
+							Etat.MiseRecherches.Add(FString::Printf(TEXT("%d   %s   ·   PRIME %s $"), R.Rang, *HotPointUI::Majuscules(R.Nom),
 								*FText::AsNumber(R.Prime).ToString()));
 						}
 					}
@@ -1908,9 +1907,12 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 				{
 					FHotPointMarqueExtraction M;
 					const int32 Reste = FMath::Max(0, FMath::CeilToInt32(O.JusquAS - HeureP));
-					M.Texte = FString::Printf(TEXT("%s %s%s"), O.bZone ? TEXT("EXTRACTION SIGNALÉE") : TEXT("EXTRACTION"), *O.Quartier.ToUpper(),
+					M.Texte = FString::Printf(TEXT("%s %s%s"), O.bZone ? TEXT("EXTRACTION SIGNALÉE") : TEXT("EXTRACTION"), *HotPointUI::Majuscules(O.Quartier),
 						O.bEnCours ? TEXT(" · EN COURS") : TEXT(""));
 					M.Detail = FString::Printf(TEXT("%s%.0f m · %d:%02d"), O.bZone ? TEXT("zone · ") : TEXT(""), FVector::Dist2D(Oeil, O.Centre) * 0.01, Reste / 60, Reste % 60);
+					M.Nom = O.Quartier;
+					M.PlaceCm = FVector2D(O.Centre.X, O.Centre.Y);
+					M.ResteS = Reste;
 					M.bZone = O.bZone;
 					M.bEnCours = O.bEnCours;
 					const FVector Cible = FVector(O.Centre) + FVector(0.0, 0.0, 300.0);
@@ -1931,6 +1933,13 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					M.Position.Y = FMath::Clamp(M.Position.Y, 0.12f, 0.86f);
 					Etat.Extractions.Add(M);
 				}
+				int32 Proche = INDEX_NONE;
+				for (int32 I = 0; I < Etat.Extractions.Num(); ++I)
+				{
+					const auto Loin = [&](int32 K) { return FVector2D::DistSquared(Etat.Extractions[K].PlaceCm, FVector2D(Oeil.X, Oeil.Y)); };
+					if (Proche == INDEX_NONE || Loin(I) < Loin(Proche)) { Proche = I; }
+				}
+				for (int32 I = 0; I < Etat.Extractions.Num(); ++I) { Etat.Extractions[I].bEcran = I == Proche || Etat.Extractions[I].bEnCours; }
 				const FHotPointEtatExtraction& EX = CanalX->GetExtraction();
 				if (EX.Point >= 0)
 				{
@@ -1938,7 +1947,6 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					Etat.ExtrDuree = FMath::Max(1.f, EX.DureeS);
 					Etat.bExtrPause = EX.bPause;
 					Etat.bExtrFini = EX.bPeutPartir;
-					Etat.ExtrNom = UHotPointDepartsExtraction::Quartier(EX.NomPoint).ToUpper();
 				}
 			}
 			if (Etat.Extractions.Num() != AvantNb || (Etat.ExtrFait >= 0.f) != (AvantFait >= 0.f) || FMath::FloorToInt32(Etat.ExtrFait / 5.f) != FMath::FloorToInt32(AvantFait / 5.f))
@@ -2185,6 +2193,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 
 	// 07.11 / 07.12 : la piste à l'écran (cercles, fil du central, ce qui a trahi le voleur)
 	LirePiste(Ici, PC ? PC->PlayerState : nullptr);
+	SuivreGrandeCarte(PC, Ici);
 
 	ProchainRangement -= DeltaTime;
 	if (ProchainRangement <= 0.f)
@@ -2523,6 +2532,8 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 	Etat.PisteRayon.Reset();
 	Etat.PisteTeinte.Reset();
 	Etat.PisteLieu.Reset();
+	Etat.PisteCentreCm.Reset();
+	Etat.PisteRayonCm.Reset();
 	Etat.FilCentral.Reset();
 	Etat.Trahi.Reset();
 	Etat.AlerteLieu.Reset();
@@ -2579,6 +2590,8 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 					: (Point.Palier == 2 ? Couleur(0xFF, 0x7A, 0x3D) : Couleur(0xFF, 0xC8, 0x3D)));
 				Etat.PisteTeinte.Add(Voile(Base, FMath::Lerp(1.f, 0.35f, FMath::Clamp(Age / PerduS, 0.f, 1.f))));
 				Etat.PisteLieu.Add(!Point.Lieu.IsNone());
+				Etat.PisteCentreCm.Add(FVector2D(Point.Centre.X, Point.Centre.Y));
+				Etat.PisteRayonCm.Add(Piste->RayonActuelM(Point) * 100.f);
 			}
 			if (Point.Suspect != Moi)
 			{
@@ -2608,7 +2621,7 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 					// 03.4 (L21) : une alerte au lieu exact s'affiche en grand chez le policier, quelques secondes (jamais une ancienne)
 					if (!Point.Lieu.IsNone() && Age < 3.f)
 					{
-						AlerteLieuTexte = FString::Printf(TEXT("%s : %s"), *T.ToUpper(), *Lieu.ToUpper());
+						AlerteLieuTexte = FString::Printf(TEXT("%s : %s"), *HotPointUI::Majuscules(T), *HotPointUI::Majuscules(Lieu));
 						AlerteLieuJusqua = Heure + HotPointPisteDonnees::Reglage(TEXT("alerte_lieu_s"), 6.f);
 					}
 					if (Age < 3.f)
@@ -2686,6 +2699,32 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 	{
 		PisteJournal = Cle;
 		UE_LOG(LogHotPoint, Warning, TEXT("PISTE ECRAN %s"), *Cle);
+	}
+}
+
+void UHotPointInterfaceJeu::SuivreGrandeCarte(APlayerController* PC, const FVector& Ici)
+{
+	Etat.MoiCm = FVector2D(Ici.X, Ici.Y);
+	Etat.CarteOrigineCm = OrigineCarteCm;
+	Etat.CarteCoteCm = CoteCarteCm;
+	const bool bAvant = Etat.bGrandeCarte;
+	if (HotPointTouches::JustePressee(PC, TEXT("Carte"))) { Etat.bGrandeCarte = !Etat.bGrandeCarte; }
+	if (CVarGrandeCarte.GetValueOnGameThread() > 0) { Etat.bGrandeCarte = true; }
+	// jamais aveugle au mauvais moment : tirer ou viser la range, comme une carte de papier qu'on lâche
+	const bool bArme = !Etat.bAuVolant && (HotPointTouches::JustePressee(PC, TEXT("Tirer")) || HotPointTouches::JustePressee(PC, TEXT("Viser")));
+	if (bArme || Etat.bEcranFin || Etat.bRetour || Etat.Corps.EstActif() || !Etat.bValide || CoteCarteCm <= 0.f) { Etat.bGrandeCarte = false; }
+	if (Etat.bGrandeCarte && !ImageVille)
+	{
+		ImageVille = LoadObject<UTexture2D>(nullptr, TEXT("/Game/HotPoint/Interface/T_HP_Carte_VilleNeuve.T_HP_Carte_VilleNeuve"));
+		PinceauVille.SetResourceObject(ImageVille);
+		PinceauVille.DrawAs = ESlateBrushDrawType::Image;
+		PinceauVille.SetUVRegion(HotPointGrandeCarte::Fenetre());
+	}
+	Etat.ImageVille = ImageVille ? &PinceauVille : nullptr;
+	if (bAvant != Etat.bGrandeCarte)
+	{
+		Etat.ToucheCarte = HotPointUI::Majuscules(HotPointTouches::Touche(TEXT("Carte")).GetDisplayName().ToString());
+		UE_LOG(LogHotPoint, Display, TEXT("CARTE DE LA VILLE : %s (%d lieux)"), Etat.bGrandeCarte ? TEXT("ouverte") : TEXT("rangée"), HotPointGrandeCarte::Lieux().Num());
 	}
 }
 

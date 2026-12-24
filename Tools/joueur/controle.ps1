@@ -9,7 +9,7 @@
 #   -Images 30              plafond d'images par seconde pendant le controle
 # Jamais pendant une compilation. Ecrire sa ligne dans la file d'Unreal avant.
 param([string]$Script = "controle_base", [string]$Lanceur = "", [string]$Carte = "", [ValidatePattern("^(seul|serveur|client\d*|dedie)$")][string]$Role = "seul",
-      [string]$Dossier = "photos", [int]$Images = 30, [switch]$SansAttendre, [string]$Ecran = "", [string]$Extra = "", [switch]$SansImage, [string]$LigneEnPlus = "")
+      [string]$Dossier = "photos", [int]$Images = 30, [switch]$SansAttendre, [string]$Ecran = "", [string]$Extra = "", [switch]$SansImage, [string]$LigneEnPlus = "", [int]$LimiteMin = 14)
 $r = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not $Lanceur) { $Lanceur = "$r\Tools\Jouer.bat" }
 $d = "$r\Saved\Claude\TJ1\$Dossier"
@@ -64,7 +64,7 @@ $debut = Get-Date
 $p = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru
 "lance $Role (processus $($p.Id)) a $((Get-Date).ToString('HH:mm:ss')), carte $carteFinale, $Images images/s au plus"
 if ($SansAttendre) { return }
-if (-not $p.WaitForExit(840000)) { Stop-Process -Id $p.Id -Force; "ARRETE apres 14 min (pas ferme tout seul)" } else { "ferme tout seul, code $($p.ExitCode), a $((Get-Date).ToString('HH:mm:ss'))" }
+if (-not $p.WaitForExit($LimiteMin * 60000)) { Stop-Process -Id $p.Id -Force; "ARRETE apres $LimiteMin min (pas ferme tout seul)" } else { "ferme tout seul, code $($p.ExitCode), a $((Get-Date).ToString('HH:mm:ss'))" }
 # les captures avec l'interface (« shot showui ») arrivent dans Saved\Screenshots : on prend celles de ce lancement, dans l'ordre
 $n = 0
 Get-ChildItem "$r\Saved\Screenshots" -Recurse -File -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $debut } | Sort-Object LastWriteTime | ForEach-Object { $n++; Move-Item $_.FullName "$d\ecran_$n.png" -Force }

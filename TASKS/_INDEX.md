@@ -34,6 +34,8 @@
 | `T48-moteur-serrure.md` | crocheter, forcer, outil : 48 serrures lues dans les tables | construit le 24/12 ; portes de la ville à équiper |
 | `T49-cles-trousseau.md` | clés, badges et trousseau (X maintenu) | construit le 24/12 ; autres porteurs et cachettes : T51 |
 | `T60-arme-sortie.md` | arme sortie = menace locale ; départ mains vides | construit le 24/12 |
+| `T89-carte.md` | carte de la ville (M), noms des lieux | construit le 24/12 ; reste la carte de papier en main |
+| `PORTE-1-essai.md` | la partie de 45 min à noter | attend le créateur |
 | `REVUE-2412-code.md` | revue du code : joueur actuel, triches, calcul | corrigé le 24/12 ; `S13.Reseau` réparé, tricheur essayé |
 | `T31-procedure.md` | sommation (F), bavures, menottes 4 s sur un plaqué, fouille | construit le 20/12 ; restent contrôle routier, négociation, objets illégaux |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |

@@ -34,6 +34,12 @@ struct FHotPointMarqueExtraction
 	FVector2f Position = FVector2f(0.5f, 0.5f);
 	bool bZone = false;
 	bool bEnCours = false;
+	/** T89 : sur la carte (touche M) : son nom, sa place [cm], ce qu'il lui reste */
+	FString Nom;
+	FVector2D PlaceCm = FVector2D::ZeroVector;
+	int32 ResteS = 0;
+	/** À l'écran, seule la plus proche (et celle où quelqu'un part) ; toutes sont sur la carte */
+	bool bEcran = true;
 };
 
 /** Tout ce que l'interface affiche, à un instant ; rempli par l'adaptateur de la base du joueur */
@@ -233,7 +239,6 @@ struct FHotPointEtatInterface
 	float ExtrDuree = 30.f;
 	bool bExtrPause = false;
 	bool bExtrFini = false;
-	FString ExtrNom;
 	/** 01.9 (18/12) : l'écran plein de la fin pour ce joueur : arrêté par l'armée du bouclage (hors de la partie), puis le bilan de
 	 *  45:00 ; il se dessine même sans personnage (le joueur arrêté est spectateur) et cache tout le reste */
 	bool bEcranFin = false;
@@ -256,6 +261,15 @@ struct FHotPointEtatInterface
 	FString NomsRecherches;
 	FString AlerteLieu;
 	bool bCarte = false;
+	/** T89 : la carte de la ville est ouverte (touche M, sans pause) ; les noms des lieux ne sont que là */
+	bool bGrandeCarte = false;
+	const FSlateBrush* ImageVille = nullptr;
+	FVector2D CarteOrigineCm = FVector2D::ZeroVector;
+	double CarteCoteCm = 0.0;
+	FVector2D MoiCm = FVector2D::ZeroVector;
+	TArray<FVector2D> PisteCentreCm;
+	TArray<float> PisteRayonCm;
+	FString ToucheCarte = TEXT("M");
 	/** En visée par la hausse et le guidon (arme sans viseur monté) : aucun point à l'écran, le guidon est le réticule */
 	bool bViseurMecanique = false;
 };
@@ -292,6 +306,8 @@ private:
 	void ReplierInterfaceDeLaBase();
 	void ReplierHorlogeDuCiel();
 	void PreparerCarte();
+	/** T89 : la touche M ouvre et range la carte ; tirer, viser, tomber ou un menu la rangent */
+	void SuivreGrandeCarte(class APlayerController* PC, const FVector& Ici);
 	void LireQuartiers();
 
 	TSharedPtr<SWidget> Ecran;
@@ -306,6 +322,9 @@ private:
 	TObjectPtr<UMaterialInstanceDynamic> MatiereCarte;
 
 	FSlateBrush PinceauCarte;
+	UPROPERTY()
+	TObjectPtr<class UTexture2D> ImageVille;
+	FSlateBrush PinceauVille;
 	/** Les états des croix des médecins déjà écrits au journal (une ligne par changement) */
 	FString MedecinsCarteJournal;
 	FVector2D OrigineCarteCm = FVector2D::ZeroVector;

@@ -1,0 +1,147 @@
+// Essais de la carte de la ville (T89, fiche TASKS/T89-carte.md).
+//   HotPoint.T89.Noms  : chaque lieu de la ville a un nom sur la carte, dans le cadre ; les planques ne sont que pour les voleurs ;
+//                        en 16:9 aucun nom n'en couvre un autre.
+//   HotPoint.T89.Image : la carte dessinée SEULE (voleur, police). Il faut une carte graphique, comme HotPoint.T86.Couverture.
+//                        Images : Saved/Claude/T89/carte_<camp>_<largeur>.png
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_AUTOMATION_TESTS && WITH_EDITOR
+
+#include "Engine/Texture2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Framework/Application/SlateApplication.h"
+#include "HotPoint.h"
+#include "ImageUtils.h"
+#include "Misc/App.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Slate/WidgetRenderer.h"
+#include "TextureCompiler.h"
+#include "TextureResource.h"
+#include "UI/HotPointGrandeCarte.h"
+#include "UI/HotPointInterfaceJeu.h"
+
+namespace HotPointT89
+{
+	const FVector2D Origine(-133250.0, -86000.0);
+	constexpr double Cote = 200000.0;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT89Noms, "HotPoint.T89.Noms", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT89Noms::RunTest(const FString&)
+{
+	HotPointGrandeCarte::Recharger();
+	TArray<FString> Lignes;
+	FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Lieux_VilleNeuve.csv")));
+	int32 Attendus = 0;
+	for (int32 I = 1; I < Lignes.Num(); ++I) { Attendus += !Lignes[I].TrimStartAndEnd().IsEmpty() && !Lignes[I].Contains(TEXT(",EXTRACTION,")) ? 1 : 0; }
+	const TArray<FHotPointLieuCarte>& Lieux = HotPointGrandeCarte::Lieux();
+	TestTrue(TEXT("la table des lieux est lue"), Attendus > 20);
+	TestEqual(TEXT("tous les lieux de la ville, sauf les sorties"), Lieux.Num(), Attendus);
+	TestTrue(TEXT("les quartiers ont un nom"), HotPointGrandeCarte::Quartiers().Num() >= 10);
+
+	const FBox2f Vue = HotPointGrandeCarte::Fenetre();
+	const FVector2f Taille(800.f * Vue.GetSize().X / Vue.GetSize().Y, 800.f);
+	TArray<FHotPointNomCarte> Noms;
+	int32 Planques = 0;
+	for (const FHotPointLieuCarte& L : Lieux)
+	{
+		const FVector2f Uv = HotPointGrandeCarte::DansImage(L.Place, HotPointT89::Origine, HotPointT89::Cote);
+		TestTrue(FString::Printf(TEXT("%s : dans le cadre"), *L.Lieu.ToString()), Vue.IsInside(Uv));
+		TestTrue(FString::Printf(TEXT("%s : un vrai nom (%s)"), *L.Lieu.ToString(), *L.Nom), !L.Nom.IsEmpty() && !L.Nom.Contains(TEXT("_")));
+		if (L.Lieu.ToString().StartsWith(TEXT("PLANQUE")))
+		{
+			++Planques;
+			TestTrue(TEXT("une planque n'est montrée qu'aux voleurs"), L.bVoleurSeul);
+		}
+		const float Haut = L.Rang == 1 ? 18.f : (L.Rang == 2 ? 15.f : 13.f);
+		FHotPointNomCarte& N = Noms.AddDefaulted_GetRef();
+		N.Point = (Uv - Vue.Min) / Vue.GetSize() * Taille;
+		N.Taille = FVector2f(L.Nom.Len() * Haut * 0.5f, Haut * 1.2f);
+	}
+	TestTrue(TEXT("il y a des planques"), Planques > 0);
+	TestTrue(TEXT("les accents restent en majuscules"), Lieux.ContainsByPredicate([](const FHotPointLieuCarte& L) { return L.Nom == TEXT("MUSÉE"); }));
+	// le nord en haut, l'est à droite
+	const FVector2f Nord = HotPointGrandeCarte::DansImage(FVector2D(10000.0, 0.0), HotPointT89::Origine, HotPointT89::Cote);
+	const FVector2f Est = HotPointGrandeCarte::DansImage(FVector2D(0.0, 10000.0), HotPointT89::Origine, HotPointT89::Cote);
+	TestTrue(TEXT("nord en haut, est à droite"), Nord.Y < Est.Y && Est.X > Nord.X);
+
+	HotPointGrandeCarte::Placer(Noms, FBox2f(FVector2f::ZeroVector, Taille));
+	for (int32 I = 0; I < Noms.Num(); ++I)
+	{
+		TestTrue(FString::Printf(TEXT("%s : son nom n'est couvert par aucun autre (%.0f %%)"), *Lieux[I].Lieu.ToString(), Noms[I].Recouvert * 100.f), Noms[I].Recouvert <= 0.02f);
+		TestTrue(TEXT("… et reste dans le cadre"), Noms[I].Coin.X >= -0.1f && Noms[I].Coin.Y >= -0.1f
+			&& Noms[I].Coin.X + Noms[I].Taille.X <= Taille.X + 0.1f && Noms[I].Coin.Y + Noms[I].Taille.Y <= Taille.Y + 0.1f);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT89Image, "HotPoint.T89.Image", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT89Image::RunTest(const FString&)
+{
+	if (!FApp::CanEverRender() || !FSlateApplication::IsInitialized())
+	{
+		AddWarning(TEXT("CARTE NON DESSINÉE : pas de rendu ; relancer avec -Editeur -Plus \"-RenderOffscreen\""));
+		return true;
+	}
+	UTexture2D* Ville = LoadObject<UTexture2D>(nullptr, TEXT("/Game/HotPoint/Interface/T_HP_Carte_VilleNeuve.T_HP_Carte_VilleNeuve"));
+	if (!TestNotNull(TEXT("l'image de la ville"), Ville)) { return false; }
+	FTextureCompilingManager::Get().FinishCompilation({ Ville }); // sinon l'éditeur dessine une image d'attente
+	FSlateBrush Pinceau;
+	Pinceau.SetResourceObject(Ville);
+	Pinceau.DrawAs = ESlateBrushDrawType::Image;
+	Pinceau.SetUVRegion(HotPointGrandeCarte::Fenetre());
+
+	for (const bool bPolice : { false, true })
+	{
+		FHotPointEtatInterface E;
+		E.bValide = E.bGrandeCarte = true;
+		E.bPolice = bPolice;
+		E.ImageVille = &Pinceau;
+		E.CarteOrigineCm = HotPointT89::Origine;
+		E.CarteCoteCm = HotPointT89::Cote;
+		E.MoiCm = FVector2D(-30000.0, -30000.0);
+		E.CapPerso = 60.f;
+		E.Chrono = TEXT("23:46");
+		E.MomentTexte = TEXT("ACTE 3 · L'ARMÉE");
+		E.Prochain = TEXT("BOUCLAGE DANS 20:14");
+		E.Quartier = TEXT("Centre-ville");
+		FHotPointMarqueExtraction M;
+		M.Nom = TEXT("Port");
+		M.PlaceCm = FVector2D(-77110.0, 84900.0);
+		M.ResteS = 102;
+		M.bZone = bPolice;
+		E.Extractions.Add(M);
+		if (!bPolice)
+		{
+			E.MedecinsCarte = { FVector(-20000.0, -10000.0, 0.0) };
+			E.MedecinsCarteEtat = { 0 };
+		}
+		E.PisteCentreCm = { FVector2D(-45000.0, 40000.0) };
+		E.PisteRayonCm = { 9000.f };
+		E.PisteTeinte = { FLinearColor(1.f, 0.1f, 0.05f) };
+		for (const FIntPoint Taille : { FIntPoint(1920, 1080), FIntPoint(3440, 1440), FIntPoint(1280, 1024) })
+		{
+			FWidgetRenderer Rendu(true, true);
+			UTextureRenderTarget2D* Cible = FWidgetRenderer::CreateTargetFor(FVector2D(Taille), TF_Bilinear, true);
+			Cible->ClearColor = FLinearColor(0.2f, 0.3f, 0.2f, 1.f);
+			Cible->UpdateResourceImmediate(true);
+			const TSharedRef<SWidget> Ecran = UHotPointInterfaceJeu::CreerPourEssai(&E, nullptr);
+			Rendu.DrawWidget(Cible, Ecran, FVector2D(Taille), 0.f);
+			Rendu.DrawWidget(Cible, Ecran, FVector2D(Taille), 0.f);
+			TArray<FColor> Pixels;
+			Cible->GameThread_GetRenderTargetResource()->ReadPixels(Pixels);
+			TSet<uint32> Teintes;
+			for (const FColor& P : Pixels) { Teintes.Add(P.ToPackedARGB()); }
+			TestTrue(TEXT("la carte est dessinée (ville, noms, couleurs)"), Teintes.Num() > 200);
+			for (FColor& P : Pixels) { P.A = 255; }
+			TArray64<uint8> Png;
+			FImageUtils::PNGCompressImageArray(Taille.X, Taille.Y, Pixels, Png);
+			FFileHelper::SaveArrayToFile(Png, *(FPaths::ProjectSavedDir() / FString::Printf(TEXT("Claude/T89/carte_%s_%d.png"), bPolice ? TEXT("police") : TEXT("voleur"), Taille.X)));
+		}
+	}
+	return true;
+}
+
+#endif

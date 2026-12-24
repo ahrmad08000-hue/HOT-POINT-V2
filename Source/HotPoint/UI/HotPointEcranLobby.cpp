@@ -637,7 +637,7 @@ namespace HotPointEcranLobby
 			if (M.GetMessageDepuisS() < 3.5f && !Canal->Message.IsEmpty())
 			{
 				const float A = FMath::Clamp((3.5f - M.GetMessageDepuisS()) * 2.f, 0.f, 1.f);
-				const FString Dit = Canal->Message.Left(1).ToUpper() + Canal->Message.Mid(1);
+				const FString Dit = HotPointUI::Majuscules(Canal->Message.Left(1)) + Canal->Message.Mid(1);
 				const float YMessage = M.Onglet == EHotPointOngletLobby::Marche ? 930.f : 112.f;
 				Panneau(960.f - 300.f, YMessage, 600.f, 54.f, (Canal->bMessageBon ? Vert : Rouge) * FLinearColor(1.f, 1.f, 1.f, A), 10.f, FLinearColor(0.f, 0.f, 0.f, 0.9f * A), 2.f);
 				Texte(Dit, 960.f, YMessage + 27.f, 25.f, FLinearColor(1.f, 1.f, 1.f, A), Gras, 0.5f, 560.f);
@@ -839,7 +839,7 @@ namespace HotPointEcranLobby
 		{
 			if (Nom.IsNone()) { return Vide; }
 			const FString T = Nom.ToString().Replace(TEXT("_"), TEXT(" ")).ToLower();
-			return T.Left(1).ToUpper() + T.Mid(1);
+			return HotPointUI::Majuscules(T.Left(1)) + T.Mid(1);
 		}
 
 		void PagePersonnage(UHotPointEcranLobby& M) const
@@ -1403,7 +1403,7 @@ namespace HotPointEcranLobby
 				const int32 Bourse = A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre();
 				const bool bOk = Tenable(A) && bNiveau && Bourse >= A.Prix;
 				Texte(FString::Printf(TEXT("Tu en as %d"), Salon->Possede(A.Nom)), 1640.f, 800.f, 24.f, Doux, Normal, 0.5f);
-				Bouton(Cle(TEXT("acheter")), !Tenable(A) ? FString(TEXT("BIENTÔT")) : (!bNiveau ? HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)).ToUpper() : TEXT("ACHETER · ") + Dollars(A.Prix)), 1440.f, 830.f, 400.f, 84.f, true, bOk,
+				Bouton(Cle(TEXT("acheter")), !Tenable(A) ? FString(TEXT("BIENTÔT")) : (!bNiveau ? HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))) : TEXT("ACHETER · ") + Dollars(A.Prix)), 1440.f, 830.f, 400.f, 84.f, true, bOk,
 					Demande(EHotPointDemandeLobby::Acheter, A.Nom), 42.f);
 				Texte(!Tenable(A) ? TEXT("Cette arme arrive dans une prochaine version") : (bNiveau && !bOk ? (A.bSale ? TEXT("Pas assez d'argent sale") : TEXT("Pas assez d'argent propre")) : TEXT("")), 1640.f, 946.f, 22.f, Rouge, Gras, 0.5f, 460.f);
 			}
@@ -1488,7 +1488,7 @@ namespace HotPointEcranLobby
 			else
 			{
 				const bool bOk = bNiveau && (A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre()) >= A.Prix;
-				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(A.Prix) : HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)).ToUpper(), 660.f, 860.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
+				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(A.Prix) : HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))), 660.f, 860.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
 				if (bNiveau && !bOk) { Texte(TEXT("Pas assez d'argent propre"), 960.f, 978.f, 24.f, Rouge, Gras, 0.5f); }
 			}
 		}

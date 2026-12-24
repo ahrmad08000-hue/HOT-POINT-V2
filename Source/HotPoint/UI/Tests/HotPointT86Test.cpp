@@ -86,11 +86,11 @@ bool FHotPointT86Regles::RunTest(const FString&)
 	FHotPointEcranRegles R;
 	FHotPointEtatInterface E = Base();
 	Jouer(R, E, 2.f);
-	TestTrue(TEXT("à l'arrivée, tout s'allume une fois"), E.Opa.Vie == 1.f && E.Opa.Partie == 1.f && E.Opa.Quartier == 1.f && E.Opa.Cases == 1.f);
+	TestTrue(TEXT("à l'arrivée, tout s'allume une fois"), E.Opa.Vie == 1.f && E.Opa.Partie == 1.f && E.Opa.Cases == 1.f);
 	Jouer(R, E, 10.f);
 	TestEqual(TEXT("au repos : vie à 35 %"), E.Opa.Vie, Repos, 0.001f);
 	TestEqual(TEXT("au repos : bouclier à 35 %"), E.Opa.Bouclier, Repos, 0.001f);
-	TestTrue(TEXT("au repos : heure, quartier, cases, chaleur et détails effacés"), E.Opa.Partie + E.Opa.Quartier + E.Opa.Cases + E.Opa.Chaleur + E.Opa.Details == 0.f);
+	TestTrue(TEXT("au repos : heure, cases, chaleur et détails effacés"), E.Opa.Partie + E.Opa.Cases + E.Opa.Chaleur + E.Opa.Details == 0.f);
 	TestEqual(TEXT("en marche : carte à 50 %"), E.Opa.Carte, 0.5f, 0.001f);
 	Jouer(R, E, 5.f, false);
 	TestEqual(TEXT("à l'arrêt : la carte s'estompe"), E.Opa.Carte, 0.15f, 0.001f);
@@ -117,9 +117,9 @@ bool FHotPointT86Regles::RunTest(const FString&)
 	TestTrue(TEXT("sous 50 % : la vie reste allumée une minute après, le bouclier plein non"), E.Opa.Vie == 1.f && E.Opa.Bouclier < 0.36f);
 
 	Jouer(R, E, 1.f, false, true);
-	TestTrue(TEXT("TAB : tout est allumé"), E.Opa.Partie == 1.f && E.Opa.Carte == 1.f && E.Opa.Quartier == 1.f && E.Opa.Cases == 1.f && E.Opa.Details == 1.f);
+	TestTrue(TEXT("TAB : tout est allumé"), E.Opa.Partie == 1.f && E.Opa.Carte == 1.f && E.Opa.Cases == 1.f && E.Opa.Details == 1.f);
 	Jouer(R, E, 1.f, false);
-	TestTrue(TEXT("TAB lâché : tout s'efface"), E.Opa.Partie + E.Opa.Quartier + E.Opa.Cases + E.Opa.Details == 0.f);
+	TestTrue(TEXT("TAB lâché : tout s'efface"), E.Opa.Partie + E.Opa.Cases + E.Opa.Details == 0.f);
 	E.MomentTexte = TEXT("ACTE 2 · LE SWAT");
 	Jouer(R, E, 1.f);
 	TestEqual(TEXT("un nouvel acte montre l'heure"), E.Opa.Partie, 1.f);
@@ -237,7 +237,7 @@ bool FHotPointT86Couverture::RunTest(const FString&)
 			M.Position = FVector2f(0.2f + 0.3f * I, 0.4f);
 			S.E.Extractions.Add(M);
 		}
-		S.E.ExtrFait = 12.f; S.E.ExtrNom = TEXT("PORT");
+		S.E.ExtrFait = 12.f;
 		R.Annoncer(Mot(TEXT("Extraction ouverte : 3 points, 2 minutes"), 2));
 		Jouer(R, S.E, 1.f);
 		Scenes.Add(S);

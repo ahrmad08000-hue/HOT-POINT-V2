@@ -48,7 +48,7 @@ void FHotPointEcranRegles::MettreAJour(const FHotPointEtatInterface& E, float De
 {
 	const float Allume = Reglage(TEXT("allume_s"), 4.f);
 	const auto Baisser = [DeltaTime](float& S) { S = FMath::Max(0.f, S - DeltaTime); };
-	for (float* S : { &CombatS, &VieS, &BouclierS, &QuartierS, &CasesS, &PartieS, &RecherchesS }) { Baisser(*S); }
+	for (float* S : { &CombatS, &VieS, &BouclierS, &CasesS, &PartieS, &RecherchesS }) { Baisser(*S); }
 
 	// ce qui vient de changer s'allume ; à l'arrivée en jeu, tout s'allume une fois
 	const bool bBlesse = !bPremier && (E.Vie < VieVue - 0.5f || E.Bouclier < BouclierVu - 0.5f);
@@ -57,13 +57,12 @@ void FHotPointEcranRegles::MettreAJour(const FHotPointEtatInterface& E, float De
 	if (bBlesse || bTir || E.MarqueTouche > 0.01f || E.CoupsRecus.Num() > 0 || E.Reperage > 0.01f) { CombatS = Reglage(TEXT("combat_s"), 8.f); }
 	if (bPremier || FMath::Abs(E.Vie - VieVue) > 0.5f) { VieS = Allume; }
 	if (bPremier || FMath::Abs(E.Bouclier - BouclierVu) > 0.5f) { BouclierS = Allume; }
-	if (bPremier || E.Quartier != QuartierVu) { QuartierS = Allume; }
 	if (bPremier || E.CaseActive != CaseVue || E.NombreArmes != NombreVu || E.bArmePrincipale != bPrincipaleVue) { CasesS = Allume; }
 	if (bPremier || E.MomentTexte != MomentVu || E.Vies != ViesVues) { PartieS = Allume; }
 	if (bPremier || E.NbRecherches != RecherchesVues) { RecherchesS = Allume; }
 	bPremier = false;
 	VieVue = E.Vie; BouclierVu = E.Bouclier; ChargeurVu = E.Chargeur; CaseVue = E.CaseActive; NombreVu = E.NombreArmes; bPrincipaleVue = E.bArmePrincipale;
-	QuartierVu = E.Quartier; MomentVu = E.MomentTexte; ViesVues = E.Vies; RecherchesVues = E.NbRecherches;
+	MomentVu = E.MomentTexte; ViesVues = E.Vies; RecherchesVues = E.NbRecherches;
 	ArretS = bBouge ? 0.f : ArretS + DeltaTime;
 
 	const float Repos = Reglage(TEXT("opacite_repos_pct"), 35.f) * 0.01f;
@@ -78,7 +77,6 @@ void FHotPointEcranRegles::MettreAJour(const FHotPointEtatInterface& E, float De
 	But.Bouclier = Jauge(E.Bouclier, E.BouclierMax, BouclierS);
 	But.Chaleur = E.Chaleur > 0.f || E.bRecherche ? 1.f : 0.f;
 	But.Carte = ArretS < Reglage(TEXT("arret_s"), 3.f) || bCarteUtile ? CarteBouge : Reglage(TEXT("opacite_arret_pct"), 15.f) * 0.01f;
-	But.Quartier = QuartierS > 0.f ? 1.f : 0.f;
 	But.Cases = CasesS > 0.f ? 1.f : 0.f;
 	But.Partie = PartieS > 0.f ? 1.f : 0.f;
 	But.Recherches = RecherchesS > 0.f ? 1.f : (E.NbRecherches > 0 ? Repos : 0.f);
@@ -91,7 +89,6 @@ void FHotPointEcranRegles::MettreAJour(const FHotPointEtatInterface& E, float De
 	Aller(Opa.Bouclier, But.Bouclier);
 	Aller(Opa.Chaleur, But.Chaleur);
 	Aller(Opa.Carte, But.Carte);
-	Aller(Opa.Quartier, But.Quartier);
 	Aller(Opa.Cases, But.Cases);
 	Aller(Opa.Partie, But.Partie);
 	Aller(Opa.Recherches, But.Recherches);

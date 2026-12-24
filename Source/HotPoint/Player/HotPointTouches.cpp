@@ -289,5 +289,5 @@ FString HotPointTouches::Etiquette(const FKey& Touche)
 	{
 		return *Nom;
 	}
-	return Ecrite.GetDisplayName().ToString().ToUpper();
+	return Ecrite.GetDisplayName().ToUpper().ToString();
 }

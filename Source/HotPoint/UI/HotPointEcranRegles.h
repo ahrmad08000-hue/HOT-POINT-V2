@@ -17,7 +17,6 @@ struct FHotPointOpacites
 	float Chaleur = 1.f;
 	/** Boussole et mini-carte */
 	float Carte = 1.f;
-	float Quartier = 1.f;
 	float Cases = 1.f;
 	/** Heure, camps, balance, vies : pas de minuterie permanente */
 	float Partie = 1.f;
@@ -64,11 +63,11 @@ private:
 
 	FHotPointOpacites Opa;
 	bool bPremier = true;
-	float CombatS = 0.f, VieS = 0.f, BouclierS = 0.f, ArretS = 0.f, QuartierS = 0.f, CasesS = 0.f, PartieS = 0.f, RecherchesS = 0.f;
+	float CombatS = 0.f, VieS = 0.f, BouclierS = 0.f, ArretS = 0.f, CasesS = 0.f, PartieS = 0.f, RecherchesS = 0.f;
 	float VieVue = 0.f, BouclierVu = 0.f;
 	int32 ChargeurVu = 0, CaseVue = 0, NombreVu = 0, ViesVues = -1, RecherchesVues = 0;
 	bool bPrincipaleVue = false;
-	FString QuartierVu, MomentVu;
+	FString MomentVu;
 
 	FHotPointMessageEcran Courant;
 	float CourantAge = 0.f;

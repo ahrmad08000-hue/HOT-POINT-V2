@@ -241,6 +241,7 @@ Réel : la police recherche une description ; quand elle ne la voit plus et qu'o
 - La **planque n'est pas invincible** : la police garde le dernier point chaud (et la traque au palier 4) ; si un policier entre et te voit, la règle « vu » s'applique.
 - **Chaleur 0** : le statut **recherché** disparaît.
 
+- **Les noms des lieux sont sur la carte, pas sur l'écran** (créateur, 24/12, T89) : M ouvre la carte sans arrêter la partie ; tirer ou viser à pied la range. Elle montre les lieux, les quartiers, les sorties ouvertes à son camp et, pour les voleurs, planques et médecins.
 - **Arme sortie = menace locale** (T60, `Docs/GDD-COMPLET/11` §2) : un voleur commence **les mains vides**. Dehors, une arme à feu en main le rend **recherché** (à interpeller, jamais à abattre), **sans signalement, sans chaleur, sans point sur la carte**. Seuls ceux qui la voient réagissent : passant à 15 m (arme baissée : après 3 s ; pointée : 1 s) qui fuit, se couche, lève les mains ou se fige, et n'appelle qu'une fois l'homme armé parti ; caméra (« arme visible ») ; vigile, guichetier et bijoutier, qui laissent 6 s pour la ranger, puis alarme silencieuse ; policier, qui plaque et menotte. Rangée 30 s, hors de vue et sans chaleur : le statut tombe. Au premier tir, coup ou braquage, la règle normale reprend. Chiffres : `Data/PisteReglages.csv` (`arme_*`).
 
 ## 6. Armes et objets

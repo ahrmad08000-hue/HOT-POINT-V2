@@ -27,7 +27,7 @@ void PageCarriere(UHotPointEcranLobby& M) const
 	}
 	if (!Car->GetMessage().IsEmpty())
 	{
-		Texte(Car->GetMessage().Left(1).ToUpper() + Car->GetMessage().Mid(1), 46.f, 600.f, 22.f, Or, Gras, 0.f, 300.f);
+		Texte(HotPointUI::Majuscules(Car->GetMessage().Left(1)) + Car->GetMessage().Mid(1), 46.f, 600.f, 22.f, Or, Gras, 0.f, 300.f);
 	}
 	switch (Ou)
 	{
@@ -208,7 +208,7 @@ void CarriereParcours(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPoli
 		Panneau(X, Y, L, CarY + CarH - Y, bSur ? Rouge : Trait);
 		if (!bSur)
 		{
-			const FString Dit = bPeut ? FString(TEXT("Repars du niveau 1 et garde ton nom pour toujours")) : Non.Left(1).ToUpper() + Non.Mid(1);
+			const FString Dit = bPeut ? FString(TEXT("Repars du niveau 1 et garde ton nom pour toujours")) : HotPointUI::Majuscules(Non.Left(1)) + Non.Mid(1);
 			Texte(TEXT("PARTIR ET REVENIR"), X + 28.f, Y + 38.f, 28.f, bPeut ? Blanc : Faible, Titre);
 			Texte(Dit, X + 28.f, Y + 80.f, 22.f, Doux, Normal, 0.f, L - 250.f);
 			Bouton(Cle(TEXT("partir"), 0), TEXT("Voir"), X + L - 198.f, Y + 30.f, 170.f, 56.f, false, bPeut, [this]() { if (Maitre.IsValid()) { Maitre->Article = TEXT("PARTIR"); Maitre->Tenue = 0; } }, 24.f);
