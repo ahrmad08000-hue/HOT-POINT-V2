@@ -4,6 +4,7 @@
 // seules les TOLÉRANCES sont des constantes. Aucun test réseau ici (interdit avant T09).
 
 #include "Misc/AutomationTest.h"
+#include "Data/HotPointTableCsv.h"
 
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
@@ -948,6 +949,7 @@ static void HotPointT02cConstruirePanneau(FHotPointT02cEssai& Essai, TArray<FHot
 
 			// remet le CSV et la table livrée comme avant
 			FFileHelper::SaveStringToFile(TexteAvant, *HotPointTableJoueur::CheminCsv(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+			FHotPointTableCsv::ToutRelire();
 			FString Erreur;
 			HotPointTableJoueur::MettreAJourTableLivree(Erreur);
 			FHotPointLigneJoueur Remise;

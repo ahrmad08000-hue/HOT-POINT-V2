@@ -1,6 +1,10 @@
 // Une porte à charnière : voir HotPointPorte.h
 
 #include "Player/HotPointPorte.h"
+#include "HotPoint.h"
+#include "Acces/HotPointSerrures.h"
+#include "Core/HotPointEtatJoueur.h"
+#include "Player/HotPointActeur.h"
 #include "Player/HotPointPersonnage.h"
 #include "Data/HotPointTableJoueur.h"
 #include "Components/StaticMeshComponent.h"
@@ -30,6 +34,12 @@ AHotPointPorte::AHotPointPorte()
 void AHotPointPorte::BeginPlay()
 {
 	Super::BeginPlay();
+	if (!Serrure.IsNone() && !HotPointSerrures::Trouver(Serrure))
+	{
+		// mieux vaut une porte ouverte qu'une porte que personne ne peut ouvrir
+		UE_LOG(LogHotPoint, Error, TEXT("PORTE %s : serrure « %s » absente de Data/Acces/Serrures.csv : elle s'ouvre librement"), *GetName(), *Serrure.ToString());
+		Serrure = NAME_None;
+	}
 
 	FHotPointLigneJoueur Ligne;
 	if (HotPointTableJoueur::Trouver(Ligne))
@@ -45,6 +55,26 @@ void AHotPointPorte::BeginPlay()
 FHotPointInfoInteraction AHotPointPorte::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
+	if (EstVerrouillee())
+	{
+		const HotPointSerrures::FSerrure* S = HotPointSerrures::Trouver(Serrure);
+		if (!S || !Acteur) { return Info; }
+		if (Occupant && Occupant != Acteur)
+		{
+			Info.Message = FText::FromString(TEXT("Quelqu'un s'occupe déjà de cette serrure"));
+			return Info;
+		}
+		// un policier ne crochète pas : il enfonce la porte
+		const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Acteur);
+		const bool bPolice = E && E->GetEquipe() == EHotPointEquipe::Police;
+		const HotPointSerrures::FFacon Calme = bPolice ? HotPointSerrures::FFacon() : HotPointSerrures::Choisir(*S, Acteur, false);
+		const HotPointSerrures::FFacon Forte = HotPointSerrures::Choisir(*S, Acteur, true);
+		const HotPointSerrures::FFacon& Choix = HotPointActeur::ForcageDemande(Acteur) ? Forte : Calme;
+		Info.Message = FText::FromString(HotPointSerrures::Invite(Calme, Forte, false));
+		Info.bDisponible = Occupant == Acteur || Choix.Methode != nullptr;
+		Info.DureeMaintienS = Occupant == Acteur ? DureeEnCoursS : Choix.DureeS;
+		return Info;
+	}
 	Info.bDisponible = true;
 	Info.Message = FText::FromString(bOuverte ? TEXT("E — Fermer") : TEXT("E — Ouvrir"));
 	return Info;
@@ -53,10 +83,35 @@ FHotPointInfoInteraction AHotPointPorte::DonnerInfoInteraction(const APawn* Acte
 void AHotPointPorte::Interagir(APawn* Acteur)
 {
 	// le serveur décide
-	if (HasAuthority())
+	if (!HasAuthority()) { return; }
+	if (EstVerrouillee())
 	{
-		bOuverte = !bOuverte;
+		// seul celui qui a tenu jusqu'au bout (HotPointMains compte le temps au serveur)
+		if (!Acteur || Occupant != Acteur) { return; }
+		bDeverrouillee = true;
 	}
+	bOuverte = !bOuverte;
+}
+
+void AHotPointPorte::DebutMaintien(APawn* Acteur)
+{
+	const HotPointSerrures::FSerrure* S = EstVerrouillee() ? HotPointSerrures::Trouver(Serrure) : nullptr;
+	if (!HasAuthority() || !S || !Acteur || (Occupant && Occupant != Acteur) || !DonnerInfoInteraction(Acteur).bDisponible) { return; }
+	const HotPointSerrures::FFacon F = HotPointSerrures::Choisir(*S, Acteur, HotPointActeur::ForcageDemande(Acteur));
+	if (!F.Methode) { return; }
+	Occupant = Acteur;
+	DureeEnCoursS = F.DureeS;
+	Methode = F.Methode->Nom;
+	HotPointSerrures::ServeurDebut(*F.Methode, Acteur, Battant->GetComponentLocation());
+}
+
+void AHotPointPorte::FinMaintien(APawn* Acteur, bool bTermine)
+{
+	if (!HasAuthority() || Occupant != Acteur) { return; }
+	if (const HotPointSerrures::FMethode* M = HotPointSerrures::Methode(Methode)) { HotPointSerrures::ServeurFin(*M, Acteur, Battant->GetComponentLocation(), bTermine); }
+	Occupant = nullptr;
+	DureeEnCoursS = 0.f;
+	Methode = NAME_None;
 }
 
 void AHotPointPorte::Tick(float Delta)
@@ -76,4 +131,8 @@ void AHotPointPorte::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHotPointPorte, bOuverte);
+	DOREPLIFETIME(AHotPointPorte, Serrure);
+	DOREPLIFETIME(AHotPointPorte, bDeverrouillee);
+	DOREPLIFETIME(AHotPointPorte, Occupant);
+	DOREPLIFETIME(AHotPointPorte, DureeEnCoursS);
 }

@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 
 class AActor;
+class AHotPointVoiture;
 class APawn;
 
 namespace HotPointActeur
@@ -15,6 +16,10 @@ namespace HotPointActeur
 	/** Il demande à forcer (Maj tenue) : chez le serveur, la valeur envoyée avec sa demande */
 	bool ForcageDemande(const APawn* Acteur);
 	bool EnVoiture(const APawn* Acteur);
+	/** Celui qui tient le volant, quel que soit son corps (AHotPointVoiture::GetConducteur ne connaît que l'ancien personnage) ; nul sinon */
+	APawn* Conducteur(const AHotPointVoiture* Voiture);
+	/** Rien de solide entre ses yeux et la chose (un comptoir n'en cache que le bas) ; `bLarge`, le jugement du serveur : 30 cm de part et d'autre */
+	bool Voit(const APawn* Acteur, const AActor* Chose, bool bLarge);
 	bool Neutralise(const APawn* Acteur);
 	bool ATerre(const APawn* Acteur);
 	/** Ce sur quoi il tient E (serveur) ; CouperMaintien le lui fait lâcher */

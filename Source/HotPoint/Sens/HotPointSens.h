@@ -120,7 +120,8 @@ public:
 	virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UHotPointOuie, STATGROUP_Tickables); }
 
 	/** Un bruit à cet endroit, fait par cet acteur (lui ne l'entend pas) ; rend le nombre de joueurs qui l'ont entendu */
-	int32 ServeurBruit(FName Son, const FVector& Lieu, AActor* Auteur);
+	/** `PorteeCm` : à la place de celle de SonsIndices.csv (un pied-de-biche s'entend de moins loin qu'un coup d'épaule) */
+	int32 ServeurBruit(FName Son, const FVector& Lieu, AActor* Auteur, float PorteeCm = 0.f);
 
 	FHotPointSurConstat OnConstat;
 

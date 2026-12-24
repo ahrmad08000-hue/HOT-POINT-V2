@@ -130,7 +130,7 @@ void UHotPointTraces::SurCrime(const FHotPointCrime& C)
 	const FString Acte = C.Acte.ToString();
 	const FName Genre(C.Acte == TEXT("VITRE_BRISEE") ? TEXT("VITRE") : C.Acte == TEXT("CAMBRIOLAGE") ? TEXT("PORTE_FORCEE") : C.Acte == TEXT("CAMBRIOLAGE_DISCRET") ? TEXT("PORTE_CROCHETEE")
 		: Acte.StartsWith(TEXT("VOL_CIVIL_")) ? TEXT("SAC_VIDE") : TEXT(""));
-	if (!Genre.IsNone() && C.Auteur) { ServeurPoser(Genre, C.Auteur, C.Lieu.IsNearlyZero() ? C.Auteur->GetActorLocation() : C.Lieu); }
+	if (!Genre.IsNone() && C.Auteur && !C.bSurSerrure) { ServeurPoser(Genre, C.Auteur, C.Lieu.IsNearlyZero() ? C.Auteur->GetActorLocation() : C.Lieu); }
 }
 
 AHotPointTrace* UHotPointTraces::ServeurPoser(FName Nom, AActor* Auteur, const FVector& Lieu)
@@ -153,6 +153,7 @@ AHotPointTrace* UHotPointTraces::ServeurPoser(FName Nom, AActor* Auteur, const F
 	if (Traces.Num() >= 60 && Traces[0].IsValid()) { Traces[0]->Destroy(); Traces.RemoveAt(0); }
 	FHitResult H;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(Trace), false, Auteur);
+	Q.bFindInitialOverlaps = false; // le lieu d'une serrure est dans sa porte : la trace se pose au sol, pas dedans
 	const FVector Sol = W->LineTraceSingleByObjectType(H, Lieu + FVector(0, 0, 50), Lieu - FVector(0, 0, 400), FCollisionObjectQueryParams(ECC_WorldStatic), Q) ? H.ImpactPoint : Lieu;
 	AHotPointTrace* N = W->SpawnActorDeferred<AHotPointTrace>(AHotPointTrace::StaticClass(), FTransform(Sol), nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!N) { return nullptr; }

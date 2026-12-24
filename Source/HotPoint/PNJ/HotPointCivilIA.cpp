@@ -1,6 +1,7 @@
 // Le cerveau d'un civil : voir HotPointCivilIA.h
 
 #include "PNJ/HotPointCivilIA.h"
+#include "Player/HotPointActeur.h"
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
@@ -55,8 +56,7 @@ namespace
 
 	bool IaArmeAFeu(const AActor* Acteur)
 	{
-		const UHotPointArmes* Armes = Acteur ? Acteur->FindComponentByClass<UHotPointArmes>() : nullptr;
-		return Armes && Armes->EstArmeAFeu();
+		return HotPointActeur::ArmeAFeu(Cast<APawn>(Acteur));
 	}
 
 	bool IaEstPolicier(const AActor* Acteur)
@@ -1016,8 +1016,8 @@ void AHotPointCivilIA::VerifierMenace(float DeltaS)
 		{
 			continue;
 		}
-		const UHotPointArmes* Armes = Pion->FindComponentByClass<UHotPointArmes>();
-		if (!Armes || !Armes->EstArmeAFeu())
+		// le joueur actuel a presque toujours une arme en main : il menace quand il vise
+		if (!HotPointActeur::EnJoue(Pion))
 		{
 			continue;
 		}

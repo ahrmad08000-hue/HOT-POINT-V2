@@ -1,6 +1,7 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Player/HotPointActeur.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Player/HotPointJoueurFPS.h"
 #include "HotPoint.h"
@@ -190,6 +191,10 @@ FString UHotPointATerrePack::VerifierReleve(const FHotPointCasReleve& Cas, const
 	{
 		return TEXT("un autre fait deja un geste sur ce corps");
 	}
+	if (Cas.bMur)
+	{
+		return TEXT("un mur entre les deux");
+	}
 	if (Cas.DistanceCm > L.RelevePorteeCm + MargeCm)
 	{
 		return FString::Printf(TEXT("trop loin (%.0f cm, permis %.0f)"), Cas.DistanceCm, L.RelevePorteeCm + MargeCm);
@@ -288,6 +293,10 @@ FString UHotPointATerrePack::VerifierMenottes(const FHotPointCasCorps& Cas, cons
 	{
 		return TEXT("un autre fait deja un geste sur ce corps");
 	}
+	if (Cas.bMur)
+	{
+		return TEXT("un mur entre les deux");
+	}
 	if (Cas.DistanceCm > L.PorteeCm + MargeCm)
 	{
 		return FString::Printf(TEXT("trop loin (%.0f cm, permis %.0f)"), Cas.DistanceCm, L.PorteeCm + MargeCm);
@@ -304,6 +313,7 @@ FString UHotPointATerrePack::VerifierFouille(const FHotPointCasCorps& Cas, const
 	if (!Cas.bCible || Cas.CampCible != EHotPointEquipe::Bandit || !Cas.bCibleMenottee) { return TEXT("la cible n'est pas un voleur menotte"); }
 	if (Cas.bCibleTenueParUnAutre) { return TEXT("un autre fait deja un geste sur ce corps"); }
 	if (Cas.DistanceCm > L.PorteeCm + MargeCm) { return TEXT("trop loin"); }
+	if (Cas.bMur) { return TEXT("un mur entre les deux"); }
 	if (!Cas.bAgentPeutFouiller) { return RefusGrade; }
 	return FString();
 }
@@ -338,6 +348,10 @@ FString UHotPointATerrePack::VerifierPlaquage(const FHotPointCasCorps& Cas, cons
 	{
 		return TEXT("la cible est protegee (plaquee il y a moins de 5 s)");
 	}
+	if (Cas.bMur)
+	{
+		return TEXT("un mur entre les deux");
+	}
 	if (Cas.DistanceCm > L.PlaquagePorteeCm + MargeCm)
 	{
 		return FString::Printf(TEXT("trop loin (%.0f cm, permis %.0f)"), Cas.DistanceCm, L.PlaquagePorteeCm + MargeCm);
@@ -366,6 +380,10 @@ FString UHotPointATerrePack::VerifierDelivrance(const FHotPointCasCorps& Cas, co
 	if (Cas.bCibleTenueParUnAutre)
 	{
 		return TEXT("un autre le delivre deja");
+	}
+	if (Cas.bMur)
+	{
+		return TEXT("un mur entre les deux");
 	}
 	if (Cas.DistanceCm > L.DelivrancePorteeCm + MargeCm)
 	{
@@ -428,6 +446,7 @@ FHotPointCasCorps UHotPointATerrePack::LireCasCorps(const AActor* Agent, const A
 	Cas.bCibleProtegee = A && A->EstProtege();
 	Cas.bCibleEnVoiture = UHotPointPackJoueur::VoitureDe(Cible) != nullptr;
 	Cas.DistanceCm = Agent ? FVector::Dist(Agent->GetActorLocation(), Cible->GetActorLocation()) : 1e9f;
+	Cas.bMur = Cas.DistanceCm < 400.f && !HotPointActeur::Voit(Cast<APawn>(Agent), Cible, true);
 	if (UWorld* Monde = Cible->GetWorld())
 	{
 		for (TActorIterator<ACharacter> It(Monde); It; ++It)
@@ -491,6 +510,7 @@ FHotPointCasReleve UHotPointATerrePack::LireCasReleve(const AActor* Sauveur, con
 	Cas.bCibleATerre = SC && SC->EstATerre();
 	Cas.bCibleMorte = SC && SC->EstMort();
 	Cas.DistanceCm = Sauveur ? FVector::Dist(Sauveur->GetActorLocation(), Cible->GetActorLocation()) : 1e9f;
+	Cas.bMur = Cas.DistanceCm < 400.f && !HotPointActeur::Voit(Cast<APawn>(Sauveur), Cible, true);
 	if (UWorld* Monde = Cible->GetWorld())
 	{
 		for (TActorIterator<ACharacter> It(Monde); It; ++It)
@@ -1241,6 +1261,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 			FRotator Regard;
 			PC->GetPlayerViewPoint(Oeil, Regard);
 			const double Cos = FMath::Cos(FMath::DegreesToRadians(static_cast<double>(L.ReleveConeDeg)));
+			const float PorteeMax2 = FMath::Square(FMath::Max(FMath::Max(L.RelevePorteeCm, LM.PorteeCm), FMath::Max(LM.DelivrancePorteeCm, LM.PlaquagePorteeCm)) + 1.f);
 			float Mieux = TNumericLimits<float>::Max();
 			for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
 			{
@@ -1248,15 +1269,18 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 				{
 					continue;
 				}
+				// les plus longues portées d'abord : la foule entière se lisait dix fois par seconde
+				if (FVector::DistSquared(It->GetActorLocation(), Moi->GetActorLocation()) > PorteeMax2) { continue; }
 				EHotPointGesteSurCorps Type = EHotPointGesteSurCorps::Aucun;
+				const FHotPointCasCorps Cas = LireCasCorps(Moi, *It);
 				if (VerifierReleve(LireCasReleve(Moi, *It), L, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Relever; }
-				else if (VerifierMenottes(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Menotter; }
-				else if (VerifierDelivrance(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Delivrer; }
-				else if (VerifierFouille(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty() && !HotPointProcedure::DejaFouille(Moi, *It)) { Type = EHotPointGesteSurCorps::Fouiller; }
-				else if (VerifierPlaquage(LireCasCorps(Moi, *It), LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Plaquer; }
+				else if (VerifierMenottes(Cas, LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Menotter; }
+				else if (VerifierDelivrance(Cas, LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Delivrer; }
+				else if (VerifierFouille(Cas, LM, 0.f).IsEmpty() && !HotPointProcedure::DejaFouille(Moi, *It)) { Type = EHotPointGesteSurCorps::Fouiller; }
+				else if (VerifierPlaquage(Cas, LM, 0.f).IsEmpty()) { Type = EHotPointGesteSurCorps::Plaquer; }
 				if (Type == EHotPointGesteSurCorps::Aucun)
 				{
-					bGradeManque |= VerifierFouille(LireCasCorps(Moi, *It), LM, 0.f) == RefusGrade;
+					bGradeManque |= VerifierFouille(Cas, LM, 0.f) == RefusGrade;
 					continue;
 				}
 				const FVector Vers = (It->GetActorLocation() - Moi->GetActorLocation()).GetSafeNormal2D();
@@ -1335,8 +1359,8 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		Ecran.Aide = bSuccombe ? TEXT("La police t'emmène") : FString();
 		return;
 	}
-	// celui qui agit sur moi : un allié me relève, un policier me menotte, un allié me délivre
-	for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+	// celui qui agit sur moi : un allié me relève, un policier me menotte, un allié me délivre (debout et libre : personne)
+	for (TActorIterator<ACharacter> It(GetWorld()); EstNeutralise(Moi) && It; ++It)
 	{
 		const UHotPointATerrePack* Autre = De(*It);
 		if (*It != Moi && Autre && Autre->GetCibleReleve() == Moi)

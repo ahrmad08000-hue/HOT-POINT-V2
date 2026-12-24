@@ -1,6 +1,7 @@
 // Le son de LA voiture : voir HotPointSonVoiture.h
 
 #include "Vehicles/Voiture/HotPointSonVoiture.h"
+#include "Player/HotPointActeur.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Ambiance/HotPointBandeSon.h"
 #include "Engine/LocalPlayer.h"
@@ -661,7 +662,7 @@ void UHotPointSonVoiture::MettreAJour(float Delta)
 	}
 	bCassePrecedent = V->EstMoteurCasse();
 	// portes : quelqu'un monte ou descend
-	AActor* Conducteur = V->GetConducteur();
+	AActor* Conducteur = HotPointActeur::Conducteur(V);
 	if (bConducteurConnu && Conducteur != ConducteurPrecedent.Get())
 	{
 		FHotPointEvenementSon Ouvre;
@@ -998,7 +999,7 @@ bool UHotPointSonVoiture::SireneAutorisee(const AHotPointVoiture& Voiture)
 		return true;
 	}
 	// le personnage assis au volant n'est plus possédé : son état de joueur passe par la voiture (AHotPointEtatJoueur::De)
-	const AHotPointPersonnage* Conducteur = Voiture.GetConducteur();
+	const APawn* Conducteur = HotPointActeur::Conducteur(&Voiture);
 	if (!Conducteur)
 	{
 		return false;
@@ -1052,7 +1053,7 @@ void UHotPointSonVoiture::AppliquerSignaux(bool bVeutKlaxon, EHotPointSirene Veu
 	{
 		return;
 	}
-	const bool bConduite = V->GetConducteur() != nullptr || V->GetTableau().bPiloteAuto;
+	const bool bConduite = HotPointActeur::Conducteur(V) != nullptr || V->GetTableau().bPiloteAuto;
 	const EHotPointSirene SireneAvant = Sirene;
 	bKlaxon = bVeutKlaxon && bConduite;
 	if (bChangeSirene)
@@ -1091,7 +1092,8 @@ void UHotPointSonVoiture::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	{
 		return;
 	}
-	const bool bConduite = V->GetConducteur() != nullptr || V->GetTableau().bPiloteAuto;
+	if (!bKlaxon && Sirene == EHotPointSirene::Eteinte) { return; }
+	const bool bConduite = HotPointActeur::Conducteur(V) != nullptr || V->GetTableau().bPiloteAuto;
 	if (bKlaxon && !bConduite)
 	{
 		bKlaxon = false;

@@ -1,6 +1,7 @@
 // Accès aux tables des civils : voir HotPointPnjTables.h
 
 #include "PNJ/HotPointPnjTables.h"
+#include "Engine/DataTable.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationAsset.h"
 #include "Data/HotPointTableCsv.h"
@@ -24,6 +25,15 @@ namespace
 	TMap<FString, TWeakObjectPtr<UAnimSequenceBase>> GPnjAnimations;
 	TMap<FObjectKey, float> GPnjVitesses;
 	TMap<FString, float> GPnjDurees;
+
+	/** Vrai si la table n'est plus celle qu'on a lue (le CSV a changé) */
+	bool PnjTableNeuve(FHotPointTableCsv& Table, TWeakObjectPtr<const UDataTable>& Lue)
+	{
+		const UDataTable* DT = Table.Charger();
+		const bool bNeuve = !Lue.IsValid() || Lue.Get() != DT;
+		Lue = DT;
+		return bNeuve;
+	}
 
 	bool PnjARelire(double& LuS)
 	{
@@ -70,7 +80,8 @@ const FHotPointLigneFoule& HotPointPnjTables::Foule()
 
 const TMap<FName, FHotPointGroupeGestes>& HotPointPnjTables::Groupes()
 {
-	if (PnjARelire(GPnjGroupesLusS))
+	static TWeakObjectPtr<const UDataTable> Lue;
+	if (PnjARelire(GPnjGroupesLusS) && PnjTableNeuve(TableGestes(), Lue))
 	{
 		TMap<FName, FHotPointGroupeGestes> Nouveaux;
 		for (const FName& Nom : TableGestes().NomsLignes())
@@ -107,7 +118,8 @@ const FHotPointGroupeGestes* HotPointPnjTables::Groupe(FName NomGroupe)
 
 const TArray<TPair<FName, FHotPointLigneCivilPnj>>& HotPointPnjTables::Civils()
 {
-	if (PnjARelire(GPnjCivilsLusS))
+	static TWeakObjectPtr<const UDataTable> Lue;
+	if (PnjARelire(GPnjCivilsLusS) && PnjTableNeuve(TableCivils(), Lue))
 	{
 		TArray<TPair<FName, FHotPointLigneCivilPnj>> Nouveaux;
 		for (const FName& Nom : TableCivils().NomsLignes())

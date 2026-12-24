@@ -1,36 +1,36 @@
-Name,voie,nom,duree_s,durete_compte,bruit_m,son,trace,signalement,objets,achat,joueurs,alarme,description
-CLE,INFORMATION,Clé,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,La bonne clé (colonne cles de la serrure) ; perd 1 usage
-BADGE,INFORMATION,Badge,1,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,"Un badge de niveau N ouvre les niveaux 1 à N ; perd 1 usage, même sans courant"
-CODE,INFORMATION,Code,3,0,0,,JOURNAL,,,0,1,0,"Un code trouvé, ou donné par un employé"
-CLE_CONTACT,INFORMATION,Clé de contact,1,0,0,,AUCUNE,,CLE_VOITURE,0,1,0,"Aucune alarme, aucune chaleur"
-CLE_MENOTTES,INFORMATION,Clé de menottes,2,0,0,,AUCUNE,,CLE_MENOTTES,0,1,0,Prise sur un policier à terre
-DEUX_CLES,INFORMATION,Deux clés ensemble,5,0,0,,JOURNAL,,CLE_COFFRE,0,2,0,"Deux joueurs tournent leur clé ensemble (Codes.csv, deux_cles_*)"
-DEUX_BADGES,INFORMATION,Deux badges ensemble,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,2,0,"Deux joueurs, un badge à chaque porte du sas"
-CROCHETER,HABILETE,Crocheter,6,1,3,,PORTE_CROCHETEE,,CROCHETS_1;CROCHETS_2;CROCHETS_3,0,1,0,Les crochets simples sont dans le sac de départ
-ECOUTER,HABILETE,Écouter la molette,30,1,0,,AUCUNE,,ECOUTEURS,0,1,0,3 chiffres ; un bruit à moins de 15 m fait perdre 5 s
-DEDUIRE_CODE,HABILETE,Déduire le code,12,1,0,,JOURNAL,,LAMPE_UV;CAMERA_THERMIQUE,1,1,0,"Les 4 chiffres se voient, pas leur ordre ; 3 essais"
-CROCHET_VOITURE,HABILETE,Crochet voiture,4,1,3,,AUCUNE,,CROCHET_VOITURE,1,1,0,Sans casser la vitre ni déclencher l'antivol
-CROCHETER_MENOTTES,HABILETE,Crocheter les menottes,4,1,1,,AUCUNE,,CROCHETS_1;CROCHETS_2;CROCHETS_3,0,1,0,"Un équipier, ou soi-même avec les mains devant"
-FORCER,FORCE,Forcer,2,1,40,PORTE_FORCEE,PORTE_FORCEE,,,0,1,1,Toujours possible ; déclenche l'alarme du lieu s'il en a une
-PIED_DE_BICHE,FORCE,Pied-de-biche,3,1,25,PORTE_FORCEE,PORTE_FORCEE,,PIED_DE_BICHE,0,1,1,"Plus de butin (Fouille.csv, 25 %)"
-HACHE,FORCE,Hache,9,1,40,PORTE_FORCEE,PORTE_FORCEE,,HACHE_POMPIER,1,1,1,6 coups
-TIR_SERRURE,FORCE,Tirer dans la serrure,1,0,60,TIR_LEGER,PORTE_FORCEE,COUP_DE_FEU,ARME_A_FEU,0,1,1,Le plus rapide et le plus bruyant sans outil
-CASSER_VITRE,FORCE,Casser la vitre,1,0,80,VITRE,VITRE,,,0,1,1,"Batte, crosse ou coup de pied"
-FORCER_VOITURE,FORCE,Forcer la portière,2,0,40,ALARME,AUCUNE,ALARME_VOITURE,,0,1,1,L'antivol sonne
-CHARGE_PORTE,FORCE,Charge de porte,3,0,150,,PORTE_FORCEE,ALARME_LIEU,CHARGE_PORTE,1,1,1,Ouvre une porte renforcée d'un coup
-PINCE_COUPANTE,FEU_METAL,Pince coupante,4,0,8,,PORTE_FORCEE,,PINCE_COUPANTE,1,1,0,"Cadenas, grille, chaîne"
-DISQUEUSE,FEU_METAL,Disqueuse,6,0,60,,PORTE_FORCEE,,DISQUEUSE,1,1,1,Étincelles visibles de loin
-PERCEUSE,FEU_METAL,Perceuse,160,0,40,,PORTE_FORCEE,,PERCEUSE,1,1,0,"Se pose, peut se bloquer (Banque.csv)"
-PERCEUSE_SILENCIEUSE,FEU_METAL,Perceuse silencieuse,160,0,12,,PORTE_FORCEE,,PERCEUSE_SILENCIEUSE,1,1,0,Ne réveille pas un détecteur de vibrations
-THERMITE,FEU_METAL,Thermite,6,0,60,,PORTE_FORCEE,,GRENADE_THERMITE,1,1,1,Une seule par joueur ; lueur et odeur
-VENTOUSE,FEU_METAL,Ventouse,6,0,3,,VITRE,,VENTOUSE,1,1,0,Découpe un rond de verre sans l'éclater
-COUPER_COURANT,CONTOURNEMENT,Couper le courant,6,0,5,,AUCUNE,COUPURE_COURANT,,0,1,0,Au disjoncteur ; 90 s ; ouvre les portes de sécurité incendie
-SORTIE_SERVICE,CONTOURNEMENT,Sortie de service,8,0,2,,AUCUNE,,,0,1,0,Faire le tour du bâtiment
-SORTIR_SAS,CONTOURNEMENT,Ressortir du sas,5,0,0,,AUCUNE,,,0,1,0,Le sas rend la porte de dehors après 5 s
-BROUILLER_CLE,CONTOURNEMENT,Une clé et un brouilleur,5,0,0,,JOURNAL,,CLE_COFFRE+BROUILLEUR,1,1,0,Le brouilleur remplace la seconde clé pendant 60 s
-LIBERER_EQUIPIER,CONTOURNEMENT,Libéré par un équipier,5,0,0,,AUCUNE,,,0,2,0,"Un autre voleur, E maintenu (Menottes.csv)"
-DEGUISEMENT,RUSE,Déguisement,10,0,0,,TEMOIN,,TENUE_CHANTIER;TENUE_LIVREUR;TENUE_SECURITE;TENUE_LUXE;TENUE_POLICE_VOLEE,1,1,0,La bonne tenue pour le lieu ; un garde qui te regarde longtemps te reconnaît
-MENACER,RUSE,Menacer celui qui sait,6,0,5,,TEMOIN,,,0,1,0,"Il ouvre, ou donne la clé ou le code (un seul) ; il a vu ta tenue"
-CLONER_BADGE,RUSE,Badge cloné,8,0,0,,JOURNAL,,CLONEUR_BADGE,1,1,0,À 1 m du porteur ; le journal accuse le porteur
-CLIENT,PATIENCE,Entrer en client,0,0,0,,AUCUNE,,,0,1,0,Pendant les heures d'ouverture (Lieux.csv)
-MINUTERIE,PATIENCE,Attendre l'heure,300,0,0,,AUCUNE,,,0,1,0,"Sans rien savoir : le coffre s'ouvre seul à son heure, au plus tard après ce temps"
+Name,voie,nom,duree_s,durete_compte,bruit_m,son,trace,signalement,objets,achat,joueurs,alarme,moteur,emission,description
+CLE,INFORMATION,Clé,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,T49,,La bonne clé (colonne cles de la serrure) ; perd 1 usage
+BADGE,INFORMATION,Badge,1,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,1,0,T49,,"Un badge de niveau N ouvre les niveaux 1 à N ; perd 1 usage, même sans courant"
+CODE,INFORMATION,Code,3,0,0,,JOURNAL,,,0,1,0,T50,,"Un code trouvé, ou donné par un employé"
+CLE_CONTACT,INFORMATION,Clé de contact,1,0,0,,AUCUNE,,CLE_VOITURE,0,1,0,T49,,"Aucune alarme, aucune chaleur"
+CLE_MENOTTES,INFORMATION,Clé de menottes,2,0,0,,AUCUNE,,CLE_MENOTTES,0,1,0,T49,,Prise sur un policier à terre
+DEUX_CLES,INFORMATION,Deux clés ensemble,5,0,0,,JOURNAL,,CLE_COFFRE,0,2,0,T49,,"Deux joueurs tournent leur clé ensemble (Codes.csv, deux_cles_*)"
+DEUX_BADGES,INFORMATION,Deux badges ensemble,2,0,0,,JOURNAL,,CLE_DE_LA_SERRURE,0,2,0,T49,,"Deux joueurs, un badge à chaque porte du sas"
+CROCHETER,HABILETE,Crocheter,6,1,3,,PORTE_CROCHETEE,,,0,1,0,E,CROCHETER,Les crochets simples sont toujours sur le voleur
+ECOUTER,HABILETE,Écouter la molette,30,1,0,,AUCUNE,,ECOUTEURS,0,1,0,T50,,3 chiffres ; un bruit à moins de 15 m fait perdre 5 s
+DEDUIRE_CODE,HABILETE,Déduire le code,12,1,0,,JOURNAL,,LAMPE_UV;CAMERA_THERMIQUE,1,1,0,T50,,"Les 4 chiffres se voient, pas leur ordre ; 3 essais"
+CROCHET_VOITURE,HABILETE,Crochet voiture,4,1,3,,AUCUNE,,CROCHET_VOITURE,1,1,0,T41,,Sans casser la vitre ni déclencher l'antivol
+CROCHETER_MENOTTES,HABILETE,Crocheter les menottes,4,1,1,,AUCUNE,,CROCHETS_1;CROCHETS_2;CROCHETS_3,0,1,0,T41,,"Un équipier, ou soi-même avec les mains devant"
+FORCER,FORCE,Forcer,2,1,40,PORTE_FORCEE,PORTE_FORCEE,,,0,1,1,E,,Toujours possible ; déclenche l'alarme du lieu s'il en a une
+PIED_DE_BICHE,FORCE,Pied-de-biche,3,1,25,PORTE_FORCEE,PORTE_FORCEE,,PIED_DE_BICHE,0,1,1,E,,"Plus de butin (Fouille.csv, 25 %)"
+HACHE,FORCE,Hache,9,1,40,PORTE_FORCEE,PORTE_FORCEE,,HACHE_POMPIER,1,1,1,E,,6 coups
+TIR_SERRURE,FORCE,Tirer dans la serrure,1,0,60,TIR_LEGER,PORTE_FORCEE,COUP_DE_FEU,ARME_A_FEU,0,1,1,T56,,Le plus rapide et le plus bruyant sans outil
+CASSER_VITRE,FORCE,Casser la vitre,1,0,80,VITRE,VITRE,,,0,1,1,E,,"Batte, crosse ou coup de pied"
+FORCER_VOITURE,FORCE,Forcer la portière,2,0,40,ALARME,AUCUNE,ALARME_VOITURE,,0,1,1,VOITURE,,L'antivol sonne
+CHARGE_PORTE,FORCE,Charge de porte,3,0,150,,PORTE_FORCEE,ALARME_LIEU,CHARGE_PORTE,1,1,1,T41,,Ouvre une porte renforcée d'un coup
+PINCE_COUPANTE,FEU_METAL,Pince coupante,4,0,8,,PORTE_FORCEE,,PINCE_COUPANTE,1,1,0,E,,"Cadenas, grille, chaîne"
+DISQUEUSE,FEU_METAL,Disqueuse,6,0,60,PORTE_FORCEE,PORTE_FORCEE,,DISQUEUSE,1,1,1,E,,Étincelles visibles de loin
+PERCEUSE,FEU_METAL,Perceuse,160,0,40,,PORTE_FORCEE,,PERCEUSE,1,1,0,T41,,"Se pose, peut se bloquer (Banque.csv)"
+PERCEUSE_SILENCIEUSE,FEU_METAL,Perceuse silencieuse,160,0,12,,PORTE_FORCEE,,PERCEUSE_SILENCIEUSE,1,1,0,T41,,Ne réveille pas un détecteur de vibrations
+THERMITE,FEU_METAL,Thermite,6,0,60,,PORTE_FORCEE,,GRENADE_THERMITE,1,1,1,T41,,Une seule par joueur ; lueur et odeur
+VENTOUSE,FEU_METAL,Ventouse,6,0,3,,VITRE,,VENTOUSE,1,1,0,E,,Découpe un rond de verre sans l'éclater
+COUPER_COURANT,CONTOURNEMENT,Couper le courant,6,0,5,,AUCUNE,COUPURE_COURANT,,0,1,0,T54,,Au disjoncteur ; 90 s ; ouvre les portes de sécurité incendie
+SORTIE_SERVICE,CONTOURNEMENT,Sortie de service,8,0,2,,AUCUNE,,,0,1,0,MONDE,,Faire le tour du bâtiment
+SORTIR_SAS,CONTOURNEMENT,Ressortir du sas,5,0,0,,AUCUNE,,,0,1,0,MONDE,,Le sas rend la porte de dehors après 5 s
+BROUILLER_CLE,CONTOURNEMENT,Une clé et un brouilleur,5,0,0,,JOURNAL,,CLE_COFFRE+BROUILLEUR,1,1,0,T49,,Le brouilleur remplace la seconde clé pendant 60 s
+LIBERER_EQUIPIER,CONTOURNEMENT,Libéré par un équipier,5,0,0,,AUCUNE,,,0,2,0,PRISON,,"Un autre voleur, E maintenu (Menottes.csv)"
+DEGUISEMENT,RUSE,Déguisement,10,0,0,,TEMOIN,,TENUE_CHANTIER;TENUE_LIVREUR;TENUE_SECURITE;TENUE_LUXE;TENUE_POLICE_VOLEE,1,1,0,T52,,La bonne tenue pour le lieu ; un garde qui te regarde longtemps te reconnaît
+MENACER,RUSE,Menacer celui qui sait,6,0,5,,TEMOIN,,,0,1,0,T51,,"Il ouvre, ou donne la clé ou le code (un seul) ; il a vu ta tenue"
+CLONER_BADGE,RUSE,Badge cloné,8,0,0,,JOURNAL,,CLONEUR_BADGE,1,1,0,T52,,À 1 m du porteur ; le journal accuse le porteur
+CLIENT,PATIENCE,Entrer en client,0,0,0,,AUCUNE,,,0,1,0,MONDE,,Pendant les heures d'ouverture (Lieux.csv)
+MINUTERIE,PATIENCE,Attendre l'heure,300,0,0,,AUCUNE,,,0,1,0,MONDE,,"Sans rien savoir : le coffre s'ouvre seul à son heure, au plus tard après ce temps"

@@ -514,7 +514,17 @@ bool FHotPointTS16Solo::RunTest(const FString& Parameters)
 				T->TestTrue(FString::Printf(TEXT("marcheur : %d pas de marche en 4 s (4-9)"), NM), NM >= 4 && NM <= 9);
 				T->TestTrue(TEXT("le coureur est sur le métal"), P->DernierSol(Coureur->Get()) == EHotPointSolPas::Metal);
 				T->TestTrue(TEXT("le marcheur est sur le béton"), P->DernierSol(Marcheur->Get()) == EHotPointSolPas::Beton);
-				T->TestEqual(TEXT("aucun pas « soi » pour les autres"), P->NombreJoues(Coureur->Get()) - P->NombreJoues(Coureur->Get(), EHotPointAllurePas::Course), 0);
+				// (un pas de marche au demi-tour, quand il ralentit, est juste : il dépend de l'image où il tombe)
+				int32 Soi = 0;
+				for (const FHotPointPasJoue& J : P->Historique())
+				{
+					Soi += J.bSoi && (J.Qui.Get() == Coureur->Get() || J.Qui.Get() == Marcheur->Get()) ? 1 : 0;
+					if (J.Qui.Get() == Coureur->Get() && J.Allure != EHotPointAllurePas::Course)
+					{
+						Ecrire(FString::Printf(TEXT("pas du coureur qui n'est pas une course : allure %d, à %.2f s, il est à %.2f s"), static_cast<int32>(J.Allure), J.TempsS, Bp->S()->GetTimeSeconds()));
+					}
+				}
+				T->TestEqual(TEXT("aucun pas « soi » pour les autres"), Soi, 0);
 			} });
 		E.Add({ TEXT("le coureur s'accroupit à 10 m : on ne l'entend plus (portée 5 m)"), 3.f,
 			[Bp, Coureur]() { if (ACharacter* C = Coureur->Get()) { C->Crouch(); } Pas(Bp->S())->ViderHistorique(); },

@@ -28,6 +28,13 @@ const UDataTable* FHotPointTableCsv::Charger()
 #if WITH_EDITOR
 	// Dans l'éditeur, le CSV (la source de vérité) est lu directement : une modification est prise en compte à la prochaine
 	// lecture, sans réimporter la table. La table livrée est celle du jeu livré ; un test vérifie qu'elle est identique au CSV.
+	const double T = FPlatformTime::Seconds();
+	if (CacheCsv.IsValid() && T < ProchainControleS && GenerationLue == Generation)
+	{
+		return CacheCsv.Get();
+	}
+	ProchainControleS = T + 1.0;
+	GenerationLue = Generation;
 	const FString Chemin = CheminCsv();
 	const FDateTime Horodatage = IFileManager::Get().GetTimeStamp(*Chemin);
 	if (Horodatage != FDateTime::MinValue())
@@ -142,6 +149,7 @@ bool FHotPointTableCsv::EnregistrerLigne(FName NomLigne, const void* Ligne, FStr
 	}
 
 #if WITH_EDITOR
+	ProchainControleS = 0.0;
 	// La table livrée suit le CSV qu'on vient d'écrire
 	FString ErreurTable;
 	if (!MettreAJourTableLivree(ErreurTable))

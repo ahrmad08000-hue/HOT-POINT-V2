@@ -3640,27 +3640,19 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 
 APawn* UHotPointPackJoueur::JoueurAuVolant(const APawn* Voiture)
 {
-	const UWorld* Monde = Voiture ? Voiture->GetWorld() : nullptr;
-	if (!Monde || !Voiture->IsA<AHotPointVoiture>())
+	if (!Voiture || !Voiture->IsA<AHotPointVoiture>())
 	{
 		return nullptr;
 	}
-	// le dernier trouvé est gardé tant que son composant de conduite le rattache toujours à cette voiture
-	static TWeakObjectPtr<APawn> Dernier;
-	if (const UHotPointConduitePack* C = UHotPointConduitePack::De(Dernier.Get()); C && C->GetVoiture() == Voiture)
+	// au volant, son corps est attaché à la voiture sur chaque machine (UHotPointConduitePack::Monter)
+	APawn* Trouve = nullptr;
+	Voiture->ForEachAttachedActors([&](AActor* A)
 	{
-		return Dernier.Get();
-	}
-	for (TActorIterator<ACharacter> It(Monde); It; ++It)
-	{
-		const UHotPointConduitePack* C = UHotPointConduitePack::De(*It);
-		if (C && C->GetVoiture() == Voiture)
-		{
-			Dernier = *It;
-			return *It;
-		}
-	}
-	return nullptr;
+		const UHotPointConduitePack* C = UHotPointConduitePack::De(A);
+		if (C && C->GetVoiture() == Voiture) { Trouve = Cast<APawn>(A); }
+		return Trouve == nullptr;
+	});
+	return Trouve;
 }
 
 AActor* UHotPointPackJoueur::VoitureDe(const AActor* Acteur)
@@ -3902,6 +3894,13 @@ void UHotPointJoueurPackSysteme::PerdreUneVie(APawn* Pion, EHotPointCauseVie Cau
 
 void UHotPointJoueurPackSysteme::AvancerRetours(float DeltaTime)
 {
+	const UHotPointReapparitionPartie* Reap = Proteges.Num() > 0 ? UHotPointReapparitionPartie::Get(this) : nullptr;
+	Proteges.RemoveAll([Reap](const TWeakObjectPtr<APawn>& P)
+	{
+		if (P.IsValid() && Reap && Reap->EstProtege(P->GetPlayerState())) { return false; }
+		if (UHotPointSante* Sante = P.IsValid() ? P->FindComponentByClass<UHotPointSante>() : nullptr) { Sante->ServeurDefinirIntouchable(false, TEXT("REAPPARITION")); }
+		return true;
+	});
 	TArray<TWeakObjectPtr<APawn>> Prets;
 	for (TPair<TWeakObjectPtr<APawn>, float>& R : RetoursHorsPartie)
 	{
@@ -3931,6 +3930,11 @@ void UHotPointJoueurPackSysteme::SurReapparitionPartie(APlayerState* Joueur, con
 	}
 	// sans point de son camp sur la carte, les règles ne l'ont pas déplacé : il part du départ du mode de jeu
 	RemettreSurPied(Pion, Point.Equals(FTransform::Identity));
+	if (ProtectionS > 0.f)
+	{
+		Pion->FindComponentByClass<UHotPointSante>()->ServeurDefinirIntouchable(true, TEXT("REAPPARITION"));
+		Proteges.AddUnique(Pion);
+	}
 }
 
 void UHotPointJoueurPackSysteme::RemettreSurPied(APawn* Pion, bool bAuDepart)

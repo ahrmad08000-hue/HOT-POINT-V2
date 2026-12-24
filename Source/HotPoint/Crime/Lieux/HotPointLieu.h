@@ -37,9 +37,9 @@ public:
 	int32 GetNombreMurs() const { return Murs.Num(); }
 
 	/** L'alarme sonne (ou, muette, court sans son ni lampe) ; temps du serveur de son début */
-	bool AlarmeSonne() const { return AlarmeDepuisS >= 0.0; }
+	bool AlarmeSonne() const { return GetAlarmeDepuisS() >= 0.0; }
 	bool EstAlarmeMuette() const { return bAlarmeMuette; }
-	double GetAlarmeDepuisS() const { return AlarmeDepuisS; }
+	double GetAlarmeDepuisS() const { return HasAuthority() ? AlarmeDepuisS : SonnerieDepuisS; }
 	/** Le lieu a-t-il une alarme qui sonne quand on force (colonne alarme de Lieux.csv) */
 	bool ASonAlarme() const { return Pose.Ligne.alarme != 0; }
 
@@ -105,12 +105,13 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_NomLieu)
 	FName NomLieu;
 
-	/** Début de l'alarme (temps du serveur), −1 sinon */
-	UPROPERTY(Replicated)
+	/** Début de l'alarme, muette ou non (temps du serveur), −1 sinon ; serveur seulement */
 	double AlarmeDepuisS = -1.0;
-
-	/** Alarme muette (bouton de l'employé, alarme silencieuse) : ni son ni lampe */
+	/** La même, envoyée à tous, seulement si elle sonne : la machine d'un voleur ne sait rien d'une alarme muette */
 	UPROPERTY(Replicated)
+	double SonnerieDepuisS = -1.0;
+
+	/** Alarme muette (bouton de l'employé, alarme silencieuse) : ni son ni lampe ; serveur seulement */
 	bool bAlarmeMuette = false;
 
 	/** Fin de la recharge de la visite en cours (temps du serveur), −1 hors visite */

@@ -258,7 +258,7 @@ void UHotPointOuie::Deinitialize()
 	Super::Deinitialize();
 }
 
-int32 UHotPointOuie::ServeurBruit(FName Nom, const FVector& Lieu, AActor* Auteur)
+int32 UHotPointOuie::ServeurBruit(FName Nom, const FVector& Lieu, AActor* Auteur, float PorteeCm)
 {
 	UWorld* W = GetWorld();
 	const HotPointSens::FSon* S = HotPointSens::Son(Nom);
@@ -267,6 +267,9 @@ int32 UHotPointOuie::ServeurBruit(FName Nom, const FVector& Lieu, AActor* Auteur
 	double& Dernier = Derniers.FindOrAdd({ Auteur, Nom }, -1000.0);
 	if (T - Dernier < S->RepetitionS) { return 0; }
 	Dernier = T;
+	HotPointSens::FSon Regle = *S;
+	if (PorteeCm > 0.f) { Regle.PorteeCm = PorteeCm; }
+	S = &Regle;
 	int32 N = 0;
 	bool bPolicier = false;
 	for (FConstPlayerControllerIterator It = W->GetPlayerControllerIterator(); It; ++It)
@@ -344,7 +347,7 @@ void UHotPointOuie::SurCrime(const FHotPointCrime& Crime)
 	else if (Crime.Type == EHotPointTypeCrime::Alarme)
 	{
 		ServeurBruit(TEXT("ALARME"), Ou, Crime.Auteur);
-		if (Crime.Acte == TEXT("CAMBRIOLAGE")) { ServeurBruit(TEXT("PORTE_FORCEE"), Ou, Crime.Auteur); }
+		if (Crime.Acte == TEXT("CAMBRIOLAGE") && !Crime.bSurSerrure) { ServeurBruit(TEXT("PORTE_FORCEE"), Ou, Crime.Auteur); }
 	}
 }
 

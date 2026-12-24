@@ -352,7 +352,7 @@ void UHotPointPriseGilet::TickLocal(float DeltaTime)
 		float Mieux = TNumericLimits<float>::Max();
 		for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
 		{
-			if (*It == Moi || !Verifier(LireCas(Moi, *It), L, 0.f).IsEmpty())
+			if (*It == Moi || FVector::DistSquared(It->GetActorLocation(), Moi->GetActorLocation()) > FMath::Square(1000.0) || !Verifier(LireCas(Moi, *It), L, 0.f).IsEmpty())
 			{
 				continue;
 			}

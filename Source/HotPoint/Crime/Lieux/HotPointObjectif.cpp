@@ -2,6 +2,7 @@
 
 #include "Crime/Lieux/HotPointObjectif.h"
 
+#include "Acces/HotPointSerrures.h"
 #include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -15,20 +16,6 @@
 #include "Data/HotPointLieuxGeometrie.h"
 #include "Data/HotPointTablesLieux.h"
 #include "Player/HotPointPersonnage.h"
-
-namespace
-{
-	/** Une durée pour le message : « 6 », « 1,5 » (virgule française) */
-	FString TexteDureeFouille(float DureeS)
-	{
-		const float Arrondi = FMath::RoundToFloat(DureeS);
-		if (FMath::IsNearlyEqual(DureeS, Arrondi, 0.05f))
-		{
-			return FString::Printf(TEXT("%d"), FMath::RoundToInt(DureeS));
-		}
-		return FString::Printf(TEXT("%.1f"), DureeS).Replace(TEXT("."), TEXT(","));
-	}
-}
 
 AHotPointObjectif::AHotPointObjectif()
 {
@@ -96,6 +83,32 @@ void AHotPointObjectif::Initialiser(AHotPointLieu* InLieu, FName InTypeObjectif)
 	Etat = EHotPointEtatObjectif::Plein;
 }
 
+const HotPointSerrures::FSerrure* AHotPointObjectif::GetSerrure() const
+{
+	return Lieu && Lieu->EstPoseConnue() ? HotPointSerrures::DuPoint(Lieu->GetPose().Ligne.type, TypeObjectif) : nullptr;
+}
+
+HotPointSerrures::FFacon AHotPointObjectif::FaconPour(const APawn* Acteur, bool bForte) const
+{
+	HotPointSerrures::FFacon F;
+	const HotPointSerrures::FSerrure* S = GetSerrure();
+	if (!S)
+	{
+		// sans serrure : crocheter ou forcer, aux durées du lieu
+		F.Methode = HotPointSerrures::Methode(bForte ? TEXT("FORCER") : TEXT("CROCHETER"));
+		F.DureeS = Lieu->DureeFouille(bForte);
+		return F;
+	}
+	F = HotPointSerrures::Choisir(*S, Acteur, bForte);
+	const FHotPointLigneLieu& L = Lieu->GetPose().Ligne;
+	const float DuLieu = bForte ? L.fouille_rapide_s : L.fouille_discrete_s;
+	if (F.Methode && F.Methode->Objets.IsEmpty() && DuLieu > 0.f)
+	{
+		F.DureeS = DuLieu;
+	}
+	return F;
+}
+
 FHotPointInfoInteraction AHotPointObjectif::DonnerInfoInteraction(const APawn* Acteur) const
 {
 	FHotPointInfoInteraction Info;
@@ -115,13 +128,13 @@ FHotPointInfoInteraction AHotPointObjectif::DonnerInfoInteraction(const APawn* A
 		return Info;
 	}
 
-	Info.bDisponible = true;
-	const float Crocheter = Lieu->DureeFouille(false);
-	const float Forcer = Lieu->DureeFouille(true);
-	Info.Message = FText::FromString(FString::Printf(TEXT("E — Crocheter (%s s)\nMaj + E — Forcer (%s s%s)"),
-		*TexteDureeFouille(Crocheter), *TexteDureeFouille(Forcer), Lieu->ASonAlarme() ? TEXT(", alarme") : TEXT("")));
+	const HotPointSerrures::FFacon Calme = FaconPour(Acteur, false);
+	const HotPointSerrures::FFacon Forte = FaconPour(Acteur, true);
+	const HotPointSerrures::FFacon& Choix = HotPointActeur::ForcageDemande(Acteur) ? Forte : Calme;
+	Info.Message = FText::FromString(HotPointSerrures::Invite(Calme, Forte, Lieu->ASonAlarme()));
+	Info.bDisponible = Occupant == Acteur || Choix.Methode != nullptr;
 	// pendant sa fouille, le bandit garde la durée choisie au début ; avant, Maj tenue (vue par le serveur) choisit le forçage
-	Info.DureeMaintienS = (Occupant == Acteur) ? DureeMaintienS : (HotPointActeur::ForcageDemande(Acteur) ? Forcer : Crocheter);
+	Info.DureeMaintienS = (Occupant == Acteur) ? DureeMaintienS : Choix.DureeS;
 	return Info;
 }
 
@@ -148,10 +161,20 @@ void AHotPointObjectif::DebutMaintien(APawn* Acteur)
 
 	// le personnage a posé sa cible : EstForcageDemande() rend maintenant le choix vu par le serveur à la demande
 	const bool bForce = HotPointActeur::ForcageDemande(Acteur);
+	const HotPointSerrures::FFacon Facon = FaconPour(Acteur, bForce);
+	if (!Facon.Methode)
+	{
+		return;
+	}
 	ChangerObjectif();
 	Occupant = Acteur;
 	bForceEnCours = bForce;
-	DureeMaintienS = Lieu->DureeFouille(bForce);
+	DureeMaintienS = Facon.DureeS;
+	Methode = Facon.Methode->Nom;
+	if (GetSerrure())
+	{
+		HotPointSerrures::ServeurDebut(*Facon.Methode, Acteur, GetActorLocation());
+	}
 	const AGameStateBase* EtatPartie = GetWorld() ? GetWorld()->GetGameState() : nullptr;
 	DebutMaintienS = EtatPartie ? EtatPartie->GetServerWorldTimeSeconds() : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
 	Lieu->SurDebutFouille(this, Acteur, bForce);
@@ -176,6 +199,11 @@ void AHotPointObjectif::FinMaintien(APawn* Acteur, bool bTermine)
 	{
 		Lieu->SurFouilleCoupee(this, Acteur, bForceEnCours);
 	}
+	if (const HotPointSerrures::FMethode* M = GetSerrure() ? HotPointSerrures::Methode(Methode) : nullptr)
+	{
+		HotPointSerrures::ServeurFin(*M, Acteur, GetActorLocation(), bTermine);
+	}
+	Methode = NAME_None;
 	ChangerObjectif();
 	Occupant = nullptr;
 	bForceEnCours = false;

@@ -27,7 +27,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "HotPoint")
 	float SensOuverture = 1.f;
 
+	/** T48 : sa serrure (Name de Data/Acces/Serrures.csv) ; vide : elle s'ouvre sans rien, comme avant */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "HotPoint")
+	FName Serrure;
+
 	bool EstOuverte() const { return bOuverte; }
+	/** Fermée à clé : ouverte une fois, elle le reste pour tout le monde jusqu'à la fin de la partie */
+	bool EstVerrouillee() const { return !Serrure.IsNone() && !bDeverrouillee; }
+	APawn* GetOccupant() const { return Occupant; }
 
 	/** Angle actuel du battant, en degrés (0 = fermée) */
 	float GetAngleActuel() const { return AngleActuel; }
@@ -35,6 +42,8 @@ public:
 	//~ Begin IHotPointInteractif interface
 	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Acteur) const override;
 	virtual void Interagir(APawn* Acteur) override;
+	virtual void DebutMaintien(APawn* Acteur) override;
+	virtual void FinMaintien(APawn* Acteur, bool bTermine) override;
 	//~ End IHotPointInteractif interface
 
 	//~ Begin AActor interface
@@ -52,6 +61,19 @@ private:
 
 	UPROPERTY(Replicated)
 	bool bOuverte = false;
+
+	UPROPERTY(Replicated)
+	bool bDeverrouillee = false;
+
+	/** Celui qui travaille sa serrure : un seul à la fois */
+	UPROPERTY(Replicated)
+	TObjectPtr<APawn> Occupant;
+
+	UPROPERTY(Replicated)
+	float DureeEnCoursS = 0.f;
+
+	/** Serveur : la façon en cours */
+	FName Methode;
 
 	float AngleActuel = 0.f;
 	float AngleOuvert = 100.f;

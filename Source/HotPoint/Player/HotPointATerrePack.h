@@ -46,6 +46,8 @@ struct FHotPointCasReleve
 	bool bCibleMorte = false;
 	/** Un autre que ce sauveteur fait déjà un geste sur ce corps */
 	bool bCibleTenueParUnAutre = false;
+	/** Une cloison entre les deux */
+	bool bMur = false;
 	float DistanceCm = 0.f;
 };
 
@@ -127,6 +129,8 @@ struct FHotPointCasCorps
 	bool bCiblePlaquee = false;
 	bool bCibleProtegee = false;
 	bool bCibleEnVoiture = false;
+	/** Une cloison entre les deux */
+	bool bMur = false;
 	float DistanceCm = 0.f;
 };
 

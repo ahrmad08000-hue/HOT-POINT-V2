@@ -690,7 +690,7 @@ static FHotPointT06aReseauEtape HotPointT06aReseauSansEcart()
 		for (const AHotPointLieu* L : E.Lieux()->GetLieux())
 		{
 			const AHotPointLieu* LC = E.CopieC(L);
-			Ecarts += (!LC || LC->AlarmeSonne() != L->AlarmeSonne() || LC->EstAlarmeMuette() != L->EstAlarmeMuette() || LC->EstEnVisite() != L->EstEnVisite()
+			Ecarts += (!LC || LC->AlarmeSonne() != (L->AlarmeSonne() && !L->EstAlarmeMuette()) || LC->EstEnVisite() != L->EstEnVisite()
 				|| LC->GetRechargeFinS() != L->GetRechargeFinS()) ? 1 : 0;
 			for (const AHotPointObjectif* P : L->GetObjectifs())
 			{

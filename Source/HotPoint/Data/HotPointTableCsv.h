@@ -33,6 +33,9 @@ public:
 	/** Copie la ligne dans `Sortie` (une structure du même type) ; renvoie faux, en l'écrivant dans le journal, si elle manque */
 	bool TrouverLigne(FName NomLigne, void* Sortie);
 
+	/** Un essai vient de réécrire un CSV lui-même : toutes les tables regardent leur fichier à la lecture suivante */
+	static void ToutRelire() { ++Generation; }
+
 	/** Écrit la ligne dans le CSV (les autres lignes et colonnes ne bougent pas), puis, dans l'éditeur, met la table livrée à jour */
 	bool EnregistrerLigne(FName NomLigne, const void* Ligne, FString& Erreur);
 
@@ -42,6 +45,8 @@ public:
 #endif
 
 private:
+	static inline int32 Generation = 0;
+	int32 GenerationLue = 0;
 	const TCHAR* CheminAsset;
 	const TCHAR* FichierCsv;
 	UScriptStruct* (*DonnerStructure)();
@@ -51,5 +56,7 @@ private:
 	FDateTime HorodatageCsv = FDateTime::MinValue();
 	/** La taille compte aussi : deux écritures dans le même instant ont la même date mais rarement la même taille */
 	int64 TailleCsv = -1;
+	/** Le fichier est regardé au plus une fois par seconde : ces tables se lisent à chaque image */
+	double ProchainControleS = 0.0;
 #endif
 };

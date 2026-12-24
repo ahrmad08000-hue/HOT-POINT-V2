@@ -11,6 +11,7 @@
 #include "HotPointObjectif.generated.h"
 
 class AHotPointLieu;
+namespace HotPointSerrures { struct FFacon; struct FSerrure; }
 class UBoxComponent;
 class UStaticMeshComponent;
 
@@ -52,12 +53,18 @@ public:
 	FName GetTypeObjectif() const { return TypeObjectif; }
 	AHotPointLieu* GetLieu() const { return Lieu; }
 	const TArray<FHotPointObjetTire>& GetReste() const { return Reste; }
+	/** T48 : la serrure de ce point (Data/Acces/Serrures.csv) ; nulle : il s'ouvre comme avant (une caisse) */
+	const HotPointSerrures::FSerrure* GetSerrure() const;
+	FName GetMethode() const { return Methode; }
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
+	/** La façon que ce joueur emploierait ici (une durée écrite pour ce lieu précis dans Lieux.csv l'emporte) */
+	HotPointSerrures::FFacon FaconPour(const APawn* Acteur, bool bForte) const;
+
 	/** Un changement d'état : réveil réseau (le moteur envoie, puis le point se rendort) */
 	void ChangerObjectif();
 
@@ -89,6 +96,9 @@ private:
 
 	UPROPERTY(Replicated)
 	float DureeMaintienS = 0.f;
+
+	/** Serveur : la façon en cours sur la serrure (Data/Acces/Methodes.csv) */
+	FName Methode;
 
 	/** Serveur : ce qui reste dans un point entamé */
 	TArray<FHotPointObjetTire> Reste;

@@ -178,6 +178,9 @@ public:
 	/** Son grade de policier en ce moment (1 : Gardien … 7) : celui de son niveau, moins ce qu'un rapport de bavure lui a retiré */
 	int32 GetGrade() const { return Grade; }
 	bool GradeSuspendu() const { return GradesPerdus > 0; }
+	uint8 GetGradesPerdus() const { return GradesPerdus; }
+	/** Serveur : revenu d'une coupure : se déconnecter n'efface pas un rapport de bavure */
+	void ServeurReprendreGradesPerdus(uint8 Perdus) { GradesPerdus = Perdus; ServeurActualiserGrade(); }
 	/** Son grade ouvre-t-il cet objet, ce pouvoir, cette part de l'armoire (Data/Grades.csv) ? Sinon la raison, lisible */
 	bool GradeOuvre(FName Quoi, FString* Raison = nullptr) const;
 
@@ -288,6 +291,7 @@ private:
 	uint8 GradesPerdus = 0;
 	/** T31 : au moins une bavure dans cette partie (serveur) */
 	bool bBavureEnJeu = false;
+	double DernierTitreS = 0.0;
 	UPROPERTY(Replicated, SaveGame)
 	int64 DollarsExtraits = 0;
 	UPROPERTY(Replicated, SaveGame)

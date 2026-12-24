@@ -120,6 +120,9 @@ private:
 	bool bLunetteFPS = false;
 	TWeakObjectPtr<APlayerController> LunetteChezFPS;
 	TWeakObjectPtr<AActor> ObjetCacheFPS;
+	/** Son corps n'est pas dessiné chez lui : dans la lunette, ou la caméra collée à lui (distance de l'œil à la caméra, cm) */
+	bool bCorpsCacheFPS = false;
+	float ReculCameraFPS = 300.f;
 	UPROPERTY(Transient)
 	TMap<FName, TObjectPtr<class USoundBase>> SonsTirFPS;
 	UPROPERTY(Transient)

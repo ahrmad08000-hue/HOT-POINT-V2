@@ -1,6 +1,7 @@
 // Le composant d'arrestation d'un personnage : voir HotPointArrestation.h
 
 #include "Prison/HotPointArrestation.h"
+#include "Player/HotPointJoueurPack.h"
 #include "Prison/HotPointBlessure.h"
 // S4 scène de crime : son code n'est pas encore enregistré sur la branche (11/11) : le branchement n'existe que s'il est là
 #if __has_include("Crime/HotPointIndices.h")
@@ -428,7 +429,8 @@ bool UHotPointArrestation::ServeurPlaquerAvec(AActor* Policier, double TempsVue,
 	const double RembobinageMax = HotPointTablesJeu::TrouverTir(Tir) ? Tir.rembobinage_max_s : ArrRembobinageParDefautS;
 	const double Instant = FMath::Clamp(TempsVue, Maintenant - RembobinageMax, Maintenant);
 	const UHotPointArmes* Historique = Cible->FindComponentByClass<UHotPointArmes>();
-	const FVector PositionVue = Historique ? Historique->PositionA(Instant) : Cible->GetActorLocation();
+	const UHotPointTirPack* HistoriquePack = Cible->FindComponentByClass<UHotPointTirPack>();
+	const FVector PositionVue = Historique ? Historique->PositionA(Instant) : HistoriquePack ? HistoriquePack->PositionA(Instant) : Cible->GetActorLocation();
 	const float Distance = static_cast<float>(FVector::Dist(Policier->GetActorLocation(), PositionVue));
 	const float Portee = PorteeCm > 0.f ? PorteeCm : L.plaquage_portee_m * 100.f;
 	const float AuSol = AuSolS > 0.f ? AuSolS : L.plaquage_au_sol_s;

@@ -1,4 +1,5 @@
 #include "Progression/HotPointProgression.h"
+#include "Carriere/HotPointCarriere.h"
 
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -252,6 +253,7 @@ void UHotPointProgressionPartie::Initialize(FSubsystemCollectionBase& Collection
 			FReleve R;
 			if (Releves.RemoveAndCopyValue(J, R))
 			{
+				if (const UHotPointCarriere* C = UHotPointCarriere::De(J)) { R.GradesPerdus = C->GetGradesPerdus(); }
 				RelevesAbsents.Add(A.Identite, MoveTemp(R));
 			}
 			TWeakObjectPtr<AHotPointProgressionJoueur> C;
@@ -265,6 +267,7 @@ void UHotPointProgressionPartie::Initialize(FSubsystemCollectionBase& Collection
 			FReleve R;
 			if (RelevesAbsents.RemoveAndCopyValue(A.Identite, R))
 			{
+				if (UHotPointCarriere* C = UHotPointCarriere::De(J)) { C->ServeurReprendreGradesPerdus(R.GradesPerdus); }
 				Releves.Add(J, MoveTemp(R));
 			}
 		});

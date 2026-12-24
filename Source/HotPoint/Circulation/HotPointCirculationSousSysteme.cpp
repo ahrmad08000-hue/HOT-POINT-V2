@@ -1,6 +1,7 @@
 // TM4 — circulation civile : le sous-système du monde (voir l'en-tête).
 
 #include "Circulation/HotPointCirculationSousSysteme.h"
+#include "Player/HotPointActeur.h"
 
 #include "Circulation/HotPointFeuxCirculation.h"
 #include "Circulation/HotPointVoitureCirculation.h"
@@ -608,7 +609,7 @@ void UHotPointCirculationSousSysteme::ListerObstacles(TArray<FHotPointCircObstac
 		O.DemiLongueur = static_cast<float>(V->DemiBoiteCm.X);
 		O.DemiLargeur = static_cast<float>(V->DemiBoiteCm.Y);
 		O.bUrgence = EstUrgence(V);
-		O.bVoitureJoueur = V->GetConducteur() != nullptr || V->GetTableau().bPiloteAuto;
+		O.bVoitureJoueur = HotPointActeur::Conducteur(V) != nullptr || V->GetTableau().bPiloteAuto;
 		Obstacles.Add(O);
 	}
 	for (TActorIterator<ACharacter> It(W); It; ++It)

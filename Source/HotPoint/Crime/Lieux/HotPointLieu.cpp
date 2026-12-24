@@ -76,8 +76,7 @@ void AHotPointLieu::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHotPointLieu, NomLieu);
-	DOREPLIFETIME(AHotPointLieu, AlarmeDepuisS);
-	DOREPLIFETIME(AHotPointLieu, bAlarmeMuette);
+	DOREPLIFETIME(AHotPointLieu, SonnerieDepuisS);
 	DOREPLIFETIME(AHotPointLieu, RechargeFinS);
 	DOREPLIFETIME(AHotPointLieu, bVisiteOuverte);
 }
@@ -465,6 +464,7 @@ void AHotPointLieu::DiffuserCrimeLieu(EHotPointTypeCrime Type, APawn* Auteur, FN
 	Crime.ValeurButin = ValeurButin;
 	Crime.Acte = Acte;
 	Crime.NomLieu = NomLieu;
+	Crime.bSurSerrure = Objectifs.ContainsByPredicate([Auteur](const AHotPointObjectif* O) { return IsValid(O) && Auteur && O->GetOccupant() == Auteur && O->GetSerrure(); });
 	// le lieu reçoit aussi ses propres crimes (OnCrime) : il les a déjà comptés
 	TGuardValue<bool> Garde(bDiffusionEnCours, true);
 	Evenements->DiffuserCrime(Crime);
@@ -530,13 +530,14 @@ void AHotPointLieu::DemarrerAlarmeLieu(bool bMuette)
 		bAlarmeMuette = false;
 	}
 	AlarmeDepuisS = TempsServeurLieu();
+	SonnerieDepuisS = bAlarmeMuette ? -1.0 : AlarmeDepuisS;
 	GetWorldTimerManager().SetTimer(MinuterieAlarme, this, &AHotPointLieu::FinirAlarmeLieu, FMath::Max(0.1f, Reglages.alarme_duree_s), false);
 }
 
 void AHotPointLieu::FinirAlarmeLieu()
 {
 	ChangerLieu();
-	AlarmeDepuisS = -1.0;
+	AlarmeDepuisS = SonnerieDepuisS = -1.0;
 	bAlarmeMuette = false;
 	GetWorldTimerManager().ClearTimer(MinuterieAlarme);
 }

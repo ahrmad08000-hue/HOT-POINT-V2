@@ -139,6 +139,8 @@ private:
 		int32 MortsApresTerre = 0;
 		bool bInactif = false;
 		int64 XpCarriere = 0;
+		/** Rangé pendant une absence seulement (UHotPointCarriere le tient sinon) */
+		uint8 GradesPerdus = 0;
 		float EnJeuDepuis = -1.f;
 		float SecondesVivant = 0.f;
 		TMap<TWeakObjectPtr<APlayerState>, int32> ArrestationsPar; // policier : voleur → arrestations comptées

@@ -1,6 +1,10 @@
 #include "Player/HotPointActeur.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Engine/World.h"
 
+#include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
+#include "GameFramework/Character.h"
 #include "Data/HotPointTablesJeu.h"
 #include "Player/HotPointATerrePack.h"
 #include "Player/HotPointJoueurFPS.h"
@@ -25,6 +29,49 @@ bool HotPointActeur::EnVoiture(const APawn* Acteur)
 {
 	if (const AHotPointPersonnage* P = Cast<AHotPointPersonnage>(Acteur)) { return P->EstEnVoiture(); }
 	return UHotPointPackJoueur::VoitureDe(Acteur) != nullptr;
+}
+
+APawn* HotPointActeur::Conducteur(const AHotPointVoiture* Voiture)
+{
+	if (!Voiture) { return nullptr; }
+	if (APawn* P = Voiture->GetConducteur()) { return P; }
+	return UHotPointPackJoueur::JoueurAuVolant(Voiture);
+}
+
+bool HotPointActeur::Voit(const APawn* Acteur, const AActor* Chose, bool bLarge)
+{
+	const UWorld* Monde = Acteur ? Acteur->GetWorld() : nullptr;
+	// un corps : sa capsule ; ses maillages (arme, sac) débordent d'un mètre et passeraient à travers un mur
+	const ACharacter* Corps = Cast<ACharacter>(Chose);
+	// (prise debout et droite : ses bornes grossissent de 40 % quand le corps tourne et avalaient une cloison entre deux personnes)
+	const UCapsuleComponent* Capsule = Corps ? Corps->GetCapsuleComponent() : nullptr;
+	const float R = Capsule ? Capsule->GetScaledCapsuleRadius() : 0.f;
+	const FBox B = Capsule ? FBox::BuildAABB(Capsule->GetComponentLocation(), FVector(R, R, Capsule->GetScaledCapsuleHalfHeight())) : Boite(Chose);
+	const double Marge = Capsule ? 0.0 : 12.0;
+	if (!Monde || !B.IsValid) { return false; }
+	const FVector Oeil = Acteur->GetPawnViewLocation();
+	const FVector Centre = B.GetCenter();
+	const FVector Points[] = { B.GetClosestPointTo(Oeil), Centre, FVector(Centre.X, Centre.Y, B.Max.Z - 2.0) };
+	if (FVector::DistSquared(Oeil, Points[0]) <= FMath::Square(20.0)) { return true; }
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(HotPointVoit), false, Acteur);
+	Q.AddIgnoredActor(Chose);
+	TArray<AActor*> Portes; // l'arme tenue devant les yeux ne cache rien
+	Acteur->GetAttachedActors(Portes, true, true);
+	Q.AddIgnoredActors(Portes);
+	const FVector Cote = FVector::CrossProduct(FVector::UpVector, (Centre - Oeil).GetSafeNormal2D()) * 30.0;
+	for (int32 K = 0; K < (bLarge ? 3 : 1); ++K)
+	{
+		const FVector De = Oeil + Cote * (K == 1 ? 1.0 : K == 2 ? -1.0 : 0.0);
+		// l'œil décalé ne passe pas de l'autre côté d'une cloison
+		if (K > 0 && Monde->LineTraceTestByChannel(Oeil, De, ECC_Visibility, Q)) { continue; }
+		for (const FVector& Vers : Points)
+		{
+			// le décor de la carte posé au même endroit (la coque d'un distributeur) est la chose elle-même, pas un mur devant elle
+			FHitResult Mur;
+			if (!Monde->LineTraceSingleByChannel(Mur, De, Vers, ECC_Visibility, Q) || B.ExpandBy(Marge).IsInside(Mur.ImpactPoint)) { return true; }
+		}
+	}
+	return false;
 }
 
 bool HotPointActeur::Neutralise(const APawn* Acteur)

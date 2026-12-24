@@ -981,6 +981,8 @@ public:
 	 */
 	void AvancerRetours(float DeltaTime);
 	TMap<TWeakObjectPtr<APawn>, float> RetoursHorsPartie;
+	/** Revenus depuis peu : aucun dégât tant que UHotPointReapparitionPartie::EstProtege (voleur 5 s, policier 10 s, ou son premier tir) */
+	TArray<TWeakObjectPtr<APawn>> Proteges;
 	/** 02.2 : l'abonnement à OnReapparition des règles de partie (pris une fois, au premier joueur posé) */
 	FDelegateHandle HReapparition;
 	FDelegateHandle HConfirmation;

@@ -62,6 +62,8 @@ private:
 	double AppuiS = -1.0;
 	float AppuiDureeS = 0.f;
 	bool bToucheE = false;
+	/** Son choix (calme ou Maj) au moment où il a appuyé : relâcher Maj ne change pas ce qu'il est en train de faire */
+	bool bAppuiForce = false;
 	bool bSigne = false;
 	bool bVisePourTest = false;
 
@@ -69,6 +71,5 @@ private:
 	TWeakObjectPtr<AActor> Tenue;
 	double DebutS = 0.0;
 	float DureeS = 0.f;
-	float SanteDebut = 0.f;
 	bool bForcage = false;
 };

@@ -152,6 +152,9 @@ public:
 	/** Une intention : le serveur vérifie tout et répond par Message */
 	UFUNCTION(Server, Reliable)
 	void ServerDemander(EHotPointDemandeLobby Quoi, FName Article, int32 Nombre, APlayerState* Joueur);
+	/** Serveur : au plus 20 demandes par seconde, chacune peut écrire le profil sur le disque */
+	double FenetreDemandesS = 0.0;
+	int32 DemandesDansFenetre = 0;
 
 	UPROPERTY(Replicated)
 	TObjectPtr<APlayerState> EtatJoueur;

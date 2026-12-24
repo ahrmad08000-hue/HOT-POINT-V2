@@ -320,7 +320,14 @@ void UHotPointCarriere::DemanderTitre(FName Nom) { if (EstServeur()) { ServeurPo
 void UHotPointCarriere::DemanderRembourser(int32 Dollars) { if (EstServeur()) { ServeurRembourser(Dollars); } else { RpcRembourser(Dollars); } }
 void UHotPointCarriere::DemanderPartir() { if (EstServeur()) { ServeurPartirEtRevenir(); } else { RpcPartir(); } }
 void UHotPointCarriere::RpcSignature_Implementation(FName Nom) { ServeurChoisirSignature(Nom); }
-void UHotPointCarriere::RpcTitre_Implementation(FName Nom) { ServeurPorterTitre(Nom); }
+void UHotPointCarriere::RpcTitre_Implementation(FName Nom)
+{
+	// chaque titre porté écrit le profil sur le disque du serveur
+	const double T = FPlatformTime::Seconds();
+	if (T - DernierTitreS < 0.2) { return; }
+	DernierTitreS = T;
+	ServeurPorterTitre(Nom);
+}
 void UHotPointCarriere::RpcRembourser_Implementation(int32 Dollars) { ServeurRembourser(Dollars); }
 void UHotPointCarriere::RpcPartir_Implementation() { ServeurPartirEtRevenir(); }
 

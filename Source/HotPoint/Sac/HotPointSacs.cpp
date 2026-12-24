@@ -1,6 +1,7 @@
 // Le sous-système des sacs : voir HotPointSacs.h
 
 #include "Sac/HotPointSacs.h"
+#include "Player/HotPointActeur.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
 #include "Crime/Lieux/HotPointLieux.h"
@@ -321,7 +322,7 @@ void UHotPointSacs::ServeurArreteParMilitaires(const APlayerState* Etat, APawn* 
 	APawn* Pion = Joueur;
 	if (const AHotPointVoiture* Voiture = Cast<AHotPointVoiture>(Joueur))
 	{
-		Pion = Voiture->GetConducteur();
+		Pion = HotPointActeur::Conducteur(Voiture);
 	}
 	if (!Etat && Pion)
 	{

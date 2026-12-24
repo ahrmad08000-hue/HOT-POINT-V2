@@ -484,11 +484,21 @@ void AHotPointVoitureCirculation::DetecterChocLocal()
 	const FVector Centre = GetActorLocation();
 	const FVector MonAvant = GetActorForwardVector();
 	const FVector MaVitesse = MonAvant * Etat.V;
-	for (TActorIterator<AHotPointVoiture> It(W); It; ++It)
+	// la voiture de ce joueur (prédite, ou conduite ici) : celle qui est en avance sur le serveur ; cherchée une fois par image pour toutes
+	static TArray<TWeakObjectPtr<const AHotPointVoiture>> Miennes;
+	static TWeakObjectPtr<const UWorld> DeMonde;
+	static uint64 Image = 0;
+	if (Image != GFrameCounter || DeMonde.Get() != W)
 	{
-		const AHotPointVoiture* V = *It;
-		// la voiture de ce joueur (prédite, ou conduite ici) : celle qui est en avance sur le serveur
-		if (!(V->EstPredite() || V->IsLocallyControlled()) || FVector::Dist(V->GetActorLocation(), Centre) > 2500.f)
+		Image = GFrameCounter;
+		DeMonde = W;
+		Miennes.Reset();
+		for (TActorIterator<AHotPointVoiture> It(W); It; ++It) { if (It->EstPredite() || It->IsLocallyControlled()) { Miennes.Add(*It); } }
+	}
+	for (const TWeakObjectPtr<const AHotPointVoiture>& X : Miennes)
+	{
+		const AHotPointVoiture* V = X.Get();
+		if (!V || FVector::Dist(V->GetActorLocation(), Centre) > 2500.f)
 		{
 			continue;
 		}

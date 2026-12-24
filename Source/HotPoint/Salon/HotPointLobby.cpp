@@ -120,6 +120,9 @@ AHotPointLobbyJoueur* AHotPointLobbyJoueur::Local(const UWorld* Monde)
 
 void AHotPointLobbyJoueur::ServerDemander_Implementation(EHotPointDemandeLobby Quoi, FName Article, int32 Nombre, APlayerState* Joueur)
 {
+	const double T = FPlatformTime::Seconds();
+	if (T - FenetreDemandesS > 1.0) { FenetreDemandesS = T; DemandesDansFenetre = 0; }
+	if (++DemandesDansFenetre > 20) { return; }
 	if (UHotPointLobby* L = UHotPointLobby::Get(this))
 	{
 		L->ServeurDemander(EtatJoueur, Quoi, Article, Nombre, Joueur);

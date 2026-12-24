@@ -54,7 +54,7 @@ namespace HotPointTablesJeu
 	// ---- Chaleur ----
 
 	/** Les 4 paliers, du premier au dernier */
-	TArray<FHotPointLignePalierChaleur> Paliers();
+	const TArray<FHotPointLignePalierChaleur>& Paliers();
 
 	/** Le palier d'une chaleur de 0 à 100 ; renvoie faux pour 0 (pas de chaleur, pas de palier) */
 	bool TrouverPalier(float Chaleur, FHotPointLignePalierChaleur& LigneOut);

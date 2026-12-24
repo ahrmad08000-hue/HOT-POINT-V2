@@ -51,6 +51,7 @@ bool UHotPointMains::ForcageDemande() const
 	const APawn* P = Pion();
 	// sur le serveur, la réponse vient de la demande reçue
 	if (!P || Tenue.IsValid() || !P->IsLocallyControlled()) { return bForcage; }
+	if (AppuiS >= 0.0) { return bAppuiForce; }
 	const APlayerController* PC = Cast<APlayerController>(P->GetController());
 	return bForcage || (PC && PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir"))));
 }
@@ -88,8 +89,6 @@ AActor* UHotPointMains::ChercherCible() const
 	double MieuxCos = -1.0;
 	double MieuxD = 0.0;
 	TSet<AActor*> Vus;
-	TArray<AActor*> Portes;
-	P->GetAttachedActors(Portes, true, true);
 	for (const FOverlapResult& V : Voisins)
 	{
 		AActor* A = V.GetActor();
@@ -112,19 +111,7 @@ AActor* UHotPointMains::ChercherCible() const
 		// à égalité, la plus proche
 		if (Cos < Cone || Cos < MieuxCos || (Cos == MieuxCos && D >= MieuxD)) { continue; }
 		// un mur entre les yeux et la chose : on ne la voit pas ; un comptoir n'en cache que le bas
-		FCollisionQueryParams Vue(SCENE_QUERY_STAT(MainsEVue), false, P);
-		Vue.AddIgnoredActor(A);
-		Vue.AddIgnoredActors(Portes); // l'arme tenue devant les yeux ne cache rien
-		const FVector Centre = B.GetCenter();
-		const FVector Vus3[] = { Point, Centre, FVector(Centre.X, Centre.Y, B.Max.Z - 2.0) };
-		bool bVue = D <= 20.0;
-		FHitResult Mur;
-		for (int32 K = 0; K < 3 && !bVue; ++K)
-		{
-			// le décor de la carte posé au même endroit (la coque d'un distributeur) est la chose elle-même, pas un mur devant elle
-			bVue = !GetWorld()->LineTraceSingleByChannel(Mur, Oeil, Vus3[K], ECC_Visibility, Vue) || B.ExpandBy(12.0).IsInside(Mur.ImpactPoint);
-		}
-		if (!bVue) { continue; }
+		if (!HotPointActeur::Voit(P, A, false)) { continue; }
 		MieuxD = D;
 		Mieux = A;
 		MieuxCos = Cos;
@@ -138,11 +125,14 @@ void UHotPointMains::Appuyer(bool bForcer)
 {
 	const IHotPointInteractif* I = Cast<IHotPointInteractif>(Cible.Get());
 	if (!Libre() || !I) { return; }
+	// Maj est aussi la touche pour courir : on ne force pas en courant (même règle que le serveur)
+	bForcer &= Pion()->GetVelocity().Size2D() <= HotPointMainsPrive::Ligne().vitesse_marche_cm_s + 10.f;
 	TGuardValue<bool> Garde(bForcage, bForcer);
 	const FHotPointInfoInteraction Info = I->DonnerInfoInteraction(Pion());
 	if (!Info.bDisponible) { return; }
 	AppuiS = GetWorld()->GetTimeSeconds();
 	AppuiDureeS = Info.DureeMaintienS;
+	bAppuiForce = bForcer;
 	ServeurDebut(Cible.Get(), bForcer);
 }
 
@@ -180,7 +170,7 @@ void UHotPointMains::AvancerLocal(float Delta)
 		if (bNouveau) { Appuyer(PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir")))); }
 		else if (bLache) { Lacher(); }
 		const FHotPointInfoInteraction Info = I->DonnerInfoInteraction(Pion());
-		if (!Info.bDisponible) { AppuiS = -1.0; }
+		if (!Info.bDisponible) { Lacher(); }
 		if (!Info.bDisponible && Info.Message.IsEmpty()) { Cible.Reset(); return; }
 		Invite = Info.Message.ToString();
 		if (AppuiS >= 0.0 && AppuiDureeS > 0.f) { InviteAvancee = FMath::Clamp(static_cast<float>(GetWorld()->GetTimeSeconds() - AppuiS) / AppuiDureeS, 0.f, 1.f); }
@@ -219,7 +209,8 @@ void UHotPointMains::ServeurDebut_Implementation(AActor* Sur, bool bForcer)
 	// on ne force pas une serrure en courant
 	bForcage = bForcer && P->GetVelocity().Size2D() <= HotPointMainsPrive::Ligne().vitesse_marche_cm_s + 10.f;
 	const FHotPointInfoInteraction Info = I->DonnerInfoInteraction(P);
-	if (!Info.bDisponible) { bForcage = false; return; }
+	// la distance ne suffit pas : une cloison entre ses mains et la chose arrête aussi
+	if (!Info.bDisponible || !HotPointActeur::Voit(P, Sur, true)) { bForcage = false; return; }
 	if (Info.DureeMaintienS <= 0.f)
 	{
 		I->Interagir(P);
@@ -229,7 +220,6 @@ void UHotPointMains::ServeurDebut_Implementation(AActor* Sur, bool bForcer)
 	Tenue = Sur;
 	DebutS = GetWorld()->GetTimeSeconds();
 	DureeS = Info.DureeMaintienS;
-	SanteDebut = UHotPointPackJoueur::SanteDe(P);
 	I->DebutMaintien(P);
 }
 
@@ -251,6 +241,7 @@ void UHotPointMains::AvancerServeur()
 	APawn* P = Pion();
 	if (!Libre() || !APortee(Sur, 120.f) || !I->DonnerInfoInteraction(P).bDisponible) { Couper(); return; }
 	if (GetWorld()->GetTimeSeconds() - DebutS < DureeS) { return; }
+	if (!HotPointActeur::Voit(P, Sur, true)) { Couper(); return; }
 	Tenue.Reset();
 	I->Interagir(P);
 	if (IsValid(Sur)) { I->FinMaintien(P, true); }

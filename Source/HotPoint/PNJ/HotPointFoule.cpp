@@ -1,6 +1,7 @@
 // La foule des civils : voir HotPointFoule.h
 
 #include "PNJ/HotPointFoule.h"
+#include "Player/HotPointActeur.h"
 #include "PNJ/HotPointCivilIA.h"
 #include "PNJ/HotPointPnjTables.h"
 #include "Core/HotPointEvenements.h"
@@ -1197,8 +1198,7 @@ void UHotPointFoule::AjouterScenePourEssai(const FVector& Place, float LacetDeg,
 int32 UHotPointFoule::OrdreATerre(AActor* Bandit)
 {
 	const APawn* Pion = Cast<APawn>(Bandit);
-	const UHotPointArmes* Armes = Bandit ? Bandit->FindComponentByClass<UHotPointArmes>() : nullptr;
-	if (!Pion || !Armes || !Armes->EstArmeAFeu())
+	if (!HotPointActeur::ArmeAFeu(Pion))
 	{
 		return 0;   // un cri sans arme sortie ne fait coucher personne
 	}

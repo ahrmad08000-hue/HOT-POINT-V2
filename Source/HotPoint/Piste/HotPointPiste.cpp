@@ -536,7 +536,13 @@ void UHotPointPiste::Traiter(const FAttente& A, float Heure)
 	// T37 (GDD 02 §2.6) : des sources DIFFÉRENTES, proches dans le temps et le lieu, se recoupent ; la même répétée ne prouve rien
 	S.Recents.RemoveAll([&](const FSuivi::FRecent& R) { return R.Source == A.S.Source || Heure - R.A > HotPointSens::Reglage(TEXT("recoupement_s"), 60.f); });
 	int32 Sources = 1;
-	for (const FSuivi::FRecent& R : S.Recents) { Sources += FVector::Dist2D(R.Ou, A.S.Position) <= HotPointSens::Reglage(TEXT("recoupement_m"), 150.f) * 100.f ? 1 : 0; }
+	for (const FSuivi::FRecent& R : S.Recents)
+	{
+		// une porte forcée fait un bruit ET sonner l'alarme : un seul acte, une seule preuve
+		const FString Une = R.Source.ToString(), Autre = A.S.Source.ToString();
+		const bool bMemeActe = Heure - R.A <= 10.f && ((Une.StartsWith(TEXT("BRUIT_")) && Autre.StartsWith(TEXT("ALARME_"))) || (Une.StartsWith(TEXT("ALARME_")) && Autre.StartsWith(TEXT("BRUIT_"))));
+		Sources += !bMemeActe && FVector::Dist2D(R.Ou, A.S.Position) <= HotPointSens::Reglage(TEXT("recoupement_m"), 150.f) * 100.f ? 1 : 0;
+	}
 	S.Recents.Add({ A.S.Source, A.S.Position, Heure });
 	Point.RayonBaseM *= Sources >= 3 ? HotPointSens::Reglage(TEXT("recoupement_3_x"), 0.5f) : Sources == 2 ? HotPointSens::Reglage(TEXT("recoupement_2_x"), 0.65f) : 1.f;
 	Point.SignaleA = Heure;

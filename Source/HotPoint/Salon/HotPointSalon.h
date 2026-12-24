@@ -206,6 +206,12 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void RpcLancer();
+	/** Serveur : une demande de sa machine à refuser : il est en ville (la boutique et la réserve sont au salon), ou il en envoie trop */
+	bool RefuserDemande();
+	double FenetreDemandesS = 0.0;
+	int32 DemandesDansFenetre = 0;
+	/** Son fichier de profil, choisi à son arrivée : changer de nom en route ne donne pas celui d'un autre */
+	FString CaseFigee;
 
 	UFUNCTION(Server, Reliable)
 	void RpcChoisirRetour(const FHotPointChoixSalon& NouveauChoix);

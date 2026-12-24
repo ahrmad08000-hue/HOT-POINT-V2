@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurFPS.h"
+#include "Partie/HotPointReapparitionPartie.h"
 
 #include "HotPoint.h"
 #include "Animation/AnimInstance.h"
@@ -51,9 +52,19 @@ namespace
 {
 	const TCHAR* ClasseCorpsFPS = TEXT("/Game/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.BP_BaseCharacter_C");
 
+	/** Une propriété du pack par son nom : cherchée une fois par classe, pas à chaque image (l'éditeur peut refaire la classe : pas de mémoire là) */
+	FProperty* ProprieteFPS(const UClass* Classe, FName Nom)
+	{
+		if (GIsEditor) { return FindFProperty<FProperty>(Classe, Nom); }
+		static TMap<TPair<TWeakObjectPtr<const UClass>, FName>, FProperty*> Vues;
+		const TPair<TWeakObjectPtr<const UClass>, FName> Cle(Classe, Nom);
+		if (FProperty* const* Vue = Vues.Find(Cle)) { return *Vue; }
+		return Vues.Add(Cle, FindFProperty<FProperty>(Classe, Nom));
+	}
+
 	float ValeurPackFPS(const UObject* Objet, FName Nom, float Defaut)
 	{
-		const FProperty* P = FindFProperty<FProperty>(Objet->GetClass(), Nom);
+		const FProperty* P = ProprieteFPS(Objet->GetClass(), Nom);
 		if (const auto* F = CastField<FFloatProperty>(P)) { return F->GetPropertyValue_InContainer(Objet); }
 		if (const auto* D = CastField<FDoubleProperty>(P)) { return float(D->GetPropertyValue_InContainer(Objet)); }
 		return Defaut;
@@ -344,6 +355,7 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	FHitResult Hit;
 	Vue.Location = GetWorld()->SweepSingleByChannel(Hit, Oeil, Fin, FQuat::Identity, ECC_Camera,
 		FCollisionShape::MakeSphere(12.f), Params) ? Hit.Location : Fin;
+	ReculCameraFPS = static_cast<float>(FVector::Distance(Oeil, Vue.Location));
 	// fiche 02 (m) : le coup visible de chaque balle et le sursaut du touché, sur l'image seulement (la visée, donc les balles, ne
 	// bougent pas) ; ressort amorti critique, solution exacte : le même à toutes les cadences d'image, revient exactement à zéro
 	const float W = FMath::Max(SensationTir(TEXT("vue_raideur"), 32.f), 1.f);
@@ -441,7 +453,8 @@ int32 AHotPointJoueurFPS::CaseSuivanteFPS(int32 Sens) const
 
 AActor* AHotPointJoueurFPS::ObjetFPS() const
 {
-	const FObjectPropertyBase* P = FindFProperty<FObjectPropertyBase>(GetClass(), TEXT("SpawnedItem"));
+	static const FName NomObjet(TEXT("SpawnedItem"));
+	const FObjectPropertyBase* P = CastField<FObjectPropertyBase>(ProprieteFPS(GetClass(), NomObjet));
 	return P ? Cast<AActor>(P->GetObjectPropertyValue_InContainer(this)) : nullptr;
 }
 
@@ -811,8 +824,13 @@ void AHotPointJoueurFPS::RegarderDansLaLunetteFPS()
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	const bool bDedans = PC && PC->IsLocalController() && PC->GetViewTarget() == this && bViseeFPS && ZoomFPS > 0.85f && PeutUtiliserFPS()
 		&& HotPointArmesDonnees::TrouverTir(Ligne, Regles) && Regles.lunette != 0;
-	if (bDedans == bLunetteFPS && (!bDedans || ObjetCacheFPS.Get() == ObjetFPS())) { return; }
-	// dans la lunette, son propre corps et son arme ne sont pas dessinés chez lui (les autres les voient toujours)
+	bLunetteFPS = bDedans;
+	// 24/12 : le dos au mur, la caméra se rapproche jusqu'à entrer dans le corps : il n'est plus dessiné tant qu'elle est trop près
+	const bool bTropPres = PC && PC->IsLocalController() && PC->GetViewTarget() == this && !HotPointReglages::VuePremierePersonne() && !bViseeFPS
+		&& ReculCameraFPS < (bCorpsCacheFPS ? 95.f : 75.f);
+	const bool bCacher = bDedans || bTropPres;
+	if (bCacher == bCorpsCacheFPS && (!bCacher || ObjetCacheFPS.Get() == ObjetFPS())) { return; }
+	// son propre corps et son arme ne sont pas dessinés chez lui (les autres les voient toujours)
 	if (APlayerController* Avant = LunetteChezFPS.Get())
 	{
 		Avant->HiddenActors.Remove(this);
@@ -820,20 +838,22 @@ void AHotPointJoueurFPS::RegarderDansLaLunetteFPS()
 	}
 	LunetteChezFPS.Reset();
 	ObjetCacheFPS.Reset();
-	if (bDedans)
+	if (bCacher)
 	{
 		LunetteChezFPS = PC;
 		ObjetCacheFPS = ObjetFPS();
 		PC->HiddenActors.AddUnique(this);
 		if (AActor* O = ObjetFPS()) { PC->HiddenActors.AddUnique(O); }
 	}
-	bLunetteFPS = bDedans;
+	bCorpsCacheFPS = bCacher;
 }
 
 void AHotPointJoueurFPS::ConfirmerCoupFPS(FName ArmeValidee)
 {
 	if (!HasAuthority()) { return; }
 	UHotPointPackJoueur::DeclarerTir(this, ArmeValidee, GetWorld()->GetTimeSeconds());
+	// revenu depuis peu : il attaque, il n'est plus protégé
+	if (auto* Reap = UHotPointReapparitionPartie::Get(this)) { Reap->ServeurSignalerTir(GetPlayerState()); }
 	if (ArmeValidee == LigneFPS())
 	{
 		int32 Chargeur, Max, Reserve;
@@ -857,7 +877,7 @@ void AHotPointJoueurFPS::ActualiserAnimationsFPS()
 	// Le graphe d'animation du pack lit ces propriétés sur chaque copie du corps.
 	const auto Ecrire = [this](const TCHAR* Nom, bool Valeur)
 	{
-		if (FBoolProperty* P = FindFProperty<FBoolProperty>(GetClass(), Nom))
+		if (FBoolProperty* P = CastField<FBoolProperty>(ProprieteFPS(GetClass(), Nom)))
 		{
 			P->SetPropertyValue_InContainer(this, Valeur);
 		}
@@ -905,7 +925,7 @@ void AHotPointJoueurFPS::PlacerArmeFPS(float DeltaTime)
 	Tour = FQuat::Slerp(FQuat::Identity, Tour.Quaternion(), Part).Rotator();
 	const auto Ecrire = [](UObject* Objet, const TCHAR* Nom, const UScriptStruct* Type, const void* Valeur)
 	{
-		const FStructProperty* P = Objet ? FindFProperty<FStructProperty>(Objet->GetClass(), Nom) : nullptr;
+		const FStructProperty* P = Objet ? CastField<FStructProperty>(ProprieteFPS(Objet->GetClass(), Nom)) : nullptr;
 		if (P && P->Struct == Type) { P->CopyCompleteValue(P->ContainerPtrToValuePtr<void>(Objet), Valeur); }
 	};
 	const UScriptStruct* V3 = TBaseStructure<FVector>::Get();

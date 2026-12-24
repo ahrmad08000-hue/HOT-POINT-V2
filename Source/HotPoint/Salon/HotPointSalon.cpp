@@ -1,6 +1,8 @@
 // Le salon d'un joueur : voir HotPointSalon.h
 
 #include "Salon/HotPointSalon.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/PlayerState.h"
 #include "Salon/HotPointLobby.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
@@ -237,10 +239,25 @@ void UHotPointSalon::DemanderLancer()
 	if (GetOwner() && GetOwner()->HasAuthority()) { ServeurLancer(); } else { RpcLancer(); }
 }
 
-void UHotPointSalon::RpcAcheter_Implementation(FName Article) { ServeurAcheter(Article); }
-void UHotPointSalon::RpcChoisir_Implementation(const FHotPointChoixSalon& NouveauChoix) { ServeurChoisir(NouveauChoix); }
-void UHotPointSalon::RpcRemettreEnEtat_Implementation(FName Article) { ServeurRemettreEnEtat(Article); }
-void UHotPointSalon::RpcLancer_Implementation() { ServeurLancer(); }
+bool UHotPointSalon::RefuserDemande()
+{
+	const double T = FPlatformTime::Seconds();
+	if (T - FenetreDemandesS > 1.0) { FenetreDemandesS = T; DemandesDansFenetre = 0; }
+	if (++DemandesDansFenetre > 15) { return true; } // chaque demande acceptée écrit le profil sur le disque du serveur
+	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
+	const AController* Qui = Etat ? Etat->GetOwningController() : nullptr;
+	if (Qui && UHotPointLobby::Actif(GetWorld()) && !UHotPointLobby::Retient(Qui))
+	{
+		Repondre(false, TEXT("au salon seulement, pas en ville"), nullptr);
+		return true;
+	}
+	return false;
+}
+
+void UHotPointSalon::RpcAcheter_Implementation(FName Article) { if (!RefuserDemande()) { ServeurAcheter(Article); } }
+void UHotPointSalon::RpcChoisir_Implementation(const FHotPointChoixSalon& NouveauChoix) { if (!RefuserDemande()) { ServeurChoisir(NouveauChoix); } }
+void UHotPointSalon::RpcRemettreEnEtat_Implementation(FName Article) { if (!RefuserDemande()) { ServeurRemettreEnEtat(Article); } }
+void UHotPointSalon::RpcLancer_Implementation() { if (!RefuserDemande()) { ServeurLancer(); } }
 
 // ---- Serveur ----
 
@@ -363,6 +380,15 @@ bool UHotPointSalon::Verifier(const FHotPointChoixSalon& NouveauChoix, FString& 
 		if (!bEmportable || O.Quantite < 0)
 		{
 			Pourquoi = FString::Printf(TEXT("%s : ne s'emporte pas ainsi"), *O.Article.ToString());
+			bOk = false;
+			break;
+		}
+		// une seule ligne par article : vingt lignes « 1 plaque » passaient avec une seule plaque possédée
+		int32 Lignes = 0;
+		for (const FHotPointStock& X : NouveauChoix.Objets) { Lignes += X.Article == O.Article ? 1 : 0; }
+		if (Lignes > 1)
+		{
+			Pourquoi = FString::Printf(TEXT("%s : compté deux fois"), *A->NomAffiche);
 			bOk = false;
 			break;
 		}
@@ -831,6 +857,7 @@ void UHotPointSalon::ServeurProfilNeuf()
 
 FString UHotPointSalon::CaseSauvegarde() const
 {
+	if (!CaseFigee.IsEmpty()) { return CaseFigee; }
 	const APlayerState* Etat = Cast<APlayerState>(GetOwner());
 	// le nom du joueur, comme la sauvegarde « joueur seul » de Narrative (NarrativeSaveSubsystem.cpp l.308) ; plus tard, l'identifiant Nakama
 	FString Id = Etat ? Etat->GetPlayerName() : FString(TEXT("inconnu"));
@@ -884,7 +911,10 @@ bool UHotPointSalon::ServeurCharger()
 	{
 		return false;
 	}
+	CaseFigee.Reset();
 	const FString Case = CaseSauvegarde();
+	const APlayerState* Joueur = Cast<APlayerState>(Etat);
+	if (Joueur && !Joueur->GetPlayerName().IsEmpty()) { CaseFigee = Case; }
 	UNarrativeSave* Fichier = UGameplayStatics::DoesSaveGameExist(Case, 0) ? Cast<UNarrativeSave>(UGameplayStatics::LoadGameFromSlot(Case, 0)) : nullptr;
 	if (!Fichier || !Sauvegarde)
 	{

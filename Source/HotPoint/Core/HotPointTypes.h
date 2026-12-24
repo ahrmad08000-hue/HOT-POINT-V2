@@ -66,4 +66,8 @@ struct FHotPointCrime
 	/** 03.3 : le nom du lieu (AHotPointLieu::GetNomLieu) quand le crime vient d'un lieu ; la police le voit marqué (L21) */
 	UPROPERTY(BlueprintReadWrite, Category = "Crime")
 	FName NomLieu;
+
+	/** T48 : fait sur une serrure (HotPointSerrures) : le moteur a déjà donné le bruit et la trace de sa façon, pas d'autre */
+	UPROPERTY(BlueprintReadWrite, Category = "Crime")
+	bool bSurSerrure = false;
 };

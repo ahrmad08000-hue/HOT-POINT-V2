@@ -358,12 +358,23 @@ APawn* AHotPointPolicierIA::ChoisirCible(float& DistanceCmOut) const
 {
 	APawn* Meilleur = nullptr;
 	DistanceCmOut = 0.f;
-	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	// une seule liste par image pour tous les agents : ceux qui ont un état de joueur (la ville a des centaines de pions)
+	static TArray<TWeakObjectPtr<APawn>> Pions;
+	static TWeakObjectPtr<const UWorld> DeMonde;
+	static uint64 Image = 0;
+	if (Image != GFrameCounter || DeMonde.Get() != GetWorld())
+	{
+		Image = GFrameCounter;
+		DeMonde = GetWorld();
+		Pions.Reset();
+		for (TActorIterator<APawn> It(GetWorld()); It; ++It) { if (AHotPointEtatJoueur::De(*It)) { Pions.Add(*It); } }
+	}
+	for (const TWeakObjectPtr<APawn>& P : Pions)
 	{
 		float Distance = 0.f;
-		if (EstUneCible(*It) && PeutVoir(*It, Distance) && (!Meilleur || Distance < DistanceCmOut))
+		if (EstUneCible(P.Get()) && PeutVoir(P.Get(), Distance) && (!Meilleur || Distance < DistanceCmOut))
 		{
-			Meilleur = *It;
+			Meilleur = P.Get();
 			DistanceCmOut = Distance;
 		}
 	}
@@ -592,7 +603,8 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 	UHotPointPolice* Police = Central();
 	const auto Laisser = [this]
 	{
-		if (Victime.IsValid())
+		// l'action aussi : un blessé disparu entre-temps n'est plus valide, l'agent restait « au secours »
+		if (Victime.IsValid() || Action == EHotPointActionPolicier::Secourir)
 		{
 			StopMovement();
 			DefinirCourse(false);
@@ -604,6 +616,7 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 		return false;
 	};
 	const bool bMenace = Etat == EHotPointEtatPolicier::Vu && Police && Police->EstArme(Cible.Get());
+	if (!Victime.IsValid() && Action == EHotPointActionPolicier::Secourir) { return Laisser(); }
 	if (!Moi || !Police || Force != EHotPointForce::Police || !CombatPermis() || bMenace || Police->VientDEtreTouche(this) || Police->EstPoste(this) || HotPointActeur::Neutralise(Moi))
 	{
 		return Laisser();

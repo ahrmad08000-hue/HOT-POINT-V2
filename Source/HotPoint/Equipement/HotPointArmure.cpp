@@ -1,6 +1,7 @@
 // Le bouclier : voir HotPointArmure.h
 
 #include "Equipement/HotPointArmure.h"
+#include "Player/HotPointActeur.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -73,7 +74,7 @@ UHotPointArmure* UHotPointArmure::De(const AActor* Acteur)
 	}
 	if (const AHotPointVoiture* Voiture = Cast<AHotPointVoiture>(Acteur))
 	{
-		Acteur = Voiture->GetConducteur();
+		Acteur = HotPointActeur::Conducteur(Voiture);
 		if (!Acteur)
 		{
 			return nullptr;
@@ -99,7 +100,7 @@ void UHotPointArmure::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(UHotPointArmure, ArmureMax);
 	DOREPLIFETIME(UHotPointArmure, Gilet);
 	DOREPLIFETIME(UHotPointArmure, Plaques);
-	DOREPLIFETIME(UHotPointArmure, PlaquesRechange);
+	DOREPLIFETIME_CONDITION(UHotPointArmure, PlaquesRechange, COND_OwnerOnly); // un adversaire n'a pas à le savoir
 	DOREPLIFETIME(UHotPointArmure, DebutPlaqueS);
 	DOREPLIFETIME(UHotPointArmure, FinPlaqueS);
 }
@@ -228,12 +229,10 @@ bool UHotPointArmure::ServeurCommencerPlaque()
 	{
 		return false;
 	}
-	if (const UHotPointSante* Sante = GetOwner()->FindComponentByClass<UHotPointSante>())
+	// à terre, plaqué ou menotté : ses mains ne sont pas libres
+	if (HotPointActeur::Neutralise(Cast<APawn>(GetOwner())))
 	{
-		if (Sante->EstATerre())
-		{
-			return false;
-		}
+		return false;
 	}
 	DebutPlaqueS = TU1HeureServeurArmure(Monde);
 	FinPlaqueS = DebutPlaqueS + FMath::Max(0.1f, Ligne.DureeS);
@@ -247,8 +246,7 @@ void UHotPointArmure::FinPlaque()
 	const bool bLigne = TrouverLigne(TU1PlaqueRechange, Ligne);
 	DebutPlaqueS = 0.0;
 	FinPlaqueS = 0.0;
-	const UHotPointSante* Sante = GetOwner() ? GetOwner()->FindComponentByClass<UHotPointSante>() : nullptr;
-	if (!bLigne || Gilet.IsNone() || PlaquesRechange == 0 || (Sante && Sante->EstATerre()))
+	if (!bLigne || Gilet.IsNone() || PlaquesRechange == 0 || HotPointActeur::Neutralise(Cast<APawn>(GetOwner())))
 	{
 		return;
 	}
@@ -399,7 +397,7 @@ namespace
 		APawn* Pion = PC ? PC->GetPawn() : nullptr;
 		if (const AHotPointVoiture* Voiture = Cast<AHotPointVoiture>(Pion))
 		{
-			Pion = Voiture->GetConducteur();
+			Pion = HotPointActeur::Conducteur(Voiture);
 		}
 		UHotPointArmures* Armures = UHotPointArmures::Get(Monde);
 		return Armures ? Armures->Assurer(Pion) : nullptr;

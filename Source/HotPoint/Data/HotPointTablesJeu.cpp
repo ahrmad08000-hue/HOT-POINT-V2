@@ -143,9 +143,15 @@ TArray<FHotPointLigneButin> HotPointTablesJeu::TousLesButins()
 	return LignesDe<FHotPointLigneButin>(Butin());
 }
 
-TArray<FHotPointLignePalierChaleur> HotPointTablesJeu::Paliers()
+const TArray<FHotPointLignePalierChaleur>& HotPointTablesJeu::Paliers()
 {
-	TArray<FHotPointLignePalierChaleur> Liste = LignesDe<FHotPointLignePalierChaleur>(Chaleur());
+	// refaite seulement quand la table change : lue à chaque image pour chaque voleur recherché
+	static TArray<FHotPointLignePalierChaleur> Liste;
+	static TWeakObjectPtr<const UDataTable> Lue;
+	const UDataTable* DT = Chaleur().Charger();
+	if (Liste.Num() > 0 && Lue.IsValid() && Lue.Get() == DT) { return Liste; }
+	Lue = DT;
+	Liste = LignesDe<FHotPointLignePalierChaleur>(Chaleur());
 	Liste.Sort([](const FHotPointLignePalierChaleur& A, const FHotPointLignePalierChaleur& B) { return A.palier < B.palier; });
 	return Liste;
 }
