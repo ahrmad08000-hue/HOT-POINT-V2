@@ -34,6 +34,7 @@ PAS_BORNE_M = 1.5
 DEVANT_M = 2.0                            # la place du client devant l'écran (T06d D15)
 LARGE_CLIENT_M = 1.2
 ECART_GRAPPES_M = 60.0
+BORD_QUARTIER_M = 40.0
 PROF_MURAL_M, PROF_BORNE_M = 0.43, 1.12
 
 
@@ -62,6 +63,11 @@ class Ville:
 
     def quartier(self, p):
         return next((q["Name"] for q in self.plan.quartiers if P.dans_polygone(p, q["poly"])), "")
+
+    def dans_quartier(self, p, nom):
+        """Vrai si p est dans le quartier, ou sur le trottoir de la voie qui le borde (25/12 : les quartiers s'arrêtent aux voies)."""
+        poly = next(q["poly"] for q in self.plan.quartiers if q["Name"] == nom)
+        return P.dans_polygone(p, poly) or P.distance_polygone(p, poly) < BORD_QUARTIER_M
 
     def route_proche(self, p):
         """(distance à l'axe, tronçon, indice, normale vers p) de la route permise la plus proche."""
@@ -231,7 +237,7 @@ def grappes(v):
         l = L[nom]
         w = min(34.0, max(18.0, 0.4 * float(l["longueur_m"]))) / 2
         sortie.append((f"DISTRIBUTEURS_{nom}", nom, v.quartier((float(l["x_m"]), float(l["y_m"]))), "BORNE",
-                       f"Distributeurs de l'{l['nom_affiche'][0].lower()}{l['nom_affiche'][1:]}",
+                       f"Distributeurs {"du " if nom == "MARCHE_1" else "de la "}{l['nom_affiche'][0].lower()}{l['nom_affiche'][1:]}",
                        bornes_devant(v, l, 2, [w + 2.5, -(w + 2.5)])))
     # bar-tabac du Port (1, mural) ; arrêt de bus des Résidences (1, sur pied ; T06d, 07/11)
     sortie.append(("DISTRIBUTEURS_TABAC_3", "TABAC_3", "PORT", "MURAL", "Distributeur du bar-tabac du Port",
@@ -239,7 +245,7 @@ def grappes(v):
     # étape 1 (12/11) : la 4e supérette est partie ; le bar-tabac du centre garde la 14e grappe (T06d D2 : 20 en 14 grappes)
     sortie.append(("DISTRIBUTEURS_TABAC_1", "TABAC_1", "CENTRE", "MURAL", "Distributeur du bar-tabac du Centre",
                    muraux(v, L["TABAC_1"], 1, 5.35)))
-    abris = [m for m in v.mobilier if m["type"] == "ABRIBUS" and v.quartier((float(m["x_m"]), float(m["y_m"]))) == "FAUBOURG_PORT"]
+    abris = [m for m in v.mobilier if m["type"] == "ABRIBUS" and v.dans_quartier((float(m["x_m"]), float(m["y_m"])), "FAUBOURG_PORT")]
     deja = [q for g in sortie for q, _ in g[5][:1]]
     abris.sort(key=lambda m: -min([math.dist((float(m["x_m"]), float(m["y_m"])), q) for q in deja] + [9999.0]))
     poses = []
@@ -264,7 +270,7 @@ def grappes(v):
     sortie.append(("DISTRIBUTEURS_ARRET_RESIDENCES", "ARRET_RESIDENCES", "FAUBOURG_PORT", "BORNE",
                    "Distributeur de l'arrêt du Faubourg du Port", poses))
     # étape 1 (12/11) : arrêt de la cité (1, sur pied), à l'abribus de la cité le plus loin des autres grappes (14 grappes gardées)
-    abris = [m for m in v.mobilier if m["type"] == "ABRIBUS" and v.quartier((float(m["x_m"]), float(m["y_m"]))) == "FAUBOURG_GARE"]
+    abris = [m for m in v.mobilier if m["type"] == "ABRIBUS" and v.dans_quartier((float(m["x_m"]), float(m["y_m"])), "FAUBOURG_GARE")]
     deja = [q for g in sortie for q, _ in g[5][:1]]
     abris.sort(key=lambda m: -min([math.dist((float(m["x_m"]), float(m["y_m"])), q) for q in deja] + [9999.0]))
     poses = []
@@ -315,7 +321,7 @@ def main():
         for p, ecran in poses:
             k += 1
             q = v.quartier(p)
-            if quartier and q != quartier:
+            if quartier and not v.dans_quartier(p, quartier):
                 fautes.append(f"{grappe} : dans le quartier {q or 'aucun'}, pas {quartier}")
             if v.sur_chaussee(p):
                 fautes.append(f"{grappe} : sur la chaussée")

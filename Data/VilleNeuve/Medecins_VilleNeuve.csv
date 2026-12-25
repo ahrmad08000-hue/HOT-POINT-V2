@@ -1,9 +1,9 @@
 Name,quartier,x_m,y_m,z_m,lacet_deg,description,route_x_m,route_y_m,batiment,secteur
-MEDECIN_01,CENTRE,-430.3,-571.2,0.14,-156,"Arrière-boutique (porte de BAT_0184, voiture en -430 ; -571)",-430.5,-571.3,BAT_0184,OUEST
-MEDECIN_02,PORT_NORD,-539.3,879.7,0.14,-90,"Garage (porte de BAT_0004, voiture en -539 ; 868)",-539.3,867.8,BAT_0004,NORD
-MEDECIN_03,FAUBOURG_GARE,189.1,224.6,0.14,90,"Arrière-boutique (porte de BAT_0633, voiture en 189 ; 226)",189.1,226.5,BAT_0633,NORD
-MEDECIN_04,VIEILLE_VILLE,64.0,-313.1,1.67,-23,"Arrière-boutique (porte de BAT_0900, voiture en 67 ; -320)",67.4,-320.2,BAT_0900,EST
-MEDECIN_05,HALLES,-292.1,47.0,0.14,-180,"Arrière-boutique (porte de BAT_0660, voiture en -294 ; 47)",-294.0,47.0,BAT_0660,OUEST
-MEDECIN_06,FAUBOURG_GARE,-90.5,662.3,0.14,-180,"Arrière-boutique (porte de BAT_0553, voiture en -92 ; 662)",-92.4,662.3,BAT_0553,NORD
-MEDECIN_07,CENTRE,-608.3,-186.6,0.14,-172,"Arrière-boutique (porte de BAT_0098, voiture en -610 ; -187)",-610.2,-186.8,BAT_0098,OUEST
-MEDECIN_08,VIEILLE_VILLE,-94.7,-604.5,3.11,-174,"Arrière-boutique (porte de BAT_0831, voiture en -97 ; -605)",-96.9,-604.8,BAT_0831,EST
+MEDECIN_01,CENTRE,-391.4,-606.8,0.14,-120,"Arrière-boutique (porte de BAT_0259, voiture en -392 ; -609)",-392.5,-608.6,BAT_0259,OUEST
+MEDECIN_02,PORT_NORD,-592.6,881.5,0.14,122,"Garage (porte de BAT_0004, voiture en -600 ; 894)",-600.0,894.1,BAT_0004,NORD
+MEDECIN_03,FAUBOURG_GARE,178.8,275.0,0.14,119,"Arrière-boutique (porte de BAT_0776, voiture en 178 ; 277)",177.9,276.8,BAT_0776,NORD
+MEDECIN_04,?,-622.6,-84.0,0.14,161,"Arrière-boutique (porte de BAT_0123, voiture en -627 ; -84)",-627.1,-84.1,BAT_0123,OUEST
+MEDECIN_05,VIEILLE_VILLE,63.1,-293.6,0.89,93,"Arrière-boutique (porte de BAT_0913, voiture en 63 ; -291)",63.0,-291.5,BAT_0913,EST
+MEDECIN_06,HALLES,-234.4,37.7,0.14,76,"Arrière-boutique (porte de BAT_0453, voiture en -234 ; 40)",-233.9,39.8,BAT_0453,EST
+MEDECIN_07,FAUBOURG_GARE,-146.6,658.6,0.14,98,"Arrière-boutique (porte de BAT_0658, voiture en -147 ; 660)",-146.8,660.2,BAT_0658,NORD
+MEDECIN_08,CENTRE,-285.4,-291.7,0.14,8,"Arrière-boutique (porte de BAT_0328, voiture en -283 ; -291)",-283.2,-291.3,BAT_0328,OUEST

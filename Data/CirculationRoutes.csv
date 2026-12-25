@@ -4,6 +4,7 @@ BOULEVARD,1,50,1.6,Tarmac,Code de la route R413-3 : 50 km/h en agglomeration ; a
 AVENUE,1,50,1.6,Tarmac,R413-3 : 50 km/h en agglomeration
 QUAI_HAUT,1,50,1.0,Tarmac,R413-3 : 50 km/h en agglomeration
 RUE,1,50,1.0,Tarmac,R413-3 : 50 km/h en agglomeration
+PETITE_RUE,1,30,0.5,Tarmac,Zone 30 (R411-4) : rue etroite a double sens sans stationnement ; peu de trafic
 RUELLE,0,0,0,Curb,Aucune circulation : les ruelles restent les fuites a pied et en voiture des voleurs (GAME_DESIGN 17 ; ROB RUN)
 ROUTE,1,80,0.5,Tarmac,R413-2 : 80 km/h sur route a double sens sans separateur
 LACET,1,50,0.3,Tarmac,Virages de 15 a 60 m : la vitesse est tenue par le rayon (a_lat = adherence x 0.4 x g ; pack pile P)

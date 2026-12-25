@@ -92,7 +92,8 @@ CIEL = dict(mie=0.007, anisotropie=0.88, perspective=1.0, debut_perspective_km=3
 ETALONNAGE = dict(saturation=1.02, contraste=1.18, blanc_k=6500.0, gain=(0.99, 1.0, 1.02),    # moins sépia (juges du tour 8)
                   bloom=0.8, vignette=0.32, biais=-0.3,
                   gain_ombres=(0.92, 0.97, 1.10), gain_lumieres=(1.0, 0.99, 0.97), saturation_lumieres=0.92)
-ACTEURS_DE = {"lumiere": ("VN_Soleil", "VN_Ciel", "VN_LumiereCiel", "VN_Brume", "VN_Nuages", "VN_Etalonnage"),
+ACTEURS_DE = {"formes": (), "departs": ("Depart_",),
+              "lumiere": ("VN_Soleil", "VN_Ciel", "VN_LumiereCiel", "VN_Brume", "VN_Nuages", "VN_Etalonnage"),
               "decor": ("VN_Decor",), "bords": ("VN_Bord_",), "kits": ("VN_Kit_",), "eau": ("VN_EauFlux_",), "reliefs": ("VN_Relief_",), "facades": ("VN_Fac_",),
               # S9 : arbres, mobilier, packs, voitures garées, bateaux, halos, détails (reconstruction partielle « instances »)
               "decalques": ("VN_Decal_",),
@@ -1112,6 +1113,9 @@ def habiller(sm, mats, collision):
     corps = sm.get_editor_property("body_setup")
     if corps is None:
         raise RuntimeError(f"{sm.get_name()} : aucun corps de collision")
+    # 25/12 : ré-importer dans le même asset lui ajoute une enveloppe solide (un marquage au sol devenait un bloc invisible sur tout un
+    # quartier) : la solidité vient de la forme exacte, ou de rien
+    unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).remove_collisions(sm)
     corps.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if collision
                               else unreal.CollisionTraceFlag.CTF_USE_DEFAULT)
     compte["triangles"] += unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).get_number_verts(sm, 0) // 2
@@ -1125,6 +1129,39 @@ def poser(sm, nom, collision):
         a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     a.static_mesh_component.set_editor_property("cast_shadow", not nom.startswith(("VN_Marquages", "VN_Eau", "VN_Eclairage")))
     return finir(a, nom)
+
+
+def matieres_existantes():
+    """25/12 : les matières déjà dans la carte, telles qu'elles sont (réglées depuis par T10, TC2…) : rien n'est refait."""
+    with open(os.path.join(BLENDER, "matieres.json"), encoding="utf-8") as f:
+        noms = json.load(f)
+    sortie = {n: EAL.load_asset(f"{MATIERES}/MI_{n}") for n in noms if EAL.does_asset_exist(f"{MATIERES}/MI_{n}")}
+    absentes = sorted(set(noms) - set(sortie))
+    if absentes:
+        raise RuntimeError(f"matières absentes, passer par l'étape « matieres » : {absentes}")
+    note(f"{len(sortie)} matières gardées telles quelles")
+    return sortie
+
+
+def formes_en_place(mats):
+    """25/12 (rues naturelles) : les nouvelles formes du sol, des immeubles, de l'eau… dans les MÊMES assets et les mêmes acteurs."""
+    manquantes, poses = set(), {a.get_actor_label() for a in ACTEURS.get_all_level_actors()}
+    fichiers = sorted(glob.glob(os.path.join(BLENDER, "fbx", "*.fbx")))
+    noms = {os.path.splitext(os.path.basename(c))[0] for c in fichiers}
+    vieux = {c.rsplit(".", 1)[-1][3:] for c in EAL.list_assets(MAILLAGES, True, False)} - noms
+    if vieux:
+        raise RuntimeError(f"pièces de l'ancienne ville sans remplaçante : {sorted(vieux)}")
+    for chemin in fichiers:
+        nom = os.path.splitext(os.path.basename(chemin))[0]
+        collision = not nom.startswith(SANS_COLLISION)
+        sm = importer_fbx(chemin, MAILLAGES)
+        manquantes |= habiller(sm, mats, collision)
+        if nom not in poses:
+            poser(sm, nom, collision)
+        compte["maillages"] += 1
+    if manquantes:
+        raise RuntimeError(f"cases sans matière : {sorted(manquantes)}")
+    note(f"{len(fichiers)} pièces remplacées en place")
 
 
 def maillages(mats):
@@ -1358,7 +1395,7 @@ def _maillage_pack(v):
             return None, None
         return EAL.load_asset(v["maillage"]), None
     chemin = os.path.join(P.RACINE, v["fab_fbx"])
-    if not os.path.exists(chemin) or "sans_fab" in os.environ.get("TM3_DIAG_S9", ""):
+    if not PK.fourni(v["fab_fbx"]) or "sans_fab" in os.environ.get("TM3_DIAG_S9", ""):
         return None, None
     if chemin not in FAB_IMPORTES:
         sm = importer_fab(chemin)
@@ -1372,7 +1409,7 @@ def _maillage_pack(v):
         else:
             s_ = 1.0
         corr = (s_, (-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z), 90.0 if dy > dx else 0.0)
-        if v["matieres"]:
+        if v["matieres"] and os.path.exists(chemin):        # source absente : l'objet importé garde ses matières
             _matieres_fournies(sm, os.path.dirname(chemin), v["matieres"])
         FAB_IMPORTES[chemin] = (sm, corr)
         note(f"FBX fourni {os.path.basename(chemin)} : {dx / 100:.2f} x {dy / 100:.2f} x {dz / 100:.2f} m -> échelle {s_:.3f}")
@@ -2158,6 +2195,9 @@ def main():
         raise RuntimeError(f"le plan a {len(erreurs)} erreur(s) : python -I Tools/ville_neuve/plan.py")
     etapes = ("matieres", "maillages", "instances", "decalques", "kits", "reliefs", "facades", "eau", "lumiere", "departs", "bords")
     seules = [e for e in os.environ.get("TM3_ETAPES", "").split(",") if e]
+    if seules == ["nouveau_plan"]:
+        # 25/12 : un nouveau plan de rues : tout ce qui en dépend, rien d'autre (ciel, lumière, matières, décor lointain, murs gardés)
+        seules = ["formes", "instances", "decalques", "kits", "reliefs", "facades", "departs"]
     if seules:
         # reconstruction partielle (réglages de lumière, décor) : seuls les acteurs de ces étapes sont refaits
         if not EAL.does_asset_exist(CARTE):
@@ -2170,7 +2210,11 @@ def main():
             ACTEURS.destroy_actor(a)
         note(f"reconstruction partielle {seules} : {len(anciens)} acteurs effacés")
         etapes = [e for e in etapes if e in seules] + [e for e in seules if e not in etapes]
-        if "instances" in etapes and "matieres" not in etapes:
+        if "formes" in etapes:
+            etapes.remove("formes")
+            etapes.insert(0, "formes")
+            mats = matieres_existantes()
+        elif "instances" in etapes and "matieres" not in etapes:
             etapes.insert(0, "matieres")                    # S9 : nos modèles ont besoin des matières
     else:
         preparer_carte()
@@ -2178,6 +2222,8 @@ def main():
         t = time.time()
         if etape == "matieres":
             mats = matieres()
+        elif etape == "formes":
+            formes_en_place(mats)
         elif etape == "maillages":
             maillages(mats)
         elif etape == "instances":

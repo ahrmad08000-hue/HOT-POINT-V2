@@ -38,6 +38,10 @@ VUES_DE_RUE = [
     ("11_rue_quai", "QUAI_OUEST", 0.55, 4.5, 1.6),
     ("12_rue_corniche", "CORNICHE", 0.35, 8.0, 1.6),
     ("13_voie_rapide", "A_NO", 0.5, 6.0, 1.6),
+    # 25/12 (rues naturelles) : une rue tracée de chaque genre
+    ("14_petite_rue", "PETITE_RUE", 0.4, 2.2, 1.6),
+    ("15_rue", "RUE", 0.4, 3.0, 1.6),
+    ("16_ruelle", "RUELLE", 0.4, 0.0, 1.6),
 ]
 
 
@@ -52,6 +56,8 @@ def vues_de_rue(sc, rapide, seulement=None):
         if seulement and nom not in seulement:
             continue
         t = plan.par_nom.get(troncon)
+        if t is None:                       # un type de rue : la plus longue des rues tracées de ce type
+            t = max((u for u in plan.troncons if u.type.nom == troncon), key=lambda u: u.longueur, default=None)
         if t is None:
             continue
         i = int(len(t.points) * part)

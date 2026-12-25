@@ -378,7 +378,8 @@ def ecrire_csv(arbres, chemin):
 
 
 def construire(plan, r, ilots, boites, lieux, coll, coll_modeles):
-    arbres = emplacements(plan, r, ilots, boites, lieux)
+    import batiments as B
+    arbres = [a for a in emplacements(plan, r, ilots, boites, lieux) if not B.sur_acces(a[1], a[2])]
     instancier(arbres, coll, coll_modeles)
     ecrire_csv(arbres, os.path.join(C.SORTIE, "arbres.csv"))
     par = {}

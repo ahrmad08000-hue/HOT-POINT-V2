@@ -43,9 +43,22 @@ def remplacer(c, ts, couleurs=None):
 def eclairage_ruelle(a):
     """Eclairage de la vitrine et de la lanterne au coude de la vieille ville."""
     sds = u.get_engine_subsystem(u.SubobjectDataSubsystem)
+    # 25/12 (rues naturelles) : la ruelle la plus proche de l'ancien coude, au lieu d'une position écrite en dur
+    ville = plan.Plan()
+    t, i = min(
+        ((t, i) for t in ville.troncons if t.type.nom == "RUELLE" for i in range(2, len(t.points) - 3)),
+        key=lambda c: plan.dist(c[0].points[c[1]], (-74.3, -464.5)),
+    )
+
+    def place(i, cote, haut):
+        (ax, ay), (bx, by) = t.points[i][:2], t.points[i + 1][:2]
+        n = plan.dist((ax, ay), (bx, by))
+        x, y = ax - (by - ay) / n * cote, ay + (bx - ax) / n * cote
+        return x * 100, y * 100, (ville.relief.hauteur((x, y)) + haut) * 100
+
     for tag, pos, intensite, couleur in (
-        ("TM6_Lanterne", (-7429, -46448, 592), 19.0, (255, 215, 169)),
-        ("TM6_Devanture", (-7594, -45895, 512), 12.0, (255, 239, 211)),
+        ("TM6_Lanterne", place(i, 2.4, 5.8), 19.0, (255, 215, 169)),
+        ("TM6_Devanture", place(i + 1, -2.4, 5.0), 12.0, (255, 239, 211)),
     ):
         cs = [
             c

@@ -12,7 +12,6 @@ import unreal as u
 from implantation_vitrines import vitrines, reserves, NOMS
 
 SORTIE = Path(plan.SORTIE).parent / 'TM7'
-PAQUET = 'MUN6JY7WWCJWSCSYKB7IO2'
 CONTROLE = os.getenv('TM7_CONTROLE') == '1'
 u.SystemLibrary.execute_console_command(None, 'Editor.AsyncStaticMeshCompilation 0')
 if not u.get_editor_subsystem(u.LevelEditorSubsystem).load_level('/Game/VilleNeuve/L_VilleNeuve'):
@@ -20,6 +19,7 @@ if not u.get_editor_subsystem(u.LevelEditorSubsystem).load_level('/Game/VilleNeu
 acteurs = {a.get_actor_label():a for a in u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()
            if a.get_actor_label() in ('VN_Fac_Kit','VN_Arbres_et_mobilier')}
 cible = acteurs['VN_Arbres_et_mobilier']
+PAQUET = Path(cible.get_package().get_name()).name          # 25/12 : le nom change à chaque reconstruction
 sds = u.get_engine_subsystem(u.SubobjectDataSubsystem)
 
 

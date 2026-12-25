@@ -23,6 +23,17 @@ def _nombre(v, defaut):
     return float(v) if v else defaut
 
 
+def deja_importe(fab_fbx):
+    """Vrai si ce FBX fourni est déjà dans le projet (Content/Fab_VilleNeuve) : sa source n'est plus nécessaire."""
+    nom = os.path.splitext(os.path.basename(fab_fbx))[0]
+    nom = nom if nom.startswith("SM_") else "SM_" + nom
+    return os.path.exists(os.path.join(RACINE, "Content", "Fab_VilleNeuve", "Modeles", nom, nom + ".uasset"))
+
+
+def fourni(fab_fbx):
+    return os.path.exists(os.path.join(RACINE, fab_fbx)) or deja_importe(fab_fbx)
+
+
 def lire(chemin=FICHIER):
     """{Name: [variante, …]} ; une variante : dict(maillage, part, echelle, lacet, collision, fab_fbx, taille_m, hauteur_m,
     teinte, source)."""

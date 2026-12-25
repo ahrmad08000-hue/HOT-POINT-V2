@@ -27,10 +27,11 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8")
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VN = os.path.join(RACINE, "Data", "VilleNeuve")
-COMMISSARIAT = (-139.4, 346.0)
+with open(os.path.join(VN, "Lieux_VilleNeuve.csv"), encoding="utf-8-sig") as _f:
+    COMMISSARIAT = next((float(l["x_m"]), float(l["y_m"])) for l in csv.DictReader(_f) if l["type"] == "COMMISSARIAT")
 D_COMMISSARIAT, D_LIEU, D_BORD, D_RUE, D_COUR = 250.0, 60.0, 40.0, 6.0, 15.0
 NOMBRE = 8
-TYPES = ("RUE", "AVENUE", "BOULEVARD", "ROUTE", "RUELLE")  # ruelle : l'arrière-boutique typique, si une voiture y passe
+TYPES = ("RUE", "PETITE_RUE", "AVENUE", "BOULEVARD", "ROUTE", "RUELLE")  # ruelle : l'arrière-boutique typique, si une voiture y passe
 
 
 def dans(poly, x, y):

@@ -80,7 +80,11 @@ class EssaisRubans(unittest.TestCase):
         tour = max((t for t in plan.troncons if t.boucle), key=lambda t: t.longueur)
         self.assertTrue(tour.boucle)
         aire = sum(P.aire_polygone(p) for p in formes.rubans_troncon(tour, tour.type.chaussee))
-        self.assertAlmostEqual(aire, tour.longueur * tour.type.chaussee, delta=0.05 * tour.longueur * tour.type.chaussee)
+        # les deux moitiés se recouvrent exprès (rubans_troncon) : la longueur en trop compte sur une petite boucle (25/12)
+        m, pts = len(tour.points) // 2, tour.points
+        longueur = sum(P.dist(a, b) for l in (pts[:m + 2], pts[m - 1:] + pts[1:3]) for a, b in zip(l, l[1:]))
+        self.assertLess(longueur - tour.longueur, 25.0)
+        self.assertAlmostEqual(aire, longueur * tour.type.chaussee, delta=0.05 * longueur * tour.type.chaussee)
 
     def test_aucun_terre_plein_a_moins_de_25_m_d_un_carrefour(self):
         plan = PlanReel.lire()

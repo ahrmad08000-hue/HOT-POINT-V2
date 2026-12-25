@@ -335,7 +335,7 @@ def marquages(plan, m):
     return nb + passages_pietons(plan, pose, zones)
 
 
-PASSAGE_TYPES = {"RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT"}
+PASSAGE_TYPES = {"RUE", "PETITE_RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT"}
 PASSAGE_RECUL_M = 2.5            # du bord de la zone du carrefour au milieu du passage
 PASSAGE_BANDE = (0.5, 3.0)       # une bande : 0,5 m de large, 3 m dans le sens de la route, une tous les 1 m
 

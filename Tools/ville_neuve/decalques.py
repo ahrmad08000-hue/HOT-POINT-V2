@@ -15,7 +15,7 @@ import plan as P
 
 FICHIER = os.path.join(P.DATA, "Decalques.csv")
 BATIMENTS = os.path.join(P.DATA, "Batiments_VilleNeuve.csv")
-ROUTES = {"RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT", "RUELLE", "ROUTE", "LACET", "GIRATOIRE"}
+ROUTES = {"RUE", "PETITE_RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT", "RUELLE", "ROUTE", "LACET", "GIRATOIRE"}
 DEMI_EPAISSEUR_SOL_M = 0.15      # le décalque touche la chaussée (± 3 cm au relevé), pas les voitures qui passent
 DEMI_EPAISSEUR_MUR_M = 0.25
 HAUT_TAG_M = 1.35                # centre d'un tag : à hauteur d'homme

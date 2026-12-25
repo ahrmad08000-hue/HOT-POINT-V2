@@ -15,7 +15,11 @@ import math
 import os
 import sys
 
-ICI = r"D:\Hot Point\HotPoint\Tools\ville_neuve" if "__file__" not in globals() else os.path.dirname(os.path.abspath(__file__))
+if "__file__" in globals():
+    ICI = os.path.dirname(os.path.abspath(__file__))
+else:                                                       # exec() dans l'éditeur : le projet ouvert
+    import unreal
+    ICI = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Tools", "ville_neuve")
 RACINE = os.path.dirname(os.path.dirname(ICI))
 for _d in (os.path.join(RACINE, "Tools", "facades"), ICI):
     if _d not in sys.path:
@@ -87,12 +91,12 @@ def poses():
     return par_piece
 
 
-def seuils():
+def seuils(lignes=None):
     """[(lieu, mur, (x, y) cm du milieu de la porte, (dx, dy) vers l'intérieur)] : pour les contrôles à pied."""
     import facades_kit as FK
     import lieux as LX
     sortie = []
-    for r in lots():
+    for r in lots() if lignes is None else lignes:
         cx, cy, nx, ny, hp, hl = FK._rect(r)
         ux, uy = -ny, nx
         for mur, (x, y), (dx, dy) in LX.entrees(2 * hl, 2 * hp, portes(r)):
@@ -101,10 +105,34 @@ def seuils():
     return sortie
 
 
+def lampes(u):
+    """Une ampoule au plafond de chaque planque : les autres lieux ont leurs plafonniers (Data/Commerces_Kit.csv), pas les planques."""
+    import facades_kit as FK
+    ges = u.get_editor_subsystem(u.EditorActorSubsystem)
+    acteurs = {a.get_actor_label(): a for a in ges.get_all_level_actors()}
+    for r in lots():
+        if r["style"] != "PLANQUE":
+            continue
+        cx, cy = FK._rect(r)[:2]
+        nom, ou = "VN_Lampe_" + r["lieu"], u.Vector(cx * 100, cy * 100, (float(r["z_m"]) + 2.5) * 100)
+        a = acteurs.get(nom) or ges.spawn_actor_from_class(u.PointLight, ou)
+        a.set_actor_label(nom)
+        a.set_actor_location(ou, False, False)
+        a.set_editor_property("is_spatially_loaded", False)
+        c = a.get_component_by_class(u.PointLightComponent)
+        c.set_mobility(u.ComponentMobility.MOVABLE)
+        for k, v in dict(intensity_units=u.LightUnits.CANDELAS, intensity=30.0, attenuation_radius=700.0, source_radius=12.0,
+                         light_color=u.Color(r=255, g=214, b=160, a=255), cast_shadows=True, max_draw_distance=3500.0,
+                         max_distance_fade_range=600.0).items():
+            c.set_editor_property(k, v)
+        assert u.EditorLoadingAndSavingUtils.save_packages([a.get_package()], False)
+
+
 def appliquer():
     import unreal as u
     import facades_kit as FK
     import instances
+    lampes(u)
     return instances.appliquer(u, ACTEUR, {k: dict(maillage=FK.PIECES + k, collision=k not in FK.SANS_COLLISION + ("Porte_Acier",),
                                                    ombre=k in FK.OMBRE or k in ("RDC_Plein", "Etage_Plein", "Toit_Tuiles"),
                                                    fin=15000 if k in FK.FIN_150M else 0, poses=v) for k, v in poses().items()})

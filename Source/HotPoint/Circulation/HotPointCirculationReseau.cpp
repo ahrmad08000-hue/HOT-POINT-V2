@@ -209,6 +209,9 @@ namespace HotPointCircReseauCalc
 	}
 
 	/** Courbe de Bézier de P0 (sens T0) à P1 (sens T1), 10 points */
+	// 25/12 (ville D) : au-delà, le raccord devient une épingle (quai du pont Est de l'île, 134°) que la voiture finit en reculant ; avant : 150
+	constexpr float VirageMax = 125.f;
+
 	void Bezier(const FVector& P0, const FVector& T0, const FVector& P1, const FVector& T1, TArray<FVector>& Out)
 	{
 		const float D = FVector::Dist2D(P0, P1);
@@ -980,7 +983,7 @@ bool FHotPointCirculationReseau::Construire(const FString& Json, const FHotPoint
 				FinVoie(In.Voies[0], PIn, DIn);
 				DebutVoie(Out.Voies[0], POut, DOut);
 				const float Theta = FRotator::NormalizeAxis(Lacet(DOut) - Lacet(DIn));
-				if (FMath::Abs(Theta) > 150.f)
+				if (FMath::Abs(Theta) > VirageMax)
 				{
 					continue;
 				}
@@ -1073,7 +1076,7 @@ bool FHotPointCirculationReseau::Construire(const FString& Json, const FHotPoint
 					FinVoie(In.Voies[0], PIn, DIn);
 					DebutVoie(VOut, POut, DOut);
 					const float Theta = FRotator::NormalizeAxis(Lacet(DOut) - Lacet(DIn));
-					if (FMath::Abs(Theta) <= 150.f && FMath::Abs(Theta) < MeilleurTheta)
+					if (FMath::Abs(Theta) <= VirageMax && FMath::Abs(Theta) < MeilleurTheta)
 					{
 						MeilleurTheta = FMath::Abs(Theta);
 						ThetaGE = Theta;

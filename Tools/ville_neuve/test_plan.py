@@ -171,8 +171,8 @@ class EssaisRelecture(unittest.TestCase):
         _, erreurs = self.controler(relief=[self.contour(500, 500)])
         self.assertTrue(any(e.startswith("zone de jeu : 1.00 km²") for e in erreurs), erreurs)
 
-    def test_une_zone_de_jeu_de_2_km2_est_acceptee(self):
-        _, erreurs = self.controler(relief=[self.contour(707, 707)])
+    def test_une_zone_de_jeu_de_1_5_km2_est_acceptee(self):
+        _, erreurs = self.controler(relief=[self.contour(612, 612)])
         self.assertFalse([e for e in erreurs if e.startswith("zone de jeu")], erreurs)
 
     def test_une_route_contre_le_mur_est_refusee(self):

@@ -70,6 +70,8 @@ PROFILS = {
     "VILLAS": dict(rdc=3.0, etage=3.0, tex="T_Villa", rdc_tex=["T_Villa"], toit="croupe", balcons=None, pignons=False),
     "VILLAGE": dict(rdc=2.8, etage=2.8, tex="T_Village", rdc_tex=["T_Village"], toit="pignon", balcons=None, pignons=True),
 }
+# 25/12 (TASKS/ENTREES-magasins.md) : ces lieux ont un vrai bâtiment où l'on entre (devantures.py, mêmes types que son tableau TYPES)
+MAGASINS_DU_KIT = {"SUPERETTE", "TABAC", "BAR", "PHARMACIE", "BOULANGERIE", "BIJOUTERIE", "SNACK", "PLANQUE"}
 # lieux du jeu : (profil, hauteur, texture du rez-de-chaussée ou None, teinte)
 LIEUX = {
     "COMMISSARIAT": ("COMMISSARIAT", 13.0, None, "#FFFFFF"),
@@ -1469,7 +1471,7 @@ def _front(b):
     return (math.sin(l_), -math.cos(l_))
 
 
-def enseigne_commerce(bat, plan, b, numero, zs=None, h_ens=0.8):
+def enseigne_commerce(bat, plan, b, numero, zs=None, h_ens=0.8, saillie=0.14, cadre=0.12):
     """TM3h : l'enseigne d'un lieu (TABAC, CAFÉ, PHARMACIE…) en bandeau au-dessus de la vitrine, sur un caisson sombre, au milieu
     de la façade avant ; mêmes sens de lecture que l'enseigne POLICE (vérifiée)."""
     f = _front(b)
@@ -1478,11 +1480,11 @@ def enseigne_commerce(bat, plan, b, numero, zs=None, h_ens=0.8):
         zs = _hauteur_sol(plan, F._coins(b))[1] + 0.02 + PROFILS["CENTRE"]["rdc"] - 1.05
     _, le, he = TEX[f"T_Enseigne_{numero}"]
     le = min(le * h_ens / he, b.longueur - 2.0)
-    c = (b.x + f[0] * (b.profondeur / 2 + 0.14), b.y + f[1] * (b.profondeur / 2 + 0.14))
+    c = (b.x + f[0] * (b.profondeur / 2 + saillie), b.y + f[1] * (b.profondeur / 2 + saillie))
     p0 = (c[0] + a[0] * (le / 2 + 0.15) - f[0] * 0.02, c[1] + a[1] * (le / 2 + 0.15) - f[1] * 0.02)
     p1 = (c[0] - a[0] * (le / 2 + 0.15) - f[0] * 0.02, c[1] - a[1] * (le / 2 + 0.15) - f[1] * 0.02)
-    _boite(bat, [p0, p1, (p1[0] - f[0] * 0.12, p1[1] - f[1] * 0.12), (p0[0] - f[0] * 0.12, p0[1] - f[1] * 0.12)], zs - 0.12,
-           zs + h_ens + 0.12, "VN_Caisson_Enseigne")
+    _boite(bat, [p0, p1, (p1[0] - f[0] * 0.12, p1[1] - f[1] * 0.12), (p0[0] - f[0] * 0.12, p0[1] - f[1] * 0.12)], zs - cadre,
+           zs + h_ens + cadre, "VN_Caisson_Enseigne")
     debut = (c[0] + a[0] * le / 2, c[1] + a[1] * le / 2)
     fin = (c[0] - a[0] * le / 2, c[1] - a[1] * le / 2)
     bat.mur(debut, fin, zs, zs + h_ens, f"T_Enseigne_{numero}", (1.0, 1.0, 1.0), (c[0] - f[0] * 5.0, c[1] - f[1] * 5.0), v0=0.0,
@@ -1623,13 +1625,53 @@ def enseigne_police(bat, plan, b, f):
     bat.mur(debut, fin, zs, zs + he, "T_Enseigne_8", (1.0, 1.0, 1.0), (c[0] - f[0] * 5.0, c[1] - f[1] * 5.0), v0=0.0, travees=1, etirer=True)
 
 
-def place_libre(plan, poly, boites, lacet, longueur, largeur, rng, marge=4.0):
+def _acces(plan, boite, boites):
+    """L'accès goudronné le plus court, de 9 m de large, du centre de `boite` à une rue carrossable (ruelles exceptées), qui ne touche
+    aucun immeuble : une formes.Boite, ou None."""
+    essais = []
+    for t in plan.troncons:
+        if t.niveau != "SOL" or t.type.nom == "RUELLE":
+            continue
+        for p, q in zip(t.points, t.points[1:]):
+            d, l = P.dist(p, (boite.x, boite.y)), P.dist(p, q) or 1.0
+            if d < 90.0:
+                biais = abs((q[0] - p[0]) * (p[0] - boite.x) + (q[1] - p[1]) * (p[1] - boite.y)) / (l * (d or 1.0))
+                if biais < 0.35:                            # d'équerre sur la rue : un accès de biais mordrait sur la chaussée
+                    essais.append((d - t.type.chaussee / 2 - 4.5 * biais - 0.15, d, p))
+    for d, axe, p in sorted(essais):
+        ux, uy = (p[0] - boite.x) / axe, (p[1] - boite.y) / axe
+        a = F.Boite(boite.x + ux * d / 2, boite.y + uy * d / 2, math.degrees(math.atan2(uy, ux)), d, 9.0, 0.1)
+        if not any(F.se_chevauchent(a, o, 0.5) for o in boites if o != boite):
+            return a
+    return None
+
+
+def sur_acces(x, y, marge=1.2):
+    """Vrai si le point est sur l'accès ou l'esplanade d'une station, d'un restaurant ou d'une concession (rien n'y est planté ni posé)."""
+    for b in DERNIER.get("acces", []):
+        c, s = math.cos(math.radians(b.lacet)), math.sin(math.radians(b.lacet))
+        if abs((x - b.x) * c + (y - b.y) * s) < b.longueur / 2 + marge and abs(-(x - b.x) * s + (y - b.y) * c) < b.profondeur / 2 + marge:
+            return True
+    return False
+
+
+def esplanade(bat, plan, boite, acces):
+    """25/12 : le sol goudronné d'une station, d'un restaurant ou d'une concession, et son accès jusqu'à la rue : dans un quartier de
+    pelouses, ils étaient posés sur l'herbe."""
+    z = max(plan.relief.hauteur(q) for q in F._coins(boite)) + S.H_TROTTOIR
+    _boite(bat, F._coins(boite, 3.0), z - 0.4, z + 0.02, "VN_Asphalte")
+    _boite(bat, F._coins(acces), z - 0.4, z + 0.015, "VN_Asphalte")
+    DERNIER.setdefault("acces", []).extend([boite._replace(longueur=boite.longueur + 6.0, profondeur=boite.profondeur + 6.0), acces])
+
+
+def place_libre(plan, poly, boites, lacet, longueur, largeur, rng, marge=4.0, pres_rue=False):
     """Une boîte libre (formes.Boite) de longueur x largeur dans l'îlot, loin des bâtiments et des routes, ou None."""
     pts = [tuple(p) for p in poly]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     essais = [(min(xs) + (max(xs) - min(xs)) * (i + 0.5) / 14, min(ys) + (max(ys) - min(ys)) * (j + 0.5) / 14)
               for i in range(14) for j in range(14)]
     rng.shuffle(essais)
+    bonnes = []
     for c in essais:
         boite = F.Boite(c[0], c[1], lacet, longueur, largeur, 6.0)
         if not all(P.dans_polygone(q, pts) for q in F._coins(boite, 3.0)):
@@ -1638,8 +1680,12 @@ def place_libre(plan, poly, boites, lacet, longueur, largeur, rng, marge=4.0):
             continue
         if any(_pres_des_routes(plan, [F._coins(boite, 2.0)])):
             continue
-        return boite
-    return None
+        if not pres_rue:
+            return boite
+        a = _acces(plan, boite, boites)
+        if a is not None:
+            bonnes.append((a.longueur, len(bonnes), boite))
+    return min(bonnes)[2] if bonnes else None
 
 
 def station_service(bat, plan, boite, rng):
@@ -1800,7 +1846,7 @@ def _pack_fab(nom):
     """S9 : vrai si Packs.csv donne un FBX fourni présent sur ce PC pour `nom` (ex. VN_Pack_Conteneur_1)."""
     import packs as PK
     v = PK.lire().get(nom)
-    return bool(v) and all(os.path.exists(os.path.join(PK.RACINE, x["fab_fbx"])) for x in v if x["fab_fbx"])
+    return bool(v) and all(PK.fourni(x["fab_fbx"]) for x in v if x["fab_fbx"])
 
 
 def conteneurs(bat, plan, poly, boites, rng):
@@ -1927,13 +1973,42 @@ def dans_une_perspective(b):
     return False
 
 
+def hors_chaussee(b, loc, marge=0.4):
+    """L'immeuble, réduit autour de son centre jusqu'à ne plus toucher la chaussée (ses angles dépassent de `marge` m) ; None s'il
+    faudrait lui ôter plus d'un tiers."""
+    for k in (1.0, 0.92, 0.84, 0.76, 0.68):
+        c = F._coins(b._replace(longueur=b.longueur * k + 2 * marge, profondeur=b.profondeur * k + 2 * marge))
+        bord = [(p[0] + (q[0] - p[0]) * i / 24, p[1] + (q[1] - p[1]) * i / 24) for p, q in zip(c, c[1:] + c[:1]) for i in range(24)]
+        if not any(loc.sur_chaussee(p) for p in bord):
+            return b._replace(longueur=b.longueur * k, profondeur=b.profondeur * k)
+    return None
+
+
+def coins_hors_chaussee(coins, loc):
+    """Pareil pour un immeuble d'îlot fermé (quatre coins libres) : le kit de façades le rend par le rectangle de noter_batiment()."""
+    gx, gy = sum(p[0] for p in coins) / len(coins), sum(p[1] for p in coins) / len(coins)
+    for k in (1.0, 0.94, 0.88, 0.82, 0.76, 0.7):
+        c = [(gx + (p[0] - gx) * k, gy + (p[1] - gy) * k) for p in coins]
+        a, b = c[0], c[1]
+        L = P.dist(a, b) or 1.0
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        prof = max(abs(-(q[0] - m[0]) * u[1] + (q[1] - m[1]) * u[0]) for q in c)
+        rect = F.Boite(gx, gy, math.degrees(math.atan2(u[1], u[0])), L, prof, 6.0)
+        if hors_chaussee(rect, loc, 0.35) == rect:
+            return c
+    return None
+
+
 def construire(plan, ilots, r):
     _textures()
+    sol_vu = S.Localisateur(r)
     DERNIER["climatiseurs"] = []
     DERNIER["batiments"] = []                               # Batiments_VilleNeuve.csv (07/11)
     DERNIER["vitres"] = []                                  # Vitres.csv (07/11, casse)
     DERNIER["_lieu"] = False
     DERNIER["reperes"] = []                                 # (Name, type, x, y, z, lacet, notes) : Reperes_VilleNeuve.csv
+    DERNIER["acces"] = []                                   # 25/12 : sur_acces()
     DERNIER["packs"] = []                                   # S9 : conteneurs et bittes fournis (Fab) : packs.csv, instances Unreal
     m = S.Morceau()
     bat = Batisseur(m)
@@ -1979,6 +2054,11 @@ def construire(plan, ilots, r):
                 trop = _pres_des_routes(plan, [c for c, _ in pieces])
                 for (coins, h), mauvais in zip(pieces, trop):
                     bx = boite_de(coins, h)
+                    coins = coins_hors_chaussee(coins, sol_vu)
+                    if coins is None:
+                        bilan["otes_sur_la_rue"] = bilan.get("otes_sur_la_rue", 0) + 1
+                        continue
+                    bx = boite_de(coins, h)
                     if mauvais:
                         bilan["retires_trop_pres"] = bilan.get("retires_trop_pres", 0) + 1
                         continue
@@ -2006,6 +2086,10 @@ def construire(plan, ilots, r):
                 continue
             if dans_une_perspective(b):
                 bilan["retires_perspective"] = bilan.get("retires_perspective", 0) + 1
+                continue
+            b = hors_chaussee(b, sol_vu)                        # 25/12 : coin arrondi d'un carrefour, rue courbe
+            if b is None:
+                bilan["otes_sur_la_rue"] = bilan.get("otes_sur_la_rue", 0) + 1
                 continue
             gardees.append(b)
         if style == "AFFAIRES" and not gardees:
@@ -2055,7 +2139,7 @@ def construire(plan, ilots, r):
             bilan["par_style"][style] = bilan["par_style"].get(style, 0) + 1
         bilan["lots"] += len(gardees)
         if style == "PORT":
-            bilan["conteneurs"] += conteneurs(bat, plan, [tuple(p) for p in il["points"]], gardees, rng)
+            bilan["conteneurs"] += conteneurs(bat, plan, [tuple(p) for p in il["points"]], gardees + [bl for _, bl in boites_lieux], rng)
         if style == "CITE" and il["aire"] > 6000:
             stade = city_stade(bat, plan, [tuple(p) for p in il["points"]], gardees + [bl for _, bl in boites_lieux], rng)
             if stade is not None:
@@ -2084,11 +2168,12 @@ def construire(plan, ilots, r):
         a, b = max(zip(pts, pts[1:] + pts[:1]), key=lambda s: P.dist(s[0], s[1]))
         lacet = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
         nom_, lg, la, fonction = a_poser[0]
-        bx = place_libre(plan, pts, occupe(), lacet, lg, la, rng_c)
+        bx = place_libre(plan, pts, occupe(), lacet, lg, la, rng_c, pres_rue=True)
         if bx is None:                                       # tour 18 : l'îlot dans l'autre sens
-            bx = place_libre(plan, pts, occupe(), lacet + 90.0, lg, la, rng_c)
+            bx = place_libre(plan, pts, occupe(), lacet + 90.0, lg, la, rng_c, pres_rue=True)
         if bx is None:
             continue
+        esplanade(bat, plan, bx, _acces(plan, bx, occupe()))
         fonction(bat, plan, bx, rng_c)
         noter_batiment(plan, F._coins(bx), 6.0, "COMMERCES", "COMMERCES", usage={"station": "STATION_SERVICE", "restaurant":
                        "RESTAURANT_RAPIDE", "concession": "CONCESSION"}[nom_], rdc="BOUTIQUE", lieu=nom_.upper())
@@ -2119,10 +2204,11 @@ def construire(plan, ilots, r):
                 continue
             a, b = max(zip(pts, pts[1:] + pts[:1]), key=lambda s: P.dist(s[0], s[1]))
             lacet = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-            bx = place_libre(plan, pts, occupe(), lacet, 46.0, 24.0, rng_c) or \
-                place_libre(plan, pts, occupe(), lacet + 90.0, 46.0, 24.0, rng_c)
+            bx = place_libre(plan, pts, occupe(), lacet, 46.0, 24.0, rng_c, pres_rue=True) or \
+                place_libre(plan, pts, occupe(), lacet + 90.0, 46.0, 24.0, rng_c, pres_rue=True)
             if bx is None:
                 continue
+            esplanade(bat, plan, bx, _acces(plan, bx, occupe()))
             station_service(bat, plan, bx, rng_c)
             noter_batiment(plan, F._coins(bx), 6.0, "COMMERCES", "COMMERCES", usage="STATION_SERVICE", rdc="BOUTIQUE",
                            lieu="STATION_2")
@@ -2162,7 +2248,10 @@ def construire(plan, ilots, r):
         h = plafond(profil, h) if profil else h        # 13/11 soir : tours de bureaux et banque internationale à 6 niveaux
         b = b._replace(hauteur=h)
         z_enseigne = None
-        if l["type"] == "SNACK" and F.quartier_de(plan, (b.x, b.y)) == "PLAGE":
+        if l["type"] in MAGASINS_DU_KIT:                    # 25/12 : bâtiment ouvert posé par devantures.py ; ici l'enseigne seule
+            if l["type"] == "SNACK" and F.quartier_de(plan, (b.x, b.y)) == "PLAGE":
+                z_enseigne = max(plan.relief.hauteur(q) for q in F._coins(b)) + 0.05 + 3.22
+        elif l["type"] == "SNACK" and F.quartier_de(plan, (b.x, b.y)) == "PLAGE":
             z_enseigne = baraque_plage(bat, plan, b, rng) + 3.22                 # TM3h : le snack de la plage, sur le sable
             bilan["baraques_plage"] = bilan.get("baraques_plage", 0) + 1
         elif l["type"] == "PARKING":                        # 07/11 : parking à étages, ouvert, où l'on monte en voiture
@@ -2195,7 +2284,11 @@ def construire(plan, ilots, r):
             elif l["type"] == "PARKING":
                 enseigne_commerce(bat, plan, b, ENSEIGNE_LIEU["PARKING"], zs=z_enseigne, h_ens=0.7)
             else:
-                enseigne_commerce(bat, plan, b, ENSEIGNE_LIEU[l["type"]], zs=z_enseigne, h_ens=0.55 if z_enseigne else 0.8)
+                if l["type"] in MAGASINS_DU_KIT:            # sur le bandeau blanc de la devanture (devantures.raser : mêmes cotes)
+                    enseigne_commerce(bat, plan, b, ENSEIGNE_LIEU[l["type"]], zs=_hauteur_sol(plan, F._coins(b))[1] + 0.02 + 3.315,
+                                      h_ens=0.43, saillie=0.195, cadre=0.065)
+                else:
+                    enseigne_commerce(bat, plan, b, ENSEIGNE_LIEU[l["type"]], zs=z_enseigne, h_ens=0.55 if z_enseigne else 0.8)
             bilan["enseignes_lieux"] = bilan.get("enseignes_lieux", 0) + 1
         if l["type"] == "PHARMACIE":
             croix_pharmacie(bat, plan, b)

@@ -57,6 +57,9 @@ AIRE_JEU_KM2 = (1.35, 1.65)  # GAME_DESIGN §2 : 1,5 km², tolérance de 0,15 (c
 LIEUX_A_BRAQUER = {"SUPERETTE", "MAISON", "ARMURERIE", "BIJOUTERIE", "ENTREPOT", "BANQUE", "BANQUE_INTERNATIONALE"}
 SANS_RUE = {"AUTOROUTE"}            # aucune rue tracée n'arrive sur la voie rapide
 SANS_LIEU = {"AUTOROUTE"}           # aucun lieu posé au bord de ces routes
+# 25/12 (rues naturelles) : ces lieux donnent sur une vraie rue (vitrine, fuite en voiture, entrée du parking), jamais sur une ruelle
+SANS_RUELLE = {"BANQUE", "BANQUE_INTERNATIONALE", "BIJOUTERIE", "PHARMACIE", "PARKING", "BAR", "BOULANGERIE", "COMMISSARIAT", "MUSEE"}
+RECULS_M = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0)     # rue courbe : le lieu recule jusqu'à ne plus mordre sur son trottoir
 LIEU_LOIN_M = 60.0                  # un lieu posé à plus de 60 m de son point visé est une erreur
 CASSURE_MAX_DEG = 3.0               # deux tronçons qui se suivent (sans carrefour) le font sans cassure
 ARRIVEE_MIN_DEG = 35.0              # au-delà de seuil / tan(35°) d'un carrefour commun, deux routes ne se longent plus
@@ -1078,7 +1081,8 @@ class Plan:
         for l in self.lieux_plan:
             if l.get("cible"):
                 cible = lire_points(l["cible"])[0]
-                t, i = min(((t, i) for t in permises for i in range(0, len(t.points), 2)),
+                t, i = min(((t, i) for t in permises if not (t.type.nom == "RUELLE" and l["type"] in SANS_RUELLE)
+                            for i in range(0, len(t.points), 2)),
                            key=lambda ti: dist(cible, ti[0].points[ti[1]]))
                 cote = None
             else:
@@ -1104,10 +1108,13 @@ class Plan:
                 if c is None:
                     v = (cible[0] - t.points[j][0], cible[1] - t.points[j][1])
                     c = 1 if v[0] * gauche[0] + v[1] * gauche[1] >= 0 else -1
-                d = t.type.largeur / 2 + recul + largeur / 2
-                p = (t.points[j][0] + gauche[0] * d * c, t.points[j][1] + gauche[1] * d * c)
                 z = t.z[j]
-                problemes = self.probleme_lieu(p, z, longueur, largeur, t)
+                for plus in RECULS_M:
+                    d = t.type.largeur / 2 + recul + plus + largeur / 2
+                    p = (t.points[j][0] + gauche[0] * d * c, t.points[j][1] + gauche[1] * d * c)
+                    problemes = self.mord_sur_une_rue(p, z, gauche, longueur, largeur) or self.probleme_lieu(p, z, longueur, largeur, t)
+                    if not problemes:
+                        break
                 if not problemes:
                     regard = (-gauche[0] * c, -gauche[1] * c)
                     pose = (p, z, math.degrees(math.atan2(regard[1], regard[0])))
@@ -1123,6 +1130,17 @@ class Plan:
                 erreurs.append(f"lieu {l['Name']} : dans le quartier « {quartier or 'aucun'} », pas « {l['quartier']} »")
             lieux.append(dict(l, x=p[0], y=p[1], z=z, lacet=lacet, quartier_trouve=quartier, route_trouvee=t.nom))
         return lieux
+
+    def mord_sur_une_rue(self, p, z, normale, longueur, largeur):
+        """[] si le contour du lieu (longueur le long de la rue, largeur en profondeur) laisse libre toute l'emprise des rues, la
+        sienne comprise, même quand elle tourne (coins compris : probleme_lieu ne regarde qu'un cercle)."""
+        ux, uy = -normale[1], normale[0]
+        contour = [(p[0] + ux * a * longueur + normale[0] * b * largeur, p[1] + uy * a * longueur + normale[1] * b * largeur)
+                   for a in [k / 16 - 0.5 for k in range(17)] for b in (-0.5, -0.25, 0.0, 0.25, 0.5)]
+        for o, j in self.cases.autour(p, math.hypot(longueur, largeur) / 2 + 40):
+            if abs(o.z[j] - z) < 3 and any(distance_segment(q, o.points[j], o.points[j + 1])[0] < o.type.largeur / 2 - 0.05 for q in contour):
+                return [f"mord sur {o.nom}"]
+        return []
 
     def probleme_lieu(self, p, z, longueur, largeur, t):
         """Ce qui empêche de poser un lieu ici : [] si la place est libre."""

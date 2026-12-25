@@ -42,7 +42,7 @@ DEMANDES = [
     ("TOUR_BUREAUX", "AFFAIRES", 2, 30, 24, 150, ""),
     ("PARKING", "CENTRE", 1, 40, 30, 400, ""), ("PARKING", "COMMERCES", 1, 40, 30, 400, ""),
 ]
-TYPES_RUES = {"RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT", "RUELLE"}
+TYPES_RUES = {"RUE", "PETITE_RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT", "RUELLE"}
 TYPES_RUES_CAMPAGNE = {"ROUTE"}                     # villas et village : des routes de colline
 RECUL_M = 1.0
 ECART_LIEU_M = 45.0                                 # d'un centre de lieu à l'autre (petits lieux)

@@ -1,6 +1,32 @@
 # TM6 : rues naturelles (24/12)
 
-**État (25/12) : plan D choisi, prêt en maquette dans une copie, pas encore construit dans Unreal. Suite confiée à la session principale (voir « Passation »). La ville du jeu n'a pas changé.**
+**État (25/12, après-midi) : LA VILLE D EST DANS LE JEU.** Elle remplace l'ancienne dans le vrai projet (demande du créateur, 25/12). Reste sa note.
+
+## Construction et bascule (25/12, session principale)
+
+**Critique, et ce qui a été corrigé** (`Tools/ville_neuve/`)
+- 5 immeubles débordaient sur la chaussée (jusqu'à 5 m²) : réduits ou ôtés (`batiments.hors_chaussee`, `coins_hors_chaussee`). Reste un coin d'auvent de 4 cm, à 3 m de haut.
+- Station, 2e station, Super Burger et concession étaient posés sur l'herbe : sol goudronné et accès libre jusqu'à la rue (`_acces`, `esplanade`, `sur_acces`).
+- Enseignes sur le bandeau blanc, rien devant les portes des magasins, conteneurs jamais dans un lieu, ampoule dans les planques.
+- **Blocs invisibles** : ré-importer une forme dans le même asset lui ajoute une enveloppe solide (un marquage au sol bouchait tout un quartier). `habiller()` la retire.
+- `navigation.py` lit les ponts et les lieux du plan ouvert, plus de positions en dur.
+- Circulation : un virage de plus de 125° n'est plus permis (150° avant) : au pont Est de l'île, la voiture finissait en reculant.
+
+**Mesuré dans le vrai jeu**
+- 34 portes de magasins sur 34 à pied ; police : 23 employés sur 23, 58 objectifs sur 58.
+- 105 915 mesures de la chaussée : 0 trou ; 0 rue hors des chemins de la police (448 points) ; 400 trajets de voiture de police sur 400 sans défaut.
+- Essais automatiques : voir le journal du 25/12. Photos regardées : 18 vues, 17 intérieurs, 8 lieux, la carte (touche M).
+
+**Refaire la ville** (7 min) : copie `HorsProjet/AtelierVille`, `Saved/Claude/maquette.sh` (Blender), puis `Saved/Claude/villed_tout.sh` du vrai projet, éditeur ouvert avec `-noshaderworker -ModelContextProtocolPort=18770`.
+
+**Pas fait, pas vérifié**
+- Images par seconde ; conduite à la main ; une partie entière.
+- `test_rares` rouge (pas de voiture rare devant la concession), déjà rouge avant.
+- `T0815.Obstacles` varie d'un passage à l'autre (0, 2 et 4 petits chocs pour 3 permis), sur une autre carte.
+- Quai Ouest et boulevard de la Gare : 3 endroits où l'asphalte touche une autre route sans trottoir.
+
+## Avant la bascule (état au 25/12, 01 h 50)
+
 
 ## Demande du créateur
 

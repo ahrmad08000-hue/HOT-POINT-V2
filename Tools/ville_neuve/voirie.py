@@ -438,11 +438,13 @@ def halos(obj, edit):
             ret[i] = [*(xyz(u) * 100 + np.array(ts[i][:3]) - np.array(t[:3])), *ts[i][3:]] if u else None
     n = "VN_Mob_Lampadaire_double"
     for t, u in zip(obj[n][0][4], edit[n]):
-        assert u
         for sens in (-1, 1):
             ancien = xyz(t)[:2] + sens * 4.4 * vecteur(t[3] - 90)
             i = pts.nearest(Point(ancien))
             assert pts.geometries[i].distance(Point(ancien)) < 0.04
+            if not u:                                       # 25/12 : lampadaire sans place dans la nouvelle ville : ses halos partent aussi
+                ret[i] = None
+                continue
             nouveau = xyz(u)[:2] + sens * 4.4 * vecteur(u[3] - 90)
             ret[i] = [*(nouveau * 100), u[2] + 3, u[3] - 90, 1, 1, 1]
     edit[halo] = ret

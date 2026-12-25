@@ -14,6 +14,9 @@ import math
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import commissariat_pose as CP  # noqa: E402
+
 sys.stdout.reconfigure(encoding="utf-8")
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VN = os.path.join(RACINE, "Data", "VilleNeuve")
@@ -55,7 +58,8 @@ def main():
     xmin, xmax = min(p[0] for p in tous), max(p[0] for p in tous)
     ymin, ymax = min(p[1] for p in tous), max(p[1] for p in tous)
     # le commissariat et sa cour : aucun point voleur a moins de 150 m (regle de la reapparition)
-    commissariat = (-139.4, 346.0)
+    commissariat = CP.pose()
+    tour = commissariat[2]
     candidats = []
     for t in g["troncons"]:
         if t["niveau"] != "SOL" or t["nom"] not in largeurs:
@@ -106,16 +110,16 @@ def main():
     # passage du couloir de service. z : sol de la salle (lu dans l'editeur, releve du 10/12) ; le serveur cherche le sol depuis 2 m
     # au-dessus (quartier en _SALLE), sous le plafond.
     for n in range(8):
-        lignes.append(("POL_COMM_%d" % (n + 1), "POLICE_COMMISSARIAT", -140.5 + (n % 4) * 2.0, 339.0 + (n // 4) * 3.5, Z_SALLE, 0.0,
+        lignes.append(("POL_COMM_%d" % (n + 1), "POLICE_COMMISSARIAT", *CP.monde(-140.5 + (n % 4) * 2.0, 339.0 + (n // 4) * 3.5), Z_SALLE, tour,
                        "COMMISSARIAT_SALLE", None, None))
     # etapes de chaque sortie (CHEMIN_<SORTIE>_<n>) : chemin a angles doux, au large du comptoir et des cloisons ; la derniere dehors
     for nom, etapes in CHEMINS_COMMISSARIAT.items():
         for n, (x, y, dedans) in enumerate(etapes):
-            lignes.append(("CHEMIN_%s_%d" % (nom, n + 1), "CHEMIN_COMMISSARIAT", x, y, Z_SALLE, 0.0,
+            lignes.append(("CHEMIN_%s_%d" % (nom, n + 1), "CHEMIN_COMMISSARIAT", *CP.monde(x, y), Z_SALLE, tour,
                            "COMMISSARIAT_SALLE" if dedans else "COMMISSARIAT_DEHORS", None, None))
     # yeux d'un voleur sur le trottoir ou dans la cour, face a chaque porte et de biais (3 par porte)
     for n, (x, y) in enumerate(VUES_COMMISSARIAT):
-        lignes.append(("VUE_COMM_%d" % (n + 1), "VUE_COMMISSARIAT", x, y, Z_SALLE, 0.0, "COMMISSARIAT_DEHORS", None, None))
+        lignes.append(("VUE_COMM_%d" % (n + 1), "VUE_COMMISSARIAT", *CP.monde(x, y), Z_SALLE, tour, "COMMISSARIAT_DEHORS", None, None))
     with open(os.path.join(VN, "PointsApparition.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["Name", "type", "x_m", "y_m", "z_m", "lacet_deg", "quartier", "route_x_m", "route_y_m"])

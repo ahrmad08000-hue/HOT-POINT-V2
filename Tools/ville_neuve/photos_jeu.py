@@ -22,11 +22,12 @@ sys.path.insert(0, ICI)
 sys.dont_write_bytecode = True
 import lancer_unreal  # noqa: E402
 import plan as P  # noqa: E402
+import vues_rues  # noqa: E402
 
 RACINE = lancer_unreal.RACINE
 DOSSIER = os.path.join(lancer_unreal.SORTIE, "photos_jeu")
 HEURE = float(os.environ.get("TM3_HEURE", "14.0"))   # 14/11 (chef) : preuves de la rue témoin à 18 h 30 : TM3_HEURE=18.5
-PAR_DEFAUT = "33,34,18,28,29,31,32"
+PAR_DEFAUT = "02,40,42,47,48,49,53,62,28,29,30,31,32,45,46,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87"
 SCRIPT = """import unreal
 VUES = %(vues)r
 YEUX_CM = 160.0
@@ -86,7 +87,7 @@ def pas(monde):
         etat["pas"], etat["attente"] = "poser", 3.0
 etat["h"] = unreal.register_slate_post_tick_callback(tic)
 """
-ATTENTE_MAX_S = 600
+ATTENTE_MAX_S = 900
 
 
 def vise(depuis, vers):
@@ -134,6 +135,9 @@ def vues(plan):
               ("61_marina_route",) + vise(sol(-697.0, 380.0, 1.7), sol(-745.0, 291.0, 2.0)),
               ("62_montagnes",) + vise(sol(-100.0, 100.0, 45.0), (900.0, 300.0, 120.0)),
               ("02_ensemble",) + vise((-1750.0, -150.0, 1050.0), (-100.0, 80.0, 0.0))]
+    # 25/12 : les vues posées dans une rue de l'ancien dessin ne servent plus : vues_rues.py les remplace
+    perimees = ("18", "33", "34", "35", "36", "41", "43", "44", "50", "51", "52", "54", "55", "56", "57", "58", "60", "61")
+    sortie = [v for v in sortie if v[0][:2] not in perimees] + vues_rues.vues(plan, vise)
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}
     for r in csv.DictReader(open(os.path.join(P.DATA, "Lieux_VilleNeuve.csv"), encoding="utf-8")):
@@ -147,7 +151,7 @@ def vues(plan):
 
 def main():
     deja = lancer_unreal.unreal_tourne()
-    if deja:
+    if deja and not os.environ.get("PHOTOS_QUAND_MEME"):       # une autre copie du projet qui travaille ne gêne pas
         raise SystemExit(f"Unreal tourne déjà ({', '.join(deja)}) : on attend qu'il soit fermé")
     choix = (sys.argv[1] if len(sys.argv) > 1 else PAR_DEFAUT).split(",")
     # T10 (19/12) : plusieurs réglages de la même vue dans une seule partie : TM3_VERSIONS='{"a": ["HotPoint.Lumiere.Bloom 1"], "b": [...]}'

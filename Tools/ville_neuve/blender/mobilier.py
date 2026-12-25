@@ -330,6 +330,18 @@ def emplacements(plan, r, boites, lieux):
             continue
         if ty.nom == "AUTOROUTE":
             continue
+        if ty.nom == "PETITE_RUE":
+            # 25/12 (TM6) : trottoir de 3 m : lampadaires et objets en quinconce, d'un côté puis de l'autre ; rien de large
+            bord = ty.chaussee / 2
+            for cote in (1, -1):
+                le_long(t, "LAMPADAIRE", cote * (bord + 0.6), 44.0, 6.0 + (22.0 if cote < 0 else 0.0))
+                le_long(t, "CORBEILLE", cote * (bord + ty.bord * 0.85), 70.0, 20.0 + (35.0 if cote < 0 else 0.0))
+                le_long(t, "CONTENEUR", cote * (bord + ty.bord - 0.7), 95.0, 40.0 + (45.0 if cote < 0 else 0.0))
+                le_long(t, "POTELET", cote * (bord + 0.35), 2.6, 1.3)
+                le_long(t, "SCOOTER", cote * (bord + 1.0), 63.0, 14.0 + (30.0 if cote < 0 else 0.0))
+                le_long(t, "CIVIL", cote * (bord + ty.bord * rng.uniform(0.45, 0.65)), rng.uniform(12.0, 18.0),
+                        rng.uniform(2.0, 9.0), lacet_vers_route=False)
+            continue
         if ty.nom not in ROUTES_DE_VILLE:
             continue
         bord = ty.chaussee / 2
@@ -501,7 +513,7 @@ def _ruelles(plan, zones):
     poids = [w for _, w in ENCOMBRANTS]
     sortie = []
     for t in plan.troncons:
-        if t.niveau != "SOL" or t.type.nom not in ("RUELLE", "RUE") or t.nom == RUE_TEMOIN:
+        if t.niveau != "SOL" or t.type.nom not in ("RUELLE", "RUE", "PETITE_RUE") or t.nom == RUE_TEMOIN:
             continue                                        # 14/11 : rien d'encombrant dans la rue témoin (image 3)
         ty = t.type
         ruelle = ty.nom == "RUELLE"
@@ -548,7 +560,7 @@ def _herbes(plan, zones):
     sortie = []
     atm = _distributeurs()
     for t in plan.troncons:
-        if t.niveau != "SOL" or t.type.nom not in ("RUE", "RUELLE", "AVENUE"):
+        if t.niveau != "SOL" or t.type.nom not in ("RUE", "PETITE_RUE", "RUELLE", "AVENUE"):
             continue
         ty = t.type
         for cote in (1, -1):
@@ -773,8 +785,25 @@ def details_du_sol(plan, coll_modeles):
     return len(lignes)
 
 
+def degager_portes(objets):
+    """25/12 : rien devant les portes des petits magasins et des planques (2,6 m sur 2,4 m), sauf les passants et l'herbe."""
+    import batiments as B
+    import devantures as D
+    lots = [dict(style=b["style"], lieu=b["lieu"], x_m=b["x"], y_m=b["y"], lacet_deg=b["lacet"], longueur_m=b["longueur"],
+                 profondeur_m=b["profondeur"]) for b in B.DERNIER["batiments"] if b["lieu"] and b["style"] in D.TYPES]
+    portes = [(s[2][0] / 100, s[2][1] / 100, *s[3]) for s in D.seuils(lots)]
+
+    def gene(o):
+        for x, y, dx, dy in portes:
+            f, c = -(o[1] - x) * dx - (o[2] - y) * dy, abs(-(o[1] - x) * dy + (o[2] - y) * dx)
+            if -0.3 < f < 2.6 and c < 1.2:
+                return True
+        return False
+    return [o for o in objets if o[0] in ("CIVIL", "HERBE_RUE") or not (gene(o) or B.sur_acces(o[1], o[2]))]
+
+
 def construire(plan, r, boites, lieux, coll, coll_modeles):
-    objets = emplacements(plan, r, boites, lieux)
+    objets = degager_portes(emplacements(plan, r, boites, lieux))
     instancier(objets, coll, coll_modeles)
     ecrire_csv(objets, os.path.join(P.DATA, "Mobilier_VilleNeuve.csv"))
     nb_halos = halos(objets, coll_modeles)

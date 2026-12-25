@@ -39,7 +39,7 @@ EP_GARDE_CORPS = 0.3
 JUPE_M = 40.0                   # bord de la carte : jupe vers le bas (jamais vue d'en dedans)
 COIN_MIN_DEG = 25.0             # un coin de l'union des chaussées plus vif que ça est arrondi
 COIN_MAX_TANGENTE_M = 40.0
-RAYON_BORDURE = {"AUTOROUTE": 30.0, "BOULEVARD": 15.0, "AVENUE": 12.0, "QUAI_HAUT": 10.0, "RUE": 9.0, "RUELLE": 4.0,
+RAYON_BORDURE = {"AUTOROUTE": 30.0, "BOULEVARD": 15.0, "AVENUE": 12.0, "QUAI_HAUT": 10.0, "RUE": 9.0, "PETITE_RUE": 6.0, "RUELLE": 4.0,
                  "ROUTE": 12.0, "LACET": 8.0, "PISTE": 8.0}
 ROUTES_DE_CAMPAGNE = None       # les types de route à bordure_m = 0 (TypesRoutes.csv) : accotements à niveau
 URBAINS = {"CENTRE", "RESIDENTIEL", "AFFAIRES", "COMMERCES", "PORT", "CITE", "VILLAS", "VILLAGE", "ACTIVITES"}
@@ -564,7 +564,7 @@ def classer(plan, fo, xy, tris, origines, tranchees):
             sol_g.append(None); sol_m.append(None); tab_g.append(None); tab_m.append(None); tri_tranchee.append(None)
             continue
         centre = ((xy[a, 0] + xy[b, 0] + xy[c, 0]) / 3, (xy[a, 1] + xy[b, 1] + xy[c, 1]) / 3)
-        q = quart[fo.info[cats["Q"][0]]] if "Q" in cats else None
+        q = quart[min(fo.info[o] for o in cats["Q"])] if "Q" in cats else None      # le premier de Quartiers.csv gagne
         qtype = q["type"] if q else None
         lit = "LIT" in cats and "ILE" not in cats
         sur_eau = "MER" in cats or "LAC" in cats or lit
@@ -976,7 +976,7 @@ def ilots(plan, xy, tris, sol_g, sol_m, fo, origines):
         if sol_g[k] == G_TROTTOIR and sol_m[k] in MATIERE_ILOT.values():
             qs = [fo.info[o] for o in origines[k] if fo.cat[o] == "Q"]
             if qs:
-                par_quartier.setdefault(qs[0], set()).add(k)
+                par_quartier.setdefault(min(qs), set()).add(k)
     for qk, ks in par_quartier.items():
         dedans = [k in ks for k in range(len(tris))]
         for boucle in boucles_de_bord(xy, tris, dedans):

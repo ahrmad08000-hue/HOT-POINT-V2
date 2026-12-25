@@ -16,9 +16,25 @@ VOLUME = "VN_Navigation"
 FINE, CASE_FINE, DALLE = "VN_Nav_Fine_", 9.5, 988.0
 # le sol de l'île (VN_Sol_*) [cm] : x -970..370 m, y -770..1050 m, z -60..90 m ; la mer et les montagnes n'y sont pas
 MIN, MAX = (-98000.0, -78000.0, -6500.0), (38000.0, 106000.0, 9000.0)
-# milieu de chaque pont [cm] et demi-longueur vers ses deux bouts (plan.py, Plan.analyser().ponts, relevé du 24/12)
-PONTS = ((-65370, 1858, -555, 9100), (-31000, -9805, 0, 4400), (-31000, 18455, 0, 5300), (-12500, -13400, 0, 4800),
-         (-12500, 22400, 0, 4800), (6000, -7372, 0, 4800), (6000, 13973, 0, 3400), (23080, 7643, 500, 7900))
+RACINE = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
+
+
+def _ponts():
+    """Milieu de chaque pont [cm] et demi-longueur vers ses deux bouts, d'après le plan des rues (plus 20 m de part et d'autre)"""
+    import math
+    import sys
+    if RACINE + "Tools/ville_neuve" not in sys.path:
+        sys.path.insert(0, RACINE + "Tools/ville_neuve")
+    import plan
+    ville, sortie = plan.Plan(), []
+    ville.analyser()
+    for _, a, b, _l in ville.ponts:
+        l = math.dist(a[:2], b[:2]) or 1.0
+        k = 50.0 * (l + 40.0) / l
+        sortie.append(((a[0] + b[0]) * 50, (a[1] + b[1]) * 50, (b[0] - a[0]) * k, (b[1] - a[1]) * k))
+    return sortie
+
+
 _A = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
 
@@ -64,7 +80,7 @@ def affiner():
         r[2] = fine
         c.set_editor_property("nav_mesh_resolution_params", r)
         c.set_editor_property("tile_size_uu", DALLE)         # multiple des deux tailles de case, sinon les dalles ne se raccordent pas
-    with open(r"D:/Hot Point/HotPoint/Data/VilleNeuve/Batiments_VilleNeuve.csv", newline="", encoding="utf-8-sig") as f:
+    with open(RACINE + "Data/VilleNeuve/Batiments_VilleNeuve.csv", newline="", encoding="utf-8-sig") as f:
         lots = {FINE + r["lieu"]: r for r in csv.DictReader(f) if r["lieu"]}
     deja = {a.get_actor_label(): a for a in _tous(unreal.NavModifierVolume) if a.get_actor_label().startswith(FINE)}
     for nom in set(deja) - set(lots):
@@ -161,8 +177,8 @@ def verifier():
                 c = N.find_path_to_location_synchronously(w, p, grille[v])
                 if c is not None and c.is_valid() and not c.is_partial():
                     chef[racine(v)] = racine((i, j))
-    # les rives ne se touchent que par les ponts (PONTS : milieux des 8 ponts du plan, chacun relié à la grille de part et d'autre)
-    for x, y, dx, dy in PONTS:
+    # les rives ne se touchent que par les ponts (chacun des ponts du plan relié à la grille de part et d'autre)
+    for x, y, dx, dy in _ponts():
         bouts = [N.project_point_to_navigation(w, unreal.Vector(x + s * dx, y + s * dy, 10), None, None, unreal.Vector(300, 300, 300)) for s in (-1, 1)]
         if None in bouts:
             note("PONT COUPÉ en %d %d" % (x, y))

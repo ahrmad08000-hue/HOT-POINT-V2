@@ -11,14 +11,16 @@ Dans la console Python de l'éditeur (outil MCP d'exécution Python) :
 Chaque étape écrit son bilan dans Saved/Claude/TM3/commissariat/<etape>.json et le rend.
 """
 import json
+import math
 import os
+import sys
 
 import unreal
 
 DOSSIER = "/Game/VilleNeuve"
 MAILLAGES = DOSSIER + "/Maillages"
 MATIERES = DOSSIER + "/Materiaux"
-RACINE = "D:/Hot Point/HotPoint"
+RACINE = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()).rstrip("/")
 SORTIE = RACINE + "/Saved/Claude/TM3/commissariat"
 FBX = SORTIE + "/VN_Batiments_12.fbx"
 EAL = unreal.EditorAssetLibrary
@@ -38,6 +40,9 @@ NEONS = [(-146.0, 336.0), (-146.0, 346.0), (-146.0, 356.0),
          (-139.5, 350.5), (-135.5, 350.5), (-139.5, 356.0), (-135.5, 356.0),
          (-131.2, 336.0), (-131.2, 352.0)]
 ETIQUETTE = "HP_Commissariat_Neon"
+# 25/12 (rues naturelles) : les repères ci-dessus sont ceux du dessin ; monde() les pose là où est le commissariat aujourd'hui
+sys.path.insert(0, RACINE + "/Tools/ville_neuve")
+from commissariat_pose import monde, pose as _pose  # noqa: E402
 
 
 def _bilan(nom, d):
@@ -144,9 +149,9 @@ def lumieres(z_plafond):
         if ETIQUETTE in [str(t) for t in a.tags]:
             ACTEURS.destroy_actor(a)
     poses = []
-    for i, (x, y) in enumerate(NEONS):
+    for i, (x, y) in enumerate(monde(*n) for n in NEONS):
         a = ACTEURS.spawn_actor_from_class(unreal.RectLight, unreal.Vector(x * 100, y * 100, (z_plafond - 0.15) * 100),
-                                           unreal.Rotator(0, -90, 0))
+                                           unreal.Rotator(roll=0, pitch=-90, yaw=_pose()[2]))
         a.set_actor_label(f"Commissariat_Neon_{i + 1}")
         a.tags = [ETIQUETTE]
         c = a.get_component_by_class(unreal.RectLightComponent)
@@ -180,18 +185,20 @@ def lumieres(z_plafond):
 def releve():
     """Mesures dans le commissariat (le monde de l'éditeur, collision du maillage réimporté)."""
     d = {}
-    z_sol, act = _sol(-138.0, 342.0, z_ref=5.0)       # depuis 7,5 m de haut : passe sous le plafond du rez-de-chaussée ?
+    sx, sy = monde(-138.0, 342.0)
+    z_sol, act = _sol(sx, sy, z_ref=5.0)       # depuis 7,5 m de haut : passe sous le plafond du rez-de-chaussée ?
     d["sol_salle"] = (z_sol, act)
-    z_toit, act_t = _sol(-138.0, 342.0)
+    z_toit, act_t = _sol(sx, sy)
     d["toit"] = (z_toit, act_t)
     if z_sol is not None:
         # plafond : rayon vers le haut depuis 1 m au-dessus du sol
-        r = unreal.SystemLibrary.line_trace_single(_monde(), unreal.Vector(-13800, 34200, (z_sol + 1) * 100),
-                                                   unreal.Vector(-13800, 34200, (z_sol + 20) * 100),
+        r = unreal.SystemLibrary.line_trace_single(_monde(), unreal.Vector(sx * 100, sy * 100, (z_sol + 1) * 100),
+                                                   unreal.Vector(sx * 100, sy * 100, (z_sol + 20) * 100),
                                                    unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
         d["plafond"] = r.to_tuple()[4].z / 100.0 if r else None
     portes = {}
-    for nom, ((x, y), (nx, ny)) in PORTES.items():
+    for nom, (p, n) in PORTES.items():
+        (x, y), (nx, ny) = monde(*p), monde(*n, direction=True)
         # rayon horizontal à 1,2 m du sol, de 2 m dehors à 2 m dedans, dans l'axe de la porte : rien ne doit l'arrêter
         z = ((z_sol or 0) + 1.2) * 100
         a = unreal.Vector((x + nx * 2) * 100, (y + ny * 2) * 100, z)
@@ -202,11 +209,14 @@ def releve():
     d["portes"] = portes
     # façades du kit (VN_Fac_Kit) ou autres acteurs posés dans l'emprise du bâtiment
     dans = []
+    cx, cy, tour = _pose()
+    ct, st = math.cos(math.radians(tour)), math.sin(math.radians(tour))
     for a in ACTEURS.get_all_level_actors():
         o, e = a.get_actor_bounds(False)
         if e.x > 6000 or e.y > 6000:
             continue
-        if -15000 <= o.x <= -12900 and 33060 <= o.y <= 36160:
+        dx, dy = o.x / 100 - cx, o.y / 100 - cy
+        if abs(dx * ct + dy * st) <= 10.6 and abs(dy * ct - dx * st) <= 15.6:
             dans.append((a.get_actor_label(), a.get_class().get_name(), round(o.x / 100, 1), round(o.y / 100, 1), round(o.z / 100, 1)))
     d["acteurs_dans_emprise"] = dans
     nav = [a.get_actor_label() for a in ACTEURS.get_all_level_actors() if a.get_class().get_name() in ("NavMeshBoundsVolume", "RecastNavMesh")]

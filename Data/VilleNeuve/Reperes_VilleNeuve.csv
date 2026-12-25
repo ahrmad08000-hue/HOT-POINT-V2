@@ -10,26 +10,27 @@ YACHT_MOUILLAGE,YACHT,-773.64,-309.92,-7.39,187.3,"le yacht du milliardaire entr
 AIRE_CHARGEMENT_YACHT,AIRE_CHARGEMENT,-712.03,-56.6,0.04,187.3,4 places pour charger les caisses de lingots (2 par coffre)
 PASSERELLE_YACHT,ACCES,-801.43,-66.98,-4.5,187.3,la seule entrée du yacht
 PONTON_YACHT,PONTON,-805.81,-64.26,-4.5,187.3,"ponton de 60 x 7,5 m ; zone privée"
-STATION,STATION_SERVICE,-434.31,840.87,0.0,0.0,commerce à braquer (V1)
-RESTAURANT,RESTAURANT_RAPIDE,-536.6,728.95,0.0,180.0,commerce à braquer (V1)
-STATION_2,STATION_SERVICE,-16.88,326.31,0.0,1.2,"commerce à braquer (V1), 2e station sur une grande route"
-COMMISSARIAT_1_COUR,COUR_COMMISSARIAT,-143.4,376.0,0.12,180.0,cour de 30 x 12 m ouverte sur la rue sans portail (T08c E8 ; TM3i D4) ; z : sol à cet endroit ; lacet : vers la rue
-COMMISSARIAT_1_COUR_ENTREE,COUR_COMMISSARIAT,-149.4,376.0,0.12,180.0,milieu de l'ouverture sur la rue (30 m ; bateau devant)
-COMMISSARIAT_1_COUR_MUR_BATIMENT,COUR_COMMISSARIAT,-143.4,361.0,0.12,90.0,"milieu du mur latéral du commissariat dans la cour (porte du vestiaire, TM3i) ; lacet : vers la cour"
-COMMISSARIAT_1_PLACE_1,PLACE_VOITURE_POLICE,-140.15,364.3,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_2,PLACE_VOITURE_POLICE,-140.15,366.9,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_3,PLACE_VOITURE_POLICE,-140.15,369.5,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_4,PLACE_VOITURE_POLICE,-140.15,372.1,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_5,PLACE_VOITURE_POLICE,-140.15,374.7,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_6,PLACE_VOITURE_POLICE,-140.15,377.3,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_7,PLACE_VOITURE_POLICE,-140.15,379.9,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_8,PLACE_VOITURE_POLICE,-140.15,382.5,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_9,PLACE_VOITURE_POLICE,-140.15,385.1,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-COMMISSARIAT_1_PLACE_10,PLACE_VOITURE_POLICE,-140.15,387.7,0.12,180.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
-TOUR_BUREAUX_1_TOIT,TOIT_ACCESSIBLE,-180.63,-451.47,25.14,69.0,porte de l'escalier sur le toit de la tour de bureaux
-TOUR_BUREAUX_2_TOIT,TOIT_ACCESSIBLE,-626.65,152.4,25.14,360.0,porte de l'escalier sur le toit de la tour de bureaux
-PARKING_1_ENTREE,PARKING,-279.39,-630.74,0.12,275.0,entrée du parking à étages (on y entre en voiture)
-PARKING_2_ENTREE,PARKING,-417.7,445.7,0.12,360.0,entrée du parking à étages (on y entre en voiture)
+STATION,STATION_SERVICE,-593.53,462.41,0.0,356.3,commerce à braquer (V1)
+RESTAURANT,RESTAURANT_RAPIDE,-445.73,572.92,0.0,176.4,commerce à braquer (V1)
+CONCESSION,CONCESSION,-528.83,879.18,0.0,180.0,commerce à braquer (V1)
+STATION_2,STATION_SERVICE,-193.43,-485.91,0.0,284.1,"commerce à braquer (V1), 2e station sur une grande route"
+COMMISSARIAT_1_COUR,COUR_COMMISSARIAT,-174.42,333.65,0.12,320.0,cour de 30 x 12 m ouverte sur la rue sans portail (T08c E8 ; TM3i D4) ; z : sol à cet endroit ; lacet : vers la rue
+COMMISSARIAT_1_COUR_ENTREE,COUR_COMMISSARIAT,-169.82,329.79,0.12,320.0,milieu de l'ouverture sur la rue (30 m ; bateau devant)
+COMMISSARIAT_1_COUR_MUR_BATIMENT,COUR_COMMISSARIAT,-164.78,345.14,0.12,230.0,"milieu du mur latéral du commissariat dans la cour (porte du vestiaire, TM3i) ; lacet : vers la cour"
+COMMISSARIAT_1_PLACE_1,PLACE_VOITURE_POLICE,-169.39,344.7,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_2,PLACE_VOITURE_POLICE,-171.06,342.71,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_3,PLACE_VOITURE_POLICE,-172.73,340.72,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_4,PLACE_VOITURE_POLICE,-174.4,338.72,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_5,PLACE_VOITURE_POLICE,-176.07,336.73,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_6,PLACE_VOITURE_POLICE,-177.74,334.74,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_7,PLACE_VOITURE_POLICE,-179.42,332.75,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_8,PLACE_VOITURE_POLICE,-181.09,330.76,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_9,PLACE_VOITURE_POLICE,-182.76,328.77,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+COMMISSARIAT_1_PLACE_10,PLACE_VOITURE_POLICE,-184.43,326.77,0.12,320.0,place de 2.6 x 5.2 m de la cour ; voiture de police posée par T08c ; l'avant vers la rue
+TOUR_BUREAUX_1_TOIT,TOIT_ACCESSIBLE,-177.69,-461.64,25.14,94.0,porte de l'escalier sur le toit de la tour de bureaux
+TOUR_BUREAUX_2_TOIT,TOIT_ACCESSIBLE,-605.6,136.95,25.14,270.0,porte de l'escalier sur le toit de la tour de bureaux
+PARKING_1_ENTREE,PARKING,-276.17,-623.19,0.12,277.0,entrée du parking à étages (on y entre en voiture)
+PARKING_2_ENTREE,PARKING,-435.53,469.33,0.12,227.0,entrée du parking à étages (on y entre en voiture)
 PYLONE_RADIO,RELAIS_RADIO,40.31,-453.49,10.98,0.0,saboter le relais de la police (V1)
 CHATEAU_D_EAU,POSTE_DE_GUET,79.41,-462.34,15.13,0.0,point de vue
 BASILIQUE,MONUMENT,175.0,-575.0,26.0,121.5,"basilique de la colline (décor ; trésor plus tard, S13)"
@@ -41,94 +42,94 @@ RAMPE_CASCADE_1,RAMPE_CASCADE,-525.0,-568.0,-3.34,122.7,"pied de la rampe ; lèv
 RAMPE_CASCADE_2,RAMPE_CASCADE,-660.0,-345.0,-4.86,302.7,"pied de la rampe ; lèvre à 12 m, 2.2 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; plage : vers le nord-ouest (même fuite dans l'autre sens)"
 RAMPE_CASCADE_3,RAMPE_CASCADE,-255.0,860.0,0.0,37.6,"pied de la rampe ; lèvre à 10 m, 1.8 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; parc de l'Arc : du port vers la gare (raccourci hors des avenues)"
 RAMPE_CASCADE_4,RAMPE_CASCADE,-120.0,860.0,0.0,217.6,"pied de la rampe ; lèvre à 10 m, 1.8 m de haut (10°), 5 m de large ; couloir d'envol 45 m ; parc de l'Arc : vers le port (13/11 soir : l'ancienne place sort de la carte)"
-PLACE_VOITURE_RARE_1,PLACE_VOITURE_RARE,-615.32,-158.69,0.0,163.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_2,PLACE_VOITURE_RARE,-575.8,-156.06,0.0,343.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_3,PLACE_VOITURE_RARE,-579.61,-169.12,0.0,163.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_4,PLACE_VOITURE_RARE,-563.9,-159.54,0.0,343.7,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_5,PLACE_VOITURE_RARE,-600.54,133.0,0.0,90.0,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_6,PLACE_VOITURE_RARE,-586.94,126.8,0.0,270.0,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_7,PLACE_VOITURE_RARE,-166.3,-428.96,0.0,158.9,pied d'une tour de bureaux ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_8,PLACE_VOITURE_RARE,-600.54,145.4,0.0,90.0,pied d'une tour de bureaux ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_9,PLACE_VOITURE_RARE,-649.44,381.01,0.12,273.1,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_10,PLACE_VOITURE_RARE,-359.38,673.46,0.12,256.6,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_11,PLACE_VOITURE_RARE,-343.52,239.16,0.12,15.2,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_12,PLACE_VOITURE_RARE,-620.9,657.73,0.12,172.5,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_13,PLACE_VOITURE_RARE,-572.65,126.11,0.12,72.9,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_14,PLACE_VOITURE_RARE,-388.74,450.14,0.12,270.0,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_15,PLACE_VOITURE_RARE,-540.1,511.98,0.0,0.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_16,PLACE_VOITURE_RARE,-505.54,273.42,0.0,90.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_17,PLACE_VOITURE_RARE,-491.94,639.22,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_18,PLACE_VOITURE_RARE,-634.3,226.98,0.0,0.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_19,PLACE_VOITURE_RARE,-396.94,566.28,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_20,PLACE_VOITURE_RARE,-651.7,498.38,0.0,180.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_21,PLACE_VOITURE_RARE,-491.94,385.02,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_22,PLACE_VOITURE_RARE,-396.94,355.48,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_23,PLACE_VOITURE_RARE,-491.94,180.42,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_24,PLACE_VOITURE_RARE,-600.54,573.2,0.0,90.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_25,PLACE_VOITURE_RARE,-586.94,443.0,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_26,PLACE_VOITURE_RARE,-396.94,175.68,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_27,PLACE_VOITURE_RARE,-453.3,498.38,0.0,180.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_28,PLACE_VOITURE_RARE,-586.94,288.0,0.0,270.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_29,PLACE_VOITURE_RARE,-410.54,274.88,0.0,90.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-PLACE_VOITURE_RARE_30,PLACE_VOITURE_RARE,-347.9,511.98,0.0,0.0,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
-TM7_CAFE_001,VITRINE_CAFE,-51.36,-413.83,1.70,-127.0,Clients du café
-TM7_CAFE_002,VITRINE_CAFE,12.75,-349.43,1.67,-145.7,Clients du café
-TM7_CAFE_003,VITRINE_CAFE,-95.44,-331.89,0.14,100.5,Clients du café
-TM7_CAFE_004,VITRINE_CAFE,-134.42,-452.88,0.14,-107.4,Clients du café
-TM7_CAFE_005,VITRINE_CAFE,-2.16,-512.36,10.29,-104.0,Clients du café
-TM7_CAFE_006,VITRINE_CAFE,-189.57,-376.91,0.14,-124.0,Clients du café
-TM7_CAFE_007,VITRINE_CAFE,-102.54,-558.59,1.67,-95.0,Clients du café
-TM7_CAFE_008,VITRINE_CAFE,-43.09,-249.12,0.14,132.9,Clients du café
-TM7_CAFE_009,VITRINE_CAFE,-165.90,-269.87,0.14,162.9,Clients du café
-TM7_CAFE_010,VITRINE_CAFE,-221.00,-489.66,0.14,165.4,Clients du café
-TM7_CAFE_011,VITRINE_CAFE,82.03,-272.77,0.55,-113.0,Clients du café
-TM7_CAFE_012,VITRINE_CAFE,-260.46,-314.49,0.14,162.3,Clients du café
-TM7_CAFE_013,VITRINE_CAFE,-202.72,-596.97,0.14,157.5,Clients du café
-TM7_CAFE_014,VITRINE_CAFE,23.54,-168.33,0.14,37.4,Clients du café
-TM7_CAFE_015,VITRINE_CAFE,-314.65,-410.64,0.14,66.6,Clients du café
-TM7_CAFE_016,VITRINE_CAFE,-297.60,-537.17,0.14,-124.0,Clients du café
-TM7_CAFE_017,VITRINE_CAFE,129.95,-181.86,0.14,-120.3,Clients du café
-TM7_CAFE_018,VITRINE_CAFE,-299.07,-210.37,0.14,-119.8,Clients du café
-TM7_CAFE_019,VITRINE_CAFE,-354.65,-307.38,0.14,-119.8,Clients du café
-TM7_CAFE_020,VITRINE_CAFE,-372.22,-482.51,0.14,-113.4,Clients du café
-TM7_CAFE_021,VITRINE_CAFE,-57.34,-62.51,0.14,-179.5,Clients du café
-TM7_CAFE_022,VITRINE_CAFE,-160.02,-63.52,0.14,-178.0,Clients du café
-TM7_CAFE_023,VITRINE_CAFE,-377.78,-580.73,0.14,154.9,Clients du café
-TM7_CAFE_024,VITRINE_CAFE,-424.12,-366.74,0.14,63.9,Clients du café
-TM7_CAFE_025,VITRINE_CAFE,143.43,-84.36,0.14,4.2,Clients du café
-TM7_CAFE_026,VITRINE_CAFE,-424.78,-250.81,0.14,57.3,Clients du café
-TM7_CAFE_027,VITRINE_CAFE,-462.89,-489.21,0.14,157.5,Clients du café
-TM7_CAFE_028,VITRINE_CAFE,41.49,-5.00,0.14,-140.8,Clients du café
-TM7_CAFE_029,VITRINE_CAFE,-277.20,-49.74,0.14,147.6,Clients du café
-TM7_CAFE_030,VITRINE_CAFE,-107.90,17.62,0.14,90.0,Clients du café
-TM7_CAFE_031,VITRINE_CAFE,-368.89,-118.87,0.14,-122.7,Clients du café
-TM7_CAFE_032,VITRINE_CAFE,-510.30,-339.35,0.14,-122.7,Clients du café
-TM7_CAFE_033,VITRINE_CAFE,-453.64,-157.08,0.14,65.2,Clients du café
-TM7_CAFE_034,VITRINE_CAFE,-3.78,91.02,0.14,-165.0,Clients du café
-TM7_CAFE_035,VITRINE_CAFE,-528.23,-228.89,0.14,162.3,Clients du café
-TM7_CAFE_036,VITRINE_CAFE,-292.90,45.09,0.14,90.0,Clients du café
-TM7_CAFE_037,VITRINE_CAFE,-107.90,116.80,0.14,90.0,Clients du café
-TM7_CAFE_038,VITRINE_CAFE,-501.97,-72.89,0.14,4.7,Clients du café
-TM7_CAFE_039,VITRINE_CAFE,-238.72,128.06,0.14,103.8,Clients du café
-TM7_CAFE_040,VITRINE_CAFE,-584.50,-148.00,0.14,163.7,Clients du café
-TM7_CAFE_041,VITRINE_CAFE,96.09,177.64,0.14,135.0,Clients du café
-TM7_CAFE_042,VITRINE_CAFE,205.03,190.00,0.14,-105.3,Clients du café
-TM7_CAFE_043,VITRINE_CAFE,-10.13,278.10,0.14,149.7,Clients du café
-TM7_CAFE_044,VITRINE_CAFE,-141.36,291.10,0.14,-179.6,Clients du café
-TM7_CAFE_045,VITRINE_CAFE,-239.52,298.31,0.14,-90.0,Clients du café
-TM7_CAFE_046,VITRINE_CAFE,177.53,300.01,0.14,-61.2,Clients du café
-TM7_CAFE_047,VITRINE_CAFE,-57.14,375.90,0.14,-0.0,Clients du café
-TM7_CAFE_048,VITRINE_CAFE,36.31,375.90,0.14,-0.0,Clients du café
-TM7_CAFE_049,VITRINE_CAFE,-215.32,394.41,0.14,90.0,Clients du café
-TM7_CAFE_050,VITRINE_CAFE,-91.32,463.46,0.14,90.0,Clients du café
-TM7_CAFE_051,VITRINE_CAFE,-273.29,473.41,0.14,-0.0,Clients du café
-TM7_CAFE_052,VITRINE_CAFE,-177.52,509.51,0.14,-90.0,Clients du café
-TM7_CAFE_053,VITRINE_CAFE,-91.32,559.14,0.14,90.0,Clients du café
-TM7_CAFE_054,VITRINE_CAFE,-292.90,576.53,0.14,90.0,Clients du café
-TM7_CAFE_055,VITRINE_CAFE,-198.42,597.41,0.14,-0.0,Clients du café
-TM7_CAFE_056,VITRINE_CAFE,-59.10,643.49,0.14,-90.0,Clients du café
-TM7_CAFE_057,VITRINE_CAFE,-147.92,675.90,0.14,-0.0,Clients du café
+PLACE_VOITURE_RARE_1,PLACE_VOITURE_RARE,-638.49,189.02,0.0,194.4,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_2,PLACE_VOITURE_RARE,-626.49,192.13,0.0,194.8,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_3,PLACE_VOITURE_RARE,-640.47,202.55,0.0,14.4,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_4,PLACE_VOITURE_RARE,-579.95,-262.29,0.0,337.4,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_5,PLACE_VOITURE_RARE,-622.48,207.26,0.0,15.1,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_6,PLACE_VOITURE_RARE,-568.48,-266.99,0.0,338.0,port de plaisance (près du yacht) ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_7,PLACE_VOITURE_RARE,-139.54,-508.39,0.04,67.2,pied d'une tour de bureaux ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_8,PLACE_VOITURE_RARE,-620.5,193.71,0.0,194.9,pied d'une tour de bureaux ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_9,PLACE_VOITURE_RARE,-645.0,434.29,0.12,329.7,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_10,PLACE_VOITURE_RARE,-345.65,658.57,0.12,105.9,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_11,PLACE_VOITURE_RARE,-348.65,228.52,0.12,44.5,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_12,PLACE_VOITURE_RARE,-642.59,162.33,0.12,280.9,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_13,PLACE_VOITURE_RARE,-642.79,661.17,0.12,269.2,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_14,PLACE_VOITURE_RARE,-431.12,424.72,0.12,134.9,allée d'une maison du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_15,PLACE_VOITURE_RARE,-525.51,554.65,0.0,329.6,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_16,PLACE_VOITURE_RARE,-500.57,283.31,0.0,134.5,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_17,PLACE_VOITURE_RARE,-347.53,523.8,0.0,97.5,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_18,PLACE_VOITURE_RARE,-568.97,223.04,0.0,18.1,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_19,PLACE_VOITURE_RARE,-612.91,519.42,0.0,8.5,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_20,PLACE_VOITURE_RARE,-354.21,379.8,0.0,318.5,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_21,PLACE_VOITURE_RARE,-435.36,217.01,0.0,135.3,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_22,PLACE_VOITURE_RARE,-580.69,612.51,0.0,303.8,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_23,PLACE_VOITURE_RARE,-490.08,485.95,0.0,147.2,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_24,PLACE_VOITURE_RARE,-506.88,359.98,0.0,26.6,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_25,PLACE_VOITURE_RARE,-600.2,376.36,0.0,141.3,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_26,PLACE_VOITURE_RARE,-335.93,469.27,0.0,105.4,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_27,PLACE_VOITURE_RARE,-514.76,229.07,0.0,203.6,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_28,PLACE_VOITURE_RARE,-559.79,509.35,0.0,176.8,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_29,PLACE_VOITURE_RARE,-347.82,573.26,0.0,82.9,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+PLACE_VOITURE_RARE_30,PLACE_VOITURE_RARE,-431.79,379.28,0.0,204.2,rue du résidentiel ; le serveur en occupe quelques-unes par partie (S2 E19 : Data/CarrosseriesRares.csv)
+TM7_CAFE_001,VITRINE_CAFE,-84.78,-412.68,0.94,90.7,Clients du café
+TM7_CAFE_002,VITRINE_CAFE,13.79,-422.46,6.73,-167.1,Clients du café
+TM7_CAFE_003,VITRINE_CAFE,-18.38,-334.68,0.78,98.7,Clients du café
+TM7_CAFE_004,VITRINE_CAFE,-42.43,-500.38,7.76,-6.7,Clients du café
+TM7_CAFE_005,VITRINE_CAFE,-127.77,-333.54,0.14,-78.7,Clients du café
+TM7_CAFE_006,VITRINE_CAFE,-175.65,-427.47,0.14,-172.9,Clients du café
+TM7_CAFE_007,VITRINE_CAFE,69.58,-302.70,1.27,-114.0,Clients du café
+TM7_CAFE_008,VITRINE_CAFE,-130.57,-561.39,1.04,69.2,Clients du café
+TM7_CAFE_009,VITRINE_CAFE,-53.38,-238.11,0.14,23.8,Clients du café
+TM7_CAFE_010,VITRINE_CAFE,-146.37,-241.45,0.14,-78.5,Clients du café
+TM7_CAFE_011,VITRINE_CAFE,-229.62,-519.84,0.14,103.4,Clients du café
+TM7_CAFE_012,VITRINE_CAFE,-231.03,-305.82,0.14,-80.3,Clients du café
+TM7_CAFE_013,VITRINE_CAFE,-281.96,-417.28,0.14,127.7,Clients du café
+TM7_CAFE_014,VITRINE_CAFE,67.80,-199.31,0.14,-2.1,Clients du café
+TM7_CAFE_015,VITRINE_CAFE,-221.51,-612.62,0.14,90.4,Clients du café
+TM7_CAFE_016,VITRINE_CAFE,-296.68,-242.24,0.14,-73.0,Clients du café
+TM7_CAFE_017,VITRINE_CAFE,-323.29,-545.50,0.14,-99.1,Clients du café
+TM7_CAFE_018,VITRINE_CAFE,-349.23,-319.01,0.14,-26.1,Clients du café
+TM7_CAFE_019,VITRINE_CAFE,-363.59,-458.31,0.14,156.2,Clients du café
+TM7_CAFE_020,VITRINE_CAFE,150.70,-146.28,0.14,-120.3,Clients du café
+TM7_CAFE_021,VITRINE_CAFE,-144.71,-63.26,0.14,-178.1,Clients du café
+TM7_CAFE_022,VITRINE_CAFE,10.78,-30.26,0.14,-141.9,Clients du café
+TM7_CAFE_023,VITRINE_CAFE,-411.26,-247.91,0.14,114.7,Clients du café
+TM7_CAFE_024,VITRINE_CAFE,-449.54,-399.62,0.14,-118.1,Clients du café
+TM7_CAFE_025,VITRINE_CAFE,-419.30,-565.88,0.14,38.9,Clients du café
+TM7_CAFE_026,VITRINE_CAFE,-349.11,-132.01,0.14,-99.1,Clients du café
+TM7_CAFE_027,VITRINE_CAFE,-263.30,-57.83,0.14,155.1,Clients du café
+TM7_CAFE_028,VITRINE_CAFE,191.87,-61.72,0.14,-114.0,Clients du café
+TM7_CAFE_029,VITRINE_CAFE,-473.78,-486.44,0.14,55.8,Clients du café
+TM7_CAFE_030,VITRINE_CAFE,-42.72,42.24,0.14,101.1,Clients du café
+TM7_CAFE_031,VITRINE_CAFE,-200.48,17.83,0.14,75.2,Clients du café
+TM7_CAFE_032,VITRINE_CAFE,-497.99,-321.50,0.14,-18.0,Clients du café
+TM7_CAFE_033,VITRINE_CAFE,-497.52,-197.86,0.14,8.2,Clients du café
+TM7_CAFE_034,VITRINE_CAFE,-128.76,80.59,0.14,101.2,Clients du café
+TM7_CAFE_035,VITRINE_CAFE,-451.76,-68.81,0.14,-2.1,Clients du café
+TM7_CAFE_036,VITRINE_CAFE,-284.83,65.98,0.14,88.5,Clients du café
+TM7_CAFE_037,VITRINE_CAFE,3.66,125.35,0.14,-38.6,Clients du café
+TM7_CAFE_038,VITRINE_CAFE,-573.85,-257.53,0.14,157.9,Clients du café
+TM7_CAFE_039,VITRINE_CAFE,-187.36,151.47,0.14,2.4,Clients du café
+TM7_CAFE_040,VITRINE_CAFE,-585.62,-160.28,0.14,158.4,Clients du café
+TM7_CAFE_041,VITRINE_CAFE,118.98,174.90,0.14,179.4,Clients du café
+TM7_CAFE_042,VITRINE_CAFE,32.99,246.49,0.14,139.2,Clients du café
+TM7_CAFE_043,VITRINE_CAFE,214.48,224.66,0.14,-105.3,Clients du café
+TM7_CAFE_044,VITRINE_CAFE,124.11,268.04,0.14,122.5,Clients du café
+TM7_CAFE_045,VITRINE_CAFE,-61.37,290.86,0.14,178.8,Clients du café
+TM7_CAFE_046,VITRINE_CAFE,-220.49,288.79,0.14,-177.6,Clients du café
+TM7_CAFE_047,VITRINE_CAFE,-7.86,364.08,0.14,-120.7,Clients du café
+TM7_CAFE_048,VITRINE_CAFE,114.98,368.00,0.14,-39.3,Clients du café
+TM7_CAFE_049,VITRINE_CAFE,-137.99,390.20,0.14,-56.8,Clients du café
+TM7_CAFE_050,VITRINE_CAFE,-239.38,380.41,0.14,-42.5,Clients du café
+TM7_CAFE_051,VITRINE_CAFE,-92.47,468.55,0.14,-51.5,Clients du café
+TM7_CAFE_052,VITRINE_CAFE,-193.60,466.13,0.14,-171.6,Clients du café
+TM7_CAFE_053,VITRINE_CAFE,-292.99,513.82,0.14,37.9,Clients du café
+TM7_CAFE_054,VITRINE_CAFE,-62.84,557.32,0.14,-78.2,Clients du café
+TM7_CAFE_055,VITRINE_CAFE,-196.32,561.05,0.14,107.9,Clients du café
+TM7_CAFE_056,VITRINE_CAFE,-159.24,658.27,0.14,1.0,Clients du café
+TM7_CAFE_057,VITRINE_CAFE,-295.90,645.42,0.14,90.0,Clients du café
 TM7_CLOCHER,CLOCHER,175.0,-575.0,44.00,121.5,Cloches de la basilique
-TM7_BAT_0944,BAR_MATCH,-560.08,-325.52,0.14,-25.0,Seuil du commerce
-TM7_BAT_0945,BAR_MATCH,-117.35,451.40,0.14,-0.0,Seuil du commerce
-TM7_BAT_0951,SNACK_PLAGE,-563.68,-455.62,0.14,33.0,Seuil du commerce
+TM7_BAT_1014,BAR_MATCH,-577.22,-321.72,0.14,-155.0,Seuil du commerce
+TM7_BAT_1015,BAR_MATCH,-134.70,433.36,0.14,-149.0,Seuil du commerce
+TM7_BAT_1021,SNACK_PLAGE,-560.08,-455.26,0.14,28.0,Seuil du commerce

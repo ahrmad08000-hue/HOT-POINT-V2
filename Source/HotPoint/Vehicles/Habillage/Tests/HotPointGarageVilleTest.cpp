@@ -127,7 +127,7 @@ namespace HotPointGarageVille
 
 	private:
 		FAutomationTestBase* Test;
-		const FVector Rue = FVector(-12401, -51303, 35.6);
+		const FVector Rue = FVector(-22767, -61958, 0);          // CITADINE_1 de VoituresGarees_VilleNeuve.csv (25/12, ville D)
 		double Debut = FPlatformTime::Seconds();
 		int32 Etape = 0;
 	};

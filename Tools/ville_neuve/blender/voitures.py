@@ -299,6 +299,7 @@ def construire(plan, r, ilots, boites, coll, coll_modeles):
             vides_rue.append((p, lacet, z))
     # S9 (11/11, demande de S2 E19 via la coordinatrice) : places des voitures rares, choisies parmi les places restées libres et les
     # allées des maisons (aucune voiture garée ne bouge) ; repères PLACE_VOITURE_RARE_* (écrits avec ceux de la marine)
+    garees = [g for g in garees if not Bt.sur_acces(g[1], g[2])]
     rares = places_rares(plan, r, boites, garees, vides_lot, vides_rue)
     Bt.DERNIER.setdefault("reperes", []).extend(rares)
     with open(os.path.join(C.SORTIE, "voitures.csv"), "w", newline="", encoding="utf-8") as f:

@@ -6,7 +6,7 @@ import sys
 
 import unreal
 
-RACINE = "D:/Hot Point/HotPoint/"
+RACINE = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
 sys.path[:0] = [RACINE + "Tools/ville_neuve", RACINE + "Tools/facades"]
 import devantures                                           # noqa: E402
 
@@ -90,7 +90,10 @@ def photo(m):
 def autour(lieu, recul, z=1.4):
     import csv
     with open(RACINE + "Data/VilleNeuve/Batiments_VilleNeuve.csv", newline="", encoding="utf-8-sig") as g:
-        r = next(r for r in csv.DictReader(g) if r["lieu"] == lieu)
+        r = next((r for r in csv.DictReader(g) if r["lieu"] == lieu), None)
+    if r is None:
+        log("lieu absent : " + lieu)
+        return []
     a0, x, y = math.radians(float(r["lacet_deg"])), float(r["x_m"]), float(r["y_m"])
     plan = []
     for k in range(4):
@@ -110,7 +113,8 @@ if "-Interieurs" in S.get_command_line():                   # une photo de l'int
         if _s[1] == "rue":
             PLAN += [(0.2, vue(_s[2][0] / 100 + _s[3][0] * 0.6, _s[2][1] / 100 + _s[3][1] * 0.6, 1.2, _s[3][0] * 5, _s[3][1] * 5, -0.4)), (1.8, photo)]
 if COURT:
-    PLAN += autour("STATION", 14.0)[:2] + autour("RESTAURANT", 12.0)[:2] + autour("SNACK_3", 9.0)[2:6] + autour("ARMURERIE_3", 7.0)[:4] + autour("ENTREPOT_2", 12.0)[4:]
+    for _n, _r in (("COMMISSARIAT_1", 14.0), ("STATION", 16.0), ("STATION_2", 16.0), ("RESTAURANT", 14.0), ("CONCESSION", 14.0)):
+        PLAN += autour(_n, _r, 3.0)[:4]
 else:
     PLAN += [(0.3, police)]
 PLAN += [(0.5, lambda m: None)]

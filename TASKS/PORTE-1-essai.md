@@ -2,7 +2,7 @@
 
 La couche 1 du GDD est construite (19 tâches sur 19). La couche 2 attend la note du créateur (`TASKS/DEMARRAGE-GDD.md`).
 
-**PAS PRÊTE (25/12) : les portes des magasins sont réparées (fiche `ENTREES-magasins.md`). Restent : photos finales, essais automatiques, ville D, et une partie de 45 min jouée par une machine.**
+**PRESQUE PRÊTE (25/12, après-midi) : magasins ouverts et ville D en place. Reste une partie de 45 min jouée par une machine, et la mesure des images par seconde.**
 
 ## Comment jouer
 

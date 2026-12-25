@@ -701,10 +701,19 @@ bool FHotPointT0815Routes::RunTest(const FString&)
 	int32 Rates = 0, Sauts = 0, Coins = 0, Bords = 0, ParHors = 0, DemiTours = 0, ADroite = 0, Longs = 0;
 	double Pire = 0.0, Total = 0.0;
 	constexpr int32 Nb = 400;
+	// 24 essais par tirage dans un rond de 900 m dont une bonne part est en mer : on retire (le chemin est jugé, pas la chance)
+	auto Tirer = [&](FVector& P, FVector& D)
+	{
+		for (int32 K = 0; K < 5; ++K)
+		{
+			if (HotPointRoutesPolice::PointAuHasard(R, FVector::ZeroVector, 0.f, 90000.f, H, P, D)) { return true; }
+		}
+		return false;
+	};
 	for (int32 I = 0; I < Nb; ++I)
 	{
 		FVector A, DA, B, DB;
-		if (!HotPointRoutesPolice::PointAuHasard(R, FVector::ZeroVector, 0.f, 90000.f, H, A, DA) || !HotPointRoutesPolice::PointAuHasard(R, FVector::ZeroVector, 0.f, 90000.f, H, B, DB)) { ++Rates; continue; }
+		if (!Tirer(A, DA) || !Tirer(B, DB)) { ++Rates; continue; }
 		const FVector Nez = I % 4 == 0 ? -DA : DA; // une fois sur quatre, elle est tournée à l'envers
 		FHotPointCheminRoute C;
 		const double T0 = FPlatformTime::Seconds();
@@ -712,7 +721,7 @@ bool FHotPointT0815Routes::RunTest(const FString&)
 		const double Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 		Pire = FMath::Max(Pire, Ms);
 		Total += Ms;
-		if (!bOk || C.Points.Num() < 2 || FVector::Dist2D(C.Points.Last(), B) > 1500.0) { ++Rates; continue; }
+		if (!bOk || C.Points.Num() < 2 || FVector::Dist2D(C.Points.Last(), B) > 1500.0) { ++Rates; Dire(FString::Printf(TEXT("raté : chemin %d de (%.0f ; %.0f) à (%.0f ; %.0f), trouvé %d, %d points"), I, A.X / 100, A.Y / 100, B.X / 100, B.Y / 100, bOk, C.Points.Num())); continue; }
 		DemiTours += C.bDemiTour ? 1 : 0;
 		Longs += C.LongueurCm > FVector::Dist2D(A, B) * 4.0 + 60000.0 ? 1 : 0;
 		for (const int32 V : C.Voies)
@@ -734,6 +743,23 @@ bool FHotPointT0815Routes::RunTest(const FString&)
 						R.Projeter(C.Points[K], 350.f, VC, SC, DC);
 						Dire(FString::Printf(TEXT("retour en arrière : chemin %d, point %d sur %d, (%.1f ; %.1f) (%.1f ; %.1f) (%.1f ; %.1f), voie %d raccord %d de %.1f m"), I, K, C.Points.Num(), C.Points[K-1].X / 100, C.Points[K-1].Y / 100,
 							C.Points[K].X / 100, C.Points[K].Y / 100, C.Points[K+1].X / 100, C.Points[K+1].Y / 100, VC, VC >= 0 && R.Voie(VC).bRaccord ? 1 : 0, VC >= 0 ? R.Voie(VC).Longueur / 100.f : 0.f));
+						if (Coins == 1)
+						{
+							for (int32 IV = 0; IV < R.NbVoies(); ++IV)
+							{
+								const FHotPointCircVoie& V = R.Voie(IV);
+								if (FVector::Dist2D(V.Points[0], C.Points[K]) > 3000. && FVector::Dist2D(V.Points.Last(), C.Points[K]) > 3000.) { continue; }
+								FString Suite;
+								for (const int32 X : V.Suivantes) { Suite += FString::Printf(TEXT("%d "), X); }
+								Dire(FString::Printf(TEXT("  VOIE %d raccord %d virage %d (%.1f ; %.1f) -> (%.1f ; %.1f) %.1f m suivantes %s"), IV, V.bRaccord, V.Virage, V.Points[0].X / 100, V.Points[0].Y / 100, V.Points.Last().X / 100, V.Points.Last().Y / 100, V.Longueur / 100, *Suite));
+							}
+						}
+						Dire(FString::Printf(TEXT("  chemin : %s"), *FString::JoinBy(C.Voies, TEXT(" "), [](int32 X) { return FString::FromInt(X); })));
+						for (int32 J = FMath::Max(0, K - 5); J < FMath::Min(C.Points.Num(), K + 6); ++J)
+						{
+							R.Projeter(C.Points[J], 350.f, VC, SC, DC);
+							Dire(FString::Printf(TEXT("  suite %d (%.1f ; %.1f) voie %d raccord %d s %.1f sur %.1f"), J, C.Points[J].X / 100, C.Points[J].Y / 100, VC, VC >= 0 && R.Voie(VC).bRaccord, SC / 100, VC >= 0 ? R.Voie(VC).Longueur / 100 : 0.f));
+						}
 					}
 				}
 			}
