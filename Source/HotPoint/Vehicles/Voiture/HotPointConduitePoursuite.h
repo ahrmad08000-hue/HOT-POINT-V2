@@ -177,6 +177,10 @@ namespace HotPointPoursuiteCalcul
 	 */
 	float VolantSuivant(float Actuel, float Cible, float VitesseKmh, float Dt, const FHotPointLigneConduitePoursuite& R);
 
+	/** Direction plus fine autour du centre à haute vitesse : la part retirée à un petit volant (0 sous 55 km/h, 0,32 à 145 et plus) ; la
+	 *  direction vaut volant × (1 − part × (1 − |volant|)). Lue par la conduite et par les pilotes, qui l'inversent. */
+	inline float PrecisionVolant(float VitesseKmh) { return 0.32f * FMath::SmoothStep(55.f, 145.f, VitesseKmh); }
+
 	/** Adhérence latérale [g] : adherence_lat_g_50 jusqu'à 50 km/h, adherence_lat_g_200 à partir de 200 km/h, en ligne droite entre les deux */
 	float AdherenceLateraleG(float VitesseKmh, const FHotPointLigneConduitePoursuite& R);
 

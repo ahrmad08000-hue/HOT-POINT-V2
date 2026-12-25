@@ -50,6 +50,23 @@ struct FHotPointVueIA
 	bool bCibleVisible = false;
 	/** Bandit : ceux qui le poursuivent (les polices IA et le joueur) [cm] */
 	TArray<FVector> PolicesPos;
+	/** 08.15 : aller à CiblePos et s'y arrêter (à ArretM près), sans poursuivre ni percuter */
+	bool bAller = false;
+	float ArretM = 8.f;
+	/** 08.15 : la vitesse à ne pas dépasser en ce moment [km/h] (obstacle devant, patrouille) ; la trajectoire décalée [m, à droite] */
+	float VitesseMaxKmh = 500.f;
+	float DecalageM = 0.f;
+};
+
+/** 08.15 : par où l'IA peut rouler, donné par l'appelant (police du jeu : les voies de la ville). Sans lui : la grille de l'ancienne L_Ville. */
+struct FHotPointPlanPilote
+{
+	/** Le chemin d'Ici (nez vers Nez) à Vers [m] */
+	TFunction<bool(const FVector2D& Ici, const FVector2D& Nez, const FVector2D& Vers, TArray<FVector2D>& Out)> Chemin;
+	/** Rien ne gêne une voiture en ligne droite de A à B [m] */
+	TFunction<bool(const FVector2D& A, const FVector2D& B)> LigneLibre;
+	/** Un chemin commence dans le dos de la voiture : on tourne d'abord (vrai), ou on suit le chemin tel quel */
+	bool bDemiTourAuDepart = true;
 };
 
 struct FHotPointPiloteIA
@@ -62,6 +79,13 @@ struct FHotPointPiloteIA
 	void Demarrer(EComportement Comportement, FName LignePilote, int32 Rang);
 	/** Les zones où ses chemins ne passent pas (le tremplin et le mur du tour d'essai, posés au lancement, absents de la grille des rues) */
 	void DefinirZonesInterdites(TArray<FHotPointZoneInterdite> Zones) { Interdites = MoveTemp(Zones); }
+
+	/** 08.15 : le plan des rues de l'appelant (à donner après Demarrer) */
+	void DefinirPlan(FHotPointPlanPilote NouveauPlan) { Plan = MoveTemp(NouveauPlan); }
+	/** Le chemin à refaire tout de suite (le but a changé) */
+	void RefaireChemin() { ProchainPlan = PlanPossible = 0.f; }
+	/** Le point du chemin en cours à cette distance devant la voiture [m] ; faux sans chemin */
+	bool PointDevant(float DistanceM, FVector2D& Out) const { return bCheminValide && Suivi.PointDevant(DistanceM, Out); }
 
 	/** Les touches de cette image (fil du jeu, serveur) ; Maintenant : le temps de jeu [s] */
 	FHotPointEntreesVoiture Decider(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, float Maintenant);
@@ -87,6 +111,10 @@ struct FHotPointPiloteIA
 	int32 GetPlansRates() const { return PlansRates; }
 
 private:
+	FHotPointEntreesVoiture Aller(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float Maintenant);
+	/** Suivre le chemin calculé ; s'il commence dans le dos : le demi-tour d'abord */
+	FHotPointEntreesVoiture SuivreChemin(const AHotPointVoiture& Moi, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float VitesseMaxKmh);
+	bool LigneLibre(const FVector2D& A, const FVector2D& B, double ReserveM) const;
 	FHotPointEntreesVoiture Poursuivre(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float Maintenant);
 	FHotPointEntreesVoiture Fuir(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float Maintenant);
 	/** Le chemin des rues d'Ici à Destination, suivi par Suivi ; faux s'il n'y en a pas (refait au plus tôt dans replanif_s) */
@@ -115,6 +143,11 @@ private:
 	bool bDemiTour = false;
 	bool bDemiTourRecule = false;
 	TArray<FHotPointZoneInterdite> Interdites;
+	FHotPointPlanPilote Plan;
+	/** Le nez de la voiture à cette image, dans le plan */
+	FVector2D Nez = FVector2D(1.0, 0.0);
+	/** La vitesse à ne pas dépasser à cette image [km/h] : celle de sa ligne, ou moins si l'appelant le dit */
+	float Plafond = 500.f;
 	/** Prochain calcul du chemin, et pas d'autre avant [s de jeu] */
 	float ProchainPlan = 0.f;
 	float PlanPossible = 0.f;

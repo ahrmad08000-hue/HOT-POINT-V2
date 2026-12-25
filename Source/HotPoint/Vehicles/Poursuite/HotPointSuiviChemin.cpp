@@ -109,6 +109,14 @@ namespace HotPointSuiviCheminInterne
 		}
 		return FMath::Sign(Voulue) * 0.5f * (Bas + Haut);
 	}
+
+	/** Le volant à tenir pour cette direction : la conduite adoucit les petits angles à haute vitesse (PrecisionVolant), on l'inverse */
+	float ToucheDuVolant(float Direction, float Kmh)
+	{
+		const float P = HotPointPoursuiteCalcul::PrecisionVolant(Kmh);
+		const float D = FMath::Abs(Direction);
+		return P < UE_KINDA_SMALL_NUMBER ? Direction : FMath::Sign(Direction) * FMath::Clamp((FMath::Sqrt(FMath::Square(1.f - P) + 4.f * P * D) - (1.f - P)) / (2.f * P), 0.f, 1.f);
+	}
 }
 
 void FHotPointSuiviChemin::DefinirChemin(TArray<FVector2D> PointsM, bool bBoucleVoulue)
@@ -297,7 +305,12 @@ FHotPointEntreesVoiture FHotPointSuiviChemin::Conduire(const FVector2D& Ici, con
 
 	// ---- volant : poursuite pure vers le point du chemin à clamp(v × anticipation_s, anticipation_min_m, anticipation_max_m) devant ----
 	const float Anticipation = FMath::Clamp(VitessePositive * Pilote.anticipation_s, Pilote.anticipation_min_m, FMath::Max(Pilote.anticipation_min_m, Pilote.anticipation_max_m));
-	const FVector2D Vise = PointA(Avancement + Anticipation);
+	FVector2D Vise = PointA(Avancement + Anticipation);
+	if (Decalage != 0.f)
+	{
+		const FVector2D Long = (PointA(Avancement + Anticipation + 2.f) - PointA(Avancement + Anticipation - 2.f)).GetSafeNormal();
+		Vise += FVector2D(-Long.Y, Long.X) * Decalage;
+	}
 	const FVector2D Vers = Vise - Ici;
 	const double Distance = Vers.Size();
 	Volant = 0.f;
@@ -311,7 +324,7 @@ FHotPointEntreesVoiture FHotPointSuiviChemin::Conduire(const FVector2D& Ici, con
 		const double Sinus = DevantM >= 0.0 ? CoteM / Distance : (CoteM >= 0.0 ? 1.0 : -1.0);
 		CourbureArc = static_cast<float>(2.0 * Sinus / Distance);
 		const float VitesseCalcul = FMath::Max(VitessePositive, VitesseCalculMinMS);
-		Volant = VolantPourRotation(VitesseCalcul * CourbureArc, VitesseCalcul, Conduite);
+		Volant = ToucheDuVolant(VolantPourRotation(VitesseCalcul * CourbureArc, VitesseCalcul, Conduite), VitesseCalcul * KmhParMS);
 	}
 
 	// ---- vitesse visée : le virage le plus serré sur la distance de freinage + 10 m de chemin devant la voiture ----

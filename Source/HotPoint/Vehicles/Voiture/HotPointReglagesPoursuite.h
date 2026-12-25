@@ -410,6 +410,11 @@ struct FHotPointLignePiloteIA : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Poursuite")
 	float distance_percuter_m = 18.f;
 
+	/** Percuter : de combien de km/h au plus la police va plus vite que sa cible (0 : elle ne percute pas, elle suit à distance_percuter_m ;
+	 *  500 : plein gaz) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Poursuite")
+	float percuter_ecart_kmh = 500.f;
+
 	/** Proche et visible, les rangs 1 et 2 visent à cette distance à gauche ou à droite de la position prévue de la cible [largeurs de voiture] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Poursuite")
 	float decalage_rang_largeurs = 1.5f;

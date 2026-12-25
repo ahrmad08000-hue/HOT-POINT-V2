@@ -330,6 +330,79 @@ struct FHotPointLignePolice : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
 	float reperage_baisse_par_s = 0.5f;
 
+	/** Voitures de police IA voulues quand le palier le plus haut est 1, 2, 3 ou 4 (08.15) ; une voiture = une place : son conducteur est
+	 *  un des policiers IA ci-dessus */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	int32 voitures_palier_1 = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	int32 voitures_palier_2 = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	int32 voitures_palier_3 = 2;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	int32 voitures_palier_4 = 3;
+
+	/** Une voiture de police arrive au plus toutes ces secondes */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_renfort_s = 20.f;
+
+	/** Elle arrive par la route, entre ces deux distances du centre de la zone [m]... */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_apparition_min_m = 120.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_apparition_max_m = 260.f;
+
+	/** ...et jamais à moins de cette distance d'un joueur, ni sous ses yeux [m] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_loin_des_joueurs_m = 90.f;
+
+	/** Au volant, il voit une VOITURE jusqu'à cette distance [m] (un piéton : vue_distance_m, comme à pied) et sous cet angle [degrés] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_vue_distance_m = 90.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_vue_angle_deg = 130.f;
+
+	/** Perdu de vue : il va où sa cible allait pendant ce temps [s], puis fouille la zone */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_memoire_s = 6.f;
+
+	/** Fouiller la zone à cette vitesse, sirène éteinte [km/h] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_patrouille_kmh = 45.f;
+
+	/** Le recherché est à pied à moins de cette distance : il s'arrête et descend [m] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_descente_m = 20.f;
+
+	/** Descendu, il reprend sa voiture si elle est à moins de cette distance et que le recherché repart [m] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_remonter_m = 40.f;
+
+	/** Sa voiture laissée vide disparaît après ce temps, quand aucun joueur n'est à moins de 60 m [s] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_abandon_s = 60.f;
+
+	/** Un policier à pied plus loin que cela de sa zone, que personne ne voit, est relevé par une voiture [m] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_releve_m = 150.f;
+
+	/** Voitures de police IA voulues pour un palier de chaleur */
+	int32 VoituresPourPalier(int32 Palier) const
+	{
+		switch (Palier)
+		{
+		case 1: return voitures_palier_1;
+		case 2: return voitures_palier_2;
+		case 3: return voitures_palier_3;
+		case 4: return voitures_palier_4;
+		default: return 0;
+		}
+	}
+
 	/** Policiers IA voulus pour un palier de chaleur (0 : aucun) */
 	int32 PoliciersPourPalier(int32 Palier) const
 	{

@@ -1,0 +1,42 @@
+// 08.15 (fiche TASKS/T0815-police-voiture.md) : par où passe une voiture de police IA.
+// Le plus court chemin, en temps, sur les voies de la circulation (FHotPointCirculationReseau, lu dans le plan de la ville) : conduite à
+// droite, virages par les raccords des carrefours, voie de gauche du même sens (les voitures garées mordent sur la voie de droite).
+// Rien n'est écrit en dur sur la ville : un autre plan donne d'autres voies. Les ruelles n'ont pas de voie : la police n'y entre pas.
+// C++ pur (aucun UObject) : essayé sans monde (HotPoint.T0815.Routes).
+
+#pragma once
+
+#include "CoreMinimal.h"
+
+class FHotPointCirculationReseau;
+
+/** Un chemin de voiture sur les voies */
+struct FHotPointCheminRoute
+{
+	/** Dans le monde [cm], un point tous les 2,5 m environ, du départ à l'arrivée ramenés sur les voies */
+	TArray<FVector> Points;
+	/** Les voies prises, dans l'ordre (essais, journal) */
+	TArray<int32> Voies;
+	float LongueurCm = 0.f;
+	/** Durée estimée [s] */
+	float DureeS = 0.f;
+	/** Le chemin part dans le dos de la voiture : elle commence par un demi-tour */
+	bool bDemiTour = false;
+
+	void Vider() { *this = FHotPointCheminRoute(); }
+};
+
+namespace HotPointRoutesPolice
+{
+	/**
+	 * Le chemin de Depart (la voiture, nez vers Nez ; nul : sans sens) à Arrivee [cm]. Faux (Out vide) si l'un des deux est trop loin d'une
+	 * voie, ou si aucun chemin ne les relie.
+	 */
+	HOTPOINT_API bool Chemin(const FHotPointCirculationReseau& R, const FVector& Depart, const FVector& Nez, const FVector& Arrivee, FHotPointCheminRoute& Out);
+
+	/** La voie la plus à gauche du même sens, au même endroit : là où aucune voiture n'est garée */
+	HOTPOINT_API int32 VoieLibre(const FHotPointCirculationReseau& R, int32 Voie);
+
+	/** Un point d'une voie (la plus à gauche) entre MinCm et MaxCm de Centre, au hasard ; faux après 24 essais sans voie */
+	HOTPOINT_API bool PointAuHasard(const FHotPointCirculationReseau& R, const FVector& Centre, float MinCm, float MaxCm, FRandomStream& Hasard, FVector& Lieu, FVector& Direction);
+}

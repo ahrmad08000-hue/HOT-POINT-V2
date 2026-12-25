@@ -38,6 +38,9 @@ struct FHotPointSuiviChemin
 	 */
 	void DefinirChemin(TArray<FVector2D> PointsM, bool bBoucle);
 
+	/** Rouler à côté du chemin [m, positif à droite] : éviter un obstacle (08.15) ; gardé d'un chemin à l'autre */
+	void DefinirDecalage(float DroiteM) { Decalage = DroiteM; }
+
 	/** Les pédales remises au gaz : une voiture qui repart de zéro (IA démarrée, voiture reposée ailleurs, nouveau chemin des rues d'une IA) */
 	void Reinitialiser();
 
@@ -54,6 +57,13 @@ struct FHotPointSuiviChemin
 	 * sans monde.
 	 */
 	FHotPointEntreesVoiture Conduire(const FVector2D& Ici, const FVector2D& NezPlan, float VitesseMS, const FHotPointLignePiloteIA& Pilote, const FHotPointLigneConduitePoursuite& Conduite, float VitesseMaxKmh);
+
+	/** Le point du chemin à DistanceM devant la voiture [m] (chemin ouvert : son dernier point au plus) ; faux sans chemin */
+	bool PointDevant(float DistanceM, FVector2D& Out) const
+	{
+		Out = PointA(Avancement + DistanceM);
+		return Points.Num() > 1;
+	}
 
 	/** La distance sur le chemin, depuis son premier point, du point le plus proche de la voiture [m] (au dernier Conduire) */
 	float AvancementM() const { return Avancement; }
@@ -86,6 +96,7 @@ private:
 	float Ecart = 0.f;
 	float VitesseVisee = 0.f;
 	float Volant = 0.f;
+	float Decalage = 0.f;
 
 	/** Les pédales, tout ou rien : gaz jusqu'à la vitesse visée, frein au-delà de la vitesse visée + l'hystérésis, sinon ni l'un ni l'autre
 	 *  (gardées d'un chemin à l'autre ; Reinitialiser les remet au gaz) */

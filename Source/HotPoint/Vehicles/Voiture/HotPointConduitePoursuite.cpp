@@ -396,7 +396,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	Volant = VolantSuivant(Volant, Touches.Volant, VitesseKmh, Dt, R);
 	// Direction plus fine autour du centre à haute vitesse. Garder la pleine course
 	// pour les épingles et le contre-braquage en dérive.
-	const float Precision = 0.32f * FMath::SmoothStep(55.f, 145.f, VitesseKmh) * (1.f - EffetDrift);
+	const float Precision = HotPointPoursuiteCalcul::PrecisionVolant(VitesseKmh) * (1.f - EffetDrift);
 	const float Direction = Volant * (1.f - Precision * (1.f - FMath::Abs(Volant)));
 	const bool bFreinMain = Touches.bFreinMain;
 	if (!Touches.bNitro) bTurboEpuise = false;
