@@ -357,6 +357,11 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_NomVoiture)
 	bool bModeleDeRue = false;
 
+	/** T80 : véhicule du passeur, conduit par le serveur (fourgon, navette) : personne ne prend son volant ; on monte à l'arrière
+	 *  (Partie/Filieres). Posé par le serveur avant FinishSpawning */
+	UPROPERTY(Replicated)
+	bool bDuPasseur = false;
+
 	/** Une voiture de police (son type commence par POLICE) */
 	bool EstPolice() const;
 	// ---- 08.15 : la saisie (Vehicles/Saisie/HotPointSaisie, serveur) ----

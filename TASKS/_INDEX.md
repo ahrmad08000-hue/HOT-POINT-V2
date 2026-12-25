@@ -39,6 +39,7 @@
 | `TG1-graphismes-ville.md` | **graphismes : de 6/20 à ses images** (immeubles, maisons, rues, lumière) | **en cours, en premier (25/12)** ; rue modèle à faire |
 | `PORTE-1-essai.md` | la partie de 45 min à noter | prête ; note quand le jeu sera complet |
 | `REVUE-2412-code.md` | revue du code : joueur actuel, triches, calcul | corrigé le 24/12 ; `S13.Reseau` réparé, tricheur essayé |
+| `T79-sortie-a-tout-moment.md` | **sortir à tout moment : fourgon du passeur (T), navettes** (T79, T80, T81, T83) | construit le 25/12, couche 2 ; attend la note ; restent les modèles (fourgon, conducteur) |
 | `T31-procedure.md` | sommation (F), bavures, menottes 4 s sur un plaqué, fouille | construit le 20/12 ; restent contrôle routier, négociation, objets illégaux |
 | `PRODUCTION-AAA/` | plan de production (8 fiches, tables, ordre, questions) | référence ; pages 96 et 97 attendent ses choix |
 

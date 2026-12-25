@@ -20,9 +20,9 @@ Repères : *Hunt: Showdown* et *Escape from Tarkov* (parties courtes, butin perd
 | --- | --- |
 | 0:00 | Départ : les **équipes de 4** apparaissent ensemble ; voleurs à des points d'entrée tirés au hasard, police au commissariat (section 7, « Équipes et apparition ») |
 | jusqu'à 15:00 | On peut **rejoindre en cours** (place libre dans un camp) ; ensuite, plus d'arrivée |
-| 10:00, 20:00, 30:00 | **Départs d'extraction** : 3 points s'ouvrent 2 minutes (voir « Le risque du butin ») |
+| à tout moment, jusqu'à 44:00 | **Sortir de la ville** : appeler le **fourgon** du passeur ; dès 5:00, une **navette** toutes les 3 min quelque part (section 10) |
 | vers 18:00 | Le **yacht** s'amarre 12 minutes, une seule fois par partie (section 6) |
-| 35:00 | **Sirène d'état d'urgence**, annoncée à tous : l'assaut approche. Les points d'extraction restent ouverts jusqu'à la fin |
+| 35:00 | **Sirène d'état d'urgence**, annoncée à tous : l'assaut approche ; plus que dix minutes pour sortir |
 | 40:00 | **Assaut des SWAT** (IA, en force, partout sur la carte) et début du **temps bonus** de 5 minutes : l'extraction reste ouverte et rapporte **25 % de plus** (« dernier convoi ») |
 | 44:00 | Les **militaires** bouclent la ville et arrêtent tout joueur qu'ils atteignent |
 | 45:00 | Fin : tout joueur encore libre est arrêté, son butin et son équipement emportés sont perdus. Bilan |
@@ -42,9 +42,9 @@ Le butin ne va **jamais** tout seul au QG. Tant qu'il n'est pas **extrait**, il 
 | **Arrêté (menotté sur place)** | 90 s pour qu'un voleur le libère ; en attendant, son sac reste sur lui (un voleur peut le lui prendre) ; arrestation confirmée : il perd **tout ce qu'il porte** (butin, argent ramassé, armes, gilet et plaques, objets, soins, outils), saisi par la police ; **seule la poche sûre revient** (créateur, 15/11 ; section 9) |
 | **Tué** | Son sac **se détache** et **reste là où il est mort pendant 4 min**, ramassable par n'importe qui (décision du créateur, 11/11, section 4) |
 | **Caché** (planque, corbeille, coffre de voiture) | Une cachette, pas un coffre-fort : un sac au plus, trouvée par la police (fouille, scellés) ou par un voleur qui t'a vu le cacher. Rien n'y est sauvegardé |
-| **En route vers l'extraction** | Les points sont annoncés à la police par quartier ; elle peut les camper |
-| **À l'extraction** | Rester **30 s** sur le point (un bateau ou un fourgon du receleur arrive : bruit et lumière) ; un policier qui apparaît interrompt ; le butin sort **sale** (blanchiment : section 7) |
-| **Hors des fenêtres** | Départ manqué = attendre le suivant, sac sur le dos ; pas sorti à 45:00 = **tout est perdu** |
+| **En route vers l'extraction** | L'appel au fourgon donne à la police le **quartier** du voleur, jamais le rendez-vous ; les 3 arrêts de la navette et leurs heures sont connus de tous |
+| **À l'extraction** | Monter à l'arrière (**E, 2 s** ; suspendu tant qu'une force debout voit le véhicule à moins de 30 m), puis tenir **350 m de fuite** en fourgon ; le butin sort **sale** (blanchiment : section 7) |
+| **Fourgon arrêté ou manqué** | Le voleur garde son sac, sonné 3 s s'il était à bord ; il peut rappeler 2 min après ; pas sorti à 45:00 = **tout est perdu** |
 
 - **Seul le butin extrait** entre dans le profil, comme argent **sale** (section 7). Le **temps bonus** paie **25 % de plus** : le dernier convoi, sous l'assaut des SWAT. Le dépôt direct au QG (décision du 07/11, section 10) est **supprimé**.
 - Plus on vole gros, plus on a à perdre : c'est le choix de *Hunt: Showdown* (sortir avec le trophée ou tout perdre) et de *Tarkov*.
@@ -582,7 +582,12 @@ Suggestion du créateur (10/12) : pas de vies pour les voleurs, spectateurs en a
 ## 10. Poursuites
 
 - **Cacher le butin** : rester **10 s**, **à pied**, dans une planque sans être vu par la police. C'est une cachette (section 1, « Le risque du butin »), pas une sauvegarde.
-- **Extraire le butin** (décision du créateur, 08/11 ; remplace le dépôt direct au QG du 07/11) : aux **départs d'extraction** (10:00, 20:00, 30:00), 3 points s'ouvrent pendant 2 minutes ; de 35:00 à 45:00, ils restent ouverts. Le voleur y reste **30 s** ; un policier en vue interrompt l'extraction. Les points sont ceux des « relais de dépôt tournants » de la section 16 : 3 ouverts à la fois, le voleur voit leur place exacte, la police seulement le quartier. Chiffres à tester (T10b).
+- **Extraire le butin** (T79 à T83, construit le 25/12 ; remplace les départs fixes de 10:00, 20:00 et 30:00) : **à tout moment**. Règles complètes : `Docs/GDD-COMPLET/14` ; ce qui a été décidé autrement en construisant : `TASKS/T79-sortie-a-tout-moment.md` (b). Chiffres : `Data/Partie/Extraction.csv`.
+  - **Le fourgon.** T maintenue 2 s : le voleur appelle 10 s. Un vrai véhicule vient par les rues (45 à 90 s) à un lieu calme, à plus de 150 m de toute police, attend 60 s, prend 4 passagers (10 s réservées au groupe de l'appelant, puis à qui veut), et fuit sur 350 m. On peut le faire changer de coin une fois. Dernier appel : 44:00.
+  - **La police** apprend le quartier de l'appel, puis le lieu exact quand le fourgon y est. Avec un recherché à bord, elle le poursuit et l'arrête comme toute voiture : moteur cassé, ou tenu 5 s. Passagers et sacs sortent alors, et la poursuite continue à pied.
+  - **La navette.** Le même véhicule passe à 3 arrêts, toutes les 9 min à chacun, dès 5:00 ; 30 s d'arrêt ; heures sur la carte (M). Partie, elle ne s'arrête plus.
+  - **Un sac** posé ou lancé (G) contre le véhicule part sans son voleur, qui reste jouer.
+  - **Commission** sur les dollars : 20 % avant 15:00, 10 % jusqu'à 30:00, rien ensuite.
 - **Voiture saisie** : à l'arrêt (moins de 5 km/h) avec **au moins un véhicule de police** conduit par un policier à moins de 6 m (ou un policier debout à 2 m) pendant **5 s**, sans mur entre eux. Le bandit **n'est pas arrêté** : il sort et s'enfuit à pied (2 s sans pouvoir être plaqué). Un coup de gaz ne suffit pas à se dégager : il faut s'éloigner de 4 m. Une voiture de police volée est rendue à la police (25/12, 08.15, `DegatsVoitures.csv`).
 - Objectif d'équilibre : environ **50 % de victoires par camp** (à mesurer, T10a). Une victoire se compte **par cavale** : arrêté = victoire de la police ; chaleur revenue à 0 = victoire du bandit ; le butin mis à l'abri ou saisi est mesuré à côté (décision du créateur, 06/11).
 
@@ -748,7 +753,7 @@ Détail et idées : `Docs/Propositions/Voitures-deblocage.md` et `Docs/Propositi
 
 ## 19. Décisions du créateur du 16/11 (réponses aux 10 questions de `TASKS/PRODUCTION-AAA/91_QUESTIONS-CREATEUR.md`)
 
-- **Extraction : le joueur peut s'extraire à tout moment** (créateur, 16/11 : « reste à déterminer comment et de quelle façon »). Cela remplace la règle « dès 35:00 » (L1) et, une fois les modalités décidées, les départs de 10:00, 20:00 et 30:00 de la section 1. **À décider** : comment (lieu, durée sur place, bruit, ce que voit la police) et à quel prix (coût, risque). Jusqu'à cette décision, les règles de la section 1 restent la base de travail.
+- **Extraction : le joueur peut s'extraire à tout moment** (créateur, 16/11). **Fait le 25/12** : fourgon et navette, section 10.
 - **Serveurs** : c'est Ahrmad qui les paie. Plafond par mois : non fixé ; le coût est montré avant toute location.
 - **Vente** : payant à prix modéré, rien qui donne un avantage contre de l'argent réel (réponse « oui » à la recommandation, question 1).
 - **Compte Steamworks** : oui, mais seulement avant le premier essai public (question 2).

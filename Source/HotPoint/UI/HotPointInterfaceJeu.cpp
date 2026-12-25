@@ -19,6 +19,8 @@
 #include "Prison/HotPointSoins.h"
 #include "Player/HotPointATerrePack.h"
 #include "Progression/HotPointProgression.h"
+#include "Partie/Filieres/HotPointSortieJoueur.h"
+#include "Player/HotPointSiege.h"
 #include "Partie/HotPointDepartsExtraction.h"
 #include "Partie/HotPointPartie.h"
 #include "Piste/HotPointPiste.h"
@@ -1528,6 +1530,11 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	{
 		Voiture = Pion;
 		Pion = UHotPointPackJoueur::JoueurAuVolant(Voiture);
+		if (const AHotPointSiege* Siege = Cast<AHotPointSiege>(Voiture)) // T81 : passager
+		{
+			Voiture = Siege->GetVehicule();
+			Pion = Siege->GetCorps();
+		}
 	}
 	// 01.9 : arrêté par l'armée du bouclage, ou partie finie : l'écran de fin, même sans personnage (le joueur est spectateur)
 	const bool bEcranFin = RemplirEcranFin(PC);
@@ -1564,8 +1571,9 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	if (Etat.bAuVolant)
 	{
 		Etat.MarqueTouche = 0.f;
-		Etat.Invite.Reset();
-		Etat.InviteAvancee = -1.f;
+		const UHotPointSortieJoueur* Sortie = UHotPointSortieJoueur::De(Pion); // T80 : au volant, le téléphone ; à l'arrière, la fuite
+		Etat.Invite = Sortie ? Sortie->Invite : FString();
+		Etat.InviteAvancee = Sortie ? Sortie->InviteAvancee : -1.f;
 	}
 	else
 	{
@@ -1964,6 +1972,15 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 						O.bEnCours ? TEXT(" · EN COURS") : TEXT(""));
 					M.Detail = FString::Printf(TEXT("%s%.0f m · %d:%02d"), O.bZone ? TEXT("zone · ") : TEXT(""), FVector::Dist2D(Oeil, O.Centre) * 0.01, Reste / 60, Reste % 60);
 					M.Nom = O.Quartier;
+					M.Genre = O.Genre;
+					// T79 : à l'écran, la place et la distance ; l'heure se lit au téléphone (T) ou sur la carte (M)
+					const bool bNavette = O.Genre == EHotPointGenreSortie::NavetteAttendue || O.Genre == EHotPointGenreSortie::NavetteLa;
+					if (O.Genre != EHotPointGenreSortie::Depart)
+					{
+						M.Texte = bNavette ? TEXT("NAVETTE") : TEXT("FOURGON");
+						M.Detail = FString::Printf(TEXT("%s · %.0f m"), *M.Texte, FVector::Dist2D(Oeil, O.Centre) * 0.01);
+						M.Nom = bNavette ? TEXT("Navette ") + O.Quartier : O.Quartier;
+					}
 					M.PlaceCm = FVector2D(O.Centre.X, O.Centre.Y);
 					M.ResteS = Reste;
 					M.bZone = O.bZone;
@@ -1992,7 +2009,14 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					const auto Loin = [&](int32 K) { return FVector2D::DistSquared(Etat.Extractions[K].PlaceCm, FVector2D(Oeil.X, Oeil.Y)); };
 					if (Proche == INDEX_NONE || Loin(I) < Loin(Proche)) { Proche = I; }
 				}
-				for (int32 I = 0; I < Etat.Extractions.Num(); ++I) { Etat.Extractions[I].bEcran = I == Proche || Etat.Extractions[I].bEnCours; }
+				for (int32 I = 0; I < Etat.Extractions.Num(); ++I)
+				{
+					FHotPointMarqueExtraction& M = Etat.Extractions[I];
+					const double Loin = FVector2D::Distance(M.PlaceCm, FVector2D(Oeil.X, Oeil.Y));
+					// une navette ne se montre que si on peut encore l'attraper à pied ; le fourgon, toujours
+					M.bEcran = M.Genre == EHotPointGenreSortie::Depart ? I == Proche || M.bEnCours
+						: M.Genre == EHotPointGenreSortie::NavetteAttendue ? Loin < 15000.0 && M.ResteS <= 60 : M.Genre == EHotPointGenreSortie::NavetteLa ? Loin < 25000.0 : true;
+				}
 				const FHotPointEtatExtraction& EX = CanalX->GetExtraction();
 				if (EX.Point >= 0)
 				{
@@ -2371,6 +2395,11 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
 		Etat.Invite = Mains->Invite;
 		Etat.InviteAvancee = Mains->InviteAvancee;
+	}
+	else if (const UHotPointSortieJoueur* Sortie = UHotPointSortieJoueur::De(Pion); Sortie && !Sortie->Invite.IsEmpty())
+	{
+		Etat.Invite = Sortie->Invite; // T80 : le téléphone, monter dans le véhicule du passeur
+		Etat.InviteAvancee = Sortie->InviteAvancee;
 	}
 	else if (const UHotPointSac* SacAvis = UHotPointSac::De(Pion); SacAvis && !SacAvis->AvisCles.IsEmpty())
 	{

@@ -89,6 +89,14 @@ public:
 	/** « Je pars » (E maintenu 2 s) : vrai s'il quitte la partie (fenêtre, cercle, heure partir_des_s) */
 	bool ServeurPartir(APlayerState* Voleur);
 
+	/** T81, T83 : ce voleur part maintenant avec son butin (fourgon passé, navette) : déposé, compté, sorti de la partie. Ensemble :
+	 *  combien partent ensemble ; Ou : la filière (journal). Faux s'il n'était plus en jeu : rien n'est pris */
+	bool ServeurSortir(APlayerState* Voleur, int32 Ensemble, FName Ou);
+	/** T81 : le sac de ce voleur, posé dans le véhicule du passeur, est passé ; lui reste en ville */
+	void ServeurSacPasse(APlayerState* Voleur, int32 ValeurButin, FName Ou);
+	/** À terre, plaqué ou menotté (crochet, sinon son pion) */
+	static bool EstNeutralise(const APlayerState* Voleur);
+
 	/** Le groupe d'un joueur (crochet ; chacun seul par défaut) */
 	int32 GroupeDe(const APlayerState* Joueur) const;
 	/** Où est ce joueur (crochet ; son pion par défaut) */
@@ -154,6 +162,8 @@ private:
 	int32 PointDe(const APlayerState* Voleur) const;
 	bool EnPause(const FHotPointPointExtraction& Point) const;
 	void Finir(FEnCours& E, float Heure);
+	/** Sort son butin (ou SacDe : la valeur d'un sac déjà posé, si >= 0), prend la commission, compte le reste ; les dollars gardés */
+	int32 Deposer(APlayerState* J, int32 Ensemble, FName Ou, float Heure, int32 SacDe = -1);
 	bool Partir(APlayerState* Voleur, int32 Point);
 	void Publier(APlayerState* Voleur, const FHotPointEtatExtraction& Etat);
 	void Remettre();

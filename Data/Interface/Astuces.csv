@@ -30,3 +30,5 @@ AST_28,VOLEUR,Un témoin prévient la police : agis loin des regards.,TEMOIN
 AST_29,VOLEUR,Un sac volé peut cacher une balise : elle montre ta position à la police.,TRACEUR_SAC
 AST_30,VOLEUR,Se faire ranimer chez le médecin clandestin se voit : repars vite.,MEDECIN_CLANDESTIN
 AST_31,VOLEUR,"Coincé par la police : repars tout de suite et éloigne-toi, sinon ta voiture est saisie.",VOITURE_SAISIE
+AST_32,VOLEUR,Maintiens T : un fourgon vient te chercher. Tôt dans la partie le passeur prend plus cher.,
+AST_33,VOLEUR,"Fourgon arrêté ? Tu gardes ton sac : cours, et rappelle deux minutes après.",

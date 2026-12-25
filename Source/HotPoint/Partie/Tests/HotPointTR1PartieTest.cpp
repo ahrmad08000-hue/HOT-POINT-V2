@@ -12,7 +12,7 @@
 #include "Partie/HotPointRecherchesPartie.h"
 #include "Partie/HotPointResultatsPartie.h"
 #include "Partie/HotPointExtractionPartie.h"
-#include "Partie/HotPointPasseurExtraction.h"
+#include "Partie/Filieres/HotPointFilieres.h"
 #include "Partie/HotPointPartieDonnees.h"
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/Tests/HotPointTR1Outils.h"
@@ -323,7 +323,7 @@ bool FHotPointTR1PartieInterrupteur::RunTest(const FString&)
 		TestNull(TEXT("éteint : pas de plus recherchés"), UHotPointRecherchesPartie::Get(W.Monde));
 		TestNull(TEXT("éteint : pas de résultats"), UHotPointResultatsPartie::Get(W.Monde));
 		TestNull(TEXT("éteint : pas d'extraction"), UHotPointExtractionPartie::Get(W.Monde));
-		TestNull(TEXT("éteint : pas de passeur"), UHotPointPasseurExtraction::Get(W.Monde));
+		TestNull(TEXT("éteint : pas de fourgon"), UHotPointFilieres::Get(W.Monde));
 		int32 Acteurs = 0;
 		for (TActorIterator<AActor> It(W.Monde); It; ++It)
 		{

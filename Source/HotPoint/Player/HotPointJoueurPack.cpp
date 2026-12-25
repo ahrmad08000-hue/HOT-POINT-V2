@@ -1,4 +1,6 @@
 #include "Player/HotPointJoueurPack.h"
+#include "Partie/Filieres/HotPointSortieJoueur.h"
+#include "Player/HotPointSiege.h"
 #include "Signature/HotPointSignature.h"
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
@@ -3105,6 +3107,7 @@ void UHotPointConduitePack::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UHotPointConduitePack, Voiture);
+	DOREPLIFETIME(UHotPointConduitePack, bPassager);
 }
 
 bool UHotPointConduitePack::PeutMonter(const AHotPointVoiture* V, float MargeCm, FString* Raison) const
@@ -3259,21 +3262,11 @@ bool UHotPointConduitePack::Monter(AHotPointVoiture* V, FString* Raison)
 		return false;
 	}
 	const bool bEtaitGaree = V->DoitForcer(Perso);
-	Voiture = V;
-	Controleur = PC;
-	VueAvant = PC->GetViewTarget() != Perso ? PC->GetViewTarget() : nullptr;
 	// une voiture conduite n'est plus « garée » : quand le joueur la quitte, elle est libre pour tous (comme DefinirConducteur)
 	V->ServeurOuvrir();
 
 	// le joueur disparaît, la voiture est à lui (même méthode que notre personnage)
-	bToujoursVuAvant = Perso->bAlwaysRelevant;
-	Perso->bAlwaysRelevant = true;      // caché et sans collision, il ne serait plus envoyé aux autres joueurs : il le reste, avec son état
-	Perso->SetActorHiddenInGame(true);
-	Perso->SetActorEnableCollision(false);
-	Perso->GetCharacterMovement()->StopMovementImmediately();
-	Perso->GetCharacterMovement()->DisableMovement();
-	Perso->AttachToActor(V, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-	CacherCeQuIlPorte(true);
+	EntrerDans(V, PC);
 	PC->Possess(V);
 	// son personnage reste À LUI : nos appels réseau (descendre) passent encore par lui
 	Perso->SetOwner(PC);
@@ -3288,6 +3281,70 @@ bool UHotPointConduitePack::Monter(AHotPointVoiture* V, FString* Raison)
 	}
 	UE_LOG(LogHotPoint, Log, TEXT("TJ1 VOITURE : %s est au volant de %s (%s)"), *Perso->GetName(), *V->GetName(), bEtaitGaree ? TEXT("voiture garee : volee") : TEXT("voiture libre"));
 	return true;
+}
+
+void UHotPointConduitePack::EntrerDans(AHotPointVoiture* V, APlayerController* PC)
+{
+	ACharacter* Perso = CastChecked<ACharacter>(GetOwner());
+	Voiture = V;
+	Controleur = PC;
+	VueAvant = PC->GetViewTarget() != Perso ? PC->GetViewTarget() : nullptr;
+	bToujoursVuAvant = Perso->bAlwaysRelevant;
+	Perso->bAlwaysRelevant = true;      // caché et sans collision, il ne serait plus envoyé aux autres joueurs : il le reste, avec son état
+	Perso->SetActorHiddenInGame(true);
+	Perso->SetActorEnableCollision(false);
+	Perso->GetCharacterMovement()->StopMovementImmediately();
+	Perso->GetCharacterMovement()->DisableMovement();
+	Perso->AttachToActor(V, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	CacherCeQuIlPorte(true);
+}
+
+bool UHotPointConduitePack::MonterPassager(AHotPointVoiture* V)
+{
+	ACharacter* Perso = Cast<ACharacter>(GetOwner());
+	APlayerController* PC = Perso ? Cast<APlayerController>(Perso->GetController()) : nullptr;
+	if (!Perso || !Perso->HasAuthority() || !PC || !IsValid(V) || Voiture)
+	{
+		return false;
+	}
+	FActorSpawnParameters P;
+	P.Owner = PC;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AHotPointSiege* S = GetWorld()->SpawnActor<AHotPointSiege>(V->GetActorLocation(), V->GetActorRotation(), P);
+	if (!S)
+	{
+		return false;
+	}
+	S->Installer(V, Perso);
+	bPassager = true;
+	Siege = S;
+	EntrerDans(V, PC);
+	PC->Possess(S);
+	PC->SetControlRotation(FRotator(-12.0, V->GetActorRotation().Yaw, 0.0));
+	// son personnage reste À LUI : ses demandes au serveur passent encore par lui
+	Perso->SetOwner(PC);
+	UE_LOG(LogHotPoint, Log, TEXT("T81 : %s est à l'arrière de %s"), *Perso->GetName(), *V->GetName());
+	return true;
+}
+
+void UHotPointConduitePack::FinirCache()
+{
+	ACharacter* Perso = Cast<ACharacter>(GetOwner());
+	APlayerController* PC = Controleur.Get();
+	if (!Perso || !Perso->HasAuthority() || !bPassager || !PC)
+	{
+		return;
+	}
+	bFini = true;
+	PC->Possess(Perso);
+	Perso->GetCharacterMovement()->DisableMovement();
+	// il regarde encore le véhicule s'éloigner, de la même place (le siège s'en va avec lui)
+	if (Siege)
+	{
+		Siege->SetOwner(PC);
+		PC->SetViewTarget(Siege);
+		Siege = nullptr;
+	}
 }
 
 void UHotPointConduitePack::PlaceDeSortie(const AHotPointVoiture* V, FVector& Position, FVector& Cote) const
@@ -3374,6 +3431,8 @@ void UHotPointConduitePack::Descendre()
 	Perso->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	Perso->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	Voiture = nullptr;
+	const bool bEtaitPassager = bPassager;
+	bPassager = false;
 	CacherCeQuIlPorte(false);
 
 	// le contrôleur reprend son personnage ; la voiture, laissée sans conducteur, coupe son moteur (AHotPointVoiture::UnPossessed)
@@ -3387,7 +3446,12 @@ void UHotPointConduitePack::Descendre()
 			PC->SetViewTarget(VueAvant.Get());
 		}
 	}
-	const bool bSaut = bVoitureLa && Kmh >= L.vitesse_sortie_normale_kmh;
+	if (Siege)
+	{
+		Siege->Destroy();
+		Siege = nullptr;
+	}
+	const bool bSaut = bVoitureLa && !bEtaitPassager && Kmh >= L.vitesse_sortie_normale_kmh;
 	if (bSaut)
 	{
 		// au-dessus de la vitesse de la table : il saute, et perd de la santé ; la voiture continue sur sa lancée
@@ -3501,7 +3565,12 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 			Perso->Destroy();
 			return;
 		}
-		if (!IsValid(Voiture) || Voiture->GetController() != Controleur.Get() || (Sante && Sante->EstATerre()) || UHotPointATerrePack::EstNeutralise(Perso))
+		if (bFini)
+		{
+			return;
+		}
+		const APawn* Tenu = bPassager ? static_cast<const APawn*>(Siege) : Voiture;
+		if (!IsValid(Voiture) || !IsValid(Tenu) || Tenu->GetController() != Controleur.Get() || (Sante && Sante->EstATerre()) || UHotPointATerrePack::EstNeutralise(Perso))
 		{
 			Descendre();
 			return;
@@ -3655,7 +3724,7 @@ APawn* UHotPointPackJoueur::JoueurAuVolant(const APawn* Voiture)
 	Voiture->ForEachAttachedActors([&](AActor* A)
 	{
 		const UHotPointConduitePack* C = UHotPointConduitePack::De(A);
-		if (C && C->GetVoiture() == Voiture) { Trouve = Cast<APawn>(A); }
+		if (C && C->GetVoiture() == Voiture && !C->EstPassager()) { Trouve = Cast<APawn>(A); }
 		return Trouve == nullptr;
 	});
 	return Trouve;
@@ -5070,6 +5139,10 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 					Radio->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Radio);
 					Radio->RegisterComponent();
+					UHotPointSortieJoueur* Sortie = NewObject<UHotPointSortieJoueur>(Pion, TEXT("HotPointSortieJoueur")); // T80
+					Sortie->SetIsReplicated(true);
+					Pion->AddInstanceComponent(Sortie);
+					Sortie->RegisterComponent();
 					UHotPointProcedure* Procedure = NewObject<UHotPointProcedure>(Pion, TEXT("HotPointProcedure")); // T31
 					Procedure->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Procedure);

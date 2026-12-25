@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Police/Voiture/HotPointRoutesPolice.h"
+#include "Vehicles/Poursuite/HotPointEvitement.h"
 #include "Vehicles/Poursuite/HotPointPiloteIA.h"
 
 /** Ce que fait un policier IA au volant */
@@ -28,7 +29,7 @@ enum class EHotPointConduitePolice : uint8
 	Descente
 };
 
-struct FHotPointVolantPolice
+struct FHotPointVolantPolice : FHotPointEvitement
 {
 	/** Le recherché qu'il suit reste vu tout autour de lui en deçà de cette distance [cm] (rétroviseurs) */
 	static constexpr float RetroviseursCm = 2500.f;
@@ -49,14 +50,6 @@ struct FHotPointVolantPolice
 	double Decision = 0.0;
 	double DescenteLe = 0.0;
 
-	/** L'évitement : la trajectoire décalée [m, à droite], la vitesse permise par l'obstacle [km/h], la place libre devant [m] */
-	double Evitement = 0.0;
-	float DecalageM = 0.f;
-	/** Celle que suit la voiture : elle la rejoint peu à peu (un écart d'un coup la jetait sur les voitures garées) */
-	float DecalageSuiviM = 0.f;
-	float VitesseObstacleKmh = 500.f;
-	float LibreM = 0.f;
-	float DemiTourLibreM = 1000.f;
 	/** « Droit sur elle » : le dernier jugement, gardé un dixième de seconde */
 	double LigneLe = -1.0;
 	bool bLigneLibre = false;

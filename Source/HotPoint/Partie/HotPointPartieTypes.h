@@ -224,6 +224,22 @@ enum class EHotPointSaisie : uint8
 	Direct
 };
 
+/** Par où l'on sort (T79) */
+UENUM()
+enum class EHotPointGenreSortie : uint8
+{
+	/** Un point ouvert des départs fixes (façon GD1) */
+	Depart,
+	/** La navette passe là à l'heure JusquAS */
+	NavetteAttendue,
+	/** Elle est là, jusqu'à JusquAS */
+	NavetteLa,
+	/** Le fourgon de son groupe y sera à l'heure JusquAS */
+	FourgonEnRoute,
+	/** Il attend, jusqu'à JusquAS */
+	FourgonLa
+};
+
 /** T01 (18/12) : un point d'extraction ouvert, envoyé à chacun par son canal privé (fiche 01 B6, GD §10) : le voleur reçoit la place
  *  exacte et le cercle de 10 m ; la police une zone (centre décalé, rayon zone_police_m) et « en cours » quand un compteur y tourne */
 USTRUCT()
@@ -250,10 +266,12 @@ struct FHotPointPointOuvert
 	/** Police : un compteur d'extraction tourne à ce point */
 	UPROPERTY()
 	bool bEnCours = false;
+	UPROPERTY()
+	EHotPointGenreSortie Genre = EHotPointGenreSortie::Depart;
 
 	bool operator==(const FHotPointPointOuvert& O) const
 	{
-		return Nom == O.Nom && Centre.Equals(O.Centre, 1.f) && FMath::IsNearlyEqual(JusquAS, O.JusquAS, 0.5f) && bZone == O.bZone && bEnCours == O.bEnCours;
+		return Nom == O.Nom && Centre.Equals(O.Centre, 1.f) && FMath::IsNearlyEqual(JusquAS, O.JusquAS, 1.5f) && Genre == O.Genre && bZone == O.bZone && bEnCours == O.bEnCours;
 	}
 };
 

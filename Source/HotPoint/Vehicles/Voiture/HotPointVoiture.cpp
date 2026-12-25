@@ -1433,6 +1433,7 @@ void AHotPointVoiture::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AHotPointVoiture, bConduiteAvant);
 	DOREPLIFETIME(AHotPointVoiture, TypeVoiture);
 	DOREPLIFETIME(AHotPointVoiture, bModeleDeRue);
+	DOREPLIFETIME(AHotPointVoiture, bDuPasseur);
 	DOREPLIFETIME(AHotPointVoiture, Habillage);
 }
 
@@ -1516,6 +1517,10 @@ FHotPointInfoInteraction AHotPointVoiture::DonnerInfoInteraction(const APawn* Pi
 {
 	const AHotPointPersonnage* Acteur = Cast<AHotPointPersonnage>(Pion);
 	FHotPointInfoInteraction Reponse;
+	if (bDuPasseur)
+	{
+		return Reponse;
+	}
 	// 08.7 : moteur cassé : personne n'y monte
 	if (bMoteurCasse && !Conducteur && !GetController())
 	{
@@ -1690,6 +1695,10 @@ void AHotPointVoiture::RecevoirBalle(float PartDeViePct, AActor* Tireur, const F
 
 bool AHotPointVoiture::EstFermeeA(const AActor* Acteur) const
 {
+	if (bDuPasseur)
+	{
+		return true;
+	}
 	if (!EstSaisie())
 	{
 		return false;

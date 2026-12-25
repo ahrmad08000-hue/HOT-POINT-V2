@@ -7,7 +7,6 @@
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointPartieDonnees.h"
 #include "Partie/HotPointPartieEtat.h"
-#include "Partie/HotPointPasseurExtraction.h"
 
 namespace
 {
@@ -56,9 +55,7 @@ bool UHotPointDepartsExtraction::EstActive()
 	{
 		return DepartsForces().GetValue();
 	}
-	// une seule façon à la fois : si le passeur de B est allumé (table ou essai), les départs se taisent
-	return !UHotPointPasseurExtraction::EstActive()
-		&& HotPointPartieDonnees::ReglageExtractionTexte(TEXT("facon")).TrimStartAndEnd().Equals(TEXT("GD1"), ESearchCase::IgnoreCase);
+	return HotPointPartieDonnees::ReglageExtractionTexte(TEXT("facon")).TrimStartAndEnd().Equals(TEXT("GD1"), ESearchCase::IgnoreCase);
 }
 
 FString UHotPointDepartsExtraction::Quartier(FName NomPoint)

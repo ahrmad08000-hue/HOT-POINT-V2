@@ -28,6 +28,7 @@
 #include "HotPointJoueurPack.generated.h"
 
 class UAnimMontage;
+class AHotPointSiege;
 class AHotPointVoiture;
 class UMaterialInstanceDynamic;
 class UHotPointEvenements;
@@ -556,6 +557,14 @@ public:
 	/** Serveur : fait monter ce joueur au volant de `V` ; faux si c'est refusé (`Raison` dit pourquoi) */
 	bool Monter(AHotPointVoiture* V, FString* Raison = nullptr);
 
+	// ---- T81 : passager, à l'arrière d'un véhicule que conduit le serveur (fourgon du passeur) ----
+
+	/** Serveur : l'assoit à l'arrière ; l'appelant a vérifié qu'il en a le droit */
+	bool MonterPassager(AHotPointVoiture* V);
+	bool EstPassager() const { return bPassager; }
+	/** Serveur : il est sorti de la partie à bord ; son personnage lui revient, toujours caché dans le véhicule qui s'éloigne */
+	void FinirCache();
+
 	/** Serveur : le fait descendre : posé à côté (côté conducteur d'abord), son personnage rendu ; au-dessus de la vitesse de la table, il saute */
 	void Descendre();
 
@@ -599,6 +608,17 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Voiture)
 	TObjectPtr<AHotPointVoiture> Voiture;
+
+	/** À l'arrière, pas au volant */
+	UPROPERTY(Replicated)
+	bool bPassager = false;
+	/** Serveur : le siège que possède son contrôleur tant qu'il est passager ; bFini : sorti de la partie, plus rien à surveiller */
+	UPROPERTY()
+	TObjectPtr<AHotPointSiege> Siege;
+	bool bFini = false;
+
+	/** Serveur : son corps disparaît dans le véhicule (volant ou arrière) */
+	void EntrerDans(AHotPointVoiture* V, APlayerController* PC);
 
 	/** 06/12 : chaque machine, comme AHotPointPersonnage::OnRep_VoitureActuelle : au volant, le corps n'a plus de collision (la coupure du
 	 * serveur n'est pas répliquée : chez le conducteur, le corps attaché au milieu de la voiture la projetait, mesuré après le vol) */

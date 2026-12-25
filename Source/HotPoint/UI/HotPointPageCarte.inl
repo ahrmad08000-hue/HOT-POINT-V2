@@ -62,7 +62,9 @@ int32 PeindreGrandeCarte(const FHotPointEtatInterface& E, FSlateWindowElementLis
 	};
 	for (const FHotPointMarqueExtraction& X : E.Extractions)
 	{
-		Ajouter(FString::Printf(TEXT("EXTRACTION %d:%02d"), X.ResteS / 60, X.ResteS % 60), X.PlaceCm, 18.f, X.bEnCours ? Danger : (X.bZone ? Bleu : Vert), 10.f);
+		const TCHAR* Quoi = X.Genre == EHotPointGenreSortie::NavetteAttendue ? TEXT("NAVETTE DANS") : X.Genre == EHotPointGenreSortie::NavetteLa ? TEXT("NAVETTE LÀ")
+			: X.Genre == EHotPointGenreSortie::FourgonEnRoute ? TEXT("FOURGON DANS") : X.Genre == EHotPointGenreSortie::FourgonLa ? TEXT("FOURGON LÀ") : TEXT("EXTRACTION");
+		Ajouter(FString::Printf(TEXT("%s %d:%02d"), Quoi, X.ResteS / 60, X.ResteS % 60), X.PlaceCm, 18.f, X.bEnCours ? Danger : (X.bZone ? Bleu : Vert), 10.f);
 	}
 	for (const FHotPointLieuCarte& Lieu : HotPointGrandeCarte::Lieux())
 	{
@@ -125,11 +127,13 @@ int32 PeindreGrandeCarte(const FHotPointEtatInterface& E, FSlateWindowElementLis
 	Y += 66.f * S;
 	if (!E.Extractions.IsEmpty())
 	{
-		P.Texte(TEXT("SORTIES OUVERTES"), X, Y, 15.f * S, Doux);
+		P.Texte(E.Extractions[0].Genre == EHotPointGenreSortie::Depart ? TEXT("SORTIES OUVERTES") : TEXT("SORTIR DE LA VILLE"), X, Y, 15.f * S, Doux);
 		Y += 20.f * S;
 		for (const FHotPointMarqueExtraction& M : E.Extractions)
 		{
-			P.Texte(HotPointUI::Majuscules(M.Nom), X, Y, 19.f * S, M.bEnCours ? Danger : (M.bZone ? Bleu : Vert));
+			const FString Heure = M.Genre == EHotPointGenreSortie::Depart ? FString() : FString::Printf(TEXT(" · %s%d:%02d"),
+				M.Genre == EHotPointGenreSortie::NavetteLa || M.Genre == EHotPointGenreSortie::FourgonLa ? TEXT("LÀ ") : TEXT(""), M.ResteS / 60, M.ResteS % 60);
+			P.Texte(HotPointUI::Majuscules(M.Nom) + Heure, X, Y, 19.f * S, M.bEnCours ? Danger : (M.bZone ? Bleu : Vert));
 			P.Texte(FString::Printf(TEXT("%.0f m"), FVector2D::Distance(M.PlaceCm, E.MoiCm) * 0.01), X + Panneau, Y, 19.f * S, Blanc, "BoldCondensed", 2);
 			Y += 25.f * S;
 		}

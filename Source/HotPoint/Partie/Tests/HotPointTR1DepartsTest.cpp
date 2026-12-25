@@ -178,7 +178,9 @@ bool FHotPointTR1DepartsTable::RunTest(const FString&)
 {
 	HotPointPartieDonnees::Recharger();
 	UHotPointDepartsExtraction::ForcerActive(TOptional<bool>());
-	TestTrue(TEXT("la table allume les départs de la section 1 (GD §19 : base de travail tant que le créateur n'a pas choisi)"), UHotPointDepartsExtraction::EstActive());
+	UHotPointFilieres::ForcerActives(TOptional<bool>());
+	TestTrue(TEXT("la table allume le fourgon et les navettes (T79, 25/12)"), UHotPointFilieres::EstActif());
+	TestFalse(TEXT("… et une seule façon à la fois : les départs fixes sont éteints"), UHotPointDepartsExtraction::EstActive());
 	TestEqual(TEXT("départs de 10:00, 20:00, 30:00"), HotPointPartieDonnees::ReglageExtractionTexte(TEXT("gd1_fenetres_s")), FString(TEXT("600|1200|1800")));
 	TestEqual(TEXT("2 min chacun (GD §1)"), HotPointPartieDonnees::ReglageExtraction(TEXT("gd1_fenetre_duree_s"), 0.f), 120.f);
 	TestEqual(TEXT("continu dès 35:00"), HotPointPartieDonnees::ReglageExtraction(TEXT("gd1_continu_s"), 0.f), 2100.f);

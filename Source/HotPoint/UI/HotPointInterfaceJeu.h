@@ -15,6 +15,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Partie/HotPointPartieTypes.h"
 #include "Styling/SlateBrush.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "UI/HotPointEcranCorps.h"
@@ -38,6 +39,7 @@ struct FHotPointMarqueExtraction
 	FString Nom;
 	FVector2D PlaceCm = FVector2D::ZeroVector;
 	int32 ResteS = 0;
+	EHotPointGenreSortie Genre = EHotPointGenreSortie::Depart;
 	/** À l'écran, seule la plus proche (et celle où quelqu'un part) ; toutes sont sur la carte */
 	bool bEcran = true;
 };

@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurFPS.h"
+#include "Partie/Filieres/HotPointSortieJoueur.h"
 #include "Partie/HotPointReapparitionPartie.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Police/HotPointProcedure.h"
@@ -272,7 +273,7 @@ void AHotPointJoueurFPS::EndPlay(const EEndPlayReason::Type Raison)
 bool AHotPointJoueurFPS::PeutUtiliserFPS() const
 {
 	return IsPlayerControlled() && !IsHidden() && FindComponentByClass<UHotPointSante>() &&
-		!UHotPointATerrePack::EstNeutralise(this) && !UHotPointPackJoueur::VoitureDe(this);
+		!UHotPointATerrePack::EstNeutralise(this) && !UHotPointPackJoueur::VoitureDe(this) && !(UHotPointSortieJoueur::De(this) && UHotPointSortieJoueur::De(this)->EstSonne());
 }
 
 void AHotPointJoueurFPS::BougerFPS(const FInputActionValue& Valeur)

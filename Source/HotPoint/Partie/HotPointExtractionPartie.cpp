@@ -16,6 +16,7 @@
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointBlessure.h"
 #include "Sac/HotPointSac.h"
+#include "Sac/HotPointSacTables.h"
 
 namespace
 {
@@ -293,7 +294,7 @@ void UHotPointExtractionPartie::Publier(APlayerState* Voleur, const FHotPointEta
 
 /** 25/12 : la police l'a eu. Sans ça, un voleur menotté dans le cercle mettait son butin à l'abri sous les yeux du policier ; libéré ou
  *  relevé par un allié, il compte de nouveau. */
-static bool ExtrNeutralise(const APlayerState* J)
+bool UHotPointExtractionPartie::EstNeutralise(const APlayerState* J)
 {
 	if (const auto& Essai = UHotPointExtractionPartie::Crochets().Neutralise)
 	{
@@ -324,7 +325,7 @@ void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 	{
 		for (APlayerState* J : P->GetJoueurs())
 		{
-			if (J && P->GetCamp(J) == EHotPointEquipe::Bandit && V->GetEtat(J) == EHotPointEtatVie::EnJeu && !ExtrNeutralise(J))
+			if (J && P->GetCamp(J) == EHotPointEquipe::Bandit && V->GetEtat(J) == EHotPointEtatVie::EnJeu && !EstNeutralise(J))
 			{
 				const int32 Pt = PointDe(J);
 				if (Pt != INDEX_NONE)
@@ -456,14 +457,70 @@ void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 	}
 }
 
+int32 UHotPointExtractionPartie::Deposer(APlayerState* J, int32 Ensemble, FName Ou, float Heure, int32 SacDe)
+{
+	const FCrochets& C = Crochets();
+	const bool bBonus = Heure + KINDA_SMALL_NUMBER >= ExtrReglage(TEXT("bonus_convoi_s"), 2400.f);
+	// tout le butin sort, déposé automatiquement (rien n'est perdu pour un oubli de touche) ; +25 % après 40:00 (Sac.csv)
+	// T23 : avant, la commande livrée ou le trophée gardé (le client paie à part : ni bonus du convoi, ni commission)
+	int32 DuClient = 0;
+	int32 Dollars = 0;
+	if (SacDe >= 0)
+	{
+		Dollars = FMath::RoundToInt(SacDe * (bBonus ? 1.f + HotPointSacTables::Reglages().extraction_bonus_pct / 100.f : 1.f));
+	}
+	else
+	{
+		UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
+		DuClient = Plans ? Plans->ServeurAvantExtraction(J, Ensemble) : 0;
+		UHotPointSac* Sac = J->GetPawn() ? J->GetPawn()->FindComponentByClass<UHotPointSac>() : nullptr;
+		Dollars = C.Extraire ? C.Extraire(J, bBonus) : (Sac ? Sac->ServeurExtraire(bBonus) : 0);
+	}
+	// la commission du réseau (T79) : elle ne compte pour personne
+	if (Prelevement)
+	{
+		const int32 Pris = FMath::Clamp(Prelevement(J, Dollars, Heure), 0, Dollars);
+		if (Pris > 0)
+		{
+			UE_LOG(LogHotPoint, Display, TEXT("Extraction : %d $ prélevés sur %d $ de %s"), Pris, Dollars, *J->GetPlayerName());
+			Dollars -= Pris;
+		}
+	}
+	Dollars += DuClient;
+	if (UHotPointCompteurPartie* K = UHotPointCompteurPartie::Get(this))
+	{
+		K->ServeurAjouterExtraction(J, Dollars);
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("Extraction : %s dépose %d $ à %s%s"), *J->GetPlayerName(), Dollars, *Ou.ToString(), bBonus ? TEXT(" (+25 % du convoi)") : TEXT(""));
+	return Dollars;
+}
+
+bool UHotPointExtractionPartie::ServeurSortir(APlayerState* Voleur, int32 Ensemble, FName Ou)
+{
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	UHotPointViesPartie* V = UHotPointViesPartie::Get(this);
+	if (!EstServeur() || !P || !V || !Voleur || P->GetCamp(Voleur) != EHotPointEquipe::Bandit || V->GetEtat(Voleur) != EHotPointEtatVie::EnJeu)
+	{
+		return false;
+	}
+	Deposer(Voleur, Ensemble, Ou, P->GetHeurePartieS());
+	return Partir(Voleur, INDEX_NONE);
+}
+
+void UHotPointExtractionPartie::ServeurSacPasse(APlayerState* Voleur, int32 ValeurButin, FName Ou)
+{
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	if (EstServeur() && P && Voleur && ValeurButin > 0)
+	{
+		Deposer(Voleur, 1, Ou, P->GetHeurePartieS(), ValeurButin);
+	}
+}
+
 void UHotPointExtractionPartie::Finir(FEnCours& E, float Heure)
 {
-	UHotPointCompteurPartie* K = UHotPointCompteurPartie::Get(this);
 	UHotPointPiste* Pi = UHotPointPiste::Get(this);
-	const bool bBonus = Heure + KINDA_SMALL_NUMBER >= ExtrReglage(TEXT("bonus_convoi_s"), 2400.f);
 	const float Duree = ExtrReglage(TEXT("duree_s"), 30.f);
 	const bool bPeutPartir = Heure + KINDA_SMALL_NUMBER >= ExtrReglage(TEXT("partir_des_s"), 0.f);
-	const FCrochets& C = Crochets();
 	for (const TWeakObjectPtr<APlayerState>& Present : E.Presents)
 	{
 		APlayerState* J = Present.Get();
@@ -471,35 +528,7 @@ void UHotPointExtractionPartie::Finir(FEnCours& E, float Heure)
 		{
 			continue;
 		}
-		// tout le butin sort, déposé automatiquement (rien n'est perdu pour un oubli de touche) ; +25 % après 40:00 (Sac.csv)
-		// T23 : avant, la commande livrée ou le trophée gardé (le client paie à part : ni bonus du convoi, ni commission)
-		UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
-		const int32 DuClient = Plans ? Plans->ServeurAvantExtraction(J, E.Presents.Num()) : 0;
-		int32 Dollars = 0;
-		if (C.Extraire)
-		{
-			Dollars = C.Extraire(J, bBonus);
-		}
-		else if (UHotPointSac* Sac = J->GetPawn() ? J->GetPawn()->FindComponentByClass<UHotPointSac>() : nullptr)
-		{
-			Dollars = Sac->ServeurExtraire(bBonus);
-		}
-		// la part prise par la façon choisie (commission du passeur de B) : elle ne compte pour personne
-		if (Prelevement)
-		{
-			const int32 Pris = FMath::Clamp(Prelevement(J, Dollars, Heure), 0, Dollars);
-			if (Pris > 0)
-			{
-				UE_LOG(LogHotPoint, Display, TEXT("Extraction : %d $ prélevés sur %d $ de %s"), Pris, Dollars, *J->GetPlayerName());
-				Dollars -= Pris;
-			}
-		}
-		Dollars += DuClient;
-		if (K)
-		{
-			K->ServeurAjouterExtraction(J, Dollars);
-		}
-		UE_LOG(LogHotPoint, Display, TEXT("Extraction : %s dépose %d $ à %s%s"), *J->GetPlayerName(), Dollars, *Points[E.Point].Nom.ToString(), bBonus ? TEXT(" (+25 % du convoi)") : TEXT(""));
+		const int32 Dollars = Deposer(J, E.Presents.Num(), Points[E.Point].Nom, Heure);
 		OnDepose.Broadcast(J, E.Point, Dollars);
 		if (Pi)
 		{

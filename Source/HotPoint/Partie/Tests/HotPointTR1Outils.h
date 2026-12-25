@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/WorldSettings.h"
 #include "GameFramework/DefaultPawn.h"
+#include "Partie/Filieres/HotPointFilieres.h"
 #include "Partie/HotPointDepartsExtraction.h"
 #include "Partie/HotPointPartie.h"
 
@@ -55,6 +56,8 @@ namespace HotPointTR1
 			// T01 : les départs de la section 1 (façon GD1, allumée par la table) se taisent dans ces essais, qui ouvrent leurs points eux-mêmes ;
 			// l'essai des départs (HotPoint.TR1.Departs) les rallume
 			UHotPointDepartsExtraction::ForcerActive(false);
+			// T79 : le fourgon, les navettes et la commission aussi ; HotPoint.T79 les rallume
+			UHotPointFilieres::ForcerActives(false);
 			Monde = UWorld::CreateWorld(EWorldType::Game, false, FName(Nom));
 			FWorldContext& Contexte = GEngine->CreateNewWorldContext(EWorldType::Game);
 			Contexte.SetCurrentWorld(Monde);
@@ -70,6 +73,7 @@ namespace HotPointTR1
 		~FMonde()
 		{
 			UHotPointDepartsExtraction::ForcerActive(TOptional<bool>());
+			UHotPointFilieres::ForcerActives(TOptional<bool>());
 			if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(TEXT("HotPoint.Vies.VoleurEssai")))
 			{
 				C->Set(0, ECVF_SetByCode);
