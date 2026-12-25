@@ -1,6 +1,7 @@
 // Le sac d'un personnage : voir HotPointSac.h
 
 #include "Sac/HotPointSac.h"
+#include "Competences/HotPointCompetences.h"
 #include "Acces/HotPointCles.h"
 #include "Acces/HotPointSerrures.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -137,7 +138,9 @@ float UHotPointSac::FacteurVitesse(bool bCourse) const
 	bool bSaut = true;
 	Facteurs(Marche, Course, bSaut);
 	// très lourd : la course est refusée (PeutCourir) ; un pas plus rapide que la marche est borné à la marche du palier
-	return (bCourse && PalierCharge < HotPointSacPalier::TresLourd) ? Course : Marche;
+	const float F = (bCourse && PalierCharge < HotPointSacPalier::TresLourd) ? Course : Marche;
+	// T13 : des mains fortes rendent une part de la vitesse perdue, jamais plus
+	return F < 1.f ? FMath::Min(1.f, F + HotPointCompetences::Bonus(GetOwner(), TEXT("VITESSE_CHARGE")) / 100.f) : F;
 }
 
 void UHotPointSac::SurPasPack(float DeltaSeconds, FVector AnciennePlace, FVector AncienneVitesse)

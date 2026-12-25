@@ -27,6 +27,10 @@ enum class EHotPointOngletLobby : uint8
 	Carriere,
 	/** T11 : tenue, peau, cheveux, barbe, carrure */
 	Personnage,
+	/** T13 */
+	Competences,
+	/** T15 : la planque du voleur, le commissariat du policier */
+	Planque,
 	Nombre
 };
 
@@ -70,6 +74,9 @@ public:
 	/** La page du marché et de la réserve (20 articles par page) */
 	int32 Feuille = 0;
 	FName Article;
+	/** T13 : le dernier mot du serveur en arrivant sur l'onglet : on ne montre que ce qui vient après */
+	EHotPointOngletLobby MotOnglet = EHotPointOngletLobby::Nombre;
+	FString MotAvant;
 	FName Voiture;
 	bool bMenu = false;
 	/** Le dernier bilan déjà regardé */

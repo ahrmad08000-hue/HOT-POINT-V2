@@ -1,6 +1,7 @@
 // La santé d'un personnage : voir HotPointSante.h
 
 #include "Weapons/HotPointSante.h"
+#include "Competences/HotPointCompetences.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
 #include "Data/HotPointTableJoueur.h"
@@ -25,6 +26,8 @@ UHotPointSante::UHotPointSante()
 	PrimaryComponentTick.bCanEverTick = false;
 	SetIsReplicatedByDefault(true);
 }
+
+float UHotPointSante::GetSanteMax() const { return SanteMax + HotPointCompetences::Bonus(GetOwner(), TEXT("SANTE")); }
 
 void UHotPointSante::BeginPlay()
 {
@@ -186,7 +189,7 @@ bool UHotPointSante::ServeurRelever(AActor* Sauveur)
 void UHotPointSante::Relever(AActor* Sauveur, float NouvelleSante)
 {
 	GetWorld()->GetTimerManager().ClearTimer(DelaiATerre);
-	Sante = FMath::Clamp(NouvelleSante, 1.f, SanteMax);
+	Sante = FMath::Clamp(NouvelleSante, 1.f, GetSanteMax());
 	bATerre = false;
 	FinATerreS = 0.0;
 	DebutATerreS = 0.0;
@@ -229,7 +232,7 @@ float UHotPointSante::ServeurSoigner(float Points, AActor* Source)
 		return 0.f;
 	}
 	const float Avant = Sante;
-	Sante = FMath::Min(SanteMax, Sante + Points);
+	Sante = FMath::Min(GetSanteMax(), Sante + Points);
 	return Sante - Avant;
 }
 
@@ -245,7 +248,7 @@ void UHotPointSante::ServeurRemettreDebout(float NouvelleSante, AActor* Sauveur,
 		return;
 	}
 	GetWorld()->GetTimerManager().ClearTimer(DelaiATerre);
-	Sante = FMath::Clamp(NouvelleSante, 1.f, SanteMax);
+	Sante = FMath::Clamp(NouvelleSante, 1.f, GetSanteMax());
 	bATerre = false;
 	FinATerreS = 0.0;
 	DebutATerreS = 0.0;
@@ -357,7 +360,7 @@ void UHotPointSante::Reapparaitre()
 	if (!Controleur || !Mode)
 	{
 		// personne pour le faire réapparaître (policier IA, essai sans contrôleur) : il se relève avec toute sa santé
-		Relever(nullptr, SanteMax);
+		Relever(nullptr, GetSanteMax());
 		return;
 	}
 	// un nouveau personnage au point de départ (le commissariat viendra plus tard) ; l'ancien disparaît. Plus rien de « this » après Destroy

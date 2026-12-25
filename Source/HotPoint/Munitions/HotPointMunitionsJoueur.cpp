@@ -1,4 +1,5 @@
 #include "Munitions/HotPointMunitionsJoueur.h"
+#include "Competences/HotPointCompetences.h"
 #include "Player/HotPointJoueurFPS.h"
 
 #include "Data/HotPointTablesJeu.h"
@@ -73,7 +74,8 @@ int32 FHotPointRegistreMunitions::Donner(FName Calibre, int32 Nombre)
 		return 0;
 	}
 	int32& R = Reserve.FindOrAdd(Calibre);
-	const int32 Pris = M.plafond > 0 ? FMath::Clamp(M.plafond - R, 0, Nombre) : Nombre;
+	const int32 Plafond = M.plafond + (Calibre == TEXT("LEGER") ? LegeresEnPlus : 0);
+	const int32 Pris = M.plafond > 0 ? FMath::Clamp(Plafond - R, 0, Nombre) : Nombre;
 	R += Pris;
 	return Pris;
 }
@@ -115,7 +117,7 @@ EHotPointRefusMunitions FHotPointRegistreMunitions::DemanderRecharge(FName Arme,
 	}
 	ArmeEnRecharge = Arme; // une recharge d'une autre arme est remplacée (une seule arme en main)
 	DebutRechargeS = MaintenantS;
-	FinRechargeS = MaintenantS + Duree * (1.0 - Tolerance());
+	FinRechargeS = MaintenantS + Duree * FacteurRecharge * (1.0 - Tolerance());
 	return EHotPointRefusMunitions::Aucun;
 }
 
@@ -283,12 +285,19 @@ EHotPointRefusMunitions UHotPointMunitionsJoueur::Refus(FName Arme, EHotPointRef
 	return Raison;
 }
 
+void UHotPointMunitionsJoueur::LireBonus()
+{
+	Registre.FacteurRecharge = HotPointCompetences::Reduire(GetOwner(), TEXT("RECHARGEMENT"), 1.f);
+	Registre.LegeresEnPlus = FMath::RoundToInt(HotPointCompetences::Bonus(GetOwner(), TEXT("RESERVE_LEGERE")));
+}
+
 void UHotPointMunitionsJoueur::ServeurDonnerDepart()
 {
 	if (!EstServeur())
 	{
 		return;
 	}
+	LireBonus();
 	for (const FName Calibre : { FName(TEXT("LEGER")), FName(TEXT("LOURD")) })
 	{
 		FHotPointLigneMunitions M;
@@ -306,6 +315,7 @@ int32 UHotPointMunitionsJoueur::ServeurDonner(FName Calibre, int32 Nombre)
 	{
 		return 0;
 	}
+	LireBonus();
 	const int32 Pris = Registre.Donner(Calibre, Nombre);
 	Publier();
 	return Pris;
@@ -338,6 +348,7 @@ EHotPointRefusMunitions UHotPointMunitionsJoueur::ServeurDemanderRecharge(FName 
 	{
 		return Refus(Arme, EHotPointRefusMunitions::ArmeInconnue);
 	}
+	LireBonus();
 	const EHotPointRefusMunitions R = Registre.DemanderRecharge(Arme, Maintenant());
 	Publier();
 	// une demande doublée n'est pas une faute : sans effet, pas comptée comme refus

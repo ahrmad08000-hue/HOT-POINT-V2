@@ -1,4 +1,5 @@
 #include "Acces/HotPointCles.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Acces/HotPointSerrures.h"
 #include "Carriere/HotPointCarriere.h"
@@ -132,7 +133,7 @@ namespace HotPointCles
 	{
 		const UHotPointCarriere* C = Joueur ? UHotPointCarriere::De(Joueur->GetPlayerState()) : nullptr;
 		const int32 Legende = C ? FMath::Min(FMath::FloorToInt32(C->Legende(false) * Reglage(TEXT("places_par_legende"))), static_cast<int32>(Reglage(TEXT("places_legende_max")))) : 0;
-		return FMath::Clamp(static_cast<int32>(Reglage(TEXT("places"))) + Legende, 1, FMath::Max(1, static_cast<int32>(Reglage(TEXT("places_max")))));
+		return FMath::Clamp(static_cast<int32>(Reglage(TEXT("places"))) + Legende + FMath::RoundToInt(HotPointCompetences::Bonus(Joueur, TEXT("CLES_PLACES"))), 1, FMath::Max(1, static_cast<int32>(Reglage(TEXT("places_max")))));
 	}
 
 	bool EstProtege(const APawn* Joueur)

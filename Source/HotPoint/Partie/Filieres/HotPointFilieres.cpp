@@ -1,4 +1,5 @@
 #include "Partie/Filieres/HotPointFilieres.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "CollisionQueryParams.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -71,6 +72,11 @@ namespace HotPointFilieresForme
 // ============================================================================================================ les règles pures
 
 float HotPointFilieres::Reglage(const TCHAR* Nom, float ParDefaut) { return HotPointPartieDonnees::ReglageExtraction(Nom, ParDefaut); }
+
+int32 HotPointFilieres::CommissionPour(const AActor* Voleur, float HeureS)
+{
+	return FMath::Max(0, CommissionPct(HeureS) - FMath::RoundToInt(HotPointCompetences::Bonus(Voleur, TEXT("COMMISSION"))));
+}
 
 int32 HotPointFilieres::CommissionPct(float HeureS)
 {
@@ -156,7 +162,7 @@ void UHotPointFilieres::Initialize(FSubsystemCollectionBase& Collection)
 	if (UHotPointExtractionPartie* X = Collection.InitializeDependency<UHotPointExtractionPartie>())
 	{
 		// la commission du réseau, prise sur les dollars (jamais l'équipement), par quelque sortie que ce soit
-		X->Prelevement = [](const APlayerState*, int32 Dollars, float Heure) { return EstActif() ? Dollars * HotPointFilieres::CommissionPct(Heure) / 100 : 0; };
+		X->Prelevement = [](const APlayerState* J, int32 Dollars, float Heure) { return EstActif() ? Dollars * HotPointFilieres::CommissionPour(J, Heure) / 100 : 0; };
 	}
 }
 

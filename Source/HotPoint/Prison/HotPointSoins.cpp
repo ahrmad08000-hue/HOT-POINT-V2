@@ -1,6 +1,7 @@
 // Les soins : voir HotPointSoins.h
 
 #include "Prison/HotPointSoins.h"
+#include "Competences/HotPointCompetences.h"
 #include "Player/HotPointATerrePack.h"
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointBlessure.h"
@@ -301,7 +302,7 @@ bool UHotPointSoins::ServeurCommencer()
 	}
 	SoinEnCours = Soin;
 	DebutS = HeureServeur();
-	DureeS = FMath::Max(0.1f, L.duree_s);
+	DureeS = FMath::Max(0.1f, HotPointCompetences::Reduire(GetOwner(), TEXT("SOIN_DUREE"), L.duree_s));
 	SanteDebut = SoiProtection(GetOwner());
 	UE_LOG(LogHotPoint, Warning, TEXT("SOINS : %s commence %s (%.1f s, sante %.0f)"), *GetNameSafe(GetOwner()), *Soin.ToString(), DureeS, Sante());
 	return true;
@@ -404,7 +405,7 @@ void UHotPointSoins::TickComponent(float DeltaTime, ELevelTick TickType, FActorC
 				float Rendu = 0.f;
 				if (UHotPointSante* S = GetOwner()->FindComponentByClass<UHotPointSante>())
 				{
-					Rendu = S->ServeurSoigner(L.soin_pv);
+					Rendu = S->ServeurSoigner(HotPointCompetences::Augmenter(GetOwner(), TEXT("SOIN_PV"), L.soin_pv));
 				}
 				SoinEnCours = NAME_None;
 				++NbReussis;

@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurFPS.h"
+#include "Competences/HotPointCompetences.h"
 #include "Partie/Filieres/HotPointSortieJoueur.h"
 #include "Partie/HotPointReapparitionPartie.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -542,7 +543,7 @@ void AHotPointJoueurFPS::LireBallesFPS(int32& Chargeur, int32& Max, int32& Reser
 	{
 		const AGameStateBase* Partie = GetWorld()->GetGameState();
 		const double T = Partie ? Partie->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
-		Recharge = FMath::Clamp(1.0 - (E.FinRechargeS - T) / L.rechargement_s, 0.0, 1.0);
+		Recharge = FMath::Clamp(1.0 - (E.FinRechargeS - T) / HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s), 0.0, 1.0);
 	}
 }
 
@@ -604,7 +605,7 @@ void AHotPointJoueurFPS::TirerFPS()
 		// fiche 02 (m) : le recul part AVEC la balle (avant : quand le chargeur reçu du serveur baissait, en retard et par à-coups) ;
 		// le coup de la visée est celui que le modèle d'arme vient de calculer (même motif, même tirage que le serveur)
 		const bool bPoing = PoingFPS();
-		if (UHotPointReculCamera* Recul = UHotPointReculCamera::Pour(this)) { Recul->Coup(LigneFPS(), R.Recul); }
+		if (UHotPointReculCamera* Recul = UHotPointReculCamera::Pour(this)) { Recul->Coup(LigneFPS(), R.Recul * (1.f - HotPointCompetences::Bonus(this, TEXT("RECUL")) / 100.f)); }
 		const float Part = FMath::Lerp(1.f, SensationTir(TEXT("vue_part_visee"), 0.55f), ZoomFPS);
 		CoupVue(SensationTir(bPoing ? TEXT("vue_coup_pistolet_deg") : TEXT("vue_coup_fusil_deg"), bPoing ? 0.9f : 0.45f) * Part,
 			((++NumeroCoupVue % 2) ? 1.f : -1.f) * SensationTir(TEXT("vue_roulis_deg"), 0.35f) * Part);
@@ -672,7 +673,7 @@ void AHotPointJoueurFPS::JouerGesteFPS(bool Recharge)
 	}
 	if (!Anim) { return; }
 	float Vitesse = 1.f;
-	if (Recharge) { Vitesse = L.rechargement_s > 0.f ? Boucles * Anim->GetPlayLength() / L.rechargement_s : 1.f; }
+	if (Recharge) { Vitesse = L.rechargement_s > 0.f ? Boucles * Anim->GetPlayLength() / HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s) : 1.f; }
 	// la pompe et la culasse sont dans le geste du tir : il doit être fini quand le coup suivant est permis
 	else if (Regles.mode == TEXT("POMPE") || Regles.mode == TEXT("VERROU")) { Vitesse = FMath::Max(1.f, Anim->GetPlayLength() * L.cadence_par_s); }
 	Corps->PlaySlotAnimationAsDynamicMontage(Anim, TEXT("DefaultSlot"), 0.04f, 0.08f, Vitesse, Boucles);
@@ -1189,7 +1190,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		const auto* Soins = FindComponentByClass<UHotPointSoins>();
 		const uint8 Soin = Soins ? Soins->GetIndexMouvement() : 0;
 		float Vitesse = Soin ? MarcheFPS * UHotPointSoins::FacteurVitesseIndex(Soin)
-			: bCourseFPS ? CourseFPS : MarcheFPS;
+			: bCourseFPS ? HotPointCompetences::Augmenter(this, TEXT("COURSE"), CourseFPS) : MarcheFPS;
 		// T11 : une arme lourde ralentit son porteur (Data/Armes.csv, vitesse_porteur_pct ; mitrailleuse 70 %)
 		FHotPointLigneArme Poids;
 		if (!LigneFPS().IsNone() && HotPointTablesJeu::TrouverArme(LigneFPS(), Poids) && Poids.vitesse_porteur_pct > 0.f) { Vitesse *= Poids.vitesse_porteur_pct / 100.f; }

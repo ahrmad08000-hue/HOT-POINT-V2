@@ -1,4 +1,5 @@
 #include "Sens/HotPointRadio.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Core/HotPointEtatJoueur.h"
 #include "Engine/World.h"
@@ -96,7 +97,7 @@ bool UHotPointRadio::Appeler(FName Cle)
 	const HotPointRadio::FAppel* A = HotPointRadio::Appel(Cle);
 	if (!A || !E || !P->HasAuthority() || E->GetEquipe() != EHotPointEquipe::Police || HotPointActeur::Neutralise(P)) { return false; }
 	const double T = GetWorld()->GetTimeSeconds();
-	if (const double* D = Derniers.Find(Cle); D && T - *D < A->RepriseS) { return false; }
+	if (const double* D = Derniers.Find(Cle); D && T - *D < HotPointCompetences::Reduire(P, TEXT("RADIO"), A->RepriseS)) { return false; }
 
 	FVector Lieu = P->GetActorLocation();
 	const auto Refuser = [&](const TCHAR* Pourquoi) { ClientReponse(Cle, false, Pourquoi); return false; };
@@ -131,13 +132,13 @@ bool UHotPointRadio::Appeler(FName Cle)
 			APawn* Autre = It->Get() ? It->Get()->GetPawn() : nullptr;
 			const AHotPointEtatJoueur* J = AHotPointEtatJoueur::De(Autre);
 			UHotPointRadio* R = Autre && Autre != P && J && J->GetEquipe() == EHotPointEquipe::Police ? De(Autre) : nullptr;
-			if (R) { R->ClientMarque(Cle, E->GetPlayerName(), Lieu, Cle == TEXT("POURSUITE") ? P : nullptr); }
+			if (R) { R->ClientMarque(Cle, E->GetPlayerName(), Lieu, Cle == TEXT("POURSUITE") ? P : nullptr, Cle == TEXT("VU") ? HotPointCompetences::Bonus(P, TEXT("MARQUE")) : 0.f); }
 		}
 	}
 	return true;
 }
 
-void UHotPointRadio::ClientMarque_Implementation(FName Cle, const FString& Auteur, FVector_NetQuantize Lieu, APawn* Suivi)
+void UHotPointRadio::ClientMarque_Implementation(FName Cle, const FString& Auteur, FVector_NetQuantize Lieu, APawn* Suivi, float EnPlusS)
 {
 	const HotPointRadio::FAppel* A = HotPointRadio::Appel(Cle);
 	if (!A) { return; }
@@ -148,7 +149,7 @@ void UHotPointRadio::ClientMarque_Implementation(FName Cle, const FString& Auteu
 	M.Auteur = Auteur;
 	M.Lieu = Lieu;
 	M.Suivi = Suivi;
-	M.Fin = GetWorld()->GetTimeSeconds() + A->MarqueS;
+	M.Fin = GetWorld()->GetTimeSeconds() + A->MarqueS + FMath::Clamp(EnPlusS, 0.f, 30.f);
 }
 
 void UHotPointRadio::ClientReponse_Implementation(FName Cle, bool bParti, const FString& Texte)
@@ -163,7 +164,7 @@ float UHotPointRadio::Reprise(FName Cle) const
 {
 	const HotPointRadio::FAppel* A = HotPointRadio::Appel(Cle);
 	const double* D = Derniers.Find(Cle);
-	return A && D ? FMath::Max(0.f, A->RepriseS - static_cast<float>(GetWorld()->GetTimeSeconds() - *D)) : 0.f;
+	return A && D ? FMath::Max(0.f, HotPointCompetences::Reduire(GetOwner(), TEXT("RADIO"), A->RepriseS) - static_cast<float>(GetWorld()->GetTimeSeconds() - *D)) : 0.f;
 }
 
 void UHotPointRadio::FermerRoue()

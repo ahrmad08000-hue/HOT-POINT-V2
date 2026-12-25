@@ -1,6 +1,7 @@
 // La vie d'une voiture (08.5 à 08.8) : voir HotPointDegatsVoiture.h
 
 #include "Vehicles/Degats/HotPointDegatsVoiture.h"
+#include "Competences/HotPointCompetences.h"
 #include "HotPoint.h"
 #include "Circulation/HotPointVoitureCirculation.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -206,7 +207,9 @@ void UHotPointDegatsVoiture::ServeurChoc(AActor* Autre, float VitesseKmh, const 
 	Cas.bAutrePoliceConduite = AutreVoiture && AutreVoiture->EstPolice() && (AutreVoiture->GetController() || AutreVoiture->GetConducteur())
 		&& (!AuVolant || AuVolant->GetEquipe() != EHotPointEquipe::Bandit);
 	Cas.Conducteur = EtatConducteur(V);
-	const float Points = PointsDuChoc(Cas, Ligne());
+	float Points = PointsDuChoc(Cas, Ligne());
+	// T13 : un policier qui sait poursuivre abîme moins sa voiture (la conduite, elle, ne change pas)
+	if (Cas.bPolice) { Points = HotPointCompetences::Reduire(V, TEXT("CHOC"), Points); }
 	if (Points <= 0.f)
 	{
 		return;

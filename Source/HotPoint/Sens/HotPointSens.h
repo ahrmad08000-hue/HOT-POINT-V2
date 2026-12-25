@@ -98,6 +98,9 @@ private:
 	double ObserveDepuis = 0.0;
 	// chez lui
 	TArray<FHotPointSonEntendu> Entendus;
+	/** T13 (serveur) : Sixième sens */
+	void SentirPolicier(APawn* P, double T);
+	double SentirA = 0.0;
 	bool bToucheEcoute = false;
 	TWeakObjectPtr<APawn> ObserveIci;
 	double ObserveIciDepuis = 0.0;

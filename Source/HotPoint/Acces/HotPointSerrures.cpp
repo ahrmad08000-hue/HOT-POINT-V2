@@ -1,4 +1,5 @@
 #include "Acces/HotPointSerrures.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Acces/HotPointCles.h"
 #include "Crime/HotPointTraces.h"
@@ -145,6 +146,8 @@ namespace HotPointSerrures
 			const bool bOutilMieux = Mieux.Methode && !Mieux.Methode->Objets.IsEmpty();
 			if (!Mieux.Methode || (bForte && bOutil != bOutilMieux ? bOutil : F.DureeS < Mieux.DureeS)) { Mieux = F; }
 		}
+		// T13 : crocheter va plus vite avec la main (jamais une clé, jamais la force)
+		if (Mieux.Methode && !bForte && !Mieux.Methode->bCle) { Mieux.DureeS = HotPointCompetences::DureeCrochetage(Acteur, Mieux.DureeS); }
 		return Mieux;
 	}
 

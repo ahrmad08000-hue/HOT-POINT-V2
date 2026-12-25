@@ -1,5 +1,8 @@
 #include "Carriere/HotPointCarriere.h"
 
+#include "Competences/HotPointCompetences.h"
+#include "Planque/HotPointPlanque.h"
+
 #include "Carriere/HotPointCarriereTables.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -134,6 +137,7 @@ int64 UHotPointCarriere::Richesse() const
 	{
 		if (const FHotPointArticle* A = HotPointBoutique::Trouver(R.Article)) { Total += static_cast<int64>(A->Prix) * R.Quantite; }
 	}
+	if (const UHotPointPlanque* P = GetOwner()->FindComponentByClass<UHotPointPlanque>()) { Total += P->GetInvesti(); } // T15 : sa planque est à lui
 	return Total;
 }
 
@@ -312,7 +316,8 @@ int32 UHotPointCarriere::PlacesSac() const
 {
 	const TablesCarriere::FMotivation* M = TablesCarriere::Motivation(MobileVoleur.Mobile);
 	return (M && M->BonusType == TEXT("SAC_PLACES") ? FMath::RoundToInt(M->BonusValeur) : 0)
-		+ (Departs > 0 ? HotPointCarrierePrive::ValeurDepart(TEXT("SAC_PLACES")) : 0); // une seule fois : jamais un sac sans fin
+		+ (Departs > 0 ? HotPointCarrierePrive::ValeurDepart(TEXT("SAC_PLACES")) : 0) // une seule fois : jamais un sac sans fin
+		+ FMath::RoundToInt(HotPointCompetences::Bonus(GetOwner(), TEXT("SAC_PLACES")));
 }
 
 void UHotPointCarriere::DemanderSignature(FName Nom) { if (EstServeur()) { ServeurChoisirSignature(Nom); } else { RpcSignature(Nom); } }
@@ -561,6 +566,7 @@ float UHotPointCarriere::ServeurNoterNotoriete(FName Source, float Valeur)
 	float Delta = S->Valeur + S->ParUnite * FMath::Max(0.f, Valeur);
 	const TablesCarriere::FMotivation* M = TablesCarriere::Motivation(MobileVoleur.Mobile);
 	if (Delta > 0.f && M && M->BonusType == TEXT("NOTORIETE_PCT")) { Delta *= 1.f + M->BonusValeur / 100.f; }
+	if (Delta > 0.f) { Delta = HotPointCompetences::Augmenter(GetOwner(), TEXT("NOTORIETE"), Delta); }
 	Delta = Borner(Source, Delta, S->PlafondPartie);
 	if (Source == TEXT("TRAHISON")) { ++Trahisons; }
 	if (S->bImmediat)
@@ -610,6 +616,7 @@ float UHotPointCarriere::ServeurNoterMerite(FName Source, float Valeur)
 	{
 		Delta *= 1.f + M->BonusValeur / 100.f;
 	}
+	if (Delta > 0.f) { Delta = HotPointCompetences::Augmenter(GetOwner(), TEXT("MERITE"), Delta); } // T15 : salle de briefing
 	// la part en % se prend sur ce qui est gagné, jamais sur une dette (elle l'allégerait)
 	if (MeriteEnJeu > 0.f) { MeriteEnJeu *= 1.f + S->PctPartie / 100.f; }
 	MeriteEnJeu += Borner(Source, Delta, S->PlafondPartie);

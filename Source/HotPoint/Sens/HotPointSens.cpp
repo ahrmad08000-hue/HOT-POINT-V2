@@ -1,4 +1,5 @@
 #include "Sens/HotPointSens.h"
+#include "Competences/HotPointCompetences.h"
 #include "Carriere/HotPointCarriere.h"
 
 #include "Core/HotPointEtatJoueur.h"
@@ -159,15 +160,53 @@ void UHotPointSens::ClientConstat_Implementation(bool bArme, bool bSac, bool bEn
 	ConstatJusqua = GetWorld()->GetTimeSeconds() + 5.0;
 }
 
+void UHotPointSens::SentirPolicier(APawn* P, double T)
+{
+	if (T < SentirA) { return; }
+	SentirA = T + HotPointCompetences::Reglage(TEXT("sixieme_sens_s"), 5.f);
+	const float PorteeCm = 100.f * HotPointCompetences::Bonus(P, TEXT("SIXIEME_SENS"));
+	if (PorteeCm <= 0.f || HotPointActeur::Neutralise(P)) { return; }
+	// le plus proche qu'il ne voit pas : une direction fausse de 20° au plus, comme un bruit ; jamais une position ni une distance
+	const FVector Oeil = P->GetPawnViewLocation();
+	const APawn* Mieux = nullptr;
+	double MieuxD = FMath::Square(static_cast<double>(PorteeCm));
+	const auto Juger = [&](const APawn* Lui)
+	{
+		if (!Lui || HotPointActeur::Neutralise(Lui)) { return; }
+		const double D = FVector::DistSquared(Lui->GetActorLocation(), P->GetActorLocation());
+		if (D >= MieuxD) { return; }
+		FHitResult H;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(HotPointSixiemeSens), false, P);
+		Q.AddIgnoredActor(Lui);
+		if (!GetWorld()->LineTraceSingleByChannel(H, Oeil, Lui->GetPawnViewLocation(), ECC_Visibility, Q)) { return; }
+		Mieux = Lui;
+		MieuxD = D;
+	};
+	const AGameStateBase* G = GetWorld()->GetGameState();
+	for (const APlayerState* J : G ? G->PlayerArray : TArray<TObjectPtr<APlayerState>>())
+	{
+		const AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(J);
+		if (E && E->GetEquipe() == EHotPointEquipe::Police) { Juger(E->GetPawn()); }
+	}
+	if (const UHotPointPolice* Police = UHotPointPolice::Get(this))
+	{
+		for (const AHotPointPolicierIA* Agent : Police->GetPoliciers()) { Juger(Agent ? Agent->GetPawn() : nullptr); }
+	}
+	if (!Mieux) { return; }
+	FRandomStream Hasard(static_cast<int32>(GFrameCounter));
+	ServeurEntendre(TEXT("SIXIEME_SENS"), HotPointSens::CapAnnonce((Mieux->GetActorLocation() - P->GetActorLocation()).Rotation().Yaw, Hasard));
+}
+
 void UHotPointSens::TickComponent(float Delta, ELevelTick Type, FActorComponentTickFunction* Fonction)
 {
 	Super::TickComponent(Delta, Type, Fonction);
 	APawn* P = Pion();
 	if (!P) { return; }
 	const double T = GetWorld()->GetTimeSeconds();
-	const float DureeObserver = HotPointSens::Reglage(TEXT("observer_s"), 1.5f);
+	const float DureeObserver = FMath::Max(0.3f, HotPointSens::Reglage(TEXT("observer_s"), 1.5f) - HotPointCompetences::Bonus(P, TEXT("OBSERVER")));
 	if (P->HasAuthority())
 	{
+		SentirPolicier(P, T);
 		// l'écoute se rompt : courir, tomber, monter en voiture
 		if (bEcoute && (P->GetVelocity().Size2D() > HotPointSens::Reglage(TEXT("ecoute_vitesse_max_cm_s"), 250.f) || HotPointActeur::Neutralise(P) || HotPointActeur::EnVoiture(P))) { bEcoute = false; }
 		if (Observe.IsValid())
@@ -192,7 +231,7 @@ void UHotPointSens::TickComponent(float Delta, ELevelTick Type, FActorComponentT
 
 	const APlayerController* PC = Cast<APlayerController>(P->GetController());
 	if (!PC || !PC->IsLocalController()) { return; }
-	const double Duree = HotPointSens::Reglage(TEXT("fleche_s"), 10.f);
+	const double Duree = HotPointSens::Reglage(TEXT("fleche_s"), 10.f) + HotPointCompetences::Bonus(P, TEXT("MEMOIRE"));
 	Entendus.RemoveAll([=](const FHotPointSonEntendu& E) { return T - E.A > Duree; });
 	const bool bLibre = !UHotPointMenusPack::EstOuvert(GetWorld());
 	const bool bE = bLibre && PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Ecouter")))
@@ -278,7 +317,7 @@ int32 UHotPointOuie::ServeurBruit(FName Nom, const FVector& Lieu, AActor* Auteur
 		UHotPointSens* Sens = UHotPointSens::De(P);
 		if (!Sens || P == Auteur) { continue; }
 		const FVector Vers = Lieu - P->GetActorLocation();
-		if (!HotPointSens::Entend(*S, Vers.Size(), Sens->EcouteAttentive())) { continue; }
+		if (!HotPointSens::Entend(*S, Vers.Size() / HotPointCompetences::Augmenter(P, TEXT("ECOUTE"), 1.f), Sens->EcouteAttentive())) { continue; }
 		Sens->ServeurEntendre(Nom, HotPointSens::CapAnnonce(Vers.Rotation().Yaw, Hasard));
 		const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(P);
 		bPolicier |= E && E->GetEquipe() == EHotPointEquipe::Police;

@@ -1,4 +1,5 @@
 #include "Partie/HotPointPlanPartie.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Crime/HotPointTraces.h"
 
@@ -195,7 +196,7 @@ float UHotPointPlanPartie::BonusXpPct(const APlayerState* Voleur) const
 {
 	const FSuivi* S = Trouver(Voleur);
 	const HotPointCarriereTables::FPlan* P = S && S->bReussi ? HotPointPlanPrive::Plan(S->Plan) : nullptr;
-	return P ? P->BonusXpPct : 0.f;
+	return P ? P->BonusXpPct + HotPointCompetences::Bonus(Voleur, TEXT("PLAN_XP")) : 0.f; // T13, T15
 }
 
 void UHotPointPlanPartie::Reussir(APlayerState* Voleur, FSuivi& S)

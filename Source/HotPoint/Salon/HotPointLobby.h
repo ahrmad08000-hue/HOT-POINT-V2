@@ -98,6 +98,9 @@ struct FHotPointBilanLobby
 	TArray<FHotPointStock> Rendus;
 	UPROPERTY()
 	TArray<FHotPointStock> Perdus;
+	/** T15 : sa planque : objets gardés, travaux finis… */
+	UPROPERTY()
+	TArray<FString> Nouvelles;
 };
 
 UCLASS()

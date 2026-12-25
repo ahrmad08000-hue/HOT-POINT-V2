@@ -1,4 +1,5 @@
 #include "Police/HotPointProcedure.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
@@ -58,13 +59,14 @@ bool UHotPointProcedure::Sommer()
 	const FVector Regard = P->GetViewRotation().Vector();
 	APawn* Mieux = nullptr;
 	double MieuxCos = 0.7; // 45° autour du regard
+	const double PorteeCm = 100.0 * (HotPointProcedure::R(TEXT("sommation_portee_m"), 15.f) + HotPointCompetences::Bonus(P, TEXT("SOMMATION")));
 	for (const APlayerState* J : G->PlayerArray)
 	{
 		APawn* Lui = J ? J->GetPawn() : nullptr;
 		const AHotPointEtatJoueur* S = AHotPointEtatJoueur::De(Lui);
 		if (!S || S->GetEquipe() != EHotPointEquipe::Bandit || !S->EstRecherche() || HotPointActeur::Neutralise(Lui)) { continue; }
 		const FVector Vers = Lui->GetActorLocation() - Oeil;
-		if (Vers.Size() > HotPointProcedure::R(TEXT("sommation_portee_m"), 15.f) * 100.0) { continue; }
+		if (Vers.Size() > PorteeCm) { continue; }
 		const double Cos = FVector::DotProduct(Vers.GetSafeNormal(), Regard);
 		if (Cos <= MieuxCos) { continue; }
 		FHitResult H;

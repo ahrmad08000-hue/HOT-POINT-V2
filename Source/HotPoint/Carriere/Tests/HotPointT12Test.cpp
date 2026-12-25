@@ -11,6 +11,8 @@
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
+#include "Competences/HotPointCompetences.h"
+#include "Planque/HotPointPlanque.h"
 #include "Editor.h"
 #include "Engine/Engine.h"
 #include "FileHelpers.h"
@@ -305,6 +307,38 @@ namespace HotPointT12
 				if (CarC->GetPlan().IsNone() && Depuis < 15.0) { return false; }
 				Voir(CarC->GetPlan() == TEXT("COUP_PROPRE") && CarS->GetPlan() == TEXT("COUP_PROPRE") && CarS->GetCible().IsNone(), TEXT("plan choisi : accepté, et vu par le joueur"));
 				Voir(CarAutre.IsValid() && CarAutre->GetPlan().IsNone(), TEXT("l'autre joueur ne voit pas son plan"));
+				// T13, T15 : le tricheur devant les compétences et la planque
+				SalonS->ServeurDefinirNiveau(false, 3); // 6 points ; 100 $ propres, 0 $ sale
+				CoC = UHotPointCompetences::De(CarC->GetOwner());
+				CoS = UHotPointCompetences::De(CarS->GetOwner());
+				PlC = UHotPointPlanque::De(CarC->GetOwner());
+				PlS = UHotPointPlanque::De(CarS->GetOwner());
+				if (!CoC.IsValid() || !CoS.IsValid() || !PlC.IsValid() || !PlS.IsValid()) { Voir(false, TEXT("compétences et planque absentes")); return true; }
+				Voir(!CoC->ServeurApprendre(TEXT("PIEDS_LEGERS")) && PlC->ServeurBlanchir(100) == 0 && !PlC->ServeurConstruire(TEXT("BLANCHIMENT")), TEXT("triche : les fonctions du serveur ne font rien chez un client"));
+				PlC->ServeurDonnerButin(TEXT("LINGOT"), 5);
+				CoC->DemanderApprendre(TEXT("CHEF_DE_BANDE"));
+				CoC->DemanderApprendre(TEXT("SIXIEME_SENS"));
+				PlC->DemanderConstruire(TEXT("BLANCHIMENT"));
+				PlC->DemanderVendre(TEXT("LINGOT"));
+				PlC->DemanderBlanchir(MAX_int32);
+				PlC->DemanderDemenager();
+				Passer();
+				return false;
+			case 9:
+				if ((!PlC->GetMessage().Contains(TEXT("fortune")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
+				Voir(CoS->PointsMis(false) == 0 && PlS->Installations(false) == 0 && PlS->Logement().Nom == TEXT("LOFT") && SalonS->GetArgentSale() == 0 && SalonS->GetArgentPropre() == 100,
+					TEXT("triche : maîtrise, travaux, lingot inventé, blanchiment et déménagement refusés par le serveur"));
+				Voir(PlC->GetMessage().Contains(TEXT("fortune")), TEXT("le joueur lit la raison : ") + PlC->GetMessage());
+				CoC->DemanderApprendre(TEXT("PIEDS_LEGERS"));
+				CoC->DemanderApprendre(TEXT("PIEDS_LEGERS"));
+				Passer();
+				return false;
+			case 10:
+				if (CoC->Rang(TEXT("PIEDS_LEGERS")) < 2 && Depuis < 15.0) { return false; }
+				Voir(CoS->Rang(TEXT("PIEDS_LEGERS")) == 2 && CoC->Rang(TEXT("PIEDS_LEGERS")) == 2, TEXT("deux rangs mérités : acceptés, et vus par le joueur"));
+				Voir(HotPointCompetences::Bonus(CarC->GetOwner(), TEXT("COURSE")) == HotPointCompetences::Bonus(CarS->GetOwner(), TEXT("COURSE")) && HotPointCompetences::Bonus(CarC->GetOwner(), TEXT("COURSE")) == 3.f,
+					TEXT("la même vitesse des deux côtés : 3 %"));
+				Voir(CarAutre.IsValid() && UHotPointCompetences::De(CarAutre->GetOwner()) && UHotPointCompetences::De(CarAutre->GetOwner())->PointsMis(false) == 0, TEXT("l'autre joueur ne reçoit pas ses compétences"));
 				UGameplayStatics::DeleteGameInSlot(SalonS->CaseSauvegarde(), 0);
 				return true;
 			default:
@@ -360,6 +394,8 @@ namespace HotPointT12
 		double DebutEtape = 0.0;
 		TWeakObjectPtr<UHotPointCarriere> CarS, CarC, CarAutre;
 		TWeakObjectPtr<UHotPointSalon> SalonS;
+		TWeakObjectPtr<UHotPointCompetences> CoS, CoC;
+		TWeakObjectPtr<UHotPointPlanque> PlS, PlC;
 	};
 }
 

@@ -1,6 +1,7 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Competences/HotPointCompetences.h"
 #include "Acces/HotPointSerrures.h"
 #include "Sac/HotPointSac.h"
 #include "Player/HotPointActeur.h"
@@ -597,7 +598,17 @@ float UHotPointATerrePack::GetAvancementReleve() const
 	return FMath::Clamp(static_cast<float>((HeureServeur() - DebutReleveS) / Duree), 0.f, 1.f);
 }
 
-float UHotPointATerrePack::DureeGeste() const
+FHotPointLigneMenottes UHotPointATerrePack::LigneMenottesDe(const AActor* Policier)
+{
+	FHotPointLigneMenottes L = LigneMenottes();
+	L.PlaquagePorteeCm += HotPointCompetences::Bonus(Policier, TEXT("PLAQUAGE"));
+	L.PlaquageProtectionS = FMath::Max(0.f, L.PlaquageProtectionS - HotPointCompetences::Bonus(Policier, TEXT("PRISE")));
+	return L;
+}
+
+float UHotPointATerrePack::DureeGeste() const { return DureeGesteS > 0.f ? DureeGesteS : CalculerDureeGeste(); }
+
+float UHotPointATerrePack::CalculerDureeGeste() const
 {
 	switch (TypeGeste)
 	{
@@ -605,7 +616,7 @@ float UHotPointATerrePack::DureeGeste() const
 	{
 		// T31 : un plaqué se laisse menotter plus vite qu'un blessé à terre
 		const UHotPointSante* SM = CibleReleve ? CibleReleve->FindComponentByClass<UHotPointSante>() : nullptr;
-		return SM && !SM->EstATerre() ? LigneMenottes().MenottesPlaqueS : LigneMenottes().MenottesS;
+		return HotPointCompetences::DureeMenottes(GetOwner(), CibleReleve, SM && !SM->EstATerre() ? LigneMenottes().MenottesPlaqueS : LigneMenottes().MenottesS);
 	}
 	case EHotPointGesteSurCorps::Fouiller: return LigneMenottes().FouilleS;
 	case EHotPointGesteSurCorps::Delivrer:
@@ -618,7 +629,7 @@ float UHotPointATerrePack::DureeGeste() const
 	default:
 	{
 		const UHotPointSante* SC = CibleReleve ? CibleReleve->FindComponentByClass<UHotPointSante>() : nullptr;
-		return SC ? SC->GetLigne().releve_allie_s : 5.f;
+		return HotPointCompetences::DureeReleve(GetOwner(), SC ? SC->GetLigne().releve_allie_s : 5.f);
 	}
 	}
 }
@@ -694,7 +705,7 @@ bool UHotPointATerrePack::ServeurPlaquerCible(AActor* Cible, double HeureVue, FS
 	{
 		return false;
 	}
-	const FHotPointLigneMenottes& LM = LigneMenottes();
+	const FHotPointLigneMenottes LM = LigneMenottesDe(Moi);
 	FString Refus = VerifierPlaquage(LireCasCorps(Moi, Cible), LM, LM.PlaquageMargeCm);
 	UHotPointArrestation* Arr = Cible ? Cible->FindComponentByClass<UHotPointArrestation>() : nullptr;
 	if (Refus.IsEmpty() && !Arr)
@@ -810,6 +821,7 @@ bool UHotPointATerrePack::ServeurDemarrerGeste(AActor* Cible, EHotPointGesteSurC
 	}
 	CibleReleve = Cible;
 	TypeGeste = Type;
+	DureeGesteS = CalculerDureeGeste(); // T13 : fixée au début et envoyée à tous (les compétences d'un autre ne se voient pas)
 	DebutReleveS = HeureServeur();
 	EcouleReleve = 0.f;
 	ProtectionDebut = ProtectionDe();
@@ -1224,7 +1236,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		return;
 	}
 	const FHotPointLigneATerre& L = Ligne();
-	const FHotPointLigneMenottes& LM = LigneMenottes();
+	const FHotPointLigneMenottes LM = LigneMenottesDe(Moi);
 	const UHotPointSante* S = Moi->FindComponentByClass<UHotPointSante>();
 	const UHotPointArrestation* MonArr = Moi->FindComponentByClass<UHotPointArrestation>();
 	const bool bMort = S && S->EstMort();
@@ -1560,6 +1572,7 @@ void UHotPointATerrePack::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UHotPointATerrePack, CibleReleve);
 	DOREPLIFETIME(UHotPointATerrePack, DebutReleveS);
+	DOREPLIFETIME(UHotPointATerrePack, DureeGesteS);
 	DOREPLIFETIME(UHotPointATerrePack, bAbandon);
 	DOREPLIFETIME(UHotPointATerrePack, DebutAbandonS);
 	DOREPLIFETIME(UHotPointATerrePack, TypeGeste);

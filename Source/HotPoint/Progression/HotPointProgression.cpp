@@ -1,4 +1,5 @@
 #include "Progression/HotPointProgression.h"
+#include "Competences/HotPointCompetences.h"
 #include "Carriere/HotPointCarriere.h"
 
 #include "Engine/World.h"
@@ -508,7 +509,7 @@ void UHotPointProgressionPartie::Faire(const FHotPointBilanPartie& Bilan)
 		// les bonus s'additionnent (plafond), le malus de mort du policier se retire ensuite
 		// GD §9 bis : + le renfort (camp en sous-nombre au choix), additionné à la victoire sous le même plafond
 		F.BonusPct = FMath::RoundToInt(FMath::Min(BonusMax, (L.bGagnant ? Victoire : 0.f) + static_cast<float>(L.RenfortPct)
-			+ (Plans ? Plans->BonusXpPct(J) : 0.f))); // T23 : + un plan réussi
+			+ (Plans ? Plans->BonusXpPct(J) : 0.f) + HotPointCompetences::XpEquipePct(J))); // T23 : + un plan réussi
 		if (L.Camp == EHotPointEquipe::Police)
 		{
 			F.MalusPct = FMath::RoundToInt(FMath::Min(MalusMax, R.MortsApresTerre * MalusPar));

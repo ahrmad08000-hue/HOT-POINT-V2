@@ -1,6 +1,7 @@
 // La chaleur : voir HotPointChaleur.h
 
 #include "Heat/HotPointChaleur.h"
+#include "Competences/HotPointCompetences.h"
 #include "Piste/HotPointPiste.h"
 #include "Partie/HotPointPartie.h"
 #include "Core/HotPointEvenements.h"
@@ -203,11 +204,12 @@ void UHotPointChaleur::SurCrime(const FHotPointCrime& Crime)
 	FHotPointLigneActeChaleur Ligne;
 	if (!Acte.IsNone() && HotPointTablesJeu::TrouverActeChaleur(Acte, Ligne))
 	{
-		Points += Ligne.points;
+		// T13 : un acte discret (qui ne rend pas recherché) chauffe moins entre de bonnes mains
+		Points += Ligne.rend_recherche ? Ligne.points : HotPointCompetences::Reduire(Etat, TEXT("CHALEUR_DISCRETE"), Ligne.points);
 	}
 	if (Crime.ValeurButin > 0.f && HotPointTablesJeu::TrouverActeChaleur(TEXT("BUTIN_PAR_100_PIECES"), Ligne))
 	{
-		Points += Ligne.points * Crime.ValeurButin / 100.f;
+		Points += HotPointCompetences::Reduire(Etat, TEXT("CHALEUR_BUTIN"), Ligne.points * Crime.ValeurButin / 100.f);
 	}
 
 	if (Points > 0.f)
@@ -463,6 +465,7 @@ void UHotPointChaleur::Avancer(float DeltaS)
 		{
 			Vitesse *= Oubli.multiplicateur_butin;
 		}
+		Vitesse = HotPointCompetences::Augmenter(Etat, TEXT("OUBLI"), Vitesse);
 		if (Palier.palier >= Oubli.palier_planque_seulement && !Fiche->bPlanque)
 		{
 			Vitesse = 0.f; // aux paliers hauts, on ne se fait oublier qu'en planque

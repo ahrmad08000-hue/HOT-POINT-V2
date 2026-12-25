@@ -26,6 +26,8 @@ namespace HotPointFilieres
 	float Reglage(const TCHAR* Nom, float ParDefaut);
 	/** La commission du réseau à cette heure de partie [%] */
 	int32 CommissionPct(float HeureS);
+	/** … pour ce voleur (T13 : Marchand) */
+	int32 CommissionPour(const AActor* Voleur, float HeureS);
 	/** Navette n° Quai (0, 1, 2…) : son prochain passage à partir de cette heure [s] ; < 0 : plus aucun */
 	float ProchaineNavette(int32 Quai, float HeureS);
 

@@ -1,0 +1,15 @@
+Name,camp,ordre,nom,effet,phrase
+BLANCHIMENT,VOLEUR,1,Salle de blanchiment,BLANCHIMENT,Ton argent sale devient propre à meilleur prix
+INFIRMERIE,VOLEUR,2,Infirmerie,SOINS_DEPART,Tu pars toujours avec de quoi te soigner
+PLANIFICATION,VOLEUR,3,Salle de planification,PLAN_XP,Un plan bien préparé rapporte plus
+RECELEUR,VOLEUR,4,Receleur attitré,VENTE_BUTIN,Il te réserve ses meilleurs prix
+TABLEAU_CLES,VOLEUR,5,Tableau à clés,CLES_PLACES,De la place pour plus de clés
+SALLE_SOINS,VOLEUR,6,Salle de soins,SOIN_DUREE,Le médecin t'a appris les bons gestes
+ATELIER_GILETS,VOLEUR,7,Atelier de gilets,ARMURE,Tes gilets sont doublés ici
+BANC_ARMES,VOLEUR,8,Banc de réglage,RECUL,L'armurier règle tes armes
+POSTE_SECOURS,POLICE,1,Poste de secours,SOINS_DEPART,Des pansements de plus à chaque départ
+BRIEFING,POLICE,2,Salle de briefing,MERITE,Ton travail se remarque plus
+FORMATION_SECOURS,POLICE,3,Formation de secours,RELEVER,Relever un collègue devient un réflexe
+CELLULE_ECOUTE,POLICE,4,Cellule d'écoute,ECOUTE,Tu repères les bruits de plus loin
+ATELIER_GILETS_P,POLICE,5,Atelier de gilets,ARMURE,Des gilets mieux doublés
+BANC_ARMES_P,POLICE,6,Banc de réglage,RECUL,Tes armes sont réglées par l'atelier

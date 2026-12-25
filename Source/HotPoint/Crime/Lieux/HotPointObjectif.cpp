@@ -1,6 +1,7 @@
 // Un point de fouille : la cible de la touche E dans un lieu (T06a, E2 à E4, E7, E8, E10). Voir HotPointObjectif.h.
 
 #include "Crime/Lieux/HotPointObjectif.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Acces/HotPointSerrures.h"
 #include "Player/HotPointActeur.h"
@@ -97,6 +98,7 @@ HotPointSerrures::FFacon AHotPointObjectif::FaconPour(const APawn* Acteur, bool 
 		// sans serrure : crocheter ou forcer, aux durées du lieu
 		F.Methode = HotPointSerrures::Methode(bForte ? TEXT("FORCER") : TEXT("CROCHETER"));
 		F.DureeS = Lieu->DureeFouille(bForte);
+		if (!bForte) { F.DureeS = HotPointCompetences::DureeCrochetage(Acteur, F.DureeS); }
 		return F;
 	}
 	F = HotPointSerrures::Choisir(*S, Acteur, bForte, Lieu->GetNomLieu());
@@ -104,7 +106,7 @@ HotPointSerrures::FFacon AHotPointObjectif::FaconPour(const APawn* Acteur, bool 
 	const float DuLieu = bForte ? L.fouille_rapide_s : L.fouille_discrete_s;
 	if (F.Methode && F.Methode->Objets.IsEmpty() && DuLieu > 0.f)
 	{
-		F.DureeS = DuLieu;
+		F.DureeS = bForte ? DuLieu : HotPointCompetences::DureeCrochetage(Acteur, DuLieu);
 	}
 	return F;
 }

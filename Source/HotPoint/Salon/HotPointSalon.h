@@ -156,6 +156,10 @@ public:
 
 	// ---- TL3 (19/12) : le lobby, le départ équipé, ce qui revient (HotPointSalonDepart.cpp) ----
 
+	/** Ce que cet article lui coûte (T13 : Carnet d'adresses) */
+	int32 PrixPour(const FHotPointArticle& Article) const;
+	/** Le kit gratuit de son camp, avec ce que sa planque et ses compétences y ajoutent */
+	TMap<FName, int32> KitOffert() const;
 	/** Cases du sac prises par le kit et ce choix ; Places : combien il y en a */
 	int32 CasesSac(const FHotPointChoixSalon& Quoi, int32* Places = nullptr) const;
 	/** Prend (+) ou pose (-) un article : un écart, pas la liste entière (deux clics rapides à 100 ms ne s'effacent pas) */
@@ -283,6 +287,8 @@ private:
 	void ServeurEcourterChoix();
 	/** T22 : les places de sac gagnées par la carrière, une fois par personnage */
 	void AgrandirSac(APawn* Personnage) const;
+	/** T13, T15 : les pansements offerts en plus du kit, et la vie pleine (ses compétences la montent) */
+	void DonnerOfferts(APawn* Personnage) const;
 	void DonnerMains(APawn* Personnage, const FHotPointChoixSalon& Quoi);
 	void DonnerEquipement(APawn* Personnage, const FHotPointChoixSalon& Quoi, bool bRetirer, TArray<FHotPointStock>* Donnes);
 	/** L'équipement préparé de l'autre camp */

@@ -132,6 +132,8 @@ public:
 	int32 PointsCompetence(bool bPolice) const;
 	/** La jauge FORTUNE : argent propre et sale, plus la valeur de sa réserve et de son garage */
 	int64 Richesse() const;
+	/** Il joue en ce moment : rien ne s'achète ni ne se change */
+	bool EnPleinePartie() const;
 	// ---- T22 : l'écran Carrière ----
 	/** Le palier de Légende du voleur ou la médaille du policier (0 : pas encore) */
 	int32 Legende(bool bPolice) const;
@@ -261,7 +263,6 @@ private:
 
 	bool EstServeur() const;
 	UHotPointSalon* Salon() const;
-	bool EnPleinePartie() const;
 	bool Refuser(const FString& Texte, FString* Raison);
 	FHotPointMobileCarriere& Mobile(bool bPolice) { return bPolice ? MobilePolice : MobileVoleur; }
 	void EcrireMesure(FHotPointMobileCarriere& M, FName Mesure, double Valeur) const;

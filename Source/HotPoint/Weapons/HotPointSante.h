@@ -26,7 +26,8 @@ public:
 	UHotPointSante();
 
 	float GetSante() const { return Sante; }
-	float GetSanteMax() const { return SanteMax; }
+	/** Avec ce que ses compétences ajoutent (T13) */
+	float GetSanteMax() const;
 	bool EstATerre() const { return bATerre; }
 	const FHotPointLigneSante& GetLigne() const { return Ligne; }
 

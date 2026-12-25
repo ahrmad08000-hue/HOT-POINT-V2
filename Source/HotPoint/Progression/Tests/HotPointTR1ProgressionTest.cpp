@@ -117,7 +117,7 @@ bool FHotPointTR1ProgReleve::RunTest(const FString&)
 	TestEqual(TEXT("voleur perdant : pas de bonus"), FV->BonusPct, 0);
 	TestEqual(TEXT("voleur : 1 850 XP"), FV->XpTotale, 1850);
 	TestEqual(TEXT("voleur : niveau 11 → 12 (18 925 + 1 850)"), FV->NiveauApres, 12);
-	TestEqual(TEXT("voleur : 1 point de compétence"), FV->PointsCompetence, 1);
+	TestEqual(TEXT("voleur : 3 points de compétence par niveau"), FV->PointsCompetence, 3);
 
 	TestEqual(TEXT("policier : arrestation au palier 2 = 600, une seule fois pour le même voleur"), B.Ligne(FF, TEXT("ARRESTATION")), 600);
 	TestEqual(TEXT("policier : butin repris 200"), B.Ligne(FF, TEXT("BUTIN_REPRIS")), 200);

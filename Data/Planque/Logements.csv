@@ -1,0 +1,6 @@
+Name,ordre,nom,fortune_min,prix_propre,installations,phrase
+LOFT,1,Loft,0,0,3,Ton point de départ
+PENTHOUSE,2,Penthouse,5000,1000,5,La ville à tes pieds
+VILLA,3,Villa,25000,5000,6,Un jardin et de la place
+MANOIR,4,Manoir,80000,16000,7,Tout le monde sait à qui il est
+DOMAINE,5,Domaine,200000,40000,99,Il n'y a rien au-dessus

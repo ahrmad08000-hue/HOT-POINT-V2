@@ -161,6 +161,8 @@ public:
 	static FString VerifierAbandon(const FHotPointCasAbandon& Cas, const FHotPointLigneATerre& L);
 	/** 02.12 à 02.14 : les menottes, la délivrance, se rendre (vide si permis) */
 	static const FHotPointLigneMenottes& LigneMenottes();
+	/** T13 : … avec la portée et la prise de ce policier */
+	static FHotPointLigneMenottes LigneMenottesDe(const AActor* Policier);
 	static FString VerifierMenottes(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
 	static FString VerifierDelivrance(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
 	static FString VerifierFouille(const FHotPointCasCorps& Cas, const FHotPointLigneMenottes& L, float MargeCm);
@@ -312,6 +314,9 @@ private:
 	TObjectPtr<AActor> CibleReleve;
 	UPROPERTY(Replicated)
 	double DebutReleveS = 0.0;
+	/** T13 : la durée du geste en cours, fixée par le serveur */
+	UPROPERTY(Replicated)
+	float DureeGesteS = 0.f;
 	UPROPERTY(Replicated)
 	EHotPointGesteSurCorps TypeGeste = EHotPointGesteSurCorps::Aucun;
 	UPROPERTY(Replicated)
@@ -323,6 +328,7 @@ private:
 	FVector DepartGeste = FVector::ZeroVector;
 	/** La durée du geste en cours [s] */
 	float DureeGeste() const;
+	float CalculerDureeGeste() const;
 	UPROPERTY(Replicated)
 	bool bAbandon = false;
 	UPROPERTY(Replicated)

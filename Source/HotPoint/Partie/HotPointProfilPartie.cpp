@@ -1,4 +1,5 @@
 #include "Partie/HotPointProfilPartie.h"
+#include "Planque/HotPointPlanque.h"
 
 #include "Carriere/HotPointCarriere.h"
 #include "Engine/World.h"
@@ -108,7 +109,9 @@ void UHotPointProfilPartie::SurFeuilles(const TArray<FHotPointXpPartie>& Feuille
 			continue;
 		}
 		const FHotPointLigneBilan* L = B.Lignes.FindByPredicate([J](const FHotPointLigneBilan& X) { return X.Joueur == J; });
-		const int32 Dollars = L ? FMath::Max(L->DollarsGagnes, L->Dollars) : 0;
+		int32 Dollars = L ? FMath::Max(L->DollarsGagnes, L->Dollars) : 0;
+		// T15 : les travaux avancent ; ce qui est gardé pour la planque n'est pas payé, le receleur attitré ajoute sa part
+		if (UHotPointPlanque* Planque = UHotPointPlanque::De(J)) { Dollars = Planque->ServeurFinDePartie(F, Dollars, F.Camp == EHotPointEquipe::Bandit && Dollars > 0); }
 		Salon->ServeurEcrireFinDePartie(F.Camp == EHotPointEquipe::Police, F.XpTotale, Dollars);
 		// T12 : la carrière après l'XP (le niveau a pu monter), puis tout est enregistré
 		if (UHotPointCarriere* Carriere = L ? UHotPointCarriere::De(J) : nullptr)
@@ -137,6 +140,7 @@ void UHotPointProfilPartie::SurMoment(EHotPointMomentPartie Ancien, EHotPointMom
 		{
 			for (APlayerState* J : P->GetJoueurs())
 			{
+				if (UHotPointPlanque* Planque = UHotPointPlanque::De(J)) { Planque->ServeurDebutPartie(); }
 				if (UHotPointCarriere* Carriere = UHotPointCarriere::De(J))
 				{
 					Carriere->ServeurDebutPartie();

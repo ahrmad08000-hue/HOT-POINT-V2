@@ -7,6 +7,7 @@
 //   - Policier : rien n'est perdu (l'armoire du commissariat), donc rien ne sort de sa réserve.
 
 #include "Salon/HotPointSalon.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Carriere/HotPointCarriere.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -24,6 +25,7 @@
 #include "UI/HotPointTextes.h"
 #include "UObject/UnrealType.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Weapons/HotPointSante.h"
 #include "Weapons/HotPointArmesMains.h"
 
 namespace HotPointSalonDepart
@@ -110,14 +112,30 @@ namespace HotPointSalonDepart
 
 // ---- Au lobby ------------------------------------------------------------------------------------------------
 
+TMap<FName, int32> UHotPointSalon::KitOffert() const
+{
+	TMap<FName, int32> K = HotPointSalonDepart::Kit(EstPolicier());
+	if (const int32 N = FMath::RoundToInt(HotPointCompetences::Bonus(GetOwner(), TEXT("SOINS_DEPART"))); N > 0) { K.FindOrAdd(TEXT("PANSEMENT")) += N; }
+	return K;
+}
+
+void UHotPointSalon::DonnerOfferts(APawn* Personnage) const
+{
+	UHotPointSac* Sac = UHotPointSac::De(Personnage);
+	const int32 N = FMath::RoundToInt(HotPointCompetences::Bonus(GetOwner(), TEXT("SOINS_DEPART")));
+	if (Sac && N > 0) { Sac->RecevoirObjet(TEXT("PANSEMENT"), N, 0); }
+	if (UHotPointSante* S = Personnage ? Personnage->FindComponentByClass<UHotPointSante>() : nullptr) { S->ServeurSoigner(S->GetSanteMax()); }
+}
+
 int32 UHotPointSalon::CasesSac(const FHotPointChoixSalon& Quoi, int32* Places) const
 {
 	if (Places)
 	{
-		*Places = FMath::Max(1, HotPointSacTables::Reglages().emplacements);
+		const UHotPointCarriere* Carriere = GetOwner() ? GetOwner()->FindComponentByClass<UHotPointCarriere>() : nullptr;
+		*Places = FMath::Max(1, HotPointSacTables::Reglages().emplacements) + (EstPolicier() || !Carriere ? 0 : Carriere->PlacesSac());
 	}
 	// le kit et les objets choisis se rangent par piles : la même règle que le vrai sac (FHotPointContenuSac)
-	TMap<FName, int32> Tout = HotPointSalonDepart::Kit(EstPolicier());
+	TMap<FName, int32> Tout = KitOffert();
 	for (const FHotPointStock& O : Quoi.Objets)
 	{
 		const FHotPointArticle* A = HotPointBoutique::Trouver(O.Article);
@@ -294,6 +312,9 @@ bool UHotPointSalon::ServeurEquiperJoueur(APawn* Personnage)
 	Mu->ServeurPerdre();
 	Mu->ServeurDonnerDepart();
 	DonnerMains(Personnage, Choix);
+	// T22, T13 : les places de sac de sa carrière d'abord : ce qu'il emporte doit y tenir
+	if (!bPolice) { AgrandirSac(Personnage); }
+	DonnerOfferts(Personnage);
 	// le voleur : ce qu'il emporte sort de sa réserve ; le policier ne perd rien
 	DonnerEquipement(Personnage, Choix, !bPolice, bPolice ? nullptr : &Emportes);
 	if (const FHotPointArticle* P = HotPointBoutique::Trouver(Choix.PocheSure))
@@ -315,8 +336,6 @@ bool UHotPointSalon::ServeurEquiperJoueur(APawn* Personnage)
 			}
 		}
 	}
-	// T22 : les places de sac de sa carrière (mobile La Fortune, Légende partie et revenue)
-	if (!bPolice) { AgrandirSac(Personnage); }
 	bApplique = true;
 	bDepartDemande = false;
 	bEquipementClos = false;
@@ -352,6 +371,7 @@ void UHotPointSalon::ServeurReequiperPolicier(APawn* Personnage)
 		Mu->ServeurPerdre();
 		Mu->ServeurDonnerDepart();
 		DonnerMains(Personnage, DernierDepart);
+		DonnerOfferts(Personnage);
 		DonnerEquipement(Personnage, DernierDepart, false, nullptr);
 		UE_LOG(LogHotPoint, Warning, TEXT("LOBBY DEPART : %s (police) reequipe au commissariat"), *CaseSauvegarde());
 	}
@@ -367,7 +387,7 @@ int32 UHotPointSalon::ServeurReprendreArmoire(APawn* Personnage, bool bSoins, bo
 	{
 		// ce qu'il avait en partant : le kit gratuit et ses achats ; seulement ce qui manque, donc jamais plus qu'au départ
 		TMap<FName, int32> Voulus[2];
-		for (const TPair<FName, int32>& K : Kit(true))
+		for (const TPair<FName, int32>& K : KitOffert())
 		{
 			Voulus[ArticleDe(K.Key, EHotPointCategorieArticle::Outil, true) ? 1 : 0].FindOrAdd(K.Key) += K.Value;
 		}
@@ -554,7 +574,7 @@ void UHotPointSalon::ServeurRendreEquipement(APawn* Personnage)
 	bool bPocheLa = false;
 	if (const UHotPointSac* Sac = UHotPointSac::De(Personnage))
 	{
-		TMap<FName, int32> Gratuits = Kit(bPolice);
+		TMap<FName, int32> Gratuits = KitOffert(); // les pansements offerts ne se gardent pas : sinon ils s'entasseraient dans la réserve
 		const FHotPointContenuSac& C = Sac->GetContenu();
 		for (const FHotPointCaseSac& Case : C.Cases)
 		{

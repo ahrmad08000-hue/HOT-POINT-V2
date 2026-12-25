@@ -1,6 +1,7 @@
 // Un policier IA à pied : voir HotPointPolicierIA.h
 
 #include "Police/HotPointPolicierIA.h"
+#include "Competences/HotPointCompetences.h"
 #include "Police/HotPointPolice.h"
 #include "Piste/HotPointPiste.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -375,6 +376,8 @@ bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) cons
 			AngleDeg = 360.f;
 		}
 	}
+	// T13 : accroupi, un voleur discret se voit de moins loin
+	if (const ACharacter* Perso = Cast<ACharacter>(Pion); Perso && Perso->bIsCrouched) { PorteeM = HotPointCompetences::Reduire(Pion, TEXT("REPERAGE_ACCROUPI"), PorteeM); }
 	if (DistanceCmOut > PorteeM * 100.f || DistanceCmOut < 1.f)
 	{
 		return DistanceCmOut < 1.f; // collés : vu

@@ -1,4 +1,5 @@
 #include "Partie/HotPointExtractionPartie.h"
+#include "Planque/HotPointPlanque.h"
 
 #include "CollisionQueryParams.h"
 #include "Data/HotPointLieuxGeometrie.h"
@@ -474,6 +475,9 @@ int32 UHotPointExtractionPartie::Deposer(APlayerState* J, int32 Ensemble, FName 
 		UHotPointPlanPartie* Plans = UHotPointPlanPartie::Get(this);
 		DuClient = Plans ? Plans->ServeurAvantExtraction(J, Ensemble) : 0;
 		UHotPointSac* Sac = J->GetPawn() ? J->GetPawn()->FindComponentByClass<UHotPointSac>() : nullptr;
+		// T15 : ce que son projet demande va à sa planque, pas au receleur ; la valeur compte quand même pour son camp (retirée de sa poche
+		// à la fin, UHotPointPlanque::ServeurFinDePartie)
+		if (UHotPointPlanque* Planque = UHotPointPlanque::De(J)) { DuClient += Planque->ServeurAvantDepot(Sac); }
 		Dollars = C.Extraire ? C.Extraire(J, bBonus) : (Sac ? Sac->ServeurExtraire(bBonus) : 0);
 	}
 	// la commission du réseau (T79) : elle ne compte pour personne

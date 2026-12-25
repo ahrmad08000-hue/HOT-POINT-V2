@@ -1,0 +1,7 @@
+Name,valeur,description
+blanchir_pct,20,"Blanchir au salon sans installation : la part perdue (GDD 05 §9 : 15 % avec l'installation)"
+blanchir_min_pct,5,"… jamais moins"
+chantiers,2,"Travaux en même temps (3 et 4 avec Gestionnaire)"
+finir_pct,50,"Finir des travaux tout de suite : cette part du prix, en plus"
+partie_min,10,"Une partie fait avancer les travaux si on y a passé ce nombre de minutes, ou si on en est sorti par l'extraction"
+revente_butin_pct,80,"Un objet mis de côté puis revendu : cette part de sa valeur (il est passé d'actualité)"

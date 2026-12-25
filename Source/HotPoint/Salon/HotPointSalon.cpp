@@ -5,6 +5,8 @@
 #include "GameFramework/PlayerState.h"
 #include "Salon/HotPointLobby.h"
 #include "Carriere/HotPointCarriere.h"
+#include "Competences/HotPointCompetences.h"
+#include "Planque/HotPointPlanque.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Progression/HotPointProgression.h"
 #include "HotPoint.h"
@@ -217,6 +219,8 @@ void UHotPointSalon::Repondre(bool bReussi, const FString& Texte, FString* Raiso
 	}
 }
 
+int32 UHotPointSalon::PrixPour(const FHotPointArticle& Article) const { return HotPointCompetences::Prix(GetOwner(), Article.Prix); }
+
 // ---- Demandes ----
 
 void UHotPointSalon::DemanderAchat(FName Article)
@@ -298,12 +302,13 @@ bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison)
 	// la police n'a pas d'argent sale : elle paie tout en argent propre (TL1 L1)
 	const bool bSale = A->bSale && !bPolice;
 	int32& Bourse = bSale ? ArgentSale : ArgentPropre;
-	if (Bourse < A->Prix)
+	const int32 Prix = PrixPour(*A);
+	if (Bourse < Prix)
 	{
-		Repondre(false, FString::Printf(TEXT("pas assez d'argent %s (%d $ requis)"), bSale ? TEXT("sale") : TEXT("propre"), A->Prix), Raison);
+		Repondre(false, FString::Printf(TEXT("pas assez d'argent %s (%d $ requis)"), bSale ? TEXT("sale") : TEXT("propre"), Prix), Raison);
 		return false;
 	}
-	Bourse -= A->Prix;
+	Bourse -= Prix;
 	Ajouter(Article, 1);
 	Repondre(true, FString::Printf(TEXT("acheté : %s"), *A->NomAffiche), Raison);
 	ServeurSauver();
@@ -804,6 +809,8 @@ void UHotPointSalon::ServeurRepartirVoleur()
 	if (HotPointBoutique::Trouver(TEXT("ARME_FUSIL_PRET"))) { Neuf.Arme = TEXT("ARME_FUSIL_PRET"); }
 	(bChoixDePolice ? ChoixAutreCamp : Choix) = Neuf;
 	if (!bDernierDepartPolice) { bDernierDepart = false; }
+	// T13 : ses compétences aussi (Data/LegendeDepart.csv) ; sa planque reste, elle dort jusqu'à ce qu'il en retrouve le niveau (T15)
+	if (UHotPointCompetences* C = GetOwner()->FindComponentByClass<UHotPointCompetences>()) { C->ServeurOublierVoleur(); }
 	ServeurSauver();
 }
 
@@ -851,6 +858,8 @@ void UHotPointSalon::ServeurProfilNeuf()
 	{
 		Carriere->ServeurProfilNeuf(); // T12 : même profil, même sauvegarde
 	}
+	if (UHotPointCompetences* C = GetOwner() ? GetOwner()->FindComponentByClass<UHotPointCompetences>() : nullptr) { C->ServeurProfilNeuf(); }
+	if (UHotPointPlanque* C = GetOwner() ? GetOwner()->FindComponentByClass<UHotPointPlanque>() : nullptr) { C->ServeurProfilNeuf(); }
 }
 
 // ---- Sauvegarde (Narrative Pro) ----
@@ -925,11 +934,15 @@ bool UHotPointSalon::ServeurCharger()
 	{
 		Carriere->ServeurProfilNeuf(); // une valeur par défaut n'est pas écrite dans la sauvegarde : on relit sur un profil vide
 	}
+	UHotPointCompetences* Competences = Etat->FindComponentByClass<UHotPointCompetences>();
+	if (Competences) { Competences->ServeurProfilNeuf(); }
+	if (UHotPointPlanque* Planque = Etat->FindComponentByClass<UHotPointPlanque>()) { Planque->ServeurProfilNeuf(); }
 	Sauvegarde->LoadActorFromRecord(Etat, Fichier->PlayerData.PlayerStateData);
 	// T01 (18/12) : la preuve, d'une partie à l'autre, que le profil écrit à la fin est relu
 	UE_LOG(LogHotPoint, Display, TEXT("Profil : %s lu : voleur niveau %d (%lld XP), police niveau %d (%lld XP), %d $ sales, %d $ propres"),
 		*Case, NiveauVoleur, XpVoleur, NiveauPolice, XpPolice, ArgentSale, ArgentPropre);
 	if (UHotPointCarriere* C = Etat->FindComponentByClass<UHotPointCarriere>()) { C->ServeurActualiserGrade(); }
+	if (Competences) { Competences->ServeurVerifierPoints(); }
 	bProfilLu = true;
 	bApplique = false;
 	return true;
@@ -1240,6 +1253,21 @@ UHotPointSalon* UHotPointSalons::Assurer(APlayerState* Etat)
 		Carriere->SetIsReplicated(true);
 		Carriere->RegisterComponent();
 		Etat->AddInstanceComponent(Carriere);
+	}
+	// T13, T15 : les compétences et la planque, posées avant la lecture du profil elles aussi
+	if (!Etat->FindComponentByClass<UHotPointCompetences>())
+	{
+		UHotPointCompetences* C = NewObject<UHotPointCompetences>(Etat, TEXT("CompetencesHotPoint"));
+		C->SetIsReplicated(true);
+		C->RegisterComponent();
+		Etat->AddInstanceComponent(C);
+	}
+	if (!Etat->FindComponentByClass<UHotPointPlanque>())
+	{
+		UHotPointPlanque* C = NewObject<UHotPointPlanque>(Etat, TEXT("PlanqueHotPoint"));
+		C->SetIsReplicated(true);
+		C->RegisterComponent();
+		Etat->AddInstanceComponent(C);
 	}
 	if (!Salon->EstProfilLu())
 	{

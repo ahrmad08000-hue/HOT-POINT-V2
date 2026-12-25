@@ -1,4 +1,5 @@
 #include "Piste/HotPointPiste.h"
+#include "Competences/HotPointCompetences.h"
 
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
@@ -441,7 +442,8 @@ bool UHotPointPiste::ServeurSignaler(const FHotPointSignalement& S)
 	A.bLieuExact = Src->bLieuExact;
 	A.bVoleurVoit = Src->bVoleurVoit;
 	// L21 : alertes de lieu sans délai du central ni précision du palier
-	A.TraiterA = Heure + Src->DelaiS + (Src->bSansDelaiCentral ? 0.f : L.DelaiS);
+	// T13 : le meilleur policier humain presse le central pour tout le monde (cela ne s'additionne pas)
+	A.TraiterA = Heure + (Src->DelaiS + (Src->bSansDelaiCentral ? 0.f : L.DelaiS)) * (1.f - HotPointCompetences::Meilleur(this, TEXT("SIGNALEMENT")) / 100.f);
 	A.PrecisionM = Src->PrecisionM * (Src->bSansDelaiCentral ? 1.f : L.PrecisionMult);
 	UE_LOG(LogHotPoint, Display, TEXT("Piste : %s signale %s (palier %d) : traité dans %.0f s, %.0f m"), *S.Source.ToString(), *S.Suspect->GetPlayerName(),
 		Palier, A.TraiterA - Heure, A.PrecisionM);
@@ -548,7 +550,20 @@ void UHotPointPiste::Traiter(const FAttente& A, float Heure)
 		Sources += !bMemeActe && FVector::Dist2D(R.Ou, A.S.Position) <= HotPointSens::Reglage(TEXT("recoupement_m"), 150.f) * 100.f ? 1 : 0;
 	}
 	S.Recents.Add({ A.S.Source, A.S.Position, Heure });
-	Point.RayonBaseM *= Sources >= 3 ? HotPointSens::Reglage(TEXT("recoupement_3_x"), 0.5f) : Sources == 2 ? HotPointSens::Reglage(TEXT("recoupement_2_x"), 0.65f) : 1.f;
+	const float Mieux = HotPointCompetences::Meilleur(this, TEXT("RECOUPEMENT")) / 100.f;
+	Point.RayonBaseM *= Sources >= 3 ? HotPointSens::Reglage(TEXT("recoupement_3_x"), 0.5f) - Mieux : Sources == 2 ? HotPointSens::Reglage(TEXT("recoupement_2_x"), 0.65f) - Mieux : 1.f;
+	Point.RayonBaseM *= 1.f - HotPointCompetences::Meilleur(this, TEXT("ZONE")) / 100.f;
+	if (const UHotPointPartie* P = UHotPointPartie::Get(this))
+	{
+		// T13 : un seul profileur sert à la fois ; les autres gardent le leur
+		for (APlayerState* J : P->GetJoueurs())
+		{
+			UHotPointCompetences* C = J && P->GetCamp(J) == EHotPointEquipe::Police && J->GetPawn() ? UHotPointCompetences::De(J) : nullptr;
+			if (!C || !C->ServeurPrendreProfileur(GetWorld()->GetTimeSeconds())) { continue; }
+			Point.RayonBaseM *= 1.f - HotPointCompetences::Bonus(J, TEXT("PROFILEUR")) / 100.f;
+			break;
+		}
+	}
 	Point.SignaleA = Heure;
 	Point.bVoiture = A.S.bEnVoiture;
 	Point.Source = A.S.Source;
@@ -743,7 +758,7 @@ bool UHotPointPiste::PolicierVoit(const APawn* Policier, const APawn* Voleur) co
 	const FVector Oeil = Policier->GetPawnViewLocation();
 	const FVector Cible = Voleur->GetActorLocation();
 	const FVector Vers = Cible - Oeil;
-	if (Vers.Size() > PorteeVueCm(PisteEtatDe(Voleur)))
+	if (Vers.Size() > PorteeVueCm(PisteEtatDe(Voleur)) + 100.f * HotPointCompetences::Bonus(Policier, TEXT("VUE_RECHERCHE")))
 	{
 		return false;
 	}

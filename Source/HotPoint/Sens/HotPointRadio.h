@@ -60,7 +60,7 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServeurAppeler(FName Appel);
 	UFUNCTION(Client, Reliable)
-	void ClientMarque(FName Appel, const FString& Auteur, FVector_NetQuantize Lieu, APawn* Suivi);
+	void ClientMarque(FName Appel, const FString& Auteur, FVector_NetQuantize Lieu, APawn* Suivi, float EnPlusS);
 	UFUNCTION(Client, Reliable)
 	void ClientReponse(FName Appel, bool bParti, const FString& Texte);
 

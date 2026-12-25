@@ -1,6 +1,7 @@
 // Le bouclier : voir HotPointArmure.h
 
 #include "Equipement/HotPointArmure.h"
+#include "Competences/HotPointCompetences.h"
 #include "Player/HotPointActeur.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -152,7 +153,7 @@ bool UHotPointArmure::ServeurEquiperGilet(FName NouveauGilet, int32 NbPlaques)
 	TrouverLigne(TU1PlaqueRenforcee, LignePlaque);
 	Gilet = NouveauGilet;
 	Plaques = static_cast<uint8>(FMath::Clamp(NbPlaques, 0, LignePlaque.Max));
-	ArmureMax = Ligne.Armure + Plaques * LignePlaque.Armure;
+	ArmureMax = Ligne.Armure + Plaques * LignePlaque.Armure + HotPointCompetences::Bonus(GetOwner(), TEXT("ARMURE"));
 	Armure = ArmureMax;
 	// un gilet de police porté par un bandit est un objet illégal (GAME_DESIGN §6 et §8)
 	if (Ligne.bIllegal)

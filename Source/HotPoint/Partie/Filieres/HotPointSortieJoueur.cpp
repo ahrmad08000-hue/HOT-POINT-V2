@@ -147,7 +147,7 @@ void UHotPointSortieJoueur::LireTelephone(APlayerController* PC, float Dt)
 	else if (Tel.Etat == 3) { Invite = FString::Printf(TEXT("Le fourgon t'attend à %d m, encore %d s"), Metres, Reste); }
 	else if (Tel.Etat == 0)
 	{
-		const int32 Pct = HotPointFilieres::CommissionPct(Heure);
+		const int32 Pct = HotPointFilieres::CommissionPour(GetOwner(), Heure);
 		Invite = Tel.RappelS > Heure ? FString::Printf(TEXT("Le passeur ne répond pas avant %d s"), FMath::CeilToInt(Tel.RappelS - Heure))
 			: FString::Printf(TEXT("%s (maintenir) : appeler le fourgon%s"), *Touche, *(Pct > 0 ? FString::Printf(TEXT(" (il prend %d %%)"), Pct) : FString()));
 	}

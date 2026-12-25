@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurPack.h"
+#include "Competences/HotPointCompetences.h"
 #include "Partie/Filieres/HotPointSortieJoueur.h"
 #include "Player/HotPointSiege.h"
 #include "Signature/HotPointSignature.h"
@@ -715,8 +716,8 @@ void UHotPointEnduranceJoueur::TickComponent(float DeltaTime, ELevelTick TickTyp
 	if (!bLigneLue)
 	{
 		bLigneLue = HotPointTableArrestation::Trouver(HotPointTableArrestation::VersionParDefaut(), Ligne);
-		Reserve = Ligne.Reserve(false);
 	}
+	Reserve = HotPointCompetences::Augmenter(Perso, TEXT("ENDURANCE"), Ligne.Reserve(false)); // T13
 	const UCharacterMovementComponent* Mvt = Perso->GetCharacterMovement();
 	const FVector Vitesse = Perso->GetVelocity();
 	const bool bAuSol = Mvt && Mvt->IsMovingOnGround();
@@ -3460,7 +3461,7 @@ void UHotPointConduitePack::Descendre()
 		Perso->LaunchCharacter(Lancer, true, true);
 		if (UHotPointSante* Sante = Perso->FindComponentByClass<UHotPointSante>())
 		{
-			Sante->RecevoirDegats(L.sante_perdue_saut, nullptr);
+			Sante->RecevoirDegats(FMath::Max(0.f, L.sante_perdue_saut - HotPointCompetences::Bonus(Perso, TEXT("SAUT_VOITURE"))), nullptr);
 		}
 	}
 	if (UHotPointEvenements* Evenements = UHotPointEvenements::Get(this))

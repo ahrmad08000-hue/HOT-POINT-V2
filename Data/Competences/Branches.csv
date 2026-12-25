@@ -1,0 +1,9 @@
+Name,camp,ordre,nom,role,phrase
+OMBRE,VOLEUR,1,Ombre,Crocheteur,Entrer et disparaître sans bruit
+BUTIN,VOLEUR,2,Butin,Muscle,Porter plus et vendre mieux
+CAVALE,VOLEUR,3,Cavale,Chauffeur,Courir et tenir bon
+RESEAU,VOLEUR,4,Réseau,Cerveau,Connaître les bonnes personnes
+ENQUETE,POLICE,1,Enquête,Enquêteur,Trouver où il se cache
+POURSUITE,POLICE,2,Poursuite,Pilote,Ne pas le lâcher
+INTERVENTION,POLICE,3,Intervention,Chef d'équipe,Arrêter et protéger
+FLAIR,POLICE,4,Flair,Éclaireur,Voir et entendre mieux

@@ -1,6 +1,7 @@
 // Le lobby : voir HotPointLobby.h
 
 #include "Salon/HotPointLobby.h"
+#include "Planque/HotPointPlanque.h"
 
 #include "Carriere/HotPointCarriere.h"
 #include "Containers/Ticker.h"
@@ -326,8 +327,10 @@ void UHotPointLobby::Suivre()
 		}
 		const int32 Id = PS->GetPlayerId();
 		Presents.Add(Id);
-		if (Regles.Membre(Id))
+		if (FHotPointLobbyRegles::FMembre* Deja = Regles.Membre(Id))
 		{
+			// son niveau a pu monter depuis son arrivée : la police s'ouvre sans quitter le lobby
+			if (const UHotPointSalon* Sien = UHotPointSalon::De(PS)) { Deja->NiveauVoleur = FMath::Max(Deja->NiveauVoleur, Sien->GetNiveau(false)); }
 			continue;
 		}
 		UHotPointSalon* Salon = Salons->Assurer(PS);
@@ -679,6 +682,12 @@ void UHotPointLobby::FaireBilans()
 			{
 				B.Dollars = FMath::Max(L->DollarsGagnes, L->Dollars);
 			}
+		}
+		if (const UHotPointPlanque* Planque = UHotPointPlanque::De(PS))
+		{
+			// T15 : ce qui est vraiment arrivé dans sa poche, et ce que la partie a changé chez lui
+			if (XpRecue.Contains(M.Id)) { B.Dollars = Planque->GetGain(); }
+			B.Nouvelles = Planque->GetNouvelles();
 		}
 		B.Rendus = Salon->GetRendus();
 		B.Perdus = Salon->GetPerdus();

@@ -50,6 +50,9 @@ struct FHotPointRegistreMunitions
 	FName ArmeEnRecharge;
 	double DebutRechargeS = 0.0;
 	double FinRechargeS = 0.0;
+	/** T13 : la durée d'une recharge multipliée par cela, et les balles légères qu'il porte en plus */
+	float FacteurRecharge = 1.f;
+	int32 LegeresEnPlus = 0;
 
 	/** Ajoute des balles à la réserve d'un calibre, sans dépasser le plafond (Munitions.csv) ; rend le nombre pris */
 	int32 Donner(FName Calibre, int32 Nombre);
@@ -166,6 +169,8 @@ private:
 	/** L'arme que le serveur voit en main (IHotPointTireur) ; None : personne ne le dit (alors l'arme annoncée est crue) */
 	FName ArmeEnMain() const;
 	void Publier();
+	/** T13 : ses compétences, lues avant chaque don et chaque recharge */
+	void LireBonus();
 	EHotPointRefusMunitions Refus(FName Arme, EHotPointRefusMunitions Raison);
 
 	UFUNCTION()
