@@ -2,6 +2,7 @@
 # Elle cherche les pannes (plantage, blocage, images par seconde, memoire) avant la partie du createur. Elle ne juge pas le plaisir.
 #   .\Tools\joueur\controle.ps1 -Script controle_porte1 -Dossier porte1 -Images 60 -LimiteMin 60 -LigneEnPlus "-Lobby -P1Vitesse=10 -P1Sortie=640"
 #   P1Vitesse : l'horloge de la partie va N fois plus vite (1 : 45 vraies minutes) ; P1Sortie : a cette seconde de partie, il va s'extraire (0 : jamais)
+import csv
 import ctypes
 import random
 import re
@@ -17,7 +18,8 @@ def option(nom, defaut):
 
 VITESSE, SORTIE = option("P1Vitesse", 10.0), option("P1Sortie", 0.0)
 VILLE = "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve"
-SORTIES = [(-77110.0, 84900.0), (-58960.0, -42460.0), (1470.0, 87580.0)]
+with open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Data/VilleNeuve/Lieux_VilleNeuve.csv", newline="", encoding="utf-8-sig") as _f:
+    SORTIES = [(float(r["x_m"]) * 100, float(r["y_m"]) * 100) for r in csv.DictReader(_f) if r["type"] == "EXTRACTION"]
 GS = unreal.GameplayStatics
 hasard = random.Random(24)
 e = {"reel": 0.0, "partie": None, "file": [], "attente": 0.0, "h": None, "images": [], "releve": 0.0, "photos": set(), "tenues": set(), "scene": 0, "erreurs": 0, "sorti": 0.0}
