@@ -24,6 +24,7 @@ def axe(s):
 
 def main():
     monde = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    IGNORES = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if a.get_actor_label() == "VN_RueModele"]   # relançable
     lignes, noms = [], {}
     for i in range(int(S[-1] / PAS_S)):
         s = i * PAS_S
@@ -36,7 +37,7 @@ def main():
             d = -DEMI + j * PAS_D
             px, py = (x - u[1] * d) * 100, (y + u[0] * d) * 100
             h = unreal.SystemLibrary.line_trace_single(monde, unreal.Vector(px, py, z * 100 + 230), unreal.Vector(px, py, z * 100 - 250),
-                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
+                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, IGNORES, unreal.DrawDebugTrace.NONE, True)
             t = h.to_tuple() if h else None
             if not t or not t[0]:
                 rang.append(None)

@@ -187,6 +187,10 @@ def main():
 
     def bord(s, cote):
         return bords[cote][min(len(L) - 1, int(round(s / PS)))]
+    def regulier(s, cote):
+        """Faux dans l'évasement d'un carrefour : on y laisse le trottoir de la ville, des dalles droites s'y chevaucheraient."""
+        v = [bord(max(0.0, min(long, s + e)), cote) for e in (-1.5, -0.75, 0.0, 0.75, 1.5)]
+        return None not in v and max(v) - min(v) < 0.30
     n = dict(paves=0, bordures=0, dalles=0, feuilles=0, herbes=0)
 
     # 1. le fond des joints (il cache l'ancien dessin), plus moussu vers les bords
@@ -200,6 +204,8 @@ def main():
             if len(gs) != 1 or gs & {None, "OBJET"}:
                 continue
             g = gs.pop()
+            if g == "TROTTOIR" and not all(regulier(s + e, 1 if d > 0 else -1) for e in (-0.9, 0.0, 1.2)):
+                continue
             x, y, _ = lieu(s + PS / 2, d + PD / 2)
             if g == "ROUTE" and dans_autre(x, y):
                 continue
@@ -250,7 +256,7 @@ def main():
         while s < long - 1.2:
             l = rng.uniform(0.8, 1.1)
             b0, b1 = bord(s, cote), bord(s + l, cote)
-            if b0 is None or b1 is None or abs(b0 - b1) > 0.35:
+            if b0 is None or b1 is None or abs(b0 - b1) > 0.35 or not (regulier(s, cote) and regulier(s + l, cote)):
                 s += 0.5
                 continue
             b = (b0 + b1) / 2
@@ -266,7 +272,7 @@ def main():
             sm, dm = s + l / 2, b + cote * 0.02
             top = [pt(u + (sm - u) * 0.03, v + (dm - v) * 0.22, haut + 0.020) for u, v in q]
             sombre, clair = tuple(v * 0.70 for v in c), tuple(min(1.0, v * 1.08) for v in c)
-            base = dict(rug=0.80, metal=0.0, teinte=0, lisse=False, ao=False, coins=True)
+            base = dict(rug=0.80, metal=0.0, teinte=0.06, lisse=False, ao=False, coins=True)
             for bas_, haut_, c0, c1 in ((bas, mil, sombre, c), (mil, top, clair, clair)):
                 blocs._ajouter(bas_ + haut_, [(i, 4 + i, 4 + (i + 1) % 4, (i + 1) % 4) for i in range(4)] , [dict(base, c=[c0, c1, c1, c0]) for _ in range(4)])
             blocs._ajouter(top, [(0, 3, 2, 1)], [dict(base, c=[c] * 4)])
@@ -279,7 +285,7 @@ def main():
             while s < long - 1.0:
                 l = rng.choice((0.55, 0.65, 0.80))
                 b0, b1 = bord(s, cote), bord(min(long, s + l), cote)
-                if b0 is not None and b1 is not None and abs(b1 - b0) < 0.3:
+                if b0 is not None and b1 is not None and regulier(s, cote) and regulier(s + l, cote):
                     a = (b0 + b1) / 2 + cote * d
                     b = a + cote * large
                     zs = [cellule(u, v) for u in (s, s + l / 2, s + l) for v in (a, (a + b) / 2, b)]
@@ -289,7 +295,7 @@ def main():
                         c = tuple(min(1.0, v * k) for v in rng.choice(DALLE))
                         d0, d1 = min(a, b), max(a, b)
                         bloc(blocs, s + 0.005, s + l - 0.005, d0 + 0.005, d1 - 0.005, z - 0.004, z + 0.015, c, 0.60 + rng.uniform(-0.05, 0.12), 0.008,
-                             bosse=0.0015)
+                             bosse=0.0015, teinte=0.06)
                         n["dalles"] += 1
                 s += l
             d += large
