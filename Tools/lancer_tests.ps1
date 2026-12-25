@@ -30,6 +30,8 @@ $arguments = @(
     "-ReportExportPath=`"$(Join-Path $dossier 'rapport_tests')`"",
     "-stdout", "-FullStdOutLogOutput"
 )
+# 25/12 : un port MCP à part (sinon l'essai prend le 18765 de l'éditeur ouvert et reçoit ses ordres)
+$arguments += "-ModelContextProtocolPort=$(18800 + $PID % 190)"
 if (-not $Editeur) { $arguments += "-NullRHI" }
 if ($Plus) { $arguments += $Plus }
 if ($Journaux) { $arguments += "-LogCmds=`"$Journaux`"" }

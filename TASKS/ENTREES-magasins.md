@@ -1,6 +1,6 @@
 # Entrées des magasins : BLOQUE LA PORTE 1 (trouvé le 24/12)
 
-**État (25/12, 02 h, arrêt du PC) : réparé dans la ville d'aujourd'hui ; contrôles finaux et même réparation dans la ville D à faire.**
+**État (25/12, 10 h) : RÉPARÉ dans la ville d'aujourd'hui.** Photos regardées (intérieurs, station, restaurant, snack, armurerie 3), 104 essais verts sur 104 (commerces, lieux, police, réseau, tricheurs, circulation). Reste : images par seconde non mesurées ; intérieur des planques trop sombre (ampoules ajoutées pour la ville D).
 
 ## Point de reprise (25/12)
 
@@ -19,15 +19,16 @@
 - **Dernier contrôle en jeu, après tous les changements (`portes2`, 25/12)** : 34 portes sur 34 à pied ; police 23 employés sur 23 et 58 objectifs sur 58.
 
 **À faire, dans l'ordre**
-1. Photos à regarder : `controle.ps1 -Script controle_portes -Dossier portes3 -LimiteMin 5 -LigneEnPlus "-Lobby -Court -Interieurs"` (intérieurs, station, restaurant, socle du snack, armurerie 3). Vues avant : façades, et enseigne du snack seulement.
-2. Essais automatiques des commerces, de la police et du réseau : **pas relancés** depuis ces changements. Images par seconde : pas mesurées.
+1. *(Fait le 25/12 au matin.)* Photos.
+2. *(Fait le 25/12 au matin.)* Essais ; les images par seconde restent à mesurer.
 3. Ville D (`TM6-rues-naturelles.md`, « Passation ») : la critiquer, l'améliorer, la construire dans la copie, puis remplacer la ville du jeu (demande du créateur, 25/12). Y reprendre `devantures.py`, `navigation.py`, les deux CSV, `DefaultEngine.ini`, `HotPointCiel.cpp`. `MAGASINS_DU_KIT` et `devantures.appliquer()` se complètent : là-bas, pas besoin de `raser()`.
 4. Partie de 45 min par une machine, puis Porte 1.
 
 **Pièges trouvés**
 - Une forme modifiée garde son ancienne solidité, invisible : `solidifier()` la fait recuire ; elle ne se voit qu'après avoir rouvert la ville.
 - Dalles de navigation : la taille doit être un multiple des deux tailles de case (988 = 52 × 19 = 104 × 9,5), sinon elles ne se raccordent pas.
-- `take_high_res_screenshot` a figé l'éditeur ouvert par le MCP : faire les photos dans le jeu.
+- `take_high_res_screenshot` a figé l'éditeur ouvert par le MCP : faire les photos dans le jeu. Cause vue le 25/12 : la compilation des matières se bloque après 1 000 calculs quand elle est demandée par le MCP ; `-noshaderworker` au lancement évite le blocage (un seul cœur, plus lent).
+- Deux Unreal ouverts se disputent le port 18765 : l'ordre peut partir dans le mauvais projet. `-ModelContextProtocolPort=` donne un port à part (`lancer_tests.ps1` le fait) ; `Tools/mcp_unreal.py` parle à ce port et vérifie le projet.
 - `git checkout` remet un fichier LFS en lecture seule : l'enregistrement échoue ensuite.
 - Boulangerie 3 : un conteneur à ordures est à 1,5 m devant la porte (on passe quand même).
 
