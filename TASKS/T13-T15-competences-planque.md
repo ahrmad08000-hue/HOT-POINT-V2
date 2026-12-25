@@ -15,7 +15,7 @@ Skills utilisés : balance-check, ue-data-assets-tables, ue-ui-umg-slate.
 
 ## Point de reprise
 
-1. Lire le dernier contrôle : `Saved/Claude/TJ1/t13b/` (journal : ligne « T13 EN VILLE » ; `ecran_1.png` : les neuf onglets ne doivent plus toucher l'argent). Le refaire : `Tools/joueur/controle.ps1 -Script controle_competences -Dossier t13b -Lanceur Saved\Claude\T13\Jouer_essai.bat -LigneEnPlus "-Lobby" -LimiteMin 4`.
+1. *(Fait le 25/12 à minuit : dernier contrôle bon, onglets et bonus en ville. Il se refait par `Tools/joueur/controle.ps1 -Script controle_competences -Dossier t13b -Lanceur Saved\Claude\T13\Jouer_essai.bat -LigneEnPlus "-Lobby" -LimiteMin 4`.)*
 2. Rejouer `HotPoint.T13+HotPoint.T15+HotPoint.TL3+HotPoint.T12` (le code a changé après leur passage), puis les groupes jamais passés : `T06a, T06s, T08a, T08c, T02*, S13, TM*, TC1, TP1, TJ1, L02, T07n, Reapparition, Personnage, Carrosseries`.
 3. Réunir la branche de travail du jour, compiler le vrai jeu, y rejouer `HotPoint.TSA` et `HotPoint.SonsVoitures` (leurs sons manquent dans la copie), puis une partie de contrôle.
 4. Écrire les règles dans `GAME_DESIGN.md` (sections compétences et salon), mettre `_INDEX.md` et `_JOURNAL.md` à jour.
@@ -52,9 +52,10 @@ Lots d'essais : `Saved/Claude/T0815/lots.ps1`. Jamais par `Start-Job` : le déma
 
 - Verts : T13 (2), T15 (1), T12 avec un tricheur à 100 ms / 1 %, et 204 essais voisins (TR1 : 77).
 - Rouges non dus à ce travail, à confirmer dans le vrai jeu : `TSA` (5), sons absents de la copie. `T04c` (2) et `TS.Charge14` : rouges à trois Unreal à la fois, verts rejoués seuls.
-- Photos regardées, 16:9 et 21:9, voleur et policier.
+- Photos regardées, 16:9 et 21:9, voleur et policier (la barre d'onglets corrigée : vue en 16:9 seulement).
+- En vraie ville, sur le personnage : vie 106 sur 106, sac de 8 places, 5 pansements, bonus de course 3 %, crochetage de 20 s ramené à 17 s : les valeurs attendues.
 
 ## (d) Pas fait, pas vérifié
 
-- Les bonus sur le personnage en vraie ville ; le bilan de fin de partie avec la planque ; l'usage à la manette ; l'équilibre des prix.
+- La course et le crochetage joués à la main ; les bonus du policier en ville ; le bilan de fin de partie avec la planque ; l'usage à la manette ; l'équilibre des prix.
 - Suite prévue : T16 (modifications d'armes), T21 (marché noir), T25 (contacts).
