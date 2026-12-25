@@ -17,6 +17,7 @@
 #include "Core/HotPointEvenements.h"
 #include "Data/HotPointTablesJeu.h"
 #include "Weapons/HotPointArmes.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Weapons/HotPointSante.h"
 #include "HotPoint.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -62,7 +63,8 @@ namespace
 	/** À pied : ni assis dans une voiture (attaché, caché), ni en l'air hors d'un saut sans fin */
 	bool ArrEstAPied(const AActor* Acteur)
 	{
-		return Acteur && !Acteur->GetAttachParentActor() && !Acteur->IsHidden();
+		// (08.15 : une voiture conduite n'est pas « à pied »)
+		return Acteur && !Acteur->IsA<AHotPointVoiture>() && !Acteur->GetAttachParentActor() && !Acteur->IsHidden();
 	}
 
 	/** Un policier à moins de cette distance de l'arrêté à la confirmation l'a « gardé » (GAME_DESIGN §8 : prime partagée) [cm] */
@@ -701,6 +703,14 @@ void UHotPointArrestation::SurFinSurPlace()
 	}
 	// pas libéré à temps : il succombe à ses blessures (GAME_DESIGN §9) ; le joueur choisit ensuite (personnage : regarder ou QG)
 	ServeurSuccomber();
+}
+
+void UHotPointArrestation::ServeurProteger(float S)
+{
+	if (EstServeur() && Etat == EHotPointEtatArrestation::Libre)
+	{
+		FinProtectionS = FMath::Max(FinProtectionS, HeureServeur() + S);
+	}
 }
 
 void UHotPointArrestation::ServeurLiberer()

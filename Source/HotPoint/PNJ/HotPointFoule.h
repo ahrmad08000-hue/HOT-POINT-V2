@@ -105,6 +105,8 @@ public:
 
 	/** Les personnages et voitures des joueurs (mis à jour chaque seconde) */
 	const TArray<TWeakObjectPtr<APawn>>& Joueurs() const { return JoueursConnus; }
+	/** Les voitures qui roulent : celles des joueurs et (08.15) celles des policiers IA, qui ne comptent pas pour « vu » */
+	const TArray<TWeakObjectPtr<APawn>>& Voitures() const { return VoituresConnues; }
 
 	// ---- Pour le cerveau des civils ----
 	bool NavigationPrete() const;
@@ -164,6 +166,7 @@ private:
 
 	TArray<TWeakObjectPtr<AHotPointCivil>> Liste;
 	TArray<TWeakObjectPtr<APawn>> JoueursConnus;
+	TArray<TWeakObjectPtr<APawn>> VoituresConnues;
 	TArray<TWeakObjectPtr<APawn>> JoueursFictifs;
 	TArray<FHotPointVoiePietons> Voies;
 	TArray<FHotPointPlaceScene> Scenes;

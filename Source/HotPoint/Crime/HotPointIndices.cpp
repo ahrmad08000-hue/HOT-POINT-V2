@@ -10,6 +10,7 @@
 #include "Player/HotPointInteractif.h"
 #include "Police/HotPointPolice.h"
 #include "Police/HotPointPolicierIA.h"
+#include "GameFramework/Character.h"
 #include "Weapons/HotPointArmes.h"
 #include "Weapons/HotPointSante.h"
 #include "Engine/World.h"
@@ -814,7 +815,7 @@ void UHotPointIndices::PassageDeLaPolice(float DeltaS)
 	{
 		APlayerController* PC = It->Get();
 		const AHotPointEtatJoueur* Etat = PC ? PC->GetPlayerState<AHotPointEtatJoueur>() : nullptr;
-		if (Etat && Etat->GetEquipe() == EHotPointEquipe::Police && PC->GetPawn())
+		if (Etat && Etat->GetEquipe() == EHotPointEquipe::Police && Cast<ACharacter>(PC->GetPawn()))
 		{
 			Policiers.Emplace(PC->GetPawn(), false);
 		}
@@ -823,7 +824,8 @@ void UHotPointIndices::PassageDeLaPolice(float DeltaS)
 	{
 		for (AHotPointPolicierIA* IA : Central->GetPoliciers())
 		{
-			if (APawn* Pion = IA ? IA->GetPawn() : nullptr)
+			// (08.15 : au volant, son pion est la voiture : il ne traite rien depuis son siège)
+			if (ACharacter* Pion = IA ? Cast<ACharacter>(IA->GetPawn()) : nullptr)
 			{
 				Policiers.Emplace(Pion, true);
 			}

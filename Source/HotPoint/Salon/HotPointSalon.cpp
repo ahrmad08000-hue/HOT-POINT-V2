@@ -1258,7 +1258,12 @@ void UHotPointSalons::SurVoitureSaisie(AActor* Voiture, AActor* Conducteur)
 	for (APlayerState* Etat : EtatJeu->PlayerArray)
 	{
 		UHotPointSalon* Salon = Etat ? Etat->FindComponentByClass<UHotPointSalon>() : nullptr;
-		if (Salon && Salon->GetVoitureDePartie() && Salon->GetVoitureDePartie() == Voiture)
+		// 08.15 : il ne paie que si lui ou son groupe la conduisait (un rival l'a volée puis perdue : ce n'est pas sa faute)
+		const APlayerState* AuVolant = AHotPointEtatJoueur::De(Conducteur);
+		const UHotPointExtractionPartie* X = UHotPointExtractionPartie::Get(this);
+		const int32 Groupe = X && AuVolant ? X->GroupeDe(AuVolant) : 0;
+		const bool bLesSiens = !AuVolant || AuVolant == Etat || (Groupe > 0 && X->GroupeDe(Etat) == Groupe);
+		if (Salon && bLesSiens && Salon->GetVoitureDePartie() && Salon->GetVoitureDePartie() == Voiture)
 		{
 			// saisie : elle revient au garage, à remettre en état (TL1 L7) ; la voiture de départ n'a rien à payer
 			Salon->ServeurVoitureAbimee();

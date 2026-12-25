@@ -1160,6 +1160,46 @@ bool FHotPointCirculationReseau::Construire(const FString& Json, const FHotPoint
 		K.Decalage = static_cast<float>((static_cast<uint32>(K.Noeud) * 2654435761u) % 1000u) * 0.06f;
 	}
 
+	// ---- raccords qui sortent de la chaussée (08.15) : le plus grand écart de leur milieu au bord de la route la plus proche
+	{
+		TArray<float> DemiChaussee;
+		TArray<FBox2D> Boites;
+		DemiChaussee.SetNumZeroed(Troncons.Num());
+		for (const FArete& A : Aretes)
+		{
+			if (Troncons.IsValidIndex(A.Troncon))
+			{
+				DemiChaussee[A.Troncon] = FMath::Max(DemiChaussee[A.Troncon], A.ChausseeCm * 0.5f);
+			}
+		}
+		for (int32 T = 0; T < Troncons.Num(); ++T)
+		{
+			FBox2D Boite(ForceInit);
+			for (const FVector& P : Troncons[T].P)
+			{
+				Boite += Plan(P);
+			}
+			Boites.Add(Boite.ExpandBy(DemiChaussee[T] + 2000.0));
+		}
+		for (FHotPointCircVoie& V : Voies)
+		{
+			for (int32 K = 0; V.bRaccord && K < V.Points.Num(); ++K)
+			{
+				float Bord = 2000.f;
+				for (int32 T = 0; T < Troncons.Num() && Bord > 0.f; ++T)
+				{
+					if (Boites[T].IsInside(Plan(V.Points[K])))
+					{
+						float Dist = 0.f;
+						ProjeterS(Troncons[T].P, Troncons[T].S, V.Points[K], &Dist);
+						Bord = FMath::Min(Bord, Dist - DemiChaussee[T]);
+					}
+				}
+				V.HorsChaussee = FMath::Max(V.HorsChaussee, Bord);
+			}
+		}
+	}
+
 	// ---- voies d'apparition, contrôles
 	for (int32 I = 0; I < Voies.Num(); ++I)
 	{

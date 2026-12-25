@@ -136,6 +136,9 @@ public:
 
 	/** Descend de la voiture : sortie normale sous la vitesse du CSV, saut au-dessus (perte de santé) */
 	void QuitterVoiture();
+	/** Trouve la place de sortie à côté d'une voiture : le côté conducteur, puis l'autre, puis derrière, puis au-dessus (faux : aucune
+	 *  place libre au sol) */
+	bool TrouverPlaceDeSortie(const AHotPointVoiture* Voiture, FVector& Position, FVector& CoteDeSortie) const;
 
 	/** Perd de la santé sans auteur (saut d'une voiture) ; à zéro, mis à terre (T05a) */
 	void RecevoirDegats(float Degats);
@@ -205,9 +208,6 @@ private:
 
 	/** Touches de déplacement (joueur local) */
 	void LireClavier(float& Avant, float& Droite, bool& bCourse) const;
-
-	/** Trouve la place de sortie à côté d'une voiture : le côté conducteur, puis l'autre, puis derrière, puis au-dessus */
-	bool TrouverPlaceDeSortie(const AHotPointVoiture* Voiture, FVector& Position, FVector& CoteDeSortie) const;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UCameraComponent> Camera;

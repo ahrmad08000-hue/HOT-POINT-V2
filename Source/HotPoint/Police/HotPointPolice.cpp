@@ -4,6 +4,9 @@
 #include "Police/HotPointPolicierIA.h"
 #include "Police/HotPointMilitaireIA.h"
 #include "Police/HotPointProcedure.h"
+#include "Police/Voiture/HotPointPoliceVoitures.h"
+#include "Player/HotPointActeur.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 #include "PNJ/HotPointCivil.h"
 #include "PNJ/HotPointFoule.h"
 #include "Engine/DamageEvents.h"
@@ -210,6 +213,18 @@ void UHotPointPolice::SurStatutRecherche(AActor* Joueur, bool bRecherche)
 // Lot A (13/11) : la posture « armé » (GAME_DESIGN §5) et les jetons d'attaque (d'après Narrative Pro)
 // ============================================================================================================
 
+const AActor* UHotPointPolice::Sujet(const AActor* Acteur)
+{
+	const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Acteur);
+	return E ? static_cast<const AActor*>(E) : Acteur;
+}
+
+AActor* UHotPointPolice::CorpsDe(AActor* Sujet)
+{
+	const APlayerState* E = Cast<APlayerState>(Sujet);
+	return E && E->GetPawn() ? E->GetPawn() : Sujet;
+}
+
 APlayerState* UHotPointPolice::EtatDe(const AActor* Acteur)
 {
 	if (const APlayerState* Etat = Cast<APlayerState>(Acteur))
@@ -231,7 +246,7 @@ void UHotPointPolice::SurCrime(const FHotPointCrime& Crime)
 {
 	// une violence signalée rend son auteur « armé » (ChaleurActes.csv, colonne « violence ») ; la posture garde le palier du moment
 	// et retombe quand il en perd un sans nouvelle violence (GAME_DESIGN §5)
-	if (Crime.Type == EHotPointTypeCrime::Tir && Crime.Auteur && PeutAgir()) { Attaques.Add(Crime.Auteur, GetWorld()->GetTimeSeconds()); } // chaque balle
+	if (Crime.Type == EHotPointTypeCrime::Tir && Crime.Auteur && PeutAgir()) { Attaques.Add(Sujet(Crime.Auteur), GetWorld()->GetTimeSeconds()); } // chaque balle
 	if (!PeutAgir() || Crime.Acte.IsNone())
 	{
 		return;
@@ -258,7 +273,7 @@ void UHotPointPolice::SurCrime(const FHotPointCrime& Crime)
 
 bool UHotPointPolice::VientDAttaquer(const AActor* Qui) const
 {
-	const double* Le = Attaques.Find(Qui);
+	const double* Le = Attaques.Find(Sujet(Qui));
 	return Le && GetWorld()->GetTimeSeconds() - *Le < HotPointSens::Reglage(TEXT("ia_attaque_recente_s"), 5.f);
 }
 
@@ -268,16 +283,19 @@ bool UHotPointPolice::SommerPuisAgir(AHotPointPolicierIA* Agent, APawn* Recherch
 	const APawn* Moi = Agent ? Agent->GetPawn() : nullptr;
 	if (!Moi || !Recherche) { return false; }
 	const double T = GetWorld()->GetTimeSeconds();
-	const double* Le = Sommations.Find(Recherche);
+	const AActor* Qui = Sujet(Recherche);
+	const double* Le = Sommations.Find(Qui);
 	if (!Le || T - *Le > HotPointSens::Reglage(TEXT("sommation_vaut_s"), 30.f))
 	{
 		// un « à interpeller » encore loin : il court d'abord, il criera à portée de voix
 		if (!bArme && FVector::Dist(Moi->GetActorLocation(), Recherche->GetActorLocation()) > HotPointSens::Reglage(TEXT("sommation_portee_m"), 15.f) * 100.f) { return true; }
 		for (auto It = Sommations.CreateIterator(); It; ++It) { if (!It.Key().IsValid()) { It.RemoveCurrent(); } }
-		Le = &Sommations.Add(Recherche, T);
+		Le = &Sommations.Add(Qui, T);
 		++NbSommations;
 		if (UHotPointOuie* Ouie = UHotPointOuie::Get(this)) { Ouie->ServeurBruit(TEXT("SOMMATION"), Moi->GetActorLocation(), const_cast<APawn*>(Moi)); }
-		if (UHotPointProcedure* Sien = UHotPointProcedure::De(Recherche)) { Sien->ServeurEtreSomme(); }
+		// (08.15 : au volant, le pion est la voiture ; la sommation est pour celui qui la conduit)
+		const AHotPointVoiture* Voiture = Cast<AHotPointVoiture>(Recherche);
+		if (UHotPointProcedure* Sien = UHotPointProcedure::De(Voiture ? HotPointActeur::Conducteur(Voiture) : Recherche)) { Sien->ServeurEtreSomme(); }
 		UE_LOG(LogHotPoint, Display, TEXT("T37 : %s somme %s (%s)"), *Agent->GetName(), *Recherche->GetName(), bArme ? TEXT("armé") : TEXT("à interpeller"));
 	}
 	return !bArme || T - *Le >= HotPointSens::Reglage(TEXT("ia_sommation_s"), 1.5f);
@@ -302,7 +320,7 @@ void UHotPointPolice::SurAgentTouche(AHotPointPolicierIA* Agent, AActor* Auteur)
 	const APawn* Moi = Agent ? Agent->GetPawn() : nullptr;
 	if (!Moi || !E || E->GetEquipe() == EHotPointEquipe::Police || !PeutAgir()) { return; }
 	const double T = GetWorld()->GetTimeSeconds();
-	Attaques.Add(Auteur, T);
+	Attaques.Add(Sujet(Auteur), T);
 	for (auto It = Touches.CreateIterator(); It; ++It) { if (!It.Key().IsValid()) { It.RemoveCurrent(); } }
 	FAgentTouche& A = Touches.FindOrAdd(Agent);
 	A.Par.Add(Auteur, T);
@@ -597,7 +615,7 @@ int32 UHotPointPolice::NbQuiVoient(const AActor* Joueur) const
 	int32 Nb = 0;
 	for (const TPair<TWeakObjectPtr<AActor>, TArray<TWeakObjectPtr<AHotPointPolicierIA>>>& Paire : Vus)
 	{
-		if (Paire.Key.Get() == Joueur)
+		if (Paire.Key.Get() == Sujet(Joueur))
 		{
 			for (const TWeakObjectPtr<AHotPointPolicierIA>& P : Paire.Value)
 			{
@@ -618,7 +636,10 @@ void UHotPointPolice::SignalerVu(AActor* Joueur, AHotPointPolicierIA* Qui, bool 
 	{
 		return;
 	}
-	TArray<TWeakObjectPtr<AHotPointPolicierIA>>& Liste = Vus.FindOrAdd(Joueur);
+	// 08.15 : rangé par joueur, pas par corps : vu en voiture puis à pied, c'est le même (sinon « plus vu » n'était jamais dit de la
+	// voiture quittée, et la barre « se faire oublier » restait figée)
+	AActor* Cle = const_cast<AActor*>(Sujet(Joueur));
+	TArray<TWeakObjectPtr<AHotPointPolicierIA>>& Liste = Vus.FindOrAdd(Cle);
 	Liste.RemoveAll([](const TWeakObjectPtr<AHotPointPolicierIA>& P) { return !P.IsValid(); });
 	const int32 Avant = Liste.Num();
 	if (bVu)
@@ -634,16 +655,16 @@ void UHotPointPolice::SignalerVu(AActor* Joueur, AHotPointPolicierIA* Qui, bool 
 	{
 		if (Avant == 0 && Apres > 0)
 		{
-			Evenements->DiffuserVuParPolice(Joueur, true);
+			Evenements->DiffuserVuParPolice(CorpsDe(Cle), true);
 		}
 		else if (Avant > 0 && Apres == 0)
 		{
-			Evenements->DiffuserVuParPolice(Joueur, false);
+			Evenements->DiffuserVuParPolice(CorpsDe(Cle), false);
 		}
 	}
 	if (Apres == 0)
 	{
-		Vus.Remove(Joueur);
+		Vus.Remove(Cle);
 	}
 }
 
@@ -663,7 +684,7 @@ void UHotPointPolice::SignalerDepart(AHotPointPolicierIA* Qui)
 			{
 				if (AActor* Joueur = It->Key.Get())
 				{
-					Evenements->DiffuserVuParPolice(Joueur, false);
+					Evenements->DiffuserVuParPolice(CorpsDe(Joueur), false);
 				}
 			}
 			It.RemoveCurrent();
@@ -1160,6 +1181,83 @@ void UHotPointPolice::Tick(float DeltaTime)
 	}
 }
 
+void UHotPointPolice::AvancerVoitures(float DeltaS, int32 Voulus)
+{
+	UHotPointPoliceVoitures* Voitures = UHotPointPoliceVoitures::Get(this);
+	if (!Voitures)
+	{
+		return;
+	}
+	const int32 Palier = PalierMax();
+	TArray<APlayerState*> Joueurs;
+	for (const FRecherche& R : Recherches)
+	{
+		if (R.Etat.IsValid())
+		{
+			Joueurs.Add(R.Etat.Get());
+		}
+	}
+	int32 PalierConducteur = 2;
+	const int32 Demandees = FMath::Min(UHotPointPoliceVoitures::Voulues(Ligne, Palier, UHotPointPoliceVoitures::SontDebutants(Joueurs), PalierConducteur), Voulus);
+	Voitures->Avancer(*this, Ligne, PalierConducteur, DeltaS);
+	DepuisVoitureS += DeltaS;
+	const int32 Equipages = UHotPointPoliceVoitures::NbEquipages(*this);
+	if (!UHotPointPoliceVoitures::Permises() || Recherches.Num() == 0 || Equipages >= Demandees || DepuisVoitureS < Ligne.voiture_renfort_s)
+	{
+		return;
+	}
+	// une place libre, sinon la relève d'un agent à pied trop loin pour servir, que personne ne voit
+	AHotPointPolicierIA* Releve = nullptr;
+	if (NbPoliciers() >= Voulus)
+	{
+		double PlusLoin = Ligne.voiture_releve_m * 100.0;
+		for (AHotPointPolicierIA* A : GetPoliciers())
+		{
+			const bool bLibre = A->GetEtat() == EHotPointEtatPolicier::Arrivee || A->GetEtat() == EHotPointEtatPolicier::Recherche;
+			const double D = A->GetPawn() && A->ZoneConnue() ? FVector::Dist2D(A->GetPawn()->GetActorLocation(), A->GetZoneCentre()) : 0.0;
+			if (!A->EstHorsQuota() && !A->GetVoiture() && bLibre && D > PlusLoin && !Voitures->UnJoueurVoit(A->GetPawn()->GetActorLocation(), 4000.f, 12000.f))
+			{
+				PlusLoin = D;
+				Releve = A;
+			}
+		}
+		if (!Releve)
+		{
+			return;
+		}
+	}
+	const FRecherche R = Recherches[ProchaineRecherche % Recherches.Num()];
+	FVector Lieu;
+	float Lacet = 0.f;
+	if (!Voitures->ChoisirDepart(Ligne, R.Centre, Lieu, Lacet))
+	{
+		DepuisVoitureS = Ligne.voiture_renfort_s - 2.f; // pas de rue libre et cachée : nouvel essai dans 2 s
+		return;
+	}
+	const FVector Cote = FRotator(0.f, Lacet - 90.f, 0.f).Vector() * 170.f;
+	AHotPointPolicierIA* Agent = CreerPolicier(Lieu + Cote, Lacet);
+	if (!Agent)
+	{
+		return;
+	}
+	Agent->DefinirZone(R.Centre, R.RayonCm);
+	if (!Voitures->Equiper(Agent, Lieu, Lacet, PalierConducteur, Equipages % 3))
+	{
+		RetirerPolicier(Agent);
+		DepuisVoitureS = Ligne.voiture_renfort_s - 2.f;
+		return;
+	}
+	++ProchaineRecherche;
+	DepuisVoitureS = 0.f;
+	DepuisApparitionS = 0.f;
+	UE_LOG(LogHotPoint, Display, TEXT("08.15 : une voiture de police arrive, à %.0f m du centre de la zone (palier %d, %d / %d voitures)%s"), FVector::Dist2D(Lieu, R.Centre) / 100.f,
+		Palier, Equipages + 1, Demandees, Releve ? TEXT(", relève un agent à pied trop loin") : TEXT(""));
+	if (Releve)
+	{
+		RetirerPolicier(Releve);
+	}
+}
+
 void UHotPointPolice::Avancer(float DeltaS)
 {
 	if (!PeutAgir())
@@ -1187,9 +1285,10 @@ void UHotPointPolice::Avancer(float DeltaS)
 		}
 	}
 
-	const int32 Nb = NbPoliciers();
 	const int32 Libres = PlacesLibres();
 	const int32 Voulus = FMath::Min(PoliciersVoulus(), Libres);
+	AvancerVoitures(DeltaS, Voulus);
+	const int32 Nb = NbPoliciers();
 
 	// il en manque : un à la fois, toutes les `apparition_intervalle_s`
 	DepuisApparitionS += DeltaS;
@@ -1228,7 +1327,10 @@ void UHotPointPolice::Avancer(float DeltaS)
 		TArray<AHotPointPolicierIA*> Candidats;
 		for (AHotPointPolicierIA* Policier : GetPoliciers())
 		{
-			if (!Policier->EstHorsQuota())
+			// (08.15 : une voiture de police ne disparaît pas sous les yeux d'un joueur, sauf si un humain attend sa place)
+			const UHotPointPoliceVoitures* Voitures = UHotPointPoliceVoitures::Get(this);
+			const bool bSousLesYeux = Nb <= Libres && Policier->GetVoiture() && Voitures && Voitures->UnJoueurVoit(Policier->GetVoiture()->GetActorLocation(), 6000.f, 15000.f);
+			if (!Policier->EstHorsQuota() && !bSousLesYeux)
 			{
 				Candidats.Add(Policier);
 			}

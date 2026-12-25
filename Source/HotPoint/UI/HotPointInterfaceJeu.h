@@ -313,6 +313,11 @@ private:
 	TSharedPtr<SWidget> Ecran;
 	FHotPointEtatInterface Etat;
 	FHotPointEcranRegles Regles;
+	/** 08.15 : la dernière voiture conduite par ce joueur et l'heure (« voiture saisie » s'annonce quand il en a été sorti) */
+	TWeakObjectPtr<const class AHotPointVoiture> VoitureConduite;
+	double VoitureConduiteLe = 0.0;
+	/** 08.15 : la voiture saisie, chez le voleur qui la conduit et chez le policier qui la tient */
+	void LireSaisie(const APlayerController* PC, const AActor* Voiture, const APawn* Pion);
 	/** T86 : l'heure du dernier « repéré » du voleur déjà annoncé */
 	float TrahiVu = -1.f;
 	/** T91 : cette partie est déjà comptée comme finie */

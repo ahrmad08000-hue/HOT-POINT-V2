@@ -359,6 +359,14 @@ public:
 
 	/** Une voiture de police (son type commence par POLICE) */
 	bool EstPolice() const;
+	// ---- 08.15 : la saisie (Vehicles/Saisie/HotPointSaisie, serveur) ----
+	/** De 0 à 1 : la barre « on te coince » de cette voiture ; saisie : fermée à tous (sauf à la police si c'est une des siennes) */
+	float GetSaisie01() const { return Saisie / 255.f; }
+	bool EstSaisie() const { return Saisie == 255; }
+	bool EstFermeeA(const AActor* Acteur) const;
+	/** Serveur : 0 libre, 1 à 254 la barre, 255 saisie */
+	void ServeurDefinirSaisie(uint8 Valeur);
+
 	/** 03.21 et 08.35 (N4) : vrai si l'acteur est un policier et cette voiture n'est pas de la police (il ne la prend pas) */
 	bool PolicierSansVoitureDePolice(const AActor* Acteur) const;
 	/** La teinte de la boîte : bleue (police), rouge (bandit), grise (les autres) */
@@ -596,6 +604,10 @@ private:
 
 	UPROPERTY(Replicated)
 	TObjectPtr<AHotPointPersonnage> Conducteur;
+
+	/** 08.15 : la barre de saisie (un octet) ; 255 : saisie */
+	UPROPERTY(Replicated)
+	uint8 Saisie = 0;
 
 	FHotPointVoitureDVKInfo Info;
 	bool bVoitureValide = false;

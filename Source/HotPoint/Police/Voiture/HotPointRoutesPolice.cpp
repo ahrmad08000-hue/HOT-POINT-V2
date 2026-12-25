@@ -20,6 +20,18 @@ namespace HotPointRoutesPoliceForme
 	constexpr float DemiTourS = 5.f;
 	constexpr float ChangementS = 0.4f;
 	constexpr float VoieDeDroitePart = 1.15f;
+	/** Un raccord dont le milieu sort de plus d'un mètre de la chaussée [cm] n'est pris que faute de mieux [s] (la ville reste reliée) */
+	constexpr float HorsChausseeCm = 100.f;
+	constexpr float HorsChausseeS = 15.f;
+	/** Sur une voie de droite qui a une voisine : rouler à cette part de sa largeur vers la gauche (1,60 m pour 4 m), rejoint en 12 m */
+	constexpr float DecalagePart = 0.4f;
+	constexpr float DecalageEntreeCm = 1200.f;
+	/** Pas de changement de voie sur une voie plus courte [cm] */
+	constexpr float ChangementMinCm = 3000.f;
+	/** Entre les deux sens : plus d'écart que cela en plus d'une largeur de voie est un terre-plein [cm] */
+	constexpr float TerrePleinCm = 300.f;
+	/** Dans un carrefour, les raccords à moins de cela de la voiture sont autant de départs possibles [cm] */
+	constexpr float RaccordPresCm = 350.f;
 	/** Jusqu'où chercher la voie du départ et celle de l'arrivée [cm] : d'abord tout près, puis large (une place, un parc) */
 	constexpr float PresCm = 1500.f;
 	constexpr float LoinCm = 12000.f;
@@ -37,21 +49,44 @@ namespace HotPointRoutesPoliceForme
 	float DureeDe(const FHotPointCircVoie& V, float Longueur)
 	{
 		const float Part = !V.bRaccord && V.Rang < V.NbVoiesSens - 1 ? VoieDeDroitePart : 1.f;
-		return FMath::Max(Longueur, 0.f) / VitesseDe(V) * Part;
+		return FMath::Max(Longueur, 0.f) / VitesseDe(V) * Part + (V.HorsChaussee > HorsChausseeCm ? HorsChausseeS : 0.f);
 	}
 
-	/** La voie la plus proche : dans ce sens tout près, sinon dans n'importe quel sens, tout près puis au large */
-	bool Accrocher(const FHotPointCirculationReseau& R, const FVector& Lieu, const FVector& Direction, int32& Voie, float& S)
+	/** Le point de cette voie le plus proche de Lieu : son abscisse ; Ecart : la distance [cm] */
+	float ProjeterSur(const FHotPointCircVoie& V, const FVector& Lieu, float& Ecart)
 	{
-		float Decalage = 0.f;
-		return R.Projeter(Lieu, PresCm, Voie, S, Decalage, Direction) || R.Projeter(Lieu, PresCm, Voie, S, Decalage) || R.Projeter(Lieu, LoinCm, Voie, S, Decalage);
+		float S = 0.f;
+		Ecart = TNumericLimits<float>::Max();
+		for (int32 K = 0; K + 1 < V.Points.Num(); ++K)
+		{
+			const FVector2D A(V.Points[K]), AB = FVector2D(V.Points[K + 1]) - A, Q(Lieu);
+			const double T = AB.SizeSquared() > 1.0 ? FMath::Clamp(FVector2D::DotProduct(Q - A, AB) / AB.SizeSquared(), 0.0, 1.0) : 0.0;
+			const float D = static_cast<float>(FVector2D::Distance(A + AB * T, Q));
+			if (D < Ecart)
+			{
+				Ecart = D;
+				S = FMath::Lerp(V.S[K], V.S[K + 1], static_cast<float>(T));
+			}
+		}
+		return S;
 	}
 
-	/** La voie d'à côté qui va dans ce sens, tout près seulement (faire demi-tour ici) */
-	bool AccrocherSens(const FHotPointCirculationReseau& R, const FVector& Lieu, const FVector& Direction, int32& Voie, float& S)
+	/** La voie la plus proche, tout près puis au large ; de deux voies aussi proches (raccords qui se croisent), celle qui va vers le nez */
+	bool Accrocher(const FHotPointCirculationReseau& R, const FVector& Lieu, const FVector& Nez, int32& Voie, float& S)
 	{
 		float Decalage = 0.f;
-		return R.Projeter(Lieu, PresCm, Voie, S, Decalage, Direction);
+		if (!R.Projeter(Lieu, PresCm, Voie, S, Decalage) && !R.Projeter(Lieu, LoinCm, Voie, S, Decalage))
+		{
+			return false;
+		}
+		int32 VoieNez = INDEX_NONE;
+		float SNez = 0.f, DecalageNez = 0.f;
+		if (!Nez.IsNearlyZero() && R.Projeter(Lieu, FMath::Abs(Decalage) + 200.f, VoieNez, SNez, DecalageNez, Nez))
+		{
+			Voie = VoieNez;
+			S = SNez;
+		}
+		return true;
 	}
 
 	/** Un bout du chemin : une voie et l'abscisse où l'on y entre ou s'y arrête */
@@ -80,6 +115,27 @@ namespace HotPointRoutesPoliceForme
 				Out.Add(N);
 				I = Sens ? R.Voie(I).VoisineDroite : R.Voie(I).VoisineGauche;
 			}
+		}
+	}
+
+	/** La même place dans l'autre sens, sur chaque voie ; rien par-dessus un terre-plein */
+	void AjouterEnFace(const FHotPointCirculationReseau& R, const FBout& B, const FVector& Lieu, TArray<FBout>& Out)
+	{
+		const FHotPointCircVoie& V = R.Voie(B.Voie);
+		if (V.EnFace == INDEX_NONE)
+		{
+			return;
+		}
+		const int32 Gauche = HotPointRoutesPolice::VoieLibre(R, B.Voie);
+		FVector Milieu, Sens;
+		float Ecart = 0.f, Terre = 0.f;
+		R.Position(Gauche, ProjeterSur(R.Voie(Gauche), Lieu, Ecart), 0.f, Milieu, Sens);
+		FBout F;
+		F.Voie = V.EnFace;
+		F.S = ProjeterSur(R.Voie(F.Voie), Milieu, Terre);
+		if (Terre <= V.Largeur + TerrePleinCm)
+		{
+			AjouterVoisines(R, F, Out);
 		}
 	}
 
@@ -113,7 +169,7 @@ namespace HotPointRoutesPoliceForme
 		{
 			const float Reste = Glisse > 1.f ? EcartDepart * (1.f - FMath::SmoothStep(0.f, Glisse, S - S0)) : 0.f;
 			FVector P, D;
-			R.Position(V, S, Reste, P, D);
+			R.Position(V, S, Reste + HotPointRoutesPolice::DecalageLibre(R, V, S), P, D);
 			if (Points.Num() == 0 || FVector::Dist2D(Points.Last(), P) > 50.0)
 			{
 				Points.Add(P);
@@ -133,6 +189,32 @@ int32 HotPointRoutesPolice::VoieLibre(const FHotPointCirculationReseau& R, int32
 		Voie = R.Voie(Voie).VoisineGauche;
 	}
 	return Voie;
+}
+
+float HotPointRoutesPolice::DecalageLibre(const FHotPointCirculationReseau& R, int32 Voie, float S)
+{
+	using namespace HotPointRoutesPoliceForme;
+	const FHotPointCircVoie& V = R.Voie(Voie);
+	if (V.bRaccord || V.VoisineGauche == INDEX_NONE || V.VoisineDroite != INDEX_NONE)
+	{
+		return 0.f;
+	}
+	const float Entree = FMath::Max(FMath::Min(DecalageEntreeCm, V.Longueur / 3.f), 1.f);
+	return -DecalagePart * V.Largeur * FMath::SmoothStep(0.f, 1.f, FMath::Clamp(FMath::Min(S, V.Longueur - S) / Entree, 0.f, 1.f));
+}
+
+bool HotPointRoutesPolice::PlusProche(const FHotPointCirculationReseau& R, const FVector& Lieu, FVector& Out, float& DistanceCm)
+{
+	int32 Voie = INDEX_NONE;
+	float S = 0.f, Decalage = 0.f;
+	if (!HotPointRoutesPoliceForme::Accrocher(R, Lieu, FVector::ZeroVector, Voie, S))
+	{
+		return false;
+	}
+	FVector Sens;
+	R.Position(Voie, S, 0.f, Out, Sens);
+	DistanceCm = static_cast<float>(FVector::Dist2D(Out, Lieu));
+	return true;
 }
 
 bool HotPointRoutesPolice::PointAuHasard(const FHotPointCirculationReseau& R, const FVector& Centre, float MinCm, float MaxCm, FRandomStream& Hasard, FVector& Lieu, FVector& Direction)
@@ -173,21 +255,35 @@ bool HotPointRoutesPolice::Chemin(const FHotPointCirculationReseau& R, const FVe
 		return false;
 	}
 
-	// ---- le départ : la voie où l'on est, dans le sens du nez ; et celle qui va dans l'autre sens, au prix d'un demi-tour ----
-	FVector Lieu, Sens;
-	R.Position(D.Voie, D.S, 0.f, Lieu, Sens);
-	const auto DansLeDos = [&Nez](const FVector& Direction) { return FVector::DotProduct(Nez.GetSafeNormal2D(), Direction.GetSafeNormal2D()) < -0.2; };
-	D.bDemiTour = DansLeDos(Sens);
-	D.DejaS = D.bDemiTour ? DemiTourS : 0.f;
+	// ---- le départ : la voie où l'on est et ses voisines ; la même place dans l'autre sens. Celles qui vont dans le dos de la voiture
+	//      coûtent un demi-tour ; dans un carrefour, tous les raccords sous la voiture (elle peut encore choisir) ----
 	TArray<FBout> Departs;
-	AjouterVoisines(R, D, Departs);
-	FBout Dos;
-	if (AccrocherSens(R, Depart, -Sens, Dos.Voie, Dos.S))
+	if (R.Voie(D.Voie).bRaccord && R.Carrefours.IsValidIndex(R.Voie(D.Voie).Carrefour))
 	{
-		R.Position(Dos.Voie, Dos.S, 0.f, Lieu, Sens);
-		Dos.bDemiTour = DansLeDos(Sens);
-		Dos.DejaS = Dos.bDemiTour ? DemiTourS : 0.f;
-		AjouterVoisines(R, Dos, Departs);
+		for (const int32 I : R.Carrefours[R.Voie(D.Voie).Carrefour].Raccords)
+		{
+			FBout B;
+			float Ecart = 0.f;
+			B.Voie = I;
+			B.S = ProjeterSur(R.Voie(I), Depart, Ecart);
+			if (I == D.Voie || Ecart < RaccordPresCm)
+			{
+				B.DejaS = Ecart / VitesseVirage;
+				Departs.Add(B);
+			}
+		}
+	}
+	if (Departs.Num() == 0)
+	{
+		AjouterVoisines(R, D, Departs);
+		AjouterEnFace(R, D, Depart, Departs);
+	}
+	FVector Lieu, Sens;
+	for (FBout& B : Departs)
+	{
+		R.Position(B.Voie, B.S, 0.f, Lieu, Sens);
+		B.bDemiTour = FVector::DotProduct(Nez.GetSafeNormal2D(), Sens.GetSafeNormal2D()) < -0.2;
+		B.DejaS += B.bDemiTour ? DemiTourS : 0.f;
 	}
 
 	// ---- l'arrivée : la voie la plus proche, ses voisines, et le même endroit dans l'autre sens ----
@@ -195,11 +291,7 @@ bool HotPointRoutesPolice::Chemin(const FHotPointCirculationReseau& R, const FVe
 	AjouterVoisines(R, A, Arrivees);
 	FVector LieuA;
 	R.Position(A.Voie, A.S, 0.f, LieuA, Sens);
-	FBout Face;
-	if (AccrocherSens(R, LieuA, -Sens, Face.Voie, Face.S))
-	{
-		AjouterVoisines(R, Face, Arrivees);
-	}
+	AjouterEnFace(R, A, LieuA, Arrivees);
 	TMap<int32, float> ButS;
 	for (const FBout& B : Arrivees)
 	{
@@ -264,7 +356,7 @@ bool HotPointRoutesPolice::Chemin(const FHotPointCirculationReseau& R, const FVe
 			Pousser(Suite, AuBout, O.Noeud);
 		}
 		// changer de voie, au début d'une voie assez longue (les départs ont déjà leurs voisines)
-		if (O.Noeud < N && V.Longueur > EtalementCm * 0.5f)
+		if (O.Noeud < N && V.Longueur > ChangementMinCm)
 		{
 			for (const int32 Voisine : { V.VoisineGauche, V.VoisineDroite })
 			{

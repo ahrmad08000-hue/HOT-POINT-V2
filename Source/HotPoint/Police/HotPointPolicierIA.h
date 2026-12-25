@@ -17,8 +17,11 @@
 #include "AIController.h"
 #include "Data/HotPointLignesJeu.h"
 #include "Police/HotPointForcesDonnees.h"
+#include "Police/Voiture/HotPointVolantPolice.h"
 #include "HotPointPolicierIA.generated.h"
 
+class AHotPointEtatJoueur;
+class AHotPointVoiture;
 class APawn;
 class UHotPointPolice;
 
@@ -118,6 +121,23 @@ public:
 	/** Le point de couverture visé (s'il en a un) */
 	bool ACouverture(FVector& Out) const { Out = Couverture; return bCouverture; }
 
+	// ---- 08.15 : au volant (HotPointPolicierIAVoiture.cpp ; fiche TASKS/T0815-police-voiture.md) ----
+
+	/** La voiture qu'il conduit (nulle à pied) ; celle qu'il a laissée tout près et qu'il peut reprendre */
+	AHotPointVoiture* GetVoiture() const;
+	AHotPointVoiture* GetVoitureLaissee() const { return MaVoiture.Get(); }
+	/** Serveur : il s'assoit au volant de cette voiture de police libre ; faux si c'est impossible (occupée, cassée, saisie, pas de la police) */
+	bool MonterEnVoiture(AHotPointVoiture* Voiture);
+	/** Serveur : il descend s'il est presque arrêté et qu'une place est libre à côté (bForcer : quoi qu'il arrive) ; faux sinon */
+	bool DescendreDeVoiture(bool bForcer = false);
+	/** Le conducteur qu'il est (POLICE_PALIER_2 à 4 de PiloteIA.csv) et sa place dans la poursuite (0 derrière, 1 à gauche, 2 à droite) */
+	void DefinirConducteur(int32 Palier, int32 Rang);
+	/** Il ne reprendra pas la voiture laissée */
+	void OublierVoiture() { MaVoiture.Reset(); bRejoint = false; }
+	const FHotPointVolantPolice& GetVolant() const { return Volant; }
+	/** La cible est-elle visible en ce moment (au dernier regard) ? */
+	bool VoitSaCible() const { return bCibleVisible; }
+
 	//~ Begin AController interface
 	virtual void OnPossess(APawn* Pion) override;
 	virtual void OnUnPossess() override;
@@ -164,6 +184,24 @@ private:
 
 	void SignalerVu(bool bVu);
 	UHotPointPolice* Central() const;
+
+	// ---- 08.15 : au volant ----
+
+	/** Sa cible change de corps (monte en voiture, en descend) sous ses yeux : il la garde */
+	void SuivreSujet();
+	/** Une image au volant : voir, choisir, conduire (rien d'autre) */
+	void AvancerAuVolant(float DeltaS);
+	void ChoisirConduite(double T);
+	/** Le but de la conduite en cours */
+	void DonnerVue(double T, struct FHotPointVueIA& Vue) const;
+	/** Dix fois par seconde : la trajectoire décalée la moins gênée, et la vitesse qui permet de s'arrêter avant l'obstacle */
+	void EviterObstacles();
+	/** Rien pour une voiture entre ces deux points, et toujours sur la chaussée */
+	bool LigneVoitureLibre(const FVector2D& A, const FVector2D& B);
+	void ReglerSirene(bool bAllumee, double T);
+	void PreparerPilote();
+	/** À pied : il retourne à sa voiture si le recherché repart ou est perdu ; vrai tant que cela l'occupe */
+	bool RejoindreVoiture(float DeltaS);
 
 	/** Face à sa cible (état Vu) : menotter, interpeller ou combattre selon sa posture */
 	void Combattre(float DeltaS);
@@ -218,6 +256,23 @@ private:
 	bool bCourt = false;
 	bool bCouverture = false;
 	FVector Couverture = FVector::ZeroVector;
+	/** 08.15 : l'état de joueur de sa cible (il la suit d'un corps à l'autre), celui qu'il a déclaré « vu » */
+	TWeakObjectPtr<AHotPointEtatJoueur> CibleEtat;
+	TWeakObjectPtr<AActor> SujetVu;
+	bool bCibleVisible = false;
+	/** Où, comment et quand il a vu sa cible pour la dernière fois ; depuis quand elle est à pied, et la voiture qu'elle a quittée */
+	FVector DernierLieu = FVector::ZeroVector;
+	FVector DerniereVitesse = FVector::ZeroVector;
+	double VuLe = -1.0e9;
+	double CibleAPiedLe = -1.0;
+	TWeakObjectPtr<AActor> VoitureQuittee;
+	FHotPointVolantPolice Volant;
+	TWeakObjectPtr<AHotPointVoiture> MaVoiture;
+	bool bRejoint = false;
+	double RejointLe = 0.0;
+	double DescenduLe = -1.0e9;
+	float SansPionS = 0.f;
+
 	mutable FHotPointLigneForce LigneCombat;
 	mutable bool bLigneCombatLue = false;
 };

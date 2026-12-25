@@ -3149,10 +3149,16 @@ bool UHotPointConduitePack::PeutMonter(const AHotPointVoiture* V, float MargeCm,
 	{
 		return Refus(TEXT("moteur casse"));
 	}
+	// 08.15 : saisie par la police : fermée (sauf à la police, qui reprend la sienne)
+	if (V->EstFermeeA(Perso))
+	{
+		return Refus(TEXT("voiture saisie"));
+	}
 	// une voiture conduite (par un joueur, par la circulation) est fermée : comme AHotPointVoiture::DonnerInfoInteraction
 	// (06/12, mesure du conducteur du banc) chez un joueur, le contrôleur d'une voiture conduite par un AUTRE joueur du pack n'existe pas
 	// (non répliqué) : son conducteur se lit par son composant de conduite (répliqué), sinon l'invite « Voler » s'affichait et le serveur refusait
-	if (V->GetConducteur() || V->GetController() || UHotPointPackJoueur::JoueurAuVolant(V))
+	// (08.15 : conduite par un policier IA, son corps caché n'est pas envoyé ; l'état de joueur de la voiture, si)
+	if (V->GetConducteur() || V->GetController() || V->GetPlayerState() || UHotPointPackJoueur::JoueurAuVolant(V))
 	{
 		return Refus(TEXT("la voiture a deja un conducteur"));
 	}

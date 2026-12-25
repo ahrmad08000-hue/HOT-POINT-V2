@@ -129,6 +129,9 @@ public:
 	/** Essais et réglage du créateur : il reste `S` secondes menotté sur place (le minuteur est recalé) */
 	void ServeurDefinirResteSurPlace(float S);
 
+	/** 08.15 : personne ne le plaque pendant S secondes (sorti de force de sa voiture saisie) */
+	void ServeurProteger(float S);
+
 	/** Remet libre, sans protection (réapparition d'un personnage d'essai, essais) */
 	void ServeurLiberer();
 

@@ -837,7 +837,9 @@ void AHotPointPersonnage::AnnulerMaintien(FName Raison)
 
 bool AHotPointPersonnage::MonterDans(AHotPointVoiture* Voiture)
 {
-	if (!HasAuthority() || !IsValid(Voiture) || VoitureActuelle || Voiture->GetConducteur() || EstNeutralise())
+	// 08.15 : un joueur du pack au volant n'est pas dans GetConducteur, son contrôleur si ; moteur cassé ou voiture saisie : personne n'y monte
+	if (!HasAuthority() || !IsValid(Voiture) || VoitureActuelle || Voiture->GetConducteur() || Voiture->GetController() || Voiture->EstMoteurCasse()
+		|| Voiture->EstFermeeA(this) || EstNeutralise())
 	{
 		return false;
 	}

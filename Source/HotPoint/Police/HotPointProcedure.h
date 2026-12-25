@@ -36,6 +36,8 @@ public:
 	bool Sommer();
 	/** Serveur, chez le voleur : il vient d'être sommé (par un joueur ou un policier IA) */
 	void ServeurEtreSomme();
+	/** 08.15 (serveur) : sorti de force de sa voiture saisie : ce déplacement n'est pas une fuite */
+	void ServeurSortiDeForce() { if (!Recue.bFui && GetOwner()) { Recue.Ou = GetOwner()->GetActorLocation(); } }
 	/** Serveur : ce policier vient de toucher quelqu'un d'une balle ; rend la bavure notée, ou rien */
 	FName ServeurJugerTir(AActor* Victime);
 	void ServeurFouilleFaite(AActor* Menotte);

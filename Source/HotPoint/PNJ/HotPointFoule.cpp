@@ -23,6 +23,9 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
+#include "Police/HotPointPolice.h"
+#include "Police/HotPointPolicierIA.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "HotPoint.h"
@@ -393,6 +396,17 @@ void UHotPointFoule::MettreAJourJoueurs()
 	}
 	JoueursFictifs.RemoveAll([](const TWeakObjectPtr<APawn>& P) { return !P.IsValid(); });
 	JoueursConnus.Append(JoueursFictifs);
+	VoituresConnues = JoueursConnus.FilterByPredicate([](const TWeakObjectPtr<APawn>& P) { return P.IsValid() && !P->IsA<ACharacter>(); });
+	if (const UHotPointPolice* Police = UHotPointPolice::Get(this))
+	{
+		for (const AHotPointPolicierIA* Agent : Police->GetPoliciers())
+		{
+			if (Agent && Agent->GetVoiture())
+			{
+				VoituresConnues.Add(Agent->GetPawn());
+			}
+		}
+	}
 }
 
 bool UHotPointFoule::EstVu(const FVector& Position) const
@@ -1342,7 +1356,7 @@ void UHotPointFoule::VerifierChocsVoitures()
 	const FHotPointLigneFoule& F = HotPointPnjTables::Foule();
 	const double T = Heure();
 	TMap<TWeakObjectPtr<APawn>, FVector> Nouvelles;
-	for (const TWeakObjectPtr<APawn>& Faible : JoueursConnus)
+	for (const TWeakObjectPtr<APawn>& Faible : VoituresConnues)
 	{
 		APawn* Voiture = Faible.Get();
 		if (!Voiture || Voiture->IsA<ACharacter>())

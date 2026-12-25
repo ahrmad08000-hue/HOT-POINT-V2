@@ -52,6 +52,8 @@ struct FHotPointCircVoie
 	bool bRaccord = false;
 	/** Raccord : 0 tout droit, 1 à droite, -1 à gauche */
 	int32 Virage = 0;
+	/** Raccord : de combien son milieu sort de la chaussée du plan [cm] (0 : jamais ; 08.15, la police ne passe pas par les pires) */
+	float HorsChaussee = 0.f;
 	TArray<int32> Suivantes;
 	TArray<int32> Precedentes;
 	/** Raccords : les autres raccords du même carrefour en conflit avec celui-ci */

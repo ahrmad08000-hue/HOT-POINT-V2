@@ -1463,6 +1463,57 @@ bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
 	return false;
 }
 
+void UHotPointInterfaceJeu::LireSaisie(const APlayerController* PC, const AActor* Voiture, const APawn* Pion)
+{
+	const UWorld* Monde = PC ? PC->GetWorld() : nullptr;
+	const AHotPointEtatJoueur* Moi = PC ? Cast<AHotPointEtatJoueur>(PC->PlayerState) : nullptr;
+	if (!Monde || !Moi)
+	{
+		return;
+	}
+	const double T = Monde->GetTimeSeconds();
+	const AHotPointVoiture* Mienne = Cast<AHotPointVoiture>(Voiture);
+	if (const AHotPointVoiture* V = VoitureConduite.Get(); V && V->EstSaisie() && T - VoitureConduiteLe < 3.0 && Moi->GetEquipe() != EHotPointEquipe::Police)
+	{
+		// la police l'a sorti de sa voiture : dit avant tout le reste, une fois
+		VoitureConduite.Reset();
+		FHotPointMessageEcran Mot;
+		Mot.Cle = TEXT("VOITURE_SAISIE");
+		Mot.Cartouche = TEXT("VOITURE SAISIE");
+		Mot.Texte = TEXT("COURS !");
+		Mot.Couleur = Couleur(0xC8, 0x1E, 0x1E);
+		Mot.DureeS = 3.f;
+		Mot.Priorite = 4;
+		Regles.Annoncer(MoveTemp(Mot));
+	}
+	if (Mienne && !Mienne->EstSaisie())
+	{
+		VoitureConduite = Mienne;
+		VoitureConduiteLe = T;
+	}
+	if (Moi->GetEquipe() != EHotPointEquipe::Police)
+	{
+		// (0,5 s de marge : un feu rouge à côté d'une patrouille ne fait pas clignoter l'écran)
+		if (Mienne && !Mienne->EstSaisie() && Mienne->GetSaisie01() > 0.1f)
+		{
+			Etat.Invite = TEXT("ON TE COINCE : REPARS !");
+			Etat.InviteAvancee = Mienne->GetSaisie01();
+		}
+		return;
+	}
+	// un policier : la voiture que lui (ou un collègue) tient, tout près de lui
+	const FVector Ici = (Mienne ? static_cast<const AActor*>(Mienne) : Pion)->GetActorLocation();
+	for (TActorIterator<AHotPointVoiture> It(Monde); It; ++It)
+	{
+		if (*It != Mienne && !It->EstSaisie() && It->GetSaisie01() > 0.1f && FVector::Dist(It->GetActorLocation(), Ici) < 1500.0)
+		{
+			Etat.Invite = TEXT("TU LE COINCES");
+			Etat.InviteAvancee = It->GetSaisie01();
+			return;
+		}
+	}
+}
+
 void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 {
 	const ULocalPlayer* Joueur = GetLocalPlayer();
@@ -1519,6 +1570,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	{
 		SuivreLesTirs(PC, Pion, DeltaTime);
 	}
+	LireSaisie(PC, Voiture, Pion);
 
 	// cap de la vue et du personnage : 0 = nord (axe X du monde), 90 = est
 	Etat.Cap = FRotator::ClampAxis(PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraRotation().Yaw : PC->GetControlRotation().Yaw);

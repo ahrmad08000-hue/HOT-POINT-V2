@@ -210,6 +210,11 @@ private:
 
 	/** L'état de joueur d'un personnage, d'un contrôleur ou de l'état lui-même (nul sinon) */
 	static APlayerState* EtatDe(const AActor* Acteur);
+	/** 08.15 : la même personne, à pied ou au volant : son état de joueur (l'acteur lui-même s'il n'en a pas), et son corps du moment */
+	static const AActor* Sujet(const AActor* Acteur);
+	static AActor* CorpsDe(AActor* Sujet);
+	/** 08.15 : les voitures de la poursuite : une à la fois, par la route, sur les places des policiers voulus */
+	void AvancerVoitures(float DeltaS, int32 Voulus);
 
 	/** Les jetons dont l'agent ou la cible a disparu, ou gardés trop longtemps, sont rendus */
 	void NettoyerJetons();
@@ -285,6 +290,7 @@ private:
 
 	/** Temps depuis la dernière apparition [s] (commence « prêt » : le premier arrive tout de suite) */
 	float DepuisApparitionS = 1.0e6f;
+	float DepuisVoitureS = 1.0e6f;
 	/** Temps depuis qu'il y a plus de policiers que voulu (retrait après `retrait_s`) */
 	float ExcedentDepuisS = 0.f;
 	/** Tour de rôle des zones entre les policiers */

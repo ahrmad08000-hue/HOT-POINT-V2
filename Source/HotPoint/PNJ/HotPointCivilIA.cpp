@@ -1203,7 +1203,7 @@ void AHotPointCivilIA::VerifierVoitures()
 		return;
 	}
 	const FHotPointLigneFoule& F = HotPointPnjTables::Foule();
-	for (const TWeakObjectPtr<APawn>& Faible : Foule->Joueurs())
+	for (const TWeakObjectPtr<APawn>& Faible : Foule->Voitures())
 	{
 		const APawn* Voiture = Faible.Get();
 		if (!Voiture || Voiture->IsA<ACharacter>())

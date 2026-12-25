@@ -11,7 +11,9 @@
 #include "PNJ/HotPointCivil.h"
 #include "PNJ/HotPointFoule.h"
 #include "Player/HotPointActeur.h"
+#include "Police/Voiture/HotPointPoliceVoitures.h"
 #include "Sens/HotPointSens.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Weapons/HotPointSante.h"
 #include "HotPoint.h"
 #include "CollisionQueryParams.h"
@@ -78,6 +80,11 @@ void AHotPointPolicierIA::OnPossess(APawn* Pion)
 		Sante->OnTouche.RemoveAll(this);
 		Sante->OnTouche.AddUObject(this, &AHotPointPolicierIA::SurTouche);
 	}
+	// 08.15 : changer de corps (monter, descendre) a effacé son regard ; il ne revenait qu'au prochain changement d'état
+	if (Cible.IsValid() && (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu))
+	{
+		SetFocus(Cible.Get(), EAIFocusPriority::Gameplay);
+	}
 }
 
 void AHotPointPolicierIA::DefinirForce(EHotPointForce NouvelleForce, const FHotPointLigneForce& LigneDeLaForce)
@@ -135,7 +142,7 @@ void AHotPointPolicierIA::AppliquerVitesse()
 void AHotPointPolicierIA::EndPlay(const EEndPlayReason::Type Raison)
 {
 	QuitterCombat();
-	if (Etat == EHotPointEtatPolicier::Vu && Cible.IsValid())
+	if (Etat == EHotPointEtatPolicier::Vu)
 	{
 		SignalerVu(false);
 	}
@@ -148,14 +155,21 @@ void AHotPointPolicierIA::EndPlay(const EEndPlayReason::Type Raison)
 
 void AHotPointPolicierIA::Retirer()
 {
-	if (Etat == EHotPointEtatPolicier::Vu && Cible.IsValid())
+	if (Etat == EHotPointEtatPolicier::Vu)
 	{
 		SignalerVu(false);
 		Etat = EHotPointEtatPolicier::Arrivee;
 	}
 	Cible.Reset();
+	CibleEtat.Reset();
 	Jauge = 0.f;
 	StopMovement();
+	// 08.15 : au volant, son pion est la voiture : il en sort d'abord (sinon elle disparaîtrait et son corps resterait) ; elle est rendue
+	// au sous-système des voitures, qui la retire hors de vue
+	if (GetVoiture())
+	{
+		DescendreDeVoiture(true);
+	}
 	APawn* Pion = GetPawn();
 	UnPossess();
 	if (Pion)
@@ -207,18 +221,33 @@ void AHotPointPolicierIA::Tick(float DeltaTime)
 	Super::Tick(DeltaTime); // le regard (rotation de contrôle) : vers la cible fixée, sinon dans le sens de la marche
 	if (GetPawn() && HasAuthority())
 	{
+		SansPionS = 0.f;
 		Avancer(DeltaTime);
+	}
+	else if (HasAuthority() && (SansPionS += DeltaTime) > 3.f)
+	{
+		// 08.15 : sa voiture (ou son corps) a été détruite sous lui : il tiendrait une place de police pour rien
+		SansPionS = 0.f;
+		if (UHotPointPolice* Police = Central())
+		{
+			Police->RetirerPolicier(this);
+		}
 	}
 }
 
 void AHotPointPolicierIA::Avancer(float DeltaS)
 {
+	if (GetVoiture())
+	{
+		AvancerAuVolant(DeltaS);
+		return;
+	}
 	if (!bVitesseAppliquee)
 	{
 		AppliquerVitesse();
 	}
 	Voir(DeltaS);
-	if (Secourir(DeltaS))
+	if (Secourir(DeltaS) || RejoindreVoiture(DeltaS))
 	{
 		return;
 	}
@@ -287,7 +316,13 @@ void AHotPointPolicierIA::SignalerVu(bool bVu)
 {
 	if (UHotPointPolice* Police = Central())
 	{
-		Police->SignalerVu(Cible.Get(), this, bVu);
+		// 08.15 : « plus vu » se dit de celui qui avait été dit « vu », même s'il a changé de corps depuis
+		if (bVu)
+		{
+			AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Cible.Get());
+			SujetVu = E ? static_cast<AActor*>(E) : Cible.Get();
+		}
+		Police->SignalerVu(SujetVu.Get(), this, bVu);
 	}
 }
 
@@ -326,7 +361,21 @@ bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) cons
 	const FVector Centre = Pion->GetActorLocation();
 	const FVector Vers = Centre - Oeil;
 	DistanceCmOut = static_cast<float>(Vers.Size());
-	if (DistanceCmOut > Ligne.vue_distance_m * 100.f || DistanceCmOut < 1.f)
+	// 08.15 : au volant, il regarde devant sa voiture ; une VOITURE se voit de plus loin qu'un piéton, et ses rétroviseurs gardent celle
+	// qu'il suit
+	float PorteeM = Ligne.vue_distance_m;
+	float AngleDeg = Ligne.vue_angle_deg;
+	if (GetVoiture())
+	{
+		Regard = Moi->GetActorRotation();
+		AngleDeg = Ligne.voiture_vue_angle_deg;
+		PorteeM = Pion->IsA<AHotPointVoiture>() ? FMath::Max(PorteeM, Ligne.voiture_vue_distance_m) : PorteeM;
+		if (Pion == Cible.Get() && DistanceCmOut < FHotPointVolantPolice::RetroviseursCm)
+		{
+			AngleDeg = 360.f;
+		}
+	}
+	if (DistanceCmOut > PorteeM * 100.f || DistanceCmOut < 1.f)
 	{
 		return DistanceCmOut < 1.f; // collés : vu
 	}
@@ -335,7 +384,7 @@ bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) cons
 	const FVector RegardPlat = FVector(Regard.Vector().X, Regard.Vector().Y, 0.0).GetSafeNormal();
 	const FVector VersPlat = FVector(Vers.X, Vers.Y, 0.0).GetSafeNormal();
 	const double Cosinus = FVector::DotProduct(RegardPlat, VersPlat);
-	if (Cosinus < FMath::Cos(FMath::DegreesToRadians(static_cast<double>(Ligne.vue_angle_deg) * 0.5)))
+	if (Cosinus < FMath::Cos(FMath::DegreesToRadians(static_cast<double>(AngleDeg) * 0.5)))
 	{
 		return false;
 	}
@@ -384,6 +433,7 @@ APawn* AHotPointPolicierIA::ChoisirCible(float& DistanceCmOut) const
 void AHotPointPolicierIA::Voir(float DeltaS)
 {
 	// la cible du moment, tant qu'elle est visible ; sinon, jauge à zéro, la plus proche des visibles
+	SuivreSujet();
 	float Distance = 0.f;
 	bool bVisible = false;
 	if (APawn* Actuelle = Cast<APawn>(Cible.Get()))
@@ -394,6 +444,19 @@ void AHotPointPolicierIA::Voir(float DeltaS)
 	{
 		Cible = ChoisirCible(Distance);
 		bVisible = Cible.IsValid();
+		CibleEtat = AHotPointEtatJoueur::De(Cible.Get());
+		CibleAPiedLe = -1.0;
+		VoitureQuittee.Reset();
+	}
+	// 08.15 : où il l'a vue, et comment elle allait (la piste, quand il la perd)
+	bCibleVisible = bVisible;
+	if (bVisible)
+	{
+		const double T = GetWorld()->GetTimeSeconds();
+		DernierLieu = Cible->GetActorLocation();
+		DerniereVitesse = Cible->GetVelocity();
+		VuLe = T;
+		CibleAPiedLe = Cible->IsA<AHotPointVoiture>() ? -1.0 : (CibleAPiedLe < 0.0 ? T : CibleAPiedLe);
 	}
 
 	if (bVisible)
@@ -417,7 +480,7 @@ void AHotPointPolicierIA::Voir(float DeltaS)
 				S.Source = TEXT("VU_POLICIER_IA");
 				S.Suspect = AHotPointEtatJoueur::De(Vu) ? static_cast<APlayerState*>(AHotPointEtatJoueur::De(Vu)) : Vu->GetPlayerState();
 				S.Position = Vu->GetActorLocation();
-				S.bEnVoiture = Vu->GetVelocity().Size2D() > 1000.f;
+				S.bEnVoiture = Vu->IsA<AHotPointVoiture>();
 				S.Emetteur = this;
 				if (S.Suspect)
 				{
@@ -540,7 +603,10 @@ bool AHotPointPolicierIA::AllerVoir(const FVector& Lieu, float DureeS)
 	{
 		return false;
 	}
-	StopMovement();
+	if (!GetVoiture())
+	{
+		StopMovement();
+	}
 	BruitLieu = Sol.Location;
 	BruitJusqua = GetWorld()->GetTimeSeconds() + DureeS;
 	bCherche = true;

@@ -30,6 +30,19 @@ struct FHotPointLigneDegatsVoiture
 	float TurboCoupePct = 10.f;
 	float EpaveS = 180.f;
 	float RetourPersonneM = 100.f;
+	/** 08.15, la saisie (Vehicles/Saisie/HotPointSaisie) : tenue à cette vitesse au plus, une voiture de police à cette distance (ou un
+	 *  policier debout à celle-là), pendant ce temps ; dégagée au-delà de cet écart */
+	float SaisieKmh = 5.f;
+	float SaisieDistanceM = 6.f;
+	float SaisiePietonM = 2.f;
+	float SaisieS = 5.f;
+	float SaisieEcartM = 4.f;
+	/** Descendre après ce temps tenu, c'est la perdre ; sans conducteur, le compte est gardé ce temps */
+	float SaisieDescenteS = 2.5f;
+	float SaisieMemoireS = 10.f;
+	/** Fermée à tous pendant ce temps, puis elle disparaît ; le voleur sorti ne peut être plaqué pendant ce temps */
+	float SaisieFermeeS = 60.f;
+	float SaisieProtectionS = 2.f;
 };
 
 /** Ce que le serveur sait d'un choc (règle pure) */

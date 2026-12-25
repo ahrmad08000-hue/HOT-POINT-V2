@@ -8,6 +8,8 @@
 #include "PhysicsReplicationInterface.h"
 #include "CoreGlobals.h"
 #include "Player/HotPointPersonnage.h"
+#include "Police/HotPointPolice.h"
+#include "Police/HotPointPolicierIA.h"
 #include "Core/HotPointEvenements.h"
 #include "HotPoint.h"
 #include "DVKDriftScoreComponent.h"
@@ -1209,6 +1211,8 @@ void AHotPointVoiture::UnPossessed()
 {
 	Super::UnPossessed();
 	// personne au volant : plus d'accélérateur ; à l'arrêt ou presque, le frein à main est serré ; sinon elle continue sur sa lancée
+	// (08.15 : le policier IA descendu, elle n'est plus pilotée : sirène et moteur s'éteignent)
+	RendreLeClavier();
 	Entrees = FHotPointEntreesVoiture();
 	Entrees.bFreinMain = GetVitesseSolKmh() < 20.f;
 	// T02t : plus de touches datées, le pas reprend Entrees
@@ -1419,6 +1423,7 @@ void AHotPointVoiture::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AHotPointVoiture, bGaree);
 	DOREPLIFETIME(AHotPointVoiture, bDepartFerme);
 	DOREPLIFETIME(AHotPointVoiture, Conducteur);
+	DOREPLIFETIME(AHotPointVoiture, Saisie);
 	DOREPLIFETIME(AHotPointVoiture, NomVoiture);
 	DOREPLIFETIME(AHotPointVoiture, Tableau);
 	DOREPLIFETIME(AHotPointVoiture, ModeConduite);
@@ -1672,6 +1677,38 @@ void AHotPointVoiture::RecevoirBalle(float PartDeViePct, AActor* Tireur, const F
 	if (UHotPointDegatsVoiture* D = UHotPointDegatsVoiture::De(this))
 	{
 		D->ServeurBalle(PartDeViePct, Tireur, Impact.ImpactNormal);
+	}
+	// 08.15 : tirer sur la voiture d'un policier IA, c'est l'attaquer (posture, renfort)
+	if (AHotPointPolicierIA* Agent = Cast<AHotPointPolicierIA>(GetController()))
+	{
+		if (UHotPointPolice* Police = UHotPointPolice::Get(this))
+		{
+			Police->SurAgentTouche(Agent, Tireur);
+		}
+	}
+}
+
+bool AHotPointVoiture::EstFermeeA(const AActor* Acteur) const
+{
+	if (!EstSaisie())
+	{
+		return false;
+	}
+	const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(Acteur);
+	return !(EstPolice() && E && E->GetEquipe() == EHotPointEquipe::Police);
+}
+
+void AHotPointVoiture::ServeurDefinirSaisie(uint8 Valeur)
+{
+	if (HasAuthority() && Saisie != Valeur)
+	{
+		Saisie = Valeur;
+		if (Valeur == 0 || Valeur == 255)
+		{
+			// voiture vide endormie : l'état part quand même
+			FlushNetDormancy();
+			ForceNetUpdate();
+		}
 	}
 }
 
@@ -2670,7 +2707,8 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 		}
 		const double Deceleration = (VitesseAvancePrecedente - VitesseAvance) / Delta;
 		FreinTenuS = (Deceleration > 250.0 && FMath::Abs(VitesseAvance) > 200.0) ? 0.3f : FMath::Max(0.f, FreinTenuS - Delta);
-		const bool bEnMarche = !bMoteurCasse && (Conducteur || GetController() || bPiloteAuto);
+		// (Tableau.bMoteur : chez un invité, ni le contrôleur ni le corps caché d'un policier IA n'existent)
+		const bool bEnMarche = !bMoteurCasse && (Conducteur || GetController() || bPiloteAuto || Tableau.bMoteur);
 		Visuel3D->DefinirPhares(bNuitVue && bEnMarche, FreinTenuS > 0.f);
 		EclairerRoute(bNuitVue && bEnMarche, FreinTenuS > 0.f);
 		Visuel3D->DefinirFeux(GyropharesVoulus(), false);

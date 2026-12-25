@@ -1,0 +1,68 @@
+// 08.15 (fiche TASKS/T0815-police-voiture.md) : ce qu'un policier IA retient quand il conduit : ce qu'il a décidé, son pilote, son chemin.
+// Le comportement est dans Police/HotPointPolicierIAVoiture.cpp ; les chiffres, dans Data/Police.csv (voiture_*) et Data/PiloteIA.csv.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Police/Voiture/HotPointRoutesPolice.h"
+#include "Vehicles/Poursuite/HotPointPiloteIA.h"
+
+/** Ce que fait un policier IA au volant */
+enum class EHotPointConduitePolice : uint8
+{
+	/** Rien à faire : arrêté */
+	Attente,
+	/** Il fouille la zone de recherche, sirène éteinte */
+	Patrouille,
+	/** Il va dans la zone, sirène allumée */
+	VersZone,
+	/** Il va voir un bruit, ou porter renfort */
+	VersBruit,
+	/** Perdu de vue : il va où le recherché allait */
+	Piste,
+	/** Le recherché est au volant : il le poursuit */
+	Poursuite,
+	/** Le recherché est à pied : il s'en approche en voiture */
+	VersPieton,
+	/** Il s'arrête et descend */
+	Descente
+};
+
+struct FHotPointVolantPolice
+{
+	/** Le recherché qu'il suit reste vu tout autour de lui en deçà de cette distance [cm] (rétroviseurs) */
+	static constexpr float RetroviseursCm = 2500.f;
+
+	FHotPointPiloteIA Pilote;
+	EHotPointConduitePolice Conduite = EHotPointConduitePolice::Attente;
+	/** Son conducteur : palier 2 à 4, place dans la poursuite */
+	int32 Palier = 2;
+	int32 Rang = 0;
+	bool bPret = false;
+
+	/** Le point de patrouille en cours et l'heure où il en prend un autre [s] */
+	FVector But = FVector::ZeroVector;
+	bool bBut = false;
+	double ButJusqua = 0.0;
+	/** La hauteur du but, pour trouver la voie (un pont passe au-dessus d'une rue) */
+	float ButZ = 0.f;
+	double Decision = 0.0;
+	double DescenteLe = 0.0;
+
+	/** L'évitement : la trajectoire décalée [m, à droite], la vitesse permise par l'obstacle [km/h], la place libre devant [m] */
+	double Evitement = 0.0;
+	float DecalageM = 0.f;
+	float VitesseObstacleKmh = 500.f;
+	float LibreM = 0.f;
+	/** « Droit sur elle » : le dernier jugement, gardé un dixième de seconde */
+	double LigneLe = -1.0;
+	bool bLigneLibre = false;
+
+	/** Le chemin des voies en cours, avec ses hauteurs */
+	FHotPointCheminRoute Chemin;
+	double Sirene = 0.0;
+	bool bSirene = false;
+	FRandomStream Hasard;
+
+	static const TCHAR* Nom(EHotPointConduitePolice C);
+};

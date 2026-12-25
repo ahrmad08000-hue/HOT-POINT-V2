@@ -52,6 +52,15 @@ const FHotPointLigneDegatsVoiture& UHotPointDegatsVoiture::Ligne()
 			L.TurboCoupePct = HotPointUI::Nombre(C, TEXT("turbo_coupe_pct"), L.TurboCoupePct);
 			L.EpaveS = HotPointUI::Nombre(C, TEXT("epave_s"), L.EpaveS);
 			L.RetourPersonneM = HotPointUI::Nombre(C, TEXT("retour_personne_m"), L.RetourPersonneM);
+			L.SaisieKmh = HotPointUI::Nombre(C, TEXT("saisie_kmh"), L.SaisieKmh);
+			L.SaisieDistanceM = HotPointUI::Nombre(C, TEXT("saisie_distance_m"), L.SaisieDistanceM);
+			L.SaisiePietonM = HotPointUI::Nombre(C, TEXT("saisie_pieton_m"), L.SaisiePietonM);
+			L.SaisieS = HotPointUI::Nombre(C, TEXT("saisie_s"), L.SaisieS);
+			L.SaisieEcartM = HotPointUI::Nombre(C, TEXT("saisie_ecart_m"), L.SaisieEcartM);
+			L.SaisieDescenteS = HotPointUI::Nombre(C, TEXT("saisie_descente_s"), L.SaisieDescenteS);
+			L.SaisieMemoireS = HotPointUI::Nombre(C, TEXT("saisie_memoire_s"), L.SaisieMemoireS);
+			L.SaisieFermeeS = HotPointUI::Nombre(C, TEXT("saisie_fermee_s"), L.SaisieFermeeS);
+			L.SaisieProtectionS = HotPointUI::Nombre(C, TEXT("saisie_protection_s"), L.SaisieProtectionS);
 		}
 		if (Csv.Num() == 0)
 		{
@@ -192,7 +201,10 @@ void UHotPointDegatsVoiture::ServeurChoc(AActor* Autre, float VitesseKmh, const 
 	Cas.VitesseKmh = VitesseKmh;
 	Cas.bPolice = V->EstPolice();
 	Cas.bAutreCirculation = Autre && Autre->IsA<AHotPointVoitureCirculation>();
-	Cas.bAutrePoliceConduite = AutreVoiture && AutreVoiture->EstPolice() && (AutreVoiture->GetController() || AutreVoiture->GetConducteur());
+	// (08.15 : un policier au volant ; une voiture de police volée percute comme une autre)
+	const AHotPointEtatJoueur* AuVolant = AutreVoiture && AutreVoiture->EstPolice() ? AHotPointEtatJoueur::De(AutreVoiture->GetConducteur() ? static_cast<const AActor*>(AutreVoiture->GetConducteur()) : AutreVoiture) : nullptr;
+	Cas.bAutrePoliceConduite = AutreVoiture && AutreVoiture->EstPolice() && (AutreVoiture->GetController() || AutreVoiture->GetConducteur())
+		&& (!AuVolant || AuVolant->GetEquipe() != EHotPointEquipe::Bandit);
 	Cas.Conducteur = EtatConducteur(V);
 	const float Points = PointsDuChoc(Cas, Ligne());
 	if (Points <= 0.f)
