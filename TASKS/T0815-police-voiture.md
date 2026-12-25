@@ -71,7 +71,7 @@ Sources lues :
 3. `Vehicles/Saisie/HotPointSaisie.*` : la saisie ; `saisie_*` dans `DegatsVoitures.csv` ; état répliqué sur la voiture ; barre à l'écran.
 4. Essais du (e), puis relecture du code, captures, réunion à `agent/claude/TM3-ville-neuve`.
 
-**Corrections décidées après la critique** (deux relecteurs ; rapports entiers dans `Saved/Claude/T0815/critique_1.md` et `critique_2.md`, cartes du code dans `rapport_*.md`, hors Git) :
+**Corrections décidées après la critique** (trois relecteurs ; rapports entiers dans `Saved/Claude/T0815/critique_1.md` à `critique_3.md`, cartes du code dans `rapport_*.md`, hors Git) :
 - `MonterDans` peut éjecter un joueur du volant : refuser si `GetController()`, `HotPointActeur::Conducteur`, moteur cassé ou voiture saisie.
 - `Retirer()` détruirait la voiture et laisserait un corps fantôme : faire descendre d'abord. Agent sans pion : à retirer dans `Nettoyer`.
 - Au volant, `Avancer` ne fait que voir et conduire (sinon : la voiture plaque, se tourne sur place, secourt). `ArrEstAPied` doit exiger un `ACharacter`.
@@ -86,6 +86,13 @@ Sources lues :
 - **Descente** : voleur à pied depuis 1,5 s et à plus de 5 m de sa voiture. **Débutant** (niveau 4 ou moins) : conducteur un palier plus doux, une voiture de moins, une au minimum.
 - `GAME_DESIGN.md` §3 (« menotté sur place ») se corrige d'après §10 (« pas arrêté, il sort »).
 
-**Pas reçu** : le rapport sur la géométrie des rues (voitures garées et largeur des voies, dans les deux villes). À refaire avant de régler l'évitement : déjà mesuré, les 676 voitures garées sont à 0,8 m du milieu de la voie de droite des rues et avenues.
+**Géométrie des rues, calculée dans les deux villes** (`Saved/Claude/T0815/critique_3.md`, scripts à côté ; physique simplifiée, à confirmer dans Unreal). **À corriger d'abord dans `HotPointRoutesPolice`** :
+- Le (d) 1 est faux tel quel : les virages à droite ne partent que de la voie de droite. Garder la voie de droite permise, seulement pénalisée, et rouler 1,60 m à gauche de son milieu en RUE et AVENUE (0,75 m en QUAI_HAUT) ; les voies 1 et 2 sont toutes libres.
+- Pas de changement de voie sur une voie de moins de 30 m.
+- Virages à droite : rayon médian 3,4 m pour 3,7 m possibles. `anticipation_s` 0,5 et `anticipation_min_m` 5 (déjà mis dans `PiloteIA.csv`) évitent le trottoir des petites rues de la nouvelle ville.
+- Demi-tour en route, pas seulement au départ : sans lui, un voleur qui se retourne gagne 500 m. À moins de 35 km/h ; en trois temps dans les PETITE_RUE ; en BOULEVARD, aux ouvertures seulement.
+- Écarter les raccords qui sortent de la chaussée (42 ; 4 passent dans un immeuble). La ville reste reliée si l'on peut changer de voie.
+- Descendre aussi quand la voiture est au point du réseau le plus proche d'un voleur hors des rues (ruelles : 55 % sont à plus de 20 m d'une voie).
+- Défaut ancien, à part : les voitures civiles de la voie de droite traversent les voitures garées (`HotPointCirculationSousSysteme.cpp:598`).
 
 **La copie de travail** `D:\Hot Point\HorsProjet\AtelierPolice` : vrai `git worktree` ; ses packs sont des **liens** vers le vrai projet. Ne jamais l'effacer d'un bloc (`rmdir` de chaque lien d'abord), ne jamais y enregistrer un asset de pack. Compiler : `Saved/Claude/T0815/compiler.ps1 -Actions 4` (rangé hors Git). Enregistrer : `git add` et `git commit` dans la copie (`Tools/enregistrer.py` refuse cette branche).
