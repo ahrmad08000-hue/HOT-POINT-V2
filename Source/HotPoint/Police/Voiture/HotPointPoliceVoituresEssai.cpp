@@ -59,6 +59,10 @@ namespace HotPointPoliceVoitureEssai
 			FString Raison;
 			UE_LOG(LogHotPoint, Display, TEXT("T0815 VILLE : au volant %d %s"), Conduite && Conduite->Monter(E->Voiture.Get(), &Raison) ? 1 : 0, *Raison);
 		}
+		if (T >= E->Journal && FHotPointVolantPolice::CoutNb > 0)
+		{
+			UE_LOG(LogHotPoint, Display, TEXT("T0815 VILLE : coût d'un policier au volant : %.3f ms par image"), FHotPointVolantPolice::CoutS / FHotPointVolantPolice::CoutNb * 1000.0);
+		}
 		static const float Chaleurs[] = { 0.f, 20.f, 40.f, 65.f, 90.f };
 		if (T >= E->Journal && Etat && E->bMonte)
 		{

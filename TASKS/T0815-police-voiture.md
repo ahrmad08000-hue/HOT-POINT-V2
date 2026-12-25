@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Statut | **en construction, arrêtée le 25/12 vers 1 h 50 pour éteindre le PC : reprendre au (f)** |
+| Statut | **construite et essayée par la machine le 25/12 ; attend la note du créateur** (sous 14/20 : `HotPoint.Police.Voitures 0`, la police reste à pied) |
 | Agent | Claude, copie à part `D:\Hot Point\HorsProjet\AtelierPolice` |
 | Branche | `agent/claude/T0815-police-voiture` |
 | Règle | `GAME_DESIGN.md` §3 « Police IA en voiture », §10 « Voiture saisie » ; `PRODUCTION-AAA/08` B8, B9, 15a à 15c |
@@ -33,7 +33,7 @@ Skills utilisés :
 | Perdu de vue : il va où la voiture allait, puis fouille la zone à 45 km/h, sirène éteinte | 6 s | `voiture_*` |
 | Le voleur à pied : il s'arrête, descend et le poursuit à pied ; il reprend sa voiture si le voleur repart | 20 m ; 40 m | `voiture_descente_m`, `voiture_remonter_m` |
 | Coincée 8 s | hors de vue : retirée ; en vue : l'agent continue à pied | `voiture_bloquee_retrait_s` |
-| **Saisie** : recherché au volant sous 5 km/h, voiture de police conduite (joueur ou IA) à moins de 6 m | 5 s ; repartir remet à zéro ; occupants sortis du côté libre ; la voiture reste fermée 60 s puis disparaît | `DegatsVoitures.csv` `saisie_*` |
+| **Saisie** : recherché au volant sous 5 km/h, voiture de police conduite (joueur ou IA) à moins de 6 m, ou policier debout à 2 m | 5 s ; au-dessus de 5 km/h la barre redescend, zéro après 4 m à cette allure ; il sort du côté libre, 2 s sans être plaqué ; la voiture reste fermée 60 s puis disparaît | `DegatsVoitures.csv` `saisie_*` |
 
 ## (c) Trois questions
 
@@ -79,6 +79,23 @@ Sources lues :
 - les voitures civiles de la voie de droite traversent les voitures garées (`HotPointCirculationSousSysteme.cpp:598`), défaut ancien ;
 - `DT_Police` (jeu livré) à refaire depuis `Police.csv` au prochain passage dans l'éditeur.
 
-PREUVES_ICI
+**Preuves** :
+
+| Essai | Résultat |
+|---|---|
+| `T0815.Routes` | 400 chemins sur 400, sans saut ni retour en arrière, 0,06 à 0,13 ms chacun |
+| `T0815.Regle` | coup de gaz, poussée à 3 km/h, vue coupée, descente à moitié : comme écrit |
+| `T0815.Poursuite` (10 tirages) | voleur à 80 km/h rattrapé en 14 à 69 s, saisi 6 à 8 s après l'arrêt ; l'agent descend, puis reprend sa voiture. Un tirage manqué avant correction (demi-tour lancé à 100 km/h) |
+| `T0815.Obstacles` | 3 voitures, 75 s, 240 garées, 31 barrages, 26 agents dans la rue : personne de renversé, 0 à 2 petits chocs (26 km/h au plus) |
+| `T0815.ServeurDedie` (100 ms, 1 %) | barre chez le voleur jusqu'à 99 %, éjection, voiture fermée au tricheur, sirène éteinte à la descente |
+| Vraie ville, sans fenêtre | 11 poursuites (paliers 3 et 4, 70 à 95 km/h) : arrivée à 117-269 m hors de vue, saisie dans 10 sur 11 (la 11e : zone jamais remise à jour par l'essai) |
+| Images du vrai lanceur | regardées : gyrophares, « ON TE COINCE : REPARS ! », « VOITURE SAISIE : COURS ! » |
+| Coût du serveur | 0,02 ms par voiture en ville d'essai, 0,09 ms dans la vraie ville |
+| Voisins | T02h, T02p, T04, T07a, T07b, T07s, T08a, T08c, T14, T31, T36, T37, T60, T86, T91, TM2, TM4, L02, L03, TR1, Revue verts |
+
+- `T08a.SoinsReseau` compte des à-coups réseau en temps réel : rouge deux fois avec trois Unreal ensemble, vert trois fois sur trois lancé seul.
+- Future ville (plan D, `-T0815Data=`) : 399 chemins sur 400. Un raccord fait demi-tour sur place vers (39 ; 196) : défaut du plan, signalé à la session de la ville.
+
+**Pas vérifié** : la sensation (note du créateur), 14 joueurs réels, le son de la sirène à l'oreille.
 
 **La copie de travail** `D:\Hot Point\HorsProjet\AtelierPolice` : vrai `git worktree` ; ses packs sont des **liens** vers le vrai projet. Ne jamais l'effacer d'un bloc (`rmdir` de chaque lien d'abord), ne jamais y enregistrer un asset de pack. Compiler : `Saved/Claude/T0815/compiler.ps1 -Actions 4` ; essais : `essai.ps1` à côté (hors Git). Enregistrer : `git add` et `git commit` dans la copie (`Tools/enregistrer.py` refuse cette branche).

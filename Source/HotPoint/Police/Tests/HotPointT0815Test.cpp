@@ -1,5 +1,5 @@
 // 08.15 : la police IA en voiture (fiche TASKS/T0815-police-voiture.md).
-//   Routes      : les chemins par les voies de la vraie ville (sans monde) ; -T0815Graphe=<fichier> : un autre plan
+//   Routes      : les chemins par les voies de la vraie ville (sans monde) ; -T0815Data=<dossier> : une autre ville
 //   Regle       : le compte de la saisie (sans monde)
 //   Poursuite   : une petite ville plate avec des immeubles, un voleur au volant : la voiture arrive cachée, le rattrape, le saisit ;
 //                 l'agent descend, puis reprend sa voiture quand il repart
@@ -500,6 +500,8 @@ namespace HotPointT0815
 					for (const auto& P : Pietons) { Debout += P.Key.IsValid() && FVector::Dist2D(P.Key->GetActorLocation(), P.Value) < 100.0 ? 1 : 0; }
 					Voir(Debout == Pietons.Num(), FString::Printf(TEXT("aucun agent à pied renversé (%d sur %d à leur place)"), Debout, Pietons.Num()));
 				}
+				Cout = FHotPointVolantPolice::CoutS / FMath::Max<int64>(FHotPointVolantPolice::CoutNb, 1) * 1000.0;
+				Voir(Cout < 0.25, FString::Printf(TEXT("%.3f ms par image et par voiture pour le serveur"), Cout));
 				Voir(Chocs <= 3 && Pire < 40.f, FString::Printf(TEXT("%d chocs, le pire à %.0f km/h"), Chocs, Pire));
 				return true;
 			default:
@@ -511,6 +513,7 @@ namespace HotPointT0815
 		TArray<FVector> Lieux;
 		TArray<double> Metres;
 		float KmhMax[3] = { 0.f, 0.f, 0.f };
+		double Cout = 0.0;
 		int32 Chocs = 0;
 		float Pire = 0.f;
 	};
@@ -685,11 +688,11 @@ bool FHotPointT0815Routes::RunTest(const FString&)
 	FHotPointCircDonnees Donnees;
 	FString Erreur;
 	FHotPointCirculationReseau R;
-	const FString Dossier = HotPointTM4Outils::DossierData();
-	FString Autre, Json;
+	// -T0815Data=<dossier Data d'une autre ville> : ses rues et sa table des routes
+	FString Dossier = HotPointTM4Outils::DossierData();
+	FParse::Value(FCommandLine::Get(), TEXT("T0815Data="), Dossier);
 	if (!TestTrue(TEXT("données"), Donnees.Charger(Dossier, Erreur))) { return false; }
-	const bool bAutre = FParse::Value(FCommandLine::Get(), TEXT("T0815Graphe="), Autre);
-	const bool bLu = bAutre ? FFileHelper::LoadFileToString(Json, *Autre) && R.Construire(Json, Donnees, TArray<FVector>(), Erreur) : R.ConstruireDepuisDossier(Dossier, Donnees, Erreur);
+	const bool bLu = R.ConstruireDepuisDossier(Dossier, Donnees, Erreur);
 	if (!TestTrue(TEXT("la ville : ") + Erreur, bLu)) { return false; }
 
 	int32 Hors = 0;
@@ -783,6 +786,12 @@ bool FHotPointT0815Regle::RunTest(const FString&)
 		Jouer(C, 4.f, true, true, 0.f);
 		Jouer(C, 0.2f, true, true, 20.f, 450.0);
 		TestTrue(TEXT("sorti de plus de 4 m : dégagé"), C.TenueS <= 0.f);
+	}
+	{
+		FHotPointCompteSaisie C;
+		bool bPrise = false;
+		for (int32 I = 0; I < 51; ++I) { bPrise |= UHotPointSaisie::Compter(C, { true, true, 3.f, FVector(I * 8.3, 0.0, 0.0) }, 0.1f); }
+		TestTrue(TEXT("pousser la police à 3 km/h ne dégage pas : saisie en 5 s"), bPrise);
 	}
 	{
 		FHotPointCompteSaisie C;

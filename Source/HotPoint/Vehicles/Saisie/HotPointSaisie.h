@@ -3,8 +3,8 @@
 // Un voleur recherché au volant, à 5 km/h ou moins, avec contre lui une voiture de police conduite (joueur ou IA, à 6 m) ou un policier
 // debout (à 2 m de la caisse), sans rien entre eux : une barre monte. Pleine (5 s), il est sorti du côté libre et sa voiture est fermée à
 // tous, puis disparaît. Il n'est pas arrêté : il court.
-//   - Un coup de gaz ne suffit pas : au-dessus de 5 km/h la barre redescend aussi vite ; elle retombe à zéro quand la voiture s'est
-//     éloignée de 4 m de là où on la tenait, ou que plus aucun policier n'est contre elle.
+//   - Un coup de gaz ne suffit pas : au-dessus de 5 km/h la barre redescend aussi vite ; elle retombe à zéro quand la voiture a fait 4 m
+//     à cette allure, ou que plus aucun policier n'est contre elle. Pousser la voiture de police au pas ne dégage pas.
 //   - Le compte appartient à la voiture : descendre et remonter ne l'efface pas (10 s) ; en descendre barre à moitié pleine, c'est la perdre.
 //   - Une voiture de police volée n'est pas détruite : la police la reprend.
 // Chiffres : Data/DegatsVoitures.csv (saisie_*). L'état affiché est répliqué par la voiture (AHotPointVoiture::GetSaisie01).

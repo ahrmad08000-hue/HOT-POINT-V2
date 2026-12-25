@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "HotPoint.h"
+#include "Misc/ScopeExit.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "Player/HotPointActeur.h"
 #include "Player/HotPointPersonnage.h"
@@ -93,6 +94,9 @@ namespace HotPointVolantForme
 		return Z;
 	}
 }
+
+double FHotPointVolantPolice::CoutS = 0.0;
+int64 FHotPointVolantPolice::CoutNb = 0;
 
 const TCHAR* FHotPointVolantPolice::Nom(EHotPointConduitePolice C)
 {
@@ -371,6 +375,12 @@ void AHotPointPolicierIA::AvancerAuVolant(float DeltaS)
 	using namespace HotPointVolantForme;
 	AHotPointVoiture* V = GetVoiture();
 	const double T = GetWorld()->GetTimeSeconds();
+	const double DebutCout = FPlatformTime::Seconds();
+	ON_SCOPE_EXIT
+	{
+		FHotPointVolantPolice::CoutS += FPlatformTime::Seconds() - DebutCout;
+		++FHotPointVolantPolice::CoutNb;
+	};
 	if (!Volant.bPret)
 	{
 		PreparerPilote();

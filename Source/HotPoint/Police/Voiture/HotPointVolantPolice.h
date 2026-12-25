@@ -68,4 +68,7 @@ struct FHotPointVolantPolice
 	FRandomStream Hasard;
 
 	static const TCHAR* Nom(EHotPointConduitePolice C);
+	/** Temps de calcul de tous les policiers au volant depuis le début [s], et nombre d'images (mesure du serveur) */
+	static double CoutS;
+	static int64 CoutNb;
 };

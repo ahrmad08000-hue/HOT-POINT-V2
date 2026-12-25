@@ -54,8 +54,9 @@ void AHotPointControleurJoueur::Tick(float Delta)
 			return;
 		}
 	}
-	else if (const AHotPointVoiture* Auto = Cast<AHotPointVoiture>(GetPawn()); Auto && Auto->GetVitesseSolKmh() < 12.f)
+	else if (const AHotPointVoiture* Auto = Cast<AHotPointVoiture>(GetPawn()); Auto && Auto->GetVitesseSolKmh() < 12.f && Auto->GetSaisie01() <= 0.1f)
 	{
+		// (08.15 : coincé par la police, la barre de la saisie prend cette place)
 		MessageInteraction->Afficher(FText::FromString(TEXT("E — Descendre")), -1.f);
 		return;
 	}

@@ -113,10 +113,8 @@ bool UHotPointSaisie::Compter(FHotPointCompteSaisie& C, const FHotPointCasSaisie
 		C.TenueS = FMath::Max(0.f, C.TenueS - Dt);
 		return false;
 	}
-	if (C.TenueS <= 0.f)
-	{
-		C.Ou = Cas.Ou;
-	}
+	// (l'endroit suit la voiture tant qu'elle est tenue : pousser la police à 3 km/h ne dégage pas, il faut faire 4 m en roulant vraiment)
+	C.Ou = Cas.Ou;
 	C.TenueS += Dt;
 	if (C.TenueS >= L.SaisieS)
 	{
