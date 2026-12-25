@@ -17,6 +17,8 @@
 
 #include "Misc/AutomationTest.h"
 
+#include <limits>
+
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Tests/AutomationCommon.h"
@@ -523,6 +525,15 @@ bool FHotPointSonsVoituresSignauxTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(FString::Printf(TEXT("Yelp : il balaie (passe par 1 100 Hz : %.3f)"), Max1100), Max1100 > 0.03);
 	EcrireWav(Dossier() / TEXT("ecoute") / TEXT("sirene_yelp.wav"), Y, Taux);
+	// l'oreille saute (réapparition) : un rapport de passage négatif, énorme ou illisible ne plante pas, et le son reste
+	for (const float Saut : { -40.f, 0.f, 500.f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() })
+	{
+		for (const bool bSirene : { false, true })
+		{
+			const TArray<float> X = UHotPointSonSignal::RendreHorsJeu(bSirene, C, R, 0, Taux, 1.5f, [bSirene](float, bool& K, EHotPointSirene& S) { K = !bSirene; S = bSirene ? EHotPointSirene::Hurlement : EHotPointSirene::Eteinte; }, Saut);
+			TestTrue(FString::Printf(TEXT("%s, rapport de passage %.0f : on l'entend"), bSirene ? TEXT("Sirène") : TEXT("Klaxon"), Saut), FMath::IsFinite(Efficace(X, 0.3f, 1.4f)) && Efficace(X, 0.3f, 1.4f) > 0.005f);
+		}
+	}
 	// les klaxons A, B, C : tenus 1 s, lâchés : silence 0,2 s après
 	for (int32 Type = 0; Type < 3; ++Type)
 	{

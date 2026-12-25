@@ -286,7 +286,7 @@ public:
 
 	/** Hors du jeu (essais, écoute) : DureeS secondes du signal ; Etat donne à chaque instant klaxon tenu et sirène */
 	static TArray<float> RendreHorsJeu(bool bSirene, FHotPointBanqueSonPtr Commun, const FHotPointReglagesSonVoiture& Reglages,
-		int32 TypeKlaxon, int32 TauxHz, float DureeS, TFunctionRef<void(float TempsS, bool& bKlaxon, EHotPointSirene& Sirene)> Etat);
+		int32 TypeKlaxon, int32 TauxHz, float DureeS, TFunctionRef<void(float TempsS, bool& bKlaxon, EHotPointSirene& Sirene)> Etat, float Doppler = 1.f);
 
 protected:
 	virtual ISoundGeneratorPtr CreateSoundGenerator(const FSoundGeneratorInitParams& InParams) override;

@@ -53,6 +53,8 @@ Trois questions. *Abus* : appeler pour attirer la police ailleurs est permis, ma
 
 **Réparé en passant** : l'évitement, qui sert aussi à la police. Une voiture garée juste après un virage était touchée à 36 km/h (0 à 8 chocs selon le trajet) ; elle regarde maintenant ses premiers mètres avec toute sa caisse, et passe au pas dans un virage encombré. Depuis, sur 4 passages : 0, 0, 2 et 3 chocs, 25 km/h au pire. Mieux, pas parfait : le coin (-255 ; 293) de la ville d'essai accroche encore parfois.
 
+**Plantage trouvé et réparé** (défaut ancien du klaxon et de la sirène, pas du fourgon) : quand l'oreille du joueur saute d'un coup (réapparition, changement de caméra) près d'une voiture qui klaxonne, l'effet de passage devenait négatif et le son lisait avant son début ; le jeu se fermait. Borné comme le son du moteur ; essai ajouté à `HotPoint.SonsVoitures.Signaux`. Ma copie n'avait pas les sons des voitures (hors du dépôt) : elle ne pouvait pas le montrer ; ils y sont maintenant.
+
 ## (e) Reste à faire
 
 - **Modèles à fournir** : un vrai fourgon, son conducteur (le siège avant est vide), le panneau d'horaires. Voir `ASSETS-A-FOURNIR.md`.

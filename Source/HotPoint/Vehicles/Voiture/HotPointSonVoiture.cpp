@@ -1354,7 +1354,11 @@ namespace HotPointSignalPrive
 		{
 			const bool bK = P->bKlaxon.load(std::memory_order_relaxed);
 			const int32 S = P->Sirene.load(std::memory_order_relaxed);
-			Doppler += (P->Doppler.load(std::memory_order_relaxed) - Doppler) * 0.2f;
+			// borné comme celui du moteur : l'oreille qui saute d'un coup (réapparition, changement de caméra) donnait une vitesse énorme, un
+			// rapport négatif, et la lecture partait avant le début du son : plantage (25/12)
+			const float Voulu = P->Doppler.load(std::memory_order_relaxed);
+			const float Max = FMath::Max(R.DopplerMax, 1.f);
+			Doppler += ((FMath::IsFinite(Voulu) ? FMath::Clamp(Voulu, 1.f / Max, Max) : 1.f) - Doppler) * 0.2f;
 			FMemory::Memzero(Sortie, sizeof(float) * N);
 			if (bSirene)
 			{
@@ -1582,10 +1586,11 @@ ISoundGeneratorPtr UHotPointSonSignal::CreateSoundGenerator(const FSoundGenerato
 }
 
 TArray<float> UHotPointSonSignal::RendreHorsJeu(bool bSirene, FHotPointBanqueSonPtr InCommun, const FHotPointReglagesSonVoiture& InReglages,
-	int32 TypeKlaxon, int32 TauxHz, float DureeS, TFunctionRef<void(float TempsS, bool& bKlaxon, EHotPointSirene& Sirene)> Etat)
+	int32 TypeKlaxon, int32 TauxHz, float DureeS, TFunctionRef<void(float TempsS, bool& bKlaxon, EHotPointSirene& Sirene)> Etat, float Doppler)
 {
 	const TSharedRef<FHotPointSignalParametres, ESPMode::ThreadSafe> Params = MakeShared<FHotPointSignalParametres, ESPMode::ThreadSafe>();
 	Params->TypeKlaxon.store(TypeKlaxon);
+	Params->Doppler.store(Doppler);
 	HotPointSignalPrive::FGenerateurSignal G(static_cast<float>(TauxHz), Params, InCommun, InReglages, bSirene);
 	TArray<float> Sortie;
 	Sortie.SetNumZeroed(FMath::Max(FMath::RoundToInt(DureeS * TauxHz), 0));
