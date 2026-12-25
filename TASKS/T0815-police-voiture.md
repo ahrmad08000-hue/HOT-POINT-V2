@@ -88,7 +88,7 @@ Sources lues :
 | `T0815.Poursuite` (10 tirages) | voleur à 80 km/h rattrapé en 14 à 69 s, saisi 6 à 8 s après l'arrêt ; l'agent descend, puis reprend sa voiture. Un tirage manqué avant correction (demi-tour lancé à 100 km/h) |
 | `T0815.Obstacles` | 3 voitures, 75 s, 240 garées, 31 barrages, 26 agents dans la rue : personne de renversé, 0 à 2 petits chocs (26 km/h au plus) |
 | `T0815.ServeurDedie` (100 ms, 1 %) | barre chez le voleur jusqu'à 99 %, éjection, voiture fermée au tricheur, sirène éteinte à la descente |
-| Vraie ville, sans fenêtre | 11 poursuites (paliers 3 et 4, 70 à 95 km/h) : arrivée à 117-269 m hors de vue, saisie dans 10 sur 11 (la 11e : zone jamais remise à jour par l'essai) |
+| Vraie ville, sans fenêtre | 13 poursuites (paliers 3 et 4, 70 à 95 km/h) : arrivée à 117-269 m hors de vue, saisie dans 12 sur 13 (la 13e : zone jamais remise à jour par l'essai) |
 | Images du vrai lanceur | regardées : gyrophares, « ON TE COINCE : REPARS ! », « VOITURE SAISIE : COURS ! » |
 | Coût du serveur | 0,02 ms par voiture en ville d'essai, 0,09 ms dans la vraie ville |
 | Voisins | T02h, T02p, T04, T07a, T07b, T07s, T08a, T08c, T14, T31, T36, T37, T60, T86, T91, TM2, TM4, L02, L03, TR1, Revue verts |
