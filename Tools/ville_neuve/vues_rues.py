@@ -7,7 +7,10 @@ RUES = (("70_boulevard", "COURS_CENTRE", 0.30, 1), ("71_boulevard_courbe", "BLVD
         ("75_ruelle", "FAUBOURG_GARE_101", 0.30, 1), ("76_ruelle_vieille_ville", "VIEILLE_VILLE_004", 0.35, 1),
         ("77_rue_du_port", "FAUBOURG_PORT_100", 0.40, 1), ("78_rue_gare", "RUE_DE_LA_GARE", 0.40, -1), ("79_halles", "HALLES_100", 0.40, 1),
         ("80_quai", "QUAI_EST", 0.45, 1), ("81_colline", "ROUTE_COLLINE", 0.30, 1), ("82_corniche", "CORNICHE", 0.50, 1),
-        ("83_place_arc", "AV_ARC", 0.70, 1))
+        ("83_place_arc", "AV_ARC", 0.70, 1),
+        # TG1 (25/12) : la rue modèle, face à cible_3 : du haut, au milieu, du bas
+        ("88_modele_haut", "VIEILLE_VILLE_004", 0.12, 1), ("89_modele_bas", "VIEILLE_VILLE_004", 0.62, -1),
+        ("90_modele_cible", "VIEILLE_VILLE_004", 0.475, 1), ("91_modele_pave", "VIEILLE_VILLE_004", 0.68, 1))
 AILLEURS = (("84_centre_haut", (-560.0, -520.0, 120.0), (-330.0, -330.0, 0.0)), ("85_faubourg_haut", (-150.0, 380.0, 130.0), (60.0, 620.0, 0.0)),
             ("86_vieille_ville_haut", (-120.0, -560.0, 130.0), (60.0, -330.0, 0.0)), ("87_port_haut", (-820.0, 250.0, 140.0), (-560.0, 480.0, 0.0)))
 

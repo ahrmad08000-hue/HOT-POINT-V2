@@ -23,7 +23,7 @@
 
 ## Étapes
 
-- [ ] **A. Rue modèle** : une rue du centre d'environ 100 m, refaite entièrement (façades, sol, bords, plantes, lumière), au plus près de `cible_3`. Un seul essai, photos en jeu au même endroit avant et après. **Il la note.**
+- [x] **A. Rue modèle** (faite le 25/12, attend sa note ; détail plus bas) : une rue du centre d'environ 100 m, refaite entièrement (façades, sol, bords, plantes, lumière), au plus près de `cible_3`. Un seul essai, photos en jeu au même endroit avant et après. **Il la note.**
 - [ ] **B. Lumière de toute la ville** : ombres débouchées, or et violet, sols qui reflètent ; jour, soir, nuit, pluie. (Le réglage se trouve pendant A.)
 - [ ] **C. Immeubles** : au moins 6 familles de façades, toits et rez-de-chaussée variés ; aucune barre du même modèle au-delà de 3 immeubles.
 - [ ] **D. Rues** : avenues resserrées ou habillées (arbres, stationnement, terre-plein), pavés au centre, bords de rue remplis.
@@ -37,3 +37,20 @@
 - Images par seconde : 63 avant (25/12) ; jamais sous 60 au même endroit.
 - Après tout changement de rue ou de mur : portes (34 sur 34), chemins de la police, trous dans les routes, essais réseau si la conduite est touchée.
 - Le modèle de conduite reste gelé (20/20).
+
+## A. Rue modèle (25/12) : `VIEILLE_VILLE_004`, 171 m en pente
+
+Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et matières d'abord, lumière en dernier, par le fichier de réglages) ; `ue-assets` (Nanite avec `Preserve Area` pour les feuilles ; aucune collision ajoutée au sol).
+
+- **ElevenLabs** : demandé par le créateur, **pas utilisé** : le connecteur n'est pas relié à cette session (« Needs authentication »). La pierre peinte vient d'une texture ChatGPT du 19/12 ; à refaire avec ElevenLabs une fois reconnecté (`PIERRE` dans `pierre_matiere.py`).
+- **Sol** (`Tools/ville_neuve/modele_releve.py`, `Tools/facades/rue_modele.py`) : 12 646 pavés, 283 bordures, 1 941 dalles, 1 838 feuilles mortes, herbes ; vraie géométrie, 2 cm au-dessus du sol de la ville, sans collision (conduite et pas inchangés).
+- **Pièces du kit** (`kit_rue.py`, donc partout où elles servent en ville) : lierre, hortensias, pots, bacs en vraies feuilles ; lampadaire et borne moulurés ; creux sombres autour des fenêtres bouchés.
+- **Pierre peinte** sur toutes les façades du kit (`Tools/graphismes/pierre_matiere.py`).
+- **Pose** (`Tools/ville_neuve/rue_modele_pose.py`, acteur `VN_RueModele`) : 63 lierres, 8 arbres, 17 pots et bacs, 2 scooters.
+- **Lumière de toute la ville** (`Config/DefaultEngine.ini`) : soleil plus doré, ombres plus claires et violettes, plus de rebond.
+- **Mesures** : dans la rue en 3440 × 1440, 68 images par seconde avec, 71 sans l'acteur (pire 1 % : 53 et 51). Portes 34 sur 34, police 23 sur 23 et 58 sur 58. Essais verts : TM3.Ciel, TM3.Casse, T0815.Routes, TM4.Ville, TM4.Voies, T06a.Pose, T06a.Reperes, TSA sauf un.
+- **Rouge** : `HotPoint.TSA.Calcul` (son au bord du parc, 0,65 au lieu de 0,71). Aucun fichier de son ni donnée de la ville touché ici ; cause non cherchée.
+- **Preuves** : `Saved/Claude/TG1/comparaison.jpg`, `avant/`, `apres/`. Photos à 18 h et 18 h 30 seulement : nuit et pluie non regardées avec la nouvelle lumière.
+- **Écarts restants avec cible_3** : pas de colline ni de monument au bout ; soleil moins rasant ; pas de muret à grille ; grands pignons unis ; coin de trottoir mal fini au carrefour du milieu (vue 76) ; voitures et passants absents des photos.
+- **Piège** : réimporter une pièce existante perd ses couleurs de sommets si le réglage enregistré dans la pièce est « Ignore » ; `importer_pieces.py` le remet à « Replace ».
+- **Refaire** : éditeur ouvert, `modele_releve.py`, `modele_murs.py`, puis Blender (`rue_modele.py`), `importer_pieces.py`, `rue_modele_pose.py`.

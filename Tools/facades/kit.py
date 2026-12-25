@@ -72,6 +72,7 @@ LETTRES = hexa("#2B3140")
 VERRE_HAUT, VERRE_BAS, VERRE_REFLET = hexa("#8FC0D4"), hexa("#234357"), hexa("#E6F6FA")
 OMBRE = (0.68, 0.62, 0.67)    # l'ombre de contact tire vers le violet chaud (STYLE.md §5), jamais vers le gris
 PORTEE_AO = 0.75
+SEULES = [n for n in os.environ.get("FAC_SEULES", "").split(",") if n]
 RAYONS = []
 for _i in range(14):
     _z = 1.0 - (_i + 0.5) / 14.0 * 0.85
@@ -285,6 +286,12 @@ class Piece:
         me.polygons.foreach_set("use_smooth", [a["lisse"] for a in self.a])
         me.materials.append(matiere)
         me.update()
+        if any("n" in a for a in self.a):            # TG1 : feuilles : la normale de la masse (lumière douce), pas celle de la feuille
+            normales = []
+            for f, a in zip(self.f, self.a):
+                normales += [tuple(n) for n in a["n"]] if "n" in a else [tuple(self._normale(f))] * len(f)
+            me.polygons.foreach_set("use_smooth", [True] * len(self.f))
+            me.normals_split_custom_set(normales)
         ob = bpy.data.objects.new("SM_FAC_" + self.nom, me)
         coll.objects.link(ob)
         if self.ponderer:
@@ -907,12 +914,16 @@ def construire():
     for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]):
         t = time.time()
         p = fabrique()
+        if SEULES and p.nom not in SEULES:                   # TG1 : FAC_SEULES="Lierre,Borne" : seulement ces pièces
+            continue
         ob = p.objet(coll, mat)
         ob.location = (len(objets) * 4.0, -60.0, 0.0)
         ob.hide_render = True                                # la planche des pièces ne paraît pas dans les rendus
         objets[p.nom], infos[p.nom] = ob, p.infos()
         print(f"[kit] {p.nom} : {p.triangles} triangles ({time.time() - t:.1f} s)", flush=True)
     os.makedirs(SORTIE, exist_ok=True)
+    if SEULES:
+        return objets, infos
     with open(os.path.join(SORTIE, "kit.json"), "w", encoding="utf-8") as f:
         json.dump(dict(travee=W, etage=HE, rdc=HR, pieces=infos), f, ensure_ascii=False, indent=1)
     IM.ecrire(os.path.join(SORTIE, "temoins.json"), IM.temoins())

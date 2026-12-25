@@ -18,8 +18,8 @@ PX0, PX1 = IM.PORTE_X0, IM.PORTE_X1
 # blocs resserré de 17 % à 8 % (chaque ton t devient 1 - 0,5 (1 - t)) ; joints fins et clairs ; blocs un tiers plus petits.
 _TONS_DE_BASE = [(1.0, 1.0, 1.0), (0.95, 0.93, 0.90), (0.90, 0.90, 0.93), (1.0, 0.97, 0.90), (0.87, 0.85, 0.83), (0.97, 0.94, 0.96),
                  (0.93, 0.90, 0.84)]
-TONS = [tuple(round(1.0 - 0.5 * (1.0 - v), 3) for v in t) for t in _TONS_DE_BASE]
-JOINT, JOINT_GRIS = 0.005, 0.80          # demi-largeur du joint (m) et teinte de son fond (part de la couleur du mur)
+TONS = [tuple(round(1.0 - 0.85 * (1.0 - v), 3) for v in t) for t in _TONS_DE_BASE]
+JOINT, JOINT_GRIS = 0.007, 0.62          # demi-largeur du joint (m) et teinte de son fond (part de la couleur du mur)
 ARDOISE = [(0.27, 0.31, 0.40), (0.23, 0.27, 0.36), (0.31, 0.35, 0.44)]
 ZINC = (0.60, 0.64, 0.67)
 PAVES = [(0.52, 0.48, 0.52), (0.60, 0.55, 0.52), (0.45, 0.42, 0.47), (0.66, 0.60, 0.55), (0.55, 0.50, 0.50)]
@@ -63,6 +63,11 @@ def blocs(K, p, x0, x1, z0, z1, trous=(), h=0.3875, saillie=0.015, graine=1, ton
                 if b - a > 0.10:
                     p.boite(a + JOINT, y - saillie, za + JOINT, b - JOINT, y + 0.02, zb - JOINT, rng.choice(tons), teinte=teinte, rug=0.85,
                             ch=ch, seg=1)
+        for t in trous:                                       # TG1 : le reste d'assise au-dessus et au-dessous d'une fenêtre (il restait un creux sombre)
+            for zc, zd in ((za, min(zb, t[1])), (max(za, t[3]), zb)):
+                if za < t[3] and zb > t[1] and zd - zc > 0.03:
+                    p.boite(t[0] + JOINT, y - saillie, zc + JOINT, t[2] - JOINT, y + 0.02, zd - JOINT, rng.choice(tons), teinte=teinte, rug=0.85,
+                            ch=min(ch, 0.008), seg=1)
 
 
 def blob(K, p, c, r, bas=VERT_BAS, haut=VERT_HAUT, sub=None, graine=0):
@@ -97,6 +102,82 @@ def blob(K, p, c, r, bas=VERT_BAS, haut=VERT_HAUT, sub=None, graine=0):
         attrs.append(dict(c=cols, rug=0.70, metal=0.0, teinte=0, lisse=True, ao=False, coins=True))
     p._ajouter(verts, faces, attrs)
     bm.free()
+
+
+def _mel(a, b, t):
+    return tuple(max(0.0, min(1.0, a[j] + (b[j] - a[j]) * t)) for j in range(3))
+
+
+def feuille(p, base, axe, dehors, long, large, bas, haut, normale, pli=0.18, rug=0.62):
+    """TG1 (25/12) : une feuille : deux moitiés pliées sur la nervure (4 triangles), pointe et bord plus clairs. `axe` : de la base
+    vers la pointe ; `dehors` : le côté visible ; `normale` : celle de toute la masse (la lumière reste douce, sans facettes)."""
+    from mathutils import Vector
+    a, d = Vector(axe).normalized(), Vector(dehors)
+    cote = a.cross(d)
+    if cote.length < 1e-4:
+        cote = a.orthogonal()
+    cote.normalize()
+    d = cote.cross(a).normalized()
+    b = Vector(base)
+    creux = b + a * long * 0.45 - d * large * pli
+    pointe = b + a * long - d * long * 0.12
+    g, r = b + a * long * 0.30 - cote * large * 0.5, b + a * long * 0.30 + cote * large * 0.5
+    g2, r2 = b + a * long * 0.66 - cote * large * 0.36, b + a * long * 0.66 + cote * large * 0.36
+    n = tuple(Vector(normale).normalized())
+    sombre, bord, bout = _mel(bas, haut, 0.12), _mel(bas, haut, 0.72), _mel(bas, haut, 1.0)
+    for pts, cols in (([b, creux, pointe, g2, g], [sombre, sombre, bout, bord, bord]),
+                      ([b, r, r2, pointe, creux], [sombre, bord, bord, bout, sombre])):
+        m = (Vector(pts[1]) - Vector(pts[0])).cross(Vector(pts[-1]) - Vector(pts[0]))
+        if m.dot(d) < 0:
+            pts, cols = pts[::-1], cols[::-1]
+        p._ajouter(pts, [(0, 1, 2, 3, 4)], [dict(c=cols, rug=rug, metal=0.0, teinte=0, lisse=True, ao=False, coins=True, n=[n] * 5)])
+
+
+def touffe(K, p, c, r, nb, taille, bas=VERT_BAS, haut=VERT_HAUT, graine=0, retombe=0.35, plancher=None):
+    """TG1 : masse de feuillage en vraies feuilles : un coeur sombre et `nb` feuilles tournées vers le dehors. Remplace les boules
+    lisses (`blob`) des plantes vues de près : cible_3 du créateur."""
+    from mathutils import Vector
+    rng = random.Random(graine * 7919 + 13)
+    blob(K, p, c, tuple(v * 0.80 for v in r), bas=_mel((0, 0, 0), bas, 0.45), haut=_mel((0, 0, 0), bas, 0.95), sub=2, graine=graine)
+    for k in range(nb):
+        z = 1.0 - (k + 0.5) / nb * 1.75                       # peu de feuilles sous la masse
+        a = k * 2.39996 + rng.uniform(-0.35, 0.35)
+        q = math.sqrt(max(0.0, 1.0 - z * z))
+        n = Vector((q * math.cos(a), q * math.sin(a), z))
+        e = rng.uniform(0.78, 1.04)
+        o = Vector((c[0] + n.x * r[0] * e, c[1] + n.y * r[1] * e, c[2] + n.z * r[2] * e))
+        if plancher is not None and o.z < plancher:
+            continue
+        tour = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.4, 0.8)))
+        axe = (tour - n * tour.dot(n)).normalized() + n * rng.uniform(0.15, 0.55) - Vector((0, 0, retombe * (1.0 - max(0.0, z))))
+        dehors = n + Vector((0, 0, 0.45))
+        t = taille * rng.uniform(0.75, 1.25)
+        h = max(0.0, min(1.0, 0.5 + 0.5 * z + rng.uniform(-0.22, 0.22)))
+        feuille(p, o - axe.normalized() * t * 0.35, axe, dehors, t, t * 0.62, _mel(bas, haut, h * 0.55), _mel(bas, haut, 0.25 + h * 0.85),
+                n + Vector((0, 0, 0.35)))
+
+
+def boule_fleurs(K, p, c, r, nb, taille, bas, haut, graine=0):
+    """TG1 : tête d'hortensia ou de géranium : boule de petites fleurs à plat, plus claires en haut."""
+    from mathutils import Vector
+    rng = random.Random(graine * 104729 + 5)
+    blob(K, p, c, (r * 0.84,) * 3, bas=_mel((0, 0, 0), bas, 0.62), haut=_mel((0, 0, 0), bas, 0.95), sub=1, graine=graine)
+    for k in range(nb):
+        z = 1.0 - (k + 0.5) / nb * 1.7
+        a = k * 2.39996
+        q = math.sqrt(max(0.0, 1.0 - z * z))
+        n = Vector((q * math.cos(a), q * math.sin(a), z))
+        o = Vector(c) + n * r * rng.uniform(0.92, 1.05)
+        u = n.orthogonal().normalized()
+        v = n.cross(u)
+        an = rng.uniform(0, 1.57)
+        u, v = u * math.cos(an) + v * math.sin(an), v * math.cos(an) - u * math.sin(an)
+        t = taille * rng.uniform(0.85, 1.15)
+        col = _mel(bas, haut, max(0.0, min(1.0, 0.45 + 0.5 * z + rng.uniform(-0.25, 0.25))))
+        pts = [o + u * t, o + v * t, o - u * t, o - v * t]
+        nn = tuple((n + Vector((0, 0, 0.25))).normalized())
+        p._ajouter(pts, [(0, 1, 2, 3)], [dict(c=[col, _mel(col, (1, 1, 1), 0.18), col, _mel(col, (0, 0, 0), 0.10)], rug=0.65, metal=0.0,
+                                              teinte=0, lisse=True, ao=False, coins=True, n=[nn] * 4)])
 
 
 def lanterne(K, p, c, taille=1.0):
@@ -280,10 +361,15 @@ def lampadaire(K):
     """Lampadaire de fonte à lanterne (4,6 m), pivot au pied."""
     p = K.Piece("Lampadaire")
     f = dict(rug=0.4, metal=0.6, ao=False)
-    p.cylindre((0, 0, 0.30), 0.17, 0.60, K.FER, rayon2=0.11, n=12, **f)
-    p.cylindre((0, 0, 0.66), 0.14, 0.12, K.FER, n=12, **f)
-    p.cylindre((0, 0, 2.30), 0.075, 3.20, K.FER, rayon2=0.055, n=10, **f)
-    p.cylindre((0, 0, 3.95), 0.11, 0.10, K.FER, n=10, **f)
+    # TG1 : fût de fonte mouluré (socle, bagues, cannelures), 24 côtés : il se voit de très près
+    for z, h, r0, r1 in ((0.05, 0.10, 0.21, 0.21), (0.13, 0.06, 0.21, 0.17), (0.40, 0.48, 0.155, 0.135), (0.67, 0.06, 0.165, 0.165),
+                         (0.74, 0.08, 0.165, 0.10), (0.98, 0.40, 0.095, 0.085), (1.20, 0.05, 0.12, 0.12), (2.55, 2.66, 0.062, 0.050),
+                         (3.88, 0.05, 0.10, 0.10), (3.96, 0.10, 0.10, 0.055), (4.03, 0.04, 0.085, 0.085)):
+        p.cylindre((0, 0, z), r0, h, K.FER, rayon2=r1, n=24, **f)
+    for k in range(8):
+        a = k * math.pi / 4
+        p.cylindre((0.148 * math.cos(a), 0.148 * math.sin(a), 0.40), 0.016, 0.42, K.FER, n=6, **f)
+        p.cylindre((0.056 * math.cos(a), 0.056 * math.sin(a), 2.50), 0.009, 2.50, K.FER, n=5, **f)
     lanterne(K, p, (0.0, 0.0, 4.30), 1.7)
     return p
 
@@ -292,44 +378,69 @@ def borne(K):
     """Borne de fonte à boule (0,95 m), pivot au pied."""
     p = K.Piece("Borne")
     f = dict(rug=0.4, metal=0.6, ao=False)
-    p.cylindre((0, 0, 0.06), 0.11, 0.12, K.FER, n=12, **f)
-    p.cylindre((0, 0, 0.45), 0.075, 0.70, K.FER, rayon2=0.06, n=10, **f)
-    p.cylindre((0, 0, 0.82), 0.085, 0.05, K.FER, n=10, **f)
-    blob(K, p, (0, 0, 0.92), (0.085, 0.085, 0.085), bas=K.FER, haut=tuple(v * 1.6 for v in K.FER), sub=1)
+    for z, h, r0, r1 in ((0.05, 0.10, 0.12, 0.12), (0.12, 0.05, 0.12, 0.085), (0.42, 0.56, 0.080, 0.066), (0.66, 0.04, 0.085, 0.085),
+                         (0.75, 0.14, 0.066, 0.062), (0.83, 0.04, 0.088, 0.088)):      # TG1 : 20 côtés, bagues
+        p.cylindre((0, 0, z), r0, h, K.FER, rayon2=r1, n=20, **f)
+    blob(K, p, (0, 0, 0.92), (0.085, 0.085, 0.085), bas=K.FER, haut=tuple(v * 1.6 for v in K.FER), sub=3)
     return p
 
 
 def pot_fleurs(K):
     p = K.Piece("Pot_Fleurs")
-    p.cylindre((0, 0, 0.24), 0.17, 0.48, K.TERRE_CUITE, rayon2=0.26, n=12, rug=0.8)
-    p.cylindre((0, 0, 0.50), 0.28, 0.06, K.TERRE_CUITE, n=12, rug=0.8)
-    for k, (dx, dy, dz, r) in enumerate(((0, 0, 0.85, 0.34), (0.16, 0.08, 0.72, 0.24), (-0.15, -0.10, 0.74, 0.25), (0.02, 0.12, 1.08, 0.22))):
-        blob(K, p, (dx, dy, dz), (r, r, r * 1.05), graine=k)
+    p.ponderer = False
+    p.cylindre((0, 0, 0.24), 0.17, 0.48, K.TERRE_CUITE, rayon2=0.26, n=24, rug=0.8)
+    p.cylindre((0, 0, 0.50), 0.285, 0.08, K.TERRE_CUITE, n=24, rug=0.8)
+    p.cylindre((0, 0, 0.545), 0.24, 0.02, (0.20, 0.14, 0.10), n=16, rug=0.95)
+    for k, (dx, dy, dz, r) in enumerate(((0, 0, 0.86, 0.33), (0.16, 0.08, 0.72, 0.23), (-0.15, -0.10, 0.74, 0.24), (0.02, 0.10, 1.10, 0.22))):
+        touffe(K, p, (dx, dy, dz), (r, r, r * 1.05), 110 if r > 0.3 else 60, 0.15, graine=k, plancher=0.52)
     return p
 
 
 def massif_hortensias(K):
     """Massif d'hortensias (2,0 m de long) : masse verte et grosses fleurs roses, à poser sur un muret ou au pied d'un mur."""
     p = K.Piece("Massif_Hortensias")
+    p.ponderer = False
     rng = random.Random(4)
-    for k in range(6):
-        blob(K, p, (0.2 + k * 0.32, rng.uniform(-0.1, 0.1), 0.35), (0.42, 0.40, 0.38), sub=2 if k % 2 else 3, graine=k)
+    for k in range(6):                                        # TG1 : grandes feuilles, puis 15 têtes de fleurs
+        touffe(K, p, (0.2 + k * 0.32, rng.uniform(-0.08, 0.06), 0.33), (0.40, 0.38, 0.36), 75, 0.21, graine=k, plancher=0.0)
     roses = [((0.93, 0.45, 0.66), (1.0, 0.72, 0.84)), ((0.86, 0.38, 0.62), (0.98, 0.62, 0.80)), ((0.78, 0.50, 0.80), (0.93, 0.74, 0.93))]
-    for k in range(13):
+    for k in range(15):
         bas, haut = roses[k % 3]
-        blob(K, p, (0.1 + rng.uniform(0, 1.8), rng.uniform(-0.38, 0.05), 0.55 + rng.uniform(0, 0.28)), (0.17, 0.17, 0.15), bas=bas,
-             haut=haut, sub=2, graine=20 + k)
+        x, t = 0.12 + 1.76 * (k + rng.uniform(-0.3, 0.3)) / 14.0, (k * 0.618) % 1.0
+        boule_fleurs(K, p, (x, -0.36 + 0.42 * t, 0.42 + 0.34 * t + rng.uniform(-0.03, 0.05)), rng.uniform(0.125, 0.165), 80, 0.031, bas, haut,
+                     graine=20 + k)
     return p
 
 
 def lierre(K):
     """Lierre plaqué sur un mur (1,6 x 2,6 m) : pivot en bas à gauche, sur le mur."""
     p = K.Piece("Lierre")
+    p.ponderer = False                                        # TG1 : tiges qui grimpent et vraies feuilles
+    from mathutils import Vector
     rng = random.Random(6)
-    for k in range(22):
-        x, z = rng.uniform(0.1, 1.5), rng.uniform(0.1, 2.5) ** 0.9
-        blob(K, p, (x, -0.09, z), (rng.uniform(0.20, 0.34), 0.09, rng.uniform(0.20, 0.34)), bas=(0.08, 0.22, 0.09),
-             haut=(0.24, 0.44, 0.15), sub=2, graine=40 + k)
+    tige, bas, haut = (0.30, 0.22, 0.15), (0.07, 0.21, 0.07), (0.44, 0.66, 0.17)
+    feuilles = []
+    for k in range(13):
+        x, z, a = rng.uniform(0.25, 1.35), 0.0, rng.uniform(1.15, 2.0)
+        but = rng.uniform(1.1, 2.6)
+        while z < but and 0.02 < x < 1.58:
+            pas = 0.11
+            a += rng.uniform(-0.30, 0.30) + (1.57 - a) * 0.12
+            x2, z2 = x + math.cos(a) * pas, z + math.sin(a) * pas
+            u = Vector((-(z2 - z), 0, x2 - x)).normalized() * 0.008
+            p.quad([(x - u.x, -0.02, z - u.z), (x + u.x, -0.02, z + u.z), (x2 + u.x, -0.02, z2 + u.z), (x2 - u.x, -0.02, z2 - u.z)], tige,
+                   (x, -9.0, z), rug=0.8, ao=False)
+            x, z = x2, z2
+            for m in range(6 if z < but * 0.75 else 4):
+                feuilles.append((x + rng.gauss(0, 0.10), z + rng.gauss(0, 0.09)))
+    for x, z in feuilles:
+        if not (0.0 < x < 1.6 and 0.02 < z < 2.65):
+            continue
+        t, e = rng.uniform(0.085, 0.15), rng.uniform(0.03, 0.13)
+        axe = Vector((rng.uniform(-0.8, 0.8), -0.35, rng.uniform(-1.0, 0.15)))
+        h = max(0.0, min(1.0, 0.25 + 0.30 * z / 2.6 + 3.2 * e * 0.8 + rng.uniform(-0.25, 0.25)))
+        feuille(p, (x, -e, z), axe, (0, -1, 0.35), t, t * 0.95, _mel(bas, haut, h * 0.6), _mel(bas, haut, 0.2 + h * 0.8),
+                (rng.uniform(-0.45, 0.45), -1.0, 0.45))
     return p
 
 
@@ -351,13 +462,14 @@ def bac_fenetre(K):
     p = K.Piece("Bac_Fenetre")
     p.boite(-0.55, -0.24, 0.0, 0.55, -0.02, 0.17, K.TERRE_CUITE, rug=0.8, ch=0.02)
     rng = random.Random(21)
+    p.ponderer = False
     for k in range(6):
-        blob(K, p, (-0.45 + k * 0.18, -0.13, 0.25), (0.14, 0.13, 0.13), sub=1, graine=k)
+        touffe(K, p, (-0.45 + k * 0.18, -0.14, 0.23), (0.14, 0.14, 0.13), 26, 0.085, graine=k, plancher=0.12, retombe=0.8)
     fleurs = [((0.80, 0.16, 0.20), (1.0, 0.45, 0.42)), ((0.93, 0.45, 0.66), (1.0, 0.72, 0.84)), ((0.95, 0.70, 0.15), (1.0, 0.90, 0.45))]
     for k in range(9):
         bas, haut = fleurs[k % 3]
-        blob(K, p, (rng.uniform(-0.48, 0.48), rng.uniform(-0.24, -0.08), 0.33 + rng.uniform(0, 0.08)), (0.06, 0.06, 0.055),
-             bas=bas, haut=haut, sub=1, graine=30 + k)
+        boule_fleurs(K, p, (-0.46 + 0.115 * k, rng.uniform(-0.26, -0.10), 0.33 + rng.uniform(0, 0.09)), 0.055, 22, 0.021, bas, haut,
+                     graine=30 + k)
     return p
 
 
@@ -367,11 +479,12 @@ def feuilles_mortes(K):
     p = K.Piece("Feuilles_Mortes")
     rng = random.Random(23)
     tons = [(0.90, 0.48, 0.10), (0.96, 0.66, 0.16), (0.72, 0.34, 0.10), (0.85, 0.58, 0.20)]
-    for k in range(36):
-        x, y, a, t = rng.uniform(0.1, 2.9), rng.uniform(0.05, 1.45) ** 1.6 / 1.45 ** 0.6, rng.uniform(0, 6.28), rng.uniform(0.045, 0.075)
-        ca, sa = math.cos(a) * t, math.sin(a) * t
-        p.quad([(x + ca * 1.5, y + sa * 1.5, 0.012), (x - sa, y + ca, 0.012), (x - ca * 1.5, y - sa * 1.5, 0.012),
-                (x + sa, y - ca, 0.012)], rng.choice(tons), (x, y, 10.0), rug=0.70, ao=False)
+    p.ponderer = False                                        # TG1 : vraies feuilles recourbées, plus nombreuses au bord du mur
+    for k in range(60):
+        x, y, a = rng.uniform(0.05, 2.95), rng.uniform(0.0, 1.0) ** 1.8 * 1.45 + 0.03, rng.uniform(0, 6.28)
+        t, c = rng.uniform(0.075, 0.125), rng.choice(tons)
+        feuille(p, (x, y, 0.022 + rng.uniform(0, 0.012)), (math.cos(a), math.sin(a), rng.uniform(0.0, 0.16)), (0, 0, 1), t, t * 0.72,
+                _mel(c, (0.30, 0.12, 0.04), 0.35), _mel(c, (1.0, 0.85, 0.35), 0.30), (0, 0, 1), pli=0.10)
     return p
 
 
@@ -485,13 +598,14 @@ def bac_plantes(K):
     for x in (-0.56, 0.48):
         for y in (-0.22, 0.14):
             p.boite(x, y, 0.0, x + 0.08, y + 0.08, 0.05, K.FER, rug=0.5, ch=0)
+    p.ponderer = False
     for k, (x, r) in enumerate(((-0.30, 0.30), (0.05, 0.36), (0.36, 0.27))):
-        blob(K, p, (x, 0.0, 0.50 + r * 0.8), (r, r * 0.8, r), graine=70 + k)
+        touffe(K, p, (x, 0.0, 0.50 + r * 0.8), (r, r * 0.8, r), 80, 0.14, graine=70 + k, plancher=0.45)
     rng = random.Random(33)
     for k in range(8):
         bas, haut = (((0.80, 0.16, 0.20), (1.0, 0.45, 0.42)), ((0.95, 0.70, 0.15), (1.0, 0.90, 0.45)))[k % 2]
-        blob(K, p, (rng.uniform(-0.52, 0.52), rng.choice((-0.2, 0.2)), 0.56 + rng.uniform(0, 0.06)), (0.07, 0.07, 0.06), bas=bas,
-             haut=haut, sub=1, graine=80 + k)
+        boule_fleurs(K, p, (rng.uniform(-0.52, 0.52), rng.choice((-0.2, 0.2)), 0.56 + rng.uniform(0, 0.06)), 0.07, 30, 0.024, bas, haut,
+                     graine=80 + k)
     return p
 
 
