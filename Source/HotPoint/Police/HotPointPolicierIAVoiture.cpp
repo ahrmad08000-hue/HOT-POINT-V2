@@ -11,7 +11,9 @@
 #include "Circulation/HotPointCirculationSousSysteme.h"
 #include "CollisionQueryParams.h"
 #include "Core/HotPointEtatJoueur.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "HotPoint.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "Player/HotPointActeur.h"
@@ -33,15 +35,22 @@ namespace HotPointVolantForme
 	constexpr double APiedS = 1.5;
 	constexpr double APiedSurS = 4.0;
 	constexpr double LoinDeSaVoitureCm = 500.0;
-	/** La sphère qui cherche un obstacle [cm] : son rayon, sa hauteur au-dessus du centre de la voiture (55 cm du sol) : elle passe à 40 cm
+	/** La sphère qui cherche un obstacle [cm] : son rayon, sa hauteur au-dessus du centre de la voiture (55 cm du sol) : elle passe à 35 cm
 	 *  au-dessus du sol (trottoirs, dos d'âne) */
-	constexpr float SphereCm = 75.f;
-	constexpr float SphereHautCm = 60.f;
+	constexpr float SphereCm = 95.f;
+	constexpr float SphereHautCm = 75.f;
+	/** Un piéton à moins de cela de la trajectoire serait renversé [cm] (demi-voiture, son corps, un peu d'air) */
+	constexpr double PietonCm = 150.0;
 	/** Une surface plus couchée que cela est du sol, pas un obstacle */
 	constexpr float SolZ = 0.6f;
 	/** Les trajectoires essayées [m, à droite] et le prix d'un mètre d'écart, d'un changement d'avis, d'une trajectoire bouchée */
-	constexpr float Decalages[] = { 0.f, -1.2f, 1.2f, -2.4f, 2.4f, -3.6f, 3.6f };
+	constexpr float Decalages[] = { 0.f, -0.8f, 0.8f, -1.6f, 1.6f, -2.4f, 2.4f, -3.2f, 3.2f, -4.f, 4.f };
+	/** Il regarde aussi loin qu'il lui faut pour s'arrêter, jusqu'à [m] ; en ce nombre de pas */
+	constexpr float RegardMaxM = 90.f;
+	constexpr float RegardPas = 9.f;
 	constexpr float PrixEcart = 0.12f;
+	/** Changer de trajectoire à cette vitesse, sur le côté [m/s] */
+	constexpr float EcartMS = 3.5f;
 	constexpr float PrixChange = 0.15f;
 	constexpr float PrixBouche = 6.f;
 	/** Devant l'obstacle : il s'arrêterait à cette distance [m] avec ce freinage [m/s²] ; jamais moins que cette vitesse (sinon il ne
@@ -397,7 +406,8 @@ void AHotPointPolicierIA::AvancerAuVolant(float DeltaS)
 	}
 	FHotPointVueIA Vue;
 	DonnerVue(T, Vue);
-	Vue.DecalageM = Volant.DecalageM;
+	Volant.DecalageSuiviM = FMath::FInterpConstantTo(Volant.DecalageSuiviM, Volant.DecalageM, DeltaS, EcartMS);
+	Vue.DecalageM = Volant.DecalageSuiviM;
 	Vue.DemiTourLibreM = Volant.DemiTourLibreM;
 	Vue.VitesseMaxKmh = FMath::Min(Vue.VitesseMaxKmh, Volant.VitesseObstacleKmh);
 	Volant.ButZ = static_cast<float>(Vue.CiblePos.Z);
@@ -516,9 +526,9 @@ void AHotPointPolicierIA::EviterObstacles()
 	}
 	const FVector Ici = V->GetActorLocation();
 	const float VitesseMS = FMath::Max(V->GetVitesseAvantCmS() / 100.f, 0.f);
-	const float LongM = FMath::Clamp(VitesseMS * 1.3f + 8.f, 12.f, 45.f);
+	const float LongM = FMath::Clamp(FMath::Square(VitesseMS) / (2.f * FreinageObstacle) + VitesseMS * 0.5f + 10.f, 14.f, RegardMaxM);
 	const float DebutM = FMath::Max(5.f, VitesseMS * 0.5f);
-	constexpr float PasM = 5.f;
+	const float PasM = FMath::Max(4.f, (LongM - DebutM) / RegardPas);
 
 	// le chemin devant la voiture, une fois pour toutes les trajectoires : ses points, sa droite, sa hauteur
 	struct FPas { FVector P; FVector2D Droite; float SM; };
@@ -551,12 +561,29 @@ void AHotPointPolicierIA::EviterObstacles()
 	{
 		Q.AddIgnoredActor(Cible.Get());
 	}
+	// les gens (collègues, passants, joueurs) : leurs corps ne sont pas des obstacles pour une voiture, il faut les chercher
+	TArray<FVector2D, TInlineAllocator<16>> Gens;
+	{
+		TArray<FOverlapResult> Corps;
+		const FVector Milieu = Ici + V->GetActorForwardVector() * (LongM * 50.0);
+		GetWorld()->OverlapMultiByObjectType(Corps, Milieu, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(LongM * 50.f + 500.f), Q);
+		for (const FOverlapResult& O : Corps)
+		{
+			const ACharacter* P = Cast<ACharacter>(O.GetActor());
+			if (P && P != Cible.Get() && !P->IsHidden() && !P->GetAttachParentActor() && FMath::Abs(P->GetActorLocation().Z - Ici.Z) < 300.0)
+			{
+				Gens.AddUnique(FVector2D(P->GetActorLocation()));
+			}
+		}
+	}
 	const FCollisionShape Sphere = FCollisionShape::MakeSphere(SphereCm);
 	const FVector Nez = Ici + FVector(0.0, 0.0, SphereHautCm);
 	const float Bout = Pas.Last().SM;
 	float MeilleurPrix = TNumericLimits<float>::Max();
 	float Choisi = 0.f;
 	float Libre = Bout;
+	float LibreActuel = Bout; // sur la trajectoire que suit la voiture en ce moment
+	float EcartActuel = TNumericLimits<float>::Max();
 	for (const float D : Decalages)
 	{
 		float Place = Bout;
@@ -571,6 +598,16 @@ void AHotPointPolicierIA::EviterObstacles()
 			if (D != 0.f && R && !R->Projeter(P - FVector(0.0, 0.0, SphereHautCm), ChausseeCm, Voie, SV, DV))
 			{
 				bRoute = false; // sur le trottoir
+				break;
+			}
+			bool bQuelquun = false;
+			for (const FVector2D& G : Gens)
+			{
+				bQuelquun |= FMath::PointDistToSegmentSquared(FVector(G, 0.0), FVector(FVector2D(Avant), 0.0), FVector(FVector2D(P), 0.0)) < FMath::Square(PietonCm);
+			}
+			if (bQuelquun)
+			{
+				Place = SAvant;
 				break;
 			}
 			FHitResult H;
@@ -592,6 +629,11 @@ void AHotPointPolicierIA::EviterObstacles()
 		{
 			continue;
 		}
+		if (FMath::Abs(D - Volant.DecalageSuiviM) < EcartActuel)
+		{
+			EcartActuel = FMath::Abs(D - Volant.DecalageSuiviM);
+			LibreActuel = Place;
+		}
 		const float Prix = FMath::Abs(D) * PrixEcart + FMath::Abs(D - Volant.DecalageM) * PrixChange + (1.f - Place / Bout) * PrixBouche;
 		if (Prix < MeilleurPrix)
 		{
@@ -599,7 +641,7 @@ void AHotPointPolicierIA::EviterObstacles()
 			Choisi = D;
 			Libre = Place;
 		}
-		if (D == 0.f && Volant.DecalageM == 0.f && Place >= Bout)
+		if (D == 0.f && Volant.DecalageM == 0.f && FMath::Abs(Volant.DecalageSuiviM) < 0.3f && Place >= Bout)
 		{
 			break; // rien devant : inutile d'essayer les autres
 		}
@@ -609,6 +651,12 @@ void AHotPointPolicierIA::EviterObstacles()
 	if (Libre < Bout - 0.5f)
 	{
 		Volant.VitesseObstacleKmh = FMath::Max(VitesseMinKmh, FMath::Sqrt(2.f * FreinageObstacle * FMath::Max(Libre - V->GetDemiLongueurCm() / 100.f - MargeObstacleM, 0.f)) * 3.6f);
+	}
+	if (LibreActuel < Bout - 0.5f && FMath::Abs(Choisi - Volant.DecalageSuiviM) > 0.3f)
+	{
+		// il change de trajectoire : pas plus vite que ce qui lui laisse le temps d'avoir fini avant l'obstacle
+		const float TempsS = FMath::Abs(Choisi - Volant.DecalageSuiviM) / EcartMS + 0.4f;
+		Volant.VitesseObstacleKmh = FMath::Clamp((LibreActuel - V->GetDemiLongueurCm() / 100.f) / TempsS * 3.6f, 15.f, Volant.VitesseObstacleKmh);
 	}
 }
 

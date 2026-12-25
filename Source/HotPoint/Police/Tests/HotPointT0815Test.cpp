@@ -433,7 +433,16 @@ namespace HotPointT0815
 						++Barrages;
 					}
 				}
-				Dire(FString::Printf(TEXT("%d voitures garées, %d barrages"), Garees, Barrages));
+				// des agents à pied au milieu de la voie de gauche, un pâté sur trois
+				for (int32 I = 0; I < R.NbVoies(); ++I)
+				{
+					const FHotPointCircVoie& V = R.Voie(I);
+					if (V.bRaccord || V.Rang == 0 || H.FRand() > 0.3f) { continue; }
+					FVector L, D;
+					R.Position(I, V.Longueur * 0.25f, 0.f, L, D);
+					if (AHotPointPolicierIA* A = Police()->PoserPolicier(L, 0.f)) { Pietons.Add(A->GetPawn(), A->GetPawn()->GetActorLocation()); }
+				}
+				Dire(FString::Printf(TEXT("%d voitures garées, %d barrages, %d agents à pied dans la rue"), Garees, Barrages, Pietons.Num()));
 				Passer();
 				return false;
 			}
@@ -485,7 +494,12 @@ namespace HotPointT0815
 					Voir(Metres[I] > (I == 0 ? 400.0 : 250.0), FString::Printf(TEXT("voiture %d : %.0f m en 75 s, pointe %.0f km/h, %d marches arrière (%s)"), I, Metres[I], KmhMax[I],
 						A ? A->GetVolant().Pilote.GetReculs() : -1, A ? FHotPointVolantPolice::Nom(A->GetVolant().Conduite) : TEXT("?")));
 				}
-				Voir(KmhMax[0] < Police()->GetPoliciers()[0]->GetLigne().voiture_patrouille_kmh + 8.f, TEXT("la patrouille roule doucement"));
+				Voir(KmhMax[0] < Agents[0]->GetLigne().voiture_patrouille_kmh + 8.f, TEXT("la patrouille roule doucement"));
+				{
+					int32 Debout = 0;
+					for (const auto& P : Pietons) { Debout += P.Key.IsValid() && FVector::Dist2D(P.Key->GetActorLocation(), P.Value) < 100.0 ? 1 : 0; }
+					Voir(Debout == Pietons.Num(), FString::Printf(TEXT("aucun agent à pied renversé (%d sur %d à leur place)"), Debout, Pietons.Num()));
+				}
 				Voir(Chocs <= 3 && Pire < 40.f, FString::Printf(TEXT("%d chocs, le pire à %.0f km/h"), Chocs, Pire));
 				return true;
 			default:
@@ -493,6 +507,7 @@ namespace HotPointT0815
 			}
 		}
 		TArray<TWeakObjectPtr<AHotPointPolicierIA>> Agents;
+		TMap<TWeakObjectPtr<APawn>, FVector> Pietons;
 		TArray<FVector> Lieux;
 		TArray<double> Metres;
 		float KmhMax[3] = { 0.f, 0.f, 0.f };

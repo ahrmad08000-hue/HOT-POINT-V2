@@ -52,6 +52,8 @@ struct FHotPointVolantPolice
 	/** L'évitement : la trajectoire décalée [m, à droite], la vitesse permise par l'obstacle [km/h], la place libre devant [m] */
 	double Evitement = 0.0;
 	float DecalageM = 0.f;
+	/** Celle que suit la voiture : elle la rejoint peu à peu (un écart d'un coup la jetait sur les voitures garées) */
+	float DecalageSuiviM = 0.f;
 	float VitesseObstacleKmh = 500.f;
 	float LibreM = 0.f;
 	float DemiTourLibreM = 1000.f;

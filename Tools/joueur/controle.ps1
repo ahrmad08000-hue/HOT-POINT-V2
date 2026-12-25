@@ -37,7 +37,7 @@ else { $nouvelle = '"' + $carteFinale + $options + '"' }
 $arguments = $arguments.Replace($url.Value, $nouvelle)
 # -Ecran 3440x1440 : remplace la taille de fenetre du lanceur (verifier les ancrages de l interface sur un ecran large)
 if ($Ecran -match '^(\d+)x(\d+)$') { $arguments = $arguments -replace '-ResX=\d+', "-ResX=$($Matches[1])" -replace '-ResY=\d+', "-ResY=$($Matches[2])" }
-$copie = Join-Path $env:TEMP "tj1_controle_$Role.py"
+$copie = Join-Path $env:TEMP "tj1_controle_${Role}_$Dossier.py"
 Copy-Item (Join-Path $PSScriptRoot "$Script.py") $copie -Force
 $py = "py " + $copie.Replace('\', '/')
 if ($arguments -notmatch '"-ExecCmds=([^"]*)"') { "option -ExecCmds introuvable dans $Lanceur"; exit 2 }

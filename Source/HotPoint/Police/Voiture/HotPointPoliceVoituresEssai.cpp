@@ -32,7 +32,7 @@ namespace HotPointPoliceVoitureEssai
 		FRandomStream Hasard;
 		int32 Palier = 2;
 		float Kmh = 80.f;
-		double Debut = 0.0, Fin = 0.0, Journal = 0.0;
+		double Debut = 0.0, Fin = 0.0, Journal = 0.0, Zone = 0.0;
 		bool bMonte = false;
 		FTimerHandle Minuteur;
 		TMap<TWeakObjectPtr<AHotPointVoiture>, int32> Suivies;
@@ -64,8 +64,10 @@ namespace HotPointPoliceVoitureEssai
 		{
 			E->Journal = T + 1.0;
 			Etat->ServeurDefinirChaleur(Chaleurs[FMath::Clamp(E->Palier, 0, 4)]);
-			if (!Etat->EstRecherche())
+			// un témoin le revoit toutes les dix secondes
+			if (!Etat->EstRecherche() || T >= E->Zone)
 			{
+				E->Zone = T + 10.0;
 				Etat->ServeurDefinirRecherche(true);
 				UHotPointEvenements::Get(W)->DiffuserZoneRecherche(PC->GetPawn(), PC->GetPawn()->GetActorLocation(), 6000.f);
 			}

@@ -445,7 +445,8 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Decider(const AHotPointVoiture& Moi, 
 		Touches.Frein = 1.f;
 		Touches.Volant = VolantRecul;
 	}
-	SuivreBlocage(Ici, bGaz || Etat == EEtat::Recul, Dt);
+	// (08.15 : elle freine et repart sans cesse quand elle est prise entre deux murs : tant qu'elle a où aller, elle veut rouler)
+	SuivreBlocage(Ici, bGaz || Etat == EEtat::Recul || (Plan.Chemin && Etat != EEtat::Arret && Etat != EEtat::Immobiliser), Dt);
 	return Touches;
 }
 
