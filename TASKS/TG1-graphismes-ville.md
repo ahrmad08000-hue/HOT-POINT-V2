@@ -48,8 +48,8 @@ Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et
 - **Pierre peinte** sur toutes les façades du kit (`Tools/graphismes/pierre_matiere.py`).
 - **Pose** (`Tools/ville_neuve/rue_modele_pose.py`, acteur `VN_RueModele`) : 63 lierres, 8 arbres, 17 pots et bacs, 2 scooters.
 - **Lumière de toute la ville** (`Config/DefaultEngine.ini`) : soleil plus doré, ombres plus claires et violettes, plus de rebond.
-- **Mesures** : dans la rue en 3440 × 1440, 68 images par seconde avec, 71 sans l'acteur (pire 1 % : 53 et 51). Portes 34 sur 34, police 23 sur 23 et 58 sur 58. Essais verts : TM3.Ciel, TM3.Casse, T0815.Routes, TM4.Ville, TM4.Voies, T06a.Pose, T06a.Reperes, TSA sauf un.
-- **Rouge** : `HotPoint.TSA.Calcul` (son au bord du parc, 0,65 au lieu de 0,71). Aucun fichier de son ni donnée de la ville touché ici ; cause non cherchée.
+- **Mesures** : dans la rue en 3440 × 1440, 68 images par seconde avec, 71 sans l'acteur (pire 1 % : 53 et 51). Portes 34 sur 34, police 23 sur 23 et 58 sur 58. Essais verts : TM3.Ciel, TM3.Casse, T0815.Routes, TM4.Ville, TM4.Voies, T06a.Pose, T06a.Reperes, TSA.
+- **Rouge réparé** : `HotPoint.TSA.Calcul`. L'essai supposait que rien ne touche le premier côté du parc ; faux depuis la ville D. Il cherche maintenant un côté isolé ; vert. Le jeu n'avait pas de défaut.
 - **Preuves** : `Saved/Claude/TG1/comparaison.jpg`, `avant/`, `apres/`. Photos à 18 h et 18 h 30 seulement : nuit et pluie non regardées avec la nouvelle lumière.
 - **Écarts restants avec cible_3** : pas de colline ni de monument au bout ; soleil moins rasant ; pas de muret à grille ; grands pignons unis ; coin de trottoir mal fini au carrefour du milieu (vue 76) ; voitures et passants absents des photos.
 - **Piège** : réimporter une pièce existante perd ses couleurs de sommets si le réglage enregistré dans la pièce est « Ignore » ; `importer_pieces.py` le remet à « Replace ».

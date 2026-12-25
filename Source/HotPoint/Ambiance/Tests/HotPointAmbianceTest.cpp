@@ -353,12 +353,22 @@ bool FHotPointTSACalcul::RunTest(const FString& Parameters)
 	TestEqual(TEXT("au cœur du centre : CENTRE = 1"), Z.FindRef(FName(TEXT("CENTRE"))), 1.f, 0.01f);
 	TestEqual(TEXT("au cœur du centre : HORS = 0"), Z.FindRef(FName(TEXT("HORS"))), 0.f, 0.01f);
 	// au bord d'un quartier isolé : la moitié du quartier et la moitié de HORS, à puissance constante (racine de 0,5 chacun)
-	// Le premier côté du parc de l'Arc reste à plus de 35 m des autres zones de Quartiers.csv.
+	// Le côté du parc de l'Arc est cherché : il doit être loin de toute autre zone (ville D, 25/12 : le premier côté touche presque un quartier).
 	const HotPointAmbiance::FQuartier* Parc = Carte.Quartiers.FindByPredicate([](const HotPointAmbiance::FQuartier& Q) { return Q.Nom == FName(TEXT("PARC_ARC")); });
 	if (TestNotNull(TEXT("quartier PARC_ARC"), Parc))
 	{
-		const FVector2D Bord = (Parc->Poly[0] + Parc->Poly[1]) * 0.5f;
-		HotPointAmbiance::PoidsZones(Carte, Bord, R.FonduZoneM * 100.f, Z);
+		bool bIsole = false;
+		for (int32 i = 0; i < Parc->Poly.Num() && !bIsole; ++i)
+		{
+			const FVector2D Bord = (Parc->Poly[i] + Parc->Poly[(i + 1) % Parc->Poly.Num()]) * 0.5f;
+			HotPointAmbiance::PoidsZones(Carte, Bord, R.FonduZoneM * 100.f, Z);
+			bIsole = true;
+			for (const TPair<FName, float>& P : Z)
+			{
+				bIsole &= P.Value < 0.001f || P.Key == FName(TEXT("PARC")) || P.Key == FName(TEXT("HORS"));
+			}
+		}
+		TestTrue(TEXT("un côté du parc loin de toute autre zone"), bIsole);
 		const float Dedans = Z.FindRef(FName(TEXT("PARC")));
 		const float Dehors = Z.FindRef(FName(TEXT("HORS")));
 		TestEqual(TEXT("bord du parc : PARC ≈ 0,71"), Dedans, FMath::Sqrt(0.5f), 0.03f);
