@@ -1,6 +1,6 @@
 # TM6 : rues naturelles (24/12)
 
-**État : quatre plans prêts, on attend le choix du créateur. La ville du jeu n'a pas changé.**
+**État (25/12) : plan D choisi, prêt en maquette dans une copie, pas encore construit dans Unreal. Suite confiée à la session principale (voir « Passation »). La ville du jeu n'a pas changé.**
 
 ## Demande du créateur
 
@@ -44,18 +44,62 @@ Skills utilisés : `unreal-pcg-python` (graine fixe, génération dans l'éditeu
 - Vécu du perdant : dans A, on perd parce qu'on est égaré ; dans D, on sait dans quel quartier on est.
 - Identité : une ville portuaire avec une histoire, différente à chaque quartier.
 
-## Pas fait, pas vérifié
+## Choix du créateur et passation (25/12)
 
-- Images ElevenLabs : aucune. Le connecteur n'est plus relié à Claude ; le créateur doit le rebrancher. Aucun crédit dépensé.
-- Rien n'est construit dans Unreal : ni conduite, ni circulation, ni images par seconde.
-- `test_plan.py` : un essai rouge, déjà rouge avant (`test_une_zone_de_jeu_de_2_km2_est_acceptee`, règle périmée). À réparer.
-- `test_formes.py` : un essai rouge, déjà rouge avant (`test_une_boucle_donne_un_anneau_de_la_bonne_aire`, même chiffre avec la version enregistrée). À comprendre avant de reconstruire : il touche la surface des boucles.
-- Pas encore d'essai automatique pour `rues_naturelles.py`.
+**Il a choisi « D, la mosaïque ».** Puis, le 25/12 : « ok transmet ce que tu a fait alors dans l'autre session que'elle critique procede au amélioration si elle trouve puis le rempalce par la ville D ». La suite (critique, améliorations, remplacement) revient donc à la session principale. La session « rues naturelles » s'arrête là et ne touche plus à la ville.
 
-## Suite après son choix
+**État : la ville D existe en données et en maquette, dans une copie. Rien n'est encore construit dans Unreal, et la ville du jeu n'a pas changé.**
 
-1. Copier le plan choisi dans `Data/VilleNeuve/` (Routes, Quartiers, TypesRoutes, RuesTracees, Places, lieux).
-2. Ajouter PETITE_RUE partout où les types sont listés : `Data/CirculationRoutes.csv`, `blender/mobilier.py`, `batiments.py`, `ouvrages.py`, `sol.py`, `vegetation.py`, `voitures.py`, `choisir_commerces.py`, `decalques.py`, `medecins.py`, `rues.py`.
-3. Garder les noms `CORNICHE`, `AV_ARC`, `PLACE_ARC` (centre −310:700 écrit dans le code), `QUAI_OUEST`, `QUAI_EST`, `VIEILLE_VILLE_004`.
-4. `tout_construire.ps1` (file Unreal, verrous LFS), puis `navigation.py`, `foret.py`, l'image de la carte (`Tools/joueur/faire_interface_jeu.py`).
-5. Contrôles, photos au sol et d'en haut, images par seconde, circulation, piétons, police, lieux atteignables. L'ancienne ville reste jouable jusque-là.
+### Où c'est
+
+- Copie de travail : `D:\Hot Point\HorsProjet\AtelierVille\HotPoint`.
+- **Danger** : la plupart des dossiers de `Content`, et `Plugins`, y sont des liens vers le vrai projet. Y écrire modifie le vrai projet. Pour effacer la copie : `rmdir` sur chaque lien d'abord, jamais d'effacement récursif (`LISEZMOI-ATELIER.txt`). Vraies copies : `Content/VilleNeuve`, `Content/Fab_VilleNeuve`, `Content/__ExternalActors__/VilleNeuve`, `Config`, `Source`, `Tools`, `Data`, `Binaries`.
+- Petit dépôt Git local dans la copie (Tools, Data, Source). Tout ce qui a changé : `git diff 31ff1d2 HEAD` (ignorer les `.pyc`). La base est le vrai projet tel qu'il était le 25/12, avant les dernières retouches de la session principale.
+
+### Fait et contrôlé dans la copie (25/12, 01:35, après la dernière correction)
+
+- `plan.py` : 0 erreur, 0 remarque. Maquette et export verts : 116 FBX, 34 709 objets posés, 1 028 bâtiments. Distributeurs verts.
+- Verts : test_rues_naturelles 4, test_formes 21, test_plan 16, test_rues 15, test_packs 8 (dont 1 sauté), test_decalques 5, test_outils 9, test_vitrines 6 ; Blender : test_blender 7, test_bruit 5, test_decor 4.
+- Rouge : `test_rares` (concession sans voiture rare). Déjà rouge dans la ville actuelle.
+- Images regardées : vues Blender (d'avant la correction des lieux et des squares) et carte du jeu redessinée (`Saved/Claude/TJ1/carte/carte_ville_nord.png`).
+
+### Décisions prises
+
+- Nouveau type `PETITE_RUE` (15 m, zone 30), entre la rue et la ruelle.
+- Banques, bijouterie, pharmacie, parking, bar, boulangerie, commissariat, musée : jamais sur une ruelle.
+- 5 squares sans immeuble. Quand deux quartiers se superposent, le premier de `Quartiers.csv` gagne (`blender/sol.py`).
+- **Petits magasins** : `MAGASINS_DU_KIT` (`blender/batiments.py`) ne fabrique plus l'immeuble peint sans porte ; il reste l'enseigne, et le bâtiment ouvert vient de `devantures.appliquer()`. Jamais vu dans Unreal : à comparer avec la réparation des portes de la session principale, et ne garder qu'une méthode.
+- Le commissariat, ses départs, les médecins, la voirie et les vitrines suivent le plan au lieu de positions fixes.
+
+### Écrit mais jamais exécuté
+
+- `construire.py`, mode `TM3_ETAPES=nouveau_plan` : remplace les formes dans les mêmes assets et refait objets, kits, reliefs, façades, départs, en gardant ciel, lumière et matières réglés depuis.
+- `couches.py` : pose les finitions (rives, marina, pignons, forêt, devantures, commissariat).
+- `vues_rues.py` et les nouvelles vues de `photos_jeu.py` (seules les positions ont été calculées).
+- Changements de `appliquer_voirie.py`, `controler_voirie.py`, `poser_vitrines.py`, `commissariat_unreal.py`.
+
+### À critiquer en premier
+
+1. `nouveau_plan` ne refait ni l'étape `eau`, ni `bords`, ni `lumiere` : vérifier que les acteurs `VN_EauFlux_*` et `VN_Bord_*` vont encore avec le plan D.
+2. `navigation.py` : `PONTS` est écrit en dur pour l'ancienne ville (à calculer avec `Plan().analyser().ponts`), et le chemin de `Batiments_VilleNeuve.csv` vise le vrai projet, donc l'ancienne ville si on le lance depuis la copie.
+3. `navigation.py` et `devantures.py` : la copie a les anciennes versions ; prendre celles de la session principale.
+4. `Data/Rampes.csv` : positions fixes, à regarder. Idem `choisir_commerces.py` (PERSPECTIVES) et la position (60 ; -450) de `batiments.py`.
+5. `medecins.py` : un des 8 médecins est hors de tout quartier.
+6. Le mobilier de la ville D n'a pas encore la passe de voirie : `Mobilier_VilleNeuve.csv` changera encore.
+
+### Ordre conseillé
+
+1. Récupérer dans la copie les versions finales de la session principale : `navigation.py`, `devantures.py`, `Commerces_Kit.csv`, `Commerces_Mobilier.csv`, `DefaultEngine.ini`, `Source/`.
+2. File Unreal, puis dans la copie : `TM3_ETAPES=nouveau_plan`, `lancer_unreal.py construire`, puis `lancer_unreal.py verifier`.
+3. Voirie : `releve_voirie`, `voirie.py --initialiser` (le dossier `Saved/Claude/TM6` de la copie est déjà vidé pour cela ; l'ancien est dans `TM6_ancien`), `appliquer_voirie`, report de `mobilier.csv` dans `Data/VilleNeuve/Mobilier_VilleNeuve.csv`, `releve_voirie`, `controler_voirie.py`.
+4. Vitrines (`importer_etals`, `poser_vitrines`, `ambiance_vitrines.py --ecrire`).
+5. Calculs `rives.py`, `marina.py`, `pignons.py`, `foret.py`, puis `lancer_unreal.py couches`.
+6. `points_apparition.py`, `medecins.py`, `rues_essai.py` ; `navigation.py` ; image de la carte (`faire_interface_jeu.py`).
+   **Attention** : `faire_interface_jeu.py` écrit dans `/Game/HotPoint/Interface`, qui est un lien : à lancer seulement après la bascule, dans le vrai projet.
+7. Vérifier : photos (`photos_jeu.py`), images par seconde, circulation, piétons, police, lieux atteignables à pied, essais.
+8. Bascule en une fois dans le vrai projet, verrous LFS pris : Tools et Data modifiés, `Data/CirculationRoutes.csv`, `Content/VilleNeuve`, `Content/__ExternalActors__/VilleNeuve`. L'ancienne ville reste jouable jusque-là.
+
+### Pas fait
+
+- Tout ce qui demande Unreal : aspect dans le jeu, conduite, circulation, piétons, police, images par seconde, essais du jeu.
+- Images ElevenLabs : aucune, le connecteur n'est pas relié. Aucun crédit dépensé.
