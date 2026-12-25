@@ -20,7 +20,7 @@
 **Refaire la ville** (7 min) : copie `HorsProjet/AtelierVille`, `Saved/Claude/maquette.sh` (Blender), puis `Saved/Claude/villed_tout.sh` du vrai projet, éditeur ouvert avec `-noshaderworker -ModelContextProtocolPort=18770`.
 
 **Pas fait, pas vérifié**
-- Images par seconde ; conduite à la main ; une partie entière.
+- Conduite à la main. (Fait depuis : 63 images par seconde ; partie de 46 min par une machine, sans panne ; poursuite de police.)
 - `test_rares` rouge (pas de voiture rare devant la concession), déjà rouge avant.
 - `T0815.Obstacles` varie d'un passage à l'autre (0, 2 et 4 petits chocs pour 3 permis), sur une autre carte.
 - Quai Ouest et boulevard de la Gare : 3 endroits où l'asphalte touche une autre route sans trottoir.

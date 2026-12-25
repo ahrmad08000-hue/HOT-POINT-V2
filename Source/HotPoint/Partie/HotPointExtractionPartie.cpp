@@ -13,6 +13,8 @@
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Piste/HotPointPiste.h"
+#include "Prison/HotPointArrestation.h"
+#include "Prison/HotPointBlessure.h"
 #include "Sac/HotPointSac.h"
 
 namespace
@@ -289,6 +291,20 @@ void UHotPointExtractionPartie::Publier(APlayerState* Voleur, const FHotPointEta
 	}
 }
 
+/** 25/12 : la police l'a eu. Sans ça, un voleur menotté dans le cercle mettait son butin à l'abri sous les yeux du policier ; libéré ou
+ *  relevé par un allié, il compte de nouveau. */
+static bool ExtrNeutralise(const APlayerState* J)
+{
+	if (const auto& Essai = UHotPointExtractionPartie::Crochets().Neutralise)
+	{
+		return Essai(J);
+	}
+	const APawn* Pion = J ? J->GetPawn() : nullptr;
+	const UHotPointArrestation* A = Pion ? Pion->FindComponentByClass<UHotPointArrestation>() : nullptr;
+	const UHotPointBlessure* B = Pion ? Pion->FindComponentByClass<UHotPointBlessure>() : nullptr;
+	return (A && A->EstImmobilise()) || (B && B->EstATerre());
+}
+
 void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 {
 	UHotPointPartie* P = UHotPointPartie::Get(this);
@@ -308,7 +324,7 @@ void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 	{
 		for (APlayerState* J : P->GetJoueurs())
 		{
-			if (J && P->GetCamp(J) == EHotPointEquipe::Bandit && V->GetEtat(J) == EHotPointEtatVie::EnJeu)
+			if (J && P->GetCamp(J) == EHotPointEquipe::Bandit && V->GetEtat(J) == EHotPointEtatVie::EnJeu && !ExtrNeutralise(J))
 			{
 				const int32 Pt = PointDe(J);
 				if (Pt != INDEX_NONE)

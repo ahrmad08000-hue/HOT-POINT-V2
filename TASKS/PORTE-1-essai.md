@@ -2,7 +2,7 @@
 
 La couche 1 du GDD est construite (19 tâches sur 19). La couche 2 attend la note du créateur (`TASKS/DEMARRAGE-GDD.md`).
 
-**PRESQUE PRÊTE (25/12, après-midi) : magasins ouverts et ville D en place. Reste une partie de 45 min jouée par une machine, et la mesure des images par seconde.**
+**PRÊTE (25/12, soir) : à jouer et à noter par le créateur.**
 
 ## Comment jouer
 
@@ -24,5 +24,8 @@ Le plaisir de la partie, la clarté (« je sais quoi faire »), la police, le br
 ## Ce qu'une machine a vérifié avant
 
 - 24/12 : partie entière accélérée 12 fois, du salon au bilan, 20 scènes (`controle_porte1.py`) : aucun plantage, environ 60 images par seconde en 1600 × 900, limitées à 60.
-- Partie en temps réel (45 min) : pas faite, arrêtée au bout de quelques minutes pour chercher ce défaut ; à refaire après la réparation. Sortie avec l'argent : pas essayée.
+- **25/12, ville D, temps réel** (`porte1D`) : 46 minutes, 84 scènes, 0 erreur, 60 images par seconde (limitées à 60), mémoire stable (16 Go). Le voleur-machine a été éliminé avant 21:00 : l'arrivée du SWAT, de l'armée et la fin n'ont été vues qu'en spectateur.
+- **Sortie avec l'argent** (`sortieD`, horloge accélérée) : 212 $ mis à l'abri à la sortie nord.
+- **Poursuite de police** (`policeD`) : 74 s en ville à 85 km/h, voiture arrêtée et saisie.
+- **Défaut trouvé et réparé** : un voleur menotté dans le cercle de sortie sauvait quand même son butin. À terre, plaqué ou menotté, il ne compte plus ; libéré par un allié, il compte de nouveau (`HotPointExtractionPartie.cpp`, essai `TR1.Extraction.Cercle`).
 - Une machine ne juge pas le plaisir ; elle se déplace par sauts d'un endroit à l'autre.

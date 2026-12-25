@@ -69,6 +69,8 @@ public:
 		TFunction<int32(const APlayerState*)> Groupe;
 		/** Sort son butin et rend sa valeur [$] (défaut : le UHotPointSac de son pion, ServeurExtraire) */
 		TFunction<int32(APlayerState*, bool /*bBonusConvoi*/)> Extraire;
+		/** À terre, plaqué ou menotté ? (défaut : la blessure et l'arrestation de son pion) */
+		TFunction<bool(const APlayerState*)> Neutralise;
 	};
 	static FCrochets& Crochets();
 

@@ -133,6 +133,16 @@ bool FHotPointTR1ExtractionCercle::RunTest(const FString&)
 	B.W.Passer(2.f);
 	TestTrue(TEXT("sorti depuis plus de 3 s : remis à zéro"), B.X->GetFait(0, 2) < 0.f);
 	TestFalse(TEXT("… et rien de déposé"), Deposes.Contains(TEXT("Voleur3")));
+
+	// menotté (ou à terre) dans le cercle : rien ne se lance ; libéré, son compteur part
+	FString Pris = TEXT("Voleur3");
+	FExtr::Crochets().Neutralise = [&Pris](const APlayerState* J) { return J && J->GetPlayerName() == Pris; };
+	B.Positions.Add(TEXT("Voleur3"), FVector(0.0, 200.0, 90.0));
+	B.W.Passer(35.f);
+	TestTrue(TEXT("menotté dans le cercle : ni compteur, ni butin sauvé"), B.X->GetFait(0, 2) < 0.f && !Deposes.Contains(TEXT("Voleur3")));
+	Pris.Empty();
+	B.W.Passer(5.f);
+	TestTrue(TEXT("… libéré par un allié : son compteur part"), B.X->GetFait(0, 2) > 3.f);
 	return true;
 }
 
