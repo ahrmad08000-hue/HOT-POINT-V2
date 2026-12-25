@@ -1,6 +1,35 @@
 # Entrées des magasins : BLOQUE LA PORTE 1 (trouvé le 24/12)
 
-**État : constat fait, rien de réparé.**
+**État (25/12, 02 h, arrêt du PC) : réparé dans la ville d'aujourd'hui ; contrôles finaux et même réparation dans la ville D à faire.**
+
+## Point de reprise (25/12)
+
+**Fait**
+- 15 petits magasins et 2 planques ont le bâtiment du kit : porte ouverte sur la rue, porte arrière, vitrines, intérieur. Outil : `Tools/ville_neuve/devantures.py` (`raser`, `degager`, `appliquer`), acteur `VN_Fac_Lieux`. `raser()` ne se lance qu'une fois : il est **déjà passé** sur la ville d'aujourd'hui. `BOUTIQUE_1` reste fermée (rien à y faire).
+- Enseignes ramenées sur le bandeau blanc (elles étaient à moitié cachées par la corniche).
+- 126 conteneurs du port ôtés de l'armurerie 3, de l'entrepôt 2, de la station et du restaurant (`degager()`).
+- Socle de pierre sous le snack, qui flottait au-dessus du sable. Sa porte arrière donne sur la plage, 1 m plus bas : le joueur saute, la police fait le tour.
+- Faux étalages supprimés dans les vrais magasins (`HotPointCiel.cpp`, `Garnir`), compilé. Étagères de supérette raccourcies ; plafonniers ajoutés (`Commerces_Mobilier.csv`, `Commerces_Kit.csv`).
+- Chemins de la police recalculés, plus fins autour de 37 lieux (`navigation.py`, `affiner()`).
+
+**Mesuré**
+- À pied, touche avant tenue : 34 portes sur 34 (`portes`, `portes_court`), avant les conteneurs et le socle.
+- Police : 22 employés sur 23 (7 avant) et 54 objectifs sur 58 (12 avant), **avant** d'ôter les conteneurs. Les manquants étaient tous dans l'armurerie 3.
+- Dans l'éditeur, après tout : la police franchit 33 portes sur 34 (il manque l'arrière du snack, voulu).
+- **Dernier contrôle en jeu, après tous les changements (`portes2`, 25/12)** : 34 portes sur 34 à pied ; police 23 employés sur 23 et 58 objectifs sur 58.
+
+**À faire, dans l'ordre**
+1. Photos à regarder : `controle.ps1 -Script controle_portes -Dossier portes3 -LimiteMin 5 -LigneEnPlus "-Lobby -Court -Interieurs"` (intérieurs, station, restaurant, socle du snack, armurerie 3). Vues avant : façades, et enseigne du snack seulement.
+2. Essais automatiques des commerces, de la police et du réseau : **pas relancés** depuis ces changements. Images par seconde : pas mesurées.
+3. Ville D (`TM6-rues-naturelles.md`, « Passation ») : la critiquer, l'améliorer, la construire dans la copie, puis remplacer la ville du jeu (demande du créateur, 25/12). Y reprendre `devantures.py`, `navigation.py`, les deux CSV, `DefaultEngine.ini`, `HotPointCiel.cpp`. `MAGASINS_DU_KIT` et `devantures.appliquer()` se complètent : là-bas, pas besoin de `raser()`.
+4. Partie de 45 min par une machine, puis Porte 1.
+
+**Pièges trouvés**
+- Une forme modifiée garde son ancienne solidité, invisible : `solidifier()` la fait recuire ; elle ne se voit qu'après avoir rouvert la ville.
+- Dalles de navigation : la taille doit être un multiple des deux tailles de case (988 = 52 × 19 = 104 × 9,5), sinon elles ne se raccordent pas.
+- `take_high_res_screenshot` a figé l'éditeur ouvert par le MCP : faire les photos dans le jeu.
+- `git checkout` remet un fichier LFS en lecture seule : l'enregistrement échoue ensuite.
+- Boulangerie 3 : un conteneur à ordures est à 1,5 m devant la porte (on passe quand même).
 
 ## Le défaut
 
@@ -15,7 +44,7 @@ Les petits magasins sont enfermés dans des immeubles sans ouverture : la porte 
 
 `Tools/ville_neuve/blender/batiments.py` : `batiment()` sait percer une porte (`ouvertures`, fait pour le commissariat, 10/12), mais les petits commerces (`profil is None`) l'appellent sans ouverture. La banque et l'armurerie 1 sont des bâtiments de packs, déjà ouverts.
 
-## Réparation prévue
+## Réparation prévue le 24/12 (remplacée par le point de reprise)
 
 1. Percer la façade de chaque magasin en face de son `PORTE_ENTREE` ou de son entrée d'intérieur, et retirer la porte et la vitre peintes à cet endroit ; ramener dedans les étagères qui dépassent.
 2. Le faire dans l'outil de la ville, donc **avec la session « Ville aux rues naturelles »**, qui possède ces fichiers : sinon la nouvelle ville aura le même défaut. À décider : réparer aussi la ville d'aujourd'hui, ou attendre la nouvelle.

@@ -13,6 +13,7 @@ import time
 import unreal
 
 VOLUME = "VN_Navigation"
+FINE, CASE_FINE, DALLE = "VN_Nav_Fine_", 9.5, 988.0
 # le sol de l'île (VN_Sol_*) [cm] : x -970..370 m, y -770..1050 m, z -60..90 m ; la mer et les montagnes n'y sont pas
 MIN, MAX = (-98000.0, -78000.0, -6500.0), (38000.0, 106000.0, 9000.0)
 # milieu de chaque pont [cm] et demi-longueur vers ses deux bouts (plan.py, Plan.analyser().ponts, relevé du 24/12)
@@ -46,6 +47,47 @@ def poser():
     v.set_editor_property("is_spatially_loaded", False)
     o, e = v.get_actor_bounds(False)
     note("volume o=%s e=%s" % (o, e))
+    affiner()
+
+
+def affiner():
+    """25/12 : autour de chaque lieu où l'on entre, une carte deux fois plus fine. Une porte de 1,30 m moins l'épaisseur d'un homme laisse
+    60 cm : avec des cases de 19 cm, 12 portes sur 34 disparaissaient selon l'orientation du mur. NavMeshResolution, NavModifierVolume.h:42 ;
+    taille des cases fines : Config/DefaultEngine.ini, [/Script/NavigationSystem.RecastNavMesh]."""
+    import csv
+    import math
+    import unreal as u
+    for c in [u.get_default_object(u.RecastNavMesh)] + _cartes():
+        r = c.get_editor_property("nav_mesh_resolution_params")
+        fine = r[2]
+        fine.set_editor_property("cell_size", CASE_FINE)
+        r[2] = fine
+        c.set_editor_property("nav_mesh_resolution_params", r)
+        c.set_editor_property("tile_size_uu", DALLE)         # multiple des deux tailles de case, sinon les dalles ne se raccordent pas
+    with open(r"D:/Hot Point/HotPoint/Data/VilleNeuve/Batiments_VilleNeuve.csv", newline="", encoding="utf-8-sig") as f:
+        lots = {FINE + r["lieu"]: r for r in csv.DictReader(f) if r["lieu"]}
+    deja = {a.get_actor_label(): a for a in _tous(unreal.NavModifierVolume) if a.get_actor_label().startswith(FINE)}
+    for nom in set(deja) - set(lots):
+        _A.destroy_actor(deja[nom])
+    paquets = []
+    for nom, r in lots.items():
+        ou = unreal.Vector(float(r["x_m"]) * 100, float(r["y_m"]) * 100, float(r["z_m"]) * 100 + 200)
+        a = deja.get(nom) or _A.spawn_actor_from_class(unreal.NavModifierVolume, ou)
+        a.set_actor_label(nom)
+        a.set_folder_path("VN_Navigation_Portes")
+        a.set_actor_location(ou, False, False)
+        a.set_actor_rotation(unreal.Rotator(), False)
+        a.set_actor_scale3d(unreal.Vector(1, 1, 1))
+        e = a.get_actor_bounds(False)[1]
+        ny, nx = math.sin(math.radians(float(r["lacet_deg"]))), math.cos(math.radians(float(r["lacet_deg"])))
+        L, P = float(r["longueur_m"]) * 50 + 250, float(r["profondeur_m"]) * 50 + 250
+        a.set_actor_scale3d(unreal.Vector((abs(nx) * P + abs(ny) * L) / e.x, (abs(ny) * P + abs(nx) * L) / e.y, 400 / e.z))
+        a.set_editor_property("area_class", None)
+        a.set_editor_property("nav_mesh_resolution", unreal.NavigationDataResolution.HIGH)
+        a.set_editor_property("is_spatially_loaded", False)
+        paquets.append(a.get_package())
+    assert unreal.EditorLoadingAndSavingUtils.save_packages(paquets, False)
+    note("%d zones fines" % len(paquets))
 
 
 def _cartes():
