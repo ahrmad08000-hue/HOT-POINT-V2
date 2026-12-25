@@ -220,7 +220,8 @@ FHotPointEntreesVoiture FHotPointPiloteIA::SuivreChemin(const AHotPointVoiture& 
 	if (bTourne)
 	{
 		const float Kmh = Moi.GetVitesseKmh();
-		Touches.Volant = CoteDemiTour * (Kmh > DemiTourKmh + 2.f * HystereseKmh ? 0.3f : 1.f);
+		// (encore lancée : elle freine d'abord, droit ; braquée à 100 km/h, elle partait dans un immeuble)
+		Touches.Volant = CoteDemiTour * FMath::GetMappedRangeValueClamped(FVector2f(DemiTourKmh + HystereseKmh, 45.f), FVector2f(1.f, 0.f), Kmh);
 		Touches.Gaz = Kmh < DemiTourKmh ? 1.f : 0.f;
 		Touches.Frein = Kmh > DemiTourKmh + HystereseKmh ? 1.f : 0.f;
 		Touches.bNitro = false;
@@ -448,6 +449,16 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Decider(const AHotPointVoiture& Moi, 
 	return Touches;
 }
 
+float FHotPointPiloteIA::VitesseVers(const FVector2D& Cible, const FVector2D& VitesseCible, const FVector2D& Ici, const FHotPointLigneConduitePoursuite& Conduite) const
+{
+	using namespace HotPointPiloteIAForme;
+	const double Garde = 2.0 * Conduite.demi_longueur_cm / CmParM + ContreElleM;
+	const double Fuyante = FMath::Max(0.0, FVector2D::DotProduct(VitesseCible, (Cible - Ici).GetSafeNormal()));
+	const double Freinage = Conduite.frein_g * G * FMath::Max(Ligne.freinage_arret_part, 0.1f);
+	return static_cast<float>(FMath::Sqrt(FMath::Square(Fuyante) + 2.0 * Freinage * FMath::Max(FVector2D::Distance(Ici, Cible) - Garde, 0.0)) * KmhParMS)
+		+ (VitesseCible.Size() * KmhParMS < CibleArreteeKmh ? 0.f : FMath::Max(Ligne.percuter_ecart_kmh, 0.f));
+}
+
 FHotPointEntreesVoiture FHotPointPiloteIA::Poursuivre(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float Maintenant)
 {
 	using namespace HotPointPiloteIAForme;
@@ -483,8 +494,14 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Poursuivre(const AHotPointVoiture& Mo
 		Etat = EEtat::Chemin;
 		But = Prevue;
 		// pas de chemin (cible hors des rues) : droit sur elle
-		Touches = bCheminValide ? SuivreChemin(Moi, Conduite, Ici, Plafond)
-			: ConduireVers(Moi, Conduite, Ici, Prevue, DirCible, Plafond);
+		// 08.15 : en vue et plus lente : elle arrive sur elle en freinant, au lieu de la percuter lancée
+		float VitesseChemin = Plafond;
+		if (Plan.Chemin && Vue.bCibleVisible)
+		{
+			VitesseChemin = FMath::Min(VitesseChemin, VitesseVers(Cible, VitesseCible, Ici, Conduite));
+		}
+		Touches = bCheminValide ? SuivreChemin(Moi, Conduite, Ici, VitesseChemin)
+			: ConduireVers(Moi, Conduite, Ici, Prevue, DirCible, VitesseChemin);
 	}
 	else if (Distance > Ligne.distance_percuter_m || !bPercute)
 	{
@@ -501,6 +518,10 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Poursuivre(const AHotPointVoiture& Mo
 			// (08.15 : une cible arrêtée se rejoint jusqu'au bout)
 			const double Garde = Plan.Chemin && VitesseCible.Size() * KmhParMS < CibleArreteeKmh ? 2.0 * DemiLongueurM : static_cast<double>(Ligne.distance_percuter_m);
 			VitesseApproche = FMath::Min(VitesseApproche, static_cast<float>(FMath::Max(0.0, Fuyante + (Distance - Garde) / Ligne.prediction_cible_s) * KmhParMS));
+		}
+		if (Plan.Chemin && VitesseCible.Size() * KmhParMS < Moi.GetVitesseSolKmh())
+		{
+			VitesseApproche = FMath::Min(VitesseApproche, VitesseVers(Cible, VitesseCible, Ici, Conduite));
 		}
 		Touches = ConduireVers(Moi, Conduite, Ici, Vise, DirCible, VitesseApproche);
 	}

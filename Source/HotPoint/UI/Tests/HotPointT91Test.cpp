@@ -40,7 +40,7 @@ bool FHotPointT91Astuces::RunTest(const FString&)
 	const TArray<FAstuce> Astuces = LireAstuces();
 	TArray<TMap<FString, FString>> Fil;
 	TestTrue(TEXT("table des sources lue"), HotPointUI::LireCsv(TEXT("Data/Interface/FilCentral.csv"), Fil));
-	TArray<FName> Attendues = { TEXT("PREMIERE"), TEXT("VIE_PERDUE"), TEXT("BOUCLAGE") };
+	TArray<FName> Attendues = { TEXT("PREMIERE"), TEXT("VIE_PERDUE"), TEXT("BOUCLAGE"), TEXT("VOITURE_SAISIE") };
 	TSet<FName> Muettes;
 	for (const TMap<FString, FString>& L : Fil)
 	{

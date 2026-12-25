@@ -293,7 +293,16 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 		if (R && (!Volant.bBut || T > Volant.ButJusqua || FVector::Dist2D(Ici, Volant.But) < 1500.0))
 		{
 			FVector Sens;
-			Volant.bBut = HotPointRoutesPolice::PointAuHasard(*R, ZoneCentre, 0.f, FMath::Max(ZoneRayonCm, PatrouilleRayonCm), Volant.Hasard, Volant.But, Sens);
+			// un point qui ne demande pas de demi-tour : une patrouille qui se retourne sans cesse a l'air perdue
+			for (int32 I = 0; I < 6; ++I)
+			{
+				FHotPointCheminRoute Essai;
+				Volant.bBut = HotPointRoutesPolice::PointAuHasard(*R, ZoneCentre, 0.f, FMath::Max(ZoneRayonCm, PatrouilleRayonCm), Volant.Hasard, Volant.But, Sens);
+				if (Volant.bBut && HotPointRoutesPolice::Chemin(*R, Ici, V->GetActorForwardVector(), Volant.But, Essai) && !Essai.bDemiTour && Essai.LongueurCm > 3000.f)
+				{
+					break;
+				}
+			}
 			Volant.ButJusqua = T + PatrouilleS;
 			Volant.Pilote.RefaireChemin();
 		}

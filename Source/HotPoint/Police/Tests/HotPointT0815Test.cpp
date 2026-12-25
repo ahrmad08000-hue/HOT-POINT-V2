@@ -260,6 +260,12 @@ namespace HotPointT0815
 				Voir(UHotPointCirculationSousSysteme::Get(W)->Forcer(Plan()), TEXT("les voies de la ville d'essai"));
 				UHotPointCirculationSousSysteme::Get(W)->DefinirDensite(0, 0);
 				Police()->DefinirPlacesPourTest(1);
+				// une graine par essai, écrite au journal ; -T0815Graine=N la rejoue
+				int32 Graine = 1;
+				FParse::Value(FCommandLine::Get(), TEXT("T0815Graine="), Graine);
+				Dire(FString::Printf(TEXT("graine %d"), Graine));
+				UHotPointPoliceVoitures::Get(W)->DefinirGraine(Graine);
+				Fuyard.Hasard.Initialize(800 + Graine);
 				Corps = PC->GetPawn();
 				FVector L, D;
 				HotPointRoutesPolice::PointAuHasard(R, FVector::ZeroVector, 0.f, 9000.f, Fuyard.Hasard, L, D);
@@ -311,7 +317,9 @@ namespace HotPointT0815
 			case 4: // il s'arrête : il est coincé, sa voiture est saisie
 				if (Voiture.IsValid() && UHotPointConduitePack::De(Corps.Get())->GetVoiture()) { Freiner(Voiture.Get()); }
 				Barre = Voiture.IsValid() && !Voiture->EstSaisie() ? FMath::Max(Barre, Voiture->GetSaisie01()) : Barre;
+				if (Voiture.IsValid() && Voiture->GetVitesseSolKmh() < 3.f && Arret.IsZero()) { Arret = Voiture->GetActorLocation(); }
 				if (!(Voiture.IsValid() && Voiture->EstSaisie()) && Depuis() < 35.0) { return false; }
+				Voir(FVector::Dist2D(Arret, Voiture->GetActorLocation()) < 400.0, FString::Printf(TEXT("la police s'est arrêtée contre lui sans le projeter (%.1f m)"), FVector::Dist2D(Arret, Voiture->GetActorLocation()) / 100.0));
 				Voir(Voiture.IsValid() && Voiture->EstSaisie(), FString::Printf(TEXT("arrêté, sa voiture est saisie en %.1f s (barre vue jusqu'à %.0f %%)"), Depuis(), Barre * 100.f));
 				Voir(PC->GetPawn() == Corps.Get() && !Corps->IsHidden(), TEXT("il est dehors, à pied"));
 				Voir(!UHotPointConduitePack::De(Corps.Get())->PeutMonter(Voiture.Get(), 100.f), TEXT("sa voiture lui est fermée"));
@@ -374,6 +382,7 @@ namespace HotPointT0815
 		}
 		TWeakObjectPtr<APawn> Corps;
 		TWeakObjectPtr<AHotPointVoiture> Voiture, Deuxieme;
+		FVector Arret = FVector::ZeroVector;
 		FFuyard Fuyard;
 		double Proche = 1e9, TempsPres = 0.0, Avant = 0.0, Journal = 0.0, Arretee = 0.0;
 		float KmhMax = 0.f, MurMax = 0.f, Barre = 0.f;

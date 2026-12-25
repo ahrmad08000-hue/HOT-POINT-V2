@@ -51,6 +51,9 @@ public:
 	/** À chaque image du central : les conducteurs suivent le palier, les voitures laissées s'en vont */
 	void Avancer(UHotPointPolice& Police, const FHotPointLignePolice& L, int32 PalierConducteur, float DeltaS);
 
+	/** Rend les départs reproductibles (essais) */
+	void DefinirGraine(int32 Graine) { Hasard.Initialize(Graine); }
+
 	const TArray<TWeakObjectPtr<AHotPointVoiture>>& GetVoitures() const { return Voitures; }
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;

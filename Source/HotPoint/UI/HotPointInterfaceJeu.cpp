@@ -1477,6 +1477,7 @@ void UHotPointInterfaceJeu::LireSaisie(const APlayerController* PC, const AActor
 	{
 		// la police l'a sorti de sa voiture : dit avant tout le reste, une fois
 		VoitureConduite.Reset();
+		FHotPointDebutant::NoterErreur(TEXT("VOITURE_SAISIE"));
 		FHotPointMessageEcran Mot;
 		Mot.Cle = TEXT("VOITURE_SAISIE");
 		Mot.Cartouche = TEXT("VOITURE SAISIE");

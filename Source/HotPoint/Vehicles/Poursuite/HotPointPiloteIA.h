@@ -121,6 +121,8 @@ private:
 	bool LigneLibre(const FVector2D& A, const FVector2D& B, double ReserveM) const;
 	FHotPointEntreesVoiture Poursuivre(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float Maintenant);
 	FHotPointEntreesVoiture Fuir(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, const FHotPointLigneConduitePoursuite& Conduite, const FVector2D& Ici, float Maintenant);
+	/** 08.15 : la vitesse d'où elle freine encore à temps pour arriver contre sa cible à la vitesse de celle-ci (plus ce que son palier permet) [km/h] */
+	float VitesseVers(const FVector2D& Cible, const FVector2D& VitesseCible, const FVector2D& Ici, const FHotPointLigneConduitePoursuite& Conduite) const;
 	/** Le chemin des rues d'Ici à Destination, suivi par Suivi ; faux s'il n'y en a pas (refait au plus tôt dans replanif_s) */
 	bool Planifier(const FVector2D& Ici, const FVector2D& Destination, float Maintenant);
 	/** Le chemin est à refaire : son heure est passée, ou il finit à moins du regard du pilote (pas plus d'une fois par 0,25 s) */

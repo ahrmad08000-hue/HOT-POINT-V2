@@ -31,7 +31,9 @@ namespace HotPointRoutesPoliceForme
 	/** Entre les deux sens : plus d'écart que cela en plus d'une largeur de voie est un terre-plein [cm] */
 	constexpr float TerrePleinCm = 300.f;
 	/** Dans un carrefour, les raccords à moins de cela de la voiture sont autant de départs possibles [cm] */
-	constexpr float RaccordPresCm = 350.f;
+	constexpr float RaccordPresCm = 650.f;
+	/** Un but dans un carrefour : y arriver par n'importe quel raccord qui passe à moins de cela [cm] (un seul obligeait à un détour) */
+	constexpr float ButCarrefourCm = 1000.f;
 	/** Jusqu'où chercher la voie du départ et celle de l'arrivée [cm] : d'abord tout près, puis large (une place, un parc) */
 	constexpr float PresCm = 1500.f;
 	constexpr float LoinCm = 12000.f;
@@ -146,6 +148,34 @@ namespace HotPointRoutesPoliceForme
 		if (Terre <= V.Largeur + TerrePleinCm)
 		{
 			AjouterVoisines(R, F, Out);
+		}
+	}
+
+	/** Dans un carrefour : tous les raccords sous ce lieu (Nez non nul : ceux qui ne lui tournent pas le dos). Rien si B n'est pas un raccord. */
+	void AjouterCarrefour(const FHotPointCirculationReseau& R, const FBout& B, const FVector& Lieu, float PresCarrefourCm, const FVector& Nez, TArray<FBout>& Out)
+	{
+		const FHotPointCircVoie& V = R.Voie(B.Voie);
+		if (!V.bRaccord || !R.Carrefours.IsValidIndex(V.Carrefour))
+		{
+			return;
+		}
+		for (const int32 I : R.Carrefours[V.Carrefour].Raccords)
+		{
+			FBout N;
+			float Ecart = 0.f;
+			N.Voie = I;
+			N.S = ProjeterSur(R.Voie(I), Lieu, Ecart);
+			if (Ecart > PresCarrefourCm)
+			{
+				continue;
+			}
+			FVector P, Sens;
+			R.Position(I, N.S, 0.f, P, Sens);
+			if (Nez.IsNearlyZero() || FVector::DotProduct(Nez.GetSafeNormal2D(), Sens.GetSafeNormal2D()) > 0.0)
+			{
+				N.DejaS = Ecart / VitesseVirage;
+				Out.Add(N);
+			}
 		}
 	}
 
@@ -271,21 +301,7 @@ bool HotPointRoutesPolice::Chemin(const FHotPointCirculationReseau& R, const FVe
 	// ---- le départ : la voie où l'on est et ses voisines ; la même place dans l'autre sens. Celles qui vont dans le dos de la voiture
 	//      coûtent un demi-tour ; dans un carrefour, tous les raccords sous la voiture (elle peut encore choisir) ----
 	TArray<FBout> Departs;
-	if (R.Voie(D.Voie).bRaccord && R.Carrefours.IsValidIndex(R.Voie(D.Voie).Carrefour))
-	{
-		for (const int32 I : R.Carrefours[R.Voie(D.Voie).Carrefour].Raccords)
-		{
-			FBout B;
-			float Ecart = 0.f;
-			B.Voie = I;
-			B.S = ProjeterSur(R.Voie(I), Depart, Ecart);
-			if (I == D.Voie || Ecart < RaccordPresCm)
-			{
-				B.DejaS = Ecart / VitesseVirage;
-				Departs.Add(B);
-			}
-		}
-	}
+	AjouterCarrefour(R, D, Depart, RaccordPresCm, Nez, Departs);
 	if (Departs.Num() == 0)
 	{
 		AjouterVoisines(R, D, Departs);
@@ -305,6 +321,7 @@ bool HotPointRoutesPolice::Chemin(const FHotPointCirculationReseau& R, const FVe
 	FVector LieuA;
 	R.Position(A.Voie, A.S, 0.f, LieuA, Sens);
 	AjouterEnFace(R, A, LieuA, Arrivees);
+	AjouterCarrefour(R, A, LieuA, ButCarrefourCm, FVector::ZeroVector, Arrivees);
 	TMap<int32, float> ButS;
 	for (const FBout& B : Arrivees)
 	{
