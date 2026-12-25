@@ -77,7 +77,17 @@ namespace HotPointRoutesPoliceForme
 		float Decalage = 0.f;
 		if (!R.Projeter(Lieu, PresCm, Voie, S, Decalage) && !R.Projeter(Lieu, LoinCm, Voie, S, Decalage))
 		{
-			return false;
+			// le réseau ne regarde qu'à 4 m de hauteur : quelqu'un sur un toit ou en contrebas a sa rue aussi
+			bool bTrouve = false;
+			for (const float Dz : { -700.f, 700.f, -1400.f, 1400.f, -2100.f, -2800.f })
+			{
+				if (R.Projeter(Lieu + FVector(0.0, 0.0, Dz), LoinCm, Voie, S, Decalage))
+				{
+					bTrouve = true;
+					break;
+				}
+			}
+			return bTrouve;
 		}
 		int32 VoieNez = INDEX_NONE;
 		float SNez = 0.f, DecalageNez = 0.f;
@@ -170,7 +180,10 @@ namespace HotPointRoutesPoliceForme
 			const float Reste = Glisse > 1.f ? EcartDepart * (1.f - FMath::SmoothStep(0.f, Glisse, S - S0)) : 0.f;
 			FVector P, D;
 			R.Position(V, S, Reste + HotPointRoutesPolice::DecalageLibre(R, V, S), P, D);
-			if (Points.Num() == 0 || FVector::Dist2D(Points.Last(), P) > 50.0)
+			// (une voie et son raccord se chevauchent parfois d'un mètre : le chemin ne revient jamais en arrière)
+			const bool bRecule = Points.Num() > 1 && FVector::Dist2D(Points.Last(), P) < 400.0
+				&& FVector::DotProduct((P - Points.Last()).GetSafeNormal2D(), (Points.Last() - Points[Points.Num() - 2]).GetSafeNormal2D()) < 0.0;
+			if (Points.Num() == 0 || (FVector::Dist2D(Points.Last(), P) > 50.0 && !bRecule))
 			{
 				Points.Add(P);
 			}

@@ -196,6 +196,8 @@ private:
 	void DonnerVue(double T, struct FHotPointVueIA& Vue) const;
 	/** Dix fois par seconde : la trajectoire décalée la moins gênée, et la vitesse qui permet de s'arrêter avant l'obstacle */
 	void EviterObstacles();
+	/** Pendant un demi-tour : la place sur le cercle que suit la voiture [m] */
+	float PlaceDemiTour(float Cote) const;
 	/** Rien pour une voiture entre ces deux points, et toujours sur la chaussée */
 	bool LigneVoitureLibre(const FVector2D& A, const FVector2D& B);
 	void ReglerSirene(bool bAllumee, double T);

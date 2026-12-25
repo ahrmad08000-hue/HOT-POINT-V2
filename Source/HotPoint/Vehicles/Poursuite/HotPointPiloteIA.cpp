@@ -47,6 +47,13 @@ namespace HotPointPiloteIAForme
 	/** Demi-tour : le point visé derrière la voiture à plus de 1 m (plus près : le pilote commun garde le volant droit) ; le frein au-delà
 	 *  de la vitesse du demi-tour + 5 km/h (l'hystérésis des pédales du pilote commun, fiche T02p tâche 6) [m, km/h] */
 	constexpr double DemiTourMinM = 1.0;
+	/** 08.15 : le demi-tour au départ d'un chemin : commencé quand le chemin est dans le dos, fini quand elle regarde presque dedans (cosinus), à
+	 *  cette vitesse [km/h] */
+	constexpr double DemiTourCommence = -0.2;
+	constexpr double DemiTourFini = 0.75;
+	constexpr float DemiTourKmh = 18.f;
+	/** 08.15 : contre une cible arrêtée : moins de cet écart entre les deux caisses [m] (la saisie en demande 6 au plus) */
+	constexpr double ContreElleM = 1.0;
 	constexpr float HystereseKmh = 5.f;
 	/** « Droit sur » la cible : sa ligne droite vérifiée sur la grille des rues tous les 2 m (la taille d'une case), jusqu'à une longueur de
 	 *  voiture d'elle [m] */
@@ -190,12 +197,33 @@ FHotPointEntreesVoiture FHotPointPiloteIA::SuivreChemin(const AHotPointVoiture& 
 	using namespace HotPointPiloteIAForme;
 	FHotPointEntreesVoiture Touches = Suivi.Conduire(Moi, Ligne, Conduite, VitesseMaxKmh);
 	// 08.15 : le chemin part dans le dos (police du jeu : ses voies ont un sens) : se retourner d'abord vers son point un peu plus loin
+	// (volant à fond, au pas de course : plus vite, la voiture élargit et finit dans les voitures garées d'en face), jusqu'à regarder presque
+	// dans le sens du chemin ; le côté ne change pas en route
 	FVector2D Devant;
-	FVector2D Apres;
-	if (Plan.Chemin && Plan.bDemiTourAuDepart && Suivi.PointDevant(Ligne.anticipation_min_m, Devant) && Suivi.PointDevant(Ligne.anticipation_min_m * 2.f, Apres)
-		&& FVector2D::DotProduct((Devant - Ici).GetSafeNormal(), Nez) < -0.2)
+	if (!Plan.Chemin || !Plan.bDemiTourAuDepart || !Suivi.PointDevant(Ligne.anticipation_min_m, Devant))
 	{
-		Touches = ConduireVers(Moi, Conduite, Ici, Devant, (Apres - Devant).GetSafeNormal(), VitesseMaxKmh);
+		bTourne = false;
+		return Touches;
+	}
+	const double Face = FVector2D::DotProduct((Devant - Ici).GetSafeNormal(), Nez);
+	if (!bTourne && Face < DemiTourCommence)
+	{
+		bTourne = true;
+		CoteDemiTour = FVector2D::CrossProduct(Nez, Devant - Ici) >= 0.0 ? 1.f : -1.f;
+	}
+	else if (bTourne && Face > DemiTourFini)
+	{
+		bTourne = false;
+		Suivi.Reinitialiser();
+	}
+	bDemiTour = bTourne;
+	if (bTourne)
+	{
+		const float Kmh = Moi.GetVitesseKmh();
+		Touches.Volant = CoteDemiTour * (Kmh > DemiTourKmh + 2.f * HystereseKmh ? 0.3f : 1.f);
+		Touches.Gaz = Kmh < DemiTourKmh ? 1.f : 0.f;
+		Touches.Frein = Kmh > DemiTourKmh + HystereseKmh ? 1.f : 0.f;
+		Touches.bNitro = false;
 	}
 	return Touches;
 }
@@ -250,7 +278,7 @@ FHotPointEntreesVoiture FHotPointPiloteIA::ConduireVers(const AHotPointVoiture& 
 		const double Rayon = Empattement / FMath::Max(FMath::Tan(FMath::DegreesToRadians(Conduite.braquage_lent_deg)), UE_KINDA_SMALL_NUMBER);
 		const float VitesseDemiTour = FMath::Sqrt(FMath::Max(Ligne.marge_adherence, 0.f) * HotPointPoursuiteCalcul::AdherenceLateraleG(0.f, Conduite) * G * static_cast<float>(Rayon)) * KmhParMS;
 		const float Kmh = Moi.GetVitesseKmh();
-		Touches.Volant = FVector2D::DotProduct(Vers, Droite) >= 0.0 ? 1.f : -1.f;
+		CoteDemiTour = Touches.Volant = FVector2D::DotProduct(Vers, Droite) >= 0.0 ? 1.f : -1.f;
 		Touches.Gaz = Kmh < VitesseDemiTour ? 1.f : 0.f;
 		// trop vite pour ce cercle : le frein (jamais presque à l'arrêt : tenu là, il passerait la marche arrière)
 		Touches.Frein = Kmh > VitesseDemiTour + HystereseKmh ? 1.f : 0.f;
@@ -376,7 +404,13 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Decider(const AHotPointVoiture& Moi, 
 	{
 		bDemiTourRecule = false;
 	}
-	else if (!bDemiTourRecule && Moi.GetVitesseSolKmh() < CoinceKmh)
+	// 08.15 : ou quelque chose devant sur son cercle (voitures garées d'en face) : elle freine à temps, puis recule en braquant
+	else if (const float Kmh = Moi.GetVitesseKmh(); Vue.DemiTourLibreM < 1.f + FMath::Square(FMath::Max(Kmh, 0.f) / KmhParMS) / (2.f * Conduite.frein_g * G) && Kmh > CoinceKmh)
+	{
+		Touches.Gaz = 0.f;
+		Touches.Frein = 1.f;
+	}
+	else if ((bTourne ? Vue.DemiTourLibreM < 1.f : !bDemiTourRecule) && Moi.GetVitesseSolKmh() < CoinceKmh)
 	{
 		bDemiTourRecule = true;
 		FinRecul = Maintenant + Ligne.recul_s;
@@ -464,7 +498,9 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Poursuivre(const AHotPointVoiture& Mo
 		if (Ligne.prediction_cible_s > 0.f)
 		{
 			const double Fuyante = FMath::Max(0.0, FVector2D::DotProduct(VitesseCible, (Cible - Ici).GetSafeNormal()));
-			VitesseApproche = FMath::Min(VitesseApproche, static_cast<float>(FMath::Max(0.0, Fuyante + (Distance - Ligne.distance_percuter_m) / Ligne.prediction_cible_s) * KmhParMS));
+			// (08.15 : une cible arrêtée se rejoint jusqu'au bout)
+			const double Garde = Plan.Chemin && VitesseCible.Size() * KmhParMS < CibleArreteeKmh ? 2.0 * DemiLongueurM : static_cast<double>(Ligne.distance_percuter_m);
+			VitesseApproche = FMath::Min(VitesseApproche, static_cast<float>(FMath::Max(0.0, Fuyante + (Distance - Garde) / Ligne.prediction_cible_s) * KmhParMS));
 		}
 		Touches = ConduireVers(Moi, Conduite, Ici, Vise, DirCible, VitesseApproche);
 	}
@@ -480,7 +516,8 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Poursuivre(const AHotPointVoiture& Mo
 			Etat = EEtat::Immobiliser;
 			But = Portiere;
 			const double Reste = FVector2D::Distance(Portiere, Ici) - DemiLongueurM;
-			if (Reste < Ligne.arret_pedales_m)
+			// (08.15 : déjà contre elle, par l'arrière ou le flanc : elle y reste, au lieu de pousser puis de reculer pour chercher la portière)
+			if (Reste < Ligne.arret_pedales_m || (Plan.Chemin && Distance < 2.0 * DemiLongueurM + ContreElleM))
 			{
 				// les pédales lâchées : le frein de maintien la tient (le frein, tenu à l'arrêt, passerait la marche arrière)
 				Touches.Frein = Moi.GetVitesseSolKmh() > CoinceKmh ? 1.f : 0.f;

@@ -56,6 +56,8 @@ struct FHotPointVueIA
 	/** 08.15 : la vitesse à ne pas dépasser en ce moment [km/h] (obstacle devant, patrouille) ; la trajectoire décalée [m, à droite] */
 	float VitesseMaxKmh = 500.f;
 	float DecalageM = 0.f;
+	/** 08.15 : pendant un demi-tour, la place devant la voiture sur son cercle [m] : trop courte, elle recule en braquant (en trois temps) */
+	float DemiTourLibreM = 1000.f;
 };
 
 /** 08.15 : par où l'IA peut rouler, donné par l'appelant (police du jeu : les voies de la ville). Sans lui : la grille de l'ancienne L_Ville. */
@@ -106,6 +108,8 @@ struct FHotPointPiloteIA
 	/** Combien de marches arrière (dégager), de demi-tours commencés en marche arrière, de chemins calculés, de chemins introuvables
 	 *  depuis Demarrer */
 	int32 GetReculs() const { return Reculs; }
+	/** 08.15 : elle fait demi-tour en marche avant ; son côté (1 : vers la droite) */
+	bool EnDemiTour(float& Cote) const { Cote = CoteDemiTour; return bDemiTour && Etat != EEtat::Recul; }
 	int32 GetDemiToursRecules() const { return DemiToursRecules; }
 	int32 GetPlans() const { return Plans; }
 	int32 GetPlansRates() const { return PlansRates; }
@@ -142,6 +146,8 @@ private:
 	/** Le dernier ConduireVers était un demi-tour (Vise derrière la voiture) ; ce demi-tour a déjà commencé par sa marche arrière */
 	bool bDemiTour = false;
 	bool bDemiTourRecule = false;
+	float CoteDemiTour = 1.f;
+	bool bTourne = false;
 	TArray<FHotPointZoneInterdite> Interdites;
 	FHotPointPlanPilote Plan;
 	/** Le nez de la voiture à cette image, dans le plan */

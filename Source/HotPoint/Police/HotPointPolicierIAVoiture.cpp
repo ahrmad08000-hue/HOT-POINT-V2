@@ -389,6 +389,7 @@ void AHotPointPolicierIA::AvancerAuVolant(float DeltaS)
 	FHotPointVueIA Vue;
 	DonnerVue(T, Vue);
 	Vue.DecalageM = Volant.DecalageM;
+	Vue.DemiTourLibreM = Volant.DemiTourLibreM;
 	Vue.VitesseMaxKmh = FMath::Min(Vue.VitesseMaxKmh, Volant.VitesseObstacleKmh);
 	Volant.ButZ = static_cast<float>(Vue.CiblePos.Z);
 	V->DefinirEntrees(Volant.Pilote.Decider(*V, Vue, static_cast<float>(T)));
@@ -456,11 +457,48 @@ bool AHotPointPolicierIA::LigneVoitureLibre(const FVector2D& A, const FVector2D&
 	return Volant.bLigneLibre;
 }
 
+float AHotPointPolicierIA::PlaceDemiTour(float Cote) const
+{
+	using namespace HotPointVolantForme;
+	const AHotPointVoiture* V = GetVoiture();
+	if (!V)
+	{
+		return 1000.f;
+	}
+	// la caisse, posée de 12° en 12° sur le plus petit cercle, volant à fond
+	const FHotPointLigneConduitePoursuite& C = V->GetConduitePoursuite().GetReglages();
+	const double Rayon = 2.0 * C.demi_empattement_cm / FMath::Max(FMath::Tan(FMath::DegreesToRadians(C.braquage_lent_deg)), 0.05f);
+	const FVector Avant = V->GetActorForwardVector();
+	const FVector Droite = V->GetActorRightVector() * Cote;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(PoliceVoitureDemiTour), false, V);
+	Q.AddIgnoredActor(V->GetConducteur());
+	const FCollisionShape Caisse = FCollisionShape::MakeBox(FVector(V->DemiBoiteCm.X, V->DemiBoiteCm.Y + 10.f, 25.f));
+	for (int32 I = 1; I <= 10; ++I)
+	{
+		const double A = FMath::DegreesToRadians(12.0 * I);
+		const FVector P = V->GetActorLocation() + Avant * (Rayon * FMath::Sin(A)) + Droite * (Rayon * (1.0 - FMath::Cos(A))) + FVector(0.0, 0.0, 40.0);
+		const FQuat Tourne = FQuat(V->GetActorUpVector(), A * Cote) * V->GetActorQuat();
+		if (GetWorld()->OverlapBlockingTestByChannel(P, Tourne, ECC_Vehicle, Caisse, Q))
+		{
+			return static_cast<float>(Rayon * FMath::DegreesToRadians(12.0 * (I - 1)) / 100.0);
+		}
+	}
+	return 1000.f;
+}
+
 void AHotPointPolicierIA::EviterObstacles()
 {
 	using namespace HotPointVolantForme;
 	Volant.VitesseObstacleKmh = 500.f;
+	Volant.DemiTourLibreM = 1000.f;
 	const AHotPointVoiture* V = GetVoiture();
+	float Cote = 1.f;
+	if (V && Volant.Pilote.EnDemiTour(Cote))
+	{
+		Volant.DemiTourLibreM = PlaceDemiTour(Cote);
+		Volant.DecalageM = 0.f;
+		return;
+	}
 	const FHotPointCirculationReseau* R = Voies(this);
 	if (!V || Volant.Pilote.GetEtat() != FHotPointPiloteIA::EEtat::Chemin)
 	{

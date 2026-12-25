@@ -54,6 +54,7 @@ struct FHotPointVolantPolice
 	float DecalageM = 0.f;
 	float VitesseObstacleKmh = 500.f;
 	float LibreM = 0.f;
+	float DemiTourLibreM = 1000.f;
 	/** « Droit sur elle » : le dernier jugement, gardé un dixième de seconde */
 	double LigneLe = -1.0;
 	bool bLigneLibre = false;
