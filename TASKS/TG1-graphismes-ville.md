@@ -64,6 +64,6 @@ Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et
 - **Pluie** : pavés, dalles et bordures foncent et brillent (`Humidite`, `pierre_matiere.py`).
 - **Chemins de la police recalculés et enregistrés** (muret solide) : toutes les rues autour sont reliées (contrôle tous les 10 m) ; portes 34 sur 34, police 23 sur 23 et 58 sur 58.
 - **Essais** : 24 verts sur 24 (TM3.Ciel, TM3.Casse, T0815.Routes, TM4.Ville, T06a.Pose, T06a.Reperes, TSA).
-- **Pas mesuré** : images par seconde après ces ajouts (une autre session occupait le PC) ; 68 juste avant. **Vu en passant** : la nuit, les pelouses sont trop vertes et trop claires (étape B).
+- **Vitesse** : 67 images par seconde dans la rue (pire 1 % : 47), 68 (53) avant ces ajouts ; 3440 × 1440. **Vu en passant** : la nuit, les pelouses sont trop vertes et trop claires (étape B).
 - **Monument de la colline** : ce sont deux boîtes blanches. À refaire : 3 dessins par ElevenLabs, le créateur choisit, puis construction.
 - **Preuve** : `Saved/Claude/TG1/comparaison2.jpg`.
