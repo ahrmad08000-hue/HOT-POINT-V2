@@ -37,6 +37,7 @@
 - Images par seconde : 63 avant (25/12) ; jamais sous 60 au même endroit.
 - Après tout changement de rue ou de mur : portes (34 sur 34), chemins de la police, trous dans les routes, essais réseau si la conduite est touchée.
 - Le modèle de conduite reste gelé (20/20).
+- Tracé des rues modifié (étape D) : relancer `python -I -B Tools/sortie/aires.py` (24 lieux de rendez-vous du fourgon ; `--controle` dit si c'est nécessaire).
 
 ## A. Rue modèle (25/12) : `VIEILLE_VILLE_004`, 171 m en pente
 
