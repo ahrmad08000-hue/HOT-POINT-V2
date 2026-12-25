@@ -881,9 +881,21 @@ namespace HotPointFacades
 	{
 		TArray<FTransform> Fleurs, Lampes, Lierre, Fer, Fonds, Filets, Soleils, Vagues, Chassis, Bois, Email;
 		TArray<TPair<FTransform, int32>> Noms;
+		TArray<FTransform> Vitrines, Sols;		// Sols : pièces où l'on entre (sol du kit), pas de faux étalage devant
+		FBox BoiteSol = FBox(ForceInit);
 
 		void Lire(UInstancedStaticMeshComponent& Source, FName Nom)
 		{
+			if (Nom == TEXT("SM_FAC_Int_Sol"))
+			{
+				BoiteSol = Source.GetStaticMesh()->GetBoundingBox().ExpandBy(FVector(0, 0, 500));
+				for (int32 I = 0; I < Source.GetInstanceCount(); ++I)
+				{
+					FTransform T;
+					if (Source.GetInstanceTransform(I, T, true)) Sols.Add(T);
+				}
+				return;
+			}
 			const bool bVolets = Nom == TEXT("SM_FAC_Etage_Fenetre_Volets");
 			const bool bFenetre = bVolets || Nom == TEXT("SM_FAC_Etage_Fenetre");
 			const bool bPorte = Nom == TEXT("SM_FAC_RDC_Porte");
@@ -928,20 +940,7 @@ namespace HotPointFacades
 					const double Montant = (Graine % 2 ? 99 : 201) * K;
 					Chassis.Add(Pose(Montant, -14, 182, FVector(0.065, 0.09, 2.40)));
 					Chassis.Add(Pose(Milieu, -13, 249, FVector(2.42 * K, 0.095, 0.08)));
-					if (Graine % 4 == 0) continue;
-					const double H = Hasard.FRandRange(88.f, 127.f);
-					Bois.Add(Pose(Milieu, -51, H, FVector(2.51 * K, 0.56, 0.085)));
-					Chassis.Add(Pose(Milieu, -75, (H + 55) / 2, FVector(2.51 * K, 0.1, (H - 55) / 100)));
-					// Variation des présentoirs selon la travée, sans toucher aux portes.
-					if (Graine % 3 == 0)
-						Fleurs.Add(Pose(Milieu, -64, H + 4.25, FVector(1.42, 1.42, 1.45)));
-					else
-					{
-						const double Haut = Hasard.FRandRange(25.f, 62.f);
-						const double A = (Graine % 2 ? 194 : 106) * K;
-						Email.Add(Pose(A, -52, H + 4.25 + Haut * 0.5, FVector(0.49 * K, 0.38, Haut / 100)));
-						Bois.Add(Pose(A + 48 * K, -49, H + 16.25, FVector(0.38 * K, 0.34, 0.24)));
-					}
+					if (Graine % 4) Vitrines.Add(T);
 					continue;
 				}
 				if (bPorte)
@@ -983,8 +982,41 @@ namespace HotPointFacades
 			}
 		}
 
+		// Étagère et présentoirs des vitrines fermées. Un vrai magasin (sol du kit derrière la vitre) garde sa vue et son passage.
+		void Garnir()
+		{
+			for (const FTransform& T : Vitrines)
+			{
+				const FVector P = T.GetLocation();
+				const FQuat Q = T.GetRotation();
+				const double K = T.GetScale3D().X, Milieu = 150.0 * K;
+				auto Pose = [&](double X, double Y, double Z, FVector E)
+				{
+					return FTransform(Q, P + Q.RotateVector(FVector(X, Y, Z)), E);
+				};
+				const FVector Dedans = Pose(Milieu, -150, 0, FVector::OneVector).GetLocation();
+				if (Sols.ContainsByPredicate([&](const FTransform& S) { return BoiteSol.IsInside(S.InverseTransformPosition(Dedans)); })) continue;
+				const uint32 Graine = HashCombineFast(GetTypeHash(FMath::RoundToInt(P.X)), GetTypeHash(FMath::RoundToInt(P.Y)));
+				FRandomStream Hasard{int32(Graine ^ uint32(FMath::RoundToInt(P.Z)))};
+				const double H = Hasard.FRandRange(88.f, 127.f);
+				Bois.Add(Pose(Milieu, -51, H, FVector(2.51 * K, 0.56, 0.085)));
+				Chassis.Add(Pose(Milieu, -75, (H + 55) / 2, FVector(2.51 * K, 0.1, (H - 55) / 100)));
+				// Variation des présentoirs selon la travée, sans toucher aux portes.
+				if (Graine % 3 == 0)
+					Fleurs.Add(Pose(Milieu, -64, H + 4.25, FVector(1.42, 1.42, 1.45)));
+				else
+				{
+					const double Haut = Hasard.FRandRange(25.f, 62.f);
+					const double A = (Graine % 2 ? 194 : 106) * K;
+					Email.Add(Pose(A, -52, H + 4.25 + Haut * 0.5, FVector(0.49 * K, 0.38, Haut / 100)));
+					Bois.Add(Pose(A + 48 * K, -49, H + 16.25, FVector(0.38 * K, 0.34, 0.24)));
+				}
+			}
+		}
+
 		void Poser(AActor& Proprietaire)
 		{
+			Garnir();
 			if (Fleurs.IsEmpty() && Lampes.IsEmpty() && Lierre.IsEmpty() && Fonds.IsEmpty() && Noms.IsEmpty() && Chassis.IsEmpty()) return;
 			UMaterialInterface* Peinture = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/VilleNeuve/Materiaux/M_VN_Base.M_VN_Base"));
 			auto Groupe = [&](const TArray<FTransform>& Pieces, const TCHAR* Chemin, int32 Portee, FColor Teinte = FColor::Transparent, float Lueur = 0.f)

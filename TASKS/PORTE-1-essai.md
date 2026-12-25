@@ -2,7 +2,7 @@
 
 La couche 1 du GDD est construite (19 tâches sur 19). La couche 2 attend la note du créateur (`TASKS/DEMARRAGE-GDD.md`).
 
-**PAS PRÊTE (24/12, 23 h 59) : on ne peut pas entrer à pied dans les petits magasins (fiche `ENTREES-magasins.md`). À réparer avant la partie du créateur.**
+**PAS PRÊTE (25/12) : les portes des magasins sont réparées (fiche `ENTREES-magasins.md`). Restent : photos finales, essais automatiques, ville D, et une partie de 45 min jouée par une machine.**
 
 ## Comment jouer
 

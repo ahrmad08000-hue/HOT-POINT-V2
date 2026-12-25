@@ -50,6 +50,14 @@ Skills utilisés : `unreal-pcg-python` (graine fixe, génération dans l'éditeu
 
 **État : la ville D existe en données et en maquette, dans une copie. Rien n'est encore construit dans Unreal, et la ville du jeu n'a pas changé.**
 
+### Reprise après l'arrêt du PC (25/12, 01:48)
+
+- **Où on en est** : étape 1 de « Ordre conseillé » (plus bas), pas commencée. Aucun Unreal de cette tâche n'était ouvert, rien n'est à moitié écrit.
+- **Fichiers** : tout est sur le disque, dans la copie. `Tools`, `Data` et `Source` y sont enregistrés dans son petit dépôt local (`bea72ad`). La maquette exportée est dans `Saved/Claude/TM3/blender` de la copie (sur ce PC seulement ; se refait en 90 s : `tout_construire.ps1 -SansUnreal`). **La copie n'est pas sur GitHub : ne pas l'effacer.**
+- **Prochaine étape exacte** : la session principale lit cette partie, critique le plan et les changements (`git diff 31ff1d2 HEAD` dans la copie), y reporte ses versions de `navigation.py`, `devantures.py`, des CSV Commerces, de `DefaultEngine.ini` et de `Source/`, puis lance la première construction Unreal dans la copie (`TM3_ETAPES=nouveau_plan`).
+- Message de passation envoyé à la session principale à 01:35, lecture non confirmée. S'il s'est perdu avec l'arrêt, cette partie le remplace.
+- `Content/HotPoint`, `Content/Commerces` et `Content/Commissariat` de la copie sont des liens : un script qui y écrit modifie le vrai jeu (à vérifier pour `importer_etals` et `commissariat_unreal`).
+
 ### Où c'est
 
 - Copie de travail : `D:\Hot Point\HorsProjet\AtelierVille\HotPoint`.
