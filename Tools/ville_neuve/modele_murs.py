@@ -9,6 +9,7 @@ RACINE = os.path.normpath(unreal.Paths.convert_relative_path_to_full(unreal.Path
 D = os.path.join(RACINE, "Saved", "Claude", "TG1")
 L = json.load(open(os.path.join(D, "sol.json")))["lignes"]
 monde = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+IGNORES = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if a.get_actor_label() == "VN_RueModele"]   # relançable
 sortie, noms = [], {}
 for l in L:
     for cote in (1, -1):
@@ -16,7 +17,7 @@ for l in L:
         for h in (0.9, 2.2, 4.5, 7.0):
             a = unreal.Vector(l["x"] * 100, l["y"] * 100, (l["z"] + h) * 100)
             b = unreal.Vector(a.x + n[0] * 1200, a.y + n[1] * 1200, a.z)
-            r = unreal.SystemLibrary.line_trace_single(monde, a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [],
+            r = unreal.SystemLibrary.line_trace_single(monde, a, b, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, IGNORES,
                                                        unreal.DrawDebugTrace.NONE, True)
             t = r.to_tuple() if r else None
             if t and t[0]:

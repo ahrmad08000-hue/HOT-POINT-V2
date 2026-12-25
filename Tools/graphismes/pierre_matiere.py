@@ -17,7 +17,9 @@ float3 moy = max(Texture2DSampleLevel(Tex, TexSampler, float2(0.5, 0.5), 20.0).r
 float l = dot(a, 0.333) / dot(moy, 0.333);
 float g = b / dot(moy, 0.333);
 float3 k = lerp(1.0, l, 0.60) * lerp(1.0, g, 0.60) * lerp(float3(0.96, 0.98, 1.05), float3(1.06, 1.0, 0.90), saturate(g * 1.6 - 1.1));
-return C * lerp(1.0, clamp(k, 0.6, 1.4), m);
+// pluie : pavés, dalles et bordures foncent (Humidite, réglée par le ciel du jeu)
+float sol = (Zone > 0.015 && Zone < 0.06) ? saturate(Humide) : 0.0;
+return C * lerp(1.0, clamp(k, 0.6, 1.4), m) * lerp(1.0, 0.58, sol);
 """
 
 
@@ -28,6 +30,56 @@ def relier_zone(m, c):
     for n, v in (("r", True), ("g", False), ("b", False), ("a", False)):
         r.set_editor_property(n, v)
     assert M.connect_material_expressions(uv1, "", r, "") and M.connect_material_expressions(r, "", c, "Zone")
+
+
+def ajouter_entree(c, nom):
+    i = unreal.CustomInput()
+    i.set_editor_property("input_name", nom)
+    c.set_editor_property("inputs", list(c.get_editor_property("inputs")) + [i])
+
+
+CODE_RUG = r"""
+// sol mouillé : reflets nets dans les creux, plus doux ailleurs ; sec : inchangé
+float sol = (Zone > 0.015 && Zone < 0.06) ? saturate(Humide) : 0.0;
+float g = dot(Texture2DSample(Tex, TexSampler, UV / 5.0 + 0.13).rgb, 0.333) / max(dot(Texture2DSampleLevel(Tex, TexSampler, float2(0.5, 0.5), 20.0).rgb, 0.333), 0.02);
+return lerp(R, lerp(0.10, 0.34, saturate((g - 0.80) * 2.5)), sol);
+"""
+
+
+def humide(m, y):
+    h = M.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, 100, y)
+    h.set_editor_property("collection", E.load_asset("/Game/VilleNeuve/Materiaux/MPC_VN_Meteo"))
+    h.set_editor_property("parameter_name", "Humidite")
+    return h
+
+
+def mouiller(m, c):
+    """Ajoute la pluie : entrée Humide de la couleur, et un nœud au bout de la rugosité."""
+    if "Humide" not in [str(i.get_editor_property("input_name")) for i in c.get_editor_property("inputs")]:
+        ajouter_entree(c, "Humide")
+        assert M.connect_material_expressions(humide(m, 750), "", c, "Humide")
+    prop = unreal.MaterialProperty.MP_ROUGHNESS
+    fin, sortie = M.get_material_property_input_node(m, prop), M.get_material_property_input_node_output_name(m, prop)
+    if isinstance(fin, unreal.MaterialExpressionCustom) and str(fin.get_editor_property("description")).startswith("TG1"):
+        fin.set_editor_property("code", CODE_RUG)
+        return
+    r = M.create_material_expression(m, unreal.MaterialExpressionCustom, 400, 900)
+    r.set_editor_property("description", "TG1 sol mouille")
+    r.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    r.set_editor_property("code", CODE_RUG)
+    entrees = []
+    for n in ("R", "UV", "Tex", "Zone", "Humide"):
+        i = unreal.CustomInput()
+        i.set_editor_property("input_name", n)
+        entrees.append(i)
+    r.set_editor_property("inputs", entrees)
+    uv = M.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, 100, 900)
+    t = M.create_material_expression(m, unreal.MaterialExpressionTextureObject, 100, 1000)
+    t.set_editor_property("texture", E.load_asset(PIERRE))
+    for a, so, n in ((fin, sortie, "R"), (uv, "", "UV"), (t, "", "Tex"), (humide(m, 1100), "", "Humide")):
+        assert M.connect_material_expressions(a, so, r, n), n
+    relier_zone(m, r)
+    assert M.connect_material_property(r, "", prop)
 
 
 def main():
@@ -66,6 +118,7 @@ def main():
             assert M.connect_material_expressions(a, so, c, n), n
         relier_zone(m, c)
         assert M.connect_material_property(c, "", prop)
+    mouiller(m, M.get_material_property_input_node(m, prop))
     M.recompile_material(m)
     E.save_loaded_asset(m, False)
     unreal.log_warning("TG1 matière : pierre peinte posée")

@@ -23,7 +23,7 @@
 
 ## Étapes
 
-- [x] **A. Rue modèle** (faite le 25/12, attend sa note ; détail plus bas) : une rue du centre d'environ 100 m, refaite entièrement (façades, sol, bords, plantes, lumière), au plus près de `cible_3`. Un seul essai, photos en jeu au même endroit avant et après. **Il la note.**
+- [x] **A. Rue modèle** (faite le 25/12 ; **note du créateur : 17/20** ; améliorée le soir même, détail plus bas) : une rue du centre d'environ 100 m, refaite entièrement (façades, sol, bords, plantes, lumière), au plus près de `cible_3`. Un seul essai, photos en jeu au même endroit avant et après. **Il la note.**
 - [ ] **B. Lumière de toute la ville** : ombres débouchées, or et violet, sols qui reflètent ; jour, soir, nuit, pluie. (Le réglage se trouve pendant A.)
 - [ ] **C. Immeubles** : au moins 6 familles de façades, toits et rez-de-chaussée variés ; aucune barre du même modèle au-delà de 3 immeubles.
 - [ ] **D. Rues** : avenues resserrées ou habillées (arbres, stationnement, terre-plein), pavés au centre, bords de rue remplis.
@@ -54,3 +54,16 @@ Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et
 - **Écarts restants avec cible_3** : pas de colline ni de monument au bout ; soleil moins rasant ; pas de muret à grille ; grands pignons unis ; coin de trottoir mal fini au carrefour du milieu (vue 76) ; voitures et passants absents des photos.
 - **Piège** : réimporter une pièce existante perd ses couleurs de sommets si le réglage enregistré dans la pièce est « Ignore » ; `importer_pieces.py` le remet à « Replace ».
 - **Refaire** : éditeur ouvert, `modele_releve.py`, `modele_murs.py`, puis Blender (`rue_modele.py`), `importer_pieces.py`, `rue_modele_pose.py`.
+
+### Amélioration après la note de 17/20 (25/12, soir)
+
+- **Demande** : « c'est désormais connecté, voir si tu peux améliorer ou prendre de meilleurs designs ». ElevenLabs est bien relié au compte (« Elevenlabs MCP »), mais pas encore visible dans cette session : à allumer par le créateur (menu « + », Connecteurs).
+- **Muret et grille** de cible_3 le long du jardin (113 à 137 m), lierre et arbustes ; solide.
+- **Pans de mur nus** des coins d'îlots : vraies façades de pierre (`modele_pignons.py`, puis `facades()` dans `rue_modele_pose.py`). Une devanture n'est jamais recouverte (tranche de mur qui ne descend pas au sol : écartée).
+- **Carrefour du milieu** : plus de dalles qui se chevauchent ; le trottoir de la ville reste dans l'évasement.
+- **Pluie** : pavés, dalles et bordures foncent et brillent (`Humidite`, `pierre_matiere.py`).
+- **Chemins de la police recalculés et enregistrés** (muret solide) : toutes les rues autour sont reliées (contrôle tous les 10 m) ; portes 34 sur 34, police 23 sur 23 et 58 sur 58.
+- **Essais** : 24 verts sur 24 (TM3.Ciel, TM3.Casse, T0815.Routes, TM4.Ville, T06a.Pose, T06a.Reperes, TSA).
+- **Vitesse** : 67 images par seconde dans la rue (pire 1 % : 47), 68 (53) avant ces ajouts ; 3440 × 1440. **Vu en passant** : la nuit, les pelouses sont trop vertes et trop claires (étape B).
+- **Monument de la colline** : ce sont deux boîtes blanches. À refaire : 3 dessins par ElevenLabs, le créateur choisit, puis construction.
+- **Preuve** : `Saved/Claude/TG1/comparaison2.jpg`.
