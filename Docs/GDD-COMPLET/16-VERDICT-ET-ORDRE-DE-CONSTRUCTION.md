@@ -52,7 +52,7 @@ Je me suis mis à la place de 6 joueurs : **le débutant**, **le voleur solo**, 
 | Couche | Contenu | Tâches |
 |---|---|---|
 | **1 — Le noyau** | but du voleur, carrière ; sens et métier du policier ; arme sortie ; Signature (données) ; accès de base ; écran propre ; révélation par le niveau | T12, T14, T22, T23, T26, T27 à T31, T36, T37, T47 à T49, T60, T65, T86, T91 |
-| **Porte 1** | partie de 45 min, 7 contre 7 (IA pour les places vides), sortie actuelle (départs ✅ de `T01`) ; note d'Ahrmad | — |
+| **Porte 1** | partie de 45 min, 7 contre 7 (IA pour les places vides), sortie actuelle (départs ✅ de `T01`) ; note d'Ahrmad **(changé le 25/12 : cette note ne bloque plus rien ; graphismes d'abord, `TASKS/TG1-graphismes-ville.md`, puis couche 2)** | — |
 | **2 — Le relief** | **sortir à tout moment** (Navette, Fourgon) ; panneaux du salon ; détection ; reste du métier et du terrain | T79 à T81, T83, T85, T13, T15 à T21, T24, T25, T61 à T64, T66, T87 à T89, T32 à T35, T38 à T45, T50 à T56 |
 | **Porte 2** | partie de 45 min + essais réseau verts ; mesure : **moins d'un voleur sur quatre** sorti avant 20:00 | — |
 | **3 — L'éclat** | cabines, trappe ; Signature complète ; fabrication, mods, Récit, événements ; appareils en main ; spectateur retardé ; mutateurs ; balancer | T82, T84, T67 à T76, T90, T77, T92, T93 |

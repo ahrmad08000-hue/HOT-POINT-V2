@@ -17,7 +17,7 @@ Parle à Ahrmad en français simple et court ; chaque message finit par « Ce qu
    git lfs lock avant tout .uasset ou .umap, unlock après le push.
 3. Couche 1 seulement, dans cet ordre : T12, T14, T65, T86, T91, T22, T23, T26,
    T27 à T31, T36, T37, T47 à T49, T60.
-   Rien de la couche 2 avant la porte 1 : une partie de 45 min jouée et notée sur 20 par Ahrmad.
+   (Changé le 25/12 : la couche 2 n'attend plus sa note ; graphismes d'abord, TASKS/TG1-graphismes-ville.md.)
 4. Pour chaque tâche : crée sa fiche (TASKS/_MODELE_TACHE.md) depuis la ligne de
    Docs/GDD-COMPLET/07-MANQUE-ET-TACHES.md ; lis la section « Lire » ; ouvre en entier
    les skills de la ligne (3 au plus) et annonce seulement ceux ouverts.

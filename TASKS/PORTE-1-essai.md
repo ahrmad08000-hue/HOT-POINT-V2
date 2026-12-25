@@ -1,8 +1,8 @@
 # Porte 1 : la partie de 45 minutes à noter sur 20
 
-La couche 1 du GDD est construite (19 tâches sur 19). La couche 2 attend la note du créateur (`TASKS/DEMARRAGE-GDD.md`).
+La couche 1 du GDD est construite (19 tâches sur 19). **25/12 : la suite n'attend plus la note du créateur** ; il notera la partie quand le jeu sera complet (`TG1-graphismes-ville.md`, décision 1).
 
-**PRÊTE (25/12, soir) : à jouer et à noter par le créateur.**
+**PRÊTE (25/12, soir) : jouable, note plus tard.**
 
 ## Comment jouer
 

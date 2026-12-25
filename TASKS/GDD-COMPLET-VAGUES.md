@@ -147,7 +147,7 @@
 Les vagues rangent les tâches par sujet ; **l'ordre de construction suit les couches** de `Docs/GDD-COMPLET/16-…` §4 :
 
 - **Couche 1 (noyau)** : T12, T14, T22, T23, T26, T27 à T31, T36, T37, T47 à T49, T60, T65, T86, T91.
-- **Porte 1** : partie de 45 min jouée et **notée sur 20** par Ahrmad. Rien de la couche 2 avant.
+- **Porte 1** : partie de 45 min jouée et **notée sur 20** par Ahrmad. ~~Rien de la couche 2 avant.~~ **(changé le 25/12 : cette note ne bloque plus rien ; graphismes d'abord, `TASKS/TG1-graphismes-ville.md`, puis couche 2)**
 - **Couche 2 (relief)** : T79 à T81, T83, T85, T13, T15 à T21, T24, T25, T61 à T64, T66, T87 à T89, T32 à T35, T38 à T45, T50 à T56.
 - **Porte 2** : partie de 45 min + essais réseau verts ; moins d'un voleur sur quatre sorti avant 20:00.
 - **Couche 3 (éclat)** : T82, T84, T67 à T76, T90, T77, T92, T93 ; essais globaux T46, T57, T70.
