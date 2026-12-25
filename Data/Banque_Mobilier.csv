@@ -72,3 +72,6 @@ BANQUE_COFFRE_6,BANQUE,COFFRE,,0,0,-14.73,4.04,1.06,270,0,1,1,1,0,0,0,0,,,object
 BANQUE_CAMERA_COFFRES,BANQUE,CAMERA_COFFRES,,0,0,-9.00,4.11,2.96,-140,0,1,1,1,0,0,0,1,,,voit la porte et les coffres (B9)
 BANQUE_CLIENT_1,BANQUE,CLIENT,,0,0,5.81,-1.19,0.16,-180.0,0,1,1,1,0,0,0,1,,,client PNJ au guichet 1 (S11)
 BANQUE_CLIENT_2,BANQUE,CLIENT,,0,0,5.81,1.19,0.16,-180.0,0,1,1,1,0,0,0,1,,,client PNJ au guichet 2 (S11)
+CATHEDRALE_HABIT_TRONC,CATHEDRALE,HABIT_TRONC,/Game/VilleNeuve/Cathedrale/SM_CAT_Tronc,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,tronc des dons
+CATHEDRALE_HABIT_RESERVE,CATHEDRALE,HABIT_RESERVE,/Game/VilleNeuve/Cathedrale/SM_CAT_Calices,0,0,0,0,0,90,0,1,1,1,0,0,0,1,,,calices de la sacristie
+CATHEDRALE_HABIT_RELIQUAIRE,CATHEDRALE,HABIT_RELIQUAIRE,/Game/VilleNeuve/Cathedrale/SM_CAT_Reliquaire,0,0,0,0,0,90,0,1,1,1,0,0,0,1,,,les six reliquaires du trésor

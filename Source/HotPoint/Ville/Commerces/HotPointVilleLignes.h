@@ -342,4 +342,21 @@ struct FHotPointLigneBanque : public FTableRowBase
 	/** Ouverture de la porte (degrés) et durée du mouvement (s) */
 	UPROPERTY(EditAnywhere, Category = "Banque") float porte_ouverture_deg = 100.f;
 	UPROPERTY(EditAnywhere, Category = "Banque") float porte_mouvement_s = 4.f;
+
+	// ---- Colonnes ajoutées pour la cathédrale (TG1F, 25/12) : vides, la banque ne change pas ----
+
+	/** Vigiles qui restent la nuit (les premiers : GARDE_3, GARDE_4…) */
+	UPROPERTY(EditAnywhere, Category = "Banque") int32 vigiles_nuit = 0;
+	/** Places de policiers IA postés (GARDE_1, GARDE_2) : la banque seule en a (GD §6, « Les gardes ») */
+	UPROPERTY(EditAnywhere, Category = "Banque") int32 postes_police = 2;
+	/** Faisceaux mobiles devant la salle des coffres (repères FAISCEAU_1…), coupés au coffret pendant coupure_s de Dispositifs.csv */
+	UPROPERTY(EditAnywhere, Category = "Banque") int32 faisceaux = 0;
+	/** Longueur d'un faisceau (m) et durée d'un aller-retour du bas en haut (s) */
+	UPROPERTY(EditAnywhere, Category = "Banque") float faisceau_long_m = 5.f;
+	UPROPERTY(EditAnywhere, Category = "Banque") float faisceau_tour_s = 5.f;
+	/** Où est le code, à l'écran : « Crocheter {tiroir_nom} » et « Il faut le code ({code_ou}) » ; vides : ceux de la banque */
+	UPROPERTY(EditAnywhere, Category = "Banque") FString tiroir_nom;
+	UPROPERTY(EditAnywhere, Category = "Banque") FString code_ou;
+	/** Le meuble qui garde le code ; vide : le classeur de la banque */
+	UPROPERTY(EditAnywhere, Category = "Banque") FString tiroir_modele;
 };

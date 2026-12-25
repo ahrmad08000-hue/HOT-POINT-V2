@@ -95,6 +95,8 @@ public:
 	bool ServeurCouper(APlayerState* Auteur, float DureeS = -1.f);
 	/** Le voleur a évité l'alerte pendant le délai (détecteur : il a ralenti) */
 	bool ServeurAnnulerAlerte();
+	/** Essais : actif de nouveau, sans attendre la fin de la coupure */
+	void RetablirPourTest() { if (HasAuthority()) { Definir(EHotPointEtatPiege::Actif, 0.f); } }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;

@@ -37,3 +37,4 @@ PARKING_2,PARKING,L_VilleNeuve,-425.3,480.3,0.0,-133,40,30,,,,,Parking des Comme
 MARCHE_1,MARCHE,L_VilleNeuve,-183.8,71.5,0.0,11,60,35,4,2,8,600,Marché couvert des Halles
 GARE_1,GARE,L_VilleNeuve,47.9,594.1,0.0,9,120,45,3,2,8,600,Gare centrale
 SUPERETTE_4,SUPERETTE,L_VilleNeuve,-460.8,-225.8,0.0,-167,12,8,3,2,6,600,Supérette du Centre
+CATHEDRALE_1,CATHEDRALE,L_VilleNeuve,175.0,-575.0,26.3,121.5,43,88,9,4,14,3600,Cathédrale

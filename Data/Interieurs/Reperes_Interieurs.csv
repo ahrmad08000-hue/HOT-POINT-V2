@@ -383,3 +383,33 @@ SUPERETTE_4,SUPERETTE,CAMERA,3.600,-5.600,2.750,120.0,S13 (11/11) : écrit par T
 SUPERETTE_4,SUPERETTE,PANNEAU,4.100,-4.800,1.700,0.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_4,SUPERETTE,CLIENT_1,2.500,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
 SUPERETTE_4,SUPERETTE,CLIENT_2,3.400,4.700,0.000,-180.0,S13 (11/11) : écrit par Tools/commerces/fouille.py d'après les plans
+CATHEDRALE_1,CATHEDRALE,TRONC_1,20.600,10.900,5.400,180.0,"TG1F : Tools/cathedrale/donnees.py : tronc des dons, entrée du bas-côté"
+CATHEDRALE_1,CATHEDRALE,TRONC_2,20.600,-10.900,5.400,180.0,"TG1F : Tools/cathedrale/donnees.py : tronc des dons, entrée du bas-côté"
+CATHEDRALE_1,CATHEDRALE,RESERVE_1,-24.600,13.450,5.400,90.0,"TG1F : Tools/cathedrale/donnees.py : les calices, dans la sacristie"
+CATHEDRALE_1,CATHEDRALE,RELIQUAIRE_1,-31.600,6.100,0.000,-90.0,TG1F : Tools/cathedrale/donnees.py : reliquaire du trésor
+CATHEDRALE_1,CATHEDRALE,RELIQUAIRE_2,-37.200,6.100,0.000,-90.0,TG1F : Tools/cathedrale/donnees.py : reliquaire du trésor
+CATHEDRALE_1,CATHEDRALE,RELIQUAIRE_3,-39.600,6.100,0.000,-90.0,TG1F : Tools/cathedrale/donnees.py : reliquaire du trésor
+CATHEDRALE_1,CATHEDRALE,RELIQUAIRE_4,-31.600,-6.100,0.000,90.0,TG1F : Tools/cathedrale/donnees.py : reliquaire du trésor
+CATHEDRALE_1,CATHEDRALE,RELIQUAIRE_5,-37.200,-6.100,0.000,90.0,TG1F : Tools/cathedrale/donnees.py : reliquaire du trésor
+CATHEDRALE_1,CATHEDRALE,RELIQUAIRE_6,-39.600,-6.100,0.000,90.0,TG1F : Tools/cathedrale/donnees.py : reliquaire du trésor
+CATHEDRALE_1,CATHEDRALE,PORTE_COFFRES,-28.000,0.000,0.000,0.0,TG1F : Tools/cathedrale/donnees.py : porte blindée du trésor (+x : le couloir)
+CATHEDRALE_1,CATHEDRALE,ZONE_PRIVEE,-17.500,0.000,0.000,0.0,TG1F : Tools/cathedrale/donnees.py : les zones sont des boîtes : Volumes_Interieurs.csv
+CATHEDRALE_1,CATHEDRALE,BUREAU_DIRECTEUR,-21.900,19.950,5.400,180.0,TG1F : Tools/cathedrale/donnees.py : le secrétaire du sacristain : le code du trésor
+CATHEDRALE_1,CATHEDRALE,COFFRET_ELECTRIQUE,-26.050,-6.600,0.000,0.0,TG1F : Tools/cathedrale/donnees.py : salle des gardes : caméras et faisceaux
+CATHEDRALE_1,CATHEDRALE,PORTE_SERVICE,-28.800,16.600,5.400,0.0,TG1F : Tools/cathedrale/donnees.py : porte arrière de la sacristie
+CATHEDRALE_1,CATHEDRALE,GARDE_3,-8.000,0.000,0.000,180.0,"TG1F : Tools/cathedrale/donnees.py : salle des gisants, face au couloir (jour et nuit)"
+CATHEDRALE_1,CATHEDRALE,GARDE_4,-4.400,2.600,5.400,0.0,"TG1F : Tools/cathedrale/donnees.py : croisée, face à la nef (jour et nuit)"
+CATHEDRALE_1,CATHEDRALE,GARDE_5,24.600,3.200,5.400,0.0,"TG1F : Tools/cathedrale/donnees.py : narthex, face aux portes"
+CATHEDRALE_1,CATHEDRALE,GARDE_6,-21.000,9.600,5.400,-90.0,"TG1F : Tools/cathedrale/donnees.py : déambulatoire, devant la sacristie"
+CATHEDRALE_1,CATHEDRALE,GARDE_7,-7.400,-14.600,5.400,90.0,"TG1F : Tools/cathedrale/donnees.py : bras sud, près de l'escalier de la crypte"
+CATHEDRALE_1,CATHEDRALE,GARDE_8,24.200,0.000,14.900,180.0,"TG1F : Tools/cathedrale/donnees.py : tribune de l'orgue, au-dessus de la nef"
+CATHEDRALE_1,CATHEDRALE,CAMERA_HALL,21.300,-5.000,12.400,172.0,TG1F : Tools/cathedrale/donnees.py : la nef
+CATHEDRALE_1,CATHEDRALE,CAMERA_COFFRES,-6.000,5.600,2.900,-170.0,"TG1F : Tools/cathedrale/donnees.py : salle des gisants, vers le couloir"
+CATHEDRALE_1,CATHEDRALE,CAMERA_3,-18.700,11.600,9.600,180.0,TG1F : Tools/cathedrale/donnees.py : déambulatoire et porte de la sacristie
+CATHEDRALE_1,CATHEDRALE,CAMERA_4,-27.300,-2.300,2.750,12.0,TG1F : Tools/cathedrale/donnees.py : le couloir des faisceaux
+CATHEDRALE_1,CATHEDRALE,CAMERA_5,-23.000,13.400,9.000,135.0,TG1F : Tools/cathedrale/donnees.py : la sacristie
+CATHEDRALE_1,CATHEDRALE,FAISCEAU_1,-21.700,0.000,0.000,0.0,TG1F : Tools/cathedrale/donnees.py : faisceau mobile
+CATHEDRALE_1,CATHEDRALE,FAISCEAU_2,-24.300,0.000,0.000,0.0,TG1F : Tools/cathedrale/donnees.py : faisceau mobile
+CATHEDRALE_1,CATHEDRALE,FAISCEAU_3,-26.600,0.000,0.000,0.0,TG1F : Tools/cathedrale/donnees.py : faisceau mobile
+CATHEDRALE_1,CATHEDRALE,CLIENT_1,4.000,0.000,5.400,180.0,"TG1F : Tools/cathedrale/donnees.py : un visiteur, dans l'allée"
+CATHEDRALE_1,CATHEDRALE,CLIENT_2,-8.000,4.000,5.400,180.0,"TG1F : Tools/cathedrale/donnees.py : un visiteur, à la croisée"

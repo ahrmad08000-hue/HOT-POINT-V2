@@ -61,6 +61,7 @@ bool FHotPointT06aTablesTest::RunTest(const FString& Parameters)
 			{ TEXT("BIJOUTERIE"), TEXT("CAISSE;VITRINE;VITRINE;VITRINE;VITRINE;COFFRE"), 4.6f, 3.f, 10.f, 600.f },   // 13/11 : la bijouterie de S13
 			{ TEXT("ENTREPOT"), TEXT(""), 11.f, 2.f, 8.f, 600.f },
 			{ TEXT("BANQUE"), TEXT(""), 16.f, 3.f, 12.f, 900.f },
+			{ TEXT("CATHEDRALE"), TEXT(""), 62.f, 4.f, 14.f, 3600.f },   // TG1F : ses objectifs sont sur sa ligne de Lieux.csv ; une fois par partie
 			{ TEXT("BANQUE_INTERNATIONALE"), TEXT(""), 25.f, 4.f, 15.f, 1200.f },   // 13/11 : la ville basse, 6 niveaux au plus (consigne §18)
 		};
 		for (const FAttendu& A : Attendus)

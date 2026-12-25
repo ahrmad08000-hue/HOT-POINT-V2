@@ -12,6 +12,7 @@
 | `RECHERCHE-arme-fps-1511.md` | valeurs de référence des jeux de tir | référence |
 | `AUDIT-joueur-etat-1511.md` | état des 65 paramètres au 15/11 | référence |
 | `TM5-ville-neuve-carte-unique.md` | la Ville Neuve seule carte ; ancienne ville retirée (06/12) | faite ; quarantaine en attente du GO |
+| `TG1F-cathedrale.md` | la cathédrale de la colline : monument entièrement visitable et grand coup | en cours, **point de reprise du 26/12** ; un essai rouge (faisceaux) |
 | `T02-voiture-reseau.md` | banc de non-régression réseau des voitures | à garder |
 | `TL2-salon-maquette.md` | maquette du salon (20/20) | faite, à construire |
 | `DIRECTION-SONORE.md`, `RECHERCHE-musique-1511.md` | musique et bruitages | sons en partie faits, rien de branché |

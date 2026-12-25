@@ -69,7 +69,7 @@ Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et
 - **Monument de la colline** : ce sont deux boîtes blanches. À refaire : 3 dessins par ElevenLabs, le créateur choisit, puis construction.
 - **Preuve** : `Saved/Claude/TG1/comparaison2.jpg`.
 
-## F1. Monument de la colline : trois dessins (25/12, nuit), choix du créateur attendu
+## F1. Monument de la colline : trois dessins (25/12, nuit) ; **choisi : A**, suite dans `TG1F-cathedrale.md`
 
 - **ElevenLabs marche** : cette conversation ne reçoit pas ses outils, mais la commande `claude -p` (même compte) les a. Toujours nommer les outils exacts `mcp__claude_ai_Elevenlabs_MCP__…` : l'autre connecteur, « claude.ai ElevenLabs », ne fait pas d'images.
 - **Dépensé** : 285 crédits pour 3 images (`gpt-image-2.5-sunburst`, 16:9, 1280 × 720, qualité haute, moitié prix en ce moment). Compteur : 4 432 sur 30 040, dépassement 0.

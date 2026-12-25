@@ -1,6 +1,7 @@
 // La banque jouable : voir HotPointBanque.h. Numéros B… : TASKS/TB1-banque.md.
 
 #include "Ville/Banque/HotPointBanque.h"
+#include "Ville/Banque/HotPointFaisceau.h"
 
 #include "Player/HotPointActeur.h"
 #include "Components/BoxComponent.h"
@@ -241,7 +242,7 @@ FHotPointInfoInteraction AHotPointPorteCoffres::DonnerInfoInteraction(const APaw
 	{
 		const FString Code = Banque->EstOuverte() ? FString(TEXT("Code : la nuit seulement")) : (Banque->ConnaitLeCode(Acteur)
 			? FString::Printf(TEXT("E — Entrer le code (%s s, temporisation %s s)"), *HotPointVille::TexteDuree(Ligne.code_entrer_s), *HotPointVille::TexteDuree(Ligne.temporisation_s))
-			: FString(TEXT("Il faut le code (bureau du directeur)")));
+			: FString::Printf(TEXT("Il faut le code (%s)"), Ligne.code_ou.IsEmpty() ? TEXT("bureau du directeur") : *Ligne.code_ou));
 		Info.Message = FText::FromString(FString::Printf(TEXT("Maj + E — Poser la perceuse (%s s, %s s de perçage, alarme)\n%s"),
 			*HotPointVille::TexteDuree(Ligne.perceuse_pose_s), *HotPointVille::TexteDuree(Ligne.perceuse_s), *Code));
 		Info.DureeMaintienS = Action == TEXT("PERCEUSE") ? Ligne.perceuse_pose_s : Ligne.code_entrer_s;
@@ -505,12 +506,14 @@ FHotPointInfoInteraction AHotPointPointBanque::DonnerInfoInteraction(const APawn
 	Info.bDisponible = true;
 	if (Genre == EHotPointPointBanque::CoffretElectrique)
 	{
-		Info.Message = FText::FromString(FString::Printf(TEXT("E — Couper les caméras (%s s, 15 min)"), *HotPointVille::TexteDuree(Ligne.coffret_s)));
+		const FString Duree = HotPointVille::TexteDuree(Ligne.coffret_s);
+		Info.Message = FText::FromString(Ligne.faisceaux > 0 ? FString::Printf(TEXT("E — Couper les caméras (15 min) et les faisceaux (3 min) : %s s"), *Duree)
+			: FString::Printf(TEXT("E — Couper les caméras (%s s, 15 min)"), *Duree));
 		Info.DureeMaintienS = Occupant == Acteur ? DureeS : Ligne.coffret_s;
 		return Info;
 	}
-	Info.Message = FText::FromString(FString::Printf(TEXT("E — Crocheter le tiroir du directeur (%s s)\nMaj + E — Forcer (%s s, alarme)"),
-		*HotPointVille::TexteDuree(Ligne.bureau_crocheter_s), *HotPointVille::TexteDuree(Ligne.bureau_forcer_s)));
+	Info.Message = FText::FromString(FString::Printf(TEXT("E — Crocheter %s (%s s)\nMaj + E — Forcer (%s s, alarme)"),
+		Ligne.tiroir_nom.IsEmpty() ? TEXT("le tiroir du directeur") : *Ligne.tiroir_nom, *HotPointVille::TexteDuree(Ligne.bureau_crocheter_s), *HotPointVille::TexteDuree(Ligne.bureau_forcer_s)));
 	Info.DureeMaintienS = Occupant == Acteur ? DureeS : (HotPointActeur::ForcageDemande(Acteur) ? Ligne.bureau_forcer_s : Ligne.bureau_crocheter_s);
 	return Info;
 }
@@ -610,6 +613,7 @@ void AHotPointBanque::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AHotPointBanque, Guichets);
 	DOREPLIFETIME(AHotPointBanque, Vigiles);
 	DOREPLIFETIME(AHotPointBanque, Cameras);
+	DOREPLIFETIME(AHotPointBanque, Faisceaux);
 	DOREPLIFETIME(AHotPointBanque, Tiroir);
 	DOREPLIFETIME(AHotPointBanque, Coffret);
 	DOREPLIFETIME(AHotPointBanque, XPrivee);
@@ -646,6 +650,7 @@ void AHotPointBanque::EndPlay(const EEndPlayReason::Type Raison)
 		for (AHotPointCommerce* G : Guichets) { if (G) { G->Destroy(); } }
 		for (AHotPointEmploye* V : Vigiles) { if (V) { V->Destroy(); } }
 		for (AHotPointCameraVille* C : Cameras) { if (C) { C->Destroy(); } }
+		for (AHotPointFaisceau* F : Faisceaux) { if (F) { F->Destroy(); } }
 		if (Porte) { Porte->Destroy(); }
 		if (Tiroir) { Tiroir->Destroy(); }
 		if (Coffret) { Coffret->Destroy(); }
@@ -672,6 +677,10 @@ void AHotPointBanque::Initialiser(AHotPointLieu* InLieu)
 	}
 	HotPointVilleTables::TrouverCommerce(TEXT("VIGILE"), LigneVigile);
 	Hasard.Initialize(GetTypeHash(InLieu->GetNomLieu().ToString()));
+	// un lieu à étages (la cathédrale) : ses zones sont des boîtes (Volumes_Interieurs.csv) ; sinon, les limites en x de la banque
+	BoitesDedans = HotPointLieuxGeometrie::Boites(InLieu->GetNomLieu(), TEXT("DEDANS_"));
+	BoitesPrivees = HotPointLieuxGeometrie::Boites(InLieu->GetNomLieu(), TEXT("PRIVEE_"));
+	BoitesCoffres = HotPointLieuxGeometrie::Boites(InLieu->GetNomLieu(), TEXT("COFFRES_"));
 	ConstruireVisuels();
 	PoserActeurs();
 	Controler();
@@ -745,7 +754,7 @@ void AHotPointBanque::PoserActeurs()
 	Tiroir = Monde->SpawnActor<AHotPointPointBanque>(AHotPointPointBanque::StaticClass(), PlaceBureau.GetLocation() + FVector(0.f, 0.f, 45.f), PlaceBureau.Rotator(), Parametres);
 	if (Tiroir)
 	{
-		Tiroir->Initialiser(this, EHotPointPointBanque::TiroirDirecteur, Ligne, TEXT("/Game/ModularBank/Models/Props/SM_File_Cabinet"));
+		Tiroir->Initialiser(this, EHotPointPointBanque::TiroirDirecteur, Ligne, Ligne.tiroir_modele.IsEmpty() ? FString(TEXT("/Game/ModularBank/Models/Props/SM_File_Cabinet")) : Ligne.tiroir_modele);
 	}
 	// B9 : le coffret électrique, dehors à l'arrière
 	const FTransform PlaceCoffret = PlaceOu(TEXT("COFFRET_ELECTRIQUE"), FVector(-Taille.X * 0.5f - 60.f, Taille.Y * 0.3f, 0.f), 180.f);
@@ -768,6 +777,29 @@ void AHotPointBanque::PoserActeurs()
 			Cameras.Add(C);
 		}
 	}
+	// les caméras de plus : seulement celles que le lieu place lui-même (CAMERA_3, CAMERA_4…)
+	for (const HotPointLieuxGeometrie::FHotPointRepere& Repere : Reperes)
+	{
+		if (HotPointLieuxGeometrie::TypeDuRepere(Repere.Nom) != TEXT("CAMERA"))
+		{
+			continue;
+		}
+		if (AHotPointCameraVille* C = Monde->SpawnActor<AHotPointCameraVille>(AHotPointCameraVille::StaticClass(), PlaceOu(Repere.Nom, FVector::ZeroVector, 0.f), Parametres))
+		{
+			C->Initialiser(this, 100.f, Ligne.camera_portee_m, 0.f, 0.f, TEXT("/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CCTV_Camera"));
+			Cameras.Add(C);
+		}
+	}
+	// les faisceaux mobiles, en travers du couloir des coffres
+	for (int32 I = 1; I <= Ligne.faisceaux; ++I)
+	{
+		const FTransform Place = PlaceOu(FName(*FString::Printf(TEXT("FAISCEAU_%d"), I)), FVector(XCoffres + 180.f * I, 0.f, 0.f), 0.f);
+		if (AHotPointFaisceau* F = Monde->SpawnActor<AHotPointFaisceau>(AHotPointFaisceau::StaticClass(), Place, Parametres))
+		{
+			F->Initialiser(this, Ligne.faisceau_long_m * 100.f, Ligne.faisceau_tour_s, Ligne.faisceau_tour_s * (I - 1) / FMath::Max(1, Ligne.faisceaux));
+			Faisceaux.Add(F);
+		}
+	}
 	// B3 : les guichets (rôle « commerce », ligne GUICHETIER) : chacun son guichetier et sa caisse (l'objectif CAISSE le plus proche)
 	for (int32 I = 1; I <= Ligne.guichets; ++I)
 	{
@@ -782,7 +814,7 @@ void AHotPointBanque::PoserActeurs()
 	}
 	// GD §6 « Les gardes » : GARDE_1 et GARDE_2, les places des 2 policiers IA postés par le central (S10) aux heures d'ouverture
 	PostesPolice.Reset();
-	for (int32 I = 1; I <= 2; ++I)
+	for (int32 I = 1; I <= FMath::Clamp(Ligne.postes_police, 0, 2); ++I)
 	{
 		const FName Nom(*FString::Printf(TEXT("GARDE_%d"), I));
 		PostesPolice.Emplace(Nom, PlaceOu(Nom, FVector(Taille.X * 0.4f, (I == 1 ? -1.f : 1.f) * 400.f, 0.f), 180.f));
@@ -815,7 +847,7 @@ void AHotPointBanque::ReglerPourTest(const FHotPointLigneBanque& InLigne)
 	FlushNetDormancy();
 	Ligne = InLigne;
 	if (Porte) { Porte->Initialiser(this, Ligne); }
-	if (Tiroir) { Tiroir->Initialiser(this, EHotPointPointBanque::TiroirDirecteur, Ligne, TEXT("/Game/ModularBank/Models/Props/SM_File_Cabinet")); }
+	if (Tiroir) { Tiroir->Initialiser(this, EHotPointPointBanque::TiroirDirecteur, Ligne, Ligne.tiroir_modele.IsEmpty() ? FString(TEXT("/Game/ModularBank/Models/Props/SM_File_Cabinet")) : Ligne.tiroir_modele); }
 	if (Coffret) { Coffret->Initialiser(this, EHotPointPointBanque::CoffretElectrique, Ligne, TEXT("/Game/QAPoliceStation/Meshes/Props/SM_Cabinet")); }
 }
 
@@ -826,7 +858,8 @@ bool AHotPointBanque::AlarmeSonore() const
 
 bool AHotPointBanque::EstDedans(const FVector& Position) const
 {
-	return Lieu && Lieu->EstPoseConnue() && HotPointLieuxGeometrie::EstDansPose(Lieu->GetPose(), Position);
+	return Lieu && Lieu->EstPoseConnue() && (BoitesDedans.Num() > 0 ? HotPointLieuxGeometrie::EstDansVolumes(Lieu->GetPose(), BoitesDedans, Position)
+		: HotPointLieuxGeometrie::EstDansPose(Lieu->GetPose(), Position));
 }
 
 int32 AHotPointBanque::ZoneDe(const FVector& Position) const
@@ -834,6 +867,11 @@ int32 AHotPointBanque::ZoneDe(const FVector& Position) const
 	if (!EstDedans(Position))
 	{
 		return 0;
+	}
+	if (BoitesPrivees.Num() > 0 || BoitesCoffres.Num() > 0)
+	{
+		return HotPointLieuxGeometrie::EstDansVolumes(Lieu->GetPose(), BoitesCoffres, Position) ? 3
+			: (HotPointLieuxGeometrie::EstDansVolumes(Lieu->GetPose(), BoitesPrivees, Position) ? 2 : 1);
 	}
 	const float X = Lieu->GetPose().Repere.InverseTransformPosition(Position).X;
 	return X > XPrivee ? 1 : (X > XCoffres ? 2 : 3);
@@ -885,6 +923,10 @@ void AHotPointBanque::ServeurCouperCameras()
 		{
 			C->ServeurCouper(Jusqua);
 		}
+	}
+	for (AHotPointFaisceau* F : Faisceaux)
+	{
+		if (F) { F->ServeurCouper(nullptr); } // coupure_s de Dispositifs.csv (3 min) : ils reviennent avant les caméras
 	}
 }
 
@@ -1022,20 +1064,22 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 {
 	FHotPointLigneArme Pistolet;
 	const float Degats = HotPointTablesJeu::TrouverArme(TEXT("PISTOLET"), Pistolet) ? Pistolet.degats : 12.f;
-	for (AHotPointEmploye* Vigile : Vigiles)
+	for (int32 Rang = 0; Rang < Vigiles.Num(); ++Rang)
 	{
+		AHotPointEmploye* Vigile = Vigiles[Rang];
 		if (!Vigile || !Vigile->EstVivant())
 		{
 			continue;
 		}
+		const bool bDeService = bOuverte || Rang < Ligne.vigiles_nuit;
 		// postés de 9 h à 17 h (la banque fermée libère la place : décision 7 B) ; jamais retirés en pleine riposte
 		const bool bEnRiposte = CiblesVigiles.Contains(Vigile);
-		if (!bOuverte && !bEnRiposte && Vigile->GetEtat() != EHotPointEtatEmploye::Absent)
+		if (!bDeService && !bEnRiposte && Vigile->GetEtat() != EHotPointEtatEmploye::Absent)
 		{
 			Vigile->ServeurChangerEtat(EHotPointEtatEmploye::Absent);
 			continue;
 		}
-		if (bOuverte && Vigile->GetEtat() == EHotPointEtatEmploye::Absent)
+		if (bDeService && Vigile->GetEtat() == EHotPointEtatEmploye::Absent)
 		{
 			Vigile->ServeurChangerEtat(EHotPointEtatEmploye::AuPoste);
 		}
