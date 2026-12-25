@@ -59,6 +59,8 @@ if ($Extra) { $arguments = [regex]::Replace($arguments, '"-ExecCmds=([^"]*)"', {
 # -LigneEnPlus "-Option" : options de ligne de commande en plus (fiche 08 (p) : -HotPointCanaux, octets par classe)
 # T11 (19/12) : un essai ne touche jamais au personnage enregistre du createur
 $arguments += " -ProfilPersonnage=essai_$Role"
+# le port 18765 du MCP reste a l editeur ouvert (Tools\mcp_unreal.py) : un controle prend le sien
+$arguments += " -ModelContextProtocolPort=$(19000 + $PID % 190)"
 if ($LigneEnPlus) { $arguments += " " + $LigneEnPlus }
 $debut = Get-Date
 $p = Start-Process -FilePath $exe -ArgumentList $arguments -PassThru
