@@ -68,3 +68,18 @@ Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et
 - **Vitesse** : 67 images par seconde dans la rue (pire 1 % : 47), 68 (53) avant ces ajouts ; 3440 × 1440. **Vu en passant** : la nuit, les pelouses sont trop vertes et trop claires (étape B).
 - **Monument de la colline** : ce sont deux boîtes blanches. À refaire : 3 dessins par ElevenLabs, le créateur choisit, puis construction.
 - **Preuve** : `Saved/Claude/TG1/comparaison2.jpg`.
+
+## F1. Monument de la colline : trois dessins (25/12, nuit), choix du créateur attendu
+
+- **ElevenLabs marche** : cette conversation ne reçoit pas ses outils, mais la commande `claude -p` (même compte) les a. Toujours nommer les outils exacts `mcp__claude_ai_Elevenlabs_MCP__…` : l'autre connecteur, « claude.ai ElevenLabs », ne fait pas d'images.
+- **Dépensé** : 285 crédits pour 3 images (`gpt-image-2.5-sunburst`, 16:9, 1280 × 720, qualité haute, moitié prix en ce moment). Compteur : 4 432 sur 30 040, dépassement 0.
+- **Dessins** : `Saved/Claude/TG1/monument/choix_A.jpg`, `choix_B.jpg`, `choix_C.jpg` (regardés, aucun texte ni logo, aucune tour moderne).
+
+| | Dessin | Pour | Contre | Note |
+| --- | --- | --- | --- | --- |
+| A | Cathédrale à deux clochers | la plus proche de ses images cibles | rappelle une cathédrale réelle très connue : façade à changer ; un seul volume, peu de jeu autour | 16 |
+| **B** | **Abbaye fortifiée, un clocher à toit vert** | silhouette unique, reconnue de loin ; remparts, porte et pont font un lieu de braquage plus tard | la plus longue à construire ; un clocher au lieu de deux | **18** |
+| C | Sanctuaire à grand dôme | belle esplanade ouverte | silhouette plus courante ; peu de cachettes | 14 |
+
+- **Avis** : B. Abus possible : tenir le pont à deux ; il faudra au moins trois accès (pont, escalier des terrasses, brèche dans le rempart). Le perdant doit pouvoir fuir par les terrasses.
+- **Ensuite** : construction dans Blender avec le kit de pierre, au sommet (175, -575), sans changer la route de la colline.
