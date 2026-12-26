@@ -42,6 +42,12 @@ desktop.ini
 .mcp.json
 .claude/*
 !.claude/skills/
+!.claude/agents/
+!.claude/docs/
+!.claude/scripts/
+!.claude/hooks/
+!.claude/genres/
+!.claude/engines/
 !.claude/CLAUDE.md
 !.claude/settings.json
 

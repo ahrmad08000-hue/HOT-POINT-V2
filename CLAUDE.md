@@ -64,9 +64,20 @@ Jeu Unreal Engine 5.9 (passé de 5.8.4 les 11-12/12, `Docs/Migration-5.9/` ; C++
   - import 3D / Nanite / LOD → `ue-assets`
   - tir, armes, sensations arcade → `fps-shooter` + `game-feel`
   - ville procédurale → `unreal-pcg-python` + `ue-world-level-streaming`
+  - décor, façades, rues (PCG) → d'abord les skills livrés par Epic avec le moteur, par MCP (`AgentSkillToolset` : `ListSkills`, puis `GetSkills`)
+  - animation (Control Rig, IK, Motion Matching) → `unreal-animation` + `ue-animation-system`
+  - comportement des PNJ et de la police IA → `ai-behavior-trees-utility-ai` + `ue-ai-navigation` / `ue-state-trees`
+  - foules de civils → `crowd-simulation` ; ragdoll → `ragdoll-physics` ; casse et débris → `destruction` (+ `ue-physics-collision`)
   - équilibrage (argent, points, armes) → `balance-check`
   - finir / couper / polish → `cut`
   - le reste → le `ue-*` du même nom (`ue-gameplay-framework`, `ue-input-system`, `ue-niagara-effects`, `ue-character-movement`, etc.)
-- **Conflit entre deux skills** : la version propre à UE 5.8 l'emporte, et le conflit est signalé au créateur.
+- **Conflit entre deux skills** : la version la plus proche du moteur du projet (5.9) l'emporte, et le conflit est signalé au créateur.
 - **Les règles du projet passent avant les skills** (`CLAUDE.md`, `AGENTS.md`, `PROCEDURE.md`, `git lfs lock`).
 - **Aucun skill n'installe de hook, de plugin ni de dépendance** sans l'accord du créateur.
+
+## Claude Code Game Studios (obligatoire)
+
+- **Quand la tâche correspond**, utiliser le skill du pack : relecture du code `code-review` ; bogue `bug-report` ; avant de livrer `smoke-check` ; lenteurs `perf-profile` ; triche et réseau `security-audit` ; contradictions du GDD `consistency-check` / `review-all-gdds` ; prévu contre construit `content-audit` ; assets `asset-audit` ; langues `localize`.
+- Le travail spécialisé va à l'agent correspondant de `.claude/agents/`.
+- Les règles du projet passent avant le pack : ses demandes d'approbation (« May I write », pas de commit sans ordre) ne s'appliquent pas, on reste autonome.
+- Les documents attendus par le pack sont les nôtres (`GAME_DESIGN.md`, `TASKS/`, `Data/`) : pas de seconde copie.
