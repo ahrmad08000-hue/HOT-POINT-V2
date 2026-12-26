@@ -18,8 +18,8 @@ Skills utilisés : balance-check, ue-data-assets-tables, ue-ui-umg-slate.
 1. *(Fait le 25/12 à minuit : dernier contrôle bon, onglets et bonus en ville. Il se refait par `Tools/joueur/controle.ps1 -Script controle_competences -Dossier t13b -Lanceur Saved\Claude\T13\Jouer_essai.bat -LigneEnPlus "-Lobby" -LimiteMin 4`.)*
 2. Rejouer `HotPoint.T13+HotPoint.T15+HotPoint.TL3+HotPoint.T12` (le code a changé après leur passage), puis les groupes jamais passés : `T06a, T06s, T08a, T08c, T02*, S13, TM*, TC1, TP1, TJ1, L02, T07n, Reapparition, Personnage, Carrosseries`.
 3. Réunir la branche de travail du jour, compiler le vrai jeu, y rejouer `HotPoint.TSA` et `HotPoint.SonsVoitures` (leurs sons manquent dans la copie), puis une partie de contrôle.
-4. Écrire les règles dans `GAME_DESIGN.md` (sections compétences et salon), mettre `_INDEX.md` et `_JOURNAL.md` à jour.
-5. `Tools/simulateur_progression.py` (demandé par T13) : pas commencé.
+4. *(Fait le 26/12 pour les règles.)* Écrire les règles dans `GAME_DESIGN.md` (sections compétences et salon), mettre `_INDEX.md` et `_JOURNAL.md` à jour.
+5. *(Fait le 26/12.)* `Tools/simulateur_progression.py` : section (e).
 
 Lots d'essais : `Saved/Claude/T0815/lots.ps1`. Jamais par `Start-Job` : le démarrage du moteur y perd 7 min.
 
@@ -59,3 +59,18 @@ Lots d'essais : `Saved/Claude/T0815/lots.ps1`. Jamais par `Start-Job` : le déma
 
 - La course et le crochetage joués à la main ; les bonus du policier en ville ; le bilan de fin de partie avec la planque ; l'usage à la manette ; l'équilibre des prix.
 - Suite prévue : T16 (modifications d'armes), T21 (marché noir), T25 (contacts).
+
+## (e) Temps de progression (`Tools/simulateur_progression.py`, 26/12)
+
+Les tables du jeu sont lues ; ce qu'un joueur fait en une partie est une **hypothèse** (en tête du script), à remplacer par des mesures de vraies parties.
+
+| Voleur | Niveau 12 (police) | Niveau 30 | Points à 100 h (tout = 194) | Villa / Manoir / Domaine |
+|---|---|---|---|---|
+| occasionnel (3 parties par semaine) | 22 h | 104 h, 42 semaines | 84 | 164 / 546 / 1 379 h |
+| régulier (8) | 13 h | 62 h, 9 semaines | 101 | 98 / 328 / 828 h |
+| acharné (20) | 9 h | 41 h, 2 semaines | 123 | 62 / 205 / 518 h |
+
+- **Bon** : le niveau 30 du régulier (74 parties) reste proche des 64 visées ; au niveau 30, 87 points paient une branche et demie : spécialiste d'abord, comme voulu.
+- **À surveiller 1 : le policier monte 1,7 fois plus vite** (niveau 30 en 36 h contre 62) et garde 2,4 fois plus d'argent, car il ne perd pas son équipement. Cela dépend surtout du nombre d'arrestations par partie, jamais mesuré.
+- **À surveiller 2 : le Domaine est trop loin** (828 h pour le régulier).
+- **Décision** : aucun chiffre changé. Corriger une hypothèse par une autre ne vaut rien ; `Progression.csv`, `Experience.csv` et `Logements.csv` se règlent sur les 20 premières vraies parties.

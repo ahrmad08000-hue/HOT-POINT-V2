@@ -425,7 +425,7 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 
 **2. L'expérience sert à tout le monde**
 - Elle vient de ce qui compte, pas des kills : voleur = valeur extraite, discrétion, aide aux alliés ; policier = arrestations, butin rendu, civils secourus, aide aux collègues.
-- Chaque niveau donne un **point de compétence** (3 spécialités par camp : voleur = **crochetage, conduite, force** ; policier = **enquête, poursuite, intervention**) et **débloque des objets** au catalogue. Les compétences sont des **options plutôt que de la puissance** (écarts petits).
+- Chaque niveau donne **3 points de compétence** (4 branches par camp, voir « Compétences » plus bas) et **débloque des objets** au catalogue. Les compétences sont des **options plutôt que de la puissance** (écarts petits, plafonnés).
 - Il n'y a ni classe SWAT ni classe militaire à jouer : on **évolue sans changer de rôle** (section 3).
 
 **3. L'équipement emporté** (comme *Arc Raiders*)
@@ -441,7 +441,7 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 **4. Deux argents** (idée du créateur)
 - Le butin extrait arrive **sale**. L'argent sale paie le **marché noir** : armes (mitraillette, mitrailleuse), outils illégaux, fausses plaques, masques.
 - L'argent **propre** paie la **boutique** : gilets, soins, outils légaux, tenues, accessoires.
-- **Blanchir** se fait au salon, en temps réel : on confie une somme à une **filière** (3 filières dont 2 ouvertes à la fois, section 16) ; elle revient propre après une attente, moins une commission qui dépend de la **chaleur du butin** (le butin garde la chaleur du coup : plus il était chaud, plus ça coûte). Hypothèses : 20 % de base, 40 % au plus ; 1 minute d'attente pour 500 $.
+- **Blanchir** se fait au salon, tout de suite : l'argent sale devient propre, moins une part perdue de **20 %** ; la salle de blanchiment et les compétences la font baisser, jamais sous **5 %** (T15 ; remplace les filières à attendre).
 
 **5. Les plus recherchés** (idée du QG, comme les primes de *Hunt: Showdown*)
 - Chaque extraction réussie fait monter la **prime** du voleur, qui reste d'une partie à l'autre (plafonnée). Un tableau du commissariat affiche les **3 voleurs les plus recherchés de la partie**. La police qui arrête l'un d'eux touche sa prime (expérience et argent propre) ; le voleur qui extrait malgré la chasse touche un bonus. Plus on est connu, plus on est chassé : évoluer a un prix.
@@ -477,6 +477,22 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 - **Mérite** (policier) : gagné par les arrestations vivantes, les affaires, les civils secourus ; une bavure en retire toujours (`MeritePolice.csv`). *Gains en jeu : T31, T36.*
 - **Bilan** : victoire pleine, victoire amère, défaite honorable, défaite ; sans plan : victoire ou défaite simples (`Bilan.csv`). Le **journal** garde les 50 dernières parties, la liste des **rivaux** les 10 derniers.
 - Le serveur décide de tout ; seul le joueur reçoit sa carrière.
+
+### Compétences (GDD complet `06`, construites le 26/12, T13)
+
+- **8 branches de 8** : voleur = Ombre, Butin, Cavale, Réseau ; policier = Enquête, Poursuite, Intervention, Flair. **45 sur 64** ont un effet aujourd'hui ; les autres restent cachées jusqu'à la tâche qui les ouvre (`Data/Competences/`).
+- **3 points par niveau** (87 au niveau 30), **+2 par palier de Légende**. Un rang coûte 1, 1, 2, 2 puis 3 points ; une maîtrise 5.
+- **Spécialiste d'abord** : les compétences 5 à 7 s'ouvrent à 18 points mis dans la branche, la maîtrise à 50. Tant qu'une branche n'est pas entière, ces portes baissent dans la même proportion.
+- **Un plafond par effet**, compétences et planque réunies (`Effets.csv`). Un effet utile à toute la police (zones, signalements) prend le meilleur policier : il ne s'additionne pas.
+- **Reprendre ses points** : gratuit la première fois, puis 200 $ propres × niveau ÷ 10, 600 $ au plus ; au salon seulement.
+
+### Planque et commissariat (GDD complet `05`, construits le 26/12, T15)
+
+- **Des installations à construire** : 8 pour le voleur, 6 pour le policier, chacune en 3 ou 4 niveaux (niveau du joueur, prix, parfois des objets volés). Chaque camp a les siennes (`Data/Planque/`).
+- **Le logement** du voleur (Loft, Penthouse, Villa, Manoir, Domaine) dit combien d'installations il peut avoir ; il s'ouvre avec la fortune.
+- **Les travaux avancent en jouant** : 1 à 3 parties d'au moins 10 min, ou finies par une sortie. Deux à la fois. Finir tout de suite coûte 50 % de plus.
+- **Le projet** : l'installation préparée garde à la sortie les objets qui lui manquent au lieu de les vendre. Leur valeur compte quand même pour le camp.
+- **« Partir et revenir »** : on garde sa planque, mais une installation dort tant qu'on n'a pas repris son niveau.
 
 ### Profil (version 1 complète)
 
