@@ -1417,6 +1417,8 @@ static FHotPointS13Etape S13Cathedrale()
 			E.Verifier(B->GetCameras().Num() == 5, TEXT("cinq caméras"));
 			// la suite juge les seuls faisceaux : plus personne pour voir
 			for (AHotPointEmploye* V : B->GetVigiles()) { if (V) { V->Destroy(); } }
+			// policier : un voleur filmé ici donnerait l'alarme avant le faisceau (une seule par visite)
+			E.Camp(E.InviteS.Get(), EHotPointEquipe::Police);
 			E.Placer(E.InviteS.Get(), Pied + FVector(500.f, 0.f, 0.f), Pied + FVector(0.f, 0.f, 100.f));
 			E.T0 = E.Maintenant;
 			++E.Compte;
@@ -1431,6 +1433,7 @@ static FHotPointS13Etape S13Cathedrale()
 				E.Verifier(FMath::Abs(Rayon(FC) - Rayon(F)) < 25.0, FString::Printf(TEXT("invité : le rayon est à la hauteur du serveur (%.0f et %.0f cm)"), Rayon(FC), Rayon(F)));
 			}
 			B->ServeurCouperCameras();
+			E.Verifier(B->GetNbAlarmes() == 0, TEXT("aucune alarme avant de commencer"));
 			E.Valeur = B->GetNbAlarmes();
 			E.Placer(Bandit, Pied, Pied + FVector(-300.f, 0.f, 100.f));
 			E.T0 = E.Maintenant;
@@ -1442,13 +1445,15 @@ static FHotPointS13Etape S13Cathedrale()
 			E.Verifier(FC && FC->GetEtat() == EHotPointEtatPiege::Coupe, TEXT("invité : le faisceau coupé au coffret s'éteint"));
 			E.Verifier(B->GetNbAlarmes() == E.Valeur, TEXT("coupé, on le traverse sans alarme"));
 			E.Placer(Bandit, Pied + FVector(300.f, 0.f, 0.f), Pied);
+			E.Placer(E.InviteS.Get(), Pied, Pied + FVector(-300.f, 0.f, 100.f));
 			F->RetablirPourTest();
 			E.T0 = E.Maintenant;
 			++E.Compte;
 		}
-		if (E.Compte == 3 && E.Maintenant - E.T0 > 0.6)
+		if (E.Compte == 3 && E.Maintenant - E.T0 > 1.5)
 		{
-			E.Verifier(B->GetNbAlarmes() == E.Valeur, TEXT("à trois mètres devant, rien"));
+			E.Verifier(B->GetNbAlarmes() == E.Valeur, TEXT("un policier debout dans le rayon, un voleur à trois mètres : rien"));
+			E.Placer(E.InviteS.Get(), Pied + FVector(500.f, 0.f, 0.f), Pied);
 			E.Placer(Bandit, Pied, Pied + FVector(-300.f, 0.f, 100.f));
 			E.T0 = E.Maintenant;
 			++E.Compte;

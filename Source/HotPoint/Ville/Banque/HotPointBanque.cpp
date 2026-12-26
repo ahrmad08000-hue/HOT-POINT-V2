@@ -957,7 +957,8 @@ bool AHotPointBanque::UnVigileVoit(const AActor* Bandit) const
 	}
 	for (const AHotPointEmploye* V : Vigiles)
 	{
-		if (V && V->Voit(Bandit->GetActorLocation() + FVector(0.f, 0.f, 40.f), LigneVigile.vue_cone_deg, LigneVigile.vue_portee_m, Bandit))
+		// IsValid : un vigile détruit reste dans la liste jusqu'au ménage du moteur, il ne doit plus rien voir
+		if (IsValid(V) && V->Voit(Bandit->GetActorLocation() + FVector(0.f, 0.f, 40.f), LigneVigile.vue_cone_deg, LigneVigile.vue_portee_m, Bandit))
 		{
 			return true;
 		}
@@ -1067,7 +1068,7 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 	for (int32 Rang = 0; Rang < Vigiles.Num(); ++Rang)
 	{
 		AHotPointEmploye* Vigile = Vigiles[Rang];
-		if (!Vigile || !Vigile->EstVivant())
+		if (!IsValid(Vigile) || !Vigile->EstVivant())
 		{
 			continue;
 		}
