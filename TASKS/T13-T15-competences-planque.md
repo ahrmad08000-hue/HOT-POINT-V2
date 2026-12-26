@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Statut | **en cours, arrêté le 25/12 au soir à la demande du créateur** ; pas encore dans le vrai jeu |
+| Statut | **fini le 26/12**, réuni avec TG2 (`TG2-arbres-objets.md`) |
 | Agent / modèle | Claude / Opus 5.6 |
 | Branche | `agent/claude/T13-competences-planque`, copie `D:\Hot Point\HorsProjet\AtelierPolice` |
 | Lire | `Docs/GDD-COMPLET/05`, `06` |

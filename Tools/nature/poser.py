@@ -1,8 +1,8 @@
 """TG2 (26/12) : remplace les arbres de la carte ouverte par ceux de /Game/VilleNeuve/Nature, sans en déplacer un seul (éditeur ouvert, MCP).
 
 Chaque composant à instances garde ses places ; seuls changent le maillage et l'échelle (l'arbre garde à peu près sa hauteur, dans des
-bornes propres à l'espèce). Rejouable : un composant déjà passé est laissé tel quel, sauf NAT_REFAIRE=1 qui n'a pas de sens ici (rien à refaire :
-le modèle se réimporte). `Data/VilleNeuve/Packs.csv` porte les mêmes choix pour une reconstruction complète de la ville.
+bornes propres à l'espèce). Rejouable : ce qui est déjà remplacé n'est plus reconnu, donc plus touché.
+Après une reconstruction de la ville (construire.py, foret.py, rives.py, marina.py) : relancer ce script puis poser_mobilier.py.
   NAT_MESURE=1 : compte seulement, ne change rien."""
 import collections
 import os

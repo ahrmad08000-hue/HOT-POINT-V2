@@ -1,11 +1,11 @@
 Name,cassable,maillages,forme,rayon_m,perte_pct,perte_max_kmh,masse_kg,envol,eclats,couleur_eclats,retour_s,son,valeur,note
 ARBRE_PLATANE,1,SM_VN_Arbre_Platane|SM_MM00293-Tree_01|SM_MM00293-Tree_02|SM_MM00293-Tree_03_Var2|SM_NAT_Platane_A|SM_NAT_Platane_B|SM_NAT_Platane_C,poteau,0.35,12,25,600,1.05,6,#5A4630,180,wood_crash_designed,,grand arbre des avenues : le plus freinant ; rayon du tronc multiplié par l'échelle de l'arbre
-ARBRE_FEUILLU,1,SM_VN_Arbre_Feuillu|SM_BeechTree01|SM_BeechTree02|SM_BeechTree03|SM_Columnar_Aspen_1|SM_NAT_Chene_A|SM_NAT_Chene_B|SM_NAT_Tilleul_A|SM_NAT_Tilleul_B,poteau,0.25,10,20,300,1.1,5,#4E6B2E,180,wood_crash_designed,,
+ARBRE_FEUILLU,1,SM_VN_Arbre_Feuillu|SM_BeechTree01|SM_BeechTree02|SM_BeechTree03|SM_Columnar_Aspen_1|SM_NAT_Chene_A|SM_NAT_Chene_B|SM_NAT_Tilleul_A|SM_NAT_Tilleul_B|SM_Cork_Oak_1,poteau,0.25,10,20,300,1.1,5,#4E6B2E,180,wood_crash_designed,,
 ARBRE_CONIFERE,1,SM_VN_Arbre_Conifere|SM_Pine_1|SM_NAT_Sapin_A|SM_NAT_Sapin_B|SM_NAT_Cypres_A,poteau,0.25,10,20,300,1.1,5,#2F4A2A,180,wood_crash_designed,,forêts des collines
 ARBRE_PIN,1,SM_VN_Arbre_Pin|SM_NAT_Pin_A|SM_NAT_Pin_B,poteau,0.25,10,20,300,1.1,5,#3B4F2A,180,wood_crash_designed,,
 ARBRE_PALMIER,1,SM_VN_Arbre_Palmier|SM_VN_Arbre_Palmier_2|SM_VN_Arbre_Palmier_3|SM_Windmill_Palm_1|SM_Coconut_Tree_1|SM_NAT_Palmier_A|SM_NAT_Palmier_B,poteau,0.22,8,16,250,1.1,4,#6B5A3A,180,wood_crash_designed,,
-LAMPADAIRE,1,SM_VN_Mob_Lampadaire|SM_Lamp_1|SM_OBJ_Lampadaire|SM_OBJ_Lampadaire_Double,poteau,0.15,7,15,150,1.15,5,#2F3437,180,metal_crash_designed,,fonte à trois lanternes ; S9 : lampadaire moderne (Mega Street Props) des quartiers modernes, même famille (l'essai de la casse longe une rangée de LAMPADAIRE)
-LAMPADAIRE_DOUBLE,1,SM_StreetLight_02,poteau,0.18,7,15,180,1.15,5,#2F3437,180,metal_crash_designed,,terre-pleins (pack City Streets)
+LAMPADAIRE,1,SM_VN_Mob_Lampadaire|SM_Lamp_1|SM_OBJ_Lampadaire,poteau,0.15,7,15,150,1.15,5,#2F3437,180,metal_crash_designed,,fonte à trois lanternes ; S9 : lampadaire moderne (Mega Street Props) des quartiers modernes, même famille (l'essai de la casse longe une rangée de LAMPADAIRE)
+LAMPADAIRE_DOUBLE,1,SM_StreetLight_02|SM_OBJ_Lampadaire_Double,poteau,0.18,7,15,180,1.15,5,#2F3437,180,metal_crash_designed,,terre-pleins (pack City Streets)
 FEU,1,SM_VN_Mob_Feu,poteau,0.12,6,12,60,1.2,4,#2F3437,180,metal_crash_designed,,
 PANNEAU,1,SM_VN_Mob_Panneau_rond|SM_VN_Mob_Panneau_triangle|SM_VN_Mob_Panneau_octogone,poteau,0.06,4,8,15,1.3,3,#F0F0EC,180,metal_crash_designed,,
 POTELET,1,SM_VN_Mob_Potelet|SM_Barrier_1|SM_OBJ_Potelet,poteau,0.1,3,6,20,1.3,3,#2F3437,180,metal_crash_designed,,
@@ -25,7 +25,6 @@ VITRE_VITRINE,1,,vitre,,0,0,40,0,12,#BFD8E6,180,glass_crash_designed,,vitrines d
 GENS_PLAGE,0,SM_VN_Mob_Baigneur_1|SM_VN_Mob_Baigneur_2|SM_VN_Mob_Baigneur_3|SM_VN_Mob_Allonge_1|SM_VN_Mob_Allonge_2,boite,,0,0,70,0,0,,180,,,des personnes : jamais cassées (on les traverse comme aujourd'hui)
 SERVIETTE,0,SM_VN_Mob_Serviette_1|SM_VN_Mob_Serviette_2|SM_VN_Mob_Serviette_3|SM_VN_Mob_Serviette_4|SM_VN_Mob_Serviette_5|SM_VN_Mob_Serviette_6,boite,,0,0,1,0,0,,180,,,à plat sur le sable
 POSTE_SECOURS,0,SM_VN_Mob_Poste_secours,boite,,0,0,2000,0,0,,180,,,un bâtiment
-ARBRE_CHENE_LIEGE,1,SM_Cork_Oak_1,poteau,0.3,12,25,500,1.05,6,#5A4630,180,wood_crash_designed,,S9 : chêne-liège du pack DZ_Assets (villas parcs cours résidentiel)
 ARBRE_OLIVIER,1,SM_ItalianTress_Olive|SM_NAT_Olivier_A,poteau,0.18,8,16,250,1.1,4,#6E7A4A,180,wood_crash_designed,,S9 : olivier fourni (Fab) : villas village parcs cours
 ARCEAU_VELO,1,SM_Bicycle_Stand_1|SM_Bicycle_Stand_2|SM_OBJ_Range_Velo,boite,,2,4,25,1.3,3,#2F3437,180,metal_crash_designed,,S9 : Mega Street Props (rues commerçantes)
 SAC_POUBELLE,1,SM_Trashbag_01|SM_Trashbag_02|SM_Trashbag_03|SM_Trashbag_04,boite,,1,2,5,1.4,2,#2A2A2A,180,plastic_crash_designed,,S9 : City Streets (ruelles)

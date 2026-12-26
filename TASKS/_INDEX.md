@@ -12,6 +12,8 @@
 | `RECHERCHE-arme-fps-1511.md` | valeurs de référence des jeux de tir | référence |
 | `AUDIT-joueur-etat-1511.md` | état des 65 paramètres au 15/11 | référence |
 | `TM5-ville-neuve-carte-unique.md` | la Ville Neuve seule carte ; ancienne ville retirée (06/12) | faite ; quarantaine en attente du GO |
+| `TG2-arbres-objets.md` | arbres, plantes, mobilier de rue et objets, refaits pièce par pièce d'après ses images | arbres et mobilier faits le 26/12 ; suite : butin, herbe |
+| `T13-T15-competences-planque.md` | compétences, planque, commissariat, blanchiment | faits le 26/12 ; prix et vitesse de progression à régler sur de vraies parties |
 | `TG1F-cathedrale.md` | la cathédrale de la colline : monument entièrement visitable et grand coup | **fini le 26/12** ; avis du créateur bienvenu |
 | `T02-voiture-reseau.md` | banc de non-régression réseau des voitures | à garder |
 | `TL2-salon-maquette.md` | maquette du salon (20/20) | faite, à construire |
