@@ -56,7 +56,7 @@ Skills utilisés : `level-design` (graphe des pièces : tout but atteignable, au
 - [x] Pose ; 213 arbres ôtés de l'emprise, ancien volume ôté
 - [x] Chemins : **29 pièces sur 29** reliées à pied, aller et retour (`Tools/cathedrale/chemins.py`)
 - [x] Jeu branché : 6 vigiles, 5 caméras, 3 faisceaux, porte blindée, code, coffret, 9 points à fouiller
-- [ ] **Contrôles** (ci-dessous) : restent la mesure finale de vitesse et les portes
+- [x] **Contrôles** (ci-dessous) : portes 34 sur 34, 29 pièces et 6 vigiles joignables en jeu (`controle_cathedrale.py`), 63 images/s dehors et dedans, jour et nuit (47 avant)
 
 ## Contrôles du 26/12
 

@@ -11,6 +11,7 @@ import unreal as u
 RACINE = os.path.normpath(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 sys.path.insert(0, os.path.join(RACINE, "Tools", "cathedrale"))
 from emprise import emprise  # noqa: E402
+import projecteurs  # noqa: E402
 
 S = os.path.join(RACINE, "Saved", "Claude", "TG1", "cathedrale")
 D = "/Game/VilleNeuve/Cathedrale"
@@ -139,6 +140,7 @@ def acteur():
         c.set_editor_property("max_draw_distance", 14000.0 if ombre else 9000.0)
         c.set_editor_property("max_distance_fade_range", 2000.0)
         c.set_editor_property("volumetric_scattering_intensity", 0.15)
+    projecteurs.poser(a)
     a.set_actor_location_and_rotation(u.Vector(X * 100, Y * 100, Z * 100), u.Rotator(roll=0, pitch=0, yaw=LACET), False, True)
     assert u.EditorLoadingAndSavingUtils.save_packages([a.get_package()], True)
     b = a.get_actor_bounds(False)

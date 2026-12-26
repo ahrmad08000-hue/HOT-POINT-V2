@@ -47,7 +47,9 @@ float asphalte = (1.0 - smoothstep(0.105, 0.20, Couleur.r)) * (1.0 - feuille);
 float tache = smoothstep(0.23, 0.80, g);
 float3 c = lerp(Couleur.rgb, Couleur2.rgb, tache * Variation);
 c *= lerp(float3(1,1,1), float3(0.90,1.08,1.42), asphalte);
-c = lerp(c, lerp(float3(0.048,0.19,0.056),float3(0.245,0.435,0.070),tache), feuille);
+c = lerp(c, lerp(float3(0.046,0.150,0.050),float3(0.200,0.335,0.066),tache), feuille);   // 26/12 (TG1 B) : moins fluo (avant : 0.19 et 0.435 de vert)
+// La nuit, l'herbe ne reste pas vert vif sous la lune : sombre et bleutee.
+c *= lerp(float3(1,1,1), float3(0.30,0.36,1.00), feuille * saturate(Nuit));
 float detailPeint = lerp(0.65, 0.40, max(asphalte, feuille));
 c *= lerp(1.0, saturate(c1) * 2.0, Detail * detailPeint);
 if (Joints > 0.5)
@@ -142,7 +144,7 @@ def matiere():
         sorties.append(o)
     c.set_editor_property("additional_outputs", sorties)
     entrees = []
-    for n in ["Pos", "Vn", "TexC", "TexR", "Humide"] + [x for x, _ in NOMBRES] + [x for x, _ in COULEURS]:
+    for n in ["Pos", "Vn", "TexC", "TexR", "Humide", "Nuit"] + [x for x, _ in NOMBRES] + [x for x, _ in COULEURS]:
         e = unreal.CustomInput()
         e.set_editor_property("input_name", n)
         entrees.append(e)
@@ -161,10 +163,11 @@ def matiere():
         x.set_editor_property("texture", unreal.load_asset(f"{SOLS}/{t}"))
         x.set_editor_property("sampler_type", ty)
         lier(x, n)
-    h = M.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -900, -50)
-    h.set_editor_property("collection", unreal.load_asset("/Game/VilleNeuve/Materiaux/MPC_VN_Meteo"))
-    h.set_editor_property("parameter_name", "Humidite")
-    lier(h, "Humide")
+    for i, (p, n) in enumerate((("Humidite", "Humide"), ("Nuit", "Nuit"))):
+        h = M.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -900 - 250 * i, -50)
+        h.set_editor_property("collection", unreal.load_asset("/Game/VilleNeuve/Materiaux/MPC_VN_Meteo"))
+        h.set_editor_property("parameter_name", p)
+        lier(h, n)
     y = 50
     for n, d in NOMBRES:
         x = M.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -900, y)

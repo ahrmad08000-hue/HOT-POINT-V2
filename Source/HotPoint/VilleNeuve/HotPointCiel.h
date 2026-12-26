@@ -162,6 +162,9 @@ protected:
 	TArray<FLanterne> Lanternes;
 	TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Halos;
 	UPROPERTY(Transient) TArray<TObjectPtr<USpotLightComponent>> Faisceaux;
+	/** Projecteurs des monuments (étiquette HP_Nuit) : allumés au crépuscule comme les rues ; leur force est celle posée dans la carte */
+	TArray<TPair<TWeakObjectPtr<class USpotLightComponent>, float>> Projecteurs;
+	float AttenteProjecteurs = 0.f;
 	float AttenteEclairage = 0.f;
 	bool bHalosMasques = false;
 	void RepererLanternes();
