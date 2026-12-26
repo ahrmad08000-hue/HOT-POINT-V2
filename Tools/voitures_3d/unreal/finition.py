@@ -14,7 +14,7 @@ PALETTE = {
     "Volute_Saccade": (.86, .65, .28),
 }
 
-# Le ciel peint se déplace avec le regard. Les bandes sont élargies à distance.
+# Les lentilles conservent leurs bandes dessinées. Le vernis reflète la scène via Lumen.
 REFLETS = """
 float3 n = normalize(Normale.xyz);
 float3 v = normalize(Vue.xyz);
@@ -29,27 +29,20 @@ float trait = 1.0 - smoothstep(0.008,0.026+aa,abs(h-0.09));
 trait *= saturate(1.0-aa*7.0);
 float3 azur = float3(0.48,0.76,1.0);
 """
-LAQUE = REFLETS + """
+LAQUE = """
 float propre = 1.0 - saturate(Poussiere);
 float3 ton = Peinture.rgb;
 float lumi = max(max(ton.r,ton.g),ton.b);
-float3 pigment = lerp(ton, ton*ton/max(lumi,0.001),0.17);
-float galbe = smoothstep(-0.28,0.65,n.z);
-float polissage = propre * (1.0 - 0.76*saturate(Matite));
-float3 base = pigment * (0.72+0.32*galbe+0.18*ciel);
-base += (0.008+0.020*ciel)*azur;
-float eclat = 0.095*ruban + 0.076*trait + bord*(0.055+0.20*ciel);
-base += polissage*(azur*eclat + pigment*(0.20*ruban+0.16*bord));
+float3 pigment = lerp(ton, ton*ton/max(lumi,0.001),0.11);
+float3 base = pigment;
 return saturate(base * (0.51+0.49*propre));
 """
 VITRE = REFLETS + """
 Lumiere = float3(0,0,0);
 float voile = smoothstep(-0.22,0.85,r.z);
-float oblique = r.x*0.68 + r.y*0.46 + r.z*0.26;
-float bande = 1.0 - smoothstep(0.036,0.058+aa,abs(oblique-0.18));
-float3 verre = lerp(float3(0.008,0.024,0.049),float3(0.065,0.21,0.34),voile);
-Opacite = saturate(0.54 + 0.23*bord + 0.085*ciel + 0.06*ruban);
-float3 reflet = verre + azur*(0.12*ruban+0.058*trait+0.32*bord+0.064*bande);
+float3 verre = lerp(float3(0.012,0.021,0.035),float3(0.052,0.082,0.115),voile);
+Opacite = saturate(0.53 + 0.30*bord);
+float3 reflet = verre;
 // En ville, le même maillage porte les glaces des feux et des fenêtres.
 // Teinter exclusivement les lentilles aux extrémités, en laissant passer la lumière du jeu.
 if (Demi.x > 145 && Demi.y > 68 && Demi.z > 48) {
@@ -82,16 +75,15 @@ DETAIL = REFLETS + """
 float3 c = Sommet.rgb;
 float gris = dot(c,float3(0.30,0.59,0.11));
 float chrome = smoothstep(0.10,0.55,gris);
-float3 garniture = c * (0.84 + 0.10*ciel) + azur*(0.008+0.025*bord);
-garniture += chrome * azur * (0.12*ruban+0.07*trait+0.12*bord);
-Metal = 0.38*chrome;
+float3 garniture = c * 0.96;
+Metal = 0.68*chrome;
 Matite = 0.55-0.31*chrome;
 // Certains exports de rue ont aplati toutes les garnitures en blanc pur.
 // Ne traiter que les coques entières, sans toucher aux livrées en plusieurs pièces.
 if (Demi.x > 145 && Demi.y > 68 && Demi.z > 48 && min(c.x,min(c.y,c.z))>0.985) {
     float z = Lieu.z / (2.0*Demi.z);
     float toit = smoothstep(0.94,1.015,z);
-    float3 graphite = float3(0.028,0.041,0.068) + azur*(0.041*ciel+0.095*ruban+0.12*bord);
+    float3 graphite = float3(0.028,0.041,0.068) + azur*(0.012*ciel+0.018*bord);
     garniture = lerp(graphite,float3(0.87,0.87,0.79),toit);
     Metal = 0.19;
     Matite = 0.29;
@@ -109,11 +101,11 @@ if (rayon > 17 && rayon < 55 && abs(Demi.x-Demi.z)<2.8 && Demi.y < rayon*0.66) {
     float ligne = 1.0-smoothstep(0.004,0.012+aaD,abs(d-0.78));
     float3 gomme = float3(0.016,0.020,0.030) + 0.021*ligne + min(c,0.05)*0.20;
     float3 alu = lerp(float3(0.059,0.084,0.116),float3(0.46,0.51,0.56),face);
-    alu *= 0.72+0.34*ciel+0.22*ruban;
+    alu *= 0.98;
     alu += (0.27*cerclage+0.15*moyeu)*face;
     garniture = lerp(gomme,alu,jante);
     Matite = lerp(0.72,0.235,jante);
-    Metal = 0.56*jante;
+    Metal = 0.82*jante;
 }
 return saturate(garniture);
 """
@@ -193,7 +185,9 @@ def vitrage():
     M.delete_all_material_expressions(m)
     m.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property("two_sided", True)
-    m.set_editor_property("translucency_lighting_mode", u.TranslucencyLightingMode.TLM_SURFACE)
+    m.set_editor_property("translucency_lighting_mode", u.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
+    m.set_editor_property("screen_space_reflections", True)
+    m.set_editor_property("output_translucent_velocity", True)
     if not M.has_material_usage(m, u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES):
         M.set_material_usage(m, u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     etat = {cle: noeud(m, u.MaterialExpressionScalarParameter, 850 + 150*i,
@@ -211,6 +205,38 @@ def vitrage():
     return sauvegarder(m)
 
 
+def grain(m, rug, sortie="", detail=False):
+    # Repère local du véhicule en cm, y compris les instances en circulation. Les trois axes
+    # participent à la projection. Une seule lecture, filtrée, sans bruit recalculé par image.
+    tex = E.load_asset("/Game/HotPoint/Style/Grain/T_HP_Vernis")
+    if not tex:
+        raise RuntimeError("Lancer poser_grains.py avant les finitions")
+    code = """
+float2 uv = (Lieu.xy + Lieu.z * float2(0.71,0.83)) / 37.0;
+float3 g = Texture2DSample(Carte, CarteSampler, uv).rgb;
+float proche = 1.0 - smoothstep(0.025,0.16,length(fwidth(uv)));
+float mat = smoothstep(0.26,0.68,Rug);
+float2 pente = (2*g.rg-1) * proche * (0.034 + 0.19*mat*Gomme);
+Rugosite = clamp(Rug + (g.b-0.5)*proche*(0.105 + 0.12*mat),0.045,1.0);
+return normalize(float3(pente,1));
+"""
+    m.set_editor_property("tangent_space_normal", True)
+    c = finition(m, "TG4 microrelief", code, dict(
+        Lieu=noeud(m, u.MaterialExpressionLocalPosition, 1060),
+        Carte=noeud(m, u.MaterialExpressionTextureObject, 1240, texture=tex,
+                    sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR),
+        Rug=rug, Gomme=noeud(m, u.MaterialExpressionConstant, 1480, r=float(detail))), ("Rugosite",))
+    if sortie:
+        relier(rug, sortie, c, "Rug")
+    return c
+
+
+def poser_grain(m, rug, sortie="", detail=False):
+    c = grain(m, rug, sortie, detail)
+    brancher(c, "", P.MP_NORMAL)
+    brancher(c, "Rugosite", P.MP_ROUGHNESS)
+
+
 def detail(m):
     c = finition(m, "Alliage, gomme et garnitures", DETAIL, {
         "Sommet": noeud(m, u.MaterialExpressionVertexColor, 0),
@@ -218,7 +244,7 @@ def detail(m):
         "Lieu": noeud(m, u.MaterialExpressionLocalPosition, 500)}, ("Metal", "Matite"))
     brancher(c, "", P.MP_BASE_COLOR)
     brancher(c, "Metal", P.MP_METALLIC)
-    brancher(c, "Matite", P.MP_ROUGHNESS)
+    poser_grain(m, c, "Matite", True)
     return sauvegarder(m)
 
 
@@ -241,7 +267,7 @@ float3 ton = dot(Peinture.rgb, float3(1,1,1)) > 0.0001 ? Peinture.rgb : Usine.rg
     relier(salete, "", rug, "Alpha")
     c = finition(m, "Laque de rue", code, dict(Peinture=teinte, Usine=usine, Poussiere=salete, Matite=rug))
     brancher(c, "", P.MP_BASE_COLOR)
-    brancher(rug, "", P.MP_ROUGHNESS)
+    poser_grain(m, rug)
     brancher(noeud(m, u.MaterialExpressionConstant, 750, r=.23), "", P.MP_METALLIC)
     return sauvegarder(m)
 
@@ -263,7 +289,9 @@ return saturate(base""")
     attr = M.create_material_expression(m, u.MaterialExpressionMakeMaterialAttributes, -150, 0)
     relier(c, "", attr, "BaseColor")
     relier(metal, "", attr, "Metallic")
-    relier(c, "Rugosite", attr, "Roughness")
+    surface = grain(m, c, "Rugosite")
+    relier(surface, "", attr, "Normal")
+    relier(surface, "Rugosite", attr, "Roughness")
     relier(noeud(m, u.MaterialExpressionConstant, 950, r=1.0), "", attr, "ClearCoat")
     relier(vernis, "", attr, "ClearCoatRoughness")
     brancher(attr, "", P.MP_MATERIAL_ATTRIBUTES)
