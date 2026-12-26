@@ -170,6 +170,10 @@ def nef():
                 b = a * math.pi / 4
                 fut(d, x + math.cos(b) * 1.08, s * NEF + math.sin(b) * 1.08, S, ZV + 0.1, 0.2)
     voute(vt, d, TX0 + 0.5, TX1 - 0.5, -NEF + 0.5, NEF - 0.5, ZV, 0.70, 0.70, 14)
+    for s in (1, -1):                                       # la croisée rejoint les bras du transept
+        y0, y1 = sorted((s * NEF, s * 13.2))
+        raccord(vt, bord_voute(TX0 + 0.5, TX1 - 0.5, -NEF + 0.5, NEF - 0.5, ZV, 0.70, 0.70, "y", s * (NEF - 0.5)),
+                bord_voute(TX0 + 0.5, TX1 - 0.5, y0, y1, ZV, 0.70, 0.80, "y", s * NEF))
     # les grands arcs de la croisée et du rond-point : ils ferment le vide entre deux voûtes
     for a, b in (((TX1, NEF), (TX1, -NEF)), ((TX0, -NEF), (TX0, NEF)), ((TX0, NEF), (TX1, NEF)), ((TX1, -NEF), (TX0, -NEF)), ((APSE[0], -NEF), (APSE[0], NEF))):
         m = Mur(g, a, b, ZV - 0.02, ZH, 0.9, mat="Lisse", c=CLAIRE)
@@ -256,6 +260,8 @@ def transept():
             pinacle(d, x, s * (TY + 0.35), ZH - 0.4, 1.5, 6.2)
         voute(vt, d, TX0 + 0.5, TX1 - 0.5, *sorted((s * (NEF + 0.0), s * 13.2)), ZV, 0.70, 0.80, 12)
         voute(vt, d, TX0 + 0.5, TX1 - 0.5, *sorted((s * 13.2, s * (TY - 0.6))), ZV, 0.70, 0.80, 12)
+        raccord(vt, bord_voute(TX0 + 0.5, TX1 - 0.5, *sorted((s * NEF, s * 13.2)), ZV, 0.70, 0.80, "y", s * 13.2),      # deux travées inégales
+                bord_voute(TX0 + 0.5, TX1 - 0.5, *sorted((s * 13.2, s * (TY - 0.6))), ZV, 0.70, 0.80, "y", s * 13.2))
         for x in (TX0 + 0.55, TX1 - 0.55):
             for y in (13.2, TY - 0.7):
                 fut(d, x, s * y, S, ZV + 0.1, 0.24)

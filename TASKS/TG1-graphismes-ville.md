@@ -126,3 +126,16 @@ Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scè
 3. **La quantité** : 83 % des immeubles ont le même style ; un studio a des centaines d'artistes pendant des années. Ici il faut choisir : peu de lieux, mais finis.
 4. **La technique** : ombres fines du moteur éteintes (elles faisaient planter la carte graphique en octobre, à réessayer sous 5.9) ; 60 images/s en 3440 × 1440 obligatoires.
 5. **Mon jugement** : je me comparais à la veille, pas aux vrais jeux. Règle depuis : une note et une image AAA à côté de chaque photo.
+
+## D. Rues : les défauts du tour à pied (26/12, relevés par TG2 sur 456 photos)
+
+- **Bordures dressées en pleine rue (4,9 km)** : l'arrondi des coins était tracé tout droit alors que les rues sont courbes ; il restait des lamelles de trottoir de quelques millimètres. Corrigé dans `blender/sol.py` (`arrondis`, `absorber_lamelles`), recompté : 0.
+- **Boutiques sur l'herbe** : un trottoir les entoure et rejoint la rue (`parvis`). Reste une petite pelouse en coin, FAUBOURG_GARE_109.
+- **Coins de ruelles** : pavés jusqu'au bout (avant : éclats d'asphalte).
+- **Sortie du commissariat** : sept plaques bancales ôtées ; le trottoir s'abaisse (`bateaux`).
+- **Parapets des ponts** : pierre claire à la place du gris foncé.
+- **Cathédrale** : fente de la voûte bouchée (`raccord`).
+- **Contrôles** : portes 34 sur 34, objectifs de la police 67 sur 67, TM4.Ville, TM4.Voies, T0815.Routes, TM3.Casse.Ville, T06a.Pose verts. Vitesse et serveur dédié : pas remesurés.
+- **Décidé, sans changement** : les ruelles (4,5 m de pavés) n'ont pas de trottoir utile, les boutiques vont jusqu'au bord, comme dans une vraie vieille ville. **À vérifier** : aucun passant ne doit y marcher à travers une devanture.
+- **Poser le sol seul** : `blender/sol.py` (10 s), puis importer `SM_VN_Sol_*` et `SM_VN_Tablier_*` avec `importer_fbx` et `habiller` de `construire.py`. **Piège** : à la réimportation, un morceau peut prendre la matière du voisin ; vérifier les cases (`get_lod_material_slot`).
+- **Preuve** : `Docs/Style/rues_2612/avant_apres.jpg`.

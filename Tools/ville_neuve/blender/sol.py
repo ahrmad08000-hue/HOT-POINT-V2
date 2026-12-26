@@ -12,6 +12,7 @@ berges, digue). Deux couches : le sol (qui continue sous les ponts) et les tabli
 Repère et matières : commun.py.
 """
 import bisect
+import csv
 import json
 import math
 import os
@@ -374,9 +375,22 @@ def arrondis(plan, rubans_ch, types_ch):
             # le coin, ses deux points de tangence et la courbe (dans le triangle a-c-b : le polygone est toujours simple)
             courbe = [((1 - u) ** 2 * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0],
                        (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]) for u in (k2 / 10 for k2 in range(9, 0, -1))]
-            morceau = [a, c, b] + courbe
+            # 26/12 : le long d'une rue courbe, la corde a-c ou c-b laissait entre elle et la chaussée une lamelle de trottoir : une
+            # bordure dressée en pleine rue (4,9 km dans la ville D). Le morceau suit donc le vrai bord et mord de 30 cm sur la chaussée
+            sur = [(-L, a)] + sorted((((s[j] - s[i] + total / 2) % total) - total / 2, pts[j]) for j in range(n)
+                                     if 0.01 < abs(((s[j] - s[i] + total / 2) % total) - total / 2) < L - 0.01) + [(0.0, c), (L, b)]
+            sur = [q for _, q in sorted(sur)]
+            mord = []
+            for j, q in enumerate(sur):
+                u0, u1 = sur[max(j - 1, 0)], sur[min(j + 1, len(sur) - 1)]
+                dx, dy = u1[0] - u0[0], u1[1] - u0[1]
+                nd = math.hypot(dx, dy) or 1.0
+                mord.append((q[0] - dy / nd * 0.3, q[1] + dx / nd * 0.3))      # la chaussée est à gauche du bord
+            morceau = mord + [b] + courbe + [a]
             if abs(aire(morceau)) > 0.5:
-                morceaux.append(morceau)
+                dedans_rue = (mord[0], mord[len(mord) // 2], mord[-1])
+                proches = {t for t, poly in zip(types_ch, rubans_ch) if any(P.dans_polygone(q, poly) for q in dedans_rue)}
+                morceaux.append((morceau, any(plan.types[t].revetement == "paves" for t in proches)))
     return morceaux
 
 
@@ -392,6 +406,77 @@ class Formes:
         self.polys.append(poly)
         self.cat.append(cat)
         self.info.append(info)
+
+
+CHAUSSEES = []            # les contours des chaussées du dernier découpage (bateaux)
+BATEAU_LONG_M = 1.4       # longueur de la pente
+
+
+def bateaux():
+    """26/12 : les sorties de véhicules où le trottoir s'abaisse au niveau de la rue : la cour du commissariat (batiments.cour_commissariat).
+    Rend [(origine, vers la rue, le long)] ; 30 m le long. Avant : sept plaques inclinées, bancales dès que le bord était courbe."""
+    chemin, sortie = os.path.join(P.DATA, "Batiments_VilleNeuve.csv"), []
+    if os.path.exists(chemin):
+        for l in csv.DictReader(open(chemin, encoding="utf-8-sig")):
+            if l["lieu"].startswith("COMMISSARIAT"):
+                a, dp, dl = math.radians(float(l["lacet_deg"])), float(l["profondeur_m"]) / 2, float(l["longueur_m"]) / 2
+                fx, fy = math.cos(a), math.sin(a)
+                sx, sy = fy, -fx
+                sortie.append(((float(l["x_m"]) + fx * dp + sx * dl, float(l["y_m"]) + fy * dp + sy * dl), (fx, fy), (sx, sy)))
+    return sortie
+
+
+def abaisser(xy, haut):
+    """Hauteur du trottoir au-dessus du relief : 0 au bord de la chaussée devant une sortie de véhicules, pleine à BATEAU_LONG_M."""
+    segs = None
+    for (ox, oy), f, s_ in bateaux():
+        n = (xy[:, 0] - ox) * f[0] + (xy[:, 1] - oy) * f[1]
+        t = (xy[:, 0] - ox) * s_[0] + (xy[:, 1] - oy) * s_[1]
+        ids = np.where((n > -1.0) & (n < 16.0) & (t > 0.5) & (t < 29.5))[0]
+        if not len(ids):
+            continue
+        if segs is None:
+            segs = np.array([(a, b) for poly in CHAUSSEES for a, b in zip(poly, poly[1:] + poly[:1])], dtype=np.float64)
+        proches = segs[(np.hypot(segs[:, 0, 0] - ox, segs[:, 0, 1] - oy) < 80.0)]
+        d = dist_segments(xy[ids], proches)
+        cotes = np.minimum(t[ids] - 0.5, 29.5 - t[ids]) / 1.2                 # les deux joues, en pente douce
+        k = np.clip(np.maximum(d / BATEAU_LONG_M, 1.0 - np.clip(cotes, 0.0, 1.0)), 0.0, 1.0)
+        haut[ids] = np.minimum(haut[ids], H_TROTTOIR * k)
+    return haut
+
+
+PARVIS_M = 2.6            # trottoir devant et autour d'un immeuble à boutiques posé dans l'herbe
+
+
+def parvis(plan):
+    """26/12 (tour de la ville rue par rue) : des boutiques donnaient sur la pelouse d'un square ou sur un bas-côté de terre. Un trottoir
+    entoure ces immeubles, jusqu'à la chaussée d'une route sans trottoir. Lu dans Batiments_VilleNeuve.csv (la ville posée) : absent, rien."""
+    chemin = os.path.join(P.DATA, "Batiments_VilleNeuve.csv")
+    if not os.path.exists(chemin):
+        return []
+    routes = [t for t in plan.troncons if t.niveau == "SOL"]
+    sortie = []
+    for l in csv.DictReader(open(chemin, encoding="utf-8-sig")):
+        if not l["style"].startswith(("CENTRE", "COMMERCES", "SUPERETTE")):
+            continue
+        x, y, a = float(l["x_m"]), float(l["y_m"]), math.radians(float(l["lacet_deg"]))
+        dp, dl = float(l["profondeur_m"]) / 2, float(l["longueur_m"]) / 2
+        cx, sx = math.cos(a), math.sin(a)
+
+        def au_sol(u, v):
+            return (x + cx * u - sx * v, y + sx * u + cx * v)
+        # chaque face va jusqu'au trottoir de sa rue si elle est proche (14 m devant, 8 m sur les côtés), sinon 2,6 m
+        ext = []
+        for u, v, portee in ((dp, 0.0, 14.0), (-dp, 0.0, 8.0), (0.0, dl, 8.0), (0.0, -dl, 8.0)):
+            face = au_sol(u, v)
+            recul = min((P.distance_segment(face, p, q)[0] - (t.type.chaussee if t.type.bordure <= 0 else t.type.largeur) / 2
+                         for t in routes for p, q in zip(t.points, t.points[1:])), default=99.0)
+            ext.append(max(PARVIS_M, recul + 0.6) if recul < portee else PARVIS_M)
+        av, ar_, pl, mo = ext
+        tour = [au_sol(-dp - ar_, -dl - mo), au_sol(dp + av, -dl - mo), au_sol(dp + av, dl + pl), au_sol(-dp - ar_, dl + pl)]
+        # partout : dans un îlot dallé, le parvis ne change rien (classer ne remplace que l'herbe et la terre)
+        sortie.append(tour)
+    return sortie
 
 
 def formes_du_plan(plan):
@@ -421,8 +506,9 @@ def formes_du_plan(plan):
             rubans_ch.append(r)
             types_ch.append(t.type.nom)
     C.note(f"chaussées : {len(rubans_ch)} rubans")
-    for m in arrondis(plan, rubans_ch, types_ch):
-        fo.ajouter(m, "ARRONDI")
+    for m, paves in arrondis(plan, rubans_ch, types_ch):
+        fo.ajouter(m, "ARRONDI", paves)         # un coin de ruelle pavée est pavé (avant : un éclat d'asphalte dans les pavés)
+    CHAUSSEES[:] = [p for p, k in zip(fo.polys, fo.cat) if k in ("CH", "ARRONDI")]
     C.note(f"coins arrondis : {fo.cat.count('ARRONDI')}")
     for t in au_sol:
         for r in rubans(t, t.type.largeur):
@@ -460,6 +546,8 @@ def formes_du_plan(plan):
         fo.ajouter(m, "MER")
     for k, q in enumerate(plan.quartiers):
         fo.ajouter(q["poly"], "Q", k)
+    for poly in parvis(plan):
+        fo.ajouter(poly, "PARVIS")
     # tranchées : les parties des tunnels trop peu couvertes
     tranchees = []
     for t in plan.troncons:
@@ -528,6 +616,8 @@ def points_du_relief(plan, fo):
         if q["type"] == "PLAGE":
             garde |= dans_poly_np(xy, q["poly"])
     sortie += [tuple(p) for p in xy[garde]]
+    for (ox, oy), f, s_ in bateaux():            # assez de points pour la pente
+        sortie += [(ox + f[0] * n + s_[0] * t, oy + f[1] * n + s_[1] * t) for n in np.arange(0.3, 14.0, 0.7) for t in np.arange(0.5, 29.6, 0.7)]
     return sortie
 
 
@@ -575,6 +665,8 @@ def classer(plan, fo, xy, tris, origines, tranchees):
         def classe_route():
             if "CH" in cats or "ARRONDI" in cats:
                 revs = {fo.info[o].type.revetement for o in cats.get("CH", [])}
+                if not revs and any(fo.info[o] for o in cats["ARRONDI"]):
+                    return G_RELIEF, "VN_Paves"
                 if "asphalte" in revs or not revs:
                     return G_RELIEF, "VN_Asphalte"
                 return G_RELIEF, ("VN_Paves" if "paves" in revs else "VN_Terre")
@@ -611,6 +703,8 @@ def classer(plan, fo, xy, tris, origines, tranchees):
             g, m = G_RELIEF, CHAMPS[int(P.nombre(q, "graine")) % len(CHAMPS)]
         else:
             g, m = G_RELIEF, MATIERE_NATURE.get(qtype, "VN_Herbe")
+        if "PARVIS" in cats and "CH" not in cats and "ARRONDI" not in cats and m in ("VN_Terre", "VN_Herbe", "VN_Herbe_Parc", "VN_Sol_Foret"):
+            g, m = G_TROTTOIR, "VN_Trottoir"
         sol_g.append(g)
         sol_m.append(m)
         if tranchee and route and not sur_eau:
@@ -661,7 +755,7 @@ def hauteurs(plan, xy):
     z_lac = plan.relief.lacs()[0][3] if plan.relief.lacs() else -1.0
     sortie = np.zeros((9, len(xy)))
     sortie[G_RELIEF] = r
-    sortie[G_TROTTOIR] = r + H_TROTTOIR
+    sortie[G_TROTTOIR] = r + abaisser(xy, np.full(len(xy), H_TROTTOIR))
     sortie[G_TP] = r + H_TERRE_PLEIN
     sortie[G_PLAGE] = plage
     sortie[G_QUAI] = fl.z_quai
@@ -759,6 +853,39 @@ def mur(morceau, a, b, za_haut, zb_haut, za_bas, zb_bas, vers, matiere):
     morceau.face(p, matiere, uv=uv)
 
 
+LAMELLE_M = 0.08          # un triangle de trottoir plus mince que cela, pris entre deux bouts de chaussée, n'existe pas
+
+
+def absorber_lamelles(xy, tris, sol_g, sol_m):
+    """Les triangles très minces d'une classe, coincés entre deux triangles d'une autre, prennent la classe des voisins (26/12)."""
+    voisins = {}
+    for k, (a, b, c) in enumerate(tris):
+        for p, q in ((a, b), (b, c), (c, a)):
+            voisins.setdefault((min(p, q), max(p, q)), []).append(k)
+    minces = []
+    for k, t in enumerate(tris):
+        cotes = sorted(((math.hypot(xy[p, 0] - xy[q, 0], xy[p, 1] - xy[q, 1]), min(p, q), max(p, q))
+                        for p, q in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))), reverse=True)
+        surface = abs((xy[t[1], 0] - xy[t[0], 0]) * (xy[t[2], 1] - xy[t[0], 1]) - (xy[t[1], 1] - xy[t[0], 1]) * (xy[t[2], 0] - xy[t[0], 0]))
+        if cotes[0][0] > 0 and surface / cotes[0][0] < LAMELLE_M:
+            minces.append((k, [e[1:] for e in cotes[:2]]))
+    n = 0
+    for _ in range(6):
+        change = 0
+        for k, bords in minces:
+            if sol_g[k] != G_TROTTOIR:
+                continue
+            autres = [next((v for v in voisins[e] if v != k), None) for e in bords]
+            if None in autres or any(sol_g[v] != G_RELIEF for v in autres):
+                continue
+            sol_g[k], sol_m[k] = sol_g[autres[0]], sol_m[autres[0]]
+            change += 1
+        n += change
+        if not change:
+            break
+    return n
+
+
 def batir(plan, fo, aretes_barrage, tranchees):
     C.note("points du relief")
     pts_relief = points_du_relief(plan, fo)
@@ -766,6 +893,7 @@ def batir(plan, fo, aretes_barrage, tranchees):
     xy, tris, origines, _ = cdt(fo.polys, aretes_barrage, pts_relief)
     C.note(f"découpage fait : {len(xy)} sommets, {len(tris)} triangles ; formes refaites (fuite du découpage) : {cdt.refaites}")
     sol_g, sol_m, tab_g, tab_m, tri_tr = classer(plan, fo, xy, tris, origines, tranchees)
+    C.note(f"lamelles absorbées : {absorber_lamelles(xy, tris, sol_g, sol_m)}")
     H = hauteurs(plan, xy)
     C.note("classes et hauteurs faites")
     sol, tab, eau = Morceau(), Morceau(), Morceau()
@@ -881,7 +1009,7 @@ def batir(plan, fo, aretes_barrage, tranchees):
                 dehors = _miroir(centre(k), A, B)
                 mur(tab, A, B, za, zb, za - H_TABLIER, zb - H_TABLIER, dehors, "VN_Beton")
                 bilan["rives_tablier"] += 1
-                # garde-corps : une lame épaisse, posée sur le bord
+                # garde-corps : un muret de pierre claire (26/12 ; avant : une lame gris foncé), posé sur le bord
                 ab = (B[0] - A[0], B[1] - A[1])
                 nab = math.hypot(*ab) or 1.0
                 cx, cy = centre(k)
@@ -891,12 +1019,12 @@ def batir(plan, fo, aretes_barrage, tranchees):
                 Ai = (A[0] + nx * EP_GARDE_CORPS, A[1] + ny * EP_GARDE_CORPS)
                 Bi = (B[0] + nx * EP_GARDE_CORPS, B[1] + ny * EP_GARDE_CORPS)
                 h = H_GARDE_CORPS
-                mur(tab, A, B, za + h, zb + h, za, zb, dehors, "VN_Garde_Corps")
-                mur(tab, Ai, Bi, za + h, zb + h, za, zb, (cx, cy), "VN_Garde_Corps")
+                mur(tab, A, B, za + h, zb + h, za, zb, dehors, "VN_Pierre_Quai")
+                mur(tab, Ai, Bi, za + h, zb + h, za, zb, (cx, cy), "VN_Pierre_Quai")
                 haut = [(A[0], A[1], za + h), (B[0], B[1], zb + h), (Bi[0], Bi[1], zb + h), (Ai[0], Ai[1], za + h)]
                 if not _vers_haut(haut):
                     haut = haut[::-1]
-                tab.face(haut, "VN_Garde_Corps")
+                tab.face(haut, "VN_Pierre_Quai")
                 bilan["garde_corps_m"] += nab
     C.note(f"arêtes faites : {bilan}")
     return xy, tris, origines, sol_g, sol_m, tab_g, tab_m, H, sol, tab, eau, bilan
@@ -1005,7 +1133,7 @@ def objets(r, coll):
                 continue
             noms = sorted(set(t["mats"]))
             rang = {n: k for k, n in enumerate(noms)}
-            ob = C.maillage(f"{nom}_{i}{j}", t["liste"], t["faces"], [rang[m] for m in t["mats"]], noms, coll, lisse=lisse)
+            ob = C.maillage(f"{nom}_{i}{j}", t["liste"], t["faces"], [rang[m] for m in t["mats"]], noms, coll, lisse=lisse, uv=t["uv"], couleurs=t["couleurs"])
             sortie.append(ob)
     return sortie
 

@@ -373,6 +373,27 @@ def voute(p, dec, x0, x1, y0, y1, zs, kx=1.0, ky=1.0, n=12, c=(0.98, 0.92, 0.80)
     return zc
 
 
+def bord_voute(x0, x1, y0, y1, zs, kx, ky, axe, val, n=28):
+    """Le bord d'une voûte (mêmes réglages que voute()) : ses points le long de x (axe "y" = val) ou de y (axe "x" = val)."""
+    def prof(t, w, k):
+        return math.sqrt(max(0.0, (k * w) ** 2 - (k * w - w / 2 + abs(t)) ** 2))
+    lx, ly = x1 - x0, y1 - y0
+    e = hauteur_ogive(ly, ky) / hauteur_ogive(lx, kx)
+
+    def z(x, y):
+        return zs + max(prof(x - (x0 + x1) / 2, lx, kx) * e, prof(y - (y0 + y1) / 2, ly, ky))
+    if axe == "y":
+        return [(x0 + lx * i / n, val, z(x0 + lx * i / n, val)) for i in range(n + 1)]
+    return [(val, y0 + ly * i / n, z(val, y0 + ly * i / n)) for i in range(n + 1)]
+
+
+def raccord(p, a, b, c=(0.98, 0.92, 0.80)):
+    """26/12 : bouche la fente entre les bords de deux voûtes voisines (on voyait le ciel) : une bande, vue des deux côtés."""
+    n = len(a)
+    fs = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
+    p.faces(list(a) + list(b), fs + [f[::-1] for f in fs], "Lisse", c, 0.9)
+
+
 def pilier(p, dec, x, y, z0, zc, zh=None, r=0.62, mat="Lisse", c=CLAIRE):
     """Pilier gothique : noyau et quatre colonnettes, base moulurée, chapiteau à feuilles ; les colonnettes montent jusqu'à zh."""
     p.tour(x, y, z0, [(r * 1.55, 0), (r * 1.55, 0.35), (r * 1.35, 0.42), (r * 1.35, 0.60), (r * 1.15, 0.72), (r, 0.85), (r, zc - z0 - 0.9)],

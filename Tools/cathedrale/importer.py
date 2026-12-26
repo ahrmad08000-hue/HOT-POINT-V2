@@ -178,6 +178,7 @@ def matiere(nom):
         else:                                               # rugosité sous 0,36 : or et bronze
             MEL.connect_material_property(calcul("return A < 0.36 ? 0.85 : 0.0;", f1, A=(vc, "A")), "", P.MP_METALLIC)
     # sans ce drapeau, le jeu dessine le maillage de secours (détails perdus) au lieu de Nanite
+    m.set_editor_property("two_sided", nom == "Ardoise")      # le dessous du toit ferme la vue par les joints des voûtes (fente bleue)
     m.set_editor_property("used_with_nanite", True)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m, False)
