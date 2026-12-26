@@ -1123,7 +1123,9 @@ void AHotPointCiel::RepererLanternes()
 			}
 			const bool bDouble = Nom == TEXT("SM_StreetLight_02");
 			const bool bModerne = Nom == TEXT("SM_Lamp_1");
-			if (!bDouble && !bModerne && Nom != TEXT("SM_VN_Mob_Lampadaire")) continue;
+			// TG2 (26/12) : les lampadaires de Tools/nature/mobilier.py : une lanterne au sommet, ou deux, de part et d'autre (±X, 52 cm)
+			const bool bFonteDouble = Nom == TEXT("SM_OBJ_Lampadaire_Double");
+			if (!bDouble && !bModerne && !bFonteDouble && Nom != TEXT("SM_OBJ_Lampadaire") && Nom != TEXT("SM_VN_Mob_Lampadaire")) continue;
 			const double Haut = Mats->GetStaticMesh()->GetBoundingBox().Max.Z;
 			for (int32 I = 0; I < Mats->GetInstanceCount(); ++I)
 			{
@@ -1132,6 +1134,13 @@ void AHotPointCiel::RepererLanternes()
 				const FVector Centre = Pose.TransformPosition(FVector(0, 0, Haut)) - FVector(0, 0, 35);
 				// Bras des deux modèles modernes vers -Y local (Packs.csv, mobilier.py).
 				const FVector Bras = Pose.GetRotation().RotateVector(FVector(0, bDouble ? -440 : (bModerne ? -140 : 0), 0));
+				if (bFonteDouble)
+				{
+					const FVector Cote = Pose.TransformVector(FVector(52, 0, 0));
+					Lanternes.Add(FLanterne{Mats, I, Centre + Cote, false});
+					Lanternes.Add(FLanterne{Mats, I, Centre - Cote, false});
+					continue;
+				}
 				Lanternes.Add(FLanterne{Mats, I, Centre + Bras, bModerne || bDouble});
 				if (bDouble) Lanternes.Add(FLanterne{Mats, I, Centre - Bras, true});
 			}

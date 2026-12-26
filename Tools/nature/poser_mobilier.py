@@ -94,6 +94,21 @@ for a in tous:
 
 # ---- les places ; on n'approche ni un rendez-vous du fourgon, ni un point de départ des joueurs
 INTERDITS = []
+sys.path.insert(0, os.path.join(RACINE, "Tools", "ville_neuve"))
+import plan as P  # noqa: E402
+RUES = [((a[0] * 100, a[1] * 100), (b[0] * 100, b[1] * 100), t.type.largeur * 50) for t in P.Plan().troncons for a, b in zip(t.points, t.points[1:])]
+
+
+def rue_a(p, rayon, rues):
+    """Vrai si un cercle touche une rue, trottoirs compris."""
+    for (ax, ay), (bx, by), demi in rues:
+        l2 = (bx - ax) ** 2 + (by - ay) ** 2 or 1e-9
+        t = max(0, min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / l2))
+        if math.dist(p, (ax + t * (bx - ax), ay + t * (by - ay))) < demi + rayon + 40:
+            return True
+    return False
+
+
 for fichier, r in (("Partie/AiresRDV.csv", 900), ("Partie/SortiesVille.csv", 900), ("VilleNeuve/PointsApparition.csv", 350), ("VilleNeuve/Lieux_VilleNeuve.csv", 700)):
     for l in csv.DictReader(open(os.path.join(RACINE, "Data", fichier), encoding="utf-8-sig")):
         INTERDITS.append((float(l["x_m"]) * 100, float(l["y_m"]) * 100, r))
@@ -132,6 +147,8 @@ def bord(p, poly):
 def libre(p, rayon, poly, marge=150):
     if any(math.dist(p, q[:2]) < rayon + q[2] for q in INTERDITS):
         return None
+    if rue_a(p, rayon, rues_ici):
+        return None
     if not dans(p, poly) or bord(p, poly) < rayon + marge or any(math.dist(p, q) < rayon + marge for q in points):
         return None
     zs = []
@@ -152,6 +169,9 @@ for l in csv.DictReader(open(os.path.join(RACINE, "Data", "VilleNeuve", "Places.
     grille = [(x, y) for x in range(int(min(xs)), int(max(xs)), 150) for y in range(int(min(ys)), int(max(ys)), 150)]
     grille.sort(key=lambda p: math.dist(p, (cx, cy)))
     rng = random.Random(l["Name"])
+    rues_ici = [r for r in RUES if min(r[0][0], r[1][0]) < max(xs) + 4000 and max(r[0][0], r[1][0]) > min(xs) - 4000
+                and min(r[0][1], r[1][1]) < max(ys) + 4000 and max(r[0][1], r[1][1]) > min(ys) - 4000]
+    tout, points = points, [q for q in points if min(xs) - 900 < q[0] < max(xs) + 900 and min(ys) - 900 < q[1] < max(ys) + 900]
     for nom, rayon, combien, ecart in (("Fontaine", 215, 1, 0), ("Kiosque", 195, 1, 1150), ("Colonne_Affiches", 75, 2, 1100), ("Boite_Lettres", 30, 1, 700), ("Jardiniere", 55, 4, 520)):
         faits = 0
         for p in grille:
@@ -162,13 +182,13 @@ for l in csv.DictReader(open(os.path.join(RACINE, "Data", "VilleNeuve", "Places.
             sous = None
             if nom == "Fontaine":                               # le grand rond fleuri si la place le permet, sinon le petit, sinon rien dessous
                 for sous, r in (("Rond_Fleuri", 740), ("Rond_Petit", 405), (None, 215)):
-                    essais = [q for q in grille if math.dist(q, (cx, cy)) < (1500 if r > 700 else 900)] if r > 215 else [p]
+                    essais = [q for q in grille if math.dist(q, (cx, cy)) < (1500 if r > 700 else 900)] if r > 215 else grille
                     trouve = next(((q, h) for q in essais for h in [libre(q, r, poly, 60)] if h is not None), None)
                     if trouve:
                         p, z = trouve
                         break
                 else:
-                    continue
+                    break                                      # aucune place pour une fontaine ici
             else:
                 z = libre(p, rayon, poly)
                 if z is None:
@@ -188,6 +208,7 @@ for l in csv.DictReader(open(os.path.join(RACINE, "Data", "VilleNeuve", "Places.
             if ecart:                                           # les suivants ailleurs sur la place, pas en tas
                 grille.sort(key=lambda q: -min(math.dist(q, w) for w in points[-6:]) if math.dist(q, (cx, cy)) < 2600 else 1e9)
         dire(f"{l['Name']} : {nom} {faits} sur {combien}")
+    points = tout + points
 a = next((x for x in tous if x.get_actor_label() == "VN_Places_Decor"), None)
 if a is None:
     a = ACTEURS.spawn_actor_from_class(unreal.Actor, V(0, 0, 0))
