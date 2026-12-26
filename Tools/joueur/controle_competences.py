@@ -39,6 +39,14 @@ PLAN = [
     (26.0, c("HotPoint.Competences.Demander lire")), (0.5, photo("en ville")),
 ]
 
+# avec -LigneEnPlus "-Lobby -T13Police" : seulement le policier en ville (niveau 18, ses competences et son commissariat)
+if "-T13Police" in unreal.SystemLibrary.get_command_line():
+    PLAN = [
+        (6.0, c("HotPoint.Carriere.Exemple")), (1.0, c("HotPoint.Planque.Exemple")),
+        (0.5, c("HotPoint.Lobby.Demander camp 2")), (2.0, c("HotPoint.Lobby.Demander pret 1")),
+        (26.0, c("HotPoint.Competences.Demander lire")), (0.5, photo("policier en ville")),
+    ]
+
 
 def tic(dt):
     monde = unreal.find_object(None, VILLE)
