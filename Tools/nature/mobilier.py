@@ -17,7 +17,7 @@ import arbres as A  # noqa: E402
 
 lin, PLEIN = A.lin, A.PLEIN
 PI = math.pi
-FONTE, LAITON, BOIS, PIERRE = lin("#24505A"), lin("#D9A441"), lin("#B06A32"), lin("#E9DAB8")
+FONTE, LAITON, BOIS, PIERRE = lin("#24505A"), lin("#D9A441"), lin("#96552A"), lin("#E9DAB8")
 CREME, TOILE, SARCELLE, NOIR = lin("#F1E6CC"), lin("#EBDFC2"), lin("#2E7080"), lin("#22282E")
 JAUNE, ROUGE, ZINC, VERRE = lin("#F2B92A"), lin("#C9402F"), lin("#5E7480"), lin("#C3D6D2")
 
@@ -142,6 +142,8 @@ class Objet:
         ob = bpy.data.objects.new(me.name, me)
         bpy.context.scene.collection.objects.link(ob)
         bpy.context.view_layer.objects.active = ob
+        for x in bpy.context.selected_objects:
+            x.select_set(False)
         ob.select_set(True)
         me.validate()
         me.set_sharp_from_angle(angle=math.radians(42))
@@ -513,7 +515,7 @@ def affiche(o, rayon, z0, z1, a0, a1, motif):
     """Une affiche peinte, courbe, faite de formes simples (aucun texte)."""
     def pt(u, v, d):
         a = a0 + (a1 - a0) * u
-        return ((rayon + d) * math.cos(a), (rayon + d) * math.sin(a), z0 + (z1 - z0) * v)
+        return ((rayon + d * 2.5) * math.cos(a), (rayon + d * 2.5) * math.sin(a), z0 + (z1 - z0) * v)
 
     def bande(f_bas, f_haut, col, d, n=16):
         v = [pt(i / n, f_bas(i / n), d) for i in range(n + 1)] + [pt(i / n, f_haut(i / n), d) for i in range(n + 1)]
@@ -801,7 +803,29 @@ def potelet(nom="Potelet"):
     return o
 
 
-OBJETS = {"Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
+def garde_corps(nom="Garde_Corps", L=2.0, h=0.98):
+    """Un pan de garde-corps de 2 m : un poteau (au début), une main courante, des barreaux et une frise d'anneaux."""
+    o = Objet(nom, 27)
+    f = dict(rug=0.42, met=0.35)
+    x0 = -L / 2
+    o.tour([(0.070, 0), (0.070, 0.035), (0.048, 0.06), (0.040, 0.10), (0.036, h - 0.06), (0.052, h - 0.03), (0.052, h + 0.01), (0.03, h + 0.035)], FONTE, n=14, c=(x0, 0, 0), **f)
+    o.pommeau((x0, 0, h + 0.03), 0.030)
+    o.boite((0, 0, h - 0.02), (L, 0.058, 0.030), FONTE, biseau=0.010, **f), o.boite((0, 0, h - 0.20), (L, 0.026, 0.018), FONTE, biseau=0.004, **f)
+    o.boite((0, 0, 0.11), (L, 0.032, 0.022), FONTE, biseau=0.005, **f)
+    n = 14
+    for k in range(1, n):
+        x = x0 + L * k / n
+        o.tube([(x, 0, 0.11), (x, 0, h - 0.20)], 0.0085, FONTE, n=6, **f)
+        if k % 2:
+            o.boule((x, 0, (h - 0.09) / 2), 0.019, FONTE, ez=1.6, n=8, **f)
+    a = np.linspace(0, 2 * PI, 14, endpoint=False)
+    for k in range(n):
+        x = x0 + L * (k + 0.5) / n
+        o.tube(np.stack([x + 0.066 * np.cos(a), np.zeros(14), h - 0.112 + 0.066 * np.sin(a)], 1), 0.0075, FONTE, n=5, ferme=True, **f)
+    return o
+
+
+OBJETS = {"Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
           "Boite_Lettres": boite_lettres, "Range_Velo": range_velo, "Terrasse": terrasse, "Terrasse_Rouge": lambda n: terrasse(n, lin("#D2573F")), "Colonne_Affiches": colonne,
           "Kiosque": kiosque, "Abribus": abribus, "Fontaine": fontaine, "Potelet": potelet}
 
