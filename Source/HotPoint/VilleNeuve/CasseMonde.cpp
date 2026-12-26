@@ -316,7 +316,7 @@ void UHotPointCasseSousSysteme::OnWorldBeginPlay(UWorld& InWorld)
 	FActorSpawnParameters Param;
 	Param.ObjectFlags |= RF_Transient;
 	Param.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AActor* Porteur = InWorld.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Param);
+	AActor* Porteur = InWorld.SpawnActor<AHotPointCasseTroncs>(AHotPointCasseTroncs::StaticClass(), FTransform::Identity, Param);
 	if (Porteur)
 	{
 		UHotPointCassePas* Pas = NewObject<UHotPointCassePas>(Porteur, TEXT("CassePas"));
@@ -493,6 +493,7 @@ void UHotPointCasseSousSysteme::Construire(UWorld& Monde)
 		FString Cle;
 	};
 	TArray<FTrouvee> Trouvees;
+	TArray<UInstancedStaticMeshComponent*> Obstacles;
 	bool bVilleNeuve = false;
 	for (TActorIterator<AActor> It(&Monde); It; ++It)
 	{
@@ -504,6 +505,11 @@ void UHotPointCasseSousSysteme::Construire(UWorld& Monde)
 			if (!Maillage || C->GetInstanceCount() == 0)
 			{
 				continue;
+			}
+			if (It->ActorHasTag(EtiquetteVille) && C->ComponentHasTag(TEXT("obstacle")) &&
+				Maillage->GetPathName() == TEXT("/Engine/BasicShapes/Cube.Cube") && !C->IsVisible())
+			{
+				Obstacles.Add(C);
 			}
 			int32 Type = INDEX_NONE;
 			for (const FName& Etiquette : C->ComponentTags)
@@ -546,6 +552,7 @@ void UHotPointCasseSousSysteme::Construire(UWorld& Monde)
 		FFamille F;
 		F.Composant = T.Composant;
 		F.Type = T.Type;
+		F.bArbre = Types[T.Type].Nom.ToString().StartsWith(TEXT("ARBRE_"));
 		F.Boite = T.Composant->GetStaticMesh()->GetBoundingBox();
 		const int32 IndexFamille = Familles.Add(F);
 		const FHotPointCasseType& Type = Types[T.Type];
@@ -586,6 +593,38 @@ void UHotPointCasseSousSysteme::Construire(UWorld& Monde)
 			++ParType[T.Type];
 		}
 	}
+
+	// Les berges et la marina ont aussi des cubes BlockAll. Un cube superposé
+	// au décor cassable arrête Chaos avant la casse puis reste après le choc.
+	// Ne retirer en jeu que les doublons prouvés du même acteur et du même pied.
+	int32 Doublons = 0;
+	for (UInstancedStaticMeshComponent* C : Obstacles)
+	{
+		TArray<int32> Retraits, Proches;
+		for (int32 I = C->GetInstanceCount()-1; I >= 0; --I)
+		{
+			FTransform T;
+			if (!C->GetInstanceTransform(I,T,true)) continue;
+			const FVector Pied = T.TransformPosition(FVector(0,0,-50));
+			const FVector2D P(Pied);
+			Proches.Reset();
+			Grille.Chercher(FBox2D(P - FVector2D(150,150), P + FVector2D(150,150)), Proches);
+			for (int32 N : Proches)
+			{
+				const FObjet& O = Objets[Grille.Cercle(N).Objet];
+				const FFamille& F = Familles[O.Famille];
+				if (!F.Composant.IsValid() || F.Composant->GetOwner() != C->GetOwner()) continue;
+				if (!F.bArbre && Types[F.Type].Nom != TEXT("BANC")) continue;
+				if (FVector::DistSquared(Pied,O.Pied) <= 4.)
+				{
+					Retraits.Add(I);
+					break;
+				}
+			}
+		}
+		if (!Retraits.IsEmpty() && C->RemoveInstances(Retraits,true)) Doublons += Retraits.Num();
+	}
+	UE_LOG(LogHotPointCasse, Display, TEXT("TJ8 : %d obstacles en double retires sur %d groupes"), Doublons, Obstacles.Num());
 
 	// les vitres (07/11) : Data/VilleNeuve/Vitres.csv dans la ville neuve (ou celles d'un essai), après le mobilier, dans l'ordre du
 	// fichier (le même sur toutes les machines) ; une famille par type, sans composant (la casse pose ses propres plaques)
@@ -890,6 +929,10 @@ void UHotPointCasseSousSysteme::Tick(float DeltaTime)
 		if (Maintenant >= ProchainRetour)
 		{
 			FaireRevenir(TempsServeur());
+			for (auto It = Entailles.CreateIterator(); It; ++It)
+			{
+				if (Maintenant - It.Value().DernierImpact > 12.) It.RemoveCurrent();
+			}
 			ProchainRetour = Maintenant + 1.0;
 		}
 		return;
@@ -1013,6 +1056,7 @@ void UHotPointCasseSousSysteme::Casser(int32 Objet, const FVector& Elan, const F
 {
 	const FObjet& O = Objets[Objet];
 	RetirerSolide(Objet);
+	Entailles.Remove(Objet);
 	if (O.Vitre != INDEX_NONE)
 	{
 		CasserVitre(Objet, Elan, bEnvol);
@@ -1294,7 +1338,7 @@ void UHotPointCasseSousSysteme::MettreAJourSolides()
 			Boite->SetHiddenInGame(true);
 			Boite->SetCanEverAffectNavigation(false);
 			Boite->SetGenerateOverlapEvents(false);
-			// seuls les personnages s'y arrêtent : la voiture casse toujours l'objet, les balles et la caméra n'y voient rien
+			// La voiture passe par la grille de casse. La visibilité est réglée à chaque réemploi.
 			Boite->SetCollisionObjectType(ECC_WorldStatic);
 			Boite->SetCollisionResponseToAllChannels(ECR_Ignore);
 			Boite->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
@@ -1304,6 +1348,9 @@ void UHotPointCasseSousSysteme::MettreAJourSolides()
 			ObjetDeSolide.Add(INDEX_NONE);
 		}
 		UBoxComponent* Boite = Solides[Libre];
+		const bool bTronc = Familles[Objets[Objet].Famille].bArbre;
+		Boite->SetCollisionResponseToChannel(ECC_Visibility, bTronc ? ECR_Block : ECR_Ignore);
+		Boite->SetCollisionResponseToChannel(ECC_Camera, bTronc ? ECR_Block : ECR_Ignore);
 		Boite->SetBoxExtent(Demi, false);
 		Boite->SetWorldLocationAndRotation(Centre, Rotation, false, nullptr, ETeleportType::TeleportPhysics);
 		Boite->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -1333,6 +1380,38 @@ void UHotPointCasseSousSysteme::AjouterAuReseau(int32 Objet, const FVector& Elan
 		Restaurer(Rendu);
 	}
 	R->Ajouter(Objet, Elan, static_cast<float>(TempsServeur()));
+}
+
+void AHotPointCasseTroncs::RecevoirBalle(float PartDeViePct, AActor* Tireur, const FHitResult& Impact)
+{
+	if (HasAuthority() && PartDeViePct > 0.f && Impact.GetActor() == this)
+	{
+		if (auto* Casse = GetWorld()->GetSubsystem<UHotPointCasseSousSysteme>()) Casse->ToucherTronc(Impact);
+	}
+}
+
+void UHotPointCasseSousSysteme::ToucherTronc(const FHitResult& Impact)
+{
+	if (!EstServeur() || !Impact.bBlockingHit || !Impact.GetComponent()) return;
+	const int32 B = Solides.IndexOfByKey(Cast<UBoxComponent>(Impact.GetComponent()));
+	if (!ObjetDeSolide.IsValidIndex(B)) return;
+	const int32 Objet = ObjetDeSolide[B];
+	if (!Objets.IsValidIndex(Objet) || Etats[Objet] != EEtat::Intact) return;
+	const FObjet& O = Objets[Objet];
+	const FFamille& F = Familles[O.Famille];
+	if (!F.bArbre || !Impact.GetComponent()->Bounds.GetBox().ExpandBy(5.).IsInsideOrOn(Impact.ImpactPoint)) return;
+	const double T = GetWorld()->GetTimeSeconds();
+	FEntaille& E = Entailles.FindOrAdd(Objet);
+	if (T - E.DernierImpact > 12.) E.Coups = 0;
+	E.DernierImpact = T;
+	// Un palmier cède plus vite qu'un gros platane. La chute réutilise la
+	// réplication et le recyclage des débris du choc automobile.
+	const int32 Seuil = FMath::Clamp(FMath::RoundToInt(Types[F.Type].RayonM * 24.f), 4, 10);
+	if (++E.Coups >= Seuil)
+	{
+		const FVector Direction = (Impact.TraceEnd - Impact.TraceStart).GetSafeNormal2D();
+		CasserServeur(Objet, Direction * 380., O.Pied - Direction * 200.);
+	}
 }
 
 void UHotPointCasseSousSysteme::CasserServeur(int32 Objet, const FVector& Elan, const FVector& PlaceRef)

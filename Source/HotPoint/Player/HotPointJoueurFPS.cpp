@@ -290,7 +290,13 @@ void AHotPointJoueurFPS::RegarderFPS(const FInputActionValue& Valeur)
 {
 	if (UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
 	// fiche 02 (m) : la souris tourne d'autant moins que l'image est grossie, au rapport des tangentes (même ressenti à l'écran)
-	const FVector2D V = Valeur.Get<FVector2D>() * HotPointReglages::Sensibilite() * RapportSensibiliteFPS;
+	ImageRegardFPS = GFrameCounter;
+	OrienterFPS(Valeur.Get<FVector2D>());
+}
+
+void AHotPointJoueurFPS::OrienterFPS(FVector2D Mouvement)
+{
+	const FVector2D V = Mouvement * HotPointReglages::Sensibilite() * RapportSensibiliteFPS;
 	AddControllerYawInput(V.X);
 	AddControllerPitchInput(HotPointReglages::InverserVertical() ? -V.Y : V.Y);
 }
@@ -559,18 +565,21 @@ void AHotPointJoueurFPS::RechargerFPS()
 
 void AHotPointJoueurFPS::DebutTirFPS()
 {
+	ImageTirFPS = GFrameCounter;
 	bTirTenuFPS = true;
 	TirerFPS();
 }
 
 void AHotPointJoueurFPS::FinTirFPS()
 {
+	bTirDirectFPS = false;
 	bTirTenuFPS = false;
 }
 
 void AHotPointJoueurFPS::TirerFPS()
 {
-	if (!bTirTenuFPS || !IsLocallyControlled() || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld()))
+	const APlayerController* Joueur = Cast<APlayerController>(GetController());
+	if (!bTirTenuFPS || !Joueur || Joueur->bShowMouseCursor || !IsLocallyControlled() || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld()))
 	{
 		FinTirFPS();
 		return;
@@ -1165,7 +1174,22 @@ void AHotPointJoueurFPS::Tick(float Dt)
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (PC && PC->IsLocalController())
 	{
-		const bool bActif = bLibre && !UHotPointMenusPack::EstOuvert(GetWorld());
+		const bool bActif = bLibre && !PC->bShowMouseCursor && !UHotPointMenusPack::EstOuvert(GetWorld());
+		// Au retour du lobby ou du véhicule, un contexte peut manquer un événement.
+		// Garder les actions du pack prioritaires et ne jamais compter la souris deux fois.
+		if (bActif && ImageRegardFPS != GFrameCounter && !PC->IsLookInputIgnored())
+		{
+			float X = 0.f, Y = 0.f;
+			PC->GetInputMouseDelta(X, Y);
+			if (X != 0.f || Y != 0.f) { OrienterFPS(FVector2D(X, Y)); }
+		}
+		const FKey Tir = HotPointTouches::Touche(TEXT("Tirer"));
+		if (!bActif || (bTirDirectFPS && !PC->IsInputKeyDown(Tir))) { FinTirFPS(); }
+		else if (!bTirTenuFPS && ImageTirFPS != GFrameCounter && PC->WasInputKeyJustPressed(Tir))
+		{
+			DebutTirFPS();
+			bTirDirectFPS = bTirTenuFPS;
+		}
 		const bool Course = bActif && (bActionCourseFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir"))));
 		const bool Visee = bActif && (bActionViseeFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Viser"))));
 		if (Course != bCourseDemandeeFPS || Visee != bViseeDemandeeFPS)

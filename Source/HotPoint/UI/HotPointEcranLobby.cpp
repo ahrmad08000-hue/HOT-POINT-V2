@@ -1948,8 +1948,9 @@ void UHotPointEcranLobby::RendreLaMain()
 	const ULocalPlayer* Joueur = GetLocalPlayer();
 	if (APlayerController* Pc = Joueur && Joueur->GetWorld() ? Joueur->GetPlayerController(Joueur->GetWorld()) : nullptr)
 	{
-		Pc->SetInputMode(FInputModeGameOnly());
 		Pc->SetShowMouseCursor(false);
+		// Le premier clic en ville appartient déjà au jeu.
+		Pc->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
 	}
 }
 

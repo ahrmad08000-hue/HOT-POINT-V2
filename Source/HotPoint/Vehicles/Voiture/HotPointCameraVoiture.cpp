@@ -3,6 +3,8 @@
 #include "Vehicles/Voiture/HotPointCameraVoiture.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Player/HotPointJoueurPack.h"
+#include "UI/HotPointMenusPack.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 
@@ -20,8 +22,8 @@ FHotPointReglagesCameraLibre HotPointCameraVoitureCalcul::ReglagesSouris()
 {
 	FHotPointReglagesCameraLibre Reglages;
 	Reglages.SensibiliteDeg = 1.52f;
-	Reglages.AttenteS = 1.f;
-	Reglages.RetourS = 0.8f;
+	Reglages.AttenteS = 3.5f;
+	Reglages.RetourS = 0.55f;
 	Reglages.TangageHautDeg = 40.f;
 	Reglages.TangageBasDeg = 8.f;
 	return Reglages;
@@ -78,15 +80,19 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	const float CapTrajectoire = KmhHorizontal > 1.f ? FMath::RadiansToDegrees(static_cast<float>(FMath::Atan2(Vitesse.Y, Vitesse.X))) : CapVoiture;
 	const float EcartTrajectoire = FMath::FindDeltaAngleDegrees(CapVoiture, CapTrajectoire);
 
-	// la souris ; voiture presque arrêtée : la caméra reste où on l'a mise
-	float SourisX = 0.f;
-	float SourisY = 0.f;
-	Joueur->GetInputMouseDelta(SourisX, SourisY);
-	Souris.MettreAJour(DeltaTime, SourisX, SourisY, FMath::Abs(KmhAvant) > 5.f, ReglagesSouris());
+	// Même délai à l'arrêt, en marche arrière et en roulant. Les menus suspendent le délai.
+	if (!Joueur->bShowMouseCursor && !Joueur->IsLookInputIgnored() && !UHotPointMenusPack::EstOuvert(Joueur->GetWorld()))
+	{
+		float X = 0.f, Y = 0.f;
+		Joueur->GetInputMouseDelta(X, Y);
+		FHotPointReglagesCameraLibre Reglages = ReglagesSouris();
+		Reglages.SensibiliteDeg *= HotPointReglages::Sensibilite();
+		Souris.MettreAJour(DeltaTime, X, HotPointReglages::InverserVertical() ? -Y : Y, true, Reglages);
+	}
 
 	// le cap visé : le nez, une part de la trajectoire, la souris ; puis un seul retard (plus long quand l'arrière glisse)
 	const float Part = PartTrajectoire(KmhAvant, KmhHorizontal);
-	const float LacetVise = CapVoiture + Part * EcartTrajectoire + Souris.GetLacetDeg();
+	const float LacetVise = CapVoiture + Part * EcartTrajectoire;
 	const float Glisse = KmhHorizontal > 10.f && KmhAvant > 0.f ? FMath::Abs(EcartTrajectoire) : 0.f;
 	const float Retard = FMath::Lerp(RetardS, RetardGlisseS, FMath::SmoothStep(GlisseDebutDeg, GlissePleineDeg, Glisse));
 	const float ChampVise = ChampVoulu(KmhAvant);
@@ -107,7 +113,9 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	// + ReculArriereM de ce pivot ; la souris la fait tourner autour
 	const FVector Centre = Voiture->GetActorTransform().TransformPositionNoScale(Voiture->GetSolSousCentreLocal());
 	const FVector Pivot = Centre + FVector(0.f, 0.f, HauteurSolCm);
-	const FRotator Bras(-Souris.GetTangageDeg(), LacetAffiche, 0.f);
+	// Le retard ne concerne que le véhicule. La main commande directement le tour de caisse.
+	const float LacetCamera = FRotator::NormalizeAxis(LacetAffiche + Souris.GetLacetDeg());
+	const FRotator Bras(-Souris.GetTangageDeg(), LacetCamera, 0.f);
 	FVector Place = Pivot - Bras.Vector() * (Voiture->GetDemiLongueurCm() + ReculArriereM * 100.f);
 
 	// pas à travers les murs : la caméra s'arrête devant l'obstacle (la voiture et ce qui y est attaché sont ignorés)
@@ -126,7 +134,7 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	}
 
 	InOutPOV.Location = Place;
-	InOutPOV.Rotation = FRotator(Bras.Pitch - PlongeeDeg, LacetAffiche, 0.f);
+	InOutPOV.Rotation = FRotator(Bras.Pitch - PlongeeDeg, LacetCamera, 0.f);
 	InOutPOV.FOV = ChampAffiche;
 	bEnService = true;
 	return false;

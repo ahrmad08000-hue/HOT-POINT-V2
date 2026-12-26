@@ -13,6 +13,7 @@ public class HotPoint : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
+			"ApplicationCore", // attribution de la souris au joueur local
 			"CascadeRuntime", // 5.9 : les particules Cascade (UParticleSystem) sont dans le plugin Cascade
 			"EnhancedInput",
 			"AIModule",

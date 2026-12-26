@@ -250,6 +250,7 @@ public:
 	void CasserVitreParBalle(int32 Instance, const FVector& Point, const FVector& Direction, AActor* Tireur);
 	/** Serveur : un joueur à pied casse cette vitre au coude (E maintenu, AHotPointVitreProche) */
 	void CasserVitreAuCoude(int32 Objet, APawn* Auteur);
+	void ToucherTronc(const FHitResult& Impact);
 	/** Serveur : casse la vitre intacte sous Point (à 30 cm près de son plan) ; vrai si une vitre a cassé */
 	bool FrapperVitre(const FVector& Point, const FVector& Direction, AActor* Auteur);
 	int32 NombreVitres() const { return Vitres.Num(); }
@@ -277,6 +278,7 @@ private:
 	{
 		TWeakObjectPtr<UInstancedStaticMeshComponent> Composant;
 		int32 Type = INDEX_NONE;
+		bool bArbre = false;
 		FBox Boite = FBox(ForceInit);
 	};
 
@@ -363,6 +365,12 @@ private:
 	FHotPointCasseGrille Grille;
 	int32 EmpreinteCatalogue = 0;
 
+	struct FEntaille
+	{
+		double DernierImpact = 0.;
+		int32 Coups = 0;
+	};
+	TMap<int32, FEntaille> Entailles;
 	TArray<FVoiture> Voitures;
 	double ProchainRecensement = 0.0;
 	TArray<FChocPas> ChocsDuPas;

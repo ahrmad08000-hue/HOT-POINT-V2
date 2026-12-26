@@ -15,8 +15,11 @@ class UHotPointGameViewportClient : public UGameViewportClient
 	GENERATED_BODY()
 
 public:
+	virtual void RemapControllerInput(FInputKeyEventArgs& Args) override;
+	virtual void Tick(float DeltaTime) override;
 	virtual bool InputKey(const FInputKeyEventArgs& EventArgs) override;
 
 private:
+	float AttenteCapture = 0.f;
 	FHotPointClavier Clavier;
 };

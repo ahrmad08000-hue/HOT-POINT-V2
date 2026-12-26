@@ -19,6 +19,15 @@ class UBoxComponent;
 class UInstancedStaticMeshComponent;
 struct FHotPointVitre;
 
+/** Porte les boîtes de proximité déjà utilisées pour les piétons. Seuls les troncs arrêtent un tir. */
+UCLASS(NotPlaceable, NotBlueprintable, Transient)
+class HOTPOINT_API AHotPointCasseTroncs : public AActor, public IHotPointCibleBalle
+{
+	GENERATED_BODY()
+public:
+	virtual void RecevoirBalle(float PartDeViePct, AActor* Tireur, const FHitResult& Impact) override;
+};
+
 /** Serveur : la collision des vitres intactes, pour les balles (une instance par vitre, dans l'ordre de Vitres.csv) */
 UCLASS(NotPlaceable, NotBlueprintable)
 class HOTPOINT_API AHotPointCasseVitres : public AActor, public IHotPointCibleBalle

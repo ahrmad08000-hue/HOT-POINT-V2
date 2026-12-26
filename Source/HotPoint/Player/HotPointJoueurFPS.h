@@ -165,6 +165,10 @@ private:
 	float MarcheViseeFPS = 0;
 	float FovViseeFPS = 0;
 	bool bTirTenuFPS = false;
+	bool bTirDirectFPS = false;
+	uint64 ImageRegardFPS = MAX_uint64;
+	uint64 ImageTirFPS = MAX_uint64;
+	void OrienterFPS(FVector2D Mouvement);
 	bool bActionViseeFPS = false;
 	void ViserFPS() { bActionViseeFPS = true; }
 	void RelacherFPS() { bActionViseeFPS = false; }

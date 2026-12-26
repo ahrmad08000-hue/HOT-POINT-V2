@@ -5,7 +5,7 @@
 // Ce qui a fait le 20/20, et rien d'autre : une seule place, 5,25 m derrière l'arrière de la voiture et 2,05 m au-dessus du sol
 // sous elle, regard 4° vers le bas ; cap = nez + 30 % de la trajectoire (dès 20 à 30 km/h, rien en marche arrière) + souris, avec
 // un retard de 0,12 s (0,3 s quand l'arrière glisse) ; souris libre tout autour et de haut en bas (FHotPointCameraLibre :
-// 1,52° par unité, retour derrière après 1 s, en 0,8 s) ; horizon toujours droit ; la caméra ne traverse pas les murs ; champ de
+// 1,52° par unité à la sensibilité par défaut, retour après 3,5 s même à l’arrêt) ; horizon toujours droit ; la caméra ne traverse pas les murs ; champ de
 // vision 72° à l'arrêt, 80° à 150 km/h, 86° au plus, lissé à 3 par seconde. Ces chiffres sont fixes (ce ne sont pas des réglages).
 // Réseau : rien, la caméra ne vit que sur l'écran du joueur qui conduit.
 
