@@ -51,6 +51,14 @@ Verts : TM3, TM4, T0815, T79, T37, T13, T15, T12, TL3, S13, TG1F, T03, T06a.Pose
 - Essais verts après correction : TM3, T0815, T37, TM4, T79, T06a, TG1F (39). Chemins de la police recalculés (938 points, comme avant).
 - **Après une reconstruction de la ville** : `poser.py`, `poser_mobilier.py`, `controler_decor.py`, `corriger_decor.py`, puis les chemins.
 
+### Installé dans le vrai jeu (26/12, 13 h 15, `d1585d050`)
+
+- Trottoirs, ponts et bordures refaits par TG1 ; 2 852 objets recalés sur le nouveau sol ; deux esplanades vides de la vieille ville aménagées (`amenager_vides.py` : tilleuls, bancs, terrasses, bacs).
+- Vrai jeu : portes 34 sur 34, objectifs de la police 67 sur 67, employés 28 sur 29 (le garde du haut de la cathédrale, déjà coupé avant). Voleur en ville : vie 106, sac 8 places, 5 pansements, crochetage 20 s -> 17 s. Policier : gilet 116, 4 pansements.
+- **Vitesse** (seul, 3440 x 1440, 100 %) : colline 75, parvis 78, gare 72, place 87, boulevard 76.
+- **Deuxième tour complet : 456 photos regardées**, plus rien d'illogique vu au sol. Notes honnêtes face aux jeux AAA : ruelles 13, quais et boulevards 10, faubourg du port 8 (grandes surfaces vides et nues).
+- Vu, pour TG1 : ruelles VIEILLE_VILLE_104 et 107 presque noires en plein jour.
+
 ## Reste, dans l'ordre
 
 1. **Butin** : les 15 objets de `planche_butin.png` (lingots, mallette, collier, montre, couronne, tableau, vase…) : d'abord voir où chacun se montre en jeu.

@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **26/12, 13 h 35 (Claude) — DÉCOR ET COMPÉTENCES DANS LE VRAI JEU** (`d1585d050`) : arbres, mobilier, corrections du tour des rues, compétences, planque. Portes 34 sur 34, 72 à 87 images par seconde. Suite : objets de valeur en 3D, herbe, quartier du port.
 - **26/12, 12 h 40 (Claude) — TOUR DE LA VILLE, RUE PAR RUE** (fiche `TG2-arbres-objets.md`) : 456 photos regardées, 20 431 objets contrôlés, environ 1 600 corrigés. Bordures, trottoirs et devantures transmis à la session TG1.
 - **26/12, 12 h 30 (Claude) — PLUS NATUREL, NOTÉ FACE AUX AAA** (fiche `TG1-graphismes-ville.md`, « Juger face aux AAA ») : demande du créateur (moins de couleur, nuages clairs la nuit, jugement franc). Cathédrale 8 → 14,5 ; boulevard 8 : le plus faible. **Suite : boulevard et immeubles.**
 - **26/12, midi (Claude) — ARBRES ET MOBILIER DE RUE REFAITS** (fiche `TG2-arbres-objets.md`) : 17 arbres et 15 meubles modelés dans Blender, posés aux mêmes places ; fontaines et kiosques sur les places. **74 images par seconde sur la colline au lieu de 60.** Suite : les objets de valeur, puis l'herbe.
