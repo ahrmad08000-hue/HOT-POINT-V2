@@ -104,7 +104,7 @@ namespace HotPointTP1Reseau
 		TArray<USkeletalMeshComponent*> Pieces = HotPointAssemblage::Pieces(Personnage);
 		TMap<FString, int32> Trouves;
 		const FVector4f Peau = HotPointAssemblage::ValeursPeau(Apparence.Peau);
-		// T36 : les barrettes du grade ne sont pas une pièce de la tenue (leur essai : HotPoint.Barrettes)
+		// T36 : les barrettes du grade ne sont pas une pièce de la tenue (leur essai : HotPoint.T36)
 		Pieces.RemoveAll([](const USkeletalMeshComponent* Piece) { return Piece->ComponentHasTag(TEXT("HotPoint.Barrettes")); });
 		for (const USkeletalMeshComponent* Piece : Pieces)
 		{
