@@ -1,0 +1,251 @@
+# ID|description (a quoi ca sert / ce que c'est)
+COUTEAU|Arme discrète. Coupe une corde, crève un pneu, fend un scellé.
+MATRAQUE|Assomme sans tuer. Casse une vitrine fine.
+BATTE|Frappe et repousse. Casse une vitre de voiture ou une caméra.
+MACHETTE|Lame longue. Coupe un cadenas fin, un câble de caméra, une bâche.
+POING_AMERICAIN|Coups très rapides au corps à corps. Se cache bien.
+HACHE_POMPIER|Ouvre une porte en 6 coups. Très bruyante.
+BOUCLIER_ANTIEMEUTE|Bloque les tirs de face. Tu avances lentement, pistolet seul.
+ARME_PISTOLET|Arme de départ gratuite. Toujours disponible.
+ARME_FUSIL_PRET|Fusil prêté au début. Pour essayer avant d'acheter.
+ARME_PISTOLET_LOURD_V|Pistolet puissant. Fait sauter un cadenas (bruyant).
+ARME_PISTOLET_LOURD_P|Pistolet puissant de la police.
+ARME_MITRAILLETTE_V|Tir rapide à courte portée. Coupe le courant d'un disjoncteur.
+ARME_MITRAILLETTE_P|Tir rapide de la police, pour l'intérieur.
+ARME_FUSIL_POMPE_V|Très fort de près. Peu de balles.
+ARME_FUSIL_POMPE_P|Fusil de la police pour l'intérieur.
+ARME_FUSIL_ASSAUT_V|Arme polyvalente, bonne à moyenne distance.
+ARME_FUSIL_ASSAUT_P|Fusil polyvalent de la police.
+ARME_FUSIL_PRECISION_V|Tir lointain. Lent et lourd.
+ARME_FUSIL_PRECISION_P|Tir lointain de la police.
+ARME_MITRAILLEUSE_V|Beaucoup de balles. Te ralentit, s'entend de très loin.
+PISTOLET_SILENCIEUX|Tir presque inaudible, peu de dégâts.
+REVOLVER|6 balles très fortes. Gros recul.
+PISTOLET_MITRAILLEUR_COMPACT|Petite arme très rapide qui ne ralentit pas.
+FUSIL_A_LEVIER|Gros coup à moyenne portée, tir lent.
+CARABINE_URBAINE|Fusil léger et précis.
+PISTOLET_SIGNAL|Lance une fusée qui éclaire 25 m pendant 20 s.
+LANCE_GRENADE|Envoie une grenade à 40 m.
+FUSIL_PRECISION_LOURD|Énorme dégât à très longue portée. Très lourd.
+TASER|Paralyse 3 s à 6 m. Grille un lecteur de badge.
+SPRAY_POIVRE|Aveugle 4 s de près. Arrête un chien.
+FUSIL_BEANBAG|Étourdit et repousse à 18 m sans tuer.
+BATON_ELECTRIQUE|Paralyse au contact.
+GRENADE_AVEUGLANTE|Même objet que la grenade choc : aveugle 3 s sans blesser.
+LACRYMO|Nuage qui gêne la vue et la course.
+MOD_SILENCIEUX|Arme bien moins audible, sans flash. Un peu moins forte.
+MOD_COMPENSATEUR|Moins de recul.
+MOD_FREIN_BOUCHE|Moins de recul sur les côtés, mais plus de bruit.
+MOD_CACHE_FLAMME|Flash moins visible la nuit.
+MOD_POINT_ROUGE|Visée plus facile.
+MOD_HOLOGRAPHIQUE|Visée précise et vue large.
+MOD_LUNETTE_4X|Zoom ×4 pour voir et tirer loin.
+MOD_LUNETTE_8X|Zoom ×8 pour le tir lointain.
+MOD_LASER|Meilleur tir à la hanche, mais point rouge visible.
+MOD_LAMPE|Éclaire devant toi, et te fait repérer.
+MOD_POIGNEE|Arme qui monte moins en tirant.
+MOD_CROSSE_STABLE|Arme qui bouge moins en visée.
+MOD_CROSSE_LEGERE|Arme sortie plus vite.
+MOD_CHARGEUR_ETENDU|Plus de balles, rechargement plus long.
+MOD_CHARGEUR_RAPIDE|Rechargement plus court.
+MOD_CROSSE_PLIANTE|L'arme rentre dans le sac : invisible.
+MUN_LEGER|Balles des pistolets et mitraillettes. Fait sauter un cadenas.
+MUN_LOURD|Balles des fusils. Fait sauter une serrure à clé.
+MUN_PERFORANTE|Traverse la moitié du gilet.
+MUN_TRACANTE|Balles lumineuses : marquer une cible pour l'équipe.
+MUN_SOUS_SONIQUE|Tir discret sur serrure ou caméra.
+MUN_FUSEE|Fusée du pistolet de détresse. Signal d'extraction.
+MUN_BEANBAG|Cartouche qui assomme. Casse une vitrine fine à distance.
+GRENADE_FRAG|Explose. Fait sauter un petit conteneur ou un barrage.
+GRENADE_FUMEE|Cache une fuite, un forçage de coffre, une caméra.
+GRENADE_CHOC|Étourdit les gardes et les caméras 3 s.
+GRENADE_ECLAIRANTE|Éclaire une zone 20 s. Sert aussi de leurre.
+GRENADE_FUMEE_COULEUR|Fumée de couleur : signal pour l'équipe.
+GRENADE_THERMITE|Perce une porte ou un coffre en 6 s. Très bruyant.
+MINE_PROXIMITE|T'alerte quand quelqu'un passe. Ne blesse pas.
+SOIN_PANSEMENT|Rend 15 de santé. Donné à un civil, il se tait 30 s.
+SOIN_AUTOINJECTEUR|Rend 35 de santé, vite.
+SOIN_TROUSSE|Rend 60 de santé.
+SOIN_DOSE_RELEVAGE|Relève un équipier à terre.
+SOIN_PERFUSION|Rend 100 de santé en 12 s, sans bouger.
+SOIN_ADRENALINE|Cours plus vite pendant 15 s.
+SOIN_ANTIDOULEUR|Plus d'étourdissement pendant 20 s.
+SOIN_ANTI_ETOURDISSEMENT|Annule l'étourdissement en cours.
+SOIN_CAFE|Plus d'endurance pendant 60 s.
+GILET_SERVICE|Gilet de base du policier.
+GILET_CIVIL_1|Protection légère (+30).
+GILET_CIVIL_2|Protection moyenne (+50).
+GILET_CIVIL_3|Protection lourde (+70).
+PLAQUE_RENFORCEE|+10 de protection pour toujours.
+PLAQUE_RECHANGE|Répare 25 de gilet en 3 s.
+GILET_LOURD_POLICE|Grosse protection, un peu plus lent.
+GILET_INTERVENTION|Protection maximale avec épaule, plus lent.
+CASQUE_LEGER|Protège la tête (-30 %).
+CASQUE_BALISTIQUE|Protège mieux la tête, vue un peu réduite.
+CASQUE_INTERVENTION|Casque à visière de la police.
+PROTEGE_COU|Protège le cou.
+GENOUILLERES|Glisser et plonger sans se blesser.
+OUTIL_PIED_DE_BICHE|Force les portes et les caisses. Fait du bruit.
+OUTIL_CROCHETS_1|Crochète les serrures simples sans bruit.
+OUTIL_CROCHETS_2|Crochète plus vite, défait des menottes.
+OUTIL_CROCHETS_3|Ouvre les serrures difficiles et électroniques.
+OUTIL_DISQUEUSE|Découpe grilles et conteneurs. Très bruyante.
+PERCEUSE|Perce un coffre en quelques minutes.
+PERCEUSE_SILENCIEUSE|Perce sans déclencher les vibrations.
+BROUILLEUR|Coupe caméras et alarmes pendant 60 s.
+VENTOUSE|Ouvre une vitrine proprement.
+MASQUE_VOLEUR|Les caméras ne reconnaissent pas ton visage.
+GANTS|Aucune empreinte laissée.
+CROCHET_VOITURE|Ouvre une voiture en 4 s sans casser la vitre.
+PINCE_COUPANTE|Coupe une grille ou un cadenas.
+LAMPE_FRONTALE|Éclaire les mains libres, mais te fait repérer.
+BROUILLEUR_ODEUR|Le chien perd ta piste 90 s.
+CHARGE_PORTE|Fait sauter une porte renforcée. Entendue à 150 m.
+SCANNER_ALARME|Montre les alarmes d'un lieu à 15 m.
+RADIO_POLICE|Reçoit et lance les appels de police.
+SCANNER_RADIO|Écoute la police avec 30 s de retard.
+TELEPHONE_JETABLE|Appelle le passeur ou fait un faux appel.
+CARTE_VILLE|Montre les sorties et les lieux connus.
+JUMELLES|Voir de loin les gardes et les alarmes.
+DRONE_MINI|Survole un lieu 20 s. On l'entend.
+CAMERA_PORTABLE|Police : garde une preuve. Voleur : repère son plan.
+LECTEUR_PLAQUES|Dit si une plaque correspond à un suspect.
+BALISE_COLLANTE|Suit une voiture pendant 2 min.
+MEGAPHONE|Sommation entendue à 30 m.
+LAMPE_TACTIQUE|Éclaire 25 m, mais te fait repérer.
+KIT_RELEVE|Relève les indices plus vite, ou les efface.
+KIT_ROBOT|Petit robot qui explore 40 s à ta place.
+FAUSSES_PLAQUES|La police ne reconnaît plus ta plaque 10 min.
+PEINTURE_VOITURE|Change la couleur : ta description change.
+DESOSSAGE|Transforme une voiture volée en pièces à vendre.
+RESERVOIR_PLEIN|Départ avec le plein.
+KIT_ROUE|Répare un pneu crevé.
+SIRENE_PORTATIVE|Met une sirène sur une voiture banalisée.
+HERSE|Crève les pneus d'une voiture qui passe.
+BARRAGE|Bloque une route.
+VOITURE_REMORQUAGE|Emporte les voitures abandonnées.
+MOTO|Très rapide, un seul passager.
+VELO|Silencieux, passe partout.
+VOITURE_BLINDEE|Résiste aux tirs légers, mais lente.
+SAC_BASE|Sac gratuit, 6 places.
+SAC_RENFORCE|8 places et plus de poids.
+SAC_VOYAGE|10 places, tu es un peu plus lent.
+SAC_DISCRET|Sac qu'on ne voit pas sur le dos.
+SAC_SPORT|8 places, tient dans le coffre d'une voiture.
+POCHE_SURE|1 objet jamais perdu.
+POCHE_SURE_2|2 objets jamais perdus.
+CONTENEUR_DE_RESERVE|Plus de place dans ta réserve.
+TENUE_CIVILE|Style seulement.
+TENUE_VOLEUR_SPORT|Un peu plus rapide, tu passes pour un coureur.
+TENUE_CHANTIER|Les gardes de chantier te laissent passer 10 s.
+TENUE_LIVREUR|Entre par l'arrière des commerces.
+TENUE_SECURITE|Les alarmes de commerce te voient moins.
+TENUE_POLICE_VOLEE|Trompe les civils. La police te contrôle de près.
+TENUE_LUXE|Entre dans les lieux chics sans alerte.
+TENUE_NUIT|Moins visible la nuit.
+TENUE_PLUIE|Pas de bruit dans les flaques.
+PRESTIGE_LUNETTES|Signe de réussite : un peu de notoriété, tu es une cible.
+PRESTIGE_CHAINE|Signe de réussite : plus de notoriété, plus visible.
+PRESTIGE_MONTRE|Signe de grande réussite, très convoité.
+PRESTIGE_MANTEAU|Le plus grand signe de richesse du jeu.
+ALARME_PORTATIVE|Sonne quand quelqu'un passe.
+FIL_PIEGE|Fil qui fait du bruit quand on le touche.
+VERRE_BRISE|Craque sous les pas : on t'entend arriver.
+LEURRE_SONORE|Imite un tir lointain pour tromper.
+LEURRE_ROUTE|Fausse voiture de police qui fait peur.
+POSE_PNEU_ROUTE|Petite herse : crève un pneu.
+CAMERA_PETITE|Vois une zone depuis ton téléphone pendant 5 min.
+DETECTEUR_MOUVEMENT|Montre qui bouge dans un lieu.
+MENOTTES|Arrêter un suspect.
+BARRIERE_SCENE|Protège les indices.
+TROUSSE_RELEVE|Relever les indices d'une scène.
+SCELLE_PREUVE|Garde un indice même si la scène est effacée.
+PANNEAU_PERIMETRE|La scène de crime dure 2 fois plus.
+LAMPE_UV|Montre les empreintes invisibles.
+KIT_CHIEN|Fait travailler le chien.
+CAMERA_THERMIQUE|Voit la chaleur des corps à 30 m.
+TABLEAU_ENQUETE|Relie les indices au commissariat.
+ARMOIRE_AU_COMMISSARIAT|Range les armes au commissariat.
+VEHICULE_ETAT_MAJOR|Voiture du chef, radio longue portée.
+INSIGNES|Montre ton grade.
+DECO_TABLE|Décore la planque. Cache possible d'un petit objet.
+DECO_FAUTEUIL|Décore la planque.
+DECO_PLANTE|Décore la planque.
+DECO_LAMPE|Décore et éclaire la planque.
+DECO_TAPIS|Décore la planque.
+DECO_CADRE|Affiche une photo de tes coups.
+DECO_TABLEAU|Décore la planque. Montre ta richesse.
+DECO_GLOBE|Décore la planque.
+DECO_ENCEINTE|Musique dans la planque.
+DECO_ECRAN|Grand écran de la planque.
+DECO_BAR|Lieu où l'équipe se retrouve.
+DECO_VITRINE|Expose tes trophées.
+DECO_BILLARD|Jeu dans la planque.
+DECO_COFFRE_TROPHEES|Garde tes trophées à l'abri.
+DECO_MUR_HONNEUR|Montre tes plus gros exploits.
+CLE_PORTE|Ouvre une porte précise, sans bruit.
+CLE_COFFRE|Ouvre un coffre, ou la moitié d'un coffre à 2 clés.
+CLE_VITRINE|Ouvre les vitrines sans alarme.
+CLE_VOITURE|Ouvre sa voiture sans alarme.
+PASSE_PARTOUT|Toutes les portes de service d'un bâtiment.
+BADGE|Ouvre les portes à badge. Laisse une trace au journal.
+BADGE_NUIT|Badge qui marche seulement la nuit.
+MANIFESTE|Dit quel conteneur est le bon.
+CLE_MENOTTES|Enlève des menottes en 2 s.
+DOUBLE_CLE|Copie d'une clé, 10 usages.
+PATE_EMPREINTE|Prend l'empreinte d'une clé en 3 s.
+CLONEUR_BADGE|Copie un badge de près.
+POSTIT_CODE|Un code écrit : ouvre un clavier ou un coffre.
+PLAN_LIEU|Montre serrures, alarmes et cachettes d'un lieu.
+CLE_BALISEE|Piège de police : la clé signale le voleur.
+CARNET_CODES|Note tous les codes trouvés.
+MANDAT|Permet à la police d'entrer légalement 10 min.
+TABLEAU_PETIT|Œuvre d'art. Décroché, il peut montrer un coffre. Trophée possible.
+TABLEAU_GRAND|Grande œuvre chère. Cache souvent un coffre à code.
+SCULPTURE|Lourde. Bloque une porte ou casse une vitrine.
+VASE_ANCIEN|Fragile. Lancé, il fait diversion.
+COLLIER_DIAMANT|Son diamant découpe une vitrine sans bruit.
+BAGUE_ORNEE|Diamant qui coupe le verre. Cadeau au Faussaire.
+COLLIER_PERLES|Bijou chic. Se vend.
+STYLO_OR|Sert au Faussaire pour écrire un faux.
+TABLETTE|Montre le plan d'un lieu. Pièce du kit d'effacement.
+CONSOLE_JEUX|Console volée. Se vend ou se démonte.
+DISQUE_DUR|Contient le journal d'accès d'un lieu.
+CLE_USB_CRYPTEE|Avec une tablette : efface les traces d'accès.
+ENVELOPPE_BANQUE|Pot-de-vin. Peut contenir un code.
+CONTRAT|Secret à échanger avec le Parrain.
+REGISTRE|Dit qui porte quelle clé dans un lieu.
+PILE_LINGOTS|Cinq lingots, très lourds. Gros gain, grosse fuite.
+MONTRE_COLLECTION|Montre rare. Trophée ou cadeau au Parrain.
+PLAQUE_ARCHIVE|Vieille plaque en métal précieux. Se vend.
+TROPHEE_PLAQUE|Trophée à exposer. Ne se vend pas.
+CAISSE_ARMES|Armes à prendre sur place ou pièces en métal.
+CAISSE_MUNITIONS|Refait des balles. Sert au piège à caisse.
+COLIS_SCELLE|Colis interdit. Le chien le sent : sert à tromper la police.
+TROUSSE_VOLEE|Soins de secours.
+CONTENEUR_PETIT|Trop gros : on le vide sur place avec le manifeste.
+TELEPHONE|Fait un faux appel. Avec des écouteurs : micro-espion.
+SACOCHE|À fouiller : peut cacher une clé ou un badge.
+ECOUTEURS|Écouter la molette d'un coffre ou derrière une porte.
+RADIO|Donne le canal de la police.
+APPAREIL_PHOTO|Photographie un code ou un lieu.
+MALLETTE|Transport discret. Peut contenir un badge.
+MONTRE|Donne l'heure d'un coffre à minuterie.
+ORDINATEUR|Lire ou effacer le journal d'un lieu.
+MONTRE_OR|Cadeau au Parrain. Fait parler de toi.
+BIJOUX|Cadeau au Receleur. Peut couper le verre.
+BIJOUX_PRESTIGE|Parure de luxe, commandes spéciales.
+LINGOT|Lourd. Sert de poids sur une dalle piégée.
+SAC_BILLETS|Argent. Peut soudoyer un vigile 20 s.
+PORTEFEUILLE|Peut donner une carte bancaire ou des papiers.
+SAC_A_MAIN|Peut contenir un téléphone.
+CABAS|Sac de courses : un peu d'argent.
+SAC_ISOTHERME|Sac à provisions : un peu d'argent.
+SAC_BANANE|Petit sac : un peu d'argent.
+SAC_A_DOS|Sac oublié : un peu d'argent.
+CAISSE|Caisse fermée : petite somme.
+SACOCHE_OUTILS|Contient un pied-de-biche.
+CARTE_BANCAIRE|Ouvre une porte à pêne sans trace.
+CARTOUCHES|Cigarettes : cadeau à l'Armurier.
+NOURRITURE_PETIT|Redonne un peu de santé.
+NOURRITURE_MOYEN|Repas : redonne plus de santé.
