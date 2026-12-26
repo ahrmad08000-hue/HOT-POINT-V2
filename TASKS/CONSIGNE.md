@@ -22,6 +22,8 @@
 
 ## Unreal : une charge à la fois
 
+- **Un seul Unreal avec image sur tout le PC, toutes sessions et copies confondues** (26/12 : le PC s'est coupé à 15 h 35, deux jeux ouverts ensemble, moins de 1 Go de mémoire libre). Jamais deux jeux, ni un jeu et un éditeur. Avant de lancer : 14 Go libres au moins, et aucun autre jeu du créateur ouvert, sinon attendre. Les essais sans image : deux groupes au plus, jamais pendant un jeu. Cette règle remplace « en même temps tant qu'il reste 8 Go ».
+
 - Avant tout Unreal ou toute compilation : lire les 10 dernières lignes de la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`, hors dépôt : le dossier de notes de la session chef est effacé quand le PC s'éteint), y écrire sa ligne de début puis sa ligne de fin.
 - Lancements avec rendu : sans fenêtre (`-RenderOffScreen`). Vérifier soi-même que son Unreal est fermé. Ne jamais fermer une fenêtre de jeu du créateur.
 

@@ -148,3 +148,12 @@ Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scè
 - **Route : ÉCRIT, PAS POSÉ, jamais vu en jeu.** `blender/sol.py` (`route_uv` : distance à l'axe, demi-largeur) et `sols_textures.py` (roulement, huile, fissures, caniveau, plus de bleu violet). Les FBX sont exportés (`Saved/Claude/TM3/blender/sol`, les anciens dans `Saved/Claude/TG1/sol_avant`).
   **Reprendre** : réserver `SM_VN_Sol_*`, `SM_VN_Tablier_*`, `M_HP_Sol`, `MI_HP_Sol_*` ; éditeur 18770 ; `Saved/Claude/TG1/sol_pose.py`, puis `cases1.py` ; `sols_textures.py` avec `SANS_IMPORT = 1` ; photos 70, 76, B4 ; vérifier que la hauteur du sol n'a pas bougé, puis la vitesse, TM4.Ville, T0815.Routes.
 - **En attente du créateur** : calmer ou non les couleurs vives des immeubles.
+
+## F. Après Codex : contrôles et faubourg du port (26/12, 15 h à 16 h)
+
+- **Travail de Codex (TJ8, d810ddb6d) contrôlé, pas modifié** (consigne du créateur) : 178 essais verts (tir, arrestation, voiture, casse, réseau), puis T06a, S13, T26b, T36, T48, T49, T08c, TM2, TS, T79, TG1F, TM4 (TM4.Reseau vert seul, rouge quand trois Unreal tournent). Portes 34 sur 34, objectifs 67 sur 67. Vitesse : pas mesurée après lui.
+- **À décider par le créateur** : les fissures de ma matière de route font de larges traînées floues aux carrefours (photo 76). Codex l'a posée : je n'y touche pas sans son accord.
+- **Couleurs des immeubles du centre : réglé**, on garde celles de Codex.
+- **Faubourg du port** (89 barres grises, 8/20) : `Tools/ville_neuve/faubourg.py` et `poser_faubourg.py`, un acteur à part `VN_Fac_Faubourg` : maisons accolées à volets, portes, corniches, hortensias, allées. Aucune pièce nouvelle ; nuancier de Codex. Six photos regardées : très net progrès.
+  **Reste** : reposer avec les teintes adoucies et moins d'immeubles modernes (déjà dans `faubourg.py`), refaire les chemins de la police (`navigation.py`, `Saved/Claude/TG1/nav1.py` à `nav3.py`), photos, portes, TM4.Ville, vitesse.
+- **Coupure du PC à 15 h 35** : voir `CONSIGNE.md`, « Unreal : une charge à la fois ».
