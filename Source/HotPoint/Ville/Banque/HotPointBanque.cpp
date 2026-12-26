@@ -1075,6 +1075,7 @@ void AHotPointBanque::ControlerVigiles(double Maintenant)
 		const bool bDeService = bOuverte || Rang < Ligne.vigiles_nuit;
 		// postés de 9 h à 17 h (la banque fermée libère la place : décision 7 B) ; jamais retirés en pleine riposte
 		const bool bEnRiposte = CiblesVigiles.Contains(Vigile);
+		Vigile->ServeurRonde(bOuverte ? 0.f : Ligne.vigile_ronde_s);
 		if (!bDeService && !bEnRiposte && Vigile->GetEtat() != EHotPointEtatEmploye::Absent)
 		{
 			Vigile->ServeurChangerEtat(EHotPointEtatEmploye::Absent);

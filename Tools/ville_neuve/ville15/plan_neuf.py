@@ -387,7 +387,7 @@ def carte():
                           (40, 900, "E", "#7f8c8d", "Sortie : route de campagne")):
         o.append(lieu(x, y, l, c, t))
     # noms
-    o.append(texte(170, -470, "Colline de la Basilique", 15))
+    o.append(texte(170, -470, "Colline de la Cathédrale", 15))
     o.append(texte(-20, -330, "Vieille ville", 16))
     o.append(texte(-45, -330, "en pente, rues pavées", 11, "600"))
     o.append(texte(-400, -330, "Centre-ville", 17))

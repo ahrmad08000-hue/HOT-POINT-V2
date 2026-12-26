@@ -45,8 +45,8 @@ table("VilleNeuve/Lieux_VilleNeuve.csv", [dict(Name=L, type=T, carte="L_VilleNeu
 table("Banque.csv", [dict(Name=L, type=T, perceuse_pose_s=4, perceuse_s=180, perceuse_arret_s=2, perceuse_relance_s=4, code_entrer_s=3, temporisation_s=90, bureau_crocheter_s=14, bureau_forcer_s=4,
                           alarme_ouverture_nuit_s=60, ouvert_de_h=8, ouvert_a_h=19, guichets=0, vigiles=6, coffret_s=6, coffret_coupure_s=900, recharge_s=3600, jauge_zone_s=2, camera_portee_m=40,
                           niveau_requis=0, porte_modele="/Game/BankHeistBundlePack/Meshes/SM_VaultDoor", porte_mur="/Game/VilleNeuve/Cathedrale/SM_CAT_MurTresor", porte_ouverture_deg=100,
-                          porte_mouvement_s=4, vigiles_nuit=2, postes_police=0, faisceaux=3, faisceau_long_m=5.2, faisceau_tour_s=5, tiroir_nom="le secrétaire du sacristain", code_ou="sacristie", tiroir_modele="/Game/VilleNeuve/Cathedrale/SM_CAT_Secretaire")],
-      lambda r: r["Name"] == L, colonnes=dict(vigiles_nuit="0", postes_police="2", faisceaux="0", faisceau_long_m="5", faisceau_tour_s="5", tiroir_nom="", code_ou="", tiroir_modele=""))
+                          porte_mouvement_s=4, vigiles_nuit=2, vigile_ronde_s=24, postes_police=0, faisceaux=3, faisceau_long_m=5.2, faisceau_tour_s=5, tiroir_nom="le secrétaire du sacristain", code_ou="sacristie", tiroir_modele="/Game/VilleNeuve/Cathedrale/SM_CAT_Secretaire")],
+      lambda r: r["Name"] == L, colonnes=dict(vigiles_nuit="0", vigile_ronde_s="0", postes_police="2", faisceaux="0", faisceau_long_m="5", faisceau_tour_s="5", tiroir_nom="", code_ou="", tiroir_modele=""))
 B = "/Game/VilleNeuve/Cathedrale/SM_CAT_"
 hab = dict(type=T, fx=0, fy=0, dx_m=0, dy_m=0, z_m=0, taille_m=0, nx=1, ny=1, nz=1, pas_x_m=0, pas_y_m=0, pas_z_m=0, collision=1)
 table("Banque_Mobilier.csv", [dict(hab, Name=f"{T}_HABIT_{r}", role=f"HABIT_{r}", maillages=B + m, lacet_deg=a, notes=n)

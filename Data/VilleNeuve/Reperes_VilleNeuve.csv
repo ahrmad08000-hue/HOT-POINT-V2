@@ -33,7 +33,7 @@ PARKING_1_ENTREE,PARKING,-276.17,-623.19,0.12,277.0,entrée du parking à étage
 PARKING_2_ENTREE,PARKING,-435.53,469.33,0.12,227.0,entrée du parking à étages (on y entre en voiture)
 PYLONE_RADIO,RELAIS_RADIO,40.31,-453.49,10.98,0.0,saboter le relais de la police (V1)
 CHATEAU_D_EAU,POSTE_DE_GUET,79.41,-462.34,15.13,0.0,point de vue
-BASILIQUE,MONUMENT,175.0,-575.0,26.0,121.5,"basilique de la colline (décor ; trésor plus tard, S13)"
+BASILIQUE,MONUMENT,175.0,-575.0,26.0,121.5,"cathédrale de la colline (CATHEDRALE_1 : grand coup, TG1F)"
 ARC,MONUMENT,-310.0,700.0,0.12,90.0,l'Arc de la place de l'Arc (décor)
 GRUE_PORT_1,GRUE,-829.07,930.35,0.0,182.0,poste de guet (V1)
 GRUE_PORT_2,GRUE,-822.32,851.14,0.0,186.6,poste de guet (V1)
@@ -129,7 +129,7 @@ TM7_CAFE_054,VITRINE_CAFE,-62.84,557.32,0.14,-78.2,Clients du café
 TM7_CAFE_055,VITRINE_CAFE,-196.32,561.05,0.14,107.9,Clients du café
 TM7_CAFE_056,VITRINE_CAFE,-159.24,658.27,0.14,1.0,Clients du café
 TM7_CAFE_057,VITRINE_CAFE,-295.90,645.42,0.14,90.0,Clients du café
-TM7_CLOCHER,CLOCHER,175.0,-575.0,44.00,121.5,Cloches de la basilique
+TM7_CLOCHER,CLOCHER,160.9,-552.0,63.00,121.5,Cloches de la cathédrale
 TM7_BAT_1014,BAR_MATCH,-577.22,-321.72,0.14,-155.0,Seuil du commerce
 TM7_BAT_1015,BAR_MATCH,-134.70,433.36,0.14,-149.0,Seuil du commerce
 TM7_BAT_1021,SNACK_PLAGE,-560.08,-455.26,0.14,28.0,Seuil du commerce

@@ -34,5 +34,5 @@ namespace HotPointActeur
 	/** L'instant où il voyait sa cible quand il a appuyé */
 	double TempsVue(const APawn* Acteur);
 	/** La boîte d'une chose qui réagit à E : ce qu'on voit ou qui bloque */
-	FBox Boite(const AActor* Acteur);
+	FBox Boite(const AActor* Acteur, const FTransform& Repere = FTransform::Identity);
 }

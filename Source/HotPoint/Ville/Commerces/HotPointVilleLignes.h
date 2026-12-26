@@ -347,6 +347,8 @@ struct FHotPointLigneBanque : public FTableRowBase
 
 	/** Vigiles qui restent la nuit (les premiers : GARDE_3, GARDE_4…) */
 	UPROPERTY(EditAnywhere, Category = "Banque") int32 vigiles_nuit = 0;
+	/** La nuit, ils regardent devant eux puis derrière : durée de l'aller-retour (s) ; 0 : immobiles (sans quoi personne ne passe sans être vu) */
+	UPROPERTY(EditAnywhere, Category = "Banque") float vigile_ronde_s = 0.f;
 	/** Places de policiers IA postés (GARDE_1, GARDE_2) : la banque seule en a (GD §6, « Les gardes ») */
 	UPROPERTY(EditAnywhere, Category = "Banque") int32 postes_police = 2;
 	/** Faisceaux mobiles devant la salle des coffres (repères FAISCEAU_1…), coupés au coffret pendant coupure_s de Dispositifs.csv */

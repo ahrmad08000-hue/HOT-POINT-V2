@@ -78,7 +78,8 @@ namespace HotPointGrandeCarteInterne
 				Aire += K;
 				Somme += (A + B) * K;
 			}
-			if (FMath::Abs(Aire) > 1.0) { GQuartiers.Emplace(HotPointUI::Majuscules(C[2]), Somme / (3.0 * Aire) * 100.0); }
+			// 26/12 : les petits squares ont le même nom plusieurs fois : la grande carte ne nomme que les vrais quartiers
+			if (FMath::Abs(Aire) > 1.0 && !C[0].StartsWith(TEXT("SQUARE_"))) { GQuartiers.Emplace(HotPointUI::Majuscules(C[2]), Somme / (3.0 * Aire) * 100.0); }
 		}
 	}
 

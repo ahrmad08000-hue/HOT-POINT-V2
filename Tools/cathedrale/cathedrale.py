@@ -67,7 +67,7 @@ def corniche(dec, a, b, z, n, r=0.18, saillie=0.0, mat="Lisse", c=CLAIRE):
 # ================================================================ la nef, le choeur
 
 def nef():
-    g, d, v, vt = piece("Nef"), piece("Nef_Decor", False), piece("Vitraux", False), piece("Voutes", False)
+    g, d, v, vt = piece("Nef"), piece("Nef_Decor", False), piece("Vitraux"), piece("Voutes", False)
     for s in (1, -1):
         travees = [(BAIES[i + 1], BAIES[i], "nef") for i in range(4)] + [(-24.0, -18.0, "choeur"), (-30.0, -24.0, "choeur")]
         for k, (x0, x1, ou) in enumerate(travees):
@@ -209,7 +209,7 @@ def toit_double(p, dec, a, b, demi, z, h, bouts=(False, False)):
 
 
 def transept():
-    g, d, v, vt = piece("Transept"), piece("Transept_Decor", False), piece("Vitraux", False), piece("Voutes", False)
+    g, d, v, vt = piece("Transept"), piece("Transept_Decor", False), piece("Vitraux"), piece("Voutes", False)
     sol = piece("Sols")
     L = TX1 - TX0
     for s in (1, -1):
@@ -329,7 +329,7 @@ def porche(m, p, dec, u, l, zs, n=5, k=0.9, pignon=True, cr=OR):
 # ================================================================ l'abside et le déambulatoire
 
 def abside():
-    g, d, v, vt = piece("Abside"), piece("Abside_Decor", False), piece("Vitraux", False), piece("Voutes", False)
+    g, d, v, vt = piece("Abside"), piece("Abside_Decor", False), piece("Vitraux"), piece("Voutes", False)
     cx, cy = APSE
     ang = [math.pi / 2 + i * math.pi / 5 for i in range(6)]
     R0, R1 = NEF, BC
@@ -434,7 +434,7 @@ def secteur(vt, dec, q, z, h):
 # ================================================================ la façade et les clochers
 
 def facade():
-    g, d, v, vt = piece("Facade"), piece("Facade_Decor", False), piece("Vitraux", False), piece("Voutes", False)
+    g, d, v, vt = piece("Facade"), piece("Facade_Decor", False), piece("Vitraux"), piece("Voutes", False)
     L = 2 * TOUR_Y0
     m = Mur(g, (FACADE - 0.6, TOUR_Y0), (FACADE - 0.6, -TOUR_Y0), S, ZH + 0.4, 1.2, haut=[(L, ZH + 0.4), (L / 2, ZH + 10.6), (0.0, ZH + 0.4)])
     # Mur : la face avant est à gauche de p0 -> p1 ; de +y vers -y, la gauche est +x : dehors
@@ -501,7 +501,7 @@ def aveugle(m, dec, u, l, zb, zs):
 def tour(s, zt):
     """Un clocher : porche de côté, escalier autour du vide, étage de la tribune, chemin de ronde, chambre des cloches, flèche d'ardoise."""
     nom = "Clocher_Nord" if s > 0 else "Clocher_Sud"
-    g, d, v = piece(nom), piece(nom + "_Decor", False), piece("Vitraux", False)
+    g, d, v = piece(nom), piece(nom + "_Decor", False), piece("Vitraux")
     xa, xb, ya, yb, e = TOUR_X0, FACADE, TOUR_Y0, TOUR_Y1, 1.3
     xm, ym = (xa + xb) / 2, (ya + yb) / 2
     zb = S + 28.5                                           # sol des cloches
@@ -837,7 +837,7 @@ SAX0, SAX1, SAY0, SAY1, SAH = -30.0, -18.5, BC + 0.5, BC + 8.6, 4.6
 
 
 def sacristie():
-    g, d, v = piece("Sacristie"), piece("Sacristie_Decor", False), piece("Vitraux", False)
+    g, d, v = piece("Sacristie"), piece("Sacristie_Decor", False), piece("Vitraux")
     a = Mur(g, (SAX1, SAY1 - 0.4), (SAX0, SAY1 - 0.4), S, S + SAH, 0.8)
     for x in (-21.0, -24.2, -27.4):
         verriere(a, d, v, SAX1 - x, 1.5, S + 1.2, S + 2.7, 1.0, image=2, lancettes=1)

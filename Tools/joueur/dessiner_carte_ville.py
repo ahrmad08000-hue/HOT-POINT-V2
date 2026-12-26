@@ -165,6 +165,14 @@ def dessiner(chemin, taille=2048, nord_en_haut=False, sombre=False):
         coins2 = [(x + u * ca - v * sa, y + u * sa + v * ca) for u, v in ((-dl + r, -dp + r), (dl - r, -dp + r), (dl - r, dp - r), (-dl + r, dp - r))]
         if dl > r * 2 and dp > r * 2:
             im.polygone([px(p) for p in coins2], c)
+    # 26/12 (TG1F) : la cathedrale de la colline, en croix, sur son parvis (repere du lieu : a vers la facade, b a droite, en metres)
+    ca, sa = math.cos(math.radians(121.5)), math.sin(math.radians(121.5))
+    def eglise(a0, a1, b0, b1, couleur):
+        im.polygone([px((175.0 + ca * a - sa * b, -575.0 + sa * a + ca * b)) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))], couleur)
+    eglise(-50, 80, -30, 30, ROUTE_FINE)
+    eglise(80, 140, -4, 4, ROUTE_FINE)
+    for a0, a1, b0, b1 in ((-44, 33, -13, 13), (-17, -7, -21, 21), (21, 33, -17, 17)):
+        eglise(a0, a1, b0, b1, LIEU)
     im.ecrire(chemin)
     return {"origine_x_cm": ox * 100.0, "origine_y_cm": oy * 100.0, "cote_cm": cote * 100.0, "taille": taille}
 

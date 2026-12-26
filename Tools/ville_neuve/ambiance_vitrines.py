@@ -32,7 +32,9 @@ def lignes(plan):
     # Les portes des bars et du snack sont connues, ainsi que l'axe de la basilique.
     with REPERES.open(encoding='utf-8-sig') as f:
         b, = (r for r in csv.DictReader(f) if r['Name']=='BASILIQUE')
-    resultat.append(f"{PREFIXE}CLOCHER,CLOCHER,{b['x_m']},{b['y_m']},{float(b['z_m'])+18:.2f},{b['lacet_deg']},Cloches de la basilique")
+    # 26/12 (TG1F) : les cloches de la cathédrale : 27 m devant le centre, entre les deux clochers, 37 m au-dessus du sol
+    a = math.radians(float(b['lacet_deg']))
+    resultat.append(f"{PREFIXE}CLOCHER,CLOCHER,{float(b['x_m'])+math.cos(a)*27:.1f},{float(b['y_m'])+math.sin(a)*27:.1f},{float(b['z_m'])+37:.2f},{b['lacet_deg']},Cloches de la cathédrale")
     with REPERES.with_name('Batiments_VilleNeuve.csv').open(encoding='utf-8-sig') as f:
         for r in csv.DictReader(f):
             if r['usage'] not in ('BAR','SNACK'):

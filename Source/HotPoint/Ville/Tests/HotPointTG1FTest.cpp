@@ -10,6 +10,7 @@
 #include "Data/HotPointTablesLieux.h"
 #include "Pieges/HotPointPiege.h"
 #include "Ville/Banque/HotPointFaisceau.h"
+#include "Ville/Commerces/HotPointEmploye.h"
 #include "Ville/Commerces/HotPointVilleOutils.h"
 #include "Ville/Commerces/HotPointVilleTables.h"
 
@@ -74,6 +75,15 @@ bool FHotPointTG1FDonnees::RunTest(const FString&)
 	for (int32 I = 0; I < B.vigiles; ++I) { TestTrue(FString::Printf(TEXT("vigile %d : sa place"), I + 1), Place(FString::Printf(TEXT("GARDE_%d"), I + 3))); }
 	for (int32 I = 1; I <= B.faisceaux; ++I) { TestTrue(FString::Printf(TEXT("faisceau %d : sa place"), I), Place(FString::Printf(TEXT("FAISCEAU_%d"), I))); }
 	TestTrue(TEXT("plus de vigiles que la banque, et deux la nuit"), B.vigiles > Banque.vigiles && B.vigiles_nuit == 2);
+	// la nuit ils se retournent : dos au couloir au moins 8 s de suite, le temps de le traverser (10 m) et d'entrer le code (3 s)
+	float Dos = 0.f, PlusLong = 0.f;
+	for (float T = 0.f; T < B.vigile_ronde_s * 2.f; T += 0.05f)
+	{
+		Dos = FMath::Abs(FRotator::NormalizeAxis(AHotPointEmploye::LacetRonde(T, B.vigile_ronde_s))) > 70.f + 1.f ? Dos + 0.05f : 0.f;
+		PlusLong = FMath::Max(PlusLong, Dos);
+	}
+	TestTrue(FString::Printf(TEXT("vigile de nuit : le dos tourné %.1f s de suite"), PlusLong), PlusLong >= 8.f && PlusLong < B.vigile_ronde_s * 0.75f);
+	TestEqual(TEXT("la banque : vigiles immobiles, comme avant"), AHotPointEmploye::LacetRonde(7.0, Banque.vigile_ronde_s), 0.f);
 	TestTrue(TEXT("trois faisceaux, cinq caméras"), B.faisceaux == 3 && R.FilterByPredicate([](const FHotPointRepere& P) { return P.Nom.ToString().StartsWith(TEXT("CAMERA_")); }).Num() == 5);
 	TestTrue(TEXT("la banque n'a pas changé"), Banque.vigiles_nuit == 0 && Banque.postes_police == 2 && Banque.faisceaux == 0);
 	TestTrue(TEXT("une seule fois par partie (45 min)"), HotPointTablesLieux::Recharge(Lieu) >= 2700.f && B.recharge_s >= 2700.f);

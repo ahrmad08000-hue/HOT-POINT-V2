@@ -4,10 +4,14 @@ Saved/Claude/TG1/cathedrale/arbres_otes.json) ; 3. acteur : VN_Cathedrale, un co
 import json
 import math
 import os
+import sys
 
 import unreal as u
 
 RACINE = os.path.normpath(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
+sys.path.insert(0, os.path.join(RACINE, "Tools", "cathedrale"))
+from emprise import emprise  # noqa: E402
+
 S = os.path.join(RACINE, "Saved", "Claude", "TG1", "cathedrale")
 D = "/Game/VilleNeuve/Cathedrale"
 X, Y, Z, LACET = 175.0, -575.0, 26.3, 121.5
@@ -19,7 +23,7 @@ ACT = {a.get_actor_label(): a for a in GES.get_all_level_actors()}
 CHAUD, BOUGIE = (1.0, 0.89, 0.74), (1.0, 0.79, 0.55)
 
 # x, y, z (repère du lieu, m), candelas, portée m, couleur, ombre
-LAMPES = [(q, 0, E + 7.4, 150, 15, CHAUD, 0) for q in (18.5, 11.5, 4.5, -2.5)] + [(-12, 0, E + 8.6, 260, 20, CHAUD, 1), (-24, 0, E + 7.2, 170, 15, CHAUD, 0)]
+LAMPES = [(q, 0, E + 7.4, 150, 15, CHAUD, 0) for q in (18.5, 11.5, 4.5, -2.5)] + [(-12, 0, E + 8.6, 260, 20, CHAUD, 0), (-24, 0, E + 7.2, 170, 15, CHAUD, 0)]
 LAMPES += [(q, s * 9.2, E + 3.6, 40, 9, CHAUD, 0) for q in (18.4, 11.5, 4.6, -2.4, -24) for s in (1, -1)]
 LAMPES += [(-12, s * 14.5, E + 7.0, 110, 14, CHAUD, 0) for s in (1, -1)] + [(-39.0, 0, E + 3.6, 40, 9, CHAUD, 0), (-35.5, 6.8, E + 3.6, 34, 8, CHAUD, 0), (-35.5, -6.8, E + 3.6, 34, 8, CHAUD, 0)]
 LAMPES += [(27, 0, E + 4.4, 60, 10, CHAUD, 0), (26, 0, E + 14.5, 90, 13, CHAUD, 0)] + [(27, s * 12, z, 34, 8.5, CHAUD, 0) for s in (1, -1) for z in (E + 3.0, E + 12.5, E + 23, E + 33.5)]
@@ -59,10 +63,6 @@ def volume():
     o.set_editor_property("enable_recompute_tangents", False)
     A.copy_mesh_to_static_mesh(dm, sm, o, u.GeometryScriptMeshWriteLOD())
     u.EditorAssetLibrary.save_loaded_asset(sm, False)
-
-
-def emprise(a, b):
-    return (-57 < a < 82 and -37 < b < 36) or (30 < a < 110 and -36 < b < -8) or (80 < a < 142 and abs(b) < 10) or (98 < a < 126 and -34 < b < 6)
 
 
 def arbres():
