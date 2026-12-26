@@ -148,6 +148,8 @@ bool FHotPointCielEclairage::RunTest(const FString& Parameters)
 	TestTrue(TEXT("matière de ciel (Is Sky)"), Eclaire->bIsSky);
 	TestTrue(TEXT("opaque"), Eclaire->GetBlendMode() == BLEND_Opaque);
 	TestTrue(TEXT("sans éclairage"), Eclaire->GetShadingModels().IsUnlit());
+	float Neutre = 0.f;
+	TestTrue(TEXT("réglage Neutre (sinon la route bleuit)"), Eclaire->GetScalarParameterValue(FName(TEXT("Neutre")), Neutre));
 	for (const TCHAR* Nom : { TEXT("Naturel"), TEXT("Presence"), TEXT("Bleu"), TEXT("Transmission"), TEXT("Decalage") })
 	{
 		float A = 0.f, B = 0.f;

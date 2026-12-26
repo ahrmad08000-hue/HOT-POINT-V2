@@ -13,6 +13,7 @@
 | `AUDIT-joueur-etat-1511.md` | état des 65 paramètres au 15/11 | référence |
 | `TM5-ville-neuve-carte-unique.md` | la Ville Neuve seule carte ; ancienne ville retirée (06/12) | faite ; quarantaine en attente du GO |
 | `TG2-arbres-objets.md` | arbres, plantes, mobilier de rue et objets, refaits pièce par pièce d'après ses images | arbres et mobilier faits le 26/12 ; suite : butin, herbe |
+| `TG3-rendu-aaa.md` | rendu : lumière du ciel, ombres, reflets, image finale, relief des matières | fait le 26/12 ; attend l'avis du créateur |
 | `UI1-menu-qg.md` | titre, QG, marché, garage : images, 3D, mouvement, sons | fait le 26/12 ; attend la note du créateur |
 | `T13-T15-competences-planque.md` | compétences, planque, commissariat, blanchiment | faits le 26/12 ; prix et vitesse de progression à régler sur de vraies parties |
 | `TG1F-cathedrale.md` | la cathédrale de la colline : monument entièrement visitable et grand coup | **fini le 26/12** ; avis du créateur bienvenu |

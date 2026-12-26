@@ -105,6 +105,9 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<int32> NuagesMin(TEXT("HotPoint.Lumiere.NuagesMin"), 2, TEXT("Cran de nuages minimum de Good SKY"));
 	// TG3 (26/12) : le ciel que l'on voit éclaire la ville et se reflète (image HDR capturée en direct) ; dosages de l'image finale
 	static TAutoConsoleVariable<int32> CielImage(TEXT("HotPoint.Lumiere.CielImage"), 1, TEXT("1 : le ciel peint éclaire la ville et s'y reflète ; 0 : celui du pack, caché derrière"));
+	// le bleu peint est bien plus vif qu'un vrai ciel : tel quel, il bleuit la route (photos du 26/12, 19 h)
+	static TAutoConsoleVariable<float> CielImageNeutre(TEXT("HotPoint.Lumiere.CielImageNeutre"), 0.8f, TEXT("Lumière du ciel peint en plein jour : 0 = son bleu vif, 1 = grise"));
+	static TAutoConsoleVariable<float> CielImageNuit(TEXT("HotPoint.Lumiere.CielImageNuit"), 5.f, TEXT("La nuit, force de la lumière du ciel peint (il est bien plus sombre que l'ancien ciel)"));
 	static TAutoConsoleVariable<float> Contact(TEXT("HotPoint.Lumiere.Contact"), 12.f, TEXT("Ombres de contact du soleil : longueur en cm (0 : aucune)"));
 	static TAutoConsoleVariable<float> ContactForce(TEXT("HotPoint.Lumiere.ContactForce"), 0.65f, TEXT("Ombres de contact : force, 0 à 1"));
 	static TAutoConsoleVariable<float> Flou(TEXT("HotPoint.Lumiere.Flou"), 0.25f, TEXT("Flou de mouvement à pied, vue de dos (la voiture et l'arme ont leur propre réglage)"));
@@ -284,6 +287,7 @@ AHotPointCiel::AHotPointCiel()
 	VouteEclairage->SetupAttachment(VouteNuages);
 	VouteEclairage->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	VouteEclairage->SetCastShadow(false);
+	VouteEclairage->SetRelativeScale3D(FVector(1.02f));      // derrière la voûte transparente
 	VouteEclairage->SetAffectDynamicIndirectLighting(false);
 	VouteEclairage->SetAffectDistanceFieldLighting(false);
 	VouteEclairage->bRenderInMainPass = false;
@@ -810,7 +814,10 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		if (USkyLightComponent* S = LumiereCiel->FindComponentByClass<USkyLightComponent>())
 		{
 			const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
-			S->SetIntensity(FMath::Lerp(CielNuit * (bDoree ? FMath::Clamp(HotPointLumiere::NuitClarte.GetValueOnGameThread(), 0.f, 4.f) : 1.f), bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
+			const bool bImage = VouteEclairage && VouteEclairage->GetVisibleFlag();
+			const float NuitImage = bImage ? FMath::Clamp(HotPointLumiere::CielImageNuit.GetValueOnGameThread(), 0.f, 30.f) : 1.f;
+			const float Couvert = bImage ? 1.f + 0.4f * FMath::Clamp(M.Gris, 0.f, 1.f) : 1.f;     // sans soleil, les nuages éclairent seuls
+			S->SetIntensity(FMath::Lerp(CielNuit * NuitImage * (bDoree ? FMath::Clamp(HotPointLumiere::NuitClarte.GetValueOnGameThread(), 0.f, 4.f) : 1.f), bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * Couvert * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
 			// ombres colorées (8 images) : la lumière du ciel, seule à éclairer les ombres, tire vers le violet
 			// (couleur en FColor, 0 à 1 : LightComponentBase.h l.44 ; l'intensité plus forte compense le bleu-violet sous 1)
 			const float V = FMath::Clamp(HotPointLumiere::CielViolet.GetValueOnGameThread(), 0.f, 0.5f);
@@ -1337,6 +1344,13 @@ void AHotPointCiel::EclairerParLeCiel(bool bActif)
 	{
 		VouteEclairage->SetVisibility(bActif);
 	}
+	// la nuit, le dôme du pack est caché : sans aucun ciel dans l'image, l'éditeur écrit un avertissement dessus. Le nôtre prend sa
+	// place, derrière la voûte peinte, qui le couvre à 98 %
+	const bool bDansImage = bActif && (!GoodSky || GoodSky->IsHidden());
+	if (VouteEclairage && VouteEclairage->bRenderInMainPass != bDansImage)
+	{
+		VouteEclairage->SetRenderInMainPass(bDansImage);
+	}
 	// un seul ciel dans la lumière : celui du pack sort de la capture tant que le nôtre y est
 	if (GoodSky && bGoodSkyEclaire == bActif)
 	{
@@ -1397,6 +1411,12 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	const FTeintes Couvert = { FLinearColor(0.40f, 0.44f, 0.50f), FLinearColor(0.20f, 0.23f, 0.29f) };
 	const float Haut = FMath::SmoothStep(2.f, 30.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
 	const float Gris = FMath::Clamp(M.Gris, 0.f, 1.f);
+	if (CielEclairage)
+	{
+		// seul le bleu du beau temps est trop vif ; la nuit et la pluie ont déjà des teintes justes (sinon : route brune, briques orange)
+		const float Neutre = FMath::Clamp(HotPointLumiere::CielImageNeutre.GetValueOnGameThread(), 0.f, 1.f);
+		CielEclairage->SetScalarParameterValue(TEXT("Neutre"), Neutre * Jour * (1.f - Gris));
+	}
 	// La brume laisse deviner la lumiere du couchant derriere les nuages.
 	auto Meler = [&](const FLinearColor& P, const FLinearColor& R, const FLinearColor& N, const FLinearColor& G)
 	{
