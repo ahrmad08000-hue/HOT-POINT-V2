@@ -203,7 +203,7 @@ def A_carte(sc):
 
 def _sol_ao():
     me = bpy.data.meshes.new("_sol")
-    me.from_pydata([(-9, -9, -0.002), (9, -9, -0.002), (9, 9, -0.002), (-9, 9, -0.002)], [], [(0, 1, 2, 3)])
+    me.from_pydata([(-19, -19, -0.002), (19, -19, -0.002), (19, 19, -0.002), (-19, 19, -0.002)], [], [(0, 1, 2, 3)])
     return me
 
 
@@ -307,7 +307,7 @@ def fleurs(o, z, r, graine=4, lavande=True, geranium=True, lierre=True):
         for b in B:
             c = np.array((r * 0.92 * math.cos(b), r * 0.92 * math.sin(b), z + r * rng.uniform(0.22, 0.52)))
             t = [lin("#8E1F1C"), lin("#D9342B"), lin("#F0573F"), lin("#FF8A6A")]
-            a.touffe(c, (0.062, 0.062, 0.050), 26, 0.046, A.OVALE, t, c - (0, 0, 0.1), 0.18, bas_z=-0.4, coeur=0.7, large=1.6, tombe=0.1)
+            a.touffe(c, (0.062, 0.062, 0.050), 26, 0.046, A.OVALE, t, c - (0, 0, 0.1), 0.18, bas_z=-0.4, coeur=0.7, large=1.6, tombe=0.1, dedans=0)
     if lavande:
         n = 46
         b = rng.uniform(0, 2 * PI, n)
@@ -825,7 +825,62 @@ def garde_corps(nom="Garde_Corps", L=2.0, h=0.98):
     return o
 
 
-OBJETS = {"Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
+def rond(nom, R=6.0, massifs=True):
+    """Le sol d'une fontaine : dalles en cercles, bordure, et (grand modèle) quatre massifs fleuris entre les allées."""
+    o = Objet(nom, 29)
+    rng = o.rng
+    p = dict(rug=0.8)
+
+    def bloc(r0, r1, a0, a1, z0, z1, col, biseau=0.012):
+        n = max(3, int((a1 - a0) * r1 / 0.35) + 2)
+        a = np.linspace(a0, a1, n)
+        prof = [(r1, z0), (r1, z1 - biseau), (r1 - biseau, z1), (r0 + biseau, z1), (r0, z1 - biseau), (r0, z0)]
+        v = np.concatenate([np.stack([r * np.cos(a), r * np.sin(a), np.full(n, z)], 1) for r, z in prof])
+        m = len(prof)
+        f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(m - 1) for j in range(n - 1)]
+        f += [tuple(i * n for i in range(m)), tuple(i * n + n - 1 for i in range(m - 1, -1, -1))]
+        o.ajouter(v, f, col, **p)
+    rayons = np.arange(1.9, R - 0.25, 0.62)
+    for k, r in enumerate(rayons):
+        r1 = min(r + 0.62, R - 0.28)
+        nb = int(2 * PI * r1 / 0.95)
+        for i in range(nb):
+            a0, d = 2 * PI * (i + 0.5 * (k % 2)) / nb, 2 * PI / nb
+            j = 0.011 / r1
+            t = lin(["#D9C39C", "#E3D0AB", "#CDB58D", "#D6BFA0", "#C9B49A"][int(rng.integers(5))]) * rng.uniform(0.92, 1.05)
+            bloc(r + 0.011, r1 - 0.011, a0 + j, a0 + d - j, -0.30, 0.035 + 0.006 * rng.random(), t)
+    nb = int(2 * PI * R / 1.1)
+    for i in range(nb):
+        a0, d = 2 * PI * i / nb, 2 * PI / nb
+        bloc(R - 0.27, R, a0 + 0.002, a0 + d - 0.002, -0.30, 0.11, PIERRE * rng.uniform(0.92, 1.05), 0.02)
+    if not massifs:
+        return o
+    for q in range(4):
+        m0, m1 = q * PI / 2 + 0.24, (q + 1) * PI / 2 - 0.24
+        ri, re = R + 0.02, R + 1.35
+        nb = 7
+        for i in range(nb):
+            a0, d = m0 + (m1 - m0) * i / nb, (m1 - m0) / nb
+            bloc(re - 0.16, re, a0 + 0.002, a0 + d - 0.002, -0.30, 0.30, PIERRE * rng.uniform(0.92, 1.05), 0.02)
+            bloc(ri, ri + 0.16, a0 + 0.002, a0 + d - 0.002, -0.30, 0.30, PIERRE * rng.uniform(0.92, 1.05), 0.02)
+        for a in (m0, m1):
+            o.boite(((ri + re) / 2 * math.cos(a), (ri + re) / 2 * math.sin(a), 0.0), (re - ri, 0.16, 0.62), PIERRE, biseau=0.02, rot=pivot(a), **p)
+        bloc(ri + 0.1, re - 0.1, m0, m1, -0.2, 0.24, lin("#4A3526"), 0.01)
+        ab = A.Arbre("m", 40 + q)                              # le massif : hortensias, lavande, géraniums
+        for i in range(8):
+            a = m0 + (m1 - m0) * (i + 0.5) / 8
+            c = np.array(((ri + re) / 2 * math.cos(a), (ri + re) / 2 * math.sin(a), 0.33))
+            ab.touffe(c, (0.52, 0.52, 0.30), 95, 0.17, A.OVALE, A.T_BUISSON, c - (0, 0, 0.3), 0.7, bas_z=-0.25, coeur=0.8, large=1.2)
+            fleur = [("#7A2F86", "#B65AC0", "#E59BE0", "#FFD3F5"), ("#8E1F1C", "#D9342B", "#F0573F", "#FF8A6A"), ("#3E3C9E", "#6A6AD6", "#9AA2F0", "#D9E0FF"), ("#B0641A", "#F0A02E", "#FFCB55", "#FFE99A")][(i + q) % 4]
+            for _ in range(7):
+                u, w = ab.rng.uniform(0, 2 * PI), 0.36 * math.sqrt(ab.rng.random())
+                b = c + (w * math.cos(u), w * math.sin(u), 0.27 + 0.05 * ab.rng.random() - 0.25 * w * w)
+                ab.touffe(b, (0.105, 0.105, 0.085), 30, 0.062, A.OVALE, tuple(lin(x) for x in fleur), b - (0, 0, 0.1), 0.2, bas_z=-0.3, coeur=0.75, large=1.6, tombe=0.05, dedans=0)
+        o.feuillage(ab)
+    return o
+
+
+OBJETS = {"Rond_Fleuri": lambda n: rond(n), "Rond_Petit": lambda n: rond(n, 4.0, False), "Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
           "Boite_Lettres": boite_lettres, "Range_Velo": range_velo, "Terrasse": terrasse, "Terrasse_Rouge": lambda n: terrasse(n, lin("#D2573F")), "Colonne_Affiches": colonne,
           "Kiosque": kiosque, "Abribus": abribus, "Fontaine": fontaine, "Potelet": potelet}
 

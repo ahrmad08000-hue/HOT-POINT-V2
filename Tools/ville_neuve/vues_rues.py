@@ -15,6 +15,11 @@ AILLEURS = (("84_centre_haut", (-560.0, -520.0, 120.0), (-330.0, -330.0, 0.0)), 
             ("86_vieille_ville_haut", (-120.0, -560.0, 130.0), (60.0, -330.0, 0.0)), ("87_port_haut", (-820.0, 250.0, 140.0), (-560.0, 480.0, 0.0)))
 
 
+PLACES = (("C0_place_centre", (-416.0, -279.0), (-430.0, -291.0), 1.9), ("C1_place_centre_ouest", (-490.0, -430.0), (-502.0, -443.0), 1.9),
+          ("C2_place_halles", (-60.0, -37.0), (-72.0, -51.0), 1.9), ("C3_place_port", (-333.0, 380.0), (-345.0, 394.0), 1.9),
+          ("C4_colonne", (-441.5, -308.0), (-438.0, -316.0), 1.7), ("C5_quai_garde_corps", (-338.2 + 9.0, -39.8 + 9.0), (-338.2, -39.8), 0.9))
+
+
 def _au(t, part):
     but, fait = t.longueur * part, 0.0
     for a, b in zip(t.points, t.points[1:]):
@@ -41,6 +46,9 @@ def vues(plan, vise):
         c = t.type.largeur * 0.12
         p = (p[0] - (q[1] - p[1]) / n * c, p[1] + (q[0] - p[0]) / n * c)      # x = nord, y = est : la droite de la marche
         sortie.append((nom,) + vise(sol(p, 1.7), sol(q, 2.4)))
+    # TG2 (26/12) : les places et leur mobilier (Tools/nature/poser_mobilier.py)
+    for nom, p, q, h in PLACES:
+        sortie.append((nom,) + vise(sol(p, 1.7), sol(q, h)))
     return sortie + [(n,) + vise(a, b) for n, a, b in AILLEURS] + cathedrale(vise)
 
 

@@ -164,8 +164,13 @@ class Arbre:
         col = couleur * (0.75 + 0.45 * np.clip(v[:, 2:], 0, 1))
         self.feuilles.append((s, f, v, col, np.zeros((len(v), 2))))
 
-    def touffe(self, c, r, nb, taille, forme, tons, centre, rayon, tombe=0.55, bas_z=-0.72, large=1.0, dresse=0.0, coeur=0.72, trous=0.0):
-        """Une touffe : des feuilles en tuiles sur un ellipsoïde irrégulier, plus claires dessus et au soleil, sombres dessous."""
+    def touffe(self, c, r, nb, taille, forme, tons, centre, rayon, tombe=0.55, bas_z=-0.72, large=1.0, dresse=0.0, coeur=0.72, trous=0.0, dedans=0.42):
+        """Une touffe : des feuilles en tuiles sur un ellipsoïde irrégulier, plus claires dessus et au soleil, sombres dessous.
+        `dedans` : une deuxième couche de feuilles, plus sombre, sous la première : de près, on ne voit jamais le cœur lisse."""
+        if dedans:
+            nuit = tuple(x * k for x, k in zip(tons, (0.55, 0.50, 0.42, 0.40)))
+            self.touffe(c, np.asarray(r, float) * 0.80, max(8, int(nb * dedans)), taille * 1.15, forme, nuit, centre, rayon, tombe * 0.6, bas_z - 0.12, large, dresse, 0, 0.0, 0)
+            coeur *= 0.82
         rng, c, r = self.rng, np.asarray(c, float), np.asarray(r, float)
         k = np.arange(nb)
         z = 1 - (k + 0.5) / nb * (1 - bas_z)
@@ -535,14 +540,14 @@ def palmier(nom, graine, h=8.5, penche=0.5, nb=34, longue=3.1):
 def buisson(nom, graine, r=0.75, fleurs=None):
     a = Arbre(nom, graine)
     rng = a.rng
-    c = np.array((0, 0, r * 0.5))
-    tt = [(np.array((0.0, 0.0, r * 0.62)), r * 0.72)]
+    c = np.array((0, 0, r * 0.36))
+    tt = [(np.array((0.0, 0.0, r * 0.46)), r * 0.72)]
     for k in range(6):
         b = k * 2.39996 + rng.uniform(-0.3, 0.3)
         d = r * rng.uniform(0.45, 0.72)
-        tt.append((np.array((d * math.cos(b), d * math.sin(b), r * rng.uniform(0.28, 0.50))), r * rng.uniform(0.42, 0.58)))
+        tt.append((np.array((d * math.cos(b), d * math.sin(b), r * rng.uniform(0.12, 0.34))), r * rng.uniform(0.42, 0.58)))
     for p, s in tt:
-        a.touffe(p, (s, s, s * 0.88), int(520 * s * s) + 40, 0.155, OVALE, T_BUISSON, c - HAUT * 0.3, r * 1.5, bas_z=-0.55, large=1.2)
+        a.touffe(p, (s, s, s * 0.88), int(520 * s * s) + 40, 0.155, OVALE, T_BUISSON, c - HAUT * 0.3, r * 1.5, bas_z=-0.75, large=1.2)
     return a
 
 

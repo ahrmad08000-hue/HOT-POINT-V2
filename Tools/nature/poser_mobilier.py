@@ -152,19 +152,38 @@ for l in csv.DictReader(open(os.path.join(RACINE, "Data", "VilleNeuve", "Places.
     grille = [(x, y) for x in range(int(min(xs)), int(max(xs)), 150) for y in range(int(min(ys)), int(max(ys)), 150)]
     grille.sort(key=lambda p: math.dist(p, (cx, cy)))
     rng = random.Random(l["Name"])
-    for nom, rayon, combien, ecart in (("Fontaine", 215, 1, 0), ("Kiosque", 195, 1, 900), ("Colonne_Affiches", 75, 2, 1100), ("Boite_Lettres", 30, 1, 700), ("Jardiniere", 55, 4, 520)):
+    for nom, rayon, combien, ecart in (("Fontaine", 215, 1, 0), ("Kiosque", 195, 1, 1150), ("Colonne_Affiches", 75, 2, 1100), ("Boite_Lettres", 30, 1, 700), ("Jardiniere", 55, 4, 520)):
         faits = 0
         for p in grille:
             if faits >= combien:
                 break
             if ecart and math.dist(p, (cx, cy)) < ecart:
                 continue
-            z = libre(p, rayon, poly)
-            if z is None:
-                continue
+            sous = None
+            if nom == "Fontaine":                               # le grand rond fleuri si la place le permet, sinon le petit, sinon rien dessous
+                for sous, r in (("Rond_Fleuri", 740), ("Rond_Petit", 405), (None, 215)):
+                    essais = [q for q in grille if math.dist(q, (cx, cy)) < (1500 if r > 700 else 900)] if r > 215 else [p]
+                    trouve = next(((q, h) for q in essais for h in [libre(q, r, poly, 60)] if h is not None), None)
+                    if trouve:
+                        p, z = trouve
+                        break
+                else:
+                    continue
+            else:
+                z = libre(p, rayon, poly)
+                if z is None:
+                    continue
             lacet = math.degrees(math.atan2(cy - p[1], cx - p[0])) - 90 if nom != "Fontaine" else rng.uniform(0, 90)     # la face vers le centre
             poses.setdefault(nom, []).append(T(V(p[0], p[1], z), R(roll=0, pitch=0, yaw=lacet), V(1, 1, 1)))
             points.append(p)
+            if sous:
+                poses.setdefault(sous, []).append(T(V(p[0], p[1], z), R(roll=0, pitch=0, yaw=45.0), V(1, 1, 1)))
+                R0 = 480 if sous == "Rond_Fleuri" else 330
+                for k in range(4):                             # quatre bancs face à l'eau
+                    a = k * math.pi / 2
+                    poses.setdefault("Banc", []).append(T(V(p[0] + R0 * math.cos(a), p[1] + R0 * math.sin(a), z + 4), R(roll=0, pitch=0, yaw=math.degrees(a) + 90), V(1, 1, 1)))
+                rr = 760 if sous == "Rond_Fleuri" else 420
+                points += [(p[0] + rr * math.cos(k * math.pi / 8), p[1] + rr * math.sin(k * math.pi / 8)) for k in range(16)]
             faits += 1
             if ecart:                                           # les suivants ailleurs sur la place, pas en tas
                 grille.sort(key=lambda q: -min(math.dist(q, w) for w in points[-6:]) if math.dist(q, (cx, cy)) < 2600 else 1e9)
