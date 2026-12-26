@@ -6,9 +6,9 @@ import math
 import unreal as u
 
 E = 5.4
-OR = (1.0, 0.68, 0.38)
+OR = (1.0, 0.80, 0.60)
 # pied (x, y, z), visé (x, y, z) dans le repère du lieu (m) ; candelas ; demi-angle (degrés) ; portée (m)
-FORCE = 0.42                              # regardé de la ville et du parvis : la pierre garde son dessin
+FORCE = 0.20                              # regardé de la ville et du parvis : la pierre garde son dessin
 FEUX = [((42.0, b, E + 0.4), (33.0, b * 0.95, E + 24), 5200, 34, 62) for b in (-13.5, 0.0, 13.5)]
 FEUX += [((27.0, s * 25.0, E + 0.4), (27.0, s * 17.0, E + 26), 4600, 32, 60) for s in (1, -1)]
 FEUX += [((7.0, s * 20.5, E + 0.4), (7.0, s * 13.0, E + 15), 2200, 40, 34) for s in (1, -1)]
