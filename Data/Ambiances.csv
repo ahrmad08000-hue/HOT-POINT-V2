@@ -45,5 +45,5 @@ INT_PLUIE_METAL,LIT,A_Lit_Pluie_Toit_Metal,-4,,*,1,PLUIE,DEDANS,TOIT_METAL,,,,,,
 INT_PLUIE_BOIS,LIT,A_Lit_Pluie_Toit_Bois,-6,,*,1,PLUIE,DEDANS,TOIT_BOIS,,,,,,,,,0,1,pluie sur les tuiles
 INT_PLUIE_BETON,LIT,A_Lit_Pluie_Proche,-18,,*,1,PLUIE,DEDANS,TOIT_BETON,,,,,,,,1500,0,1,pluie contre les fenêtres
 TONNERRE,TONNERRE,A_Ponc_Tonnerre_*,-2,,*,1,,PARTOUT,,,,,,,0.9,1.1,,0,3,un coup après chaque éclair vu
-CLOCHE,CLOCHE,A_Ponc_Cloche,-3,,7-21,0,,DEHORS,,REPERE:CLOCHER,40,1100,,,0.997,1.003,,0,1,la basilique sonne les heures
+CLOCHE,CLOCHE,A_Ponc_Cloche,-3,,7-21,0,,DEHORS,,REPERE:CLOCHER,40,1100,,,0.997,1.003,,0,1,la cathédrale sonne les heures
 POINT_VITRINE_CAFE,POINT,A_Lit_Galerie,-16,,8-21.5,0.5,,DEHORS,,REPERE:VITRINE_CAFE,2,12,,,,,1750,1,1,clients derrière la vitre du café le plus proche

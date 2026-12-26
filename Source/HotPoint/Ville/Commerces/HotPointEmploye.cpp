@@ -93,6 +93,7 @@ void AHotPointEmploye::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AHotPointEmploye, Sortie);
 	DOREPLIFETIME(AHotPointEmploye, Etat);
 	DOREPLIFETIME(AHotPointEmploye, DebutEtatS);
+	DOREPLIFETIME(AHotPointEmploye, RondeS);
 	DOREPLIFETIME(AHotPointEmploye, Cible);
 	DOREPLIFETIME(AHotPointEmploye, LieuMort);
 }
@@ -183,6 +184,31 @@ void AHotPointEmploye::ServeurChangerEtat(EHotPointEtatEmploye Nouveau, AActor* 
 	AppliquerEtat();
 }
 
+void AHotPointEmploye::ServeurRonde(float InRondeS)
+{
+	if (!HasAuthority() || FMath::IsNearlyEqual(RondeS, InRondeS))
+	{
+		return;
+	}
+	FlushNetDormancy();
+	RondeS = InRondeS;
+	AppliquerEtat();
+}
+
+float AHotPointEmploye::LacetRonde(double TempsS, float RondeS)
+{
+	if (RondeS <= 0.f)
+	{
+		return 0.f;
+	}
+	// la moitié du temps devant, l'autre derrière ; il se retourne en DemiTourS à la fin de chaque moitié
+	const float DemiTourS = FMath::Min(1.6f, RondeS * 0.25f);
+	const float T = static_cast<float>(FMath::Fmod(TempsS, static_cast<double>(RondeS)));
+	const float Moitie = RondeS * 0.5f;
+	const float Fini = FMath::SmoothStep(Moitie - DemiTourS, Moitie, FMath::Fmod(T, Moitie));
+	return T < Moitie ? 180.f * Fini : 180.f + 180.f * Fini;
+}
+
 void AHotPointEmploye::OnRep_Etat()
 {
 	AppliquerEtat();
@@ -229,7 +255,7 @@ void AHotPointEmploye::AppliquerEtat()
 
 	// en mouvement (fuite, frappe), chaque machine suit le trajet image par image
 	const bool bBouge = Etat == EHotPointEtatEmploye::Fuite || Etat == EHotPointEtatEmploye::Frappe || EclairRestantS > 0.f
-		|| Etat == EHotPointEtatEmploye::Riposte || Etat == EHotPointEtatEmploye::MainsLevees;
+		|| Etat == EHotPointEtatEmploye::Riposte || Etat == EHotPointEtatEmploye::MainsLevees || (Etat == EHotPointEtatEmploye::AuPoste && RondeS > 0.f);
 	SetActorTickEnabled(bBouge);
 	JouerGeste(NomGeste());
 }
@@ -295,6 +321,10 @@ FVector AHotPointEmploye::PositionVoulue(float& LacetOut) const
 		if (Vise && (Etat == EHotPointEtatEmploye::MainsLevees || Etat == EHotPointEtatEmploye::Riposte || Etat == EHotPointEtatEmploye::Remplit))
 		{
 			FaceA(Base, Vise->GetActorLocation());
+		}
+		else if (Etat == EHotPointEtatEmploye::AuPoste)
+		{
+			LacetOut += LacetRonde(Maintenant, RondeS);
 		}
 		return Base;
 	}

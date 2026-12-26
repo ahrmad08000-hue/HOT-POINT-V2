@@ -102,6 +102,11 @@ public:
 	bool EstPresent() const;
 	const FTransform& GetPoste() const { return Poste; }
 
+	/** Serveur : à son poste il regarde devant lui, puis derrière, en InRondeS secondes l'aller-retour (0 : immobile). TG1F, vigiles de nuit */
+	void ServeurRonde(float InRondeS);
+	/** De combien il est tourné (degrés, 0 devant, 180 derrière) à cette heure du serveur : la même sur toutes les machines */
+	static float LacetRonde(double TempsS, float RondeS);
+
 	/** Ses yeux (1,60 m) et la direction où il regarde */
 	FVector Oeil() const;
 	FVector DirectionRegard() const;
@@ -185,6 +190,9 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Etat)
 	double DebutEtatS = 0.0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Etat)
+	float RondeS = 0.f;
 
 	UPROPERTY(Replicated)
 	TObjectPtr<AActor> Cible;

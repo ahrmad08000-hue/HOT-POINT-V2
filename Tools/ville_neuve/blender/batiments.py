@@ -1315,25 +1315,15 @@ def monuments(bat, plan):
     """13/11 soir (créateur : « Plan de nouvelle ville oui on reconstruit tout ») : volumes simples des repères vus de partout, en
     attendant les pièces de S19 (s9-carte-pour-s19-monuments-1311.md) : la basilique au sommet de la colline (nef, deux tours de
     façade tournées vers la ville, dôme doré) et l'Arc au milieu de la place de l'Arc (deux piles, une arche, l'avenue passe
-    autour). Les grues du port existent déjà (grues)."""
+    autour). Les grues du port existent déjà (grues).
+    26/12 (TG1F) : plus de volume sur la colline : la cathédrale (Tools/cathedrale) y est posée ; il n'en reste ici que le repère."""
     # basilique : la façade regarde le centre de la ville
     c = BASILIQUE
     d = (-300.0 - c[0], 200.0 - c[1])
     n_ = math.hypot(*d)
     u = (d[0] / n_, d[1] / n_)
-    v = (-u[1], u[0])
-    z = plan.relief.hauteur(c) - 1.0
-    _boite(bat, _rect_axe(c, u, 60.0, 24.0), z, z + 23.0, "VN_Pierre_Monument")
-    _boite(bat, _rect_axe(c, u, 61.0, 25.0), z + 23.0, z + 25.0, "VN_Toit_Monument")
-    for s in (-1, 1):
-        t = (c[0] + u[0] * 26.0 + v[0] * s * 9.5, c[1] + u[1] * 26.0 + v[1] * s * 9.5)
-        _boite(bat, _rect_axe(t, u, 10.0, 10.0), z, z + 42.0, "VN_Pierre_Monument")
-        _boite(bat, _rect_axe(t, u, 6.0, 6.0), z + 42.0, z + 48.0, "VN_Or_Monument")
-    dome = (c[0] - u[0] * 6.0, c[1] - u[1] * 6.0)
-    _boite(bat, _rect_axe(dome, u, 16.0, 16.0), z + 25.0, z + 33.0, "VN_Pierre_Monument")
-    _boite(bat, _rect_axe(dome, u, 11.0, 11.0), z + 33.0, z + 39.0, "VN_Or_Monument")
     DERNIER.setdefault("reperes", []).append(("BASILIQUE", "MONUMENT", c[0], c[1], plan.relief.hauteur(c), math.degrees(math.atan2(u[1], u[0])),
-                                              "basilique de la colline (décor ; trésor plus tard, S13)"))
+                                              "cathédrale de la colline (CATHEDRALE_1 : grand coup, TG1F)"))
     # Arc : l'avenue de l'Arc va vers l'est (+y) ; l'arche s'ouvre dans l'axe de l'avenue
     c = ARC
     u = (0.0, 1.0)
@@ -1344,7 +1334,7 @@ def monuments(bat, plan):
     _boite(bat, _rect_axe(c, u, 12.0, 22.0), z + 18.0, z + 25.0, "VN_Pierre_Monument")
     _boite(bat, _rect_axe(c, u, 13.0, 23.0), z + 25.0, z + 26.0, "VN_Toit_Monument")
     DERNIER.setdefault("reperes", []).append(("ARC", "MONUMENT", c[0], c[1], z, 90.0, "l'Arc de la place de l'Arc (décor)"))
-    return 2
+    return 1
 
 
 RUE_TEMOIN = "VIEILLE_VILLE_004"     # consigne §22 : les maisons de pierre de S19 (Tools/facades/rue_carte.py) y remplacent nos boîtes

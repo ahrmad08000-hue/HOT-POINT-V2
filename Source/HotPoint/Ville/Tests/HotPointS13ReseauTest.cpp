@@ -1415,6 +1415,9 @@ static FHotPointS13Etape S13Cathedrale()
 			for (const AHotPointEmploye* V : B->GetVigiles()) { Presents += V && V->EstPresent() ? 1 : 0; }
 			E.Verifier(B->GetVigiles().Num() == 6 && Presents == 2, FString::Printf(TEXT("2 h : 2 vigiles sur 6 restent (%d)"), Presents));
 			E.Verifier(B->GetCameras().Num() == 5, TEXT("cinq caméras"));
+			const AHotPointEmploye* VC = E.CopieC(B->GetVigiles()[0].Get(), 60.0);
+			const float Ecart = VC ? FMath::Abs(FRotator::NormalizeAxis(VC->GetActorRotation().Yaw - B->GetVigiles()[0]->GetActorRotation().Yaw)) : 999.f;
+			E.Verifier(B->GetVigiles()[0]->IsActorTickEnabled() && VC && VC->IsActorTickEnabled() && Ecart < 40.f, FString::Printf(TEXT("le vigile de nuit se retourne, pareil chez l'invité (écart %.0f degrés)"), Ecart));
 			// la suite juge les seuls faisceaux : plus personne pour voir
 			for (AHotPointEmploye* V : B->GetVigiles()) { if (V) { V->Destroy(); } }
 			// policier : un voleur filmé ici donnerait l'alarme avant le faisceau (une seule par visite)

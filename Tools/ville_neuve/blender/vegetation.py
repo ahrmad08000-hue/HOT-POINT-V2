@@ -16,10 +16,12 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "cathedrale"))
 import bpy  # noqa: E402
 import commun as C  # noqa: E402
 import numpy as np  # noqa: E402
 
+import emprise as cathedrale  # noqa: E402
 import formes as F  # noqa: E402
 import plan as P  # noqa: E402
 import sol as S  # noqa: E402
@@ -102,6 +104,8 @@ class Interdits:
                 if abs(u) < bx.longueur / 2 + self.marge and abs(v) < bx.profondeur / 2 + self.marge:
                     ok[i] = False
                     break
+            if ok[i] and cathedrale.couvre(x, y):
+                ok[i] = False                       # 26/12 : l'église de la colline, son parvis et son chemin (TG1F)
             if ok[i] and self.loc.sur_chaussee((x, y)):
                 ok[i] = False                       # dans l'arrondi d'un carrefour, sur un tablier : jamais sur une chaussée
         return ok

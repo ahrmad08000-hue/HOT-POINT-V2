@@ -46,12 +46,16 @@ bool HotPointActeur::Voit(const APawn* Acteur, const AActor* Chose, bool bLarge)
 	// (prise debout et droite : ses bornes grossissent de 40 % quand le corps tourne et avalaient une cloison entre deux personnes)
 	const UCapsuleComponent* Capsule = Corps ? Corps->GetCapsuleComponent() : nullptr;
 	const float R = Capsule ? Capsule->GetScaledCapsuleRadius() : 0.f;
-	const FBox B = Capsule ? FBox::BuildAABB(Capsule->GetComponentLocation(), FVector(R, R, Capsule->GetScaledCapsuleHalfHeight())) : Boite(Chose);
+	// 26/12 : une chose tournée se mesure dans son propre repère ; droite, sa boîte grossissait de 40 % et sortait du mur contre lequel elle est
+	// posée (le secrétaire de la cathédrale se crochetait du dehors)
+	const FTransform Repere = Capsule || !Chose ? FTransform::Identity : FTransform(Chose->GetActorRotation(), Chose->GetActorLocation());
+	const FBox B = Capsule ? FBox::BuildAABB(Capsule->GetComponentLocation(), FVector(R, R, Capsule->GetScaledCapsuleHalfHeight())) : Boite(Chose, Repere);
 	const double Marge = Capsule ? 0.0 : 12.0;
 	if (!Monde || !B.IsValid) { return false; }
 	const FVector Oeil = Acteur->GetPawnViewLocation();
-	const FVector Centre = B.GetCenter();
-	const FVector Points[] = { B.GetClosestPointTo(Oeil), Centre, FVector(Centre.X, Centre.Y, B.Max.Z - 2.0) };
+	const FVector C = B.GetCenter();
+	const FVector Centre = Repere.TransformPosition(C);
+	const FVector Points[] = { Repere.TransformPosition(B.GetClosestPointTo(Repere.InverseTransformPosition(Oeil))), Centre, Repere.TransformPosition(FVector(C.X, C.Y, B.Max.Z - 2.0)) };
 	if (FVector::DistSquared(Oeil, Points[0]) <= FMath::Square(20.0)) { return true; }
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(HotPointVoit), false, Acteur);
 	Q.AddIgnoredActor(Chose);
@@ -68,7 +72,7 @@ bool HotPointActeur::Voit(const APawn* Acteur, const AActor* Chose, bool bLarge)
 		{
 			// le décor de la carte posé au même endroit (la coque d'un distributeur) est la chose elle-même, pas un mur devant elle
 			FHitResult Mur;
-			if (!Monde->LineTraceSingleByChannel(Mur, De, Vers, ECC_Visibility, Q) || B.ExpandBy(Marge).IsInside(Mur.ImpactPoint)) { return true; }
+			if (!Monde->LineTraceSingleByChannel(Mur, De, Vers, ECC_Visibility, Q) || B.ExpandBy(Marge).IsInside(Repere.InverseTransformPosition(Mur.ImpactPoint))) { return true; }
 		}
 	}
 	return false;
@@ -136,14 +140,14 @@ double HotPointActeur::TempsVue(const APawn* Acteur)
 	return P ? P->GetTempsVueInteraction() : (Acteur && Acteur->GetWorld() ? Acteur->GetWorld()->GetTimeSeconds() : 0.0);
 }
 
-FBox HotPointActeur::Boite(const AActor* Acteur)
+FBox HotPointActeur::Boite(const AActor* Acteur, const FTransform& Repere)
 {
 	FBox B(ForceInit);
 	if (Acteur)
 	{
-		Acteur->ForEachComponent<UPrimitiveComponent>(false, [&B](const UPrimitiveComponent* C)
+		Acteur->ForEachComponent<UPrimitiveComponent>(false, [&B, &Repere](const UPrimitiveComponent* C)
 		{
-			if (C->IsRegistered() && (C->IsCollisionEnabled() || C->IsVisible())) { B += C->Bounds.GetBox(); }
+			if (C->IsRegistered() && (C->IsCollisionEnabled() || C->IsVisible())) { B += C->CalcBounds(C->GetComponentTransform().GetRelativeTransform(Repere)).GetBox(); }
 		});
 	}
 	return B;

@@ -84,7 +84,7 @@ def main():
     ile[t.index("pas_m")] = "95"                             # îlots plus grands : la halle (60 x 35 m) y trouve sa place
     lignes = [t, garder["CENTRE"],
               quartier("VIEILLE_VILLE", "CENTRE", "Vieille ville", VIEILLE, 10.7, 13.8, 40, "COURBES", 55, 20, "", "175:-575"),
-              quartier("COLLINE", "PARC", "Colline de la Basilique", COLLINE, 0, 0, 41, "AUCUN"),
+              quartier("COLLINE", "PARC", "Colline de la Cathédrale", COLLINE, 0, 0, 41, "AUCUN"),
               ile,
               quartier("FAUBOURG_GARE", "CENTRE", "Faubourg de la Gare", FAUB_GARE, 13.8, 20, 42, "GRILLE", 62, 0),
               quartier("GARE", "PARC", "Gare", GARE, 0, 0, 43, "AUCUN"),

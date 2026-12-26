@@ -3,7 +3,7 @@
 > Demande du créateur, 25/12 : « A, mais elle doit entièrement être exploitable et je pense que ça doit être l'un des monuments les plus sécurisés et importants du jeu ; si c'est indiqué dans le GDD, le faire. »
 > **Ce que dit le GDD : rien.** Une seule note sur la carte (« décor ; trésor plus tard, S13 »). La sécurité « maximum » n'existe que pour le musée, la banque centrale et le yacht. **Décision (règle « décider soi-même »)** : la cathédrale devient le **11e grand coup**, écrit dans `GAME_DESIGN.md` §4 et §6. Le musée garde sa place et ses œuvres.
 
-Skills utilisés : `level-design` (graphe des pièces : tout but atteignable, aucune pièce sans deux sorties, vérifié par programme) ; `ue-networking-replication` (l'état des faisceaux est une propriété envoyée, jamais un message d'un coup) ; `ue-assets` (Nanite, collision exacte pour ce qui se marche, aucune pour le décor fin).
+Skills utilisés : `level-design` (graphe des pièces : tout but atteignable, aucune pièce sans deux sorties, vérifié par programme) ; `ue-networking-replication` (l'état des faisceaux est une propriété envoyée, jamais un message d'un coup) ; `ue-assets` (Nanite, collision exacte pour ce qui se marche, aucune pour le décor fin). ; `superpowers:systematic-debugging` (la cause avant la correction : alarme, mur, ombres, chacune prouvée par une trace).
 
 ## Méthode
 
@@ -32,7 +32,7 @@ Skills utilisés : `level-design` (graphe des pièces : tout but atteignable, au
 
 ## La sécurité (N3, sept protections)
 
-1. 6 vigiles le jour (8 h à 19 h), **2 la nuit** ; ils ne menottent pas.
+1. 6 vigiles le jour (8 h à 19 h), **2 la nuit, qui se retournent toutes les 12 s** ; ils ne menottent pas.
 2. 5 caméras : nef, chœur, sacristie, salle des gisants, couloir.
 3. Zone interdite : sacristie et crypte (vu 2 s = alarme silencieuse).
 4. Faisceaux du couloir, mobiles : on passe au bon moment ; touché = alarme silencieuse au lieu exact.
@@ -56,16 +56,18 @@ Skills utilisés : `level-design` (graphe des pièces : tout but atteignable, au
 - [x] Pose ; 213 arbres ôtés de l'emprise, ancien volume ôté
 - [x] Chemins : **29 pièces sur 29** reliées à pied, aller et retour (`Tools/cathedrale/chemins.py`)
 - [x] Jeu branché : 6 vigiles, 5 caméras, 3 faisceaux, porte blindée, code, coffret, 9 points à fouiller
-- [ ] **Contrôles : pas finis** (ci-dessous)
+- [ ] **Contrôles** (ci-dessous) : restent la mesure finale de vitesse et les portes
 
-## POINT DE REPRISE (26/12, 0 h : arrêté à la demande du créateur, « enregistre, tu finiras demain »)
+## Contrôles du 26/12
 
-1. **Essai rouge : `HotPoint.TG1F.Reseau`**, dernière étape seulement. Un voleur debout dans un faisceau rétabli ne donne pas l'alarme attendue (+1), cause **inconnue**. Pistes : `ServeurAlarme` ne compte qu'une alarme par visite (une alarme déjà partie dans l'essai ?), l'hôte posé hors du rayon, ou `EstLibreAPied` faux. **Tant qu'il est rouge, les faisceaux ne sont pas prouvés en jeu.** Verts dans le même essai : 2 vigiles la nuit, 5 caméras, faisceau vu à la bonne hauteur par l'invité, coupé au coffret.
-2. **Lampes** : posées et réglées pendant que 6 cathédrales se superposaient (réparé) ; photos du soir correctes avec une seule. À regarder : jour, nuit, pluie, sacristie, couloir, trésor, nouveau mur de la porte, secrétaire.
-3. **Pas mesuré** : images par seconde sur le parvis et dans la nef (jamais sous 60) ; portes de la ville (34 sur 34) ; police (23 et 58) ; essais TM3, TM4, T0815, T37, T79 ; un vrai coup du début à la fin.
-4. **Outils de la ville à mettre d'accord**, sinon une reconstruction ramène les boîtes blanches et les arbres : `monuments()` de `Tools/ville_neuve/blender/batiments.py`, arbres de l'emprise (`Saved/Claude/TG1/cathedrale/arbres_otes.json`), texte des repères `BASILIQUE` et `TM7_CLOCHER` (cloches à 60 m et non 44).
-5. Carte M : vérifier le nom « Cathédrale » et son dessin. Appel police sur la grille, visiteurs : à voir.
-6. Prévenir la session « Développement du jeu complexe » : `Ville/Banque`, `Pieges`, `Lieux.csv`, `Banque.csv` ont changé.
+1. **Alarme des faisceaux : verte.** L'essai se trompait : l'invité, voleur, était filmé avant le faisceau (une alarme par visite). Il est maintenant policier, ce qui prouve qu'un policier traverse sans rien déclencher. Un vigile détruit « voyait » encore jusqu'au ménage du moteur : corrigé.
+2. **Braquage joué en entier dans la vraie ville**, avec les vraies touches (`Tools/joueur/controle_coup.py`) : coffret, secrétaire, couloir, code, 90 s, porte ronde, 6 reliquaires, tronc, sortie. La police vient, entre et plaque.
+3. **Défaut trouvé : personne ne pouvait passer sans être vu** (vigile de la crypte immobile, face au couloir). Les deux vigiles de nuit se retournent : 12 s devant, 12 s derrière (`vigile_ronde_s` de `Banque.csv`). Refait en discrétion : aucune alarme avant celle de la porte (60 s).
+   - Abus : attendre dans le noir sans fin ? Les faisceaux reviennent au bout de 3 min. Perdant : il voit le vigile bouger, il sait pourquoi il est vu. Identité : le casse au bon moment.
+4. **Défaut trouvé : le secrétaire se crochetait du dehors**, à travers le mur. Deux causes : la boîte d'un objet tourné débordait du mur (`HotPointActeur::Voit`, corrigé pour toute la ville), et les vitraux n'étaient pas solides (ils le sont).
+5. **Images** regardées : jour, pluie, nuit, dehors et dedans.
+6. **Vitesse** (3440 × 1440) : 47 images/s, à cause des ombres de la forêt et non de l'église (`Tools/ville_neuve/couts_image.py`). Réglage : `Config/DefaultScalability.ini`, ombres moins détaillées et 3 paliers ; lampe à ombre ôtée. Avant et après comparés : aucune différence vue.
+7. **Outils d'accord** : `monuments()` ne fait plus les boîtes blanches, `vegetation.py` laisse l'emprise libre (`Tools/cathedrale/emprise.py`), cloches à la bonne place. **Carte M** : la cathédrale dessinée, son nom en or, « Colline de la Cathédrale ».
 
 **Refaire** : `textures.py`, `cathedrale.py -- fbx` (Blender), éditeur ouvert : `importer.py`, `poser.py`, `navigation.py`, `chemins.py` ; données : `donnees.py`. Raccourci : `Saved/Claude/TG1/tour2.sh`.
 
