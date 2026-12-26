@@ -21,6 +21,7 @@
 #include "ImageUtils.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Personnages/HotPointApparenceEtat.h"
+#include "UI/HotPointPresentoir.h"
 #include "UI/HotPointSceneLobby.h"
 #include "Misc/Paths.h"
 #if WITH_DEV_AUTOMATION_TESTS
@@ -95,6 +96,15 @@ namespace HotPointEcranLobby
 	/** L'icône d'un article (nulle : un dessin simple à la place) */
 	FString Icone(const FHotPointArticle& A)
 	{
+		// UI1 (26/12) : le dessin en couleurs de l'objet (Tools/lobby/decouper_planches.py ; armes et voitures : photos de nos vrais modèles)
+		static TMap<FName, FString> Neuves;
+		FString* Neuve = Neuves.Find(A.Objet);
+		if (!Neuve)
+		{
+			const FString Chemin = FString::Printf(TEXT("Data/Lobby/Objets/%s.png"), *A.Objet.ToString());
+			Neuve = &Neuves.Add(A.Objet, FPaths::FileExists(FPaths::Combine(FPaths::ProjectDir(), Chemin)) ? Chemin : FString());
+		}
+		if (!Neuve->IsEmpty()) { return *Neuve; }
 		static const TMap<FName, FString> Par = {
 			{ TEXT("PISTOLET"), TEXT("Data/Lobby/Icones/Handgun.png") },
 			{ TEXT("PISTOLET_LOURD"), TEXT("Data/Lobby/Icones/Handgun.png") },
@@ -160,6 +170,17 @@ namespace HotPointEcranLobby
 		}
 	}
 
+	/** Une case cliquable, refaite à chaque dessin */
+	struct FZone
+	{
+		FBox2f B;
+		uint32 Cle = 0;
+		TFunction<void()> Faire;
+	};
+
+	/** UI1 : une somme qui défile jusqu'à sa vraie valeur */
+	struct FCompteur { double Vue = 0.0; int32 Vraie = 0; int32 Ecart = 0; double Depuis = -100.0; bool bConnue = false; };
+
 	class SEcranLobby : public SLeafWidget
 	{
 	public:
@@ -184,6 +205,11 @@ namespace HotPointEcranLobby
 		virtual FReply OnMouseMove(const FGeometry& Geo, const FPointerEvent& E) override
 		{
 			UHotPointEcranLobby* M = Maitre.Get();
+			if (M && bTire && HasMouseCapture())
+			{
+				if (UHotPointPresentoir* Pr = M->GetPresentoir()) { Pr->Tourner(-0.4f * static_cast<float>(E.GetCursorDelta().X)); }
+				return FReply::Handled();
+			}
 			// Slate renvoie aussi des mouvements de souris immobile : posée au milieu de l'écran, elle reprenait la main sur le clavier
 			if (M && !E.GetCursorDelta().IsNearlyZero() && M->GetVue() == EHotPointVueLobby::Lobby)
 			{
@@ -204,12 +230,32 @@ namespace HotPointEcranLobby
 				if (const FZone* Z = Sous(Geo, E.GetScreenSpacePosition()))
 				{
 					M->Tenue = Z->Cle;
-					SonInterface(Z->Cle == Cle(TEXT("lancer")) ? EHotPointSon::Lancer : EHotPointSon::Clic);
-					const TFunction<void()> Faire = Z->Faire; // la zone peut disparaître pendant l'action
-					Faire();
+					Appuyer(*M, *Z);
+				}
+				else if (M->EstPresente() && !M->bMenu)
+				{
+					// tirer l'objet pour le tourner
+					bTire = true;
+					return FReply::Handled().CaptureMouse(SharedThis(this));
 				}
 			}
 			return FReply::Handled();
+		}
+
+		virtual FReply OnMouseButtonUp(const FGeometry&, const FPointerEvent&) override
+		{
+			bTire = false;
+			return HasMouseCapture() ? FReply::Handled().ReleaseMouseCapture() : FReply::Handled();
+		}
+
+		/** Fait l'action d'une case, avec son bruit : lancer, changer de page, ou un clic (l'achat et l'équipement sonnent à la réponse du serveur) */
+		void Appuyer(UHotPointEcranLobby& M, const FZone& Z) const
+		{
+			const bool bLancer = Z.Cle == Cle(TEXT("lancer"));
+			const EHotPointOngletLobby Avant = M.Onglet;
+			const TFunction<void()> Faire = Z.Faire; // la zone peut disparaître pendant l'action
+			Faire();
+			SonInterface(bLancer ? EHotPointSon::Lancer : (M.Onglet != Avant ? EHotPointSon::Onglet : EHotPointSon::Clic));
 		}
 
 		virtual FReply OnMouseWheel(const FGeometry&, const FPointerEvent& E) override
@@ -250,13 +296,16 @@ namespace HotPointEcranLobby
 			{
 				if (const FZone* Z = Zones.FindByPredicate([M](const FZone& A) { return A.Cle == M->Tenue; }))
 				{
-					const TFunction<void()> Faire = Z->Faire;
-					SonInterface(Z->Cle == Cle(TEXT("lancer")) ? EHotPointSon::Lancer : EHotPointSon::Clic);
-					Faire();
+					Appuyer(*M, *Z);
 					return FReply::Handled();
 				}
 			}
-			if (M->Tenue != Avant || M->Onglet != OngletAvant) SonInterface(EHotPointSon::Survol);
+			else if (K == EKeys::Gamepad_RightStick_Left || K == EKeys::Gamepad_RightStick_Right)
+			{
+				if (UHotPointPresentoir* Pr = M->GetPresentoir()) { Pr->Tourner(K == EKeys::Gamepad_RightStick_Left ? 25.f : -25.f); }
+			}
+			if (M->Onglet != OngletAvant) SonInterface(EHotPointSon::Onglet);
+			else if (M->Tenue != Avant) SonInterface(EHotPointSon::Survol);
 			return FReply::Handled();
 		}
 
@@ -276,6 +325,12 @@ namespace HotPointEcranLobby
 			Zones.Reset();
 			ArticleMarche = 0;
 			NombrePages = 1;
+			const double Heure = FPlatformTime::Seconds();
+			Dt = FMath::Clamp(static_cast<float>(Heure - Maintenant), 0.f, 0.1f);
+			Maintenant = Heure;
+			++NumeroDessin;
+			Voile = 1.f;
+			Glisse = 0.f;
 			const FVector2f T = FVector2f(InGeo.GetLocalSize());
 			S = FMath::Max(0.1f, FMath::Min(T.X / 1920.f, T.Y / 1080.f));
 			Decalage = FVector2f((T.X - 1920.f * S) * 0.5f, (T.Y - 1080.f * S) * 0.5f);
@@ -311,21 +366,73 @@ namespace HotPointEcranLobby
 #if WITH_DEV_AUTOMATION_TESTS
 		friend class FNavigationMarche;
 #endif
-		struct FZone
-		{
-			FBox2f B;
-			uint32 Cle = 0;
-			TFunction<void()> Faire;
-		};
-
 		// ---- Les traits de base (en pixels de la toile 1920 × 1080) ----
 
-		FVector2f P(float X, float Y) const { return FVector2f(X * S, Y * S) + Decalage; }
+		FVector2f P(float X, float Y) const { return FVector2f(X * S, (Y + Glisse) * S) + Decalage; }
+
+		// ---- UI1 (26/12) : le mouvement ----
+
+		/** La transparence de la page qui arrive */
+		FLinearColor Voiler(const FLinearColor& Couleur) const { return Couleur.CopyWithNewOpacity(Couleur.A * Voile); }
+
+		/** 0 à 1, adouci en un dixième de seconde : la case est tenue */
+		float Chaud(uint32 K, bool bActif = true) const
+		{
+			FChaleur& H = Chaleurs.FindOrAdd(K);
+			if (H.Dessin != NumeroDessin)
+			{
+				// une case absente au dessin d'avant repart froide
+				if (H.Dessin + 1 != NumeroDessin) { H.V = 0.f; }
+				H.V += ((bActif && EstTenue(K) ? 1.f : 0.f) - H.V) * (1.f - FMath::Exp(-Dt * 20.f));
+				H.Dessin = NumeroDessin;
+			}
+			return H.V;
+		}
+
+		static float Doucir(float Part) { const float U = 1.f - FMath::Clamp(Part, 0.f, 1.f); return 1.f - U * U * U; }
+
+		void Degrade(float X, float Y, float L, float H, const FLinearColor& Haut, const FLinearColor& Bas, float Rayon = 0.f, EOrientation Sens = Orient_Horizontal) const
+		{
+			TArray<FSlateGradientStop> G;
+			G.Emplace(FVector2f(0.f, 0.f), Voiler(Haut));
+			G.Emplace(Sens == Orient_Horizontal ? FVector2f(0.f, H * S) : FVector2f(L * S, 0.f), Voiler(Bas));
+			FSlateDrawElement::MakeGradient(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y))), G, Sens, ESlateDrawEffect::None, FVector4f(Rayon * S));
+		}
+
+		/** Une ombre douce au sol, en ellipse */
+		void OmbreSol(float X, float Y, float Demi, float Force = 0.16f) const
+		{
+			++C;
+			constexpr int32 Anneaux = 26;
+			for (int32 J = Anneaux; J > 0; --J)
+			{
+				const float R = Demi * (0.25f + 0.75f * J / Anneaux);
+				const FSlateRoundedBoxBrush Disque(FLinearColor::White, R * S);
+				FSlateDrawElement::MakeBox(*Sortie, C, Gp->ToPaintGeometry(FVector2f(2.f * R * S, 2.f * R * S), FSlateLayoutTransform(P(X - R, Y - R)),
+					FSlateRenderTransform(FScale2f(1.f, 0.17f)), FVector2f(0.5f, 0.5f)), &Disque, ESlateDrawEffect::None, FLinearColor(0.f, 0.f, 0.f, Force * 0.32f * Voile));
+			}
+		}
+
+		/** Des poussières dans la lumière : lentes, rares, jamais devant un texte */
+		void Poussieres(const FVector2f& T, const FLinearColor& Teinte) const
+		{
+			++C;
+			for (int32 I = 0; I < 34; ++I)
+			{
+				const float A = FMath::Frac(I * 0.6180339f), B = FMath::Frac(I * 0.7548776f), E = FMath::Frac(I * 0.5698402f);
+				const float Vie = FMath::Frac(static_cast<float>(FMath::Fmod(Maintenant * (0.018 + 0.022 * B), 1.0)) + E);
+				const float X = (A + 0.03f * FMath::Sin(Vie * 9.f + I)) * T.X, Y = (1.02f - Vie * 0.95f) * T.Y;
+				const float R = (0.8f + 1.9f * E) * S;
+				const FSlateRoundedBoxBrush Point(FLinearColor::White, R);
+				FSlateDrawElement::MakeBox(*Sortie, C, Gp->ToPaintGeometry(FVector2f(2.f * R, 2.f * R), FSlateLayoutTransform(FVector2f(X, Y))), &Point, ESlateDrawEffect::None,
+					Teinte.CopyWithNewOpacity((0.10f + 0.28f * B) * FMath::Sin(Vie * UE_PI)));
+			}
+		}
 
 		void Boite(float X, float Y, float L, float H, const FLinearColor& Couleur, float Rayon = 0.f) const
 		{
 			const FSlateRoundedBoxBrush Pinceau(FLinearColor::White, Rayon * S);
-			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y))), &Pinceau, ESlateDrawEffect::None, Couleur);
+			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y))), &Pinceau, ESlateDrawEffect::None, Voiler(Couleur));
 		}
 
 		/** Un parallélogramme (bouton d'or) : une boîte penchée */
@@ -333,7 +440,7 @@ namespace HotPointEcranLobby
 		{
 			const FSlateRoundedBoxBrush Pinceau(FLinearColor::White, 0.f);
 			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y)), FSlateRenderTransform(FShear2D(-Pente, 0.f)), FVector2f(0.5f, 0.5f)),
-				&Pinceau, ESlateDrawEffect::None, Couleur);
+				&Pinceau, ESlateDrawEffect::None, Voiler(Couleur));
 		}
 
 		/** T36 : les barrettes d'un grade, comme sur l'épaule : une fine vaut 1, une large vaut 4 (Y : milieu ; Ancre 0 gauche, 1 droite) */
@@ -358,15 +465,26 @@ namespace HotPointEcranLobby
 		{
 			TArray<FVector2f> Q;
 			for (const FVector2f& A : Points) { Q.Add(P(A.X, A.Y)); }
-			FSlateDrawElement::MakeLines(*Sortie, ++C, Gp->ToPaintGeometry(), MoveTemp(Q), ESlateDrawEffect::None, Couleur, true, FMath::Max(1.f, Epaisseur * S));
+			FSlateDrawElement::MakeLines(*Sortie, ++C, Gp->ToPaintGeometry(), MoveTemp(Q), ESlateDrawEffect::None, Voiler(Couleur), true, FMath::Max(1.f, Epaisseur * S));
 		}
 
 		/** Un panneau aux coins coupés, liseré fin */
 		void Panneau(float X, float Y, float L, float H, const FLinearColor& Bord = Trait, float Coupe = 14.f, const FLinearColor& Dedans = Fond, float Epaisseur = 1.5f) const
 		{
+			const bool bGrand = L > 200.f && H > 170.f;
+			if (bGrand) { Boite(X - 5.f, Y + 3.f, L + 10.f, H + 10.f, FLinearColor(0.f, 0.f, 0.f, 0.26f), Coupe * 2.1f); }
 			Boite(X, Y, L, H, Dedans, Coupe * 1.7f);
+			// du verre fumé : une lueur en haut, sous les coins coupés (le dégradé d'Unreal n'arrondit pas ses coins de droite)
+			TArray<FSlateGradientStop> Lueur;
+			const float Hl = H - 2.f * Coupe;
+			Lueur.Emplace(FVector2f(0.f, 0.f), Voiler(FLinearColor(0.75f, 0.80f, 1.f, 0.f)));
+			Lueur.Emplace(FVector2f(0.f, Hl * 0.12f * S), Voiler(FLinearColor(0.75f, 0.80f, 1.f, 0.022f * Dedans.A)));
+			Lueur.Emplace(FVector2f(0.f, Hl * S), Voiler(FLinearColor(0.75f, 0.80f, 1.f, 0.f)));
+			if (Hl > 0.f) { FSlateDrawElement::MakeGradient(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, Hl * S), FSlateLayoutTransform(P(X, Y + Coupe))), Lueur, Orient_Horizontal); }
 			Ligne2({ { X + Coupe, Y }, { X + L - Coupe, Y }, { X + L, Y + Coupe }, { X + L, Y + H - Coupe }, { X + L - Coupe, Y + H }, { X + Coupe, Y + H }, { X, Y + H - Coupe }, { X, Y + Coupe }, { X + Coupe, Y } },
 				Bord, Epaisseur);
+			// la signature des menus : une équerre d'or au coin
+			if (bGrand && Bord == Trait) { Ligne2({ { X, Y + 54.f }, { X, Y + Coupe }, { X + Coupe, Y }, { X + 78.f, Y } }, Or, 2.5f); }
 		}
 
 		float Largeur(const FString& T, float Taille, const FName Graisse) const
@@ -387,7 +505,7 @@ namespace HotPointEcranLobby
 				M = FVector2f(Mesure->Measure(T, Police));
 			}
 			const FVector2f Ou = P(X, Y) - FVector2f(M.X * Ancre, M.Y * 0.5f);
-			FSlateDrawElement::MakeText(*Sortie, ++C, Gp->ToPaintGeometry(M, FSlateLayoutTransform(Ou)), T, Police, ESlateDrawEffect::None, Couleur);
+			FSlateDrawElement::MakeText(*Sortie, ++C, Gp->ToPaintGeometry(M, FSlateLayoutTransform(Ou)), T, Police, ESlateDrawEffect::None, Voiler(Couleur));
 			return M.X / S;
 		}
 
@@ -398,6 +516,7 @@ namespace HotPointEcranLobby
 			const bool bPetite = !bRemplir && Chemin.StartsWith(TEXT("Data/Lobby/")) && L * S < 200.f;
 			UTexture2D* Im = Chemin.IsEmpty() || !Maitre.IsValid() ? nullptr
 				: Maitre->Image(bPetite ? FPaths::GetBaseFilename(Chemin, false) + TEXT("_p.") + FPaths::GetExtension(Chemin) : Chemin);
+			if (!Im && bPetite && Maitre.IsValid()) { Im = Maitre->Image(Chemin); } // pas de petite taille : la grande
 			if (!Im)
 			{
 				return false;
@@ -410,20 +529,21 @@ namespace HotPointEcranLobby
 				const FVector2f Part(L / (Ti.X * K), H / (Ti.Y * K));
 				const FVector2f Debut((1.f - Part.X) * Visee, (1.f - Part.Y) * 0.5f);
 				Pinceau.SetUVRegion(FBox2f(Debut, Debut + Part));
-				FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y))), &Pinceau, ESlateDrawEffect::None, Teinte);
+				FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y))), &Pinceau, ESlateDrawEffect::None, Voiler(Teinte));
 				return true;
 			}
 			const float K = FMath::Min(L / Ti.X, H / Ti.Y);
 			const FVector2f Td = Ti * K;
-			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(Td * S, FSlateLayoutTransform(P(X + (L - Td.X) * 0.5f, Y + (H - Td.Y) * 0.5f))), &Pinceau, ESlateDrawEffect::None, Teinte);
+			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(Td * S, FSlateLayoutTransform(P(X + (L - Td.X) * 0.5f, Y + (H - Td.Y) * 0.5f))), &Pinceau, ESlateDrawEffect::None, Voiler(Teinte));
 			return true;
 		}
 
 		void Jauge(const FString& Nom, float X, float Y, float L, float Part, const FLinearColor& Couleur = Or) const
 		{
 			Texte(Nom, X, Y, 22.f, Doux, Gras);
-			Boite(X, Y + 18.f, L, 8.f, FLinearColor(1.f, 1.f, 1.f, 0.14f));
-			Boite(X, Y + 18.f, L * FMath::Clamp(Part, 0.02f, 1.f), 8.f, Couleur);
+			Boite(X, Y + 18.f, L, 7.f, FLinearColor(1.f, 1.f, 1.f, 0.13f), 3.5f);
+			// la barre se remplit quand la page arrive
+			Boite(X, Y + 18.f, L * FMath::Clamp(Part * Doucir(DepuisPage() / 0.55f), 0.02f, 1.f), 7.f, Couleur, 3.5f);
 		}
 
 		void EnTete(const FString& T, float X, float Y, float L, float Taille = 38.f) const
@@ -447,20 +567,37 @@ namespace HotPointEcranLobby
 			Z.Faire = MoveTemp(Faire);
 		}
 
+		/** La bande d'or des grandes actions : halo quand on la tient, éclat qui passe de temps en temps */
+		void BandeOr(float X, float Y, float L, float H, bool bActif, float Tenu, float Force = 1.f) const
+		{
+			if (!bActif) { Penchee(X, Y, L, H, FLinearColor(0.055f, 0.055f, 0.06f, 0.92f)); return; }
+			for (int32 I = 3; I > 0; --I) { Penchee(X - 7.f * I, Y - 5.f * I, L + 14.f * I, H + 10.f * I, Or.CopyWithNewOpacity((0.025f + 0.075f * Tenu) * Force)); }
+			const float E = 3.f * Tenu;
+			const FLinearColor Fon = FMath::Lerp(Or, Blanc, 0.18f * Tenu) * Force;
+			Penchee(X - E, Y - E * 0.5f, L + 2.f * E, H + E, FLinearColor(Fon.R, Fon.G, Fon.B, 1.f));
+			Penchee(X - E, Y + H * 0.56f, L + 2.f * E, H * 0.44f + E * 0.5f, FLinearColor(0.75f, 0.28f, 0.f, 0.16f));
+			// l'éclat : une seconde toutes les cinq
+			const float Passe = static_cast<float>(FMath::Fmod(Maintenant, 5.0));
+			if (Passe < 0.9f && L > 300.f)
+			{
+				const float Large = 46.f, Xe = X + H * 0.2f + (L - Large - H * 0.4f) * Doucir(Passe / 0.9f);
+				Penchee(Xe, Y, Large, H, FLinearColor(1.f, 1.f, 1.f, 0.30f * FMath::Sin(Passe / 0.9f * UE_PI)));
+			}
+		}
+
 		/** Un bouton plein (or) ou sombre ; grisé s'il n'est pas actif (aucune zone) */
 		void Bouton(uint32 K, const FString& T, float X, float Y, float L, float H, bool bOr, bool bActif, TFunction<void()> Faire, float Taille = 26.f) const
 		{
-			const bool bTenu = bActif && EstTenue(K);
+			const float Tenu = Chaud(K, bActif);
 			if (bOr)
 			{
-				const FLinearColor Fon = !bActif ? FLinearColor(0.12f, 0.12f, 0.12f, 0.9f) : (bTenu ? FMath::Lerp(Or, Blanc, 0.25f) : Or);
-				Penchee(X, Y, L, H, Fon);
+				BandeOr(X, Y, L, H, bActif, Tenu);
 				Texte(T, X + L * 0.5f, Y + H * 0.5f, Taille, bActif ? Encre : Faible, Titre, 0.5f, L - 60.f);
 			}
 			else
 			{
-				Panneau(X, Y, L, H, bTenu ? Or : Trait, 8.f, bTenu ? FLinearColor(0.05f, 0.045f, 0.02f, 0.95f) : FondCase, bTenu ? 2.5f : 1.5f);
-				Texte(T, X + L * 0.5f, Y + H * 0.5f, Taille, bActif ? (bTenu ? Or : Blanc) : Faible, Gras, 0.5f, L - 20.f);
+				Panneau(X, Y, L, H, FMath::Lerp(Trait, Or, Tenu), 8.f, FMath::Lerp(FondCase, FLinearColor(0.07f, 0.052f, 0.012f, 0.95f), Tenu), 1.5f + Tenu);
+				Texte(T, X + L * 0.5f, Y + H * 0.5f, Taille, bActif ? FMath::Lerp(Blanc, Or, Tenu) : Faible, Gras, 0.5f, L - 20.f);
 			}
 			if (bActif)
 			{
@@ -471,8 +608,10 @@ namespace HotPointEcranLobby
 		/** Une case à choisir (carte, ligne de liste) : fond, liseré d'or si choisie ou tenue */
 		void Case(uint32 K, float X, float Y, float L, float H, bool bChoisie, TFunction<void()> Faire) const
 		{
-			const bool bTenu = EstTenue(K);
-			Panneau(X, Y, L, H, bChoisie ? Or : (bTenu ? FLinearColor(1.f, 1.f, 1.f, 0.75f) : Trait), 8.f, FondCase, bChoisie || bTenu ? 2.5f : 1.5f);
+			const float Tenu = Chaud(K);
+			const FLinearColor Dedans = FMath::Lerp(FondCase, FLinearColor(0.040f, 0.040f, 0.050f, 0.90f), Tenu);
+			Panneau(X, Y, L, H, bChoisie ? Or : FMath::Lerp(Trait, FLinearColor(1.f, 1.f, 1.f, 0.80f), Tenu), 8.f,
+				bChoisie ? FLinearColor(0.060f, 0.043f, 0.010f, 0.92f) : Dedans, bChoisie ? 2.5f : 1.5f + Tenu);
 			Zone(K, X, Y, L, H, MoveTemp(Faire));
 		}
 
@@ -570,32 +709,69 @@ namespace HotPointEcranLobby
 		{
 			TWeakObjectPtr<AHotPointLobbyJoueur> Can(Canal);
 			TWeakObjectPtr<APlayerState> Autre(Qui);
-			return [Can, Quoi, Article, Nombre, Autre]()
+			TWeakObjectPtr<UHotPointEcranLobby> Lui = Maitre;
+			return [Can, Quoi, Article, Nombre, Autre, Lui]()
 			{
+				if (Lui.IsValid()) { Lui->NoterDemande(Quoi, Article, Nombre); }
 				if (AHotPointLobbyJoueur* J = Can.Get()) { J->ServerDemander(Quoi, Article, Nombre, Autre.Get()); }
 			};
 		}
 
 		// ---- Le lobby ----
 
-		void Arriere(const FVector2f& T, const TCHAR* Chemin, float Sombre) const
+		/** Le décor plein écran. bVivant : il dérive lentement et suit un peu la souris (jamais derrière des personnages posés au sol) */
+		void Arriere(const FVector2f& T, const TCHAR* Chemin, float Sombre, bool bVivant = false) const
 		{
 			// plein écran : hors de la toile, pour les écrans larges
 			const FSlateRoundedBoxBrush Plein(FLinearColor::White, 0.f);
-			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(), &Plein, ESlateDrawEffect::None, FLinearColor(0.01f, 0.008f, 0.014f, 1.f));
+			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(), &Plein, ESlateDrawEffect::None, FLinearColor(0.004f, 0.004f, 0.007f, 1.f));
 			const FVector2f Avant = Decalage;
 			const float Sa = S;
 			Decalage = FVector2f::ZeroVector;
 			S = 1.f;
-			Dessin(Chemin, 0.f, 0.f, T.X, T.Y, Blanc, true);
+			if (FondIci != Chemin)
+			{
+				FondAvant = FondIci;
+				FondIci = Chemin;
+				FondDepuis = Maintenant;
+			}
+			const float Arrive = FondAvant.IsEmpty() ? 1.f : Doucir(static_cast<float>(Maintenant - FondDepuis) / 0.4f);
+			if (Arrive < 1.f) { Decor(T, FondAvant, 1.f, bVivant); }
+			Decor(T, Chemin, Arrive, bVivant);
 			Boite(0.f, 0.f, T.X, T.Y, FLinearColor(0.f, 0.f, 0.f, Sombre));
+			// les côtés assombris : les panneaux se lisent, le regard reste au milieu
+			Degrade(0.f, 0.f, T.X * 0.30f, T.Y, FLinearColor(0.f, 0.f, 0.f, 0.62f), FLinearColor(0.f, 0.f, 0.f, 0.f), 0.f, Orient_Vertical);
+			Degrade(T.X * 0.70f, 0.f, T.X * 0.30f, T.Y, FLinearColor(0.f, 0.f, 0.f, 0.f), FLinearColor(0.f, 0.f, 0.f, 0.62f), 0.f, Orient_Vertical);
+			Degrade(0.f, T.Y * 0.66f, T.X, T.Y * 0.34f, FLinearColor(0.f, 0.f, 0.f, 0.f), FLinearColor(0.f, 0.f, 0.f, 0.80f));
 			Decalage = Avant;
 			S = Sa;
-			TArray<FSlateGradientStop> Bas;
-			Bas.Add(FSlateGradientStop(FVector2f(0.f, T.Y * 0.62f), FLinearColor(0.f, 0.f, 0.f, 0.f)));
-			Bas.Add(FSlateGradientStop(FVector2f(0.f, T.Y), FLinearColor(0.f, 0.f, 0.f, 0.85f)));
-			FSlateDrawElement::MakeGradient(*Sortie, ++C, Gp->ToPaintGeometry(), Bas, Orient_Horizontal);
 		}
+
+		void Decor(const FVector2f& T, const FString& Chemin, float Opacite, bool bVivant) const
+		{
+			UTexture2D* Im = Maitre.IsValid() ? Maitre->Image(Chemin) : nullptr;
+			if (!Im) { return; }
+			const FVector2f Ti(FMath::Max(1, Im->GetSizeX()), FMath::Max(1, Im->GetSizeY()));
+			FVector2f Vise(0.5f, 0.5f);
+			float Zoom = 1.f;
+			if (bVivant)
+			{
+				const float Temps = static_cast<float>(FMath::Fmod(Maintenant, 3600.0));
+				const FVector2f Souris = FVector2f(Gp->AbsoluteToLocal(FSlateApplication::Get().GetCursorPos())) / FVector2f(FMath::Max(1.f, T.X), FMath::Max(1.f, T.Y));
+				const FVector2f But(FMath::Clamp(Souris.X, 0.f, 1.f), FMath::Clamp(Souris.Y, 0.f, 1.f));
+				Regard += (But - Regard) * (1.f - FMath::Exp(-Dt * 3.f));
+				Zoom = 1.045f;
+				Vise = FVector2f(0.5f + 0.22f * FMath::Sin(Temps * 0.09f) + 0.5f * (Regard.X - 0.5f), 0.5f + 0.5f * (Regard.Y - 0.5f));
+			}
+			const float K = FMath::Max(T.X / Ti.X, T.Y / Ti.Y) * Zoom;
+			const FVector2f Part(T.X / (Ti.X * K), T.Y / (Ti.Y * K));
+			const FVector2f Debut((1.f - Part.X) * FMath::Clamp(Vise.X, 0.f, 1.f), (1.f - Part.Y) * FMath::Clamp(Vise.Y, 0.f, 1.f));
+			FSlateImageBrush Pinceau(Im, Ti);
+			Pinceau.SetUVRegion(FBox2f(Debut, Debut + Part));
+			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(T, FSlateLayoutTransform(FVector2f::ZeroVector)), &Pinceau, ESlateDrawEffect::None, FLinearColor(1.f, 1.f, 1.f, Opacite));
+		}
+
+		float DepuisPage() const { return static_cast<float>(Maintenant - PageDepuis); }
 
 		void PeindreLobby(UHotPointEcranLobby& M, const FVector2f& T) const
 		{
@@ -603,28 +779,29 @@ namespace HotPointEcranLobby
 			const bool bAccueil = M.Onglet == EHotPointOngletLobby::Jouer;
 			const bool bFigurants = bAccueil || M.Onglet == EHotPointOngletLobby::Personnage;
 			// derrière les personnages en 3D, une image sans personne
+			if (OngletVu != M.Onglet || bPoliceVue != bPolice)
+			{
+				OngletVu = M.Onglet;
+				bPoliceVue = bPolice;
+				PageDepuis = Maintenant;
+			}
+			M.Presente = NAME_None;
+			const FLinearColor Lueur = bPolice ? FLinearColor(0.45f, 0.65f, 1.f) : FLinearColor(1.f, 0.66f, 0.30f);
 			if (bFigurants)
 			{
-				const TCHAR* Decor = bPolice ? TEXT("Data/Images/LOBBY_POLICE.png") : TEXT("Data/Images/LOBBY_VOLEUR.png");
-				const TCHAR* Repli = bPolice ? TEXT("Data/Images/CHG_POLICE_2.png") : TEXT("Data/Images/TITRE.png");
-				Arriere(T, M.Image(Decor) ? Decor : Repli, 0.32f);
+				Arriere(T, bPolice ? TEXT("Data/Images/LOBBY_POLICE.png") : TEXT("Data/Images/LOBBY_VOLEUR.png"), 0.06f);
+				Poussieres(T, Lueur);
 				Figurants(M);
 			}
 			else
 			{
-				if (M.Onglet == EHotPointOngletLobby::Marche)
-				{
-					// Fond de studio, sans personnage derrière les objets en vente.
-					TArray<FSlateGradientStop> FondMarche;
-					FondMarche.Emplace(FVector2f(0, 0), FLinearColor(0.002f, 0.008f, 0.017f));
-					FondMarche.Emplace(FVector2f(T.X * 0.55f, 0), FLinearColor(0.016f, 0.065f, 0.105f));
-					FondMarche.Emplace(FVector2f(T.X, 0), FLinearColor(0.002f, 0.008f, 0.017f));
-					FSlateDrawElement::MakeGradient(*Sortie, ++C, Gp->ToPaintGeometry(), FondMarche, Orient_Vertical);
-				}
-				else
-				{
-					Arriere(T, bPolice ? TEXT("Data/Images/CHG_POLICE_1.png") : TEXT("Data/Images/CHG_VOLEUR_1.png"), 0.55f);
-				}
+				const TCHAR* Toile = bPolice ? TEXT("Data/Images/FOND_ARMURERIE.png") : TEXT("Data/Images/FOND_PLANQUE.png");
+				float Sombre = 0.42f;
+				if (M.Onglet == EHotPointOngletLobby::Marche) { Toile = bPolice ? TEXT("Data/Images/FOND_ARMURERIE.png") : TEXT("Data/Images/FOND_MARCHE.png"); Sombre = 0.f; }
+				else if (M.Onglet == EHotPointOngletLobby::Garage) { Toile = TEXT("Data/Images/FOND_GARAGE.png"); Sombre = 0.f; }
+				// une voiture est posée au sol : son décor ne bouge pas sous elle
+				Arriere(T, Toile, Sombre, M.Onglet != EHotPointOngletLobby::Garage);
+				Poussieres(T, Lueur);
 			}
 			BarreDuHaut(M, T);
 			if (!Canal || !Etat || !Moi || !Salon)
@@ -634,18 +811,24 @@ namespace HotPointEcranLobby
 			}
 			const FHotPointBilanLobby& B = Canal->Bilan;
 			const bool bFenetre = M.bMenu || !Canal->InvitePar.IsEmpty() || (B.Issue != EHotPointIssueLobby::Aucune && B.Numero != M.BilanVu);
+			// la page arrive en un cinquième de seconde : elle monte de quelques pixels et s'éclaire
+			const float Arrivee = Doucir(DepuisPage() / 0.22f);
+			Voile = Arrivee;
+			Glisse = (1.f - Arrivee) * 20.f;
 			switch (M.Onglet)
 			{
 			case EHotPointOngletLobby::Jouer: PageJouer(M); break;
 			case EHotPointOngletLobby::Equipement: PageEquipement(M); break;
-			case EHotPointOngletLobby::Reserve: PageGrille(M, false); break;
-			case EHotPointOngletLobby::Marche: PageGrille(M, true); break;
+			case EHotPointOngletLobby::Reserve: PageReserve(M); break;
+			case EHotPointOngletLobby::Marche: PageMarche(M); break;
 			case EHotPointOngletLobby::Garage: PageGarage(M); break;
 			case EHotPointOngletLobby::Personnage: PagePersonnage(M); break;
 			case EHotPointOngletLobby::Competences: PageCompetences(M); break;
 			case EHotPointOngletLobby::Planque: PagePlanque(M); break;
 			default: PageCarriere(M); break;
 			}
+			Voile = 1.f;
+			Glisse = 0.f;
 			if (M.Onglet != EHotPointOngletLobby::Marche && M.Onglet != EHotPointOngletLobby::Garage)
 			{
 				BoutonLancer();
@@ -655,9 +838,10 @@ namespace HotPointEcranLobby
 			{
 				const float A = FMath::Clamp((3.5f - M.GetMessageDepuisS()) * 2.f, 0.f, 1.f);
 				const FString Dit = HotPointUI::Majuscules(Canal->Message.Left(1)) + Canal->Message.Mid(1);
-				const float YMessage = M.Onglet == EHotPointOngletLobby::Marche ? 930.f : 112.f;
-				Panneau(960.f - 300.f, YMessage, 600.f, 54.f, (Canal->bMessageBon ? Vert : Rouge) * FLinearColor(1.f, 1.f, 1.f, A), 10.f, FLinearColor(0.f, 0.f, 0.f, 0.9f * A), 2.f);
-				Texte(Dit, 960.f, YMessage + 27.f, 25.f, FLinearColor(1.f, 1.f, 1.f, A), Gras, 0.5f, 560.f);
+				const float YMessage = M.Onglet == EHotPointOngletLobby::Marche ? 786.f : 112.f;
+				const float XMessage = M.Onglet == EHotPointOngletLobby::Marche ? 1085.f : 960.f;
+				Panneau(XMessage - 290.f, YMessage, 580.f, 54.f, (Canal->bMessageBon ? Vert : Rouge) * FLinearColor(1.f, 1.f, 1.f, A), 10.f, FLinearColor(0.f, 0.f, 0.f, 0.9f * A), 2.f);
+				Texte(Dit, XMessage, YMessage + 27.f, 25.f, FLinearColor(1.f, 1.f, 1.f, A), Gras, 0.5f, 540.f);
 			}
 			if (bFenetre)
 			{
@@ -668,12 +852,13 @@ namespace HotPointEcranLobby
 				else if (!Canal->InvitePar.IsEmpty()) { FenetreInvitation(); }
 				else { FenetreBilan(M, B); }
 			}
+			else { BilanMontre = 0; }
 		}
 
 		void BarreDuHaut(UHotPointEcranLobby& M, const FVector2f& T) const
 		{
-			Boite(-400.f, 0.f, 2720.f, 94.f, FLinearColor(0.f, 0.f, 0.f, 0.92f));
-			Boite(-400.f, 94.f, 2720.f, 1.5f, Trait);
+			Degrade(-800.f, 0.f, 3520.f, 94.f, FLinearColor(0.f, 0.f, 0.f, 0.96f), FLinearColor(0.006f, 0.006f, 0.010f, 0.86f));
+			Boite(-800.f, 94.f, 3520.f, 1.5f, Trait);
 			const float L = Texte(TEXT("POINT CHAUD"), 46.f, 42.f, 51.f, Blanc, Titre);
 			Penchee(50.f, 70.f, L - 10.f, 7.f, Rouge, 1.2f);
 			float X = 350.f;
@@ -681,8 +866,22 @@ namespace HotPointEcranLobby
 			const bool bAgent = Salon && Salon->EstPolicier();
 			float Mots = 0.f;
 			for (const EHotPointOngletLobby O : OrdreOnglets) { Mots += Largeur(NomOnglet(O, bAgent), 23.f, Titre); }
-			constexpr float Vide = 20.f;
+			constexpr float Vide = 27.f;
 			const float Lettre = 23.f * FMath::Min(1.f, (1050.f - Vide * UE_ARRAY_COUNT(OrdreOnglets)) / FMath::Max(1.f, Mots));
+			// la bande d'or glisse d'un onglet à l'autre
+			float Xi = X;
+			for (const EHotPointOngletLobby O : OrdreOnglets)
+			{
+				const float Large = Vide + Largeur(NomOnglet(O, bAgent), Lettre, Titre);
+				if (O == M.Onglet)
+				{
+					const float Suivi = BandeL <= 0.f ? 1.f : 1.f - FMath::Exp(-Dt * 22.f);
+					BandeX += (Xi - BandeX) * Suivi;
+					BandeL += (Large - BandeL) * Suivi;
+				}
+				Xi += Large;
+			}
+			Penchee(BandeX - 3.f, 23.f, BandeL + 6.f, 52.f, Or);
 			for (const EHotPointOngletLobby O : OrdreOnglets)
 			{
 				const int32 I = static_cast<int32>(O);
@@ -690,8 +889,11 @@ namespace HotPointEcranLobby
 				const TCHAR* Nom = NomOnglet(O, bAgent);
 				const float Large = Vide + Largeur(Nom, Lettre, Titre);
 				const uint32 K = Cle(TEXT("onglet"), I);
-				if (bIci) { Penchee(X - 3.f, 23.f, Large + 6.f, 52.f, Or); }
-				Texte(Nom, X + Large * 0.5f, 49.f, Lettre, bIci ? Encre : (EstTenue(K) ? Or : Blanc), Titre, 0.5f);
+				const float Tenu = Chaud(K);
+				Texte(Nom, X + Large * 0.5f, 49.f, Lettre, bIci ? Encre : FMath::Lerp(FLinearColor(1.f, 1.f, 1.f, 0.86f), Or, Tenu), Titre, 0.5f);
+				if (!bIci && Tenu > 0.02f) { Boite(X + Large * 0.5f * (1.f - Tenu) + 6.f, 72.f, (Large - 12.f) * Tenu, 3.f, Or); }
+				// quatre familles : jouer / préparer / sa planque et ses talents / soi
+				if (O == EHotPointOngletLobby::Jouer || O == EHotPointOngletLobby::Garage || O == EHotPointOngletLobby::Competences) { Boite(X + Large - 0.75f, 38.f, 1.5f, 22.f, Trait); }
 				// un point d'or : des points de compétence attendent
 				if (O == EHotPointOngletLobby::Competences && !bIci && Salon)
 				{
@@ -706,14 +908,37 @@ namespace HotPointEcranLobby
 				const bool bPolice = Salon->EstPolicier();
 				const int32 N = Salon->GetNiveau(bPolice);
 				Texte(TEXT("PROPRE"), 1480.f, 33.f, 19.f, Faible, Gras, 1.f);
-				Texte(Dollars(Salon->GetArgentPropre()), 1496.f, 33.f, 26.f, Vert, Gras);
+				Compteur(ComptePropre, Salon->GetArgentPropre(), 33.f, Vert);
 				Texte(TEXT("SALE"), 1480.f, 64.f, 19.f, Faible, Gras, 1.f);
-				Texte(Dollars(Salon->GetArgentSale()), 1496.f, 64.f, 26.f, Or, Gras);
+				Compteur(CompteSale, Salon->GetArgentSale(), 64.f, Or);
 				Texte(Moi->Nom, 1874.f, 30.f, 25.f, Blanc, Gras, 1.f, 210.f);
 				const float Lg = Texte(HotPointCarriereTables::LibelleNiveau(bPolice, N), 1874.f, 56.f, 20.f, Doux, Normal, 1.f);
 				if (bPolice) { Barrettes(1874.f - Lg - 10.f, 56.f, 18.f, HotPointCarriereTables::NumeroGrade(N), 1.f); }
 				Boite(1674.f, 74.f, 200.f, 6.f, FLinearColor(1.f, 1.f, 1.f, 0.16f));
 				Boite(1674.f, 74.f, 200.f * PartNiveau(bPolice), 6.f, Or);
+			}
+		}
+
+		/** Une somme qui défile jusqu'à sa nouvelle valeur ; ce qui vient de changer s'affiche à côté */
+		void Compteur(FCompteur& F, int32 Vraie, float Y, const FLinearColor& Couleur) const
+		{
+			if (F.Vraie != Vraie)
+			{
+				if (F.bConnue) { F.Ecart = Vraie - F.Vraie; F.Depuis = Maintenant; }
+				else { F.Vue = Vraie; }
+				F.Vraie = Vraie;
+				F.bConnue = true;
+			}
+			F.Vue += (Vraie - F.Vue) * (1.0 - FMath::Exp(-Dt * 7.0));
+			if (FMath::Abs(F.Vue - Vraie) < 1.0) { F.Vue = Vraie; }
+			const float Age = static_cast<float>(Maintenant - F.Depuis);
+			const float Eclat = F.Ecart != 0 ? FMath::Clamp(1.f - Age / 0.6f, 0.f, 1.f) : 0.f;
+			Texte(Dollars(FMath::RoundToInt64(F.Vue)), 1496.f, Y, 26.f + 4.f * Eclat, FMath::Lerp(Couleur, Blanc, Eclat), Gras);
+			// l'écart, à droite de sa somme
+			if (F.Ecart != 0 && Age < 2.4f)
+			{
+				const float A = FMath::Clamp((2.4f - Age) / 0.5f, 0.f, 1.f);
+				Texte((F.Ecart > 0 ? TEXT("+") : TEXT("")) + Milliers(F.Ecart), 1606.f + 8.f * Doucir(Age / 0.3f), Y, 21.f, (F.Ecart > 0 ? Vert : Rouge).CopyWithNewOpacity(A), Gras, 0.f, 58.f);
 			}
 		}
 
@@ -765,8 +990,14 @@ namespace HotPointEcranLobby
 			const float Pulse = Moi->bPret ? 0.04f * FMath::Sin(static_cast<float>(FPlatformTime::Seconds()) * 6.f) : 0.f;
 			const uint32 K = Cle(TEXT("lancer"));
 			const float X = 600.f, Y = 872.f, L = 720.f, H = 98.f;
-			const FLinearColor Fon = !bActif ? FLinearColor(0.1f, 0.1f, 0.1f, 0.95f) : (EstTenue(K) ? FMath::Lerp(Or, Blanc, 0.22f) : Or) * (1.f + Pulse);
-			Penchee(X, Y, L, H, FLinearColor(Fon.R, Fon.G, Fon.B, 1.f));
+			BandeOr(X, Y, L, H, bActif, Chaud(K, bActif), 1.f + Pulse);
+			// le compte à rebours s'entend, une fois par seconde
+			const int32 Seconde = Moi->bPret && Reste >= 0.0 ? FMath::CeilToInt32(Reste) : -1;
+			if (Seconde != SecondeDite)
+			{
+				SecondeDite = Seconde;
+				if (Seconde > 0 && Seconde <= 10) { SonInterface(EHotPointSon::Compte); }
+			}
 			Texte(Gros, 960.f, Y + H * 0.5f, 66.f, bActif ? Encre : Faible, Titre, 0.5f, L - 90.f);
 			Penchee(X + 38.f, Y + H + 6.f, L - 76.f, 42.f, FLinearColor(0.f, 0.f, 0.f, 0.88f));
 			const FString Sous = Moi->bAttendFin ? FString(TEXT("La suivante s'ouvre juste après celle-ci"))
@@ -791,6 +1022,13 @@ namespace HotPointEcranLobby
 				return;
 			}
 			const float X0 = 960.f - UHotPointSceneLobby::Largeur * 0.5f, Y0 = 112.f;
+			const float Apparu = Scene->GetApparition();
+			if (Apparu <= 0.f)
+			{
+				// ses habits arrivent : rien plutôt qu'un personnage blanc
+				Texte(TEXT("Il s'habille…"), 960.f, 560.f, 26.f, Doux, Normal, 0.5f);
+				return;
+			}
 			// Ombres de contact sur le sol du decor, a la profondeur de chaque membre.
 			// Les disques aplatis partagent la meme couche Slate avant la capture.
 			++C;
@@ -805,13 +1043,13 @@ namespace HotPointEcranLobby
 					const FPaintGeometry G = Gp->ToPaintGeometry(FVector2f(2.f * R * S, 2.f * R * S),
 						FSlateLayoutTransform(P(X0 + Pieds.X - R, Y0 + Pieds.Y - R)),
 						FSlateRenderTransform(FScale2f(1.f, 0.16f)), FVector2f(0.5f, 0.5f));
-					FSlateDrawElement::MakeBox(*Sortie, C, G, &Disque, ESlateDrawEffect::None, FLinearColor(0.f, 0.f, 0.f, 0.19f - 0.017f * J));
+					FSlateDrawElement::MakeBox(*Sortie, C, G, &Disque, ESlateDrawEffect::None, FLinearColor(0.f, 0.f, 0.f, (0.19f - 0.017f * J) * Apparu));
 				}
 			}
 			// la capture donne l'opacité à l'envers : 1 là où il n'y a personne
 			FSlateImageBrush Pinceau(Im, FVector2f(Im->SizeX, Im->SizeY));
 			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(UHotPointSceneLobby::Largeur * S, UHotPointSceneLobby::Hauteur * S), FSlateLayoutTransform(P(X0, Y0))),
-				&Pinceau, ESlateDrawEffect::InvertAlpha, Blanc);
+				&Pinceau, ESlateDrawEffect::InvertAlpha, FLinearColor(1.f, 1.f, 1.f, Apparu));
 			if (M.Onglet != EHotPointOngletLobby::Jouer)
 			{
 				return;
@@ -1034,6 +1272,8 @@ namespace HotPointEcranLobby
 				Texte(TEXT("Personne d'autre au lobby pour l'instant"), 259.f, Y + 18.f, 20.f, Faible, Normal, 0.5f, 400.f);
 			}
 
+			if (Y < 812.f) { ProchainDeblocage(54.f, 846.f); }
+
 			// à droite : ce qu'il emporte, sa voiture, sa dernière partie
 			const FHotPointChoixSalon& Q = Salon->GetChoix();
 			Panneau(1430.f, 114.f, 460.f, 300.f);
@@ -1065,6 +1305,30 @@ namespace HotPointEcranLobby
 			{
 				Bouton(Cle(TEXT("bilan")), TEXT("Revoir ma dernière partie"), 1430.f, 902.f, 460.f, 46.f, false, true, [this]() { if (Maitre.IsValid()) { Maitre->BilanVu = 0; } }, 24.f);
 			}
+		}
+
+		/** Le prochain article qui s'ouvre pour lui, et l'expérience qui manque : une raison de repartir */
+		void ProchainDeblocage(float X, float Y) const
+		{
+			const bool bPolice = Salon->EstPolicier();
+			const int32 Niveau = Salon->GetNiveau(bPolice);
+			const FHotPointArticle* Suivant = nullptr;
+			for (const FHotPointArticle& A : HotPointBoutique::Articles())
+			{
+				if (!A.PourCamp(bPolice) || A.bKit || A.NiveauPour(bPolice) <= Niveau || !Tenable(A)) { continue; }
+				if (!Suivant || A.NiveauPour(bPolice) < Suivant->NiveauPour(bPolice)) { Suivant = &A; }
+			}
+			if (!Suivant) { return; }
+			const int32 Voulu = Suivant->NiveauPour(bPolice);
+			Texte(TEXT("PROCHAIN DÉBLOCAGE"), X, Y, 25.f, Blanc, Titre);
+			Panneau(X, Y + 22.f, 410.f, 114.f, Trait, 8.f, FondCase);
+			DessinArticle(*Suivant, X + 14.f, Y + 32.f, 120.f, 94.f, Blanc);
+			Texte(NomCourt(*Suivant), X + 152.f, Y + 50.f, 24.f, Blanc, Gras, 0.f, 244.f);
+			Texte(HotPointCarriereTables::LibelleNiveau(bPolice, Voulu), X + 152.f, Y + 78.f, 20.f, Or, Gras, 0.f, 244.f);
+			const int64 Bas = HotPointProgression::XpPourNiveau(Niveau), Haut = HotPointProgression::XpPourNiveau(Voulu), Xp = Salon->GetXp(bPolice);
+			Boite(X + 152.f, Y + 96.f, 244.f, 6.f, FLinearColor(1.f, 1.f, 1.f, 0.14f), 3.f);
+			Boite(X + 152.f, Y + 96.f, 244.f * FMath::Clamp(Haut > Bas ? static_cast<float>(Xp - Bas) / static_cast<float>(Haut - Bas) : 1.f, 0.02f, 1.f), 6.f, Or, 3.f);
+			Texte(FString::Printf(TEXT("Encore %s XP"), *Milliers(FMath::Max<int64>(0, Haut - Xp))), X + 152.f, Y + 119.f, 19.f, Doux, Normal, 0.f, 244.f);
 		}
 
 		void PetiteCase(float X, float Y, const TCHAR* Nom, const FHotPointArticle* A) const
@@ -1192,7 +1456,8 @@ namespace HotPointEcranLobby
 				const bool bIci = M.Categorie == I;
 				const uint32 K = Cle(TEXT("categorie"), I);
 				const float Yi = Y + R++ * 64.f;
-				Panneau(X, Yi, L, 58.f, bIci ? Or : (EstTenue(K) ? FLinearColor(1.f, 1.f, 1.f, 0.75f) : Trait), 8.f, FondCase, bIci ? 2.5f : 1.5f);
+				const float Tenu = Chaud(K);
+				Panneau(X, Yi, L, 58.f, bIci ? Or : FMath::Lerp(Trait, FLinearColor(1.f, 1.f, 1.f, 0.8f), Tenu), 8.f, bIci ? FLinearColor(0.060f, 0.043f, 0.010f, 0.92f) : FondCase, bIci ? 2.5f : 1.5f + Tenu);
 				if (bIci) { Boite(X, Yi + 8.f, 5.f, 42.f, Or); }
 				Texte(Noms[I + 1], X + 30.f, Yi + 29.f, 27.f, bIci ? Or : Blanc, Titre);
 				Zone(K, X, Yi, L, 58.f, [this, I]() { if (Maitre.IsValid()) { Maitre->Categorie = I; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
@@ -1283,21 +1548,23 @@ namespace HotPointEcranLobby
 			const int32 Kit = Cases - Offertes;
 			for (int32 I = 0; I < Places && I < 9; ++I)
 			{
-				const float X = 1394.f + (I % 3) * 160.f, Y = 184.f + (I / 3) * 136.f;
-				Panneau(X, Y, 150.f, 126.f, Trait, 8.f, FondCase);
+				// un grand sac a trois rangées : les cases se serrent au-dessus de la poche sûre
+				const float Hs = Places > 6 ? 86.f : 126.f;
+				const float X = 1394.f + (I % 3) * 160.f, Y = 180.f + (I / 3) * (Hs + (Places > 6 ? 8.f : 10.f));
+				Panneau(X, Y, 150.f, Hs, Trait, 8.f, FondCase);
 				if (I < Kit)
 				{
-					Texte(TEXT("KIT"), X + 75.f, Y + 50.f, 28.f, Doux, Titre, 0.5f);
-					Texte(TEXT("gratuit"), X + 75.f, Y + 82.f, 19.f, Vert, Normal, 0.5f);
+					Texte(TEXT("KIT"), X + 75.f, Y + Hs * 0.5f - 13.f, 28.f, Doux, Titre, 0.5f);
+					Texte(TEXT("gratuit"), X + 75.f, Y + Hs * 0.5f + 17.f, 19.f, Vert, Normal, 0.5f);
 				}
 				else if (Dedans.IsValidIndex(I - Kit))
 				{
-					DessinArticle(*Dedans[I - Kit].Key, X + 25.f, Y + 14.f, 100.f, 84.f, Blanc);
-					Texte(FString::Printf(TEXT("×%d"), Dedans[I - Kit].Value), X + 138.f, Y + 106.f, 24.f, Blanc, Gras, 1.f);
+					DessinArticle(*Dedans[I - Kit].Key, X + 25.f, Y + 8.f, 100.f, Hs - 16.f, Blanc);
+					Texte(FString::Printf(TEXT("×%d"), Dedans[I - Kit].Value), X + 138.f, Y + Hs - 20.f, 24.f, Blanc, Gras, 1.f);
 				}
 				else
 				{
-					Texte(I < Cases ? TEXT("Pris") : TEXT("Butin"), X + 75.f, Y + 63.f, 22.f, Faible, Normal, 0.5f);
+					Texte(I < Cases ? TEXT("Pris") : TEXT("Butin"), X + 75.f, Y + Hs * 0.5f, 22.f, Faible, Normal, 0.5f);
 				}
 			}
 			const FHotPointArticle* Po = HotPointBoutique::Trouver(Q.PocheSure);
@@ -1311,139 +1578,271 @@ namespace HotPointEcranLobby
 
 		// ---- RÉSERVE et MARCHÉ ----
 
-		void PageGrille(UHotPointEcranLobby& M, bool bMarche) const
+		/** Le modèle en 3D de l'article dans ce cadre ; faux tant qu'il n'est pas là */
+		bool Presenter(UHotPointEcranLobby& M, const FHotPointArticle& A, float X, float Y, float L, const FLinearColor& Teinte) const
+		{
+			if (!UHotPointPresentoir::Sait(A)) { return false; }
+			M.Presente = A.Nom;
+			UHotPointPresentoir* Pr = M.GetPresentoir();
+			UTextureRenderTarget2D* Im = Pr ? Pr->GetImage(A.Nom) : nullptr;
+			if (!Im) { return false; }
+			// il arrive en douceur
+			const float E = Doucir(Pr->GetDepuisS() / 0.35f);
+			const float H = L * UHotPointPresentoir::Hauteur / UHotPointPresentoir::Largeur;
+			FSlateImageBrush Pinceau(Im, FVector2f(Im->SizeX, Im->SizeY));
+			// la capture donne l'opacité à l'envers : 1 là où il n'y a rien
+			FSlateDrawElement::MakeBox(*Sortie, ++C, Gp->ToPaintGeometry(FVector2f(L * S, H * S), FSlateLayoutTransform(P(X, Y + (1.f - E) * 14.f))), &Pinceau, ESlateDrawEffect::InvertAlpha, Voiler(Teinte));
+			return true;
+		}
+
+		/** Une jauge comparée à ce qu'il porte : ce qu'on gagne en vert, ce qu'on perd en rouge */
+		void JaugeComparee(const FString& Nom, const FString& Valeur, float X, float Y, float L, float Part, float Reference) const
+		{
+			Texte(Nom, X, Y, 22.f, Doux, Gras);
+			const float P1 = FMath::Clamp(Part, 0.02f, 1.f), P0 = Reference < 0.f ? P1 : FMath::Clamp(Reference, 0.02f, 1.f);
+			const bool bMieux = P1 > P0 + 0.005f, bMoins = P1 < P0 - 0.005f;
+			Texte(Valeur, X + L, Y, 24.f, bMieux ? Vert : (bMoins ? Rouge : Blanc), Gras, 1.f);
+			// la couleur ne suffit pas : une flèche dit aussi le sens
+			const float Xf = X + L - Largeur(Valeur, 24.f, Gras) - 20.f;
+			if (bMieux) { Ligne2({ { Xf - 7.f, Y + 4.f }, { Xf, Y - 5.f }, { Xf + 7.f, Y + 4.f } }, Vert, 3.f); }
+			if (bMoins) { Ligne2({ { Xf - 7.f, Y - 4.f }, { Xf, Y + 5.f }, { Xf + 7.f, Y - 4.f } }, Rouge, 3.f); }
+			const float U = Doucir(DepuisPage() / 0.55f);
+			Boite(X, Y + 19.f, L, 7.f, FLinearColor(1.f, 1.f, 1.f, 0.13f), 3.5f);
+			Boite(X, Y + 19.f, L * FMath::Min(P0, P1) * U, 7.f, Or, 3.5f);
+			if (bMieux || bMoins) { Boite(X + L * FMath::Min(P0, P1) * U, Y + 19.f, L * FMath::Abs(P1 - P0) * U, 7.f, bMieux ? Vert : Rouge, 3.5f); }
+		}
+
+		/** Les chiffres d'une arme ou d'un gilet, comparés à ce qu'il a choisi ; rend la hauteur prise */
+		float FicheChiffres(const FHotPointArticle& A, float X, float Y, float L) const
+		{
+			auto Chiffre = [](const TMap<FString, FString>* T, const TCHAR* Colonne) { return T ? static_cast<float>(HotPointUI::Nombre(*T, Colonne)) : -1.f; };
+			const FHotPointChoixSalon& Q = Salon->GetChoix();
+			if (A.Categorie == EHotPointCategorieArticle::Arme)
+			{
+				const TMap<FString, FString>* T = Ligne(TEXT("Data/Armes.csv"), TEXT("Name"), A.Objet);
+				if (!T) { return 0.f; }
+				const FHotPointArticle* Mienne = HotPointBoutique::Trouver(Q.Arme);
+				const FName Portee = Mienne ? Mienne->Objet : FName(TEXT("PISTOLET"));
+				const TMap<FString, FString>* R = Portee == A.Objet ? nullptr : Ligne(TEXT("Data/Armes.csv"), TEXT("Name"), Portee);
+				struct FMesure { const TCHAR* Nom; const TCHAR* Colonne; float Max; const TCHAR* Unite; };
+				const FMesure Mesures[] = { { TEXT("Dégâts"), TEXT("degats"), 55.f, TEXT("") }, { TEXT("Cadence"), TEXT("cadence_par_s"), 12.f, TEXT(" /s") },
+					{ TEXT("Portée"), TEXT("portee_m"), 150.f, TEXT(" m") }, { TEXT("Chargeur"), TEXT("chargeur"), 100.f, TEXT("") } };
+				for (int32 I = 0; I < 4; ++I)
+				{
+					const float V = Chiffre(T, Mesures[I].Colonne), V0 = Chiffre(R, Mesures[I].Colonne);
+					FString Ecrit = FMath::IsNearlyEqual(V, FMath::RoundToFloat(V), 0.05f) ? FString::FromInt(FMath::RoundToInt(V)) : FString::Printf(TEXT("%.1f"), V).Replace(TEXT("."), TEXT(","));
+					JaugeComparee(Mesures[I].Nom, Ecrit + Mesures[I].Unite, X, Y + I * 52.f, L, V / Mesures[I].Max, R ? V0 / Mesures[I].Max : -1.f);
+				}
+				Texte(R ? TEXT("Comparé à : ") + (Mienne ? NomCourt(*Mienne) : FString(TEXT("Pistolet"))) : FString(TEXT("C'est l'arme que tu portes")), X, Y + 214.f, 19.f, Faible, Normal, 0.f, L);
+				return 236.f;
+			}
+			if (A.Categorie == EHotPointCategorieArticle::Gilet)
+			{
+				const float V = Chiffre(Ligne(TEXT("Data/Armure.csv"), TEXT("Name"), A.Objet), TEXT("armure"));
+				if (V < 0.f) { return 0.f; }
+				const FHotPointArticle* Mien = HotPointBoutique::Trouver(Q.Gilet);
+				const float V0 = Mien && Mien != &A ? Chiffre(Ligne(TEXT("Data/Armure.csv"), TEXT("Name"), Mien->Objet), TEXT("armure")) : -1.f;
+				JaugeComparee(TEXT("Armure"), FString::FromInt(FMath::RoundToInt(V)), X, Y, L, V / 100.f, V0 < 0.f ? -1.f : V0 / 100.f);
+				return 52.f;
+			}
+			return 0.f;
+		}
+
+		/** Un cadenas (X, Y : son milieu) */
+		void Cadenas(float X, float Y, float K, const FLinearColor& Couleur) const
+		{
+			TArray<FVector2f> Anse;
+			for (int32 I = 0; I <= 12; ++I) { Anse.Add(FVector2f(X - 6.f * K * FMath::Cos(I * UE_PI / 12.f), Y - 3.f * K - 7.f * K * FMath::Sin(I * UE_PI / 12.f))); }
+			Ligne2(Anse, Couleur, 2.6f * K);
+			Boite(X - 10.f * K, Y - 4.f * K, 20.f * K, 14.f * K, Couleur, 2.5f * K);
+		}
+
+		static FString GrandNom(const FHotPointArticle& A) { return FText::FromString(NomCourt(A)).ToUpper().ToString(); }
+
+		void PageMarche(UHotPointEcranLobby& M) const
 		{
 			const bool bPolice = Salon->EstPolicier();
-			Panneau(30.f, 114.f, 300.f, 740.f);
-			EnTete(bMarche ? TEXT("MARCHÉ") : TEXT("RÉSERVE"), 54.f, 150.f, 250.f, 42.f);
-			Categories(M, 48.f, 206.f, 264.f, true);
-			if (bMarche)
-			{
-				Texte(TEXT("Vert : argent propre"), 54.f, 640.f, 20.f, Vert, Gras);
-				Texte(bPolice ? TEXT("Or : argent sale (voleur)") : TEXT("Or : argent sale (marché noir)"), 54.f, 668.f, 20.f, Or, Gras, 0.f, 250.f);
-			}
 			TArray<const FHotPointArticle*> Liste;
 			for (const FHotPointArticle& A : HotPointBoutique::Articles())
 			{
-				if (A.PourCamp(bPolice) && DeCategorie(A, M.Categorie) && (bMarche ? !A.bKit : (A.bKit || Salon->Possede(A.Nom) > 0))) { Liste.Add(&A); }
+				if (A.PourCamp(bPolice) && DeCategorie(A, M.Categorie) && !A.bKit) { Liste.Add(&A); }
+			}
+			constexpr int32 ParPage = 6;
+			const FHotPointArticle* Choisi = nullptr;
+			for (const FHotPointArticle* A : Liste) { if (A->Nom == M.Article) { Choisi = A; } }
+			NombrePages = FMath::Max(1, FMath::DivideAndRoundUp(Liste.Num(), ParPage));
+			M.Feuille = FMath::Clamp(M.Feuille, 0, NombrePages - 1);
+			const int32 Premier = M.Feuille * ParPage;
+			if (!Choisi || Liste.IndexOfByKey(Choisi) / ParPage != M.Feuille) { Choisi = Liste.IsValidIndex(Premier) ? Liste[Premier] : nullptr; }
+			constexpr float Milieu = 1085.f;
+
+			// l'objet d'abord, sous les panneaux : posé dans la lumière du comptoir
+			if (Choisi)
+			{
+				const bool bOuvert = Salon->GetNiveau(bPolice) >= Choisi->NiveauPour(bPolice) && Tenable(*Choisi);
+				const FLinearColor Teinte = bOuvert ? Blanc : FLinearColor(0.30f, 0.30f, 0.34f, 1.f);
+				OmbreSol(Milieu, 712.f, 250.f, 0.13f);
+				if (!Presenter(M, *Choisi, Milieu - 305.f, 318.f, 610.f, Teinte))
+				{
+					const float Flotte = 5.f * FMath::Sin(static_cast<float>(FMath::Fmod(Maintenant, 600.0)) * 1.1f);
+					DessinArticle(*Choisi, Milieu - 210.f, 300.f + Flotte, 420.f, 372.f, Teinte);
+				}
+			}
+
+			Panneau(30.f, 114.f, 300.f, 740.f);
+			EnTete(bPolice ? TEXT("ARMURERIE") : TEXT("MARCHÉ"), 54.f, 150.f, 250.f, 42.f);
+			Categories(M, 48.f, 206.f, 264.f, true);
+			Boite(54.f, 636.f, 12.f, 12.f, Vert, 6.f);
+			Texte(TEXT("Argent propre"), 78.f, 642.f, 22.f, Blanc, Gras);
+			Texte(TEXT("Magasins, solde, blanchiment"), 78.f, 668.f, 18.f, Doux, Normal, 0.f, 226.f);
+			Boite(54.f, 704.f, 12.f, 12.f, Or, 6.f);
+			Texte(TEXT("Argent sale"), 78.f, 710.f, 22.f, Blanc, Gras);
+			Texte(bPolice ? TEXT("Interdit à un policier") : TEXT("Vols ; marché noir seulement"), 78.f, 736.f, 18.f, Doux, Normal, 0.f, 226.f);
+
+			for (int32 I = 0; I + Premier < FMath::Min(Premier + ParPage, Liste.Num()); ++I)
+			{
+				const FHotPointArticle& A = *Liste[Premier + I];
+				const FName Id = A.Nom;
+				const float Y = 114.f + I * 124.f;
+				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
+				const bool bDispo = bNiveau && Tenable(A);
+				const int32 Prix = Salon->PrixPour(A), Bourse = A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre();
+				if (Choisi == &A) { ArticleMarche = Cle(TEXT("article"), Id); }
+				Case(Cle(TEXT("article"), Id), 350.f, Y, 410.f, 114.f, Choisi == &A, [this, Id]() { if (Maitre.IsValid()) { Maitre->Article = Id; } });
+				DessinArticle(A, 364.f, Y + 13.f, 116.f, 88.f, bDispo ? Blanc : FLinearColor(0.45f, 0.45f, 0.5f, 0.55f));
+				Texte(NomCourt(A), 496.f, Y + 38.f, 25.f, bDispo ? Blanc : Doux, Gras, 0.f, 250.f);
+				if (bDispo)
+				{
+					Boite(496.f, Y + 73.f, 11.f, 11.f, A.bSale ? Or : Vert, 5.5f);
+					Texte(Dollars(Prix), 515.f, Y + 78.f, 26.f, Bourse >= Prix ? (A.bSale ? Or : Vert) : Rouge, Titre);
+				}
+				else
+				{
+					Cadenas(505.f, Y + 77.f, 0.9f, Doux);
+					Texte(Tenable(A) ? HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)) : FString(TEXT("Bientôt")), 524.f, Y + 78.f, 22.f, Doux, Gras, 0.f, 150.f);
+				}
+				if (const int32 Nb = Salon->Possede(Id)) { Texte(FString::Printf(TEXT("× %d"), Nb), 742.f, Y + 78.f, 22.f, Blanc, Gras, 1.f); }
+			}
+			if (NombrePages > 1)
+			{
+				Bouton(Cle(TEXT("feuille")), FString::Printf(TEXT("Page %d / %d"), M.Feuille + 1, NombrePages), 435.f, 866.f, 240.f, 46.f, false, true,
+					[this]() { if (Maitre.IsValid()) { ChangerPage(*Maitre.Get(), Maitre->Feuille + 1 >= NombrePages ? 1 - NombrePages : 1); } }, 24.f);
+			}
+
+			Panneau(1410.f, 114.f, 480.f, 740.f);
+			if (!Choisi)
+			{
+				Texte(TEXT("Rien à vendre ici pour l'instant"), Milieu, 460.f, 28.f, Doux, Normal, 0.5f);
+				return;
+			}
+			const FHotPointArticle& A = *Choisi;
+			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
+			const bool bOuvert = bNiveau && Tenable(A);
+			const int32 Prix = Salon->PrixPour(A), Bourse = A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre();
+			const FLinearColor Monnaie = A.bSale ? Or : Vert;
+			Texte(A.bSale ? TEXT("MARCHÉ NOIR") : (bPolice ? TEXT("ARMURERIE DE SERVICE") : TEXT("CHEZ LE COMMERÇANT")), Milieu, 146.f, 22.f, Monnaie, Gras, 0.5f);
+			Texte(GrandNom(A), Milieu, 194.f, 56.f, Blanc, Titre, 0.5f, 590.f);
+			Texte(Effet(A, bPolice), Milieu, 240.f, 24.f, Doux, Normal, 0.5f, 560.f);
+
+			// la fiche : ce que ça change pour lui, puis le compte
+			EnTete(TEXT("CE QUE ÇA CHANGE"), 1434.f, 148.f, 400.f, 32.f);
+			float Y = 212.f;
+			const float Prise = FicheChiffres(A, 1434.f, Y, 432.f);
+			if (Prise <= 0.f)
+			{
+				const int32 Reserve = Salon->Possede(A.Nom);
+				Texte(A.Quantite > 1 ? FString::Printf(TEXT("+%d dans ta réserve"), A.Quantite) : FString(TEXT("+1 dans ta réserve")), 1434.f, Y + 6.f, 27.f, Vert, Gras, 0.f, 430.f);
+				Texte(Reserve > 0 ? FString::Printf(TEXT("Tu en as déjà %d."), Reserve) : FString(TEXT("Tu n'en as pas encore.")), 1434.f, Y + 44.f, 23.f, Doux, Normal, 0.f, 430.f);
+			}
+			else if (const int32 Reserve = Salon->Possede(A.Nom))
+			{
+				Texte(FString::Printf(TEXT("Dans ta réserve : %d"), Reserve), 1434.f, Y + Prise + 16.f, 22.f, Blanc, Gras, 0.f, 430.f);
+			}
+			Boite(1434.f, 546.f, 432.f, 1.5f, Trait);
+			EnTete(TEXT("TON ARGENT"), 1434.f, 580.f, 400.f, 32.f);
+			auto Rangee = [&](const TCHAR* Nom, const FString& Valeur, float Yr, const FLinearColor& Couleur, float Taille)
+			{
+				Texte(Nom, 1434.f, Yr, 23.f, Doux);
+				Texte(Valeur, 1866.f, Yr, Taille, Couleur, Gras, 1.f);
+			};
+			Rangee(A.bSale ? TEXT("Argent sale") : TEXT("Argent propre"), Dollars(Bourse), 642.f, Monnaie, 27.f);
+			Rangee(TEXT("Prix"), TEXT("-") + Dollars(Prix), 684.f, Blanc, 27.f);
+			Boite(1434.f, 710.f, 432.f, 1.5f, Trait);
+			const bool bAssez = Bourse >= Prix;
+			Rangee(bAssez ? TEXT("Il te restera") : TEXT("Il te manque"), Dollars(FMath::Abs(Bourse - Prix)), 744.f, bAssez ? Blanc : Rouge, 34.f);
+			if (!bAssez && bNiveau) { Texte(A.bSale ? TEXT("Braque et sors vivant pour en gagner") : (bPolice ? TEXT("Tes arrestations rapportent ta solde") : TEXT("Blanchis ton argent sale dans ta planque")), 1434.f, 796.f, 20.f, Doux, Normal, 0.f, 432.f); }
+
+			if (bOuvert)
+			{
+				Bouton(Cle(TEXT("acheter")), TEXT("ACHETER · ") + Dollars(Prix), Milieu - 250.f, 862.f, 500.f, 92.f, true, bAssez, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 50.f);
+			}
+			else
+			{
+				Panneau(Milieu - 250.f, 862.f, 500.f, 92.f, Trait, 10.f, FLinearColor(0.f, 0.f, 0.f, 0.88f));
+				Cadenas(Milieu - 196.f, 908.f, 1.7f, Doux);
+				Texte(Tenable(A) ? TEXT("S'ouvre : ") + HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)) : FString(TEXT("Bientôt disponible")), Milieu + 20.f, 908.f, 32.f, Blanc, Titre, 0.5f, 380.f);
+			}
+			if (UHotPointPresentoir::Sait(A)) { Texte(TEXT("Tire l'objet à la souris pour le tourner"), Milieu, 974.f, 19.f, Faible, Normal, 0.5f); }
+		}
+
+		void PageReserve(UHotPointEcranLobby& M) const
+		{
+			const bool bPolice = Salon->EstPolicier();
+			Panneau(30.f, 114.f, 300.f, 740.f);
+			EnTete(TEXT("RÉSERVE"), 54.f, 150.f, 250.f, 42.f);
+			Categories(M, 48.f, 206.f, 264.f, true);
+			TArray<const FHotPointArticle*> Liste;
+			for (const FHotPointArticle& A : HotPointBoutique::Articles())
+			{
+				if (A.PourCamp(bPolice) && DeCategorie(A, M.Categorie) && (A.bKit || Salon->Possede(A.Nom) > 0)) { Liste.Add(&A); }
 			}
 			const float Haut = 114.f, Lc = 196.f, Hc = 178.f;
 			const FHotPointArticle* Choisi = nullptr;
 			for (const FHotPointArticle* A : Liste) { if (A->Nom == M.Article) { Choisi = A; } }
-			const int32 ParPage = bMarche ? 6 : 20;
-			const int32 Pages = FMath::Max(1, FMath::DivideAndRoundUp(Liste.Num(), ParPage));
-			NombrePages = Pages;
-			M.Feuille = FMath::Clamp(M.Feuille, 0, Pages - 1);
+			constexpr int32 ParPage = 20;
+			NombrePages = FMath::Max(1, FMath::DivideAndRoundUp(Liste.Num(), ParPage));
+			M.Feuille = FMath::Clamp(M.Feuille, 0, NombrePages - 1);
 			const int32 Premier = M.Feuille * ParPage;
 			const int32 Fin = FMath::Min(Premier + ParPage, Liste.Num());
-			if (!Choisi || (bMarche && Liste.IndexOfByKey(Choisi) / ParPage != M.Feuille))
+			if (!Choisi) { Choisi = Liste.IsValidIndex(Premier) ? Liste[Premier] : nullptr; }
+			if (NombrePages > 1)
 			{
-				Choisi = Liste.IsValidIndex(Premier) ? Liste[Premier] : nullptr;
-			}
-			if (Pages > 1)
-			{
-				Bouton(Cle(TEXT("feuille")), FString::Printf(TEXT("Page %d / %d"), M.Feuille + 1, Pages), bMarche ? 434.f : 740.f, 862.f, 240.f, 46.f, false, true,
-					[this, Pages]() { if (Maitre.IsValid()) { ChangerPage(*Maitre.Get(), Maitre->Feuille + 1 == Pages ? 1 - Pages : 1); } }, 24.f);
+				Bouton(Cle(TEXT("feuille")), FString::Printf(TEXT("Page %d / %d"), M.Feuille + 1, NombrePages), 350.f, 862.f, 220.f, 46.f, false, true,
+					[this]() { if (Maitre.IsValid()) { ChangerPage(*Maitre.Get(), Maitre->Feuille + 1 >= NombrePages ? 1 - NombrePages : 1); } }, 24.f);
 			}
 			for (int32 I = 0; I + Premier < Fin; ++I)
 			{
 				const FHotPointArticle& A = *Liste[Premier + I];
 				const float X = 350.f + (I % 5) * (Lc + 8.f), Y = Haut + (I / 5) * (Hc + 8.f);
-				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
-				const bool bTenir = Tenable(A);
-				if (bMarche)
-				{
-					if (Choisi == &A) ArticleMarche = Cle(TEXT("article"), A.Nom);
-					const float LigneY = Haut + I * 122.f;
-					const FName Id = A.Nom;
-					Case(Cle(TEXT("article"), Id), 350.f, LigneY, 410.f, 112.f, Choisi == &A, [this, Id]() { if (Maitre.IsValid()) Maitre->Article = Id; });
-					const bool bDispo = bNiveau && bTenir;
-					DessinArticle(A, 366.f, LigneY + 18.f, 92.f, 76.f, bDispo ? Blanc : Faible);
-					Texte(NomCourt(A), 476.f, LigneY + 37.f, 26.f, bDispo ? Blanc : Doux, Gras, 0.f, 270.f);
-					const FString Prix = !bTenir ? FString(TEXT("BIENTÔT")) : (!bNiveau ? HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)) : Dollars(Salon->PrixPour(A)));
-					Texte(Prix, 476.f, LigneY + 79.f, 23.f, bDispo ? (A.bSale ? Or : Vert) : Faible, Gras);
-					if (const int32 Nb = Salon->Possede(Id)) Texte(FString::Printf(TEXT("× %d"), Nb), 739.f, LigneY + 79.f, 22.f, Doux, Gras, 1.f);
-					continue;
-				}
 				const FName Nom = A.Nom;
 				Case(Cle(TEXT("article"), Nom), X, Y, Lc, Hc, Choisi == &A, [this, Nom]() { if (Maitre.IsValid()) { Maitre->Article = Nom; } });
-				DessinArticle(A, X + 28.f, Y + 12.f, Lc - 56.f, 92.f, Blanc);
-				Texte(NomCourt(A), X + Lc * 0.5f, Y + 120.f, 20.f, Blanc, Gras, 0.5f, Lc - 16.f);
-				FString Bas;
-				FLinearColor Cb = Doux;
-				{
-					const int32 N = Pris(A);
-					Bas = A.bKit ? FString(TEXT("Gratuit")) : (N > 0 ? FString::Printf(TEXT("Équipé %d / %d"), N, Salon->Possede(A.Nom)) : FString::Printf(TEXT("×%d"), Salon->Possede(A.Nom)));
-					Cb = N > 0 ? Or : (A.bKit ? Vert : Doux);
-					if (UHotPointLobby::EstPretee(A)) { Bas = N > 0 ? TEXT("Équipée (prêtée)") : TEXT("Prêtée : essai"); }
-					if (Salon->GetChoix().PocheSure == A.Nom) { Bas = TEXT("Poche sûre"); Cb = Or; }
-				}
-				Texte(Bas, X + Lc * 0.5f, Y + 152.f, 23.f, Cb, Gras, 0.5f, Lc - 16.f);
+				DessinArticle(A, X + 24.f, Y + 12.f, Lc - 48.f, 94.f, Blanc);
+				Texte(NomCourt(A), X + Lc * 0.5f, Y + 122.f, 20.f, Blanc, Gras, 0.5f, Lc - 16.f);
+				const int32 N = Pris(A);
+				FString Bas = A.bKit ? FString(TEXT("Gratuit")) : (N > 0 ? FString::Printf(TEXT("Équipé %d / %d"), N, Salon->Possede(A.Nom)) : FString::Printf(TEXT("×%d"), Salon->Possede(A.Nom)));
+				FLinearColor Cb = N > 0 ? Or : (A.bKit ? Vert : Doux);
+				if (UHotPointLobby::EstPretee(A)) { Bas = N > 0 ? TEXT("Équipée (prêtée)") : TEXT("Prêtée : essai"); }
+				if (Salon->GetChoix().PocheSure == A.Nom) { Bas = TEXT("Poche sûre"); Cb = Or; }
+				Texte(Bas, X + Lc * 0.5f, Y + 153.f, 23.f, Cb, Gras, 0.5f, Lc - 16.f);
 			}
-			Panneau(1390.f, 114.f, 500.f, bMarche ? 890.f : 740.f);
+			Panneau(1390.f, 114.f, 500.f, 740.f);
 			if (!Choisi)
 			{
 				Texte(TEXT("Rien ici"), 1640.f, 400.f, 28.f, Faible, Normal, 0.5f);
 				return;
 			}
 			const FHotPointArticle& A = *Choisi;
-			Texte(FText::FromString(NomCourt(A)).ToUpper().ToString(), 1640.f, 154.f, 38.f, Blanc, Titre, 0.5f, 460.f);
-			if (bMarche)
-			{
-				Penchee(826.f, 688.f, 86.f, 7.f, Or);
-				// Éclairage de studio derrière la découpe et ombre portée de la même silhouette.
-				for (int32 I = 0; I < 3; ++I)
-				{
-					const float R = 254.f - I * 36.f;
-					Boite(1070.f - R, 425.f - R, R * 2.f, R * 2.f, FLinearColor(0.06f, 0.41f, 0.58f, 0.12f), R);
-				}
-				DessinArticle(A, 814.f, 257.f, 530.f, 366.f, FLinearColor(0.003f, 0.018f, 0.04f, 0.72f));
-				DessinArticle(A, 805.f, 242.f, 530.f, 366.f, FLinearColor(1.05f, 1.18f, 1.35f));
-				Texte(FText::FromString(NomCourt(A)).ToUpper().ToString(), 822.f, 750.f, 55.f, Blanc, Titre, 0.f, 516.f);
-				Texte(A.bSale ? TEXT("MARCHÉ NOIR") : TEXT("MARCHÉ"), 824.f, 815.f, 22.f, Doux, Gras);
-				Texte(TEXT("SOLDE DISPONIBLE"), 1640.f, 254.f, 23.f, Doux, Gras, 0.5f);
-				Texte(Dollars(A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre()), 1640.f, 322.f, 54.f, A.bSale ? Or : Vert, Titre, 0.5f, 420.f);
-				Texte(A.bSale ? TEXT("Argent sale") : TEXT("Argent propre"), 1640.f, 372.f, 22.f, Doux, Normal, 0.5f);
-			}
-			else
-			{
-				DessinArticle(A, 1440.f, 190.f, 400.f, 220.f, Blanc);
-			}
-			Texte(Effet(A, bPolice), 1640.f, 440.f, 23.f, Doux, Normal, 0.5f, 460.f);
-			float Y = 486.f;
-			if (A.Categorie == EHotPointCategorieArticle::Arme)
-			{
-				if (const TMap<FString, FString>* L = Ligne(TEXT("Data/Armes.csv"), TEXT("Name"), A.Objet))
-				{
-					Jauge(TEXT("Dégâts"), 1420.f, Y, 440.f, HotPointUI::Nombre(*L, TEXT("degats")) / 55.f);
-					Jauge(TEXT("Cadence"), 1420.f, Y + 48.f, 440.f, HotPointUI::Nombre(*L, TEXT("cadence_par_s")) / 12.f);
-					Jauge(TEXT("Portée"), 1420.f, Y + 96.f, 440.f, HotPointUI::Nombre(*L, TEXT("portee_m")) / 150.f);
-					Jauge(FString::Printf(TEXT("Chargeur : %d"), FMath::RoundToInt(HotPointUI::Nombre(*L, TEXT("chargeur")))), 1420.f, Y + 144.f, 440.f, HotPointUI::Nombre(*L, TEXT("chargeur")) / 100.f);
-				}
-			}
-			else if (A.Categorie == EHotPointCategorieArticle::Gilet)
-			{
-				if (const TMap<FString, FString>* L = Ligne(TEXT("Data/Armure.csv"), TEXT("Name"), A.Objet))
-				{
-					Jauge(FString::Printf(TEXT("Armure : %d"), FMath::RoundToInt(HotPointUI::Nombre(*L, TEXT("armure")))), 1420.f, Y, 440.f, HotPointUI::Nombre(*L, TEXT("armure")) / 100.f);
-				}
-			}
-			if (bMarche)
-			{
-				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
-				const int32 Bourse = A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre();
-				const bool bOk = Tenable(A) && bNiveau && Bourse >= Salon->PrixPour(A);
-				Texte(FString::Printf(TEXT("Tu en as %d"), Salon->Possede(A.Nom)), 1640.f, 800.f, 24.f, Doux, Normal, 0.5f);
-				Bouton(Cle(TEXT("acheter")), !Tenable(A) ? FString(TEXT("BIENTÔT")) : (!bNiveau ? HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))) : TEXT("ACHETER · ") + Dollars(Salon->PrixPour(A))), 1440.f, 830.f, 400.f, 84.f, true, bOk,
-					Demande(EHotPointDemandeLobby::Acheter, A.Nom), 42.f);
-				Texte(!Tenable(A) ? TEXT("Cette arme arrive dans une prochaine version") : (bNiveau && !bOk ? (A.bSale ? TEXT("Pas assez d'argent sale") : TEXT("Pas assez d'argent propre")) : TEXT("")), 1640.f, 946.f, 22.f, Rouge, Gras, 0.5f, 460.f);
-			}
-			else if (Tenable(A) && A.Objet != TEXT("PISTOLET") && A.Nom != TEXT("GILET_SERVICE"))
+			Texte(GrandNom(A), 1640.f, 154.f, 38.f, Blanc, Titre, 0.5f, 460.f);
+			OmbreSol(1640.f, 404.f, 130.f, 0.12f);
+			if (!Presenter(M, A, 1420.f, 172.f, 440.f, Blanc)) { DessinArticle(A, 1460.f, 190.f, 360.f, 214.f, Blanc); }
+			Texte(Effet(A, bPolice), 1640.f, 446.f, 23.f, Doux, Normal, 0.5f, 460.f);
+			FicheChiffres(A, 1420.f, 488.f, 440.f);
+			if (Tenable(A) && A.Objet != TEXT("PISTOLET") && A.Nom != TEXT("GILET_SERVICE"))
 			{
 				const int32 N = Pris(A);
 				const bool bUn = A.Categorie == EHotPointCategorieArticle::Arme || A.Categorie == EHotPointCategorieArticle::Gilet;
-				Bouton(Cle(TEXT("equiper")), TEXT("ÉQUIPER"), 1440.f, 720.f, 400.f, 62.f, true, bUn ? N == 0 : N < Salon->Possede(A.Nom), Demande(EHotPointDemandeLobby::Equiper, A.Nom, 1), 34.f);
-				Bouton(Cle(TEXT("retirer")), TEXT("Retirer"), 1460.f, 792.f, 360.f, 44.f, false, N > 0, Demande(EHotPointDemandeLobby::Equiper, A.Nom, -1), 24.f);
+				Bouton(Cle(TEXT("equiper")), TEXT("ÉQUIPER"), 1440.f, 724.f, 400.f, 62.f, true, bUn ? N == 0 : N < Salon->Possede(A.Nom), Demande(EHotPointDemandeLobby::Equiper, A.Nom, 1), 34.f);
+				Bouton(Cle(TEXT("retirer")), TEXT("Retirer"), 1460.f, 796.f, 360.f, 44.f, false, N > 0, Demande(EHotPointDemandeLobby::Equiper, A.Nom, -1), 24.f);
 			}
 		}
 
@@ -1464,9 +1863,21 @@ namespace HotPointEcranLobby
 			const bool bPolice = Salon->EstPolicier();
 			const FHotPointArticle* Depart = HotPointBoutique::VoitureDeDepart(bPolice);
 			const FName Prise = Salon->GetChoix().Voiture.IsNone() ? (Depart ? Depart->Nom : NAME_None) : Salon->GetChoix().Voiture;
+			// la voiture d'abord, sous les panneaux : posée sur le plateau tournant du décor
+			const FHotPointArticle* Vue = nullptr;
+			for (const FHotPointArticle& A : HotPointBoutique::Articles())
+			{
+				if (A.Categorie == EHotPointCategorieArticle::Voiture && A.PourCamp(bPolice) && A.Nom == (M.Voiture.IsNone() ? Prise : M.Voiture)) { Vue = &A; }
+			}
+			if (Vue)
+			{
+				const bool bOuverte = Vue->bKit || Salon->Possede(Vue->Nom) > 0 || Salon->GetNiveau(bPolice) >= Vue->NiveauPour(bPolice);
+				const FLinearColor Teinte = bOuverte ? Blanc : FLinearColor(0.34f, 0.34f, 0.38f, 1.f);
+				OmbreSol(970.f, 706.f, 430.f, 0.15f);
+				if (!Presenter(M, *Vue, 970.f - 560.f, 196.f, 1120.f, Teinte)) { DessinArticle(*Vue, 610.f, 330.f, 720.f, 400.f, Teinte.CopyWithNewOpacity(0.35f)); }
+			}
 			Panneau(30.f, 114.f, 480.f, 890.f);
 			EnTete(TEXT("GARAGE"), 54.f, 146.f, 400.f, 42.f);
-			const FHotPointArticle* Vue = nullptr;
 			int32 I = 0;
 			for (const FHotPointArticle& A : HotPointBoutique::Articles())
 			{
@@ -1474,20 +1885,20 @@ namespace HotPointEcranLobby
 				const FName Nom = A.Nom;
 				const float Y = 194.f + I++ * 79.f;
 				const bool bIci = M.Voiture.IsNone() ? Nom == Prise : Nom == M.Voiture;
-				Vue = bIci ? &A : Vue;
 				const bool bMienne = A.bKit || Salon->Possede(Nom) > 0;
 				const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
 				Case(Cle(TEXT("voiture"), Nom), 48.f, Y, 444.f, 73.f, bIci, [this, Nom]() { if (Maitre.IsValid()) { Maitre->Voiture = Nom; } });
 				DessinArticle(A, 58.f, Y + 6.f, 120.f, 61.f, bMienne ? Blanc : (bNiveau ? Doux : FLinearColor(1.f, 1.f, 1.f, 0.25f)));
-				Texte(NomCourt(A), 194.f, Y + 25.f, 25.f, bNiveau || bMienne ? Blanc : Faible, Titre, 0.f, 280.f);
+				if (!bNiveau && !bMienne) { Cadenas(466.f, Y + 38.f, 1.f, Faible); }
+				Texte(NomCourt(A), 194.f, Y + 25.f, 25.f, bNiveau || bMienne ? Blanc : Doux, Titre, 0.f, 262.f);
 				const FString Bas = Nom == Prise ? TEXT("Choisie") : (Salon->EstAbimee(Nom) ? TEXT("À réparer") : (bMienne ? TEXT("À toi") : (bNiveau ? Dollars(Salon->PrixPour(A)) : HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)))));
 				Texte(Bas, 194.f, Y + 52.f, 21.f, Nom == Prise ? Or : (Salon->EstAbimee(Nom) ? Rouge : (bMienne ? Doux : (bNiveau ? Vert : Faible))), Gras);
 			}
 			if (!Vue) { M.Voiture = NAME_None; return; }
 			const FHotPointArticle& A = *Vue;
-			Texte(FText::FromString(NomCourt(A)).ToUpper().ToString(), 960.f, 190.f, 72.f, Blanc, Titre, 0.5f, 760.f);
+			Texte(A.Nom == Prise ? TEXT("TA VOITURE") : (A.bKit || Salon->Possede(A.Nom) > 0 ? TEXT("DANS TON GARAGE") : (Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice) ? TEXT("À VENDRE") : TEXT("PAS ENCORE À TOI"))), 970.f, 140.f, 23.f, Or, Gras, 0.5f);
+			Texte(GrandNom(A), 970.f, 196.f, 72.f, Blanc, Titre, 0.5f, 820.f);
 			const TMap<FString, FString>* V = Ligne(TEXT("Data/VoituresJouables.csv"), TEXT("id"), A.Objet);
-			DessinArticle(A, 560.f, 260.f, 800.f, 500.f, Blanc);
 			Panneau(1430.f, 114.f, 460.f, 560.f);
 			EnTete(TEXT("SUR LA ROUTE"), 1454.f, 150.f, 400.f, 38.f);
 			JaugesVoiture(A, 1454.f, 214.f, 412.f, 66.f, 4);
@@ -1506,21 +1917,21 @@ namespace HotPointEcranLobby
 			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
 			if (A.Nom == Prise)
 			{
-				Bouton(Cle(TEXT("garage")), TEXT("VÉHICULE CHOISI"), 660.f, 860.f, 600.f, 92.f, true, false, []() {}, 52.f);
+				Bouton(Cle(TEXT("garage")), TEXT("VÉHICULE CHOISI"), 670.f, 866.f, 600.f, 92.f, true, false, []() {}, 52.f);
 			}
 			else if (Salon->EstAbimee(A.Nom))
 			{
-				Bouton(Cle(TEXT("garage")), TEXT("RÉPARER"), 660.f, 860.f, 600.f, 92.f, true, true, Demande(EHotPointDemandeLobby::RemettreEnEtat, A.Nom), 52.f);
+				Bouton(Cle(TEXT("garage")), TEXT("RÉPARER"), 670.f, 866.f, 600.f, 92.f, true, true, Demande(EHotPointDemandeLobby::RemettreEnEtat, A.Nom), 52.f);
 			}
 			else if (bMienne)
 			{
-				Bouton(Cle(TEXT("garage")), TEXT("CHOISIR CE VÉHICULE"), 660.f, 860.f, 600.f, 92.f, true, true, Demande(EHotPointDemandeLobby::Equiper, A.Nom, 1), 52.f);
+				Bouton(Cle(TEXT("garage")), TEXT("CHOISIR CE VÉHICULE"), 670.f, 866.f, 600.f, 92.f, true, true, Demande(EHotPointDemandeLobby::Equiper, A.Nom, 1), 52.f);
 			}
 			else
 			{
 				const bool bOk = bNiveau && (A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre()) >= Salon->PrixPour(A);
-				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(Salon->PrixPour(A)) : HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))), 660.f, 860.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
-				if (bNiveau && !bOk) { Texte(TEXT("Pas assez d'argent propre"), 960.f, 978.f, 24.f, Rouge, Gras, 0.5f); }
+				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(Salon->PrixPour(A)) : HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))), 670.f, 866.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
+				if (bNiveau && !bOk) { Texte(TEXT("Il te manque ") + Dollars(Salon->PrixPour(A) - (A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre())), 970.f, 982.f, 24.f, Rouge, Gras, 0.5f); }
 			}
 		}
 
@@ -1570,6 +1981,11 @@ namespace HotPointEcranLobby
 
 		void FenetreBilan(UHotPointEcranLobby& M, const FHotPointBilanLobby& B) const
 		{
+			// les gains défilent, avec le bruit des billets à la fin
+			if (BilanMontre != B.Numero) { BilanMontre = B.Numero; BilanDepuis = Maintenant; bBilanSonne = false; }
+			const float Age = static_cast<float>(Maintenant - BilanDepuis);
+			const float Compte = Doucir((Age - 0.35f) / 1.2f);
+			if (Age > 1.35f && !bBilanSonne) { bBilanSonne = true; if (B.Dollars > 0) { SonInterface(EHotPointSon::Achat); } }
 			const bool bSorti = B.Issue == EHotPointIssueLobby::Sorti;
 			const bool bService = B.Issue == EHotPointIssueLobby::Service;
 			Panneau(460.f, 150.f, 1000.f, 780.f, bSorti ? Or : Trait, 18.f, FLinearColor(0.f, 0.f, 0.f, 0.94f), 2.f);
@@ -1578,10 +1994,10 @@ namespace HotPointEcranLobby
 			Texte(bSorti ? TEXT("Tu gardes ton butin et ton équipement") : (bService ? TEXT("Ton équipement t'attend au commissariat") : TEXT("Le butin et l'équipement emportés sont perdus")), 960.f, 318.f, 26.f, Doux, Normal, 0.5f);
 			Panneau(500.f, 360.f, 450.f, 130.f, Trait, 10.f, FondCase);
 			Texte(TEXT("GAGNÉ"), 725.f, 388.f, 24.f, Faible, Gras, 0.5f);
-			Texte(Dollars(B.Dollars), 725.f, 440.f, 60.f, Or, Titre, 0.5f, 420.f);
+			Texte(Dollars(FMath::RoundToInt64(static_cast<double>(B.Dollars) * Compte)), 725.f, 440.f, 60.f, Or, Titre, 0.5f, 420.f);
 			Panneau(970.f, 360.f, 450.f, 130.f, B.NiveauApres > B.NiveauAvant ? Or : Trait, 10.f, FondCase);
 			Texte(B.NiveauApres > B.NiveauAvant ? FString::Printf(TEXT("NIVEAU %d ATTEINT"), B.NiveauApres) : FString::Printf(TEXT("NIVEAU %d"), B.NiveauApres), 1195.f, 388.f, 24.f, B.NiveauApres > B.NiveauAvant ? Or : Faible, Gras, 0.5f);
-			Texte(TEXT("+") + Milliers(B.Xp) + TEXT(" XP"), 1195.f, 440.f, 60.f, Blanc, Titre, 0.5f, 420.f);
+			Texte(TEXT("+") + Milliers(FMath::RoundToInt64(static_cast<double>(B.Xp) * Compte)) + TEXT(" XP"), 1195.f, 440.f, 60.f, Blanc, Titre, 0.5f, 420.f);
 			ListeArticles(B.Rendus, TEXT("REVENU DANS TA RÉSERVE"), Vert, 520.f, 530.f);
 			ListeArticles(B.Perdus, TEXT("UTILISÉ OU PERDU"), Rouge, 1000.f, 530.f);
 			// T15 : ce que la partie a changé chez lui (objets gardés, travaux)
@@ -1599,7 +2015,11 @@ namespace HotPointEcranLobby
 		void PeindreEntree(UHotPointEcranLobby& M, const FVector2f& T) const
 		{
 			const bool bPolice = Moi && Moi->Camp == EHotPointEquipe::Police;
-			Arriere(T, bPolice ? TEXT("Data/Images/CHG_POLICE_2.png") : TEXT("Data/Images/CHG_VOLEUR_2.png"), 0.12f);
+			// jamais deux fois de suite la même image
+			static const TCHAR* const Voleur[] = { TEXT("Data/Images/CHG_VOLEUR_1.png"), TEXT("Data/Images/CHG_VOLEUR_3.png"), TEXT("Data/Images/CHG_VOLEUR_2.png") };
+			static const TCHAR* const Policier[] = { TEXT("Data/Images/CHG_POLICE_1.png"), TEXT("Data/Images/CHG_POLICE_2.png") };
+			Arriere(T, bPolice ? Policier[M.NumeroEntree % 2] : Voleur[M.NumeroEntree % 3], 0.05f, true);
+			Poussieres(T, bPolice ? FLinearColor(0.45f, 0.65f, 1.f) : FLinearColor(1.f, 0.66f, 0.30f));
 			Texte(TEXT("ENTRÉE EN VILLE"), 960.f, 880.f, 76.f, Blanc, Titre, 0.5f);
 			const float A = FMath::Fmod(M.GetVueDepuisS(), 1.6f) / 1.6f;
 			Boite(710.f, 940.f, 500.f, 5.f, FLinearColor(1.f, 1.f, 1.f, 0.18f));
@@ -1617,6 +2037,19 @@ namespace HotPointEcranLobby
 		mutable TArray<FZone> Zones;
 		mutable uint32 ArticleMarche = 0;
 		mutable int32 NombrePages = 1;
+		// UI1 : le mouvement (seulement ce que l'œil voit, rien du jeu)
+		struct FChaleur { float V = 0.f; uint32 Dessin = 0; };
+		mutable TMap<uint32, FChaleur> Chaleurs;
+		mutable FCompteur ComptePropre, CompteSale;
+		mutable FString FondIci, FondAvant;
+		mutable double Maintenant = 0.0, PageDepuis = 0.0, FondDepuis = 0.0, BilanDepuis = 0.0;
+		mutable uint32 NumeroDessin = 1;
+		mutable float Dt = 0.f, Voile = 1.f, Glisse = 0.f, BandeX = 350.f, BandeL = 0.f;
+		mutable FVector2f Regard = FVector2f(0.5f, 0.5f);
+		mutable int32 SecondeDite = -1, BilanMontre = 0;
+		mutable bool bBilanSonne = false, bPoliceVue = false;
+		mutable EHotPointOngletLobby OngletVu = EHotPointOngletLobby::Nombre;
+		bool bTire = false;
 		// valables pendant OnPaint seulement
 		mutable const FGeometry* Gp = nullptr;
 		mutable FSlateWindowElementList* Sortie = nullptr;
@@ -1734,6 +2167,7 @@ bool UHotPointEcranLobby::Tic(float Dt)
 	{
 		NumeroMessage = Canal->NumeroMessage;
 		MessageDepuisS = 0.f;
+		SonnerReponse(Canal->bMessageBon);
 	}
 	if (bReglagesOuverts)
 	{
@@ -1770,6 +2204,7 @@ bool UHotPointEcranLobby::Tic(float Dt)
 	}
 	Poser();
 	SuivreScene(Monde, Dt);
+	SuivrePresentoir(Monde, Dt);
 	if (Vue == EHotPointVueLobby::Lobby || Vue == EHotPointVueLobby::EntreeEnVille)
 	{
 		PrendreLaMain();
@@ -1793,6 +2228,58 @@ void UHotPointEcranLobby::Regler(const FHotPointApparence& Nouvelle)
 	Brouillon = Nouvelle;
 	BrouillonDepuisS = 0.f;
 	bBrouillonEnvoye = false;
+}
+
+bool UHotPointEcranLobby::EstPresente() const
+{
+	return Presentoir && !Presente.IsNone() && Presentoir->GetImage(Presente) != nullptr;
+}
+
+void UHotPointEcranLobby::NoterDemande(EHotPointDemandeLobby Quoi, FName Quel, int32 Nombre)
+{
+	DerniereDemande = static_cast<int32>(Quoi);
+	DernierArticle = Quel;
+	DernierNombre = Nombre;
+}
+
+void UHotPointEcranLobby::SonnerReponse(bool bBonne)
+{
+	// le bruit vient avec la réponse du serveur : un achat refusé ne sonne jamais comme un achat
+	const int32 Quoi = DerniereDemande;
+	DerniereDemande = -1;
+	UHotPointBandeSon* Bande = GetLocalPlayer() ? GetLocalPlayer()->GetSubsystem<UHotPointBandeSon>() : nullptr;
+	if (!Bande || Quoi < 0) { return; }
+	if (!bBonne) { Bande->Interface(EHotPointSon::Refus); return; }
+	const FHotPointArticle* A = HotPointBoutique::Trouver(DernierArticle);
+	switch (static_cast<EHotPointDemandeLobby>(Quoi))
+	{
+	case EHotPointDemandeLobby::Acheter:
+		Bande->Interface(EHotPointSon::Achat);
+		if (A && A->Categorie == EHotPointCategorieArticle::Voiture) { Bande->Interface(EHotPointSon::Voiture); }
+		break;
+	case EHotPointDemandeLobby::RemettreEnEtat: Bande->Interface(EHotPointSon::Achat); break;
+	case EHotPointDemandeLobby::Equiper:
+		if (A && A->Categorie == EHotPointCategorieArticle::Voiture) { Bande->Interface(EHotPointSon::Voiture); }
+		else { Bande->Interface(A && A->Categorie == EHotPointCategorieArticle::Arme && DernierNombre > 0 ? EHotPointSon::EquiperArme : EHotPointSon::EquiperSac); }
+		break;
+	case EHotPointDemandeLobby::PocheSure: Bande->Interface(EHotPointSon::EquiperSac); break;
+	default: break;
+	}
+}
+
+void UHotPointEcranLobby::SuivrePresentoir(UWorld* Monde, float Dt)
+{
+	const FHotPointArticle* A = HotPointBoutique::Trouver(PhotoVoulue.IsNone() ? Presente : PhotoVoulue);
+	if (Vue != EHotPointVueLobby::Lobby || !A)
+	{
+		// une page sans objet à montrer : le studio se démonte au bout d'un instant (revenir d'une arme à un soin ne le refait pas)
+		PresentoirVideS += Dt;
+		if (Presentoir && (Vue != EHotPointVueLobby::Lobby || PresentoirVideS > 5.f)) { Presentoir->Fermer(); Presentoir = nullptr; }
+		return;
+	}
+	PresentoirVideS = 0.f;
+	if (!Presentoir) { Presentoir = NewObject<UHotPointPresentoir>(this); }
+	Presentoir->Montrer(Monde, *A, A->PourCamp(true) && !A->PourCamp(false), Dt);
 }
 
 void UHotPointEcranLobby::SuivreScene(UWorld* Monde, float Dt)
@@ -1855,6 +2342,12 @@ void UHotPointEcranLobby::Passer(EHotPointVueLobby Nouvelle)
 	const EHotPointVueLobby Avant = Vue;
 	Vue = Nouvelle;
 	if (Nouvelle != EHotPointVueLobby::Lobby && Scene) { Scene->Fermer(); }
+	if (Nouvelle != EHotPointVueLobby::Lobby && Presentoir) { Presentoir->Fermer(); Presentoir = nullptr; }
+	if (Nouvelle == EHotPointVueLobby::EntreeEnVille)
+	{
+		++NumeroEntree;
+		if (UHotPointBandeSon* Bande = GetLocalPlayer()->GetSubsystem<UHotPointBandeSon>()) { Bande->Interface(EHotPointSon::Depart); }
+	}
 	VueDepuisS = 0.f;
 	const ULocalPlayer* Joueur = GetLocalPlayer();
 	if (UGameViewportClient* Fenetre = Joueur ? Joueur->ViewportClient.Get() : nullptr)
@@ -1972,6 +2465,20 @@ void UHotPointEcranLobby::OuvrirReglages()
 
 namespace
 {
+	FAutoConsoleCommandWithWorldAndArgs CmdPhoto(TEXT("HotPoint.Presentoir.Photo"),
+		TEXT("Outil (icônes du marché) : <article> le met sur le présentoir ; sans rien, retour à la page ; « enregistrer » l'écrit dans Data/Lobby/Objets"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			UHotPointEcranLobby* E = UHotPointEcranLobby::De(Monde);
+			if (!E) { return; }
+			if (Args.Num() == 0) { E->PhotoVoulue = NAME_None; return; }
+			if (Args[0] != TEXT("enregistrer")) { E->PhotoVoulue = FName(*Args[0]); return; }
+			const FHotPointArticle* A = HotPointBoutique::Trouver(E->PhotoVoulue);
+			const bool bOk = A && E->GetPresentoir() && E->GetPresentoir()->GetImage(A->Nom)
+				&& E->GetPresentoir()->Enregistrer(FPaths::Combine(FPaths::ProjectDir(), TEXT("Data/Lobby/Objets"), A->Objet.ToString() + TEXT(".png")));
+			UE_LOG(LogHotPoint, Warning, TEXT("PRESENTOIR PHOTO : %s : %s"), *E->PhotoVoulue.ToString(), bOk ? TEXT("ecrite") : TEXT("ECHEC"));
+		}));
+
 	FAutoConsoleCommandWithWorldAndArgs CmdOnglet(TEXT("HotPoint.Lobby.Onglet"),
 		TEXT("Écran du lobby (captures) : onglet 0 à 6, puis catégorie (-1 tout) et article, ou « vu » pour fermer le bilan, « menu » pour le menu"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)

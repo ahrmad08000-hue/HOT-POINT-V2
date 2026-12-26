@@ -14,7 +14,9 @@
 #include "HotPointEcranLobby.generated.h"
 
 class SWidget;
+class UHotPointPresentoir;
 class UHotPointSceneLobby;
+enum class EHotPointDemandeLobby : uint8;
 class UTexture2D;
 
 enum class EHotPointOngletLobby : uint8
@@ -94,6 +96,19 @@ public:
 	FHotPointApparence ApparenceMontree() const;
 	void Regler(const FHotPointApparence& Nouvelle);
 
+	// ---- UI1 (26/12) : le présentoir 3D du marché et du garage, les bruits ----
+	/** L'article que la page dessinée montre en 3D (vide : aucun) */
+	FName Presente;
+	/** Outil : l'article mis de force sur le présentoir (HotPoint.Presentoir.Photo) */
+	FName PhotoVoulue;
+	UHotPointPresentoir* GetPresentoir() const { return Presentoir; }
+	/** Un modèle est à l'écran : la souris peut le tourner */
+	bool EstPresente() const;
+	/** Ce qu'il vient de demander : la réponse du serveur choisit le bruit */
+	void NoterDemande(EHotPointDemandeLobby Quoi, FName Quel, int32 Nombre);
+	/** Combien de fois il est parti en ville : change l'image d'entrée */
+	int32 NumeroEntree = 0;
+
 	/** La case tenue (clavier, manette, souris) */
 	uint32 Tenue = 0;
 
@@ -106,6 +121,15 @@ private:
 	void RendreLaMain();
 
 	void SuivreScene(UWorld* Monde, float Dt);
+	void SuivrePresentoir(UWorld* Monde, float Dt);
+	void SonnerReponse(bool bBonne);
+
+	UPROPERTY(Transient)
+	TObjectPtr<UHotPointPresentoir> Presentoir;
+	float PresentoirVideS = 0.f;
+	int32 DerniereDemande = -1;
+	FName DernierArticle;
+	int32 DernierNombre = 0;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UHotPointSceneLobby> Scene;

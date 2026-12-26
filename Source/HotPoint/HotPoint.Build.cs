@@ -23,6 +23,7 @@ public class HotPoint : ModuleRules
 			"UMG",
 			"Slate",
 			"SlateCore",
+			"ImageCore", // UI1 : photos des articles du marché (HotPointPresentoir)
 			"PhysicsCore",
 			"Chaos",
 			// conduite V2 (T02z, 30/10) : le plugin de conduite du pack (Plugins/DriftVehicleKit)

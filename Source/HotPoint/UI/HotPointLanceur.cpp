@@ -106,6 +106,8 @@ namespace HotPointLanceurEcran
 	const FLinearColor Blanc = FLinearColor::White;
 	const FLinearColor Doux(1.f, 1.f, 1.f, 0.72f);
 	const TCHAR* const Choix[] = { TEXT("JOUER"), TEXT("RÉGLAGES"), TEXT("QUITTER") };
+	/** UI1 : ce que fait chaque choix, en quelques mots */
+	const TCHAR* const Suite[] = { TEXT("Entrer au QG, préparer le coup"), TEXT("Image, son, touches"), TEXT("Revenir au bureau") };
 
 	FSlateFontInfo Police(float HauteurPx, const FName Graisse)
 	{
@@ -289,10 +291,17 @@ namespace HotPointLanceurEcran
 			}
 			else if (E.Etape == EHotPointEtapeLanceur::Menu)
 			{
+				Poussieres(Sortie, Geo, Couche + 3, T, S);
+				const float Dt = FMath::Clamp(Temps - TempsAvant, 0.f, 0.1f);
+				TempsAvant = Temps;
 				for (int32 I = 0; I < FHotPointLanceurEtat::NombreChoix; ++I)
 				{
-					const FBox2f Case = CaseChoix(T, S, I);
+					const FBox2f Repos = CaseChoix(T, S, I);
 					const bool bTenu = I == E.Selection;
+					// le choix tenu avance de quelques pixels, en douceur
+					Avance[I] += ((bTenu ? 1.f : 0.f) - Avance[I]) * (1.f - FMath::Exp(-Dt * 18.f));
+					const FVector2f Pousse(14.f * S * Avance[I], 0.f);
+					const FBox2f Case(Repos.Min + Pousse, Repos.Max + Pousse);
 					const FLinearColor Lettre = bTenu ? FLinearColor(0.008f, 0.012f, 0.020f) : Blanc;
 					if (bTenu)
 					{
@@ -301,7 +310,8 @@ namespace HotPointLanceurEcran
 							FSlateRenderTransform(FShear2D(-0.15f, 0.f)), FVector2f(0.5f, 0.5f)), &FondChoix, ESlateDrawEffect::None, Or);
 					}
 					const float Taille = (bTenu ? 41.f : 34.f) * S;
-					Texte(Sortie, Geo, Couche + 5, Choix[I], Taille, TEXT("BoldItalic"), Lettre, Case.Min.X + 32.f * S, Case.GetCenter().Y - 0.61f * Taille, false);
+					Texte(Sortie, Geo, Couche + 5, Choix[I], Taille, TEXT("BoldItalic"), Lettre, Case.Min.X + 32.f * S, Case.GetCenter().Y - (bTenu ? 0.86f : 0.61f) * Taille, false);
+					if (bTenu) { Texte(Sortie, Geo, Couche + 5, Suite[I], 20.f * S, TEXT("Bold"), FLinearColor(0.008f, 0.012f, 0.020f, 0.85f), Case.Min.X + 34.f * S, Case.GetCenter().Y + 13.f * S, false); }
 					if (bTenu)
 					{
 						const float X = Case.Max.X - (36.f + 3.f * FMath::Cos(Temps * 4.f)) * S;
@@ -317,6 +327,22 @@ namespace HotPointLanceurEcran
 		}
 
 	private:
+		/** Des poussières dans la lumière du soir : lentes et rares */
+		static void Poussieres(FSlateWindowElementList& Sortie, const FGeometry& Geo, int32 Couche, const FVector2f& T, float S)
+		{
+			const double Heure = FPlatformTime::Seconds();
+			for (int32 I = 0; I < 30; ++I)
+			{
+				const float A = FMath::Frac(I * 0.6180339f), B = FMath::Frac(I * 0.7548776f), E = FMath::Frac(I * 0.5698402f);
+				const float Vie = FMath::Frac(static_cast<float>(FMath::Fmod(Heure * (0.018 + 0.022 * B), 1.0)) + E);
+				const float R = (0.8f + 1.8f * E) * S;
+				Boite(Sortie, Geo, Couche, (A + 0.03f * FMath::Sin(Vie * 9.f + I)) * T.X, (1.02f - Vie * 0.95f) * T.Y, 2.f * R, 2.f * R, FLinearColor(1.f, 0.66f, 0.30f, (0.10f + 0.26f * B) * FMath::Sin(Vie * UE_PI)), R);
+			}
+		}
+
+		mutable float Avance[FHotPointLanceurEtat::NombreChoix] = {};
+		mutable float TempsAvant = 0.f;
+
 		static FBox2f CaseChoix(const FVector2f& T, float S, int32 I)
 		{
 			const float X = T.X * 0.065f, L = FMath::Min(482.f * S, T.X * 0.76f), H = 86.f * S;

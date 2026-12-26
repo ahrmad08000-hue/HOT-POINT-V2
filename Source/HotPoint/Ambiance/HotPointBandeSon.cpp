@@ -17,7 +17,26 @@ namespace HotPointBandeSon
 	static TAutoConsoleVariable<float> Volume(TEXT("HotPoint.Musique"), 1.f, TEXT("Musique du salon et de conduite, de 0 à 1."));
 	using ESon = EHotPointSon;
 	constexpr const TCHAR* Noms[] = { TEXT("Survol"), TEXT("Clic"), TEXT("Valider"), TEXT("Retour"), TEXT("Lancer"),
-		TEXT("Salon"), TEXT("Route"), TEXT("Nitro"), TEXT("Contact"), TEXT("Carrosserie") };
+		TEXT("Salon"), TEXT("Route"), TEXT("Nitro"), TEXT("Contact"), TEXT("Carrosserie"),
+		TEXT("Onglet"), TEXT("Achat"), TEXT("EquiperArme"), TEXT("EquiperSac"), TEXT("Refus"), TEXT("Depart"), TEXT("Compte"), TEXT("Voiture"), TEXT("AmbianceQG") };
+	/** Le volume de chaque bruit de menu : le survol se devine, l'achat et le départ se remarquent */
+	float GainInterface(ESon Son)
+	{
+		switch (Son)
+		{
+		case ESon::Survol: return 0.115f;
+		case ESon::Lancer: return 0.22f;
+		case ESon::Onglet: return 0.24f;
+		case ESon::Achat: return 0.60f;
+		case ESon::EquiperArme: return 0.45f;
+		case ESon::EquiperSac: return 0.24f;
+		case ESon::Refus: return 0.34f;
+		case ESon::Depart: return 0.55f;
+		case ESon::Compte: return 0.42f;
+		case ESon::Voiture: return 0.45f;
+		default: return 0.31f;
+		}
+	}
 	static_assert(UE_ARRAY_COUNT(Noms) == int32(ESon::Aucun));
 
 	USoundWave* Charger(const TCHAR* Nom)
@@ -39,7 +58,9 @@ void UHotPointBandeSon::Deinitialize()
 {
 	FTSTicker::GetCoreTicker().RemoveTicker(Tictac);
 	if (IsValid(Musique)) Musique->Stop();
+	if (IsValid(Air)) Air->Stop();
 	Musique = nullptr;
+	Air = nullptr;
 	Super::Deinitialize();
 }
 
@@ -56,8 +77,9 @@ void UHotPointBandeSon::Interface(EHotPointSon Son)
 	const double Maintenant = FPlatformTime::Seconds();
 	if (Son == EHotPointSon::Survol && Maintenant - SurvolDepuis < 0.085) return;
 	SurvolDepuis = Maintenant;
-	const float Gain = Son == EHotPointSon::Survol ? 0.115f : (Son == EHotPointSon::Lancer ? 0.22f : 0.31f);
-	Jouer(Son, Gain);
+	// jamais deux fois exactement le même : la hauteur varie d'un rien pour les bruits répétés
+	const bool bRepete = Son == EHotPointSon::Survol || Son == EHotPointSon::Clic || Son == EHotPointSon::Onglet || Son == EHotPointSon::EquiperSac;
+	Jouer(Son, HotPointBandeSon::GainInterface(Son), bRepete ? FMath::FRandRange(0.97f, 1.03f) : 1.f);
 }
 
 void UHotPointBandeSon::Impact(float Force01)
@@ -98,6 +120,17 @@ void UHotPointBandeSon::Fond(EHotPointSon Piste, float Gain)
 	}
 }
 
+void UHotPointBandeSon::AirDuQG(bool bLa)
+{
+	if (bLa == IsValid(Air) && (!bLa || Air->GetWorld() == GetWorld())) return;
+	if (IsValid(Air)) Air->FadeOut(0.6f, 0.f);
+	Air = nullptr;
+	USoundBase* Son = Sons.IsValidIndex(int32(EHotPointSon::AmbianceQG)) ? Sons[int32(EHotPointSon::AmbianceQG)].Get() : nullptr;
+	if (!bLa || !Son || !GetWorld()) return;
+	Air = UGameplayStatics::CreateSound2D(GetWorld(), Son);
+	if (Air) Air->FadeIn(1.4f, 0.32f);
+}
+
 bool UHotPointBandeSon::Tic(float Dt)
 {
 	ULocalPlayer* Local = GetLocalPlayer();
@@ -106,6 +139,7 @@ bool UHotPointBandeSon::Tic(float Dt)
 	const auto* Titre = Local->GetSubsystem<UHotPointLanceur>();
 	const auto* Salon = Local->GetSubsystem<UHotPointEcranLobby>();
 	const bool bMenu = PC && ((Titre && Titre->EstALEcran()) || (Salon && Salon->GetVue() == EHotPointVueLobby::Lobby));
+	AirDuQG(PC && Salon && Salon->GetVue() == EHotPointVueLobby::Lobby);
 	const auto* V = PC && !bMenu ? Cast<AHotPointVoiture>(PC->GetPawn()) : nullptr;
 	const bool bTurbo = V && V->GetTableau().bTurbo;
 	const double Maintenant = FPlatformTime::Seconds();
@@ -138,7 +172,8 @@ bool FHotPointBandeSonTest::RunTest(const FString& Parameters)
 		const auto* Son = HotPointBandeSon::Charger(Nom);
 		if (!TestNotNull(Nom, Son)) continue;
 		const bool bFond = FCString::Strcmp(Nom, TEXT("Salon")) == 0 || FCString::Strcmp(Nom, TEXT("Route")) == 0;
-		TestTrue(Nom, Son->bLooping == bFond && Son->Duration > (bFond ? 40.f : 0.05f));
+		const bool bAir = FCString::Strcmp(Nom, TEXT("AmbianceQG")) == 0;
+		TestTrue(Nom, Son->bLooping == (bFond || bAir) && Son->Duration > (bFond ? 40.f : (bAir ? 20.f : 0.05f)));
 	}
 	return true;
 }

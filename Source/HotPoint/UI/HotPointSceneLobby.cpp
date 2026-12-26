@@ -9,10 +9,13 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "UnrealEngine.h" // GetCachedScalabilityCVars
 #include "HotPoint.h"
+#include "Materials/MaterialInterface.h"
 #include "Personnages/HotPointAssemblage.h"
 #include "Weapons/HotPointArmesDonnees.h"
 
@@ -202,12 +205,81 @@ void UHotPointSceneLobby::Placer(FPlace& P, const FHotPointFigurant& V, UWorld* 
 	}
 }
 
+int32 UHotPointSceneLobby::MatieresEnPreparation(int32* Incompletes) const
+{
+	int32 N = 0;
+#if WITH_EDITOR
+	// le jeu se lance par l'éditeur (Jouer.bat -game) : une matière neuve s'y prépare en route et se montre grise ou blanche d'ici là
+	for (const FPlace& P : Places)
+	{
+		const AActor* A = P.Acteur.Get();
+		if (!A) { continue; }
+		for (UPrimitiveComponent* X : TInlineComponentArray<UPrimitiveComponent*>(A))
+		{
+			for (int32 I = 0; I < X->GetNumMaterials(); ++I)
+			{
+				const UMaterialInterface* M = X->GetMaterial(I);
+				N += M && M->IsCompiling() ? 1 : 0;
+				if (Incompletes) { *Incompletes += M && !M->IsComplete() ? 1 : 0; }
+			}
+		}
+	}
+#endif
+	return N;
+}
+
+bool UHotPointSceneLobby::TexturesLa() const
+{
+	for (const FPlace& P : Places)
+	{
+		const AActor* A = P.Acteur.Get();
+		if (!A) { continue; }
+		for (UPrimitiveComponent* X : TInlineComponentArray<UPrimitiveComponent*>(A))
+		{
+			TArray<UTexture*> Textures;
+			X->GetUsedTextures(Textures, GetCachedScalabilityCVars().MaterialQualityLevel);
+			for (UTexture* T : Textures)
+			{
+				UTexture2D* T2 = Cast<UTexture2D>(T);
+				if (!T2 || T2->IsCurrentlyVirtualTextured()) { continue; }
+				// assez fine pour l'écran suffit : la toute dernière taille n'arrive parfois jamais (mémoire des textures pleine)
+				const int32 Cote = FMath::Max(T2->GetSizeX(), T2->GetSizeY());
+				const int32 Manque = FMath::Max(0, T2->GetNumMips() - T2->GetNumResidentMips());
+				if (T2->IsDefaultTexture() || (Cote >> Manque) < FMath::Min(Cote, 256)) { return false; }
+			}
+		}
+	}
+	return true;
+}
+
 void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>& Voulus, float Angle, float Dt)
 {
 	if (!Monde || Voulus.Num() == 0 || !Ouvrir(Monde))
 	{
 		return;
 	}
+	// on le montre habillé ; 20 s au plus, pour ne jamais laisser le QG vide
+	if (!bHabille && bPrete)
+	{
+		AttenteS += FMath::Min(Dt, 0.1f);
+		DepuisVerif += Dt;
+		if (DepuisVerif > 0.2f)
+		{
+			DepuisVerif = 0.f;
+			// deux vérifications bonnes de suite : une matière peut commencer à se préparer juste après la première photo
+			int32 Incompletes = 0;
+			const int32 Prepare = MatieresEnPreparation(&Incompletes);
+			Bonnes = Prepare == 0 ? Bonnes + 1 : 0;
+			TexturesS = Bonnes >= 2 ? TexturesS + 0.2f : 0.f;
+			const bool bLa = Bonnes >= 2 && TexturesLa();
+			if (bLa || TexturesS > 2.f || AttenteS > 20.f)
+			{
+				bHabille = true;
+				UE_LOG(LogHotPoint, Display, TEXT("SCENE LOBBY : personnage montre apres %.1f s (textures %s, matieres en preparation %d, incompletes %d)"), AttenteS, bLa ? TEXT("la") : TEXT("en retard"), Prepare, Incompletes);
+			}
+		}
+	}
+	if (bHabille) { Apparition = FMath::Min(1.f, Apparition + FMath::Min(Dt, 0.1f) * 3.f); }
 	const int32 N = FMath::Min(Voulus.Num(), 4);
 	while (Places.Num() > N)
 	{
@@ -286,5 +358,10 @@ void UHotPointSceneLobby::Fermer()
 	Image = nullptr;
 	Champ = 0.f;
 	ChampCapture = 0.f;
+	Apparition = 0.f;
+	AttenteS = 0.f;
+	TexturesS = 0.f;
+	Bonnes = 0;
+	bHabille = false;
 	bPrete = false;
 }

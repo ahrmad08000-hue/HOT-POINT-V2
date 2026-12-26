@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **26/12, 16 h 20 (Claude) — MENU, QG, MARCHÉ ET GARAGE REFAITS** (fiche `UI1-menu-qg.md`), demande du créateur : 12 images et 10 bruits faits avec ElevenLabs, vraies armes et voitures en 3D, argent qui défile, pages animées. Prix et règles inchangés. Essais verts. **Attend la note du créateur** (images, sons, volume).
 - **26/12, 16 h (Claude) — FAUBOURG DU PORT HABILLÉ, RUELLES NOIRES CORRIGÉES** (fiche `TG1-graphismes-ville.md`, D à F) : 89 barres grises devenues des maisons ; travail de Codex (TJ8 : souris, caméra, route, couleurs) contrôlé et laissé tel quel. Portes 34 sur 34, essais verts. Le PC s'est coupé à 15 h 35 : **un seul Unreal avec image à la fois** (`CONSIGNE.md`). Suite : vitesse, puis la vie au sol du faubourg.
 - **26/12, 16 h (Claude) — PNJ NOUVELLE GÉNÉRATION, COMMENCÉ** (fiche `TP2-pnj-nouvelle-generation.md`) : civils actuels notés 7/20 (un seul bloc, visage figé). Méthode : technique MetaHuman de la 5.9 avec visages stylisés, déjà sur le PC. Témoin préparé dans `HorsProjet\AtelierPNJ`, **pas encore lancé** (Unreal occupé). Suite : photos, puis choix du style par le créateur.
 - **26/12, 13 h 35 (Claude) — DÉCOR ET COMPÉTENCES DANS LE VRAI JEU** (`d1585d050`) : arbres, mobilier, corrections du tour des rues, compétences, planque. Portes 34 sur 34, 72 à 87 images par seconde. Suite : objets de valeur en 3D, herbe, quartier du port.

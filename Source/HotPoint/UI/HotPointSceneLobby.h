@@ -37,6 +37,8 @@ public:
 	void Fermer();
 
 	UTextureRenderTarget2D* GetImage() const { return bPrete ? Image.Get() : nullptr; }
+	/** UI1 (26/12) : 0 tant que ses textures arrivent (sinon il se montre tout blanc quelques secondes), puis 1 en un tiers de seconde */
+	float GetApparition() const { return Apparition; }
 	/** Où se trouve la tête de ce figurant dans le cadre (pixels de la toile) */
 	FVector2f Tete(int32 Indice) const { return Projeter(Indice, 190.f); }
 	FVector2f Pieds(int32 Indice) const { return Projeter(Indice, 0.f); }
@@ -64,4 +66,12 @@ private:
 	float ChampCapture = 0.f;
 	float DepuisPhoto = 1.f;
 	bool bPrete = false;
+	bool TexturesLa() const;
+	float Apparition = 0.f;
+	int32 MatieresEnPreparation(int32* Incompletes) const;
+	float TexturesS = 0.f;
+	int32 Bonnes = 0;
+	float AttenteS = 0.f;
+	float DepuisVerif = 0.f;
+	bool bHabille = false;
 };
