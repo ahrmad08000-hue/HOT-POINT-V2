@@ -95,3 +95,28 @@ Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scè
 - **Vitesse** : les projecteurs et la nuit coûtent 0,3 ms.
 - **Preuve** : `Docs/Style/nuit_2612/nuit_et_pluie.jpg`.
 - **Encore à faire** : quelques arbres clairs ressortent la nuit ; pelouse du jour encore vive (étape F) ; projecteurs des autres monuments ; peu de lampadaires visibles sur les boulevards.
+
+## Juger face aux AAA (26/12, demande du créateur)
+
+> « Le château est vraiment beaucoup trop coloré, pas assez naturel. Les nuages font trop foncé durant la nuit. Juge honnêtement chaque image et compare-la à des jeux AAA. Si ce n'est pas le cas, dis-moi quelles règles t'empêchent. »
+
+**Images de comparaison** (pages officielles Steam, regardées le 26/12) : *Assassin's Creed Unity* (ville, cathédrale), *Hogwarts Legacy* (château stylisé, intérieur, paysage). 20 = leur niveau.
+
+| Vue | Matin du 26/12 | Après | Ce qui manque |
+| --- | --- | --- | --- |
+| Cathédrale, soir (B0) | 8 | 12,5 | montagnes en blocs, arbres grossiers (remplacés par TG2) |
+| Cathédrale, nuit (A1) | 9 | 12 | porches trop éclairés, sol lisse |
+| Nef (A2) | 8 | 8,5 | lumière plate, or et tapis sans matière, bancs en boîtes |
+| Boulevard (70) | 6 | 7 | façades plates, fenêtres peintes, route vide |
+
+**Ce que ces jeux ont et que nous n'avions pas** : l'air qui pâlit le lointain ; une pierre grise, salie ; des nuages sans contour ; une seule lumière forte ; peu de couleurs vives.
+
+**Fait** : patine de la pierre (`PATINE` dans `Tools/cathedrale/importer.py`), vitraux sombres du dehors le jour, projecteurs deux fois plus doux, brume de distance (`HotPoint.Lumiere.Air`), nuages gris à bords fondus et clairs la nuit, violet et saturation baissés, filtre « dessin animé » éteint (`HotPoint.Rendu.Toon=0`, touche F8 pour comparer). Vitesse inchangée : 64, 63 et 77 images/s.
+
+### Ce qui empêche le niveau AAA
+
+1. **Des règles à nous, dépassées depuis aujourd'hui** (`STYLE.md`) : « couleurs vives », « pas de texture photo », « feuillage en masses, pas de feuilles une à une », filtre dessin animé. Elles tirent vers le jouet. Remplacées par « moins de couleur, plus de naturel ».
+2. **La façon de construire** : murs, montagnes et meubles sont écrits par programme (boîtes, plans, courbes). Un studio AAA sculpte et numérise de vraies pierres. Sans modèles sculptés, la forme de près reste pauvre.
+3. **La quantité** : 83 % des immeubles ont le même style ; un studio a des centaines d'artistes pendant des années. Ici il faut choisir : peu de lieux, mais finis.
+4. **La technique** : ombres fines du moteur éteintes (elles faisaient planter la carte graphique en octobre, à réessayer sous 5.9) ; 60 images/s en 3440 × 1440 obligatoires.
+5. **Mon jugement** : je me comparais à la veille, pas aux vrais jeux. Règle depuis : une note et une image AAA à côté de chaque photo.

@@ -38,7 +38,20 @@ float3 relief = lerp(float3(0.64,0.65,1.22),float3(1.13,1.06,0.99),smoothstep(0.
 nuage *= lerp(float3(1,1,1),relief,direct);
 nuage = lerp(lerp(nuage, Horizon.rgb * 1.15, 0.28), nuage, smoothstep(0.0, 14.0, el));      // l'air voile les nuages lointains
 float bord = 4.0*c.a*(1.0-c.a);
-nuage += (c.rgb + 0.42*bord) * ambre * (0.23 + 0.90*bas) * pow(s, 5.0) * direct;
+// 26/12 (créateur : « pas assez naturel », « trop foncés la nuit ») : plus de liseré ni de rose peint ; le gris du nuage garde la lumière du ciel
+// bords fondus : huit lectures autour, plus larges sur les franges ; le dessous reste gris bleu, seul le haut prend la lumiere
+float4 flou = c * 2.0;
+float2 pas = float2(0.0016, 0.0062);
+for (int k = 0; k < 8; k++) { float an = 0.7854 * k; flou += Texture2DSampleLevel(Tex, TexSampler, uv + float2(cos(an), sin(an)) * pas * (k % 2 ? 1.0 : 0.55), 0); }
+flou /= 10.0;
+float clair = dot(flou.rgb, float3(0.28,0.57,0.15)) / max(flou.a, 0.12) * saturate(flou.a * 1.6);
+float grain = saturate((volume - clair) * 1.5 + 0.5);
+float jourN = saturate(Teinte.g * 1.2);
+float3 ombreN = lerp(float3(0.60,0.66,0.80), float3(0.40,0.46,0.58), jourN);
+float3 vrai = Teinte.rgb * lerp(1.0, 0.70, jourN) * lerp(ombreN, float3(1.0,0.985,0.955), smoothstep(0.30, 0.98, clair + 0.35 * (grain - 0.5)));
+nuage = lerp(nuage, vrai, saturate(Naturel));
+a = lerp(a, smoothstep(0.18, 0.92, flou.a) * 0.94 * dedans * saturate(Presence) * smoothstep(-0.5, 2.5, el), saturate(Naturel));
+nuage += (lerp(c.rgb, clair.xxx, Naturel) + 0.42*bord) * ambre * (0.23 + 0.90*bas) * pow(s, 5.0) * direct;
 Alpha = a + ab * (1.0 - a);
 return (nuage * a + bleu * ab * (1.0 - a)) / max(Alpha, 1e-4);
 """
@@ -56,7 +69,7 @@ o.set_editor_property("output_name", "Alpha")
 o.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
 c.set_editor_property("additional_outputs", [o])
 L = []
-for n in ("Pos", "Cam", "Tex", "Teinte", "Presence", "Decalage", "Bleu", "Horizon", "Zenith", "Soleil", "Transmission"):
+for n in ("Pos", "Cam", "Tex", "Teinte", "Presence", "Decalage", "Bleu", "Horizon", "Zenith", "Soleil", "Transmission", "Naturel"):
     e = unreal.CustomInput()
     e.set_editor_property("input_name", n)
     L.append(e)
@@ -79,7 +92,10 @@ b.set_editor_property("parameter_name", "Bleu")
 soleil_direct = M.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -800, 1500)
 soleil_direct.set_editor_property("parameter_name", "Transmission")
 soleil_direct.set_editor_property("default_value", 1.0)
-extra = [M.connect_material_expressions(b, "", c, "Bleu"), M.connect_material_expressions(soleil_direct, "", c, "Transmission")]
+naturel = M.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -800, 1600)
+naturel.set_editor_property("parameter_name", "Naturel")
+naturel.set_editor_property("default_value", 1.0)
+extra = [M.connect_material_expressions(naturel, "", c, "Naturel"), M.connect_material_expressions(b, "", c, "Bleu"), M.connect_material_expressions(soleil_direct, "", c, "Transmission")]
 for k, (n, val) in enumerate((("Horizon", (0.42, 0.68, 1.05)), ("Zenith", (0.05, 0.20, 0.78)), ("Soleil", (0.5, 0.5, 0.5)))):
     w = M.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -800, 750 + 200 * k)
     w.set_editor_property("parameter_name", n)

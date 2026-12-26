@@ -14,6 +14,33 @@ OUTILS = unreal.AssetToolsHelpers.get_asset_tools()
 SMS = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 P = unreal.MaterialProperty
 TUILE = dict(Pierre=4.8, Lisse=3.0, Ardoise=2.4, Sol=4.0, Bois=2.0)
+GRIS = dict(Pierre=0.56, Lisse=0.56, Ardoise=0.74, Sol=0.45, Bois=0.35)          # part de couleur ôtée
+USURE = dict(Pierre=1.0, Lisse=0.8, Ardoise=0.7, Sol=0.35, Bois=0.3)
+PATINE = """
+struct FB {
+    float h(float2 i) { i = fmod(i, 4096.0); return frac(sin(dot(i, float2(12.9898, 78.233))) * 43758.5453); }
+    float n(float2 x) { float2 i = floor(x), f = frac(x); float2 u = f*f*(3.0-2.0*f);
+        return lerp(lerp(h(i), h(i+float2(1,0)), u.x), lerp(h(i+float2(0,1)), h(i+float2(1,1)), u.x), u.y); }
+} B;
+float3 c = pow(max(V.rgb, 0.0), 2.2) * T * lerp(0.80, 1.12, saturate((G.g - 0.62) * 2.4));
+float l = dot(c, float3(0.30, 0.59, 0.11));
+c = lerp(c, l * float3(1.045, 1.0, 0.915), Gris);
+float3 n = normalize(N);
+float mur = 1.0 - smoothstep(0.25, 0.6, abs(n.z));
+float2 cote = normalize(float2(-n.y, n.x) + 1e-4);
+float u = dot(P.xy, cote);
+// coulures : longues dans la hauteur, serrées en largeur, par plaques
+float coul = smoothstep(0.50, 0.86, 0.6*B.n(float2(u / 46.0, P.z / 620.0)) + 0.4*B.n(float2(u / 17.0, P.z / 330.0 + 9.0))) * smoothstep(0.30, 0.70, B.n(float2(u / 520.0, P.z / 460.0) + 3.0));
+// pied des murs humide, dessus noircis par la pluie, grandes différences d'un pan à l'autre
+float pied = 1.0 - smoothstep(0.0, 1.0, (P.z - 3165.0) / 420.0 + 0.55*B.n(float2(u / 130.0, 5.0)) - 0.15);
+pied *= step(3120.0, P.z);
+float dessus = smoothstep(0.35, 0.9, n.z);
+float pan = 0.6*B.n(float2(u / 900.0, P.z / 800.0) + 21.0) + 0.4*B.n(float2(u / 260.0, P.z / 210.0) + 40.0);
+float sale = saturate(mur * (0.50*coul + 0.34*pied) + 0.30*dessus);
+c *= lerp(1.0, lerp(0.84, 1.10, pan), Usure);
+c *= lerp(float3(1,1,1), float3(0.44, 0.44, 0.43), sale * Usure);
+return c;
+"""
 ETAPES = (os.environ.get("CAT_ETAPES") or "textures,matieres,pieces").split(",")
 
 
@@ -72,8 +99,12 @@ def matiere(nom):
         uv = E(unreal.MaterialExpressionTextureCoordinate, u_tiling=1 / TUILE[nom], v_tiling=1 / TUILE[nom])
         loin = E(unreal.MaterialExpressionTextureCoordinate, u_tiling=1 / 27.0, v_tiling=1 / 27.0)
         t, g, n = tex(nom, uv), tex("Lisse", loin), tex(nom + "_N", uv, True)
-        # la teinte vient des sommets (valeurs d'écran) ; une grande tache lente casse la répétition
-        c = calcul("return pow(max(V, 0.0), 2.2) * T * lerp(0.80, 1.12, saturate((G.g - 0.62) * 2.4));", f3, V=(vc, ""), T=(t, "RGB"), G=(g, "RGB"))
+        # la teinte vient des sommets (valeurs d'écran) ; une grande tache lente casse la répétition.
+        # 26/12 (créateur : « beaucoup trop coloré, pas assez naturel ») : pierre grise à peine chaude, coulures, pied des murs et dessus salis
+        lieu, norm = E(unreal.MaterialExpressionWorldPosition), E(unreal.MaterialExpressionVertexNormalWS)
+        gris = E(unreal.MaterialExpressionScalarParameter, parameter_name="Gris", default_value=GRIS[nom])
+        usure = E(unreal.MaterialExpressionScalarParameter, parameter_name="Usure", default_value=USURE[nom])
+        c = calcul(PATINE, f3, V=(vc, ""), T=(t, "RGB"), G=(g, "RGB"), P=(lieu, ""), N=(norm, ""), Gris=(gris, ""), Usure=(usure, ""))
         MEL.connect_material_property(c, "", P.MP_BASE_COLOR)
         MEL.connect_material_property(n, "RGB", P.MP_NORMAL)
         if nom == "Sol":
@@ -86,10 +117,13 @@ def matiere(nom):
         nuit = E(unreal.MaterialExpressionCollectionParameter, collection=EAL.load_asset("/Game/VilleNeuve/Materiaux/MPC_VN_Meteo"), parameter_name="Nuit")
         force = E(unreal.MaterialExpressionScalarParameter, parameter_name="Force", default_value=1.0)
         # sommet rouge = 1 : la face du dehors. Le jour, le verre brille dedans ; la nuit, c'est la ville qui le voit briller
-        c = calcul("float j = 1.0 - saturate(N); float d = V.r; return T * T * F * lerp(lerp(1.3, 9.0, j), lerp(1.8, 0.45, j), d);", f3,
-                   T=(t, "RGB"), V=(vc, ""), N=(nuit, ""), F=(force, ""))
+        # dehors ou dedans : d'après le côté de l'église que la vitre regarde (l'étiquette du sommet était fausse au chevet)
+        lieu, norm = E(unreal.MaterialExpressionWorldPosition), E(unreal.MaterialExpressionVertexNormalWS)
+        c = calcul("float2 ax = float2(-0.5225, 0.8526); float2 q = Pw.xy - float2(17500, -57500); float2 r = q - ax * clamp(dot(q, ax), -3400, 3000);"
+                   "float s = dot(normalize(Nw.xy + 1e-4), normalize(r + 1e-3)); float j = 1.0 - saturate(N); float d = abs(s) > 0.3 ? step(0.0, s) : V.r; return T * T * F * lerp(lerp(1.3, 6.0, j), lerp(1.0, 0.03, j), d);", f3,
+                   T=(t, "RGB"), V=(vc, ""), N=(nuit, ""), F=(force, ""), Pw=(lieu, ""), Nw=(norm, ""))
         MEL.connect_material_property(c, "", P.MP_EMISSIVE_COLOR)
-        b = calcul("return T * 0.45;", f3, T=(t, "RGB"))
+        b = calcul("return T * 0.16;", f3, T=(t, "RGB"))
         MEL.connect_material_property(b, "", P.MP_BASE_COLOR)
         MEL.connect_material_property(E(unreal.MaterialExpressionConstant, r=0.22), "", P.MP_ROUGHNESS)
     elif nom in ("Medaillon", "Tenture"):

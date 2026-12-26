@@ -96,6 +96,11 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<float> NuitViolet(TEXT("HotPoint.Lumiere.NuitViolet"), 0.45f, TEXT("La nuit tirée vers le violet : lune, ciel, ombres (0 = neutre, 1 = fort)"));
 	static TAutoConsoleVariable<float> NuitCouleurs(TEXT("HotPoint.Lumiere.NuitCouleurs"), 0.5f, TEXT("La nuit, couleurs gardées dans le sombre (1 = comme le jour)"));
 	static TAutoConsoleVariable<float> NuitClarte(TEXT("HotPoint.Lumiere.NuitClarte"), 1.f, TEXT("La nuit, force de la lumière du ciel (1 = celle d'avant)"));
+	// 26/12 (créateur : « trop coloré, pas assez naturel ») : l'air entre l'œil et le lointain, les nuages sans liseré peint, clairs la nuit
+	static TAutoConsoleVariable<float> Air(TEXT("HotPoint.Lumiere.Air"), 1.f, TEXT("Brume de distance (1 = celle d'avant ; plus : le lointain pâlit)"));
+	static TAutoConsoleVariable<float> NuagesNaturel(TEXT("HotPoint.Lumiere.NuagesNaturel"), 1.f, TEXT("Nuages : 0 = peints (rose, liseré), 1 = naturels"));
+	static TAutoConsoleVariable<float> NuagesNuit(TEXT("HotPoint.Lumiere.NuagesNuit"), 1.f, TEXT("Clarté des nuages la nuit (lune et lumières de la ville)"));
+	static TAutoConsoleVariable<float> CielVif(TEXT("HotPoint.Lumiere.CielVif"), 1.f, TEXT("Couleur du ciel peint (1 = vive, 0 = grise)"));
 	static TAutoConsoleVariable<int32> NuagesMin(TEXT("HotPoint.Lumiere.NuagesMin"), 2, TEXT("Cran de nuages minimum de Good SKY"));
 	static TAutoConsoleVariable<float> DecalageCiel(TEXT("HotPoint.Lumiere.DecalageCiel"), -1.5f,
 		TEXT("Heures ajoutées à l'heure envoyée à Good SKY (négatif : ciel encore bleu quand le soleil est déjà bas)"));
@@ -787,7 +792,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		if (UExponentialHeightFogComponent* B = Brume->FindComponentByClass<UExponentialHeightFogComponent>())
 		{
 			// Profondeur des rues au soleil rasant. La météo garde la main par temps couvert.
-			B->SetFogDensity(M.Brume + (bRelief ? Clair * (0.0040f + 0.002f * SoleilBas) : 0.f));
+			B->SetFogDensity((M.Brume + (bRelief ? Clair * (0.0040f + 0.002f * SoleilBas) : 0.f)) * FMath::Clamp(HotPointLumiere::Air.GetValueOnGameThread(), 0.f, 10.f));
 			const FLinearColor Gris(0.32f, 0.34f, 0.37f);
 			// Le voile bleuté sépare les plans lointains sans affecter la rue devant le joueur.
 			const FLinearColor Air = FMath::Lerp(TeinteBrume, FLinearColor(0.26f, 0.38f, 0.69f), 0.80f * Relief);
@@ -1281,7 +1286,11 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	const FLinearColor Midi(1.f, 0.97f, 0.93f), Dore(1.f, 0.86f, 0.70f), Couchant(1.f, 0.50f, 0.34f), Nuit(0.009f, 0.014f, 0.031f), Pluie(0.42f, 0.45f, 0.50f);
 	FLinearColor C = Elevation > 25.f ? FMath::Lerp(Dore, Midi, FMath::Clamp((Elevation - 25.f) / 25.f, 0.f, 1.f))
 		: FMath::Lerp(Couchant, Dore, FMath::Clamp(Elevation / 25.f, 0.f, 1.f));
-	C = FMath::Lerp(Nuit, C * HotPointLumiere::NuagesEclat.GetValueOnGameThread(), Jour);
+	const float Naturel = FMath::Clamp(HotPointLumiere::NuagesNaturel.GetValueOnGameThread(), 0.f, 1.f);
+	NuagesPeints->SetScalarParameterValue(TEXT("Naturel"), Naturel);
+	// la nuit, un vrai nuage est plus clair que le ciel : la lune et la ville l'éclairent
+	const FLinearColor NuitClaire = FLinearColor(0.036f, 0.043f, 0.068f) * HotPointLumiere::NuagesNuit.GetValueOnGameThread();
+	C = FMath::Lerp(FMath::Lerp(Nuit, NuitClaire, Naturel), C * HotPointLumiere::NuagesEclat.GetValueOnGameThread(), Jour);
 	C = FMath::Lerp(C, Pluie * FMath::Max(Jour, 0.05f), FMath::Clamp(M.Gris, 0.f, 1.f));
 	NuagesPeints->SetVectorParameterValue(TEXT("Teinte"), C);
 	NuagesPeints->SetScalarParameterValue(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris) * (1.f - 0.12f * Jour * (1.f - FMath::SmoothStep(5.f, 45.f, Elevation))));
@@ -1290,14 +1299,15 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	struct FTeintes { FLinearColor Horizon, Zenith; };
 	const FTeintes Plein = { FLinearColor(0.26f, 0.77f, 1.30f), FLinearColor(0.019f, 0.225f, 0.92f) };
 	const FTeintes Ras = { FLinearColor(1.42f, 0.65f, 0.54f), FLinearColor(0.24f, 0.12f, 0.57f) };
-	const FTeintes Noir = { FLinearColor(0.020f, 0.024f, 0.100f), FLinearColor(0.0040f, 0.0030f, 0.030f) };   // indigo (cible_6, TG1 B)
+	const FTeintes Noir = { FLinearColor(0.021f, 0.031f, 0.074f), FLinearColor(0.0035f, 0.0045f, 0.020f) };   // indigo (cible_6, TG1 B)
 	const FTeintes Couvert = { FLinearColor(0.40f, 0.44f, 0.50f), FLinearColor(0.20f, 0.23f, 0.29f) };
 	const float Haut = FMath::SmoothStep(2.f, 30.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
 	const float Gris = FMath::Clamp(M.Gris, 0.f, 1.f);
 	// La brume laisse deviner la lumiere du couchant derriere les nuages.
 	auto Meler = [&](const FLinearColor& P, const FLinearColor& R, const FLinearColor& N, const FLinearColor& G)
 	{
-		return FMath::Lerp(N, FMath::Lerp(FMath::Lerp(R, P, Haut), G, Gris) * E, Jour);
+		const FLinearColor T = FMath::Lerp(N, FMath::Lerp(FMath::Lerp(R, P, Haut), G, Gris) * E, Jour);
+		return FMath::Lerp(FLinearColor(T.GetLuminance(), T.GetLuminance(), T.GetLuminance()), T, FMath::Clamp(HotPointLumiere::CielVif.GetValueOnGameThread(), 0.f, 1.5f));
 	};
 	NuagesPeints->SetScalarParameterValue(TEXT("Bleu"), FMath::Lerp(0.98f, FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f), Jour * (1.f - Gris)));
 	// Le disque suit la visibilite du soleil, y compris quand la lampe directionnelle sert de lune.
