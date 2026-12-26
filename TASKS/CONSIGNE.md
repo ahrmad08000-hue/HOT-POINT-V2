@@ -22,7 +22,7 @@
 
 ## Unreal : une charge à la fois
 
-- **Un seul Unreal avec image sur tout le PC, toutes sessions et copies confondues** (26/12 : le PC s'est coupé à 15 h 35, deux jeux ouverts ensemble, moins de 1 Go de mémoire libre). Jamais deux jeux, ni un jeu et un éditeur. Avant de lancer : 14 Go libres au moins, et aucun autre jeu du créateur ouvert, sinon attendre. Les essais sans image : deux groupes au plus, jamais pendant un jeu. Cette règle remplace « en même temps tant qu'il reste 8 Go ».
+- **Un seul Unreal avec image sur tout le PC, toutes sessions et copies confondues** (26/12 : le PC s'est coupé à 15 h 35, deux jeux ouverts ensemble, moins de 1 Go de mémoire libre). Jamais deux jeux, ni un jeu et un éditeur. Avant de lancer : 14 Go libres au moins, et **aucun autre jeu du créateur ouvert, sinon attendre, même s'il dit de continuer** : le PC s'est encore coupé à 16 h 52 (ROB RUN et un seul Unreal bridé, 4,7 Go libres au dernier relevé). Coupure nette sans écran bleu (journal de Windows : 41, code 0), 5 fois en 60 jours : le manque de mémoire ne l'explique sans doute pas ; charge électrique ou matériel à soupçonner, non prouvé. Les essais sans image : deux groupes au plus, jamais pendant un jeu. Cette règle remplace « en même temps tant qu'il reste 8 Go ».
 
 - Avant tout Unreal ou toute compilation : lire les 10 dernières lignes de la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`, hors dépôt : le dossier de notes de la session chef est effacé quand le PC s'éteint), y écrire sa ligne de début puis sa ligne de fin.
 - Lancements avec rendu : sans fenêtre (`-RenderOffScreen`). Vérifier soi-même que son Unreal est fermé. Ne jamais fermer une fenêtre de jeu du créateur.

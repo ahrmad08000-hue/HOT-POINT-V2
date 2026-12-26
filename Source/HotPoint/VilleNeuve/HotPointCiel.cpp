@@ -103,6 +103,14 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<float> NuagesNuit(TEXT("HotPoint.Lumiere.NuagesNuit"), 1.f, TEXT("Clarté des nuages la nuit (lune et lumières de la ville)"));
 	static TAutoConsoleVariable<float> CielVif(TEXT("HotPoint.Lumiere.CielVif"), 1.f, TEXT("Couleur du ciel peint (1 = vive, 0 = grise)"));
 	static TAutoConsoleVariable<int32> NuagesMin(TEXT("HotPoint.Lumiere.NuagesMin"), 2, TEXT("Cran de nuages minimum de Good SKY"));
+	// TG3 (26/12) : le ciel que l'on voit éclaire la ville et se reflète (image HDR capturée en direct) ; dosages de l'image finale
+	static TAutoConsoleVariable<int32> CielImage(TEXT("HotPoint.Lumiere.CielImage"), 1, TEXT("1 : le ciel peint éclaire la ville et s'y reflète ; 0 : celui du pack, caché derrière"));
+	static TAutoConsoleVariable<float> Contact(TEXT("HotPoint.Lumiere.Contact"), 12.f, TEXT("Ombres de contact du soleil : longueur en cm (0 : aucune)"));
+	static TAutoConsoleVariable<float> ContactForce(TEXT("HotPoint.Lumiere.ContactForce"), 0.65f, TEXT("Ombres de contact : force, 0 à 1"));
+	static TAutoConsoleVariable<float> Flou(TEXT("HotPoint.Lumiere.Flou"), 0.25f, TEXT("Flou de mouvement à pied, vue de dos (la voiture et l'arme ont leur propre réglage)"));
+	static TAutoConsoleVariable<float> FilmPente(TEXT("HotPoint.Lumiere.FilmPente"), 0.88f, TEXT("Courbe cinéma : pente (moteur : 0,88)"));
+	static TAutoConsoleVariable<float> FilmPied(TEXT("HotPoint.Lumiere.FilmPied"), 0.55f, TEXT("Courbe cinéma : ombres (moteur : 0,55)"));
+	static TAutoConsoleVariable<float> FilmEpaule(TEXT("HotPoint.Lumiere.FilmEpaule"), 0.26f, TEXT("Courbe cinéma : hautes lumières (moteur : 0,26)"));
 	static TAutoConsoleVariable<float> DecalageCiel(TEXT("HotPoint.Lumiere.DecalageCiel"), -1.5f,
 		TEXT("Heures ajoutées à l'heure envoyée à Good SKY (négatif : ciel encore bleu quand le soleil est déjà bas)"));
 }
@@ -269,6 +277,22 @@ AHotPointCiel::AHotPointCiel()
 	if (Sphere.Succeeded())
 	{
 		VouteNuages->SetStaticMesh(Sphere.Object);
+	}
+	// TG3 : le même ciel, opaque, vu seulement par la lumière du ciel. Le moteur n'y capture que les matières « Is Sky », forcément
+	// opaques (MaterialShared.cpp l.6681) : la voûte transparente n'éclairait donc rien et ne se reflétait nulle part.
+	VouteEclairage = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VouteEclairage"));
+	VouteEclairage->SetupAttachment(VouteNuages);
+	VouteEclairage->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	VouteEclairage->SetCastShadow(false);
+	VouteEclairage->SetAffectDynamicIndirectLighting(false);
+	VouteEclairage->SetAffectDistanceFieldLighting(false);
+	VouteEclairage->bRenderInMainPass = false;
+	VouteEclairage->bRenderInDepthPass = false;
+	VouteEclairage->bVisibleInRealTimeSkyCaptures = true;
+	VouteEclairage->SetVisibility(false);
+	if (Sphere.Succeeded())
+	{
+		VouteEclairage->SetStaticMesh(Sphere.Object);
 	}
 }
 
@@ -473,17 +497,6 @@ void AHotPointCiel::BeginPlay()
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		RepererLanternes();
-		if (Soleil)
-		{
-			if (UDirectionalLightComponent* L = Soleil->FindComponentByClass<UDirectionalLightComponent>())
-			{
-				// Ombres de contact sur 12 cm, indépendantes du champ de vision.
-				L->ContactShadowLengthInWS = true;
-				L->ContactShadowLength = 12.f;
-				L->ContactShadowCastingIntensity = 0.65f;
-				L->MarkRenderStateDirty();
-			}
-		}
 	}
 	PoserHorloge();
 	PoserGoodSky();
@@ -750,6 +763,15 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 	{
 		if (UDirectionalLightComponent* L = Soleil->FindComponentByClass<UDirectionalLightComponent>())
 		{
+			const float Contact = FMath::Clamp(HotPointLumiere::Contact.GetValueOnGameThread(), 0.f, 200.f);
+			const float ContactForce = FMath::Clamp(HotPointLumiere::ContactForce.GetValueOnGameThread(), 0.f, 1.f);
+			if (GetNetMode() != NM_DedicatedServer && (L->ContactShadowLength != Contact || L->ContactShadowCastingIntensity != ContactForce))
+			{
+				L->ContactShadowLengthInWS = true;      // en cm, indépendant du champ de vision
+				L->ContactShadowLength = Contact;
+				L->ContactShadowCastingIntensity = ContactForce;
+				L->MarkRenderStateDirty();
+			}
 			if (Elevation > -4.f)
 			{
 				// le soleil : la lumière part de sa position vers la ville
@@ -850,6 +872,16 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 			Image.bOverride_ColorSaturationShadows = Initial.bOverride_ColorSaturationShadows;
 			Image.ColorSaturationShadows = Initial.ColorSaturationShadows;
 		}
+		// TG3 : courbe cinéma et flou de mouvement. Ni plafond ni cadence du flou ici : la voiture les prendrait aussi (conduite gelée)
+		const bool bFilm = CVarLumiere.GetValueOnGameThread() == 1;
+		Image.bOverride_FilmSlope = bFilm || Initial.bOverride_FilmSlope;
+		Image.FilmSlope = bFilm ? HotPointLumiere::FilmPente.GetValueOnGameThread() : Initial.FilmSlope;
+		Image.bOverride_FilmToe = bFilm || Initial.bOverride_FilmToe;
+		Image.FilmToe = bFilm ? HotPointLumiere::FilmPied.GetValueOnGameThread() : Initial.FilmToe;
+		Image.bOverride_FilmShoulder = bFilm || Initial.bOverride_FilmShoulder;
+		Image.FilmShoulder = bFilm ? HotPointLumiere::FilmEpaule.GetValueOnGameThread() : Initial.FilmShoulder;
+		Image.bOverride_MotionBlurAmount = bFilm || Initial.bOverride_MotionBlurAmount;
+		Image.MotionBlurAmount = bFilm ? FMath::Clamp(HotPointLumiere::Flou.GetValueOnGameThread(), 0.f, 1.f) : Initial.MotionBlurAmount;
 		// la nuit et le ciel couvert assombrissent l'image (sinon l'œil de la caméra s'habitue et tout reste clair)
 		Etalonnage->Settings.bOverride_AutoExposureBias = true;
 		Etalonnage->Settings.AutoExposureBias = BiaisDeBase + FMath::Lerp(ExpositionNuit, 0.f, Jour) + M.Exposition + (bRelief ? 0.55f * M.Gris * (1.f - Jour) : 0.f) + Flash * 2.f
@@ -1292,6 +1324,29 @@ void AHotPointCiel::PoserNuagesPeints()
 		NuagesPeints = UMaterialInstanceDynamic::Create(Matiere, this);
 		VouteNuages->SetMaterial(0, NuagesPeints);
 	}
+	if (UMaterialInterface* Matiere = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/HotPoint/Style/Ciel/M_HP_CielEclairage.M_HP_CielEclairage")))
+	{
+		CielEclairage = UMaterialInstanceDynamic::Create(Matiere, this);
+		VouteEclairage->SetMaterial(0, CielEclairage);
+	}
+}
+
+void AHotPointCiel::EclairerParLeCiel(bool bActif)
+{
+	if (VouteEclairage && VouteEclairage->GetVisibleFlag() != bActif)
+	{
+		VouteEclairage->SetVisibility(bActif);
+	}
+	// un seul ciel dans la lumière : celui du pack sort de la capture tant que le nôtre y est
+	if (GoodSky && bGoodSkyEclaire == bActif)
+	{
+		for (UPrimitiveComponent* C : TInlineComponentArray<UPrimitiveComponent*>(GoodSky))
+		{
+			C->bVisibleInRealTimeSkyCaptures = !bActif;
+			C->MarkRenderStateDirty();
+		}
+		bGoodSkyEclaire = !bActif;
+	}
 }
 
 void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation, float Jour)
@@ -1304,23 +1359,35 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	{
 		VouteNuages->SetVisibility(bMontrer);
 	}
+	EclairerParLeCiel(bMontrer && CielEclairage && HotPointLumiere::CielImage.GetValueOnGameThread() != 0);
 	if (!bMontrer)
 	{
 		return;
 	}
 	VouteNuages->SetWorldLocation(PC->PlayerCameraManager->GetCameraLocation());
+	// les mêmes valeurs pour le ciel que l'on voit et pour celui qui éclaire
+	auto Nombre = [this](const TCHAR* Nom, float Valeur)
+	{
+		NuagesPeints->SetScalarParameterValue(Nom, Valeur);
+		if (CielEclairage) { CielEclairage->SetScalarParameterValue(Nom, Valeur); }
+	};
+	auto Couleur = [this](const TCHAR* Nom, const FLinearColor& Valeur)
+	{
+		NuagesPeints->SetVectorParameterValue(Nom, Valeur);
+		if (CielEclairage) { CielEclairage->SetVectorParameterValue(Nom, Valeur); }
+	};
 	// couleur : crème le jour, orange puis rose au couchant, bleu nuit ensuite ; gris sous la pluie
 	const FLinearColor Midi(1.f, 0.97f, 0.93f), Dore(1.f, 0.86f, 0.70f), Couchant(1.f, 0.50f, 0.34f), Nuit(0.009f, 0.014f, 0.031f), Pluie(0.42f, 0.45f, 0.50f);
 	FLinearColor C = Elevation > 25.f ? FMath::Lerp(Dore, Midi, FMath::Clamp((Elevation - 25.f) / 25.f, 0.f, 1.f))
 		: FMath::Lerp(Couchant, Dore, FMath::Clamp(Elevation / 25.f, 0.f, 1.f));
 	const float Naturel = FMath::Clamp(HotPointLumiere::NuagesNaturel.GetValueOnGameThread(), 0.f, 1.f);
-	NuagesPeints->SetScalarParameterValue(TEXT("Naturel"), Naturel);
+	Nombre(TEXT("Naturel"), Naturel);
 	// la nuit, un vrai nuage est plus clair que le ciel : la lune et la ville l'éclairent
 	const FLinearColor NuitClaire = FLinearColor(0.036f, 0.043f, 0.068f) * HotPointLumiere::NuagesNuit.GetValueOnGameThread();
 	C = FMath::Lerp(FMath::Lerp(Nuit, NuitClaire, Naturel), C * HotPointLumiere::NuagesEclat.GetValueOnGameThread(), Jour);
 	C = FMath::Lerp(C, Pluie * FMath::Max(Jour, 0.05f), FMath::Clamp(M.Gris, 0.f, 1.f));
-	NuagesPeints->SetVectorParameterValue(TEXT("Teinte"), C);
-	NuagesPeints->SetScalarParameterValue(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris) * (1.f - 0.12f * Jour * (1.f - FMath::SmoothStep(5.f, 45.f, Elevation))));
+	Couleur(TEXT("Teinte"), C);
+	Nombre(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris) * (1.f - 0.12f * Jour * (1.f - FMath::SmoothStep(5.f, 45.f, Elevation))));
 	// le ciel peint à toute heure (un seul style de ciel) : bleu le jour, orange et violet au ras de l'horizon, bleu profond la nuit, gris
 	// sous la pluie. Avant, l'aube et la nuit montraient le ciel du pack sous nos nuages (aube rouge, deux styles de nuages : 19/12)
 	struct FTeintes { FLinearColor Horizon, Zenith; };
@@ -1336,18 +1403,18 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 		const FLinearColor T = FMath::Lerp(N, FMath::Lerp(FMath::Lerp(R, P, Haut), G, Gris) * E, Jour);
 		return FMath::Lerp(FLinearColor(T.GetLuminance(), T.GetLuminance(), T.GetLuminance()), T, FMath::Clamp(HotPointLumiere::CielVif.GetValueOnGameThread(), 0.f, 1.5f));
 	};
-	NuagesPeints->SetScalarParameterValue(TEXT("Bleu"), FMath::Lerp(0.98f, FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f), Jour * (1.f - Gris)));
+	Nombre(TEXT("Bleu"), FMath::Lerp(0.98f, FMath::Clamp(HotPointLumiere::CielBleu.GetValueOnGameThread(), 0.f, 1.f), Jour * (1.f - Gris)));
 	// Le disque suit la visibilite du soleil, y compris quand la lampe directionnelle sert de lune.
 	const float Transmission = FMath::SmoothStep(-0.5f, 4.f, Elevation) * FMath::Square(1.f - Gris);
-	NuagesPeints->SetScalarParameterValue(TEXT("Transmission"), Transmission);
-	NuagesPeints->SetVectorParameterValue(TEXT("Horizon"), Meler(Plein.Horizon, Ras.Horizon, Noir.Horizon, Couvert.Horizon));
-	NuagesPeints->SetVectorParameterValue(TEXT("Zenith"), Meler(Plein.Zenith, Ras.Zenith, Noir.Zenith, Couvert.Zenith));
+	Nombre(TEXT("Transmission"), Transmission);
+	Couleur(TEXT("Horizon"), Meler(Plein.Horizon, Ras.Horizon, Noir.Horizon, Couvert.Horizon));
+	Couleur(TEXT("Zenith"), Meler(Plein.Zenith, Ras.Zenith, Noir.Zenith, Couvert.Zenith));
 	if (Soleil)
 	{
-		NuagesPeints->SetVectorParameterValue(TEXT("Soleil"), FLinearColor(-Soleil->GetActorForwardVector()));
+		Couleur(TEXT("Soleil"), FLinearColor(-Soleil->GetActorForwardVector()));
 	}
 	// le vent : un tour en 3 h, à l'heure du serveur (mêmes nuages pour tous)
-	NuagesPeints->SetScalarParameterValue(TEXT("Decalage"), float(FMath::Frac(Maintenant() / 10800.0)));
+	Nombre(TEXT("Decalage"), float(FMath::Frac(Maintenant() / 10800.0)));
 }
 
 // ---- ciel Good SKY (S15, 13/11)
@@ -1423,6 +1490,7 @@ void AHotPointCiel::GoodSkyCharge()
 	// le pack : « Call UseManualTime first to switch to manual control » (texte du Blueprint) : l'heure est alors la nôtre
 	HotPointGoodSky::Appeler(Ciel, TEXT("Use Manual Time"), 1.0);
 	GoodSky = Ciel;
+	bGoodSkyEclaire = true;
 	ModeGoodSkyPose = Mode;
 	UE_LOG(LogTemp, Display, TEXT("HotPointCiel : Good SKY posé (mode %d) ; réglages : %s"), Mode, *Releve);
 	FString Fonctions;

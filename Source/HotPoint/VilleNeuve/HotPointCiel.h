@@ -205,6 +205,12 @@ protected:
 	 *  cumulus dorés des images du créateur, que le pack n'a pas. HotPoint.Lumiere.NuagesPeints 0 : sans eux. */
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> VouteNuages;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> NuagesPeints;
+	/** TG3 (26/12) : le même ciel, opaque, que seule la lumière du ciel voit : la ville est éclairée et reflétée par le ciel affiché.
+	 *  HotPoint.Lumiere.CielImage 0 : comme avant (le ciel du pack, caché derrière la voûte). */
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> VouteEclairage;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CielEclairage;
+	bool bGoodSkyEclaire = true;       // le dôme du pack entre dans la lumière du ciel
+	void EclairerParLeCiel(bool bActif);
 	void PoserNuagesPeints();
 	void PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation, float Jour);
 	void PoserGoodSky();

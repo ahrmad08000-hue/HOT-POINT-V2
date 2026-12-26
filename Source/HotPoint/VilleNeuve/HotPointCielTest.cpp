@@ -3,6 +3,7 @@
 //   HotPoint.TM3.Ciel.Heure    : l'heure avance au rythme d'une journée en 48 minutes et repasse par minuit
 //   HotPoint.TM3.Ciel.Horloge  : le texte de l'horloge à l'écran (« 21:34 », minuit = 00:00)
 //   HotPoint.TM3.Ciel.Meteos   : Meteo.csv se lit (5 météos, mêmes chiffres que les valeurs de repli) ; le mélange va de A à B
+//   HotPoint.TM3.Ciel.Eclairage : le ciel peint existe en version « Is Sky » opaque (sinon il n'éclaire plus la ville), mêmes réglages
 // Le serveur décide : toutes les machines calculent la même heure et la même météo à partir des mêmes propriétés répliquées
 // (ces fonctions sont pures : mêmes entrées, même résultat).
 
@@ -10,6 +11,7 @@
 
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Materials/Material.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "VilleNeuve/HotPointCiel.h"
@@ -128,6 +130,34 @@ bool FHotPointCielChaussee::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Séchage, 30 secondes"), AHotPointCiel::EvoluerHumidite(1.f, 0.f, 30.f, false), 0.9f, 0.001f);
 	TestEqual(TEXT("Pas de dépassement"), AHotPointCiel::EvoluerHumidite(0.1f, 0.f, 60.f, false), 0.f);
 	TestEqual(TEXT("Changement instantané"), AHotPointCiel::EvoluerHumidite(0.f, 2.f, 0.f, true), 1.f);
+	return true;
+}
+
+// TG3 (26/12) : le moteur n'éclaire la ville qu'avec un ciel « Is Sky », opaque et sans éclairage ; et chaque réglage envoyé au ciel
+// visible doit exister dans celui qui éclaire, sinon les deux ciels se séparent sans prévenir
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielEclairage, "HotPoint.TM3.Ciel.Eclairage",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielEclairage::RunTest(const FString& Parameters)
+{
+	const UMaterial* Vu = LoadObject<UMaterial>(nullptr, TEXT("/Game/HotPoint/Style/Ciel/M_HP_Nuages.M_HP_Nuages"));
+	const UMaterial* Eclaire = LoadObject<UMaterial>(nullptr, TEXT("/Game/HotPoint/Style/Ciel/M_HP_CielEclairage.M_HP_CielEclairage"));
+	if (!TestNotNull(TEXT("ciel visible"), Vu) || !TestNotNull(TEXT("ciel qui éclaire"), Eclaire))
+	{
+		return false;
+	}
+	TestTrue(TEXT("matière de ciel (Is Sky)"), Eclaire->bIsSky);
+	TestTrue(TEXT("opaque"), Eclaire->GetBlendMode() == BLEND_Opaque);
+	TestTrue(TEXT("sans éclairage"), Eclaire->GetShadingModels().IsUnlit());
+	for (const TCHAR* Nom : { TEXT("Naturel"), TEXT("Presence"), TEXT("Bleu"), TEXT("Transmission"), TEXT("Decalage") })
+	{
+		float A = 0.f, B = 0.f;
+		TestTrue(FString::Printf(TEXT("réglage %s des deux côtés"), Nom), Vu->GetScalarParameterValue(FName(Nom), A) && Eclaire->GetScalarParameterValue(FName(Nom), B));
+	}
+	for (const TCHAR* Nom : { TEXT("Teinte"), TEXT("Horizon"), TEXT("Zenith"), TEXT("Soleil") })
+	{
+		FLinearColor A, B;
+		TestTrue(FString::Printf(TEXT("couleur %s des deux côtés"), Nom), Vu->GetVectorParameterValue(FName(Nom), A) && Eclaire->GetVectorParameterValue(FName(Nom), B));
+	}
 	return true;
 }
 
