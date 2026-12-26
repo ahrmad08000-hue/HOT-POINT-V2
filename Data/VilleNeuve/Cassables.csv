@@ -11,7 +11,7 @@ PANNEAU,1,SM_VN_Mob_Panneau_rond|SM_VN_Mob_Panneau_triangle|SM_VN_Mob_Panneau_oc
 POTELET,1,SM_VN_Mob_Potelet|SM_Barrier_1|SM_OBJ_Potelet,poteau,0.1,3,6,20,1.3,3,#2F3437,180,metal_crash_designed,,
 BORNE,1,SM_VN_Mob_Borne,poteau,0.18,6,12,80,1.2,4,#C8362B,180,metal_crash_designed,,poteau d'incendie
 CORBEILLE,1,SM_StreetTrashBin|SM_Trash|SM_OBJ_Corbeille,boite,,3,5,15,1.35,4,#2F5A3C,180,plastic_crash_designed,,pack City Streets
-CONTENEUR,1,SM_VN_Mob_Conteneur|SM_Trash_2,boite,,5,10,60,1.25,4,#2F5A3C,180,plastic_crash_designed,,
+CONTENEUR,1,SM_VN_Mob_Conteneur|SM_Trash_2|SM_OBJ_Bac_Tri,boite,,5,10,60,1.25,4,#2F5A3C,180,plastic_crash_designed,,
 BANC,1,SM_OutdoorBench_02|SM_Bench_3|SM_Bench_4|SM_OBJ_Banc,boite,,4,8,40,1.25,4,#8A6240,180,wood_crash_designed,,pack City Streets
 JARDINIERE,1,SM_VN_Mob_Jardiniere|SM_Flower_Pot|SM_OBJ_Jardiniere,boite,,6,12,150,1.15,6,#8A5A3C,180,stone_crash_designed,,
 TERRASSE,1,SM_VN_Mob_Terrasse|SM_OBJ_Terrasse|SM_OBJ_Terrasse_Rouge,boite,,3,6,30,1.3,5,#8A6240,180,wood_crash_designed,,tables et chaises de café

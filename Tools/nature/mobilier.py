@@ -880,7 +880,65 @@ def rond(nom, R=6.0, massifs=True):
     return o
 
 
-OBJETS = {"Rond_Fleuri": lambda n: rond(n), "Rond_Petit": lambda n: rond(n, 4.0, False), "Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
+def fosse(nom="Fosse_Arbre", c=1.5):
+    """La fosse d'un arbre planté dans un trottoir : un cadre de fonte, la terre au pied du tronc, une grille à barreaux tout autour."""
+    o = Objet(nom, 31)
+    f = dict(rug=0.55, met=0.3)
+    h = c / 2
+    for s in (-1, 1):
+        o.boite((0, s * (h - 0.03), 0.012), (c, 0.06, 0.055), FONTE * 0.8, biseau=0.008, **f), o.boite((s * (h - 0.03), 0, 0.012), (0.06, c, 0.055), FONTE * 0.8, biseau=0.008, **f)
+    a = np.linspace(0, 2 * PI, 28, endpoint=False)              # la terre, un peu bombée
+    q = (0.66 * h, 0.40 * h, 0.05)
+    v = np.concatenate([np.stack([r * np.cos(a), r * np.sin(a), np.full(28, z) + 0.006 * np.sin(5 * a + k)], 1) for k, (r, z) in enumerate(zip(q, (0.004, 0.035, 0.055)))])
+    o.ajouter(v, [(i * 28 + j, i * 28 + (j + 1) % 28, (i + 1) * 28 + (j + 1) % 28, (i + 1) * 28 + j) for i in range(2) for j in range(28)], lin("#5A4330"), rug=0.95)
+    o.boite((0, 0, -0.02), (c - 0.08, c - 0.08, 0.02), lin("#3A2C20"), biseau=0, rug=0.95)
+    o.tube(np.stack([0.66 * h * np.cos(a), 0.66 * h * np.sin(a), np.full(28, 0.022)], 1), 0.016, FONTE * 0.8, n=6, ferme=True, **f)
+    n = 52
+    for k in range(n):                                          # les barreaux, du rond central au cadre
+        b = 2 * PI * k / n
+        u = np.array((math.cos(b), math.sin(b)))
+        r1 = (h - 0.06) / max(abs(u[0]), abs(u[1]))
+        m, L = (0.66 * h + r1) / 2, r1 - 0.66 * h
+        if L > 0.03:
+            o.boite((u[0] * m, u[1] * m, 0.020), (L, 0.022, 0.022), FONTE * 0.8, biseau=0.003, seg=1, rot=pivot(b), **f)
+    return o
+
+
+def bac_tri(nom="Bac_Tri"):
+    """Point de tri : trois bacs de fonte à couvercle de couleur (jaune, vert, bleu), sans aucun texte."""
+    o = Objet(nom, 33)
+    f = dict(rug=0.45, met=0.35)
+    o.boite((0, 0, 0.05), (1.62, 0.62, 0.10), FONTE * 0.8, biseau=0.015, **f)
+    for k, c in enumerate(("#D9A52E", "#3E7A4A", "#3A6E96")):
+        x, c = (k - 1) * 0.52, lin(c)
+        o.boite((x, 0, 0.56), (0.48, 0.54, 0.92), FONTE, biseau=0.03, seg=3, **f)
+        for i in range(5):                                      # lattes de façade
+            o.boite((x + (i - 2) * 0.082, -0.272, 0.50), (0.052, 0.014, 0.66), FONTE * 1.15, biseau=0.005, seg=1, **f)
+        o.boite((x, 0.0, 1.045), (0.50, 0.57, 0.05), c, biseau=0.018, rug=0.45)
+        o.boite((x, 0.02, 1.095), (0.42, 0.44, 0.07), c * 1.05, biseau=0.03, seg=3, rug=0.45)
+        o.boite((x, -0.279, 0.945), (0.30, 0.012, 0.085), NOIR, biseau=0.02, rug=0.8), o.boite((x, -0.284, 0.875), (0.36, 0.022, 0.018), c, biseau=0.005, rug=0.45)
+    for s in (-1, 1):
+        o.tour([(0.045, 0), (0.045, 0.03), (0.030, 0.05), (0.028, 1.10), (0.04, 1.13)], FONTE, n=12, c=(s * 0.83, 0, 0.02), **f)
+        o.pommeau((s * 0.83, 0, 1.14), 0.028)
+    return o
+
+
+def fleurs_basses(nom, teintes, graine):
+    """Une touffe de fleurs de massif, 80 cm de large, 45 cm de haut : pour les parterres et le grand rond-point."""
+    o = Objet(nom, graine)
+    a = A.Arbre("f", graine)
+    a.touffe((0, 0, 0.10), (0.42, 0.42, 0.24), 120, 0.15, A.OVALE, A.T_BUISSON, (0, 0, -0.2), 0.7, bas_z=-0.4, coeur=0.85, large=1.2)
+    for i in range(9):
+        b, r = i * 2.39996 + a.rng.uniform(-0.2, 0.2), 0.36 * math.sqrt((i + 0.5) / 9)
+        c = np.array((r * math.cos(b), r * math.sin(b), 0.36 + 0.04 * a.rng.random() - 0.5 * r * r))
+        a.touffe(c, (0.10, 0.10, 0.08), 28, 0.060, A.OVALE, tuple(lin(x) for x in teintes), c - (0, 0, 0.1), 0.2, bas_z=-0.3, coeur=0.75, large=1.6, tombe=0.05, dedans=0)
+    o.feuillage(a)
+    return o
+
+
+OBJETS = {"Fosse_Arbre": fosse, "Bac_Tri": bac_tri, "Fleurs_Rose": lambda n: fleurs_basses(n, ("#7A2F56", "#B0587E", "#D793AE", "#F0CBD8"), 51),
+          "Fleurs_Blanc": lambda n: fleurs_basses(n, ("#9A958A", "#D5D0C2", "#F0ECE0", "#FFFDF5"), 52), "Fleurs_Rouge": lambda n: fleurs_basses(n, ("#6E1D1C", "#A8352E", "#C9553F", "#E08A6C"), 53),
+          "Fleurs_Violet": lambda n: fleurs_basses(n, ("#40386E", "#6A60A0", "#978FC2", "#C9C4E4"), 54), "Rond_Fleuri": lambda n: rond(n), "Rond_Petit": lambda n: rond(n, 4.0, False), "Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
           "Boite_Lettres": boite_lettres, "Range_Velo": range_velo, "Terrasse": terrasse, "Terrasse_Rouge": lambda n: terrasse(n, lin("#D2573F")), "Colonne_Affiches": colonne,
           "Kiosque": kiosque, "Abribus": abribus, "Fontaine": fontaine, "Potelet": potelet}
 
