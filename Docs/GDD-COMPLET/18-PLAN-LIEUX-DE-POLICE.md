@@ -1,5 +1,7 @@
 # Lieux de police — plan de construction pour Claude Code (24/12/2026)
 
+> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. « Après la porte 1 » ne bloque plus (`TASKS/REPRISE-2612.md`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development or superpowers:executing-plans, task by task. Steps use checkboxes.
 
 **Goal:** construire la salle des scellés, la fourrière, le relais radio, l'armoire électrique et les gestes pour chambrer de `17`.

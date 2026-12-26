@@ -243,7 +243,7 @@ public:
 			Verifier(SalonS->Possede(TEXT("ARME_MITRAILLETTE_V")) == 1 && SalonS->Possede(TEXT("GILET_CIVIL_2")) == 1 && SalonS->Possede(TEXT("SOIN_PANSEMENT")) == 2
 				&& SalonS->Possede(TEXT("MUN_LEGER_V")) == 1 && SalonS->Possede(TEXT("VOITURE_car_047")) == 1,
 				TEXT("serveur : les 6 achats demandés par l'invité sont dans sa réserve"));
-			Verifier(SalonS->GetArgentSale() == 10000 - 300 - 10 && SalonS->GetArgentPropre() == 10500 - 200 - 2 * 10 - 150,
+			Verifier(SalonS->GetArgentSale() == 10000 - 300 - 20 && SalonS->GetArgentPropre() == 10500 - 200 - 2 * 20 - 900,
 				TEXT("serveur : argent sale débité des armes et munitions, argent propre du gilet, des soins et de la voiture"));
 			// le tricheur : niveau trop bas, mauvais camp, objet non possédé, plafond dépassé, deuxième voiture identique
 			FString Raison;
@@ -348,7 +348,7 @@ public:
 			FString Raison;
 			{ const bool bRefus = !SalonS->ServeurChoisir(Choix, &Raison); Verifier(bRefus, TEXT("refusé : partir avec une voiture saisie avant sa remise en état : ") + Raison); }
 			const int32 Propre = SalonS->GetArgentPropre();
-			Verifier(SalonS->ServeurRemettreEnEtat(TEXT("VOITURE_car_047"), &Raison) && SalonS->GetArgentPropre() == Propre - 15, TEXT("remise en état payée (10 % de 150 $)"));
+			Verifier(SalonS->ServeurRemettreEnEtat(TEXT("VOITURE_car_047"), &Raison) && SalonS->GetArgentPropre() == Propre - 90, TEXT("remise en état payée (10 % de 900 $)"));
 			UGameplayStatics::DeleteGameInSlot(SalonS->CaseSauvegarde(), 0);
 			return true;
 		}

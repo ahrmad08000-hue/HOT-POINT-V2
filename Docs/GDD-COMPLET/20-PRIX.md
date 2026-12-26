@@ -1,6 +1,6 @@
 # 20 — Tous les prix (26/12/2026)
 
-> **Proposition, à valider.** Règles : `19-ECONOMIE.md`. S = argent sale, P = argent propre. Revente : voir `19` §5.
+> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. Appliqué et contrôlé par `Tools/economie/appliquer_prix.py`. Règles : `19-ECONOMIE.md`. S = argent sale, P = argent propre. Revente : voir `19` §5.
 
 ## Armes
 

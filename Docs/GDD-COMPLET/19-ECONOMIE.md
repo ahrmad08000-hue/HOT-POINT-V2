@@ -1,6 +1,6 @@
 # 19 — L'économie du jeu (26/12/2026)
 
-> **Proposition, à valider par Ahrmad.** Rien n'est changé dans le jeu.
+> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. Étape 1 (prix) en jeu depuis T101 ; « après la porte 1 » ne bloque plus.
 > Liste de tous les prix : `20-PRIX.md`.
 > Calculs faits par programme. Les **gains par partie sont des hypothèses** : aucune vraie partie n'est mesurée.
 

@@ -42,32 +42,32 @@ bool FHotPointT15Planque::RunTest(const FString&)
 		return F;
 	};
 
-	// --- blanchir : 20 % sans installation ; jamais plus que ce qu'il a
+	// --- blanchir : 30 % sans installation (T101) ; jamais plus que ce qu'il a
 	Argent(1000, 0);
-	TestEqual(TEXT("20 % de frais au départ"), P->FraisPct(), 20);
-	TestEqual(TEXT("500 $ sales : 400 $ propres"), P->ServeurBlanchir(500), 400);
+	TestEqual(TEXT("30 % de frais au départ"), P->FraisPct(), 30);
+	TestEqual(TEXT("500 $ sales : 350 $ propres"), P->ServeurBlanchir(500), 350);
 	TestEqual(TEXT("une somme négative ne crée rien"), P->ServeurBlanchir(-500), 0);
-	TestEqual(TEXT("tout : les 500 qui restent"), P->ServeurBlanchir(MAX_int32), 400);
-	TestTrue(TEXT("plus rien de sale"), S->GetArgentSale() == 0 && S->GetArgentPropre() == 800);
+	TestEqual(TEXT("tout : les 500 qui restent"), P->ServeurBlanchir(MAX_int32), 350);
+	TestTrue(TEXT("plus rien de sale"), S->GetArgentSale() == 0 && S->GetArgentPropre() == 700);
 	TestEqual(TEXT("rien à blanchir"), P->ServeurBlanchir(100), 0);
 
 	// --- construire : niveau, argent, puis des parties jouées
-	Argent(300, 0);
+	Argent(450, 0);
 	TestFalse(TEXT("niveau 1 : refusé"), P->ServeurConstruire(TEXT("BLANCHIMENT"), &Raison));
 	S->ServeurDefinirNiveau(false, 10);
-	Argent(299, 0);
-	TestFalse(TEXT("299 $ : refusé"), P->ServeurConstruire(TEXT("BLANCHIMENT"), &Raison));
-	TestTrue(TEXT("raison : ") + Raison, Raison.Contains(TEXT("300 $")));
-	Argent(300, 0);
+	Argent(449, 0);
+	TestFalse(TEXT("449 $ : refusé"), P->ServeurConstruire(TEXT("BLANCHIMENT"), &Raison));
+	TestTrue(TEXT("raison : ") + Raison, Raison.Contains(TEXT("450 $")));
+	Argent(450, 0);
 	TestTrue(TEXT("travaux lancés"), P->ServeurConstruire(TEXT("BLANCHIMENT")) && S->GetArgentSale() == 0 && P->Chantier(TEXT("BLANCHIMENT")) == 1);
 	TestFalse(TEXT("pas deux fois"), P->ServeurConstruire(TEXT("BLANCHIMENT")));
-	TestEqual(TEXT("en travaux : aucun effet"), P->FraisPct(), 20);
+	TestEqual(TEXT("en travaux : aucun effet"), P->FraisPct(), 30);
 	P->ServeurFinDePartie(Feuille(false, 3), 0, false);
 	TestEqual(TEXT("3 minutes de présence : rien n'avance"), P->Chantier(TEXT("BLANCHIMENT")), 1);
 	P->ServeurFinDePartie(Feuille(true, 40), 0, false);
 	TestEqual(TEXT("une partie de policier n'avance pas la planque"), P->Chantier(TEXT("BLANCHIMENT")), 1);
 	P->ServeurFinDePartie(Feuille(false, 12), 0, false);
-	TestTrue(TEXT("une vraie partie : fini"), P->Niveau(TEXT("BLANCHIMENT")) == 1 && P->Chantier(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 15);
+	TestTrue(TEXT("une vraie partie : fini"), P->Niveau(TEXT("BLANCHIMENT")) == 1 && P->Chantier(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 25);
 	TestTrue(TEXT("le bilan le dit"), P->GetNouvelles().Num() > 0 && P->GetNouvelles().Last().Contains(TEXT("Travaux finis")));
 
 	// --- le niveau 2 demande un bijou ; finir tout de suite coûte la moitié
@@ -89,7 +89,7 @@ bool FHotPointT15Planque::RunTest(const FString&)
 	TestEqual(TEXT("son camp compte 900 $, sa poche en reçoit 700"), P->ServeurFinDePartie(Feuille(false, 20), 900, true), 700);
 	TestTrue(TEXT("travaux du niveau 2"), P->ServeurConstruire(TEXT("BLANCHIMENT")) && P->Objets(TEXT("BIJOUX")) == 0 && P->Chantier(TEXT("BLANCHIMENT")) == 2 && P->GetProjet().IsNone());
 	const int32 Sale = S->GetArgentSale();
-	TestTrue(TEXT("finir tout de suite : la moitié du prix"), P->PrixFinir(TEXT("BLANCHIMENT")) == 750 && P->ServeurFinir(TEXT("BLANCHIMENT")) && S->GetArgentSale() == Sale - 750 && P->FraisPct() == 12);
+	TestTrue(TEXT("finir tout de suite : la moitié du prix"), P->PrixFinir(TEXT("BLANCHIMENT")) == 1150 && P->ServeurFinir(TEXT("BLANCHIMENT")) && S->GetArgentSale() == Sale - 1150 && P->FraisPct() == 20);
 	TestFalse(TEXT("rien à finir deux fois"), P->ServeurFinir(TEXT("BLANCHIMENT")));
 
 	// --- deux travaux à la fois ; la place du loft ; déménager
@@ -121,11 +121,11 @@ bool FHotPointT15Planque::RunTest(const FString&)
 	// --- la sauvegarde, puis « Partir et revenir » : la planque reste, mais dort
 	S->ServeurSauver();
 	S->ServeurCharger();
-	TestTrue(TEXT("relu"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->Logement().Nom == TEXT("PENTHOUSE") && P->FraisPct() == 12);
+	TestTrue(TEXT("relu"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->Logement().Nom == TEXT("PENTHOUSE") && P->FraisPct() == 20);
 	S->ServeurRepartirVoleur();
-	TestTrue(TEXT("niveau 1 : tout dort"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->NiveauActif(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 20);
+	TestTrue(TEXT("niveau 1 : tout dort"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->NiveauActif(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 30);
 	S->ServeurDefinirNiveau(false, 3);
-	TestEqual(TEXT("niveau 3 : le premier niveau se réveille"), P->FraisPct(), 15);
+	TestEqual(TEXT("niveau 3 : le premier niveau se réveille"), P->FraisPct(), 25);
 
 	// --- la police : son commissariat, en argent propre ; rien de la planque
 	V->ServeurDefinirEquipe(EHotPointEquipe::Police);
@@ -133,7 +133,7 @@ bool FHotPointT15Planque::RunTest(const FString&)
 	Argent(1000, 1000);
 	TestFalse(TEXT("un policier ne construit pas la planque"), P->ServeurConstruire(TEXT("RECELEUR")));
 	TestEqual(TEXT("un policier ne blanchit pas"), P->ServeurBlanchir(500), 0);
-	TestTrue(TEXT("salle de briefing"), P->ServeurConstruire(TEXT("BRIEFING")) && S->GetArgentPropre() == 600 && P->ServeurFinir(TEXT("BRIEFING")));
+	TestTrue(TEXT("salle de briefing"), P->ServeurConstruire(TEXT("BRIEFING")) && S->GetArgentPropre() == 400 && P->ServeurFinir(TEXT("BRIEFING")));
 	TestEqual(TEXT("mérite : 5 %"), HotPointCompetences::Bonus(V, TEXT("MERITE")), 5.f);
 	UGameplayStatics::DeleteGameInSlot(S->CaseSauvegarde(), 0);
 	return true;

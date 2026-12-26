@@ -1,7 +1,7 @@
 # 17 — LES LIEUX DE POLICE (24/12/2026)
 
 > **Demandes d'Ahrmad (24/12)** : « crée des règles, rends ces lieux fun, mets-toi dans la peau d'un flic et d'un voleur » ; puis « consulte Rob Run et les vrais jeux de voleurs et policiers ; les joueurs aiment quand c'est un peu toxique et difficile ; modifie si besoin ».
-> **Statut** : les règles et les chiffres sont des **propositions à valider** ; les chiffres se règlent en jeu.
+> **Statut** : **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai.
 > **Plan de construction** : `18-PLAN-LIEUX-DE-POLICE.md`.
 
 ## Les 10 jeux regardés

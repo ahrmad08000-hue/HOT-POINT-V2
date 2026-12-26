@@ -47,11 +47,11 @@ bool FHotPointT22Carriere::RunTest(const FString&)
 	TestFalse(TEXT("niveau 5 demandé"), C->ServeurChoisirSignature(TEXT("PLUME_NOIRE"), &Raison));
 	TestTrue(TEXT("raison : ") + Raison, Raison.Contains(TEXT("niveau 5")));
 	S->ServeurDefinirNiveau(false, 5);
-	S->ServeurDonnerArgent(0, 149 - S->GetArgentPropre());
-	TestFalse(TEXT("149 $ : refusé"), C->ServeurChoisirSignature(TEXT("PLUME_NOIRE"), &Raison));
-	TestTrue(TEXT("la signature n'a pas bougé"), C->GetSignature() == TEXT("CLE_TORDUE") && S->GetArgentPropre() == 149);
+	S->ServeurDonnerArgent(0, 499 - S->GetArgentPropre());
+	TestFalse(TEXT("499 $ : refusé"), C->ServeurChoisirSignature(TEXT("PLUME_NOIRE"), &Raison));
+	TestTrue(TEXT("la signature n'a pas bougé"), C->GetSignature() == TEXT("CLE_TORDUE") && S->GetArgentPropre() == 499);
 	S->ServeurDonnerArgent(0, 51);
-	TestTrue(TEXT("200 $ : achetée"), C->ServeurChoisirSignature(TEXT("PLUME_NOIRE")));
+	TestTrue(TEXT("550 $ : achetée"), C->ServeurChoisirSignature(TEXT("PLUME_NOIRE")));
 	C->ServeurChoisirSignature(TEXT("CLE_TORDUE"));
 	C->ServeurChoisirSignature(TEXT("PLUME_NOIRE"));
 	TestEqual(TEXT("payée une seule fois"), S->GetArgentPropre(), 50);

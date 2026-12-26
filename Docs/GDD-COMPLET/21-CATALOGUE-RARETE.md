@@ -1,6 +1,6 @@
 # 21 — Catalogue des objets et rareté (26/12/2026)
 
-> **Proposition, à valider par Ahrmad.** Rien n'est changé dans le jeu.
+> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai.
 > Script : `Tools/economie/rarete.py`. Prix d'achat : `20-PRIX.md`.
 > Aujourd'hui, **30 objets** du catalogue existent en jeu ; les autres usages sont **sur papier**.
 

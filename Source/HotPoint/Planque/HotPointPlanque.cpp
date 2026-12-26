@@ -284,8 +284,8 @@ bool UHotPointPlanque::PeutDemenager(FString* Raison) const
 
 int32 UHotPointPlanque::FraisPct() const
 {
-	return FMath::RoundToInt(FMath::Max(HotPointPlanque::Reglage(TEXT("blanchir_min_pct"), 5.f),
-		HotPointPlanque::Reglage(TEXT("blanchir_pct"), 20.f) - HotPointCompetences::Bonus(GetOwner(), TEXT("BLANCHIMENT"))));
+	return FMath::RoundToInt(FMath::Max(HotPointPlanque::Reglage(TEXT("blanchir_min_pct"), 15.f),
+		HotPointPlanque::Reglage(TEXT("blanchir_pct"), 30.f) - HotPointCompetences::Bonus(GetOwner(), TEXT("BLANCHIMENT"))));
 }
 
 int32 UHotPointPlanque::PrixButin(FName Objet) const

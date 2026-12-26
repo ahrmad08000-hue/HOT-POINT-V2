@@ -86,7 +86,7 @@ bool FHotPointT12Profil::RunTest(const FString&)
 	UHotPointCarriere* CP = UHotPointCarriere::De(Flic);
 	if (!TestTrue(TEXT("salon et carrière posés sur chaque joueur"), SV && SP && CV && CP)) { return false; }
 
-	// --- le mobile : premier choix gratuit, un changement gratuit, puis 300 $ propres
+	// --- le mobile : premier choix gratuit, un changement gratuit, puis 1 500 $ propres (T101)
 	FString Raison;
 	TestFalse(TEXT("mobile inconnu refusé"), CV->ServeurChoisirMobile(TEXT("ROI_DU_MONDE"), &Raison));
 	const int32 Depart = SV->GetArgentPropre();
@@ -94,10 +94,10 @@ bool FHotPointT12Profil::RunTest(const FString&)
 	TestFalse(TEXT("deux fois le même : refusé"), CV->ServeurChoisirMobile(TEXT("DETTE"), &Raison));
 	TestTrue(TEXT("premier changement : La Fortune"), CV->ServeurChoisirMobile(TEXT("FORTUNE")));
 	TestEqual(TEXT("… gratuits tous les deux"), SV->GetArgentPropre(), Depart);
-	SV->ServeurDonnerArgent(0, 299 - Depart);
-	TestFalse(TEXT("299 $ : changement refusé"), CV->ServeurChoisirMobile(TEXT("LIBERTE"), &Raison));
-	TestTrue(TEXT("la raison parle d'argent : ") + Raison, Raison.Contains(TEXT("300 $")));
-	TestEqual(TEXT("le mobile n'a pas bougé, l'argent non plus"), CV->GetMobile(false).Mobile == TEXT("FORTUNE") ? SV->GetArgentPropre() : -1, 299);
+	SV->ServeurDonnerArgent(0, 1499 - Depart);
+	TestFalse(TEXT("1 499 $ : changement refusé"), CV->ServeurChoisirMobile(TEXT("LIBERTE"), &Raison));
+	TestTrue(TEXT("la raison parle d'argent : ") + Raison, Raison.Contains(TEXT("1500 $")));
+	TestEqual(TEXT("le mobile n'a pas bougé, l'argent non plus"), CV->GetMobile(false).Mobile == TEXT("FORTUNE") ? SV->GetArgentPropre() : -1, 1499);
 
 	// --- une mesure qui ne sert pas au mobile n'est pas gardée ; les paliers donnent leur récompense une seule fois
 	CV->ServeurAvancerMesure(TEXT("ALLIE_DELIVRE"), 50);
@@ -106,9 +106,9 @@ bool FHotPointT12Profil::RunTest(const FString&)
 	CV->ServeurAvancerMesure(TEXT("DOLLARS_EXTRAITS"), 12000);
 	TestEqual(TEXT("12 000 $ : deux paliers d'un coup"), CV->GetMobile(false).PalierDe(TEXT("FORTUNE")), 2);
 	TestEqual(TEXT("récompense : 300 + 600 XP"), static_cast<int32>(SV->GetXp(false) - XpAvant), 900);
-	SV->ServeurDonnerArgent(0, 1000);
+	SV->ServeurDonnerArgent(0, 3000);
 	TestTrue(TEXT("changement payé"), CV->ServeurChoisirMobile(TEXT("RESPECT")));
-	TestEqual(TEXT("300 $ retirés"), SV->GetArgentPropre(), 999);
+	TestEqual(TEXT("1 500 $ retirés"), SV->GetArgentPropre(), 2999);
 	TestTrue(TEXT("retour à La Fortune, payé"), CV->ServeurChoisirMobile(TEXT("FORTUNE")));
 	const int64 XpRetour = SV->GetXp(false);
 	TestEqual(TEXT("le compteur repart de zéro"), CV->GetMobile(false).ValeurDe(TEXT("DOLLARS_EXTRAITS")), 0.0);
@@ -256,13 +256,13 @@ namespace HotPointT12
 				Voir(CarC->ServeurNoterNotoriete(TEXT("GRAND_COUP"), 5.f) == 0.f && CarC->GetMobile(false).PalierDe(TEXT("DETTE")) == 0, TEXT("triche : pas de notoriété ni de palier pris chez soi"));
 				CarC->DemanderMobile(TEXT("PAS_UN_MOBILE"));
 				CarC->DemanderMobile(TEXT("FORTUNE")); // gratuit
-				CarC->DemanderMobile(TEXT("LIBERTE")); // 300 $ : il en a 100
+				CarC->DemanderMobile(TEXT("LIBERTE")); // 1 500 $ : il en a 100
 				Passer();
 				return false;
 			case 3:
-				if ((!CarC->GetMessage().Contains(TEXT("300 $")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
+				if ((!CarC->GetMessage().Contains(TEXT("1500 $")) || Depuis < 2.0) && Depuis < 15.0) { return false; }
 				Voir(CarS->GetMobile(false).Mobile == TEXT("FORTUNE") && SalonS->GetArgentPropre() == 100, TEXT("triche : sans argent, le changement est refusé par le serveur"));
-				Voir(CarC->GetMessage().Contains(TEXT("300 $")), TEXT("le joueur lit la raison : ") + CarC->GetMessage());
+				Voir(CarC->GetMessage().Contains(TEXT("1500 $")), TEXT("le joueur lit la raison : ") + CarC->GetMessage());
 				Voir(CarC->GetMobile(false).Mobile == TEXT("FORTUNE"), TEXT("chez lui : le même mobile que le serveur"));
 				CarS->ServeurAvancerMesure(TEXT("DOLLARS_EXTRAITS"), 2500);
 				CarS->ServeurNoterNotoriete(TEXT("EXTRACTION"), 2500.f);

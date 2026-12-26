@@ -120,7 +120,8 @@ namespace HotPointT36
 				Passer();
 				return false;
 			case 4:
-				if (Depuis < 1.0) { return false; }
+				// le niveau arrive par l'état du joueur, envoyé peu souvent : une perte de paquet peut prendre plus d'une seconde
+				if (Depuis < 1.0 || (ChezLui->GetGrade() != 2 && Depuis < 5.0)) { return false; }
 				Voir(ChezLui->GetGrade() == 2, TEXT("niveau 5 : Brigadier, il le sait chez lui"));
 				Voir(Barrettes(Chez(VoleurC->GetWorld(), PolicierS.Get())) == TEXT("SKM_Barrettes_2 x1"), TEXT("le voleur voit ses barrettes : ") + Barrettes(Chez(VoleurC->GetWorld(), PolicierS.Get())));
 				Voir(Barrettes(Chez(PolicierC->GetWorld(), VoleurS.Get())).IsEmpty(), TEXT("un voleur n'en porte pas"));

@@ -42,7 +42,7 @@ def reporter(data, plan, colonne, noms=None):
     print(data, colonne, ":", n, "ligne(s)")
 
 
-reporter("Data/Boutique.csv", T + "05/Boutique.csv", "prix")
+# T101 : les prix de Boutique.csv viennent de Docs/GDD-COMPLET/20-PRIX.md (Tools/economie/appliquer_prix.py)
 reporter("Data/Salon.csv", T + "05/Salon.csv", "valeur", {"plafond_base", "plafond_par_niveau", "plafond_max"})
 reporter("Data/SacObjets.csv", T + "04/SacObjets.csv", "valeur_min", {"BIJOUX"})
 reporter("Data/SacObjets.csv", T + "04/SacObjets.csv", "valeur_max", {"BIJOUX"})

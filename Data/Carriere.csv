@@ -1,6 +1,6 @@
 Name,valeur,description
 mobile_changements_gratuits,1,"Changements de mobile gratuits après le premier choix, par carrière (GDD 01 §2)"
-mobile_change_cout_propre,300,Ensuite : coût d'un changement de mobile [$ propres] (hypothèse : le prix d'une petite voiture ; les objectifs en cours repartent de zéro)
+mobile_change_cout_propre,1500,Ensuite : coût d'un changement de mobile [$ propres] (hypothèse : le prix d'une petite voiture ; les objectifs en cours repartent de zéro)
 notoriete_usure_pct_jour,1,Notoriété perdue par jour réel sans jouer [%] (GDD 01 §5)
 journal_lignes_max,50,Lignes gardées au journal de carrière (les plus anciennes partent)
 journal_faits_max,3,Faits marquants gardés par ligne de journal
