@@ -29,6 +29,7 @@ COUPES = json.loads(os.environ["COUPES"]) if os.environ.get("COUPES") else [("te
           ("tel quel (fin)", [], [])]
 SCRIPT = """import unreal
 VUES, COUPES = %(vues)r, %(coupes)r
+PLANS, DIAGNOSTIC, CAPTURE = %(plans)r, %(diagnostic)r, %(capture)r
 S, GS = unreal.SystemLibrary, unreal.GameplayStatics
 etat = {"g": None, "att": 0.0, "n": 0, "t": 0.0}
 def monde():
@@ -57,25 +58,43 @@ def tout():
     p.set_actor_hidden_in_game(True)
     for c in p.get_components_by_class(unreal.CharacterMovementComponent):
         c.set_movement_mode(unreal.MovementMode.MOVE_FLYING, 0)
+    for c in DIAGNOSTIC:
+        fait(c)
     for nom, x, y, z, lacet in VUES:
+        pitch = 0
+        if nom in PLANS:
+            h, meteo, pitch = PLANS[nom]
+            fait("HotPoint.Heure " + str(h))
+            fait("HotPoint.Meteo " + meteo + " 0")
         p.set_actor_location(unreal.Vector(x * 100, y * 100, z * 100), False, True)
-        pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=lacet))
+        pc.set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=lacet))
         yield 9.0
         for quoi, couper, remettre in COUPES:
             for c in couper: fait(c)
             yield 2.0
             etat["n"], etat["t"] = 0, 0.0
+            if CAPTURE:
+                etat["images"] = []
             yield 3.0
+            if CAPTURE:
+                images = sorted(etat.pop("images"))
+                if images:
+                    dire("%%s | p99 | %%.2f ms" %% (nom, images[(99 * len(images) - 1) // 100] * 1000))
             dire("%%s | %%s | %%.2f ms | %%.0f images/s" %% (nom, quoi, 1000 * etat["t"] / etat["n"], etat["n"] / etat["t"]))
             for c in remettre: fait(c)
         dire("%%s | DETAIL" %% nom)
-        fait("ProfileGPU")
+        if CAPTURE:
+            fait('Shot filename="' + CAPTURE + '/' + nom + '.png"')
+        else:
+            fait("ProfileGPU")
         yield 3.0
 def tic(dt):
     if monde() is None or GS.get_player_pawn(monde(), 0) is None:
         return
     etat["n"] += 1
     etat["t"] += dt
+    if "images" in etat:
+        etat["images"].append(dt)
     etat["g"] = etat["g"] or tout()
     etat["att"] -= dt
     if etat["att"] > 0:
@@ -94,17 +113,18 @@ etat["h"] = unreal.register_slate_post_tick_callback(tic)
 """
 
 
-def main():
+def main(*, plans=None, diagnostic=(), capture=None, trajet=None, coupes=None):
     deja = lancer_unreal.unreal_tourne()
     if deja:
         raise SystemExit(f"Unreal tourne déjà ({', '.join(deja)}) : la mesure se fait seule")
     vues = []
-    for v in sys.argv[1].split(";"):
+    for v in (trajet if trajet is not None else sys.argv[1]).split(";"):
         nom, c = v.split("=")
         vues.append((nom, *[float(k) for k in c.split(",")]))
     temp = tempfile.mkdtemp(prefix="couts_")
     script, journal = os.path.join(temp, "couts.py"), os.path.join(temp, "jeu.log")
-    open(script, "w", encoding="utf-8").write(SCRIPT % {"vues": vues, "coupes": COUPES})
+    open(script, "w", encoding="utf-8").write(SCRIPT % {"vues": vues, "coupes": COUPES if coupes is None else coupes,
+                                                       "plans": plans or {}, "diagnostic": diagnostic, "capture": capture})
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(lancer_unreal.RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointJeuGameMode", "-game", "-windowed", "-RenderOffScreen", "-ResX=3440", "-ResY=1440",
              "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0", "-dpcvars=r.Shadow.Virtual.Enable=" + os.environ.get("TM3_OMBRES", "0") + ",Editor.AsyncStaticMeshCompilation=0",

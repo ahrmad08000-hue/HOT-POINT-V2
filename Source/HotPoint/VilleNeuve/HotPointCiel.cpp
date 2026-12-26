@@ -15,6 +15,7 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
+#include "VilleNeuve/HotPointImage.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -769,7 +770,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		{
 			const float Contact = FMath::Clamp(HotPointLumiere::Contact.GetValueOnGameThread(), 0.f, 200.f);
 			const float ContactForce = FMath::Clamp(HotPointLumiere::ContactForce.GetValueOnGameThread(), 0.f, 1.f);
-			if (GetNetMode() != NM_DedicatedServer && (L->ContactShadowLength != Contact || L->ContactShadowCastingIntensity != ContactForce))
+			if (GetNetMode() != NM_DedicatedServer && (!L->ContactShadowLengthInWS || L->ContactShadowLength != Contact || L->ContactShadowCastingIntensity != ContactForce))
 			{
 				L->ContactShadowLengthInWS = true;      // en cm, indépendant du champ de vision
 				L->ContactShadowLength = Contact;
@@ -815,6 +816,11 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		{
 			const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
 			const bool bImage = VouteEclairage && VouteEclairage->GetVisibleFlag();
+			// Le réglage de qualité du moteur garde la main sur le coût de la capture.
+			if (bImage && !S->bRealTimeCapture && GetNetMode() != NM_DedicatedServer)
+			{
+				S->SetRealTimeCapture(true);
+			}
 			const float NuitImage = bImage ? FMath::Clamp(HotPointLumiere::CielImageNuit.GetValueOnGameThread(), 0.f, 30.f) : 1.f;
 			const float Couvert = bImage ? 1.f + 0.4f * FMath::Clamp(M.Gris, 0.f, 1.f) : 1.f;     // sans soleil, les nuages éclairent seuls
 			S->SetIntensity(FMath::Lerp(CielNuit * NuitImage * (bDoree ? FMath::Clamp(HotPointLumiere::NuitClarte.GetValueOnGameThread(), 0.f, 4.f) : 1.f), bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * Couvert * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
@@ -836,7 +842,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		if (UExponentialHeightFogComponent* B = Brume->FindComponentByClass<UExponentialHeightFogComponent>())
 		{
 			// Profondeur des rues au soleil rasant. La météo garde la main par temps couvert.
-			B->SetFogDensity((M.Brume + (bRelief ? Clair * (0.0040f + 0.002f * SoleilBas) : 0.f)) * FMath::Clamp(HotPointLumiere::Air.GetValueOnGameThread(), 0.f, 10.f));
+			B->SetFogDensity((M.Brume + (bRelief ? Clair * (0.0030f + 0.0028f * SoleilBas) : 0.f)) * FMath::Clamp(HotPointLumiere::Air.GetValueOnGameThread(), 0.f, 10.f));
 			const FLinearColor Gris(0.32f, 0.34f, 0.37f);
 			// Le voile bleuté sépare les plans lointains sans affecter la rue devant le joueur.
 			const FLinearColor Air = FMath::Lerp(TeinteBrume, FLinearColor(0.26f, 0.38f, 0.69f), 0.80f * Relief);
@@ -878,9 +884,12 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		{
 			Image.bOverride_ColorSaturationShadows = Initial.bOverride_ColorSaturationShadows;
 			Image.ColorSaturationShadows = Initial.ColorSaturationShadows;
+			Image.bOverride_ColorGainShadows = Initial.bOverride_ColorGainShadows;
+			Image.ColorGainShadows = Initial.ColorGainShadows;
 		}
-		// TG3 : courbe cinéma et flou de mouvement. Ni plafond ni cadence du flou ici : la voiture les prendrait aussi (conduite gelée)
+		// TG4 : volume commun aux vues de la ville.
 		const bool bFilm = CVarLumiere.GetValueOnGameThread() == 1;
+		HotPointImage::Appliquer(Image, Initial, bFilm, Jour, M.Gris, M.Humidite);
 		Image.bOverride_FilmSlope = bFilm || Initial.bOverride_FilmSlope;
 		Image.FilmSlope = bFilm ? HotPointLumiere::FilmPente.GetValueOnGameThread() : Initial.FilmSlope;
 		Image.bOverride_FilmToe = bFilm || Initial.bOverride_FilmToe;

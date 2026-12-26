@@ -163,4 +163,35 @@ bool FHotPointCielEclairage::RunTest(const FString& Parameters)
 	return true;
 }
 
+#include "VilleNeuve/HotPointImage.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointImageTest, "HotPoint.TG4.Image",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointImageTest::RunTest(const FString& Parameters)
+{
+	FPostProcessSettings Base;
+	Base.MotionBlurTargetFPS = 24;
+	Base.bOverride_LocalExposureDetailStrength = true;
+	Base.LocalExposureDetailStrength = 0.9f;
+	FPostProcessSettings Image = Base;
+	HotPointImage::Appliquer(Image, Base, true, 1.f, 0.f, 0.f);
+	const float Jour = Image.LocalExposureHighlightContrastScale;
+	const float Sec = Image.LumenReflectionQuality;
+	TestTrue(TEXT("plein jour"), Image.bOverride_LocalExposureHighlightContrastScale && Jour < 0.8f);
+	TestTrue(TEXT("flou borné"), Image.bOverride_MotionBlurTargetFPS && Image.MotionBlurTargetFPS == 48 &&
+		Image.bOverride_MotionBlurMax && Image.MotionBlurMax < 3.f);
+	TestEqual(TEXT("la caméra garde la quantité de flou"), Image.MotionBlurAmount, Base.MotionBlurAmount);
+	HotPointImage::Appliquer(Image, Base, true, -1.f, 2.f, 2.f);
+	TestTrue(TEXT("nuit et pluie"), Image.LocalExposureHighlightContrastScale > Jour &&
+		Image.LumenReflectionQuality > Sec && Image.LumenReflectionQuality <= 1.2f);
+	HotPointImage::Appliquer(Image, Base, false, 1.f, 0.f, 0.f);
+	TestTrue(TEXT("retour aux choix du volume"), Image.bOverride_LocalExposureDetailStrength &&
+		Image.LocalExposureDetailStrength == Base.LocalExposureDetailStrength &&
+		Image.MotionBlurTargetFPS == Base.MotionBlurTargetFPS &&
+		Image.bOverride_MotionBlurMax == Base.bOverride_MotionBlurMax &&
+		Image.bOverride_LumenReflectionQuality == Base.bOverride_LumenReflectionQuality &&
+		Image.LumenMaxRoughnessToTraceReflections == Base.LumenMaxRoughnessToTraceReflections);
+	return true;
+}
+
 #endif
