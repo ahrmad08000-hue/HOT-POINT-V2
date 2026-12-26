@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **26/12, 23 h 25 (Claude) — HERBE EN VOLUME ET MÊLÉE ; PC ÉTEINT À LA DEMANDE DU CRÉATEUR.** Herbe allumée (fiche `TG5-herbe.md`, 74 images par seconde à la marina). T38 construit (fiche `T38-melee-non-letal.md`) : A frappe, W taser ou spray, essais réseau verts, jamais regardé en jeu. **Reprendre** : essai rouge `T14.Catalogue` (seuil périmé), puis regarder T38 en jeu, puis formes du boulevard, objets de valeur, T39 à T56. Attend le créateur : traînées de la route, notes.
 - **26/12, 21 h 47 (Claude) — PAUSE, LE CRÉATEUR JOUE.** Herbe en volume commencée (fiche `TG5-herbe.md`), éteinte, à compiler et à voir. Reprendre là, puis formes du boulevard et objets de valeur. Attend le créateur : corriger les traînées floues de la route ?
 - **26/12, 21 h 45 (Claude) — T101 : NOUVEAUX PRIX EN JEU** (fiche `T101-prix.md`) : 179 prix changés d'après `20`, contrôlés par programme ; 19 essais verts. Documents 17 à 21 validés par le créateur. Suite : ligne 2 de `REPRISE-2612.md` (herbe, formes du boulevard, objets de valeur).
 - **26/12, 19 h 45 (Claude) — RENDU : LE CIEL AFFICHÉ ÉCLAIRE ENFIN LA VILLE** (fiche `TG3-rendu-aaa.md`) : soleil et ombre mieux séparés, ombres de contact plus longues, image finale plus dense, relief sur six matières lisses. 70 à 79 images par seconde, 36 essais verts. **Le PC s'est encore coupé à 16 h 52** (ROB RUN et un seul Unreal) : plus aucun Unreal avec image pendant un jeu du créateur (`CONSIGNE.md`). Suite : formes du boulevard. **Attend l'avis du créateur.**

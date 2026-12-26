@@ -7,6 +7,7 @@
 #include "Player/HotPointJoueurFPS.h"
 #include "Player/HotPointMains.h"
 #include "Police/HotPointProcedure.h"
+#include "Weapons/HotPointContact.h"
 #include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
 #include "Salon/HotPointSalon.h"
@@ -5148,6 +5149,10 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 					Procedure->SetIsReplicated(true);
 					Pion->AddInstanceComponent(Procedure);
 					Procedure->RegisterComponent();
+					UHotPointContact* Contact = NewObject<UHotPointContact>(Pion, TEXT("HotPointContact")); // T38
+					Contact->SetIsReplicated(true);
+					Pion->AddInstanceComponent(Contact);
+					Contact->RegisterComponent();
 				}
 				// 05.3 (04/12) : notre sac (soins, outils, butin, billets, poche sûre ; les armes restent dans l'inventaire de la base),
 				// posé par le serveur, répliqué (contenu au propriétaire seul) ; fiche 05 (m)

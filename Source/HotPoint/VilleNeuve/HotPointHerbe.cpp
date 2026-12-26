@@ -11,9 +11,9 @@
 
 namespace HotPointHerbe
 {
-	static TAutoConsoleVariable<int32> Active(TEXT("HotPoint.Ville.Herbe"), 0, TEXT("Herbe en volume autour de la caméra (0 : pelouses plates)"));
-	static TAutoConsoleVariable<float> RayonM(TEXT("HotPoint.Ville.HerbeRayon"), 38.f, TEXT("Rayon semé autour de la caméra [m]"));
-	static TAutoConsoleVariable<int32> ParCase(TEXT("HotPoint.Ville.HerbeParCase"), 80, TEXT("Touffes au plus par case de 6 m (relu au prochain semis)"));
+	static TAutoConsoleVariable<int32> Active(TEXT("HotPoint.Ville.Herbe"), 1, TEXT("Herbe en volume autour de la caméra (0 : pelouses plates)"));
+	static TAutoConsoleVariable<float> RayonM(TEXT("HotPoint.Ville.HerbeRayon"), 26.f, TEXT("Rayon semé autour de la caméra [m]"));
+	static TAutoConsoleVariable<int32> ParCase(TEXT("HotPoint.Ville.HerbeParCase"), 60, TEXT("Touffes au plus par case de 6 m (relu au prochain semis)"));
 
 	constexpr float CoteCm = 600.f;
 	constexpr float PenteMin = 0.72f;	// plus raide : un talus nu

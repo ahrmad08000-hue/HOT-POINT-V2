@@ -14,6 +14,8 @@ namespace HotPointProcedure
 		bool bCivil = false, bMenotte = false, bRecherche = false, bArme = false;
 		/** Une sommation encore valable, et ce qu'il en a fait */
 		bool bSomme = false, bFui = false;
+		/** T38 : taser, spray… : la bonne façon d'arrêter un recherché, même sans sommation */
+		bool bNonLetal = false;
 	};
 	/** La source de Data/MeritePolice.csv que coûte ce tir ; vide : il est justifié */
 	FName Juger(const FCas& Cas);
@@ -39,7 +41,7 @@ public:
 	/** 08.15 (serveur) : sorti de force de sa voiture saisie : ce déplacement n'est pas une fuite */
 	void ServeurSortiDeForce() { if (!Recue.bFui && GetOwner()) { Recue.Ou = GetOwner()->GetActorLocation(); } }
 	/** Serveur : ce policier vient de toucher quelqu'un d'une balle ; rend la bavure notée, ou rien */
-	FName ServeurJugerTir(AActor* Victime);
+	FName ServeurJugerTir(AActor* Victime, bool bNonLetal = false);
 	void ServeurFouilleFaite(AActor* Menotte);
 	/** Serveur : une ligne à l'écran de ce joueur seul */
 	void ServeurDire(const FString& Texte, float DureeS) { ClientDire(Texte, DureeS); }

@@ -1,10 +1,10 @@
 Name,famille,nom,niveau,etat,table_jeu,ligne_jeu,tache,modele3d,effet
 COUTEAU,MELEE,Couteau,1,JEU,Armes,COUTEAU,,0,"25 dégâts, 1/s"
-MATRAQUE,MELEE,Matraque,2,A_FAIRE,,,T38,0,18 dégâts ; étourdit 1 s au 3e coup ; non létale
-BATTE,MELEE,Batte,3,A_FAIRE,,,T38,0,"30 dégâts, lente (0,8/s) ; repousse"
-MACHETTE,MELEE,Machette,6,A_FAIRE,,,T38,0,"35 dégâts, 1,2/s"
-POING_AMERICAIN,MELEE,Poing américain,4,A_FAIRE,,,T38,0,20 dégâts rapides (2/s)
-HACHE_POMPIER,MELEE,Hache de pompier,9,A_FAIRE,,,T38,0,40 dégâts ; ouvre une porte en 6 coups (bruit)
+MATRAQUE,MELEE,Matraque,2,JEU,SacObjets,MATRAQUE,,0,18 dégâts ; étourdit 1 s au 3e coup ; non létale
+BATTE,MELEE,Batte,3,JEU,SacObjets,BATTE,,0,"30 dégâts, lente (0,8/s) ; repousse"
+MACHETTE,MELEE,Machette,6,JEU,SacObjets,MACHETTE,,0,"35 dégâts, 1,2/s"
+POING_AMERICAIN,MELEE,Poing américain,4,JEU,SacObjets,POING_AMERICAIN,,0,20 dégâts rapides (2/s)
+HACHE_POMPIER,MELEE,Hache de pompier,9,JEU,SacObjets,HACHE_POMPIER,,0,40 dégâts ; ouvre une porte en 6 coups (bruit)
 BOUCLIER_ANTIEMEUTE,MELEE,Bouclier antiémeute,14,A_FAIRE,,,T38,1,Bloque 80 % des tirs de face ; vitesse −25 % ; main libre : pistolet seul
 PISTOLET_SILENCIEUX,ARME,Pistolet silencieux,8,A_FAIRE,,,T39,1,Portée d'écoute 15 m (au lieu de 60) ; 10 dégâts
 REVOLVER,ARME,Revolver,4,A_FAIRE,,,T39,1,"6 balles, 34 dégâts ; recul fort"
@@ -14,10 +14,10 @@ CARABINE_URBAINE,ARME,Carabine urbaine,12,A_FAIRE,,,T39,1,"22 dégâts, 3,6/s ; 
 PISTOLET_SIGNAL,ARME,Pistolet de détresse,3,A_FAIRE,,,T39,1,Tire une fusée : éclaire 20 s une zone de 25 m (visible de loin)
 LANCE_GRENADE,ARME,Lance-grenades,22,A_FAIRE,,,T39,1,Tire une grenade à 40 m
 FUSIL_PRECISION_LOURD,ARME,Fusil lourd « Autruche »,24,A_FAIRE,,,T39,1,"90 dégâts, 0,4/s ; lourd"
-TASER,NON_LETAL,Taser,10,A_FAIRE,,,T38,0,Portée 6 m ; paralyse 3 s ; 2 cartouches ; rechargement 40 s
-SPRAY_POIVRE,NON_LETAL,Spray au poivre,4,A_FAIRE,,,T38,0,"Portée 2,5 m ; aveugle 4 s (vue noire) ; 3 doses"
+TASER,NON_LETAL,Taser,10,JEU,SacObjets,TASER,,0,Portée 6 m ; paralyse 3 s ; 2 cartouches ; rechargement 40 s
+SPRAY_POIVRE,NON_LETAL,Spray au poivre,4,JEU,SacObjets,SPRAY_POIVRE,,0,"Portée 2,5 m ; aveugle 4 s (vue noire) ; 3 doses"
 FUSIL_BEANBAG,NON_LETAL,Fusil à bean-bag,14,A_FAIRE,,,T38,0,18 m ; étourdit 2 s + repousse
-BATON_ELECTRIQUE,NON_LETAL,Bâton électrique,12,A_FAIRE,,,T38,0,"Mêlée ; paralyse 1,5 s"
+BATON_ELECTRIQUE,NON_LETAL,Bâton électrique,12,JEU,SacObjets,BATON_ELECTRIQUE,,0,"Mêlée ; paralyse 1,5 s"
 GRENADE_AVEUGLANTE,NON_LETAL,Grenade aveuglante,8,JEU,Grenades,CHOC,,0,Flash 3 s ; sans dégâts (existe : CHOC )
 LACRYMO,NON_LETAL,Lacrymogène,15,A_FAIRE,,,T38,0,Nuage 8 s ; vue et sprint réduits
 MOD_SILENCIEUX,MOD,Silencieux,8,A_FAIRE,,,T16,0,bouche : Portée d'écoute ÷4 ; −10 % dégâts ; plus de flash de bouche

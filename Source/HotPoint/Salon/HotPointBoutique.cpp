@@ -28,7 +28,7 @@ namespace
 		if (Texte == TEXT("GILET")) { return EHotPointCategorieArticle::Gilet; }
 		if (Texte == TEXT("PLAQUE")) { return EHotPointCategorieArticle::Plaque; }
 		if (Texte == TEXT("SOIN")) { return EHotPointCategorieArticle::Soin; }
-		if (Texte == TEXT("OUTIL")) { return EHotPointCategorieArticle::Outil; }
+		if (Texte == TEXT("OUTIL") || Texte == TEXT("MELEE") || Texte == TEXT("NON_LETAL")) { return EHotPointCategorieArticle::Outil; }
 		if (Texte == TEXT("VOITURE")) { return EHotPointCategorieArticle::Voiture; }
 		return EHotPointCategorieArticle::Inconnue;
 	}

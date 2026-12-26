@@ -23,7 +23,7 @@ namespace HotPointProcedure
 	{
 		if (C.bCivil) { return TEXT("BAVURE_CIVIL"); }
 		if (C.bMenotte || !C.bRecherche) { return TEXT("BAVURE_GRAVE"); }
-		return C.bArme || (C.bSomme && C.bFui) ? NAME_None : FName(TEXT("BAVURE"));
+		return C.bNonLetal || C.bArme || (C.bSomme && C.bFui) ? NAME_None : FName(TEXT("BAVURE"));
 	}
 	bool DejaFouille(const AActor* Policier, const AActor* Menotte)
 	{
@@ -106,7 +106,7 @@ void UHotPointProcedure::ServeurEtreSomme()
 	ClientDire(TEXT("POLICE ! NE BOUGEZ PLUS !"), HotPointProcedure::R(TEXT("sommation_s"), 3.f));
 }
 
-FName UHotPointProcedure::ServeurJugerTir(AActor* Victime)
+FName UHotPointProcedure::ServeurJugerTir(AActor* Victime, bool bNonLetal)
 {
 	APawn* P = Pion();
 	const AHotPointEtatJoueur* E = AHotPointEtatJoueur::De(P);
@@ -116,6 +116,7 @@ FName UHotPointProcedure::ServeurJugerTir(AActor* Victime)
 	const double T = GetWorld()->GetTimeSeconds();
 	HotPointProcedure::FCas Cas;
 	Cas.bCivil = bCivil;
+	Cas.bNonLetal = bNonLetal;
 	if (S)
 	{
 		const UHotPointArrestation* A = Victime->FindComponentByClass<UHotPointArrestation>();

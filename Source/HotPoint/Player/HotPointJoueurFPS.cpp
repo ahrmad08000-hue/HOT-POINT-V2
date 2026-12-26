@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurFPS.h"
+#include "Weapons/HotPointContact.h"
 #include "Competences/HotPointCompetences.h"
 #include "Partie/Filieres/HotPointSortieJoueur.h"
 #include "Partie/HotPointReapparitionPartie.h"
@@ -274,7 +275,8 @@ void AHotPointJoueurFPS::EndPlay(const EEndPlayReason::Type Raison)
 bool AHotPointJoueurFPS::PeutUtiliserFPS() const
 {
 	return IsPlayerControlled() && !IsHidden() && FindComponentByClass<UHotPointSante>() &&
-		!UHotPointATerrePack::EstNeutralise(this) && !UHotPointPackJoueur::VoitureDe(this) && !(UHotPointSortieJoueur::De(this) && UHotPointSortieJoueur::De(this)->EstSonne());
+		!UHotPointATerrePack::EstNeutralise(this) && !UHotPointPackJoueur::VoitureDe(this) && !(UHotPointSortieJoueur::De(this) && UHotPointSortieJoueur::De(this)->EstSonne()) &&
+		!UHotPointContact::EstEtourdi(this);
 }
 
 void AHotPointJoueurFPS::BougerFPS(const FInputActionValue& Valeur)
@@ -1209,6 +1211,12 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		if (bTirTenuFPS) { TirerFPS(); }
 	}
 	else if (JoueurLocalFPS.IsValid()) { RetirerEntreesFPS(); }
+	if (UHotPointContact::EstEtourdi(this))
+	{
+		// T38 : étourdi : il traîne les pieds, ou ne bouge plus (taser)
+		GetCharacterMovement()->MaxWalkSpeed = MarcheFPS * UHotPointContact::PartVitesse(this);
+		GetCharacterMovement()->MaxWalkSpeedCrouched = FMath::Min(GetCharacterMovement()->MaxWalkSpeed, AccroupiFPS);
+	}
 	if (bLibre)
 	{
 		const auto* Soins = FindComponentByClass<UHotPointSoins>();

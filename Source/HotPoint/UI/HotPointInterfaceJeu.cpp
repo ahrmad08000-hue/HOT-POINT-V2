@@ -6,6 +6,7 @@
 #include "Crime/HotPointIndicesCarnet.h"
 #include "Sac/HotPointSac.h"
 #include "Police/HotPointProcedure.h"
+#include "Weapons/HotPointContact.h"
 #include "Sens/HotPointRadio.h"
 #include "Sens/HotPointSens.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -2400,6 +2401,10 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	{
 		Etat.Invite = Sortie->Invite; // T80 : le téléphone, monter dans le véhicule du passeur
 		Etat.InviteAvancee = Sortie->InviteAvancee;
+	}
+	else if (const UHotPointContact* Contact = UHotPointContact::De(Pion); Contact && !Contact->Invite.IsEmpty())
+	{
+		Etat.Invite = Contact->Invite; // T38 : étourdi, aveuglé, vide, rechargé
 	}
 	else if (const UHotPointSac* SacAvis = UHotPointSac::De(Pion); SacAvis && !SacAvis->AvisCles.IsEmpty())
 	{
