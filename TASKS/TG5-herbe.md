@@ -13,7 +13,7 @@ Skills utilisés : `ue-performance` (un budget et une mesure avant/après, à fa
 ## Reprendre (quand le créateur ne joue plus)
 
 1. Remettre `Saved/Claude/TG5/Herbe_a_remettre` à la place `Content/HotPoint/Style/Herbe` (ôté pour que rien de non vérifié ne paraisse dans son jeu).
-2. Compiler : la dernière version du code n'a **pas** été compilée (arrêt demandé). Essai : `HotPoint.TG5.Calcul` (vert sur la version d'avant).
+2. Compiler (l'interrupteur éteint par défaut a été écrit après la dernière compilation, finie à 21 h 45). Essai : `HotPoint.TG5.Calcul` (vert sur la version d'avant).
 3. Photos `photos_jeu.py 71,81` avec `TM3_VERSIONS` (`HotPoint.Ville.Herbe 0` puis `1`) ; accorder la couleur à la pelouse ; mesurer la vitesse (jamais sous 60 images/s en 3440 × 1440).
 4. Vert et regardé : passer `HotPoint.Ville.Herbe` à 1.
 
