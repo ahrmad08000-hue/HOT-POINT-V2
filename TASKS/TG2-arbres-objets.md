@@ -39,6 +39,18 @@ Plus rapide parce que les anciennes feuilles étaient des images découpées, qu
 
 Verts : TM3, TM4, T0815, T79, T37, T13, T15, T12, TL3, S13, TG1F, T03, T06a.Pose, T06a.Reperes. `TM4.Reseau` rouge PC chargé, vert seul. `TSA` (5) rouges dans la copie seulement : ses sons n'y sont pas ; à rejouer dans le vrai jeu.
 
+## Tour de la ville, rue par rue (26/12)
+
+> **Créateur** : « parcours rue par rue, trottoir par trottoir, que tout soit logique et cohérent niveau décor ».
+
+- **Deux contrôles** : `Tools/nature/controler_decor.py` (chaque objet : sol, route, murs, portes, chevauchements, sens) et `Tools/nature/parcours.py` (les 115 rues à pied, des deux trottoirs : 456 photos, toutes regardées).
+- **20 431 objets contrôlés, 972 douteux ; après correction, 60 environ, tous normaux** (jardinières de fenêtre, rue modèle).
+- **Corrigé** (`corriger_decor.py`, environ 1 600 objets) : 395 garde-corps d'une ancienne rampe qui montaient dans le ciel à l'est ; 154 arbres au-dessus du fleuve ou dans le vide ; 270 arbres reposés au sol ; 90 garde-corps en travers d'un trottoir ou d'une rue ; 6 abribus à l'envers ; 348 buissons plantés dans des dalles (98 bacs fleuris à la place) ; 46 scooters rangés au bord ; 179 cartons et sacs poussés sur le côté.
+- **Ajouté** : 1 284 fosses sous les arbres plantés dans un trottoir, 67 points de tri à la place des bacs « TRASH », 440 touffes de fleurs au grand rond-point à la place de cubes.
+- **Transmis à TG1** (rues et immeubles) : bordures isolées dans 12 carrefours, boutiques sans trottoir (ROUTE_COLLINE), devantures qui couvrent le trottoir des ruelles, parapets de ponts gris unis.
+- Essais verts après correction : TM3, T0815, T37, TM4, T79, T06a, TG1F (39). Chemins de la police recalculés (938 points, comme avant).
+- **Après une reconstruction de la ville** : `poser.py`, `poser_mobilier.py`, `controler_decor.py`, `corriger_decor.py`, puis les chemins.
+
 ## Reste, dans l'ordre
 
 1. **Butin** : les 15 objets de `planche_butin.png` (lingots, mallette, collier, montre, couronne, tableau, vase…) : d'abord voir où chacun se montre en jeu.
