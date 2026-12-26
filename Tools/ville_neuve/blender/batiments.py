@@ -1178,7 +1178,7 @@ def construire_cour(bat, plan, l, b):
         return any(P.distance_segment(q, a, c)[0] < t.type.chaussee / 2 for t in pres for a, c in zip(t.points, t.points[1:]))
 
     morceaux = 0
-    for k in range(7):
+    for k in range(0):          # 26/12 : le trottoir s'abaisse lui-même (sol.bateaux) ; les plaques inclinées sont ôtées
         t0, t1 = 1.0 + 4.0 * k, min(L - 1.0, 5.0 + 4.0 * k)
         tm = (t0 + t1) / 2
         n_bord = None
