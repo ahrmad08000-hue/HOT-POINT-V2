@@ -51,6 +51,7 @@ Lots d'essais : `Saved/Claude/T0815/lots.ps1`. Jamais par `Start-Job` : le déma
 ## (c) Preuves
 
 - Verts : T13 (2), T15 (1), T12 avec un tricheur à 100 ms / 1 %, et 204 essais voisins (TR1 : 77).
+- **26/12** : tous les groupes jamais passés ont tourné : environ 220 verts. Trois rouges, réglés : `S13.ServeurDedie` et `TM2.Reseau` (PC trop chargé, verts rejoués seuls) ; `TP1.Reseau` (l'essai ne connaissait pas les barrettes de grade du 24/12 ; essai corrigé, vert).
 - Rouges non dus à ce travail, à confirmer dans le vrai jeu : `TSA` (5), sons absents de la copie. `T04c` (2) et `TS.Charge14` : rouges à trois Unreal à la fois, verts rejoués seuls.
 - Photos regardées, 16:9 et 21:9, voleur et policier (la barre d'onglets corrigée : vue en 16:9 seulement).
 - En vraie ville, sur le personnage : vie 106 sur 106, sac de 8 places, 5 pansements, bonus de course 3 %, crochetage de 20 s ramené à 17 s : les valeurs attendues.

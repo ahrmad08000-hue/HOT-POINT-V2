@@ -101,9 +101,11 @@ namespace HotPointTP1Reseau
 				MaillagesDePeau.Add(Chemin);
 			}
 		}
-		const TArray<USkeletalMeshComponent*> Pieces = HotPointAssemblage::Pieces(Personnage);
+		TArray<USkeletalMeshComponent*> Pieces = HotPointAssemblage::Pieces(Personnage);
 		TMap<FString, int32> Trouves;
 		const FVector4f Peau = HotPointAssemblage::ValeursPeau(Apparence.Peau);
+		// T36 : les barrettes du grade ne sont pas une pièce de la tenue (leur essai : HotPoint.Barrettes)
+		Pieces.RemoveAll([](const USkeletalMeshComponent* Piece) { return Piece->ComponentHasTag(TEXT("HotPoint.Barrettes")); });
 		for (const USkeletalMeshComponent* Piece : Pieces)
 		{
 			const FString Chemin = Piece->GetSkeletalMeshAsset() ? FSoftObjectPath(Piece->GetSkeletalMeshAsset()).ToString() : FString();
