@@ -261,6 +261,25 @@ namespace HotPointLieuxGeometrie
 		return VolumesDeTableLieux(LireTableTexteLieux(TexteCsv), NomLieu);
 	}
 
+	TArray<FHotPointBoiteVolume> Boites(FName NomLieu, const TCHAR* Prefixe)
+	{
+		TArray<FHotPointBoiteVolume> Resultat;
+		const FTableTexteLieux& Table = FichierLieuxGeometrie(TEXT("Data/Interieurs/Volumes_Interieurs.csv"));
+		for (const TArray<FString>& Ligne : Table.Lignes)
+		{
+			const FString Nom = Table.Cellule(Ligne, TEXT("boite"));
+			if (FName(*Table.Cellule(Ligne, TEXT("lieu"))) == NomLieu && Nom.StartsWith(Prefixe))
+			{
+				FHotPointBoiteVolume Volume;
+				Volume.Boite = FName(*Nom);
+				Volume.Repere = RepereLieuGeometrie(Table.Nombre(Ligne, TEXT("x_m")), Table.Nombre(Ligne, TEXT("y_m")), Table.Nombre(Ligne, TEXT("z_m")), Table.Nombre(Ligne, TEXT("lacet_deg")));
+				Volume.TailleCm = FVector(Table.Nombre(Ligne, TEXT("longueur_m")), Table.Nombre(Ligne, TEXT("largeur_m")), Table.Nombre(Ligne, TEXT("hauteur_m"))) * 100.0;
+				Resultat.Add(Volume);
+			}
+		}
+		return Resultat;
+	}
+
 	bool EstDansVolumes(const FHotPointLieuPose& Pose, const TArray<FHotPointBoiteVolume>& Volumes, const FVector& PositionMonde)
 	{
 		const FVector DansLieu = Pose.Repere.InverseTransformPosition(PositionMonde);

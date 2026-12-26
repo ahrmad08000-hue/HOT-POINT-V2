@@ -15,6 +15,7 @@
 #include "GameFramework/Actor.h"
 #include "Engine/TimerHandle.h"
 #include "Math/RandomStream.h"
+#include "Data/HotPointLieuxGeometrie.h"
 #include "Player/HotPointInteractif.h"
 #include "Ville/Commerces/HotPointDecor.h"
 #include "Ville/Commerces/HotPointEmploye.h"
@@ -23,6 +24,7 @@
 
 class AHotPointCameraVille;
 class AHotPointCommerce;
+class AHotPointFaisceau;
 class AHotPointLieu;
 class APawn;
 class UBoxComponent;
@@ -182,6 +184,9 @@ public:
 	const TArray<TObjectPtr<AHotPointCommerce>>& GetGuichets() const { return Guichets; }
 	const TArray<TObjectPtr<AHotPointEmploye>>& GetVigiles() const { return Vigiles; }
 	const TArray<TObjectPtr<AHotPointCameraVille>>& GetCameras() const { return Cameras; }
+	const TArray<TObjectPtr<AHotPointFaisceau>>& GetFaisceaux() const { return Faisceaux; }
+	/** Serveur (essais) : la zone d'une position : 0 dehors, 1 public, 2 privé, 3 coffres */
+	int32 ZonePourTest(const FVector& Position) const { return ZoneDe(Position); }
 	AHotPointPointBanque* GetTiroir() const { return Tiroir; }
 	AHotPointPointBanque* GetCoffret() const { return Coffret; }
 
@@ -241,6 +246,10 @@ private:
 	UPROPERTY(Replicated) TArray<TObjectPtr<AHotPointCommerce>> Guichets;
 	UPROPERTY(Replicated) TArray<TObjectPtr<AHotPointEmploye>> Vigiles;
 	UPROPERTY(Replicated) TArray<TObjectPtr<AHotPointCameraVille>> Cameras;
+	/** Les faisceaux mobiles (la cathédrale) */
+	UPROPERTY(Replicated) TArray<TObjectPtr<AHotPointFaisceau>> Faisceaux;
+	/** Serveur : les pièces du lieu quand il a des étages (Volumes_Interieurs.csv : DEDANS_…, PRIVEE_…, COFFRES_…) */
+	TArray<HotPointLieuxGeometrie::FHotPointBoiteVolume> BoitesDedans, BoitesPrivees, BoitesCoffres;
 	UPROPERTY(Replicated) TObjectPtr<AHotPointPointBanque> Tiroir;
 	UPROPERTY(Replicated) TObjectPtr<AHotPointPointBanque> Coffret;
 	/** Limites des zones dans le repère du lieu (x, cm) : hall au-dessus de XPrivee, coffres en dessous de XCoffres */

@@ -65,6 +65,9 @@ namespace HotPointLieuxGeometrie
 	/** Les boîtes dedans = 1 d'un lieu dans un texte CSV au format de Volumes_Interieurs.csv */
 	TArray<FHotPointBoiteVolume> LireVolumes(const FString& TexteCsv, FName NomLieu);
 
+	/** Les boîtes d'un lieu dont le nom commence par ce préfixe, dedans = 0 comprises (zones de la cathédrale : PRIVEE_, COFFRES_) */
+	TArray<FHotPointBoiteVolume> Boites(FName NomLieu, const TCHAR* Prefixe);
+
 	/** Vrai si la position est dans une des boîtes (repère du lieu) */
 	bool EstDansVolumes(const FHotPointLieuPose& Pose, const TArray<FHotPointBoiteVolume>& Volumes, const FVector& PositionMonde);
 

@@ -58,11 +58,13 @@
 #include "Data/HotPointHorloge.h"
 #include "Data/HotPointLieuxGeometrie.h"
 #include "Data/HotPointTableJoueur.h"
+#include "Data/HotPointTablesLieux.h"
 #include "Player/HotPointJeuGameMode.h"
 #include "Player/HotPointPersonnage.h"
 #include "Police/HotPointPolice.h"
 #include "Sac/HotPointSac.h"
 #include "Ville/Banque/HotPointBanque.h"
+#include "Ville/Banque/HotPointFaisceau.h"
 #include "Ville/Commerces/HotPointCommerce.h"
 #include "Ville/Commerces/HotPointCommerceObjets.h"
 #include "Ville/Commerces/HotPointCommerces.h"
@@ -1368,6 +1370,106 @@ bool FHotPointS13ReseauTest::RunTest(const FString& Parametres)
 		Etapes.Add(S13BanquePerceuse());
 		Etapes.Add(S13Vigile());
 		Etapes.Add(S13Tue());
+	});
+}
+
+/**
+ * TG1F : la cathédrale posée la nuit sur la dalle (ses vrais repères). Deux vigiles restent ; l'invité voit les faisceaux à la hauteur du
+ * serveur ; coupés au coffret, on les traverse sans alarme ; rétablis, le premier corps qui les coupe donne l'alarme silencieuse, une fois.
+ */
+static FHotPointS13Etape S13Cathedrale()
+{
+	return { TEXT("cathédrale : vigiles de nuit, faisceaux vus, coupés, touchés"), [](FHotPointS13Essai& E)
+	{
+		if (UHotPointHorloge* Horloge = UHotPointHorloge::Get(E.S())) { Horloge->ForcerHeurePourTest(2.f); }
+		FHotPointLigneLieu Ligne;
+		HotPointTablesLieux::TrouverLieu(TEXT("CATHEDRALE_1"), Ligne);
+		Ligne.carte = TEXT("L_Quartier_Proto");
+		Ligne.x_m = HotPointS13Reseau::PlaceBanque.X / 100.f;
+		Ligne.y_m = HotPointS13Reseau::PlaceBanque.Y / 100.f;
+		Ligne.z_m = 0.f;
+		Ligne.lacet_deg = 0.f;
+		HotPointLieuxGeometrie::FHotPointLieuPose Pose;
+		FString Raison;
+		if (HotPointLieuxGeometrie::PoserLigne(TEXT("CATHEDRALE_1"), Ligne, Pose, Raison))
+		{
+			E.Banque = UHotPointCommerces::Get(E.S())->PoserBanque(UHotPointLieux::Get(E.S())->PoserPourTest(Pose));
+		}
+		E.Remettre(E.Hote.Get());
+		E.Arme(E.Hote.Get(), TEXT("COUTEAU"));
+	},
+	[](FHotPointS13Essai& E)
+	{
+		AHotPointBanque* B = E.Banque.Get();
+		if (!B || B->GetFaisceaux().Num() != 3 || !B->GetCoffret())
+		{
+			E.Test->AddError(TEXT("cathédrale d'essai incomplète"));
+			return true;
+		}
+		AHotPointFaisceau* F = B->GetFaisceaux()[1];
+		AHotPointPersonnage* Bandit = E.Hote.Get();
+		const FVector Pied = F->GetActorLocation();
+		if (E.Compte == 0 && E.Depuis > 2.0)
+		{
+			int32 Presents = 0;
+			for (const AHotPointEmploye* V : B->GetVigiles()) { Presents += V && V->EstPresent() ? 1 : 0; }
+			E.Verifier(B->GetVigiles().Num() == 6 && Presents == 2, FString::Printf(TEXT("2 h : 2 vigiles sur 6 restent (%d)"), Presents));
+			E.Verifier(B->GetCameras().Num() == 5, TEXT("cinq caméras"));
+			// la suite juge les seuls faisceaux : plus personne pour voir
+			for (AHotPointEmploye* V : B->GetVigiles()) { if (V) { V->Destroy(); } }
+			E.Placer(E.InviteS.Get(), Pied + FVector(500.f, 0.f, 0.f), Pied + FVector(0.f, 0.f, 100.f));
+			E.T0 = E.Maintenant;
+			++E.Compte;
+		}
+		if (E.Compte == 1 && E.Maintenant - E.T0 > HotPointS13Reseau::DelaiReseauS + 2.0)
+		{
+			const AHotPointFaisceau* FC = E.CopieC(F, 60.0);
+			E.Verifier(FC != nullptr, TEXT("invité : il voit le faisceau"));
+			if (FC)
+			{
+				const auto Rayon = [](const AHotPointFaisceau* A) { TArray<UStaticMeshComponent*> C; A->GetComponents(C); return C.Num() > 0 ? C[0]->GetRelativeLocation().Z : -1.0; };
+				E.Verifier(FMath::Abs(Rayon(FC) - Rayon(F)) < 25.0, FString::Printf(TEXT("invité : le rayon est à la hauteur du serveur (%.0f et %.0f cm)"), Rayon(FC), Rayon(F)));
+			}
+			B->ServeurCouperCameras();
+			E.Valeur = B->GetNbAlarmes();
+			E.Placer(Bandit, Pied, Pied + FVector(-300.f, 0.f, 100.f));
+			E.T0 = E.Maintenant;
+			++E.Compte;
+		}
+		if (E.Compte == 2 && E.Maintenant - E.T0 > HotPointS13Reseau::DelaiReseauS + 1.5)
+		{
+			const AHotPointFaisceau* FC = E.CopieC(F, 60.0);
+			E.Verifier(FC && FC->GetEtat() == EHotPointEtatPiege::Coupe, TEXT("invité : le faisceau coupé au coffret s'éteint"));
+			E.Verifier(B->GetNbAlarmes() == E.Valeur, TEXT("coupé, on le traverse sans alarme"));
+			E.Placer(Bandit, Pied + FVector(300.f, 0.f, 0.f), Pied);
+			F->RetablirPourTest();
+			E.T0 = E.Maintenant;
+			++E.Compte;
+		}
+		if (E.Compte == 3 && E.Maintenant - E.T0 > 0.6)
+		{
+			E.Verifier(B->GetNbAlarmes() == E.Valeur, TEXT("à trois mètres devant, rien"));
+			E.Placer(Bandit, Pied, Pied + FVector(-300.f, 0.f, 100.f));
+			E.T0 = E.Maintenant;
+			++E.Compte;
+		}
+		if (E.Compte == 4 && E.Maintenant - E.T0 > 1.5)
+		{
+			E.Verifier(B->GetNbAlarmes() == E.Valeur + 1 && !B->AlarmeSonore(), TEXT("debout dans le rayon : l'alarme silencieuse part, une seule fois"));
+			return true;
+		}
+		return false;
+	} };
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTG1FReseauTest, "HotPoint.TG1F.Reseau", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointTG1FReseauTest::RunTest(const FString& Parametres)
+{
+	return HotPointS13Demarrer(this, false, [](FHotPointS13Essai& E, TArray<FHotPointS13Etape>& Etapes)
+	{
+		Etapes.Add(S13Prets());
+		Etapes.Add(S13Cathedrale());
 	});
 }
 

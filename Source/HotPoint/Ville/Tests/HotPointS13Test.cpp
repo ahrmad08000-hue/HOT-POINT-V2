@@ -105,6 +105,10 @@ bool FHotPointS13TablesTest::RunTest(const FString& Parametres)
 	{
 		FHotPointLigneTypeLieu TypeLieu;
 		TestTrue(FString::Printf(TEXT("%s : type connu de la fouille (TypesLieux.csv)"), *Type.ToString()), HotPointTablesLieux::TrouverTypeLieu(Type, TypeLieu));
+		if (Type == TEXT("CATHEDRALE"))
+		{
+			continue; // un grand coup tenu par la base de la banque, sans commerçant : HotPoint.TG1F.Donnees
+		}
 		if (Type == TEXT("BANQUE"))
 		{
 			FHotPointLigneBanque Banque;
