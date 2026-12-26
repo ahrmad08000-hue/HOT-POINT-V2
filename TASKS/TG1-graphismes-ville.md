@@ -139,3 +139,12 @@ Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scè
 - **Décidé, sans changement** : les ruelles (4,5 m de pavés) n'ont pas de trottoir utile, les boutiques vont jusqu'au bord, comme dans une vraie vieille ville. **À vérifier** : aucun passant ne doit y marcher à travers une devanture.
 - **Poser le sol seul** : `blender/sol.py` (10 s), puis importer `SM_VN_Sol_*` et `SM_VN_Tablier_*` avec `importer_fbx` et `habiller` de `construire.py`. **Piège** : à la réimportation, un morceau peut prendre la matière du voisin ; vérifier les cases (`get_lod_material_slot`).
 - **Preuve** : `Docs/Style/rues_2612/avant_apres.jpg`.
+
+## E. Lumière des ruelles, murs, route (26/12, après-midi)
+
+- **Ruelles noires en plein jour : corrigé.** Cause prouvée : après un saut (réapparition, téléportation), la carte du volume qui sert à la lumière rebondie (Global Distance Field) reste périmée et bouche la rue. `FHotPointVolumeLumiere` (`HotPointCiel`) la refait à 100 m du dernier passage, puis 1,5 s après. Même trajet : clarté 31 puis 122 avec, 31 puis 29 sans. En roulant à 90 km/h, aucun noir avec ni sans. Le réglage permanent d'Epic coûtait 14 images/s. Reste : environ 1,5 s sombre juste après le saut. Preuve : `Docs/Style/rues_2612/ruelle_noire_cause.jpg`.
+- **Ombres virtuelles : non.** 0 plantage en 4 lancements, même vitesse, mais aucun gain visible et 512 Mo de mémoire vidéo en plus.
+- **Murs vieillis** : `Tools/graphismes/usure_facades.py` (relief de l'enduit, taches et coulures selon la place dans la ville, moulures patinées). Se voit de près, presque pas de loin. Vitesse pas remesurée. Preuve : `murs_avant_apres.jpg`.
+- **Route : ÉCRIT, PAS POSÉ, jamais vu en jeu.** `blender/sol.py` (`route_uv` : distance à l'axe, demi-largeur) et `sols_textures.py` (roulement, huile, fissures, caniveau, plus de bleu violet). Les FBX sont exportés (`Saved/Claude/TM3/blender/sol`, les anciens dans `Saved/Claude/TG1/sol_avant`).
+  **Reprendre** : réserver `SM_VN_Sol_*`, `SM_VN_Tablier_*`, `M_HP_Sol`, `MI_HP_Sol_*` ; éditeur 18770 ; `Saved/Claude/TG1/sol_pose.py`, puis `cases1.py` ; `sols_textures.py` avec `SANS_IMPORT = 1` ; photos 70, 76, B4 ; vérifier que la hauteur du sol n'a pas bougé, puis la vitesse, TM4.Ville, T0815.Routes.
+- **En attente du créateur** : calmer ou non les couleurs vives des immeubles.

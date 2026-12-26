@@ -107,7 +107,7 @@ def main():
     open(script, "w", encoding="utf-8").write(SCRIPT % {"vues": vues, "coupes": COUPES})
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(lancer_unreal.RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointJeuGameMode", "-game", "-windowed", "-RenderOffScreen", "-ResX=3440", "-ResY=1440",
-             "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0", "-dpcvars=r.Shadow.Virtual.Enable=0,Editor.AsyncStaticMeshCompilation=0",
+             "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0", "-dpcvars=r.Shadow.Virtual.Enable=" + os.environ.get("TM3_OMBRES", "0") + ",Editor.AsyncStaticMeshCompilation=0",
              f"-ExecCmds=HotPoint.Personnage.Ecran 0, t.MaxFPS 0, r.VSync 0, r.ProfileGPU.ShowUI 0, py {script}", f"-abslog={journal}"]
     jeu = subprocess.Popen(ligne)
     try:

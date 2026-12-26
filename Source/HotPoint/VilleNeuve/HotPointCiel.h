@@ -53,6 +53,20 @@ struct FHotPointMeteo
 	static FHotPointMeteo Melange(const FHotPointMeteo& A, const FHotPointMeteo& B, float T);
 };
 
+/** Quand rafraîchir la carte du volume qui sert à la lumière rebondie (TG1, 26/12). Le moteur la garde périmée après un saut
+ *  (réapparition, téléportation) : des murs fantômes bouchaient les ruelles, noires en plein jour. En roulant à 90 km/h il suit bien
+ *  (mesuré). Une image plus lente de 6 ms à chaque fois : seulement à 100 m du dernier passage, puis une fois le détail chargé. */
+struct FHotPointVolumeLumiere
+{
+	static constexpr double SautCm = 10000.0;     // loin du dernier passage : tout de suite
+	static constexpr double ArriveeS = 1.5;       // et encore une fois, le détail chargé
+	HOTPOINT_API bool Avancer(const FVector& Camera, double Maintenant);
+private:
+	FVector Dernier = FVector(1.0e12);
+	double Quand = -1.0e9;
+	bool bReste = false;
+};
+
 UCLASS()
 class HOTPOINT_API AHotPointCiel : public AActor
 {
@@ -166,6 +180,7 @@ protected:
 	TArray<TPair<TWeakObjectPtr<class USpotLightComponent>, float>> Projecteurs;
 	float AttenteProjecteurs = 0.f;
 	float AttenteEclairage = 0.f;
+	FHotPointVolumeLumiere VolumeLumiere;
 	bool bHalosMasques = false;
 	void RepererLanternes();
 	void EclairerRue(float DeltaSeconds, float Force);

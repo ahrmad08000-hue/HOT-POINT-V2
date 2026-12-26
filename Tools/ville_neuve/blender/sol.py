@@ -886,6 +886,28 @@ def absorber_lamelles(xy, tris, sol_g, sol_m):
     return n
 
 
+def route_uv(fo, origines_k, pts):
+    """TG1 (26/12) : la chaussée connaît sa rue. u : distance signée à l'axe [m] ; v : demi-largeur de la chaussée [m], 0 à un carrefour ou
+    un arrondi (plusieurs rues). La matière du bitume en tire traces de roulement et caniveau (Tools/graphismes/sols_textures.py)."""
+    rues = [fo.info[o] for o in origines_k if fo.cat[o] == "CH"]
+    if len(rues) != 1:
+        return [(0.0, 0.0)] * 3
+    t, uv = rues[0], []
+    for p in pts:
+        k = min(range(len(t.points)), key=lambda i: (t.points[i][0] - p[0]) ** 2 + (t.points[i][1] - p[1]) ** 2)
+        mieux = (1e9, 0.0)
+        for i in (k - 1, k):
+            if 0 <= i < len(t.points) - 1:
+                a, b = t.points[i], t.points[i + 1]
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                n = math.hypot(dx, dy) or 1.0
+                f = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (n * n)))
+                d = math.hypot(p[0] - a[0] - dx * f, p[1] - a[1] - dy * f)
+                mieux = min(mieux, (d, ((p[1] - a[1]) * dx - (p[0] - a[0]) * dy) / n))
+        uv.append((round(mieux[1], 3), t.type.chaussee / 2))
+    return uv
+
+
 def batir(plan, fo, aretes_barrage, tranchees):
     C.note("points du relief")
     pts_relief = points_du_relief(plan, fo)
@@ -915,7 +937,7 @@ def batir(plan, fo, aretes_barrage, tranchees):
                 # TM3g : le talus du bord de la carte est le pied boisé des montagnes du décor, pas un rempart de roche
                 bord = min(P.bord_sol(pa[0], pa[1]), P.bord_sol(pb[0], pb[1]))
                 m = "VN_Sol_Foret" if bord < BANDE_TALUS_M else "VN_Roche"
-        sol.face([pa, pb, pc], m)
+        sol.face([pa, pb, pc], m, uv=route_uv(fo, origines[k], (pa, pb, pc)) if m == "VN_Asphalte" else None)
         z_mer = plan.relief.mers[0][1] if plan.relief.mers else plan.fleuve.z_eau
         if g == G_FLEUVE:
             eau.face([(p[0], p[1], plan.fleuve.z_eau) for p in (pa, pb, pc)], "VN_Eau", couleur=EAU_FLEUVE)
@@ -929,7 +951,7 @@ def batir(plan, fo, aretes_barrage, tranchees):
         if g is None:
             continue
         pa, pb, pc = [(xy[i, 0], xy[i, 1], H[g, i]) for i in (a, b, c)]
-        tab.face([pa, pb, pc], tab_m[k])
+        tab.face([pa, pb, pc], tab_m[k], uv=route_uv(fo, origines[k], (pa, pb, pc)) if tab_m[k] == "VN_Asphalte" else None)
         tab.face([(p[0], p[1], p[2] - H_TABLIER) for p in (pa, pc, pb)], "VN_Beton")
     # arêtes : marches, murs, jupes, tabliers
     voisins = {}

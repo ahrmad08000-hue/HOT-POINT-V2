@@ -46,12 +46,41 @@ float feuille = smoothstep(0.10, 0.40, (Couleur.g - Couleur.r) / max(Couleur.g, 
 float asphalte = (1.0 - smoothstep(0.105, 0.20, Couleur.r)) * (1.0 - feuille);
 float tache = smoothstep(0.23, 0.80, g);
 float3 c = lerp(Couleur.rgb, Couleur2.rgb, tache * Variation);
-c *= lerp(float3(1,1,1), float3(0.90,1.08,1.42), asphalte);
+c *= lerp(float3(1,1,1), float3(1.12,1.10,1.10), asphalte);   // 26/12 : plus de bleu violet (« plus naturel »)
 c = lerp(c, lerp(float3(0.040,0.080,0.032),float3(0.128,0.188,0.058),tache), feuille);   // 26/12 (TG1 B) : moins fluo (avant : 0.19 et 0.435 de vert)
 // La nuit, l'herbe ne reste pas vert vif sous la lune : sombre et bleutee.
 c *= lerp(float3(1,1,1), float3(0.30,0.36,1.00), feuille * saturate(Nuit));
 float detailPeint = lerp(0.65, 0.40, max(asphalte, feuille));
 c *= lerp(1.0, saturate(c1) * 2.0, Detail * detailPeint);
+// La route a vecu (26/12). Route.x : distance a l'axe [m], Route.y : demi-largeur [m], 0 a un carrefour (sol.py, route_uv).
+float poliRoue = 0.0;
+if (Traces > 0.5)
+{
+    float2 m = p * 0.01;
+    float px = max(length(fwidth(m)), 0.002);
+    float large = B.n(m / 31.0 + 3.0), moyen = B.n(m / 7.3 + 19.0), petit = B.n(m / 1.7 + 41.0);
+    c *= lerp(0.80, 1.24, 0.55*large + 0.45*moyen);                                                     // goudron passe ou plus neuf
+    c = lerp(c, c * float3(1.10, 1.02, 0.90), 0.6 * smoothstep(0.45, 0.8, moyen));                      // poussiere
+    // fissures : deux tailles, par plaques, effacees au loin
+    float f1 = abs(B.n(m / 2.6 + 0.35*petit) - 0.5), f2 = abs(B.n(m / 0.9 + 60.0) - 0.5);
+    float vieux = smoothstep(0.52, 0.72, B.n(m / 12.0 + 77.0));
+    float fis = max(1.0 - smoothstep(0.0, 0.010 + 0.6*px, f1), 0.7*(1.0 - smoothstep(0.0, 0.016 + 1.4*px, f2))) * vieux * saturate(0.05 / px);
+    c *= lerp(1.0, 0.42, fis);
+    float w = Route.y, d = abs(Route.x);
+    if (w > 1.0)
+    {
+        float milieu = w > 15.5 ? w - 12.0 : 0.0;                                                       // terre-plein
+        float voie = w > 15.5 ? 4.0 : (w > 8.9 ? (w > 11.5 ? 4.0 : 4.5) : (w > 7.5 ? 4.0 : w));
+        float dv = max(d - milieu, 0.0);
+        float x = abs(frac(dv / voie) - 0.5) * voie;                                                    // distance au milieu de la voie
+        float force = lerp(0.35, 1.0, B.n(m / 19.0 + 9.0)) * step(milieu, d);
+        poliRoue = (1.0 - smoothstep(0.16, 0.50, abs(x - 0.80 + 0.10*(moyen - 0.5)))) * force;
+        c *= lerp(1.0, 0.76, poliRoue);
+        c *= lerp(1.0, 0.80, (1.0 - smoothstep(0.05, 0.42, x)) * force * smoothstep(0.35, 0.75, petit)); // huile au milieu
+        float bord = w - d + 0.35*(petit - 0.5);
+        c = lerp(c, c * float3(0.66, 0.62, 0.55), (1.0 - smoothstep(0.10, 1.10, bord)) * lerp(0.55, 1.0, moyen));   // caniveau
+    }
+}
 if (Joints > 0.5)
 {
     float2 d = abs(frac(p / max(PasJoints, 1.0) + 0.5) - 0.5) * PasJoints;
@@ -65,6 +94,7 @@ float eau = saturate(Humide);
 float solDur = plat * saturate(Flaques);
 float poli = smoothstep(0.26, 0.80, 0.72*g + 0.28*c1.g);
 float grain = saturate(0.5 + 2.8*(r1.z - 0.5));
+rug -= 0.10 * poliRoue;
 rug = lerp(rug, clamp(rug - 0.055 - 0.17*poli + 0.09*(grain-0.5), 0.34, 0.96), solDur);
 float flaque = 0.0;
 float film = 0.0;
@@ -88,11 +118,11 @@ Rug = rug;
 return c;
 """
 NOMBRES = [("Taille", 300.0), ("Melange", 1.0), ("Detail", 1.0), ("Relief", 0.8), ("Variation", 0.6), ("TailleVariation", 1200.0),
-           ("Joints", 0.0), ("PasJoints", 100.0), ("LargeurJoints", 0.8), ("Rugosite", 0.75), ("ContrasteRug", 0.5), ("Flaques", 1.0)]
+           ("Joints", 0.0), ("PasJoints", 100.0), ("LargeurJoints", 0.8), ("Rugosite", 0.75), ("ContrasteRug", 0.5), ("Flaques", 1.0), ("Traces", 0.0)]
 COULEURS = [("Couleur", (0.06, 0.062, 0.072)), ("Couleur2", (0.09, 0.09, 0.10)), ("CouleurJoints", (0.6, 0.6, 0.62))]
 INSTANCES = {
     "MI_HP_Sol_Bitume": ("Bitume", (0.052, 0.054, 0.064), (0.092, 0.092, 0.102),
-                         {"Taille": 260, "Melange": 1, "Detail": 1.0, "Relief": 0.9, "Variation": 1.0, "TailleVariation": 1300, "Rugosite": 0.68, "ContrasteRug": 0.6}),
+                         {"Taille": 260, "Melange": 1, "Detail": 1.0, "Relief": 0.9, "Variation": 1.0, "TailleVariation": 1300, "Rugosite": 0.74, "ContrasteRug": 0.6, "Traces": 1}),
     # les reprises de bitume posées en dur sur la chaussée (VN_Detail_Rustine) : un bitume plus neuf, plus sombre et plus fin
     "MI_HP_Sol_Rustine": ("Bitume", (0.040, 0.042, 0.050), (0.066, 0.067, 0.076),
                           {"Taille": 190, "Melange": 1, "Detail": 1.0, "Relief": 0.7, "Variation": 1.0, "TailleVariation": 500, "Rugosite": 0.74, "ContrasteRug": 0.6}),
@@ -144,7 +174,7 @@ def matiere():
         sorties.append(o)
     c.set_editor_property("additional_outputs", sorties)
     entrees = []
-    for n in ["Pos", "Vn", "TexC", "TexR", "Humide", "Nuit"] + [x for x, _ in NOMBRES] + [x for x, _ in COULEURS]:
+    for n in ["Pos", "Vn", "Route", "TexC", "TexR", "Humide", "Nuit"] + [x for x, _ in NOMBRES] + [x for x, _ in COULEURS]:
         e = unreal.CustomInput()
         e.set_editor_property("input_name", n)
         entrees.append(e)
@@ -156,6 +186,7 @@ def matiere():
         lies.append((n, M.connect_material_expressions(e, "", c, n)))
     lier(M.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -900, -300), "Pos")
     lier(M.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -900, -200), "Vn")
+    lier(M.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -900, -120), "Route")
     for i, (n, t, ty) in enumerate((("TexC", "T_HP_Sol_Bitume_C", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR),
                                     ("TexR", "T_HP_Sol_Bitume_R", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR))):
         x = M.create_material_expression(m, unreal.MaterialExpressionTextureObjectParameter, -1200, -300 + 250 * i)
@@ -194,7 +225,8 @@ def matiere():
     return m, [n for n, ok in lies if not ok], err
 
 
-importer()
+if "SANS_IMPORT" not in globals():          # les textures n'ont pas bougé : matière et instances seulement
+    importer()
 m, rates, err = matiere()
 bilan = [f"liens ratés : {rates}", f"compilation : {err}", f"M_HP_Sol enregistrée : {E.save_loaded_asset(m, False)}"]
 for nom, (tex, c1, c2, r) in INSTANCES.items():

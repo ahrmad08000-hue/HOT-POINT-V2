@@ -98,6 +98,24 @@ bool FHotPointCielHorloge::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielVolume, "HotPoint.TM3.Ciel.Volume",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielVolume::RunTest(const FString& Parameters)
+{
+	FHotPointVolumeLumiere V;
+	TestTrue(TEXT("au départ"), V.Avancer(FVector::ZeroVector, 0.0));
+	TestFalse(TEXT("pas deux de suite"), V.Avancer(FVector::ZeroVector, 0.1));
+	TestTrue(TEXT("une dernière fois, le détail chargé"), V.Avancer(FVector::ZeroVector, 1.6));
+	int32 Immobile = 0;
+	for (int32 k = 0; k < 600; ++k) { Immobile += V.Avancer(FVector(k % 7, 0, 0), 2.0 + k * 0.1) ? 1 : 0; }
+	TestEqual(TEXT("immobile une minute : rien"), Immobile, 0);
+	TestTrue(TEXT("réapparition loin : tout de suite"), V.Avancer(FVector(50000.0, 0, 0), 62.0));
+	int32 Route = 0;
+	for (int32 k = 0; k < 600; ++k) { Route += V.Avancer(FVector(50000.0 + 400.0 * k, 0, 0), 62.1 + k * 0.1) ? 1 : 0; }
+	TestTrue(TEXT("une minute à 144 km/h : une fois par seconde au plus"), Route >= 20 && Route <= 60);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielChaussee, "HotPoint.TM3.Ciel.Chaussee",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHotPointCielChaussee::RunTest(const FString& Parameters)

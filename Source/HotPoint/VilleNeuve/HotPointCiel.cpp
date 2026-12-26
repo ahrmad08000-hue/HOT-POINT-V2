@@ -80,6 +80,7 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<float> OmbresViolet(TEXT("HotPoint.Lumiere.OmbresViolet"), 0.06f, TEXT("Ombres tirées vers le violet (0 = neutre)"));
 	static TAutoConsoleVariable<float> LumieresChaud(TEXT("HotPoint.Lumiere.LumieresChaud"), 0.03f, TEXT("Lumières tirées vers l'or (0 = neutre)"));
 	static TAutoConsoleVariable<float> Bloom(TEXT("HotPoint.Lumiere.Bloom"), 0.8f, TEXT("Flou lumineux (bloom)"));
+	static TAutoConsoleVariable<int32> Volume(TEXT("HotPoint.Lumiere.Volume"), 1, TEXT("Lumière rebondie tenue à jour après un saut (0 : non, des ruelles restent noires)"));
 	static TAutoConsoleVariable<float> Rebond(TEXT("HotPoint.Lumiere.Rebond"), 1.25f, TEXT("Lumière rebondie (Lumen, 1 = neutre)"));
 	static TAutoConsoleVariable<float> TempBas(TEXT("HotPoint.Lumiere.TempBas"), 4300.f, TEXT("Température du soleil à 5° (K)"));
 	static TAutoConsoleVariable<float> TempHaut(TEXT("HotPoint.Lumiere.TempHaut"), 6200.f, TEXT("Température du soleil à 50° et plus (K)"));
@@ -105,6 +106,20 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<float> DecalageCiel(TEXT("HotPoint.Lumiere.DecalageCiel"), -1.5f,
 		TEXT("Heures ajoutées à l'heure envoyée à Good SKY (négatif : ciel encore bleu quand le soleil est déjà bas)"));
 }
+bool FHotPointVolumeLumiere::Avancer(const FVector& Camera, double Maintenant)
+{
+	const bool bMouvement = FVector::Dist(Camera, Dernier) > SautCm;
+	const bool bArrivee = bReste && Maintenant - Quand >= ArriveeS;
+	if (!bMouvement && !bArrivee)
+	{
+		return false;
+	}
+	bReste = bMouvement;
+	Dernier = Camera;
+	Quand = Maintenant;
+	return true;
+}
+
 namespace HotPointGoodSky
 {
 	/** Appelle la fonction Nom de l'objet si elle existe ; Valeur va dans son premier paramètre d'entrée (nombre, octet ou
@@ -883,6 +898,16 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		// Allumage progressif au crépuscule et sous le ciel d'orage.
 		const float Soir = 1.f - FMath::SmoothStep(-2.f, 14.f, Elevation);
 		EclairerRue(DeltaSeconds, FMath::Lerp(Soir, 1.f, 0.45f * M.Gris * M.Gris));
+	}
+	// la lumière rebondie suit la caméra de cette machine (FHotPointVolumeLumiere) ; nom vérifié dans le moteur 5.9 (aide de la console)
+	if (GetNetMode() != NM_DedicatedServer && HotPointLumiere::Volume.GetValueOnGameThread() != 0)
+	{
+		const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+		static IConsoleVariable* Rafraichir = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AOGlobalDistanceFieldForceUpdateOnce"));
+		if (Rafraichir && PC && PC->PlayerCameraManager && VolumeLumiere.Avancer(PC->PlayerCameraManager->GetCameraLocation(), GetWorld()->GetRealTimeSeconds()))
+		{
+			Rafraichir->Set(1, ECVF_SetByCode);
+		}
 	}
 	// le rideau de pluie suit la caméra de cette machine
 	const bool Pleut = M.Pluie > 0.02f && PluieDyn;
