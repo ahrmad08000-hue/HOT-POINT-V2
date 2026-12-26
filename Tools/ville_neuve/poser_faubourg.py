@@ -19,7 +19,10 @@ S = u.get_editor_subsystem(u.EditorActorSubsystem)
 SDS, LIB = u.get_engine_subsystem(u.SubobjectDataSubsystem), u.SubobjectDataBlueprintFunctionLibrary
 tous = S.get_all_level_actors()
 for a in [a for a in tous if a.get_actor_label() == NOM]:
+    vieux = u.Paths.convert_relative_path_to_full(u.Paths.project_content_dir()) + a.get_package().get_name().replace("/Game/", "", 1) + ".uasset"
     S.destroy_actor(a)
+    if os.path.exists(vieux):               # un acteur = un fichier : sans cela, l'ancien faubourg resterait en double sur la carte
+        os.remove(vieux)
 if os.environ.get("FAUBOURG") != "non":
     par = {}
     for p in FB.tout():

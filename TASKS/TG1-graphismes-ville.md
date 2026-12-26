@@ -155,5 +155,6 @@ Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scè
 - **À décider par le créateur** : les fissures de ma matière de route font de larges traînées floues aux carrefours (photo 76). Codex l'a posée : je n'y touche pas sans son accord.
 - **Couleurs des immeubles du centre : réglé**, on garde celles de Codex.
 - **Faubourg du port** (89 barres grises, 8/20) : `Tools/ville_neuve/faubourg.py` et `poser_faubourg.py`, un acteur à part `VN_Fac_Faubourg` : maisons accolées à volets, portes, corniches, hortensias, allées. Aucune pièce nouvelle ; nuancier de Codex. Six photos regardées : très net progrès.
-  **Reste** : reposer avec les teintes adoucies et moins d'immeubles modernes (déjà dans `faubourg.py`), refaire les chemins de la police (`navigation.py`, `Saved/Claude/TG1/nav1.py` à `nav3.py`), photos, portes, TM4.Ville, vitesse.
+  **Reposé et contrôlé (16 h)** : teintes tirées de 28 % vers la pierre, 1 immeuble moderne sur 10, chemins de la police recalculés. Portes 34 sur 34, objectifs 67 sur 67, employés 28 sur 29 ; 24 essais verts (TM4, T0815, T37, TM3.Casse, T06a.Pose, TJ8). Preuve : `Docs/Style/faubourg_2612/avant_apres.jpg`. Note honnête face aux AAA : 8 avant, 11 maintenant ; il manque de la vie au sol (clôtures, linge, vélos, herbe en relief), les pelouses restent nues.
+  **Pas mesuré : la vitesse** (21 936 pièces de plus ; le créateur jouait, une mesure aurait été fausse).
 - **Coupure du PC à 15 h 35** : voir `CONSIGNE.md`, « Unreal : une charge à la fois ».
