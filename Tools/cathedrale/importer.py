@@ -16,6 +16,36 @@ P = unreal.MaterialProperty
 TUILE = dict(Pierre=4.8, Lisse=3.0, Ardoise=2.4, Sol=4.0, Bois=2.0)
 GRIS = dict(Pierre=0.56, Lisse=0.56, Ardoise=0.74, Sol=0.45, Bois=0.35)          # part de couleur ôtée
 USURE = dict(Pierre=1.0, Lisse=0.8, Ardoise=0.7, Sol=0.35, Bois=0.3)
+UNI = """
+struct FB {
+    float h(float2 i) { i = fmod(i, 4096.0); return frac(sin(dot(i, float2(12.9898, 78.233))) * 43758.5453); }
+    float n(float2 x) { float2 i = floor(x), f = frac(x); float2 u = f*f*(3.0-2.0*f);
+        return lerp(lerp(h(i), h(i+float2(1,0)), u.x), lerp(h(i+float2(0,1)), h(i+float2(1,1)), u.x), u.y); }
+} B;
+float3 c = pow(max(V.rgb, 0.0), 2.2);
+float l = dot(c, float3(0.30, 0.59, 0.11));
+float r = A;
+float3 nn = abs(normalize(N)) + 0.001; nn /= nn.x + nn.y + nn.z;
+#define G3(t) (nn.x*B.n(P.yz/t + 3.0) + nn.y*B.n(P.xz/t + 7.0) + nn.z*B.n(P.xy/t + 11.0))
+float g = 0.55*G3(19.0) + 0.45*G3(5.0);
+if (A < 0.36)
+{
+    float creux = smoothstep(0.42, 0.75, g);
+    c = lerp(l * float3(1.28, 0.98, 0.58), c, 0.35) * lerp(0.42, 0.95, creux);
+    r = lerp(0.58, 0.27, creux);
+}
+else if (A > 0.9)
+{
+    float2 ax = float2(-0.5225, 0.8526);
+    float2 w = float2(dot(P.xy, ax), dot(P.xy, float2(-ax.y, ax.x))) + P.z * float2(0.0, 1.0);
+    float pres = saturate(1.0 - fwidth(w.x) / 0.5);
+    float fil = lerp(1.0, 0.72 + 0.28 * abs(sin(w.x * 2.6) * cos(w.y * 2.6)) * 1.6, pres);
+    float use = 0.55*B.n(w / float2(210.0, 60.0)) + 0.45*B.n(w / 31.0);
+    c = lerp(l.xxx * float3(1.15, 0.95, 0.9), c, 0.74) * fil * lerp(0.42, 0.78, use);
+    r = 0.96;
+}
+else { c *= lerp(0.72, 1.08, g); r = saturate(A + (g - 0.5) * 0.18); }
+"""
 PATINE = """
 struct FB {
     float h(float2 i) { i = fmod(i, 4096.0); return frac(sin(dot(i, float2(12.9898, 78.233))) * 43758.5453); }
@@ -131,9 +161,16 @@ def matiere(nom):
         MEL.connect_material_property(t, "RGB", P.MP_BASE_COLOR)
         MEL.connect_material_property(E(unreal.MaterialExpressionConstant, r=0.35 if nom == "Medaillon" else 0.92), "", P.MP_ROUGHNESS)
     else:
-        c = calcul("return pow(max(V, 0.0), 2.2);", f3, V=(vc, ""))
+        if nom == "Lueur":
+            c = calcul("return pow(max(V, 0.0), 2.2);", f3, V=(vc, ""))
+            MEL.connect_material_property(vc, "A", P.MP_ROUGHNESS)
+        else:
+            # 26/12 : l'or patiné (creux bruns, éclat inégal), le tissu tissé et usé au passage ; avant, deux aplats de couleur
+            lieu, norm = E(unreal.MaterialExpressionWorldPosition), E(unreal.MaterialExpressionVertexNormalWS)
+            entrees = dict(V=(vc, ""), A=(vc, "A"), P=(lieu, ""), N=(norm, ""))
+            c = calcul(UNI + "return c;", f3, **entrees)
+            MEL.connect_material_property(calcul(UNI + "return r;", f1, **entrees), "", P.MP_ROUGHNESS)
         MEL.connect_material_property(c, "", P.MP_BASE_COLOR)
-        MEL.connect_material_property(vc, "A", P.MP_ROUGHNESS)
         if nom == "Lueur":
             force = E(unreal.MaterialExpressionScalarParameter, parameter_name="Force", default_value=6.0)
             e = calcul("return pow(max(V, 0.0), 2.2) * F;", f3, V=(vc, ""), F=(force, ""))

@@ -24,9 +24,10 @@ ACT = {a.get_actor_label(): a for a in GES.get_all_level_actors()}
 CHAUD, BOUGIE = (1.0, 0.89, 0.74), (1.0, 0.79, 0.55)
 
 # x, y, z (repère du lieu, m), candelas, portée m, couleur, ombre
-LAMPES = [(q, 0, E + 7.4, 150, 15, CHAUD, 0) for q in (18.5, 11.5, 4.5, -2.5)] + [(-12, 0, E + 8.6, 260, 20, CHAUD, 0), (-24, 0, E + 7.2, 170, 15, CHAUD, 0)]
-LAMPES += [(q, s * 9.2, E + 3.6, 40, 9, CHAUD, 0) for q in (18.4, 11.5, 4.6, -2.4, -24) for s in (1, -1)]
-LAMPES += [(-12, s * 14.5, E + 7.0, 110, 14, CHAUD, 0) for s in (1, -1)] + [(-39.0, 0, E + 3.6, 40, 9, CHAUD, 0), (-35.5, 6.8, E + 3.6, 34, 8, CHAUD, 0), (-35.5, -6.8, E + 3.6, 34, 8, CHAUD, 0)]
+# 26/12 : deux à trois fois plus douces (tout était éclairé pareil : lumière plate) ; le jour vient des vitraux (JOURS)
+LAMPES = [(q, 0, E + 7.4, 26, 13, CHAUD, 0) for q in (18.5, 11.5, 4.5, -2.5)] + [(-12, 0, E + 8.6, 60, 18, CHAUD, 1), (-24, 0, E + 7.2, 46, 13, CHAUD, 0)]
+LAMPES += [(q, s * 9.2, E + 3.6, 6, 7, CHAUD, 0) for q in (18.4, 11.5, 4.6, -2.4, -24) for s in (1, -1)]
+LAMPES += [(-12, s * 14.5, E + 7.0, 18, 13, CHAUD, 0) for s in (1, -1)] + [(-39.0, 0, E + 3.6, 40, 9, CHAUD, 0), (-35.5, 6.8, E + 3.6, 34, 8, CHAUD, 0), (-35.5, -6.8, E + 3.6, 34, 8, CHAUD, 0)]
 LAMPES += [(27, 0, E + 4.4, 60, 10, CHAUD, 0), (26, 0, E + 14.5, 90, 13, CHAUD, 0)] + [(27, s * 12, z, 34, 8.5, CHAUD, 0) for s in (1, -1) for z in (E + 3.0, E + 12.5, E + 23, E + 33.5)]
 LAMPES += [(q, s * 9.2, E + 11.0, 14, 7, BOUGIE, 0) for q in (15, 1) for s in (1, -1)]
 LAMPES += [(-27.0, 16.8, E + 2.7, 40, 7, CHAUD, 0), (-20.6, 16.8, E + 2.7, 34, 6, CHAUD, 0)]
@@ -34,7 +35,7 @@ LAMPES += [(-8.8, q, 2.0, 26, 6.5, BOUGIE, 0) for q in (-9.4, 0, 9.4)] + [(-15.6
 LAMPES += [(-20.5, 0, 2.2, 20, 6, BOUGIE, 0), (-25.2, 0, 2.2, 20, 6, BOUGIE, 0), (-31.0, 0, 2.6, 60, 9, CHAUD, 0), (-38.6, 0, 2.4, 60, 8.5, CHAUD, 0), (-21.7, -7.4, 2.2, 30, 6, CHAUD, 0)]
 LAMPES += [(q, 9.6, 1.9, 12, 5.5, BOUGIE, 0) for q in (-22, -29, -36, -43)]
 LAMPES += [(43.5, s * 17, 7.0, 70, 13, CHAUD, 0) for s in (1, -1)] + [(q, 18.6, 6.1, 60, 12, CHAUD, 0) for q in (48, 58, 68)] + [(68, -18.6, 6.1, 60, 12, CHAUD, 0)]
-LAMPES += [(33.5, y, E + 3.2, 50, 9, CHAUD, 0) for y in (-12, 0, 12)]
+LAMPES += [(33.5, y, E + 3.2, 15, 8, CHAUD, 0) for y in (-12, 0, 12)]
 
 
 def local(x, y):
@@ -121,6 +122,8 @@ def acteur():
         else:
             c.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
             c.set_editor_property("can_ever_affect_navigation", False)
+        if nom == "Vitraux":
+            c.set_editor_property("cast_shadow", False)     # le verre laisse passer le jour
         if nom == "Barrieres":
             c.set_editor_property("hidden_in_game", True)
             c.set_editor_property("visible", False)

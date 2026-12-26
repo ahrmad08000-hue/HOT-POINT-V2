@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **26/12, 12 h 30 (Claude) — PLUS NATUREL, NOTÉ FACE AUX AAA** (fiche `TG1-graphismes-ville.md`, « Juger face aux AAA ») : demande du créateur (moins de couleur, nuages clairs la nuit, jugement franc). Cathédrale 8 → 14,5 ; boulevard 8 : le plus faible. **Suite : boulevard et immeubles.**
 - **26/12, midi (Claude) — ARBRES ET MOBILIER DE RUE REFAITS** (fiche `TG2-arbres-objets.md`) : 17 arbres et 15 meubles modelés dans Blender, posés aux mêmes places ; fontaines et kiosques sur les places. **74 images par seconde sur la colline au lieu de 60.** Suite : les objets de valeur, puis l'herbe.
 - **26/12, matin (Claude) — COMPÉTENCES, PLANQUE ET BLANCHIMENT TERMINÉS** (fiche `T13-T15-competences-planque.md`) : essais verts, règles écrites, simulateur de progression. À mesurer sur de vraies parties : le policier monterait 1,7 fois plus vite que le voleur.
 - **26/12, midi (Claude) — CATHÉDRALE FINIE, NUIT DE LA VILLE REFAITE** (fiches `TG1F-cathedrale.md`, `TG1-graphismes-ville.md` B) : braquage joué en entier dans la vraie ville ; les vigiles de nuit se retournent (12 s) ; plus rien ne se prend à travers un mur (toute la ville) ; vitraux solides ; carte M. Nuit bleu et violet, cathédrale illuminée, pelouses calmées. Colline : 63 images/s (47 avant), rue 76. Essais verts. **Suite : B (midi, matin, projecteurs des autres monuments), puis C (immeubles variés).**
