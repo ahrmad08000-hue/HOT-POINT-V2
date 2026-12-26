@@ -30,6 +30,8 @@ def vues(plan):
                 p, q = VR._au(t, part), VR._au(t, min(0.995, max(0.005, part + sens * 28.0 / t.longueur)))
                 d = math.dist(p, q) or 1.0
                 c = t.type.chaussee / 2 + max(0.8, (t.type.largeur - t.type.chaussee) / 4)      # au milieu du trottoir de droite
+                if t.type.nom == "RUELLE":                                                     # les boutiques vont jusqu'aux pavés : on marche dans la rue
+                    c = 0.6
                 ux, uy = (q[0] - p[0]) / d, (q[1] - p[1]) / d
                 a = (p[0] - uy * c, p[1] + ux * c)
                 b = (q[0] - uy * c * 0.35, q[1] + ux * c * 0.35)                                 # le regard revient un peu vers la rue

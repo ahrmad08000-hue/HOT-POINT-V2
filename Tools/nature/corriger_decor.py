@@ -207,6 +207,25 @@ for nom_a, a in acteurs.items():
                 agir(dict(o, genre="CONTENEUR"), "oter", "remplacé par un point de tri")
                 neufs["Bac_Tri"].append((p.x, p.y, matiere(p.x, p.y, z)[1], math.degrees(math.atan2(r[3] - p.y, r[2] - p.x)) - 90 if r else lacet, 1.0))
 
+recales = 0
+for nom_a, a in acteurs.items():                                # le sol des rues a été refait : tout ce qui y est posé le suit, au centimètre
+    if not nom_a.startswith(("VN_Mob_", "VN_Rives", "VN_Marina", "VN_Places_Decor", "VN_Arbre_")) or nom_a.endswith("_loin"):
+        continue
+    for c in a.get_components_by_class(unreal.InstancedStaticMeshComponent):
+        sm = c.static_mesh.get_name() if c.static_mesh else ""
+        for i in range(c.get_instance_count()):
+            cle = (nom_a, c.get_name(), i)
+            if cle in actions:
+                continue
+            p = c.get_instance_transform(i, True).translation
+            s = dessous(p.x, p.y, p.z + 60, p.z - 60)
+            if s and s[1].startswith(("VN_Sol", "VN_Tablier")) and s[2] > 0.9:
+                d = s[0] - p.z + (0.5 if "Fosse" in sm else -4 if "Fleurs" in sm else 0)
+                if 1.5 < abs(d) < 45 and not ("NAT_" in sm and abs(d) < 8):
+                    actions[cle] = dict(z=p.z + d)
+                    recales += 1
+dire(f"recalés sur le sol : {recales}")
+
 cubes = next((a for n, a in acteurs.items() if n.startswith("VN_Decor_Fleurs_Giratoire")), None)
 if cubes and all(c.is_visible() for c in cubes.get_components_by_class(unreal.StaticMeshComponent)):                          # les cubes du grand rond-point -> quatre anneaux de vraies fleurs, sur l'herbe
     o_, e_ = cubes.get_actor_bounds(False)
