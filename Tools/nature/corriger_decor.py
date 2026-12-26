@@ -11,7 +11,8 @@ import unreal
 RACINE = os.path.normpath(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
 V, R, T = unreal.Vector, unreal.Rotator, unreal.Transform
 MONDE = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-D = json.load(open(os.path.join(RACINE, "Saved", "Claude", "TG2", "controle.json"), encoding="utf-8"))
+RELEVE = os.path.join(RACINE, "Saved", "Claude", "TG2", "controle.json")      # ne sert qu'une fois : ses numéros changent dès qu'on retire un objet
+D = json.load(open(RELEVE, encoding="utf-8")) if os.path.exists(RELEVE) else []
 UTILE = ["FEU", "PANNEAU", "ABRIBUS", "LAMPADAIRE", "FONTAINE", "KIOSQUE", "GARDE_CORPS", "BARRIERE", "COLONNE", "TERRASSE", "BANC", "ARBRE", "CONTENEUR", "RANGE_VELO", "JARDINIERE", "BOITE", "POTELET", "BORNE",
          "CORBEILLE", "SCOOTER", "POUBELLE", "MASSIF", "BAC", "POT", "CAISSE", "CARTON", "SAC", "BUISSON"]
 SOL = ("VN_Sol", "VN_RueModele", "VN_Decor", "VN_Rampe")
@@ -179,10 +180,11 @@ for nom_a, a in acteurs.items():
                         neufs["Fosse_Arbre"].append((x, y, zs + 0.5, r[4] if r else lacet, 1.0 if "Tilleul" in sm else 1.15))
             elif sm.startswith("SM_OBJ_Garde_Corps"):
                 r = rue(x, y)
-                if r and r[1].type.chaussee * 50 + 30 < r[0] < r[1].type.largeur * 50 - 20:
+                if r and r[0] < r[1].type.largeur * 50 - 20:
                     e = abs((lacet - r[4] + 90) % 180 - 90)
-                    if e > 40 and matiere(x, y, z)[0] in DALLES:
-                        agir(dict(o, genre="GARDE_CORPS"), "oter", "en travers d'un trottoir")
+                    m = matiere(x, y, z)[0]
+                    if e > 40 and (m in DALLES or "Asphalte" in m or "Marqu" in m or "Bordure" in m):
+                        agir(dict(o, genre="GARDE_CORPS"), "oter", "en travers d'une rue")
             elif sm.startswith("SM_VN_Mob_Scooter"):
                 r = rue(x, y)
                 if r and r[0] < r[1].type.largeur * 50 + 50:    # garé le long de la bordure, dans le sens de la rue
@@ -276,4 +278,6 @@ for (raison, g, quoi), n in sorted(bilan.items(), key=lambda x: -x[1]):
     dire(f"{n:4} {g:12} {quoi:6} : {raison}")
 for p in sorted({acteurs[a].get_package().get_name() for a in changes}):
     dire("paquet " + p)
+if D:
+    os.replace(RELEVE, RELEVE.replace("controle", "controle_fait"))
 dire(f"CORRECTION FINIE : {len(actions)} objets, {len(changes)} acteurs")
