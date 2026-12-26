@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **26/12, 21 h 47 (Claude) — PAUSE, LE CRÉATEUR JOUE.** Herbe en volume commencée (fiche `TG5-herbe.md`), éteinte, à compiler et à voir. Reprendre là, puis formes du boulevard et objets de valeur. Attend le créateur : corriger les traînées floues de la route ?
 - **26/12, 21 h 45 (Claude) — T101 : NOUVEAUX PRIX EN JEU** (fiche `T101-prix.md`) : 179 prix changés d'après `20`, contrôlés par programme ; 19 essais verts. Documents 17 à 21 validés par le créateur. Suite : ligne 2 de `REPRISE-2612.md` (herbe, formes du boulevard, objets de valeur).
 - **26/12, 19 h 45 (Claude) — RENDU : LE CIEL AFFICHÉ ÉCLAIRE ENFIN LA VILLE** (fiche `TG3-rendu-aaa.md`) : soleil et ombre mieux séparés, ombres de contact plus longues, image finale plus dense, relief sur six matières lisses. 70 à 79 images par seconde, 36 essais verts. **Le PC s'est encore coupé à 16 h 52** (ROB RUN et un seul Unreal) : plus aucun Unreal avec image pendant un jeu du créateur (`CONSIGNE.md`). Suite : formes du boulevard. **Attend l'avis du créateur.**
 - **26/12, 16 h 20 (Claude) — MENU, QG, MARCHÉ ET GARAGE REFAITS** (fiche `UI1-menu-qg.md`), demande du créateur : 12 images et 10 bruits faits avec ElevenLabs, vraies armes et voitures en 3D, argent qui défile, pages animées. Prix et règles inchangés. Essais verts. **Attend la note du créateur** (images, sons, volume).
