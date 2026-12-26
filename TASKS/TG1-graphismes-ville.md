@@ -24,7 +24,7 @@
 ## Étapes
 
 - [x] **A. Rue modèle** (faite le 25/12 ; **note du créateur : 17/20** ; améliorée le soir même, détail plus bas) : une rue du centre d'environ 100 m, refaite entièrement (façades, sol, bords, plantes, lumière), au plus près de `cible_3`. Un seul essai, photos en jeu au même endroit avant et après. **Il la note.**
-- [ ] **B. Lumière de toute la ville** : ombres débouchées, or et violet, sols qui reflètent ; jour, soir, nuit, pluie. (Le réglage se trouve pendant A.)
+- [ ] **B. Lumière de toute la ville** : ombres débouchées, or et violet, sols qui reflètent ; jour, soir, nuit, pluie. **Nuit et pluie faites le 26/12** (détail en bas) ; restent le midi et le matin, à comparer à ses images.
 - [ ] **C. Immeubles** : au moins 6 familles de façades, toits et rez-de-chaussée variés ; aucune barre du même modèle au-delà de 3 immeubles.
 - [ ] **D. Rues** : avenues resserrées ou habillées (arbres, stationnement, terre-plein), pavés au centre, bords de rue remplis.
 - [ ] **E. Maisons** : villas et village refaits dans le même style.
@@ -34,7 +34,7 @@
 ## Règles à tenir
 
 - Ses assets d'abord ; pour un modèle qui manque, 3 choix notés sur 20 avant de créer.
-- Images par seconde : 63 avant (25/12) ; jamais sous 60 au même endroit.
+- Images par seconde : jamais sous 60 au même endroit. Le 26/12, 3440 × 1440, jour et nuit : colline 63, nef 63, rue 76.
 - Après tout changement de rue ou de mur : portes (34 sur 34), chemins de la police, trous dans les routes, essais réseau si la conduite est touchée.
 - Le modèle de conduite reste gelé (20/20).
 - Tracé des rues modifié (étape D) : relancer `python -I -B Tools/sortie/aires.py` (24 lieux de rendez-vous du fourgon ; `--controle` dit si c'est nécessaire).
@@ -83,3 +83,15 @@ Skills utilisés : `ue-lighting` (« Fix the scene, not the cvars » : formes et
 
 - **Avis** : B. Abus possible : tenir le pont à deux ; il faudra au moins trois accès (pont, escalier des terrasses, brèche dans le rempart). Le perdant doit pouvoir fuir par les terrasses.
 - **Ensuite** : construction dans Blender avec le kit de pierre, au sommet (175, -575), sans changer la route de la colline.
+
+## B. La nuit (26/12), d'après cible_6 (rue de nuit, monument illuminé)
+
+Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scène avant les réglages : matière de l'herbe et projecteurs d'abord, couleur de l'image ensuite).
+
+- **Avant** : pelouses vert fluo sous la lune, ciel bleu vif, cathédrale éteinte.
+- **Ciel** bleu nuit, **lune et ombres** violettes, couleurs calmées dans le sombre seulement : lampes, fenêtres et enseignes gardent leurs couleurs. Réglages `HotPoint.Lumiere.NuitViolet`, `NuitCouleurs`, `NuitClarte` (`HotPointCiel.cpp`, valeurs dans `Config/DefaultEngine.ini`).
+- **Herbe** (`Tools/graphismes/sols_textures.py`) : un quart de vert en moins le jour, sombre et bleutée la nuit. Vaut pour toutes les pelouses de la ville.
+- **Cathédrale illuminée** : 12 projecteurs (`Tools/cathedrale/projecteurs.py`), allumés au crépuscule par le ciel (étiquette `HP_Nuit`, à reprendre pour l'Arc, la gare, le musée).
+- **Vitesse** : les projecteurs et la nuit coûtent 0,3 ms.
+- **Preuve** : `Docs/Style/nuit_2612/nuit_et_pluie.jpg`.
+- **Encore à faire** : quelques arbres clairs ressortent la nuit ; pelouse du jour encore vive (étape F) ; projecteurs des autres monuments ; peu de lampadaires visibles sur les boulevards.
