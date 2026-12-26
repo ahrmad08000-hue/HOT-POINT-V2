@@ -1176,7 +1176,7 @@ void AHotPointCiel::EclairerRue(float DeltaSeconds, float Force)
 		AttenteProjecteurs = 10.f;
 		for (TObjectIterator<USpotLightComponent> It; It; ++It)
 		{
-			if (It->GetWorld() == GetWorld() && It->ComponentHasTag(TEXT("HP_Nuit"))
+			if (It->GetWorld() == GetWorld() && (It->ComponentHasTag(TEXT("HP_Nuit")) || It->ComponentHasTag(TEXT("HP_Jour")))
 				&& !Projecteurs.ContainsByPredicate([It](const TPair<TWeakObjectPtr<USpotLightComponent>, float>& P) { return P.Key == *It; }))
 			{
 				Projecteurs.Emplace(*It, It->Intensity);
@@ -1187,8 +1187,10 @@ void AHotPointCiel::EclairerRue(float DeltaSeconds, float Force)
 	{
 		if (USpotLightComponent* L = P.Key.Get())
 		{
-			L->SetIntensity(P.Value * Force);
-			L->SetVisibility(Force > 0.05f);
+			// HP_Jour : le soleil par les vitraux, à l'inverse des projecteurs
+			const float Part = L->ComponentHasTag(TEXT("HP_Jour")) ? 1.f - Force : Force;
+			L->SetIntensity(P.Value * Part);
+			L->SetVisibility(Part > 0.05f);
 		}
 	}
 	if (Lanternes.IsEmpty()) return;

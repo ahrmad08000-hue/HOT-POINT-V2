@@ -47,7 +47,7 @@ float asphalte = (1.0 - smoothstep(0.105, 0.20, Couleur.r)) * (1.0 - feuille);
 float tache = smoothstep(0.23, 0.80, g);
 float3 c = lerp(Couleur.rgb, Couleur2.rgb, tache * Variation);
 c *= lerp(float3(1,1,1), float3(0.90,1.08,1.42), asphalte);
-c = lerp(c, lerp(float3(0.046,0.150,0.050),float3(0.200,0.335,0.066),tache), feuille);   // 26/12 (TG1 B) : moins fluo (avant : 0.19 et 0.435 de vert)
+c = lerp(c, lerp(float3(0.040,0.080,0.032),float3(0.128,0.188,0.058),tache), feuille);   // 26/12 (TG1 B) : moins fluo (avant : 0.19 et 0.435 de vert)
 // La nuit, l'herbe ne reste pas vert vif sous la lune : sombre et bleutee.
 c *= lerp(float3(1,1,1), float3(0.30,0.36,1.00), feuille * saturate(Nuit));
 float detailPeint = lerp(0.65, 0.40, max(asphalte, feuille));

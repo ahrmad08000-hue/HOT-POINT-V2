@@ -109,7 +109,13 @@ Skill utilisé : `ue-lighting` (déjà lu ; règle appliquée : corriger la scè
 | Nef (A2) | 8 | 8,5 | lumière plate, or et tapis sans matière, bancs en boîtes |
 | Boulevard (70) | 6 | 7 | façades plates, fenêtres peintes, route vide |
 
+**Fin de la journée du 26/12** (avec les arbres de TG2, la roche des montagnes et la nouvelle lumière intérieure) : cathédrale le soir **14,5**, la nuit **13,5**, croisée **14**, crypte **12**, nef **11,5**, boulevard **8**. Aucune n'est encore au niveau AAA (18 et plus). Vitesse : colline 78, nef 69, rue 85 images/s.
+
+**Suite, dans l'ordre** : 1. boulevard et immeubles (8 : le plus faible, et 83 % des façades du même style) ; 2. routes et pelouses (bords, herbe en volume) ; 3. ombres fines du moteur à réessayer sous 5.9 ; 4. intérieur : bancs et chapiteaux sculptés, fente dans la voûte du bras de transept (ligne bleue, vue A3).
+
 **Ce que ces jeux ont et que nous n'avions pas** : l'air qui pâlit le lointain ; une pierre grise, salie ; des nuages sans contour ; une seule lumière forte ; peu de couleurs vives.
+
+**Fait aussi** : montagnes (`Tools/graphismes/montagne_matiere.py` : ravines et roche dans la matière, aucune géométrie en plus) ; intérieur (lampes trois fois plus douces, soleil par les fenêtres hautes, étiquette `HP_Jour`, verre qui laisse passer le jour, or patiné, tapis usé) ; pelouse calmée.
 
 **Fait** : patine de la pierre (`PATINE` dans `Tools/cathedrale/importer.py`), vitraux sombres du dehors le jour, projecteurs deux fois plus doux, brume de distance (`HotPoint.Lumiere.Air`), nuages gris à bords fondus et clairs la nuit, violet et saturation baissés, filtre « dessin animé » éteint (`HotPoint.Rendu.Toon=0`, touche F8 pour comparer). Vitesse inchangée : 64, 63 et 77 images/s.
 
