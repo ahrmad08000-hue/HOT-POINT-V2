@@ -27,9 +27,11 @@ float3 n = normalize(n0 - float3(g * 0.85, 0.0));
 float grand = F.n(p.xy / 210.0 + 5.0), moyen = F.n(p.xy / 47.0 + 17.0), fin = lerp(0.5, F.n(p.xy / 6.0), saturate(3.0 / px));
 float pente = 1.0 - n.z;
 float roche = smoothstep(0.20, 0.42, pente + 0.55*(1.0 - n0.z) + 0.16*(moyen - 0.5));
-float3 herbe = lerp(float3(0.105, 0.118, 0.052), float3(0.165, 0.158, 0.080), grand) * lerp(0.75, 1.20, fin);
-float3 bois = float3(0.030, 0.047, 0.022) * lerp(0.75, 1.25, fin);
-float3 sol = lerp(herbe, bois, smoothstep(0.42, 0.62, 0.65*moyen + 0.35*(1.0 - grand)));
+float3 herbe = lerp(float3(0.082, 0.098, 0.045), float3(0.140, 0.138, 0.076), grand) * lerp(0.75, 1.20, fin);
+// TG7 : la foret domine (maquis mediterraneen) ; des houppiers de 7 m, eclaires d'un cote, au lieu d'un aplat
+float houp = lerp(0.5, F.n(p.xy / 3.4 + 11.0) * 0.6 + F.n(p.xy / 7.5) * 0.4, saturate(5.0 / px));
+float3 bois = float3(0.030, 0.046, 0.023) * lerp(0.45, 1.75, houp);
+float3 sol = lerp(herbe, bois, smoothstep(0.30, 0.46, 0.55*moyen + 0.30*(1.0 - grand) + 0.25*(houp - 0.3)));
 float strate = 0.5 + 0.5*sin(p.z*0.85 + 5.0*moyen + 2.0*grand);
 float3 pierre = lerp(float3(0.125, 0.118, 0.108), float3(0.300, 0.282, 0.255), saturate(0.45*strate + 0.55*fin)) * lerp(0.70, 1.10, saturate(h0 / 34.0));
 float3 c = lerp(sol, pierre, roche);

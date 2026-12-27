@@ -293,6 +293,9 @@ def marquages(plan, m):
         ty = t.type
         if ty.nom in ("RUELLE", "PISTE"):
             continue
+        # TG7 (27/12) : une route qui TRAVERSE un carrefour s'interrompt sur la largeur de l'autre rue, pas sur la sienne (sinon chaque petite
+        # rue qui débouche effaçait 40 m de marquage d'une avenue : les « grands carrefours nus »)
+        zones = F.zones_carrefours(plan, F.MARGE_MARQUAGE_M, F.LOIN_CARREFOUR_MARQUAGE_M, sauf=t.nom)
         continues, tirets = [], []
         if ty.sens_unique:
             w = ty.voies * ty.largeur_voie
@@ -476,14 +479,14 @@ def passages_pietons(plan, pose, zones):
         if ty.nom not in PASSAGE_TYPES or t.niveau != "SOL" or len(t.points) < 2:
             continue
         s = P.longueurs(t.points)
-        for bout in (0, -1):
-            fin = t.points[bout]
-            zone = min(zones, key=lambda z_: P.dist(fin, z_[0]))
-            c, r = zone
-            if P.dist(fin, c) > r + 1.0:
-                continue
-            d = r + PASSAGE_RECUL_M
-            k = d if bout == 0 else s[-1] - d
+        zones = F.zones_carrefours(plan, F.MARGE_MARQUAGE_M, F.LOIN_CARREFOUR_MARQUAGE_M, sauf=t.nom)
+        # TG7 (27/12) : un passage des deux côtés de chaque carrefour que la rue touche, au bout comme en chemin
+        bras = []
+        for c, r in zones:
+            i = min(range(len(t.points)), key=lambda j: P.dist(t.points[j], c))
+            if P.dist(t.points[i], c) < 6.0:
+                bras += [(c, s[i] - r - PASSAGE_RECUL_M), (c, s[i] + r + PASSAGE_RECUL_M)]
+        for c, k in bras:
             if not (PASSAGE_BANDE[1] < k < s[-1] - PASSAGE_BANDE[1]):
                 continue
             p = F._point_a(t.points, s, k)

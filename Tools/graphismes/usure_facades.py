@@ -17,6 +17,10 @@ if (abs(n.z) > 0.7) return float2(dot(p, x), dot(p, y));
 return float2(abs(dot(n, x)) > 0.7 ? dot(p, y) : dot(p, x), p.z);
 """
 COULEUR = r"""
+// TG7 (27/12) : l'ombre peinte du kit tirait au violet (cadres et tableaux des fenetres mauves) : ramenee a une ombre de pierre neutre
+float mn = min(C.r, C.b), vio = mn / max(C.g, 1e-4);
+if (Zone < 0.01 && vio > 1.0) { float v = saturate((1.50 - vio) * 6.0); C.g = lerp(C.g, mn * 0.985, v); C.b = lerp(C.b, C.b * 0.93, v); }
+float enduit = (Zone > 0.4 && Zone < 0.6) ? 1.0 : 0.0;
 float moy = max(dot(Texture2DSampleLevel(Tex, TexSampler, float2(0.5, 0.5), 20.0).rgb, 0.333), 0.02);
 float mat = saturate((Rug - 0.66) * 25.0) * ((Zone > 0.015 && Zone < 0.06) ? 0.0 : 1.0);     // ni vitre, ni peinture, ni métal, ni pavés
 float mur = saturate((Rug - 0.76) * 20.0);
@@ -28,7 +32,7 @@ float c1 = dot(Texture2DSample(Tex, TexSampler, float2(UV.x / 1.9, UV.y / 31.0))
 float c2 = dot(Texture2DSample(Tex, TexSampler, float2(UV.x / 0.6 + 0.4, UV.y / 17.0)).rgb, 0.333) / moy;
 float coulure = saturate((1.02 - 0.6 * c1 - 0.4 * c2) * 3.5) * saturate((1.12 - t1) * 3.0);
 float dose = mat * lerp(0.7, 1.3, saturate(Sal));
-float3 k = lerp(1.0, tache, 0.42 * dose);
+float3 k = lerp(1.0, tache, lerp(0.34, 0.20, enduit) * dose);
 k *= lerp(float3(1.0, 1.0, 1.0), float3(0.66, 0.645, 0.61), coulure * dose * lerp(0.55, 0.85, mur));
 k *= lerp(float3(0.985, 1.0, 1.02), float3(1.025, 1.0, 0.96), saturate(t2 - 0.5));
 return C * lerp(1.0, k * 1.05, mat);
@@ -45,7 +49,7 @@ float3 v = abs(n.z) > 0.7 ? y : float3(0, 0, 1);
 float e = max(0.012, px);
 float2 g = 0;
 for (int i = 0; i < 2; i++) {
-    float t = i == 0 ? 2.4 : 0.8, a = i == 0 ? 0.030 : 0.010;
+    float t = i == 0 ? 2.4 : 0.8, a = i == 0 ? 0.011 : 0.004;      // TG7 : avant 0,030 et 0,010 : la pierre taillee avait l'air d'un crepi
     float h0 = dot(Texture2DSample(Tex, TexSampler, UV / t).rgb, 0.333);
     g += a * float2(dot(Texture2DSample(Tex, TexSampler, (UV + float2(e, 0)) / t).rgb, 0.333) - h0,
                     dot(Texture2DSample(Tex, TexSampler, (UV + float2(0, e)) / t).rgb, 0.333) - h0) / e;

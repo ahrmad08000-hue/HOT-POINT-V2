@@ -69,8 +69,8 @@ CLIM = hexa("#D5D8DA")
 PARQUET = hexa("#C9A77A")
 MUR_INT = hexa("#EDE2CC")
 LETTRES = hexa("#2B3140")
-VERRE_HAUT, VERRE_BAS, VERRE_REFLET = hexa("#8FC0D4"), hexa("#234357"), hexa("#E6F6FA")
-OMBRE = (0.68, 0.62, 0.67)    # l'ombre de contact tire vers le violet chaud (STYLE.md §5), jamais vers le gris
+VERRE_HAUT, VERRE_BAS, VERRE_REFLET = hexa("#5E747E"), hexa("#1A2328"), hexa("#B9C6CA")     # TG7 : une pièce sombre derrière la vitre ; le bleu vient du vrai reflet du ciel
+OMBRE = (0.62, 0.59, 0.565)   # TG7 (27/12) : ombre de pierre neutre et chaude (le violet d'avant rendait les fenêtres mauves)
 PORTEE_AO = 0.75
 SEULES = [n for n in os.environ.get("FAC_SEULES", "").split(",") if n]
 RAYONS = []
@@ -189,14 +189,14 @@ class Piece:
             t = (z - z0) / (z1 - z0)
             base = [VERRE_BAS[i] + (VERRE_HAUT[i] - VERRE_BAS[i]) * t ** 1.3 for i in range(3)]
             d = ((x - x0) + (z - z0) * 0.6) / etendue
-            k = max(0.0, 1 - abs(d - 0.52) / 0.07) * 0.42 + max(0.0, 1 - abs(d - 0.66) / 0.03) * 0.3
+            k = max(0.0, 1 - abs(d - 0.52) / 0.07) * 0.10 + max(0.0, 1 - abs(d - 0.66) / 0.03) * 0.07
             return tuple(base[i] + (VERRE_REFLET[i] - base[i]) * min(1.0, k) for i in range(3))
         for i in range(nx):
             for j in range(nz):
                 xa, xb = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx
                 za, zb = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
                 pts = [(xa, y, za), (xb, y, za), (xb, y, zb), (xa, y, zb)]
-                self.quad(pts, [couleur(p[0], p[2]) for p in pts], (xa, y + face * 10.0, za), rug=0.07, metal=0.55, ao=False,
+                self.quad(pts, [couleur(p[0], p[2]) for p in pts], (xa, y + face * 10.0, za), rug=0.05, metal=0.30, ao=False,
                           teinte=0.4)
                 # baie = (x0, z0, x1, z1) de toute la fenêtre : place de chaque coin dans la fenêtre (store intérieur)
                 self.a[-1]["baie"] = baie
@@ -342,13 +342,21 @@ def volet(p, xh, z0, z1, sens):
     l = 0.56
     xa, xb = (xh - l, xh) if sens < 0 else (xh, xh + l)
     m = Matrix.Translation((xh, -0.01, 0)) @ Matrix.Rotation(math.radians(-7.0 * sens), 4, "Z") @ Matrix.Translation((-xh, 0.01, 0))
-    p.boite(xa, -0.065, z0, xb, -0.01, z1, TEINTE, teinte=2, rug=0.55, ch=0.014, seg=1, mat=m)
-    n = 6
-    h = (z1 - z0 - 0.20) / n
-    for k in range(n):
-        za = z0 + 0.10 + k * h
-        p.boite(xa + 0.07, -0.088, za + 0.035, xb - 0.07, -0.05, za + h - 0.035, gris(0.80), teinte=2, rug=0.55, ch=0.012, seg=1,
-                mat=m)
+    # TG7 (27/12) : de vraies persiennes : cadre, traverse du milieu et lames inclinées tous les 7,5 cm (avant : six pavés pleins)
+    k = dict(teinte=2, rug=0.55, ch=0.008, seg=1, mat=m)
+    p.boite(xa, -0.060, z0, xa + 0.075, -0.012, z1, TEINTE, **k)
+    p.boite(xb - 0.075, -0.060, z0, xb, -0.012, z1, TEINTE, **k)
+    zm = z0 + (z1 - z0) * 0.48
+    for za, zb in ((z0, z0 + 0.11), (zm - 0.045, zm + 0.045), (z1 - 0.09, z1)):
+        p.boite(xa + 0.07, -0.058, za, xb - 0.07, -0.014, zb, TEINTE, **k)
+    for za, zb in ((z0 + 0.11, zm - 0.045), (zm + 0.045, z1 - 0.09)):
+        n = max(1, int(round((zb - za) / 0.075)))
+        h = (zb - za) / n
+        for j in range(n):
+            c = za + (j + 0.5) * h
+            lame = m @ Matrix.Translation((0, -0.036, c)) @ Matrix.Rotation(math.radians(-38.0), 4, "X") @ Matrix.Translation((0, 0.036, -c))
+            p.boite(xa + 0.07, -0.041, c - 0.043, xb - 0.07, -0.031, c + 0.043, gris(0.93), teinte=2, rug=0.55, ch=0, mat=lame)
+    p.boite(xh + sens * 0.02, -0.075, z0 + 0.25, xh + sens * 0.02 + 0.03, -0.055, z0 + 0.31, FER, rug=0.5, metal=0.3, ch=0, mat=m)
 
 
 # -------------------------------------------------------------------- étages
@@ -363,11 +371,88 @@ def etage_fenetre(nom, volets):
     p.boite(xa - 0.20, -0.09, za, xa, 0.03, zb, BLANC, **k)                      # jambages
     p.boite(xb, -0.09, za, xb + 0.20, 0.03, zb, BLANC, **k)
     p.boite(xa - 0.27, -0.13, zb, xb + 0.27, 0.03, zb + 0.27, BLANC, **k)        # linteau qui déborde
+    p.boite(xa - 0.33, -0.19, zb + 0.27, xb + 0.33, 0.03, zb + 0.34, BLANC, rug=0.7, ch=0.02)        # larmier (TG7)
+    p.boite(1.40, -0.165, zb - 0.03, 1.60, 0.0, zb + 0.28, BLANC, rug=0.7, ch=0.025, effile=(0.72, 1.0))    # agrafe (TG7)
     p.boite(xa - 0.31, -0.25, za - 0.15, xb + 0.31, T, za, BLANC, rug=0.7, ch=0.04)   # appui épais
+    for x in (xa - 0.14, xb - 0.02):
+        p.boite(x, -0.17, za - 0.36, x + 0.16, 0.0, za - 0.14, BLANC, rug=0.7, ch=0.025, effile=(0.62, 1.0))      # consoles (TG7)
     p.coulures.append((xa - 0.31, xb + 0.31, za - 0.15, 0.70, 0.17))                 # salissure sous l'appui
     if volets:
         volet(p, xa - 0.22, za + 0.03, zb - 0.02, -1)
         volet(p, xb + 0.22, za + 0.03, zb - 0.02, +1)
+    return p
+
+
+def garde_corps_fer(p, xa, xb, z0, z1, y):
+    """Garde-corps de fenêtre en ferronnerie, à fleur du mur (pas un balcon) : lisses, barreaux fins, une frise de ronds."""
+    k = dict(rug=0.42, metal=0.3, ch=0, ao=False)
+    p.boite(xa, y - 0.03, z1 - 0.045, xb, y + 0.02, z1, FER, **k)
+    p.boite(xa, y - 0.015, z1 - 0.20, xb, y + 0.01, z1 - 0.175, FER, **k)
+    p.boite(xa, y - 0.015, z0, xb, y + 0.01, z0 + 0.03, FER, **k)
+    n = int(round((xb - xa) / 0.105))
+    for i in range(n + 1):
+        x = xa + (xb - xa) * i / n
+        p.boite(x - 0.008, y - 0.010, z0, x + 0.008, y + 0.006, z1 - 0.18, FER, **k)
+        if i < n:
+            p.cylindre((x + (xb - xa) / n / 2, y - 0.002, z1 - 0.11), 0.045, 0.016, FER, axe="y", n=10, rug=0.42, metal=0.3, ao=False)
+
+
+def etage_noble(nom, volets):
+    """TG7 (27/12) : l'étage noble (premier étage des immeubles de Nice et d'Aix) : porte-fenêtre haute, encadrement mouluré à crossettes,
+    frise, corniche et fronton une fenêtre sur deux, garde-corps de fer. Même gabarit que Etage_Fenetre (3 x 3,1 m) : il s'échange."""
+    p = Piece(nom)
+    xa, xb, za, zb = 0.88, 2.12, 0.16, 2.52
+    p.mur(0, 0, W, HE, trous=[(xa, za, xb, zb)])
+    tableaux(p, xa, za, xb, zb, T, bas=True)
+    menuiserie(p, xa, za, xb, zb, T - 0.03, traverse=za + (zb - za) * 0.76, store_int=True)
+    p.boite(xa + 0.07, T - 0.075, za + 0.07, xb - 0.07, T - 0.03, za + 0.42, MENUIS, rug=0.45, ch=0.012, seg=1)     # soubassement plein
+    k = dict(rug=0.7, ch=0.025)
+    for x0, x1 in ((xa - 0.17, xa), (xb, xb + 0.17)):
+        p.boite(x0, -0.07, za - 0.10, x1, 0.03, zb, BLANC, **k)
+    p.boite(xa - 0.21, -0.105, za - 0.16, xa - 0.13, 0.03, zb + 0.10, BLANC, rug=0.7, ch=0.02)                         # listel dehors
+    p.boite(xb + 0.13, -0.105, za - 0.16, xb + 0.21, 0.03, zb + 0.10, BLANC, rug=0.7, ch=0.02)
+    p.boite(xa - 0.26, -0.105, zb - 0.02, xb + 0.26, 0.03, zb + 0.10, BLANC, rug=0.7, ch=0.02)
+    p.boite(xa - 0.17, -0.05, zb + 0.10, xb + 0.17, 0.03, zb + 0.25, BLANC, rug=0.75, ch=0.01, seg=1)                 # frise
+    p.boite(xa - 0.30, -0.20, zb + 0.25, xb + 0.30, 0.03, zb + 0.31, BLANC, rug=0.7, ch=0.02)                          # corniche
+    p.boite(xa - 0.36, -0.27, zb + 0.31, xb + 0.36, 0.03, zb + 0.37, BLANC, rug=0.7, ch=0.02)
+    if volets:                                               # persiennes hautes, rabattues
+        for xh, sens in ((xa - 0.24, -1), (xb + 0.24, +1)):
+            volet(p, xh, za + 0.02, zb - 0.02, sens)
+    else:                                                    # fronton bas : deux rampants et le tympan
+        zf, m = zb + 0.37, (xa + xb) / 2
+        demi = m - (xa - 0.34)
+        a = math.atan2(0.17, demi)
+        for s in (-1, 1):
+            mat = Matrix.Translation((m, 0, zf + 0.17)) @ Matrix.Rotation(a * s, 4, "Y") @ Matrix.Translation((-m, 0, -(zf + 0.17)))
+            x0, x1 = (m - demi / math.cos(a), m) if s < 0 else (m, m + demi / math.cos(a))
+            p.boite(x0, -0.25, zf + 0.105, x1, 0.03, zf + 0.17, BLANC, rug=0.7, ch=0.018, mat=mat)
+        p.quad([(m - demi, -0.06, zf), (m + demi, -0.06, zf), (m, -0.06, zf + 0.16)], BLANC, (m, -10.0, zf), rug=0.75)
+    p.boite(xa - 0.28, -0.24, za - 0.16, xb + 0.28, T, za - 0.02, BLANC, rug=0.7, ch=0.03)                             # appui
+    for x in (xa - 0.13, xb - 0.03):
+        p.boite(x, -0.19, za - 0.16 - 0.0, x + 0.16, 0.0, za - 0.10, BLANC, rug=0.7, ch=0.02)
+    garde_corps_fer(p, xa - 0.10, xb + 0.10, za + 0.02, za + 0.98, -0.12)
+    return p
+
+
+def etage_attique(nom, volets):
+    """TG7 (27/12) : le dernier étage, sous la corniche : bandeau au plancher, fenêtre plus basse à encadrement simple."""
+    p = Piece(nom)
+    xa, xb, za, zb = 0.95, 2.05, 0.78, 2.28
+    p.mur(0, 0, W, HE, trous=[(xa, za, xb, zb)])
+    tableaux(p, xa, za, xb, zb, T)
+    menuiserie(p, xa, za, xb, zb, T - 0.03, store_int=True)
+    p.boite(0, -0.17, -0.02, W, 0.03, 0.07, BLANC, rug=0.7, ch=0.025, axes="x")                                        # bandeau filant
+    p.boite(0, -0.10, 0.07, W, 0.03, 0.17, BLANC, rug=0.7, ch=0.02, axes="x")
+    p.coulures.append((0.0, W, -0.02, 0.4, 0.10))
+    k = dict(rug=0.7, ch=0.025)
+    p.boite(xa - 0.15, -0.065, za, xa, 0.03, zb, BLANC, **k)
+    p.boite(xb, -0.065, za, xb + 0.15, 0.03, zb, BLANC, **k)
+    p.boite(xa - 0.15, -0.065, zb, xb + 0.15, 0.03, zb + 0.16, BLANC, **k)
+    p.boite(xa - 0.20, -0.19, za - 0.11, xb + 0.20, T, za, BLANC, rug=0.7, ch=0.03)
+    p.coulures.append((xa - 0.20, xb + 0.20, za - 0.11, 0.55, 0.16))
+    if volets:
+        volet(p, xa - 0.16, za + 0.02, zb - 0.02, -1)
+        volet(p, xb + 0.16, za + 0.02, zb - 0.02, +1)
     return p
 
 
@@ -605,6 +690,12 @@ def couronnement():
     p = Piece("Couronnement")
     for s, za, zb, ch in CORNICHE:
         p.boite(0, -s, za, W, 0.03, zb, BLANC, rug=0.7, ch=ch, axes="x")
+    p.boite(0, -0.05, -0.46, W, 0.03, -0.12, BLANC, rug=0.75, ch=0.012, seg=1, axes="x")            # frise (TG7)
+    p.boite(0, -0.085, -0.52, W, 0.03, -0.46, BLANC, rug=0.7, ch=0.015, seg=1, axes="x")
+    for k in range(6):                                                                              # modillons (TG7)
+        x = 0.25 + 0.5 * k
+        p.boite(x - 0.075, -0.30, -0.10, x + 0.075, 0.0, 0.01, BLANC, rug=0.7, ch=0.02)
+        p.boite(x - 0.06, -0.19, -0.30, x + 0.06, 0.0, -0.09, BLANC, rug=0.7, ch=0.02)
     p.boite(0, 0.0, 0.34, W, 0.30, 1.20, TEINTE, teinte=1, rug=0.9, ch=0)
     p.boite(0, -0.07, 1.20, W, 0.37, 1.30, ZINC, rug=0.35, metal=0.6, ch=0.025, axes="x")
     return p
@@ -791,6 +882,8 @@ def enseigne(nom, mot):
 
 PIECES = [
     lambda: etage_fenetre("Etage_Fenetre", False), lambda: etage_fenetre("Etage_Fenetre_Volets", True), etage_plein,
+    lambda: etage_noble("Etage_Noble", False), lambda: etage_noble("Etage_Noble_Volets", True),
+    lambda: etage_attique("Etage_Attique", False), lambda: etage_attique("Etage_Attique_Volets", True),
     rdc_vitrine, rdc_porte_commerce, rdc_plein, rdc_porte, rdc_pilastre, rdc_coque, porte_vitree, porte_bois,
     comptoir, rayonnage, angle_rdc, angle_etage, bandeau, bandeau_angle, couronnement, couronnement_angle,
     toit_dalle, toit_edicule, toit_clim, toit_souche, store,
@@ -911,7 +1004,8 @@ def construire():
     objets, infos = {}, {}
     import kit_familles as KF                                # immeuble moderne, barre de cité, entrepôt
     import kit_rue as KR                                     # la ville des 8 images : pierre à blocs, rue en pente
-    for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]):
+    import enseignes as EN                                   # TG7 : enseignes de métier
+    for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]) + EN.pieces(sys.modules[__name__]):
         t = time.time()
         p = fabrique()
         if SEULES and p.nom not in SEULES:                   # TG1 : FAC_SEULES="Lierre,Borne" : seulement ces pièces

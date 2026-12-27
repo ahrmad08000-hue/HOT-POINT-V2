@@ -46,8 +46,8 @@ float feuille = smoothstep(0.10, 0.40, (Couleur.g - Couleur.r) / max(Couleur.g, 
 float asphalte = (1.0 - smoothstep(0.105, 0.20, Couleur.r)) * (1.0 - feuille);
 float tache = smoothstep(0.23, 0.80, g);
 float3 c = lerp(Couleur.rgb, Couleur2.rgb, tache * Variation);
-c *= lerp(float3(1,1,1), float3(1.12,1.10,1.10), asphalte);   // 26/12 : plus de bleu violet (« plus naturel »)
-c = lerp(c, lerp(float3(0.040,0.080,0.032),float3(0.128,0.188,0.058),tache), feuille);   // 26/12 (TG1 B) : moins fluo (avant : 0.19 et 0.435 de vert)
+c *= lerp(float3(1,1,1), float3(1.10,1.10,1.06), asphalte);   // 26/12 : plus de bleu violet (« plus naturel »)
+c = lerp(c, lerp(float3(0.058,0.086,0.026),float3(0.118,0.152,0.044),tache), feuille);   // TG7 : le vert des brins (il tirait au bleu : on voyait un tapis sous l'herbe)   // 26/12 (TG1 B) : moins fluo (avant : 0.19 et 0.435 de vert)
 // La nuit, l'herbe ne reste pas vert vif sous la lune : sombre et bleutee.
 c *= lerp(float3(1,1,1), float3(0.30,0.36,1.00), feuille * saturate(Nuit));
 float detailPeint = lerp(0.65, 0.40, max(asphalte, feuille));
@@ -59,15 +59,15 @@ if (Traces > 0.5)
     float2 m = p * 0.01;
     float px = max(length(fwidth(m)), 0.002);
     float large = B.n(m / 31.0 + 3.0), moyen = B.n(m / 7.3 + 19.0), petit = B.n(m / 1.7 + 41.0);
-    c *= lerp(0.80, 1.24, 0.55*large + 0.45*moyen);                                                     // goudron passe ou plus neuf
-    c = lerp(c, c * float3(1.10, 1.02, 0.90), 0.6 * smoothstep(0.45, 0.8, moyen));                      // poussiere
-    // craquelures (27/12) : bords de cellules, a distance vraie en metres, donc un trait fin de largeur constante. Avant, les lignes
-    // de niveau d'un bruit : la ou il etait presque plat, elles s'etalaient en grandes trainees floues.
-    float vieux = smoothstep(0.62, 0.78, B.n(m / 14.0 + 77.0));
+    c *= lerp(0.70, 1.26, 0.55*large + 0.45*moyen);                                                     // goudron passe ou plus neuf
+    c = lerp(c, c * float3(1.06, 1.02, 0.95), 0.5 * smoothstep(0.45, 0.8, moyen));                      // poussiere
+    // craquelures (TG7, 27/12) : un faiencage tres fin (mailles de 28 cm, traits de 2 a 4 mm, a peine plus sombre), par petites plaques
+    // usees seulement. Avant : de longs traits noirs tous les metres, visibles de loin, l'air dessines au feutre.
+    float vieux = smoothstep(0.66, 0.82, B.n(m / 4.6 + 77.0)) * smoothstep(0.35, 0.70, B.n(m / 23.0 + 5.0));
     float fis = 0.0;
-    if (vieux > 0.01 && px < 0.05)
+    if (vieux > 0.01 && px < 0.02)
     {
-        float2 q = (m + 0.22 * float2(moyen + petit, B.n(m / 0.45 + 23.0) + petit)) / 1.15, qi = floor(q), qf = frac(q), mg = 0, mr = 0;
+        float2 q = (m + 0.05 * float2(moyen + petit, B.n(m / 0.21 + 23.0) + petit)) / 0.28, qi = floor(q), qf = frac(q), mg = 0, mr = 0;
         float mini = 8.0;
         for (int j1 = -1; j1 <= 1; j1++) for (int i1 = -1; i1 <= 1; i1++)
         {
@@ -80,12 +80,13 @@ if (Traces > 0.5)
             float2 v = mg + float2(i2, j2), r = v + float2(B.h(qi + v), B.h(qi + v + 57.0)) - qf;
             if (dot(mr - r, mr - r) > 1e-4) ecart = min(ecart, dot(0.5 * (mr + r), normalize(r - mr)));
         }
-        ecart *= 1.15;                                                                                  // en metres
-        float trait = 0.006 * smoothstep(0.30, 0.65, B.n(m / 0.8 + 11.0));                              // 0 a 6 mm : le reseau se coupe
-        fis = (1.0 - smoothstep(trait, trait + 0.004 + px, ecart)) * step(0.0005, trait) * saturate(0.012 / px) * vieux;
+        ecart *= 0.28;                                                                                  // en metres
+        float trait = 0.0022 * smoothstep(0.25, 0.60, B.n(m / 0.33 + 11.0));
+        fis = (1.0 - smoothstep(trait, trait + 0.002 + px, ecart)) * step(0.0003, trait) * saturate(0.006 / px) * vieux;
     }
-    c *= lerp(1.0, 0.50, fis);
+    c *= lerp(1.0, 0.66, fis);
     float w = Route.y, d = abs(Route.x);
+    if (w <= 1.0) { float gomme = smoothstep(0.42, 0.74, B.n(m / 3.1 + 29.0) * 0.6 + B.n(m / 8.7 + 51.0) * 0.4); poliRoue = 0.55 * gomme; c *= lerp(1.0, 0.80, gomme); }
     if (w > 1.0)
     {
         float milieu = w > 15.5 ? w - 12.0 : 0.0;                                                       // terre-plein
@@ -96,6 +97,10 @@ if (Traces > 0.5)
         poliRoue = (1.0 - smoothstep(0.16, 0.50, abs(x - 0.80 + 0.10*(moyen - 0.5)))) * force;
         c *= lerp(1.0, 0.76, poliRoue);
         c *= lerp(1.0, 0.80, (1.0 - smoothstep(0.05, 0.42, x)) * force * smoothstep(0.35, 0.75, petit)); // huile au milieu
+        // le joint de pose de l'enrobe, au bord de chaque voie : un filet de bitume, interrompu, qui ondule de 3 cm
+        float jv = abs(abs(frac(dv / voie + 0.5) - 0.5) * voie - 0.16 + 0.05*(petit - 0.5));
+        float joint = (1.0 - smoothstep(0.006, 0.014 + px, jv)) * saturate(0.02 / px) * smoothstep(0.42, 0.58, B.n(m / 5.3 + 63.0)) * step(milieu + 1.0, d) * step(d, w - 1.0);
+        c *= lerp(1.0, 0.62, joint);
         float bord = w - d + 0.35*(petit - 0.5);
         c = lerp(c, c * float3(0.66, 0.62, 0.55), (1.0 - smoothstep(0.10, 1.10, bord)) * lerp(0.55, 1.0, moyen));   // caniveau
     }
@@ -140,14 +145,14 @@ NOMBRES = [("Taille", 300.0), ("Melange", 1.0), ("Detail", 1.0), ("Relief", 0.8)
            ("Joints", 0.0), ("PasJoints", 100.0), ("LargeurJoints", 0.8), ("Rugosite", 0.75), ("ContrasteRug", 0.5), ("Flaques", 1.0), ("Traces", 0.0)]
 COULEURS = [("Couleur", (0.06, 0.062, 0.072)), ("Couleur2", (0.09, 0.09, 0.10)), ("CouleurJoints", (0.6, 0.6, 0.62))]
 INSTANCES = {
-    "MI_HP_Sol_Bitume": ("Bitume", (0.052, 0.054, 0.064), (0.092, 0.092, 0.102),
-                         {"Taille": 260, "Melange": 1, "Detail": 1.0, "Relief": 0.9, "Variation": 1.0, "TailleVariation": 1300, "Rugosite": 0.74, "ContrasteRug": 0.6, "Traces": 1}),
+    "MI_HP_Sol_Bitume": ("Bitume", (0.050, 0.052, 0.056), (0.080, 0.082, 0.086),
+                         {"Taille": 135, "Melange": 1, "Detail": 1.0, "Relief": 0.9, "Variation": 1.0, "TailleVariation": 1300, "Rugosite": 0.74, "ContrasteRug": 0.6, "Traces": 1}),
     # les reprises de bitume posées en dur sur la chaussée (VN_Detail_Rustine) : un bitume plus neuf, plus sombre et plus fin
     "MI_HP_Sol_Rustine": ("Bitume", (0.040, 0.042, 0.050), (0.066, 0.067, 0.076),
                           {"Taille": 190, "Melange": 1, "Detail": 1.0, "Relief": 0.7, "Variation": 1.0, "TailleVariation": 500, "Rugosite": 0.74, "ContrasteRug": 0.6}),
-    "MI_HP_Sol_Trottoir": ("Trottoir", (0.40, 0.36, 0.31), (0.50, 0.45, 0.38),
+    "MI_HP_Sol_Trottoir": ("Trottoir", (0.31, 0.285, 0.25), (0.40, 0.365, 0.32),
                            {"Taille": 240, "Melange": 0, "Detail": 1.0, "Relief": 0.9, "Variation": 1.0, "TailleVariation": 700, "Rugosite": 0.66, "ContrasteRug": 0.5}),
-    "MI_HP_Sol_Dalle": ("Dalle", (0.42, 0.39, 0.35), (0.52, 0.48, 0.42),
+    "MI_HP_Sol_Dalle": ("Dalle", (0.32, 0.30, 0.27), (0.41, 0.38, 0.34),
                         {"Taille": 225, "Melange": 0, "Detail": 1.0, "Relief": 0.8, "Variation": 1.0, "TailleVariation": 800, "Rugosite": 0.60, "ContrasteRug": 0.5}),
     "MI_HP_Sol_Bordure": ("Pierre", (0.46, 0.40, 0.32), (0.56, 0.49, 0.39),
                           {"Taille": 100, "Melange": 1, "Detail": 1.0, "Relief": 0.7, "Variation": 0.8, "TailleVariation": 300, "Joints": 1, "PasJoints": 100,

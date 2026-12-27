@@ -16,7 +16,9 @@ float b = dot(Texture2DSample(Tex, TexSampler, UV / 11.0 + 0.37).rgb, 0.333);
 float3 moy = max(Texture2DSampleLevel(Tex, TexSampler, float2(0.5, 0.5), 20.0).rgb, 0.02);
 float l = dot(a, 0.333) / dot(moy, 0.333);
 float g = b / dot(moy, 0.333);
-float3 k = lerp(1.0, l, 0.60) * lerp(1.0, g, 0.60) * lerp(float3(0.96, 0.98, 1.05), float3(1.06, 1.0, 0.90), saturate(g * 1.6 - 1.1));
+// TG7 (27/12) : l'enduit peint reste calme (a 60 %, il faisait « moquette ») ; la pierre garde plus de grain
+float enduit = (Zone > 0.4 && Zone < 0.6) ? 1.0 : 0.0;
+float3 k = lerp(1.0, l, lerp(0.34, 0.13, enduit)) * lerp(1.0, g, lerp(0.34, 0.20, enduit)) * lerp(float3(0.96, 0.98, 1.05), float3(1.06, 1.0, 0.90), saturate(g * 1.6 - 1.1));
 // pluie : pavés, dalles et bordures foncent (Humidite, réglée par le ciel du jeu)
 float sol = (Zone > 0.015 && Zone < 0.06) ? saturate(Humide) : 0.0;
 return C * lerp(1.0, clamp(k, 0.6, 1.4), m) * lerp(1.0, 0.58, sol);

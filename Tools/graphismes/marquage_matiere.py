@@ -17,9 +17,11 @@ float2 p = Pos.xy;
 float g = dot(Grain.rgb, float3(0.3, 0.59, 0.11));
 // l'usure : plaques larges où la peinture part par le grain du bitume
 float u = B.n(p / 140.0) * 0.6 + B.n(p / 33.0 + 11.0) * 0.4;
-float use = smoothstep(0.52, 0.86, u) * smoothstep(0.62, 0.34, g) * Usure;
+// TG7 (27/12) : peinture de rue de quelques années : le grain perce partout un peu, les plaques larges s'effacent, un voile gris de gomme
+float fin = B.n(p / 9.0 + 3.0) * 0.5 + B.n(p / 3.1 + 7.0) * 0.5;
+float use = saturate(smoothstep(0.40, 0.80, u) * smoothstep(0.70, 0.36, g) + 0.55 * smoothstep(0.55, 0.80, fin) * smoothstep(0.30, 0.65, u)) * Usure;
 float eau = saturate(Humide);
-float3 blanc = Couleur.rgb * lerp(0.86, 1.06, smoothstep(0.25, 0.65, g)) * lerp(1.0, 0.90, B.n(p / 420.0 + 5.0));
+float3 blanc = Couleur.rgb * lerp(0.86, 1.06, smoothstep(0.25, 0.65, g)) * lerp(1.0, 0.90, B.n(p / 420.0 + 5.0)) * lerp(1.0, 0.80, smoothstep(0.35, 0.75, B.n(p / 75.0 + 21.0)));
 Rug = lerp(lerp(0.62, 0.78, use), 0.30, eau);
 return lerp(blanc, float3(0.075, 0.075, 0.085), use) * lerp(1.0, 0.62, eau);
 """

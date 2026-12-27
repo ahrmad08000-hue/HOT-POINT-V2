@@ -1,5 +1,5 @@
 Name,cassable,maillages,forme,rayon_m,perte_pct,perte_max_kmh,masse_kg,envol,eclats,couleur_eclats,retour_s,son,valeur,note
-ARBRE_PLATANE,1,SM_VN_Arbre_Platane|SM_MM00293-Tree_01|SM_MM00293-Tree_02|SM_MM00293-Tree_03_Var2|SM_NAT_Platane_A|SM_NAT_Platane_B|SM_NAT_Platane_C,poteau,0.35,12,25,600,1.05,6,#5A4630,180,wood_crash_designed,,grand arbre des avenues : le plus freinant ; rayon du tronc multiplié par l'échelle de l'arbre
+ARBRE_PLATANE,1,SM_VN_Arbre_Platane|SM_MM00293-Tree_01|SM_MM00293-Tree_02|SM_MM00293-Tree_03_Var2|SM_NAT_Platane_A|SM_NAT_Platane_B|SM_NAT_Platane_C|SM_NAT_Platane_D|SM_NAT_Platane_E,poteau,0.35,12,25,600,1.05,6,#5A4630,180,wood_crash_designed,,grand arbre des avenues : le plus freinant ; rayon du tronc multiplié par l'échelle de l'arbre
 ARBRE_FEUILLU,1,SM_VN_Arbre_Feuillu|SM_BeechTree01|SM_BeechTree02|SM_BeechTree03|SM_Columnar_Aspen_1|SM_NAT_Chene_A|SM_NAT_Chene_B|SM_NAT_Tilleul_A|SM_NAT_Tilleul_B|SM_Cork_Oak_1,poteau,0.25,10,20,300,1.1,5,#4E6B2E,180,wood_crash_designed,,
 ARBRE_CONIFERE,1,SM_VN_Arbre_Conifere|SM_Pine_1|SM_NAT_Sapin_A|SM_NAT_Sapin_B|SM_NAT_Cypres_A,poteau,0.25,10,20,300,1.1,5,#2F4A2A,180,wood_crash_designed,,forêts des collines
 ARBRE_PIN,1,SM_VN_Arbre_Pin|SM_NAT_Pin_A|SM_NAT_Pin_B,poteau,0.25,10,20,300,1.1,5,#3B4F2A,180,wood_crash_designed,,

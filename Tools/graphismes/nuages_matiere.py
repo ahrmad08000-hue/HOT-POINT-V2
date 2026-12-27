@@ -40,15 +40,16 @@ nuage = lerp(lerp(nuage, Horizon.rgb * 1.15, 0.28), nuage, smoothstep(0.0, 14.0,
 float bord = 4.0*c.a*(1.0-c.a);
 // 26/12 (créateur : « pas assez naturel », « trop foncés la nuit ») : plus de liseré ni de rose peint ; le gris du nuage garde la lumière du ciel
 // bords fondus : huit lectures autour, plus larges sur les franges ; le dessous reste gris bleu, seul le haut prend la lumiere
-float4 flou = c * 2.0;
+// TG7 : couleur moyennee en la pesant par l'opacite : sans cela, le blanc cache des zones transparentes faisait un halo clair autour des nuages
+float4 flou = float4(c.rgb * c.a, c.a) * 2.0;
 float2 pas = float2(0.0016, 0.0062);
-for (int k = 0; k < 8; k++) { float an = 0.7854 * k; flou += Texture2DSampleLevel(Tex, TexSampler, uv + float2(cos(an), sin(an)) * pas * (k % 2 ? 1.0 : 0.55), 0); }
+for (int k = 0; k < 8; k++) { float an = 0.7854 * k; float4 lu = Texture2DSampleLevel(Tex, TexSampler, uv + float2(cos(an), sin(an)) * pas * (k % 2 ? 1.0 : 0.55), 0); flou += float4(lu.rgb * lu.a, lu.a); }
 flou /= 10.0;
-float clair = dot(flou.rgb, float3(0.28,0.57,0.15)) / max(flou.a, 0.12) * saturate(flou.a * 1.6);
+float clair = dot(flou.rgb, float3(0.28,0.57,0.15)) / max(flou.a, 0.02);
 float grain = saturate((volume - clair) * 1.5 + 0.5);
 float jourN = saturate(Teinte.g * 1.2);
-float3 ombreN = lerp(float3(0.60,0.66,0.80), float3(0.40,0.46,0.58), jourN);
-float3 vrai = Teinte.rgb * lerp(1.0, 0.70, jourN) * lerp(ombreN, float3(1.0,0.985,0.955), smoothstep(0.30, 0.98, clair + 0.35 * (grain - 0.5)));
+float3 ombreN = lerp(float3(0.60,0.66,0.80), float3(0.50,0.56,0.67), jourN);
+float3 vrai = Teinte.rgb * lerp(1.0, 0.90, jourN) * lerp(ombreN, float3(1.0,0.985,0.955), smoothstep(0.30, 0.98, clair + 0.35 * (grain - 0.5)));
 nuage = lerp(nuage, vrai, saturate(Naturel));
 a = lerp(a, smoothstep(0.18, 0.92, flou.a) * 0.94 * dedans * saturate(Presence) * smoothstep(-0.5, 2.5, el), saturate(Naturel));
 nuage += (lerp(c.rgb, clair.xxx, Naturel) + 0.42*bord) * ambre * (0.23 + 0.90*bas) * pow(s, 5.0) * direct;

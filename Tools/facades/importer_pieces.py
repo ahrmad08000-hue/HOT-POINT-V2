@@ -26,6 +26,9 @@ for f in sorted(glob.glob(os.path.join(F["FBX"], "SM_FAC_*.fbx"))):
     b0 = avant.get_bounding_box() if avant else None
     b0 = [round(v) for v in (b0.min.x, b0.min.y, b0.min.z, b0.max.x, b0.max.y, b0.max.z)] if b0 else None
     if avant:
+        if not isinstance(avant.get_editor_property("asset_import_data"), unreal.FbxStaticMeshImportData):      # pièce venue d'Interchange (TG7)
+            avant.set_editor_property("asset_import_data", unreal.new_object(unreal.FbxStaticMeshImportData, avant))
+        avant.get_editor_property("asset_import_data").scripted_add_filename(f, 0, "")      # sans fichier source, l'import garde l'ancien modèle sans rien dire
         avant.get_editor_property("asset_import_data").set_editor_property("vertex_color_import_option", unreal.VertexColorImportOption.REPLACE)
     sm, b = F["importer_piece"](f, mat)
     if nom in F["SANS_COLLISION"]:                        # feuilles fines : gardées de loin

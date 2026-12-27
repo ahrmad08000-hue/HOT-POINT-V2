@@ -32,7 +32,7 @@ SCRIPT = """import unreal
 VUES = %(vues)r
 YEUX_CM = 160.0
 DOSSIER = r"%(dossier)s"
-etat = {"i": 0, "pas": "attendre", "attente": 25.0, "erreurs": 0}
+etat = {"i": 0, "pas": "attendre", "attente": %(depart)s, "erreurs": 0}
 def cmd(monde, c):
     unreal.SystemLibrary.execute_console_command(monde, c)
 def fin(monde):
@@ -80,7 +80,7 @@ def pas(monde):
         for c in cmds:
             cmd(monde, c)
         meme = etat["i"] > 0 and VUES[etat["i"] - 1][1:6] == VUES[etat["i"]][1:6]     # autre version de la même vue : déjà chargée
-        etat["pas"], etat["attente"] = "photo", 3.5 if meme else 7.0
+        etat["pas"], etat["attente"] = "photo", 3.0 if meme else %(pose)s
     elif etat["pas"] == "photo":
         cmd(monde, 'HighResShot 1920x1080 filename="%%s/%%s.png"' %% (DOSSIER, nom))
         etat["i"] += 1
@@ -161,7 +161,9 @@ def main():
     temp = tempfile.mkdtemp(prefix="tm3_photos_jeu_")
     script = os.path.join(temp, "photos_jeu.py")
     with open(script, "w", encoding="utf-8") as f:
-        f.write(SCRIPT % {"vues": liste, "dossier": DOSSIER.replace("\\", "/"), "heure": HEURE, "meteo": os.environ.get("TM3_METEO", "SOLEIL")})
+        f.write(SCRIPT % {"vues": liste, "dossier": DOSSIER.replace("\\", "/"), "heure": HEURE, "meteo": os.environ.get("TM3_METEO", "SOLEIL"),
+                          # 27/12 : TM3_VITE=1 : essais rapides ; sans lui, les durées prudentes des preuves
+                          "depart": 12.0 if os.environ.get("TM3_VITE") else 25.0, "pose": 4.5 if os.environ.get("TM3_VITE") else 7.0})
     journal = os.path.join(temp, "jeu.log")
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointJeuGameMode", "-game", "-windowed", "-RenderOffScreen",   # 13/11 soir (chef) : le créateur travaille sur ce PC : aucune fenêtre ne lui prend clavier et souris

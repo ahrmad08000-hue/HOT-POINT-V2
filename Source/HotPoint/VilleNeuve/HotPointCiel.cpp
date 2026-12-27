@@ -1008,7 +1008,8 @@ namespace HotPointFacades
 
 	struct FDecor
 	{
-		TArray<FTransform> Fleurs, Lampes, Lierre, Fer, Fonds, Filets, Soleils, Vagues, Chassis, Bois, Email;
+		static constexpr int32 NbEnseignes = 6;
+		TArray<FTransform> Fleurs, Lampes, Lierre, Chassis, Bois, Email, Enseignes[NbEnseignes];
 		TArray<TPair<FTransform, int32>> Noms;
 		TArray<FTransform> Vitrines, Sols;		// Sols : pièces où l'on entre (sol du kit), pas de faux étalage devant
 		FBox BoiteSol = FBox(ForceInit);
@@ -1097,17 +1098,24 @@ namespace HotPointFacades
 						break;
 					}
 				}
-				if (Graine % 3 == 0) continue;
-				// Potence au-dessus du store. Disque émaillé à deux faces, vague et soleil couchant.
-				// Le cylindre du moteur a son axe en Z. On le tourne selon X pour la vue depuis la rue.
-				const FQuat Axe = FRotator(90, 0, 0).Quaternion();
-				Fer.Add(Pose(Milieu, 88, 411, FVector(0.065, 1.76, 0.065)));
-				Fer.Add(Pose(Milieu, 113, 398, FVector(0.06, 0.06, 0.28)));
-				Filets.Add(Pose(Milieu, 113, 355, FVector(0.92, 0.92, 0.09), Axe));
-				Fonds.Add(Pose(Milieu, 113, 355, FVector(0.83, 0.83, 0.105), Axe));
-				Soleils.Add(Pose(Milieu, 113, 366, FVector(0.345, 0.345, 0.12), Axe));
-				Vagues.Add(Pose(Milieu, 113, 348, FVector(0.13, 0.65, 0.055)));
-				Vagues.Add(Pose(Milieu, 113, 337, FVector(0.13, 0.42, 0.045)));
+				if (Graine % 5 < 2) continue;
+				// 27/12 (TG7) : six enseignes de métier en fer forgé (Tools/facades/enseignes.py), au lieu du même disque sur chaque boutique ;
+				// jamais deux fois la même à moins de 60 m
+				uint32 Prises = 0;
+				for (int32 K = 0; K < NbEnseignes; ++K)
+				{
+					for (const FTransform& Autre : Enseignes[K])
+					{
+						if (FVector::DistSquared2D(P, Autre.GetLocation()) < FMath::Square(6000.0)) Prises |= 1u << K;
+					}
+				}
+				for (int32 Essai = 0; Essai < NbEnseignes; ++Essai)
+				{
+					const int32 K = int32((Graine / 5 + Essai) % NbEnseignes);
+					if (Prises & (1u << K)) continue;
+					Enseignes[K].Add(Pose(Milieu, 0, 0));
+					break;
+				}
 			}
 		}
 
@@ -1146,7 +1154,7 @@ namespace HotPointFacades
 		void Poser(AActor& Proprietaire)
 		{
 			Garnir();
-			if (Fleurs.IsEmpty() && Lampes.IsEmpty() && Lierre.IsEmpty() && Fonds.IsEmpty() && Noms.IsEmpty() && Chassis.IsEmpty()) return;
+			if (Fleurs.IsEmpty() && Lampes.IsEmpty() && Lierre.IsEmpty() && Noms.IsEmpty() && Chassis.IsEmpty()) return;
 			UMaterialInterface* Peinture = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/VilleNeuve/Materiaux/M_VN_Base.M_VN_Base"));
 			auto Groupe = [&](const TArray<FTransform>& Pieces, const TCHAR* Chemin, int32 Portee, FColor Teinte = FColor::Transparent, float Lueur = 0.f)
 			{
@@ -1175,15 +1183,15 @@ namespace HotPointFacades
 			Groupe(Lampes, TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Lanterne_Mur.SM_FAC_Lanterne_Mur"), 80);
 			Groupe(Lierre, TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Lierre.SM_FAC_Lierre"), 75);
 			const TCHAR* Barre = TEXT("/Engine/BasicShapes/Cube.Cube");
-			const TCHAR* Disque = TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
-			Groupe(Fer, Barre, 115, FColor(34, 41, 54));
+			int32 NbPosees = 0;
+			for (int32 K = 0; K < NbEnseignes; ++K)
+			{
+				Groupe(Enseignes[K], *FString::Printf(TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Enseigne_Fer_%d.SM_FAC_Enseigne_Fer_%d"), K, K), 115);
+				NbPosees += Enseignes[K].Num();
+			}
 			Groupe(Chassis, Barre, 95, FColor(48, 41, 43));
 			Groupe(Bois, Barre, 75, FColor(164, 87, 47));
 			Groupe(Email, Barre, 75, FColor(27, 105, 117));
-			Groupe(Filets, Disque, 115, FColor(255, 178, 53), 0.45f);
-			Groupe(Fonds, Disque, 115, FColor(12, 60, 75), 0.15f);
-			Groupe(Soleils, Disque, 115, FColor(255, 121, 51), 1.25f);
-			Groupe(Vagues, Barre, 115, FColor(255, 235, 175), 0.85f);
 			static const TCHAR* const Plaques[] = {
 				TEXT("LES EMBRUNS"), TEXT("LE LEVANT"), TEXT("LES VOILES"), TEXT("LA MARINE"), TEXT("LE PONANT"), TEXT("LE PHARE"), TEXT("LES DUNES"), TEXT("LA RADE"),
 				TEXT("LA TERRASSE"), TEXT("LES ORANGERS"), TEXT("LE JARDIN"), TEXT("LES OLIVIERS"), TEXT("LE MIDI"), TEXT("LA PINÈDE"), TEXT("LES ARCADES"), TEXT("LE PATIO")
@@ -1203,7 +1211,7 @@ namespace HotPointFacades
 				Lettre->SetCullDistance(5500.f);
 				Lettre->RegisterComponent();
 			}
-			UE_LOG(LogTemp, Display, TEXT("Facades du centre : %d bacs, %d lampes, %d lierres, %d disques, %d inscriptions"), Fleurs.Num(), Lampes.Num(), Lierre.Num(), Fonds.Num(), Noms.Num());
+			UE_LOG(LogTemp, Display, TEXT("Facades du centre : %d bacs, %d lampes, %d lierres, %d enseignes, %d inscriptions"), Fleurs.Num(), Lampes.Num(), Lierre.Num(), NbPosees, Noms.Num());
 		}
 	};
 }
