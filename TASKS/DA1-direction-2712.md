@@ -61,10 +61,10 @@ Images qui vont dans ce sens, déjà fournies : `D:\Hot Point\style artistique\`
 
 Chaque lot : photos avant et après aux mêmes vues, critique par un agent neuf, vitesse mesurée (jamais sous 60 images/s), essais verts, note du créateur avant le suivant quand c'est écrit.
 
-- [ ] **Lot 0. Fermer TG7.** La liste « Reste » de `TG7-ville-credible.md`. Essais verts et chemins de la police faits le 27/12. Fini si : **vitesse remesurée sans autre jeu ouvert** (la dernière mesure est nulle), une vraie partie lancée, liste « Reste » traitée ou renvoyée à un lot.
+- [ ] **Lot 0. Fermer TG7.** La liste « Reste » de `TG7-ville-credible.md`. Essais verts et chemins de la police faits le 27/12. Fini si : **vitesse remesurée sans autre jeu ouvert** (la dernière mesure est nulle), une vraie partie lancée, liste « Reste » traitée ou renvoyée à un lot. **Presque fini, voir §7 : il reste à voir la chaussée corrigée en jeu.**
 - [ ] **Lot 1. Un carrefour témoin, trois versions.** Même vue (70 et 72), sans rien généraliser : A béton et verre ; B béton, verre et brique sombre ; C le même avec 20 % de façades actuelles désaturées. Les couleurs sont dans les nombres de chaque instance (`NB_DONNEES`, 8 par mur) : un script les change sans refaire un modèle. **Arrêt : le créateur note les trois sur 20 et choisit.**
-- [ ] **Lot 2. La ville moderne.** Le kit a déjà les familles `MODERNE` (grandes baies), `CITE` (béton) et `ENTREPOT` (`Tools/facades/kit_familles.py`) : les remettre au niveau de TG7, y ajouter tour de verre, parking à étages, façade commerciale, écran publicitaire inventé. Vraies vitres bleutées avec reflet. Fini si : aucune façade orange, menthe ou rose vif hors de la vieille ville.
-- [ ] **Lot 3. Le désert.** Matières (`M_HP_Montagne`, `M_HP_Sol` : sable, roche, terre craquelée), végétation sèche avec `feuillus.py` (buissons secs, agaves, yuccas, arbres morts), poussière au vent, clôtures, carcasses, route fendue. Fini si : une photo prise à la frontière montre les deux mondes.
+- [ ] **Lot 2. La ville moderne.** Le kit a déjà les familles `MODERNE` (grandes baies), `CITE` (béton) et `ENTREPOT` (`Tools/facades/kit_familles.py`) : les remettre au niveau de TG7, y ajouter tour de verre, parking à étages, façade commerciale, écran publicitaire inventé. Vraies vitres bleutées avec reflet. **Reçu de TG7** : pelouse en touffes et trop claire, muret et mer de la corniche, toits à pignons nus vus du centre, faubourg du port sans étages nobles (`VN_Fac_Faubourg`, à charger à la main dans l'éditeur). **Vu le 28/12** : au point de départ des entrepôts, un long bâtiment blanc à fenêtres bleues peintes à plat ; pelouses des cités nues et lisses. Fini si : aucune façade orange, menthe ou rose vif hors de la vieille ville.
+- [ ] **Lot 3. Le désert.** Matières (`M_HP_Montagne`, `M_HP_Sol` : sable, roche, terre craquelée), végétation sèche avec `feuillus.py` (buissons secs, agaves, yuccas, arbres morts), poussière au vent, clôtures, carcasses, route fendue. **Reçu de TG7** : dessous rougeâtre des montagnes au bout de la corniche. Fini si : une photo prise à la frontière montre les deux mondes.
 - [ ] **Lot 4. La lumière par zone.** Soleil cru, ombres nettes et air poussiéreux au désert ; ville plus froide ; ruelles et prison à fort contraste. Réglages `HotPoint.Lumiere.*` par zone, fondus sur 150 m. Jour, soir, nuit, pluie.
 - [ ] **Lot 5. Planques et cibles.** Planque du désert en tôle, bois et béton (règles de `T13-T15`) ; banque et galerie d'art en marbre, laiton et verre. Rejouer `Tools/commerces/verifier_passages.py`.
 - [ ] **Lot 6. Personnages.** Tenues : cuir, masques, tatouages, uniformes, détenu orange. Suite de `TP2`. **Arrêt : trois choix notés par le créateur avant la série.**
@@ -79,6 +79,16 @@ Chaque lot : photos avant et après aux mêmes vues, critique par un agent neuf,
 - **Vitesse** : les reflets de verre et la poussière coûtent ; mesurer dès le lot 1.
 - **Deux sessions dans le même dossier** : ne committer que ses fichiers ; compiler quand l'autre a fini.
 - **Trois voitures, armes ou enseignes trop proches de vraies marques** : tout reste inventé.
+
+## 7. Lot 0, résultats (28/12, RTX 4080, 3440 × 1440, éditeur en mode jeu)
+
+Skill appliqué : `ue-performance` (un relevé seul, un changement à la fois ; `controle_vitesse_partie.py`).
+
+- **Vitesse, cinq vues** (`Saved/Claude/TG4/da1lot0a`) : boulevard de jour 76, parc du bord de mer 83, cathédrale sous la pluie 70, boulevard de nuit 80, ruelle de nuit 82 images/s (p99 : 14 à 17 ms).
+- **Vraie partie** par la ligne de `Tools/Jouer.bat`, joueur d'essai : titre, lobby, ville à pied, voiture volée, conduite à 102 km/h, descente, fin de partie, bilan (`Tools/joueur/controle_partie_reelle.py`, `Saved/Claude/TJ1/partie_reelle`). **69 à 83 images/s**, une saccade d'au moins 0,125 s en roulant vite, cause pas cherchée. La fin a été atteinte en avançant l'horloge ; pas de braquage, pas de réseau.
+- **Piège** : WanGP (générateur de vidéos du créateur) calcule par à-coups ; pendant ce temps la même partie tombe à 43-52. Surveiller `nvidia-smi pmon` pendant toute la mesure.
+- **Chaussée** : la « distance à l'axe » était bien dans les sols depuis le 26/12. Unreal retourne la deuxième coordonnée à l'import (lu : −11 pour une demi-largeur de 12 m), donc la matière prenait toute rue pour un carrefour. Corrigé dans `sols_textures.py` (`w = 1.0 - Route.y`) et `M_HP_Sol` ; compilé sans erreur, **pas encore vu en jeu**. Aucun maillage touché. Retour : `Saved/Claude/DA1/M_HP_Sol_avant.uasset`.
+- **Reste de TG7** : renvoyé aux lots 2 et 3.
 
 ## 6. Attendu du créateur
 

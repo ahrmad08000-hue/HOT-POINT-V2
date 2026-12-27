@@ -19,6 +19,7 @@
 
 ## Lignes
 
+- **28/12, 0 h 30 (Claude) — DA1, LOT 0 PRESQUE FINI** (fiche `DA1-direction-2712.md` §7) : vitesse 70 à 83 images/s, vraie partie jouée du titre au bilan à 69-83 ; chute à 45 seulement quand WanGP calcule. Usure de la chaussée réparée (coordonnée retournée à l'import), **à voir en jeu dès que la carte graphique est libre**. Suite : lot 1, le carrefour témoin.
 - **27/12, nuit (Claude) — NOUVELLE DIRECTION ARTISTIQUE** (fiche `DA1-direction-2712.md`, `STYLE.md` §1) : semi-réaliste façon GTA, ville grise et vitrée contre désert ocre. Vingt points du créateur, décisions et neuf lots écrits ; **rien n'est commencé**. Il notera trois versions d'un carrefour témoin avant toute généralisation.
 - **27/12, 20 h à minuit (Claude) — VILLE CRÉDIBLE** (fiche `TG7-ville-credible.md`) : arbres refaits, 702 platanes d'avenue, étages nobles et corniches, anciens murs couverts, Arc sculpté, 846 boutiques d'un seul métier avec leur nom, carrefours tracés, pavés, nuit et pluie. Critique d'un agent neuf : 10,5/20 avant la deuxième passe, pas rejugé depuis. Essais 27 sur 27, chemins de la police refaits ; **vitesse finale à mesurer**.
 - **27/12, 22 h 39 (Codex) — [TC4 · Conduite et sensations de jeu](TC4-sensations.md)**. Plan enregistré à partir du HTML du créateur. Reprendre au lot 0 avec Pastille, Vrille, Verdict et Galet. Les 75 profils sont recensés. Aucun changement en jeu ni nouvel essai. Budget externe nul.

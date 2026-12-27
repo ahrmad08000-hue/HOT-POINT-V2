@@ -49,16 +49,14 @@ Un agent neuf a noté les dix vues de jour **10,5/20** en moyenne (boulevard et 
 
 ## Reste
 
-- **La chaussée ne reçoit pas sa « distance à l'axe »** : traces de roulement et caniveau écrits dans `sols_textures.py`, invisibles en jeu, car les sols de la carte n'ont pas ces coordonnées. À faire : les donner aux maillages `SM_VN_Sol_*` sans bouger la hauteur du sol, puis TM4.Ville et T0815.Routes.
-- Pelouse encore en touffes, brins trop clairs (`MI_HP_Herbe`). Muret et mer de la corniche peu finis. Toits à pignons nus vus de la place du centre.
-- Le faubourg du port (`VN_Fac_Faubourg`) n'a pas reçu les étages nobles : il n'est pas chargé avec la carte dans l'éditeur.
-- Montagnes lointaines : un dessous rougeâtre au bout de la corniche, non identifié.
+- **Corrigé le 28/12, à voir en jeu (`DA1` §7) :** la chaussée ne recevait pas sa « distance à l'axe » : traces de roulement et caniveau écrits dans `sols_textures.py`, invisibles en jeu, car les sols de la carte n'ont pas ces coordonnées. À faire : les donner aux maillages `SM_VN_Sol_*` sans bouger la hauteur du sol, puis TM4.Ville et T0815.Routes.
+- Tout le reste est renvoyé aux lots de `DA1` (28/12), car ces surfaces y changent de matière de toute façon : pelouse en touffes (`MI_HP_Herbe`), muret et mer de la corniche, toits à pignons nus, faubourg du port (`VN_Fac_Faubourg`, pas chargé avec la carte dans l'éditeur) → **lot 2** ; dessous rougeâtre des montagnes au bout de la corniche → **lot 3**.
 
 ## Contrôles du 27/12 au soir
 
 - **Essais sans image : 27 verts sur 27** (TG1F.Donnees, TG4, TG5, TJ8, TM3.Casse, TM3.Ciel, T06a, T0815, TM4.Ville, TM4.Voies, TM4.Simulation).
 - **Chemins de la police recalculés et enregistrés** : 926 points sur la grille de contrôle (934 et 943 lors de relevés précédents), mêmes morceaux à part qu'avant, aucun nouveau. 3 départs sur 3 sur les chemins, 2 reliés à `Depart_3`.
-- **Vitesse finale : NON MESURÉE.** La mesure `tg7fin2341` (32 à 37 images/s) est **nulle** : un autre jeu du créateur occupait la carte graphique (99 %). Dernière mesure valable, avant les lumières de vitrines, l'Arc et l'herbe dense : 69 à 83 images/s. À refaire en premier (lot 0 de `DA1`), aucun jeu ouvert : `python -I -B Saved/Claude/TG7/mesure_finale.py <nom>` (jour, pluie, nuit).
+- **Vitesse finale, mesurée le 28/12 : 70 à 83 images/s** ; vraie partie 69 à 83 (`DA1` §7). Avant cela : La mesure `tg7fin2341` (32 à 37 images/s) est **nulle** : un autre jeu du créateur occupait la carte graphique (99 %). Dernière mesure valable, avant les lumières de vitrines, l'Arc et l'herbe dense : 69 à 83 images/s. À refaire en premier (lot 0 de `DA1`), aucun jeu ouvert : `python -I -B Saved/Claude/TG7/mesure_finale.py <nom>` (jour, pluie, nuit).
 - **Faute à ne pas refaire** : trois Unreal avec image (deux éditeurs, une mesure) ont tourné entre 23 h 33 et 23 h 45 pendant que le créateur jouait. Avant tout Unreal avec image, regarder si **n'importe quel** jeu tourne, pas seulement Unreal : `nvidia-smi` (occupation de la carte et liste des programmes).
 - **Pas vérifié** : partie réelle avec `Tools\Jouer.bat`, réseau, jeu empaqueté, autre carte graphique, orage, brouillard, aube, intérieurs, personnages ; pas de deuxième note par un agent neuf.
 
