@@ -85,7 +85,7 @@ if (Traces > 0.5)
         fis = (1.0 - smoothstep(trait, trait + 0.002 + px, ecart)) * step(0.0003, trait) * saturate(0.006 / px) * vieux;
     }
     c *= lerp(1.0, 0.66, fis);
-    float w = Route.y, d = abs(Route.x);
+    float w = 1.0 - Route.y, d = abs(Route.x);          // Unreal retourne la 2e coordonnee a l'import (1 - v) : lu dans SM_VN_Sol_11 le 28/12
     if (w <= 1.0) { float gomme = smoothstep(0.42, 0.74, B.n(m / 3.1 + 29.0) * 0.6 + B.n(m / 8.7 + 51.0) * 0.4); poliRoue = 0.55 * gomme; c *= lerp(1.0, 0.80, gomme); }
     if (w > 1.0)
     {
@@ -95,10 +95,11 @@ if (Traces > 0.5)
         float x = abs(frac(dv / voie) - 0.5) * voie;                                                    // distance au milieu de la voie
         float force = lerp(0.35, 1.0, B.n(m / 19.0 + 9.0)) * step(milieu, d);
         poliRoue = (1.0 - smoothstep(0.16, 0.50, abs(x - 0.80 + 0.10*(moyen - 0.5)))) * force;
-        c *= lerp(1.0, 0.68, poliRoue);
-        c *= lerp(1.0, 0.80, (1.0 - smoothstep(0.05, 0.42, x)) * force * smoothstep(0.35, 0.75, petit)); // huile au milieu
+        c *= lerp(1.0, 0.85, poliRoue);                                                                // 28/12 : 0,68 faisait de grandes trainees floues
+        c *= lerp(1.0, 0.90, (1.0 - smoothstep(0.05, 0.42, x)) * force * smoothstep(0.35, 0.75, petit)); // huile au milieu
         // le joint de pose de l'enrobe, au bord de chaque voie : un filet de bitume, interrompu, qui ondule de 3 cm
-        float jv = abs(abs(frac(dv / voie + 0.5) - 0.5) * voie - 0.16 + 0.05*(petit - 0.5));
+        float ds = Route.x < 0.0 ? -dv : dv;                                                            // un seul trait par bord de voie (deux : l'air d'un derapage)
+        float jv = abs((frac(ds / voie + 0.5) - 0.5) * voie - 0.16 + 0.05*(petit - 0.5));
         float joint = (1.0 - smoothstep(0.006, 0.014 + px, jv)) * saturate(0.02 / px) * smoothstep(0.42, 0.58, B.n(m / 5.3 + 63.0)) * step(milieu + 1.0, d) * step(d, w - 1.0);
         c *= lerp(1.0, 0.62, joint);
         float bord = w - d + 0.35*(petit - 0.5);

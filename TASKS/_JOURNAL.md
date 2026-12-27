@@ -7,7 +7,7 @@
 1. **À retravailler d'abord** : le coup vu par ses yeux (le bras cache la moitié de l'écran, le spray a le geste de la batte) ; l'or de la banque, caché derrière la table ; une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
 2. Ligne 3 : T39 (mods d'armes), T40, T41, T42, T45, T55, T56. 38 objets en jeu sur 212.
 3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
-4. **Graphismes : nouvelle direction du créateur (27/12)**, plan prêt à lancer : `DA1-direction-2712.md` (lot 0, puis lot 1). Pylône et château d'eau : `TG2`.
+4. **Graphismes : nouvelle direction du créateur (27/12)**, `DA1-direction-2712.md` : lot 0 fini, **reprendre au lot 1**. Pylône et château d'eau : `TG2`.
 
 ## Attendu du créateur
 
@@ -19,7 +19,7 @@
 
 ## Lignes
 
-- **28/12, 0 h 30 (Claude) — DA1, LOT 0 PRESQUE FINI** (fiche `DA1-direction-2712.md` §7) : vitesse 70 à 83 images/s, vraie partie jouée du titre au bilan à 69-83 ; chute à 45 seulement quand WanGP calcule. Usure de la chaussée réparée (coordonnée retournée à l'import), **à voir en jeu dès que la carte graphique est libre**. Suite : lot 1, le carrefour témoin.
+- **28/12, 0 h 30 (Claude) — DA1, LOT 0 FINI ; PC ÉTEINT À LA DEMANDE DU CRÉATEUR** (fiche `DA1-direction-2712.md` §7) : vitesse 70 à 83 images/s, vraie partie jouée du titre au bilan à 69-83 ; chute à 45 seulement quand WanGP calcule. Usure de la chaussée réparée (coordonnée retournée à l'import), vue en jeu. **Reprendre** : lot 1, le carrefour témoin en trois versions (pas commencé) ; y remesurer le boulevard (65 images/s au dernier relevé, 74 à 76 avant).
 - **27/12, nuit (Claude) — NOUVELLE DIRECTION ARTISTIQUE** (fiche `DA1-direction-2712.md`, `STYLE.md` §1) : semi-réaliste façon GTA, ville grise et vitrée contre désert ocre. Vingt points du créateur, décisions et neuf lots écrits ; **rien n'est commencé**. Il notera trois versions d'un carrefour témoin avant toute généralisation.
 - **27/12, 20 h à minuit (Claude) — VILLE CRÉDIBLE** (fiche `TG7-ville-credible.md`) : arbres refaits, 702 platanes d'avenue, étages nobles et corniches, anciens murs couverts, Arc sculpté, 846 boutiques d'un seul métier avec leur nom, carrefours tracés, pavés, nuit et pluie. Critique d'un agent neuf : 10,5/20 avant la deuxième passe, pas rejugé depuis. Essais 27 sur 27, chemins de la police refaits ; **vitesse finale à mesurer**.
 - **27/12, 22 h 39 (Codex) — [TC4 · Conduite et sensations de jeu](TC4-sensations.md)**. Plan enregistré à partir du HTML du créateur. Reprendre au lot 0 avec Pastille, Vrille, Verdict et Galet. Les 75 profils sont recensés. Aucun changement en jeu ni nouvel essai. Budget externe nul.

@@ -49,7 +49,7 @@ Un agent neuf a noté les dix vues de jour **10,5/20** en moyenne (boulevard et 
 
 ## Reste
 
-- **Corrigé le 28/12, à voir en jeu (`DA1` §7) :** la chaussée ne recevait pas sa « distance à l'axe » : traces de roulement et caniveau écrits dans `sols_textures.py`, invisibles en jeu, car les sols de la carte n'ont pas ces coordonnées. À faire : les donner aux maillages `SM_VN_Sol_*` sans bouger la hauteur du sol, puis TM4.Ville et T0815.Routes.
+- **Corrigé et vu en jeu le 28/12 (`DA1` §7) :** la chaussée ne recevait pas sa « distance à l'axe » : traces de roulement et caniveau écrits dans `sols_textures.py`, invisibles en jeu, car les sols de la carte n'ont pas ces coordonnées. À faire : les donner aux maillages `SM_VN_Sol_*` sans bouger la hauteur du sol, puis TM4.Ville et T0815.Routes.
 - Tout le reste est renvoyé aux lots de `DA1` (28/12), car ces surfaces y changent de matière de toute façon : pelouse en touffes (`MI_HP_Herbe`), muret et mer de la corniche, toits à pignons nus, faubourg du port (`VN_Fac_Faubourg`, pas chargé avec la carte dans l'éditeur) → **lot 2** ; dessous rougeâtre des montagnes au bout de la corniche → **lot 3**.
 
 ## Contrôles du 27/12 au soir
