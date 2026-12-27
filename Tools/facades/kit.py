@@ -389,10 +389,10 @@ def garde_corps_fer(p, xa, xb, z0, z1, y):
     p.boite(xa, y - 0.03, z1 - 0.045, xb, y + 0.02, z1, FER, **k)
     p.boite(xa, y - 0.015, z1 - 0.20, xb, y + 0.01, z1 - 0.175, FER, **k)
     p.boite(xa, y - 0.015, z0, xb, y + 0.01, z0 + 0.03, FER, **k)
-    n = int(round((xb - xa) / 0.105))
+    n = int(round((xb - xa) / 0.135))                        # 27/12 : barreaux de 16 mm tous les 10 cm : ils scintillaient à 60 m (film image par image)
     for i in range(n + 1):
         x = xa + (xb - xa) * i / n
-        p.boite(x - 0.008, y - 0.010, z0, x + 0.008, y + 0.006, z1 - 0.18, FER, **k)
+        p.boite(x - 0.0125, y - 0.012, z0, x + 0.0125, y + 0.010, z1 - 0.18, FER, **k)
         if i < n:
             p.cylindre((x + (xb - xa) / n / 2, y - 0.002, z1 - 0.11), 0.045, 0.016, FER, axe="y", n=10, rug=0.42, metal=0.3, ao=False)
 
@@ -535,6 +535,41 @@ def rdc_plein():
     p.mur(0, 0, W, 4.07, c=JOINT, teinte=0)
     bossage(p)
     p.boite(0, -0.10, 0, W, 0.03, 0.55, SOCLE, rug=0.8, ch=0.035, axes="x")
+    return p
+
+
+def rdc_fenetre():
+    """TG7 (27/12) : rez-de-chaussée de pierre à fenêtre haute et barreaux (angles et retours d'immeubles : on n'y entre pas, on n'y voit pas)."""
+    p = Piece("RDC_Fenetre")
+    xa, xb, za, zb = 0.90, 2.10, 1.35, 3.35
+    rdc_haut(p)
+    p.mur(0, 0, W, 4.07, trous=[(xa, za, xb, zb)], c=JOINT, teinte=0)
+    n, h = 7, (4.07 - 0.55) / 7                              # mêmes assises que `bossage`, interrompues par la baie
+    for k in range(n):
+        z0, z1 = 0.55 + k * h, 0.55 + (k + 1) * h
+        xs = [0.0, 1.5, W] if k % 2 == 0 else [0.0, 0.75, 2.25, W]
+        for x0, x1 in zip(xs, xs[1:]):
+            morceaux = [(x0, x1)]
+            if z1 > za - 0.10 and z0 < zb + 0.30:
+                morceaux = [(x0, min(x1, xa - 0.18)), (max(x0, xb + 0.18), x1)]
+            for ma, mb in morceaux:
+                if mb - ma > 0.12:
+                    p.boite(ma + 0.012, -0.06, z0 + 0.012, mb - 0.012, 0.03, z1 - 0.012, PIERRE, rug=0.8, ch=0.03)
+    p.boite(0, -0.10, 0, W, 0.03, 0.55, SOCLE, rug=0.8, ch=0.035, axes="x")
+    tableaux(p, xa, za, xb, zb, T)
+    menuiserie(p, xa, za, xb, zb, T - 0.03, traverse=za + (zb - za) * 0.68, store_int=True)
+    k = dict(rug=0.7, ch=0.03)
+    p.boite(xa - 0.18, -0.09, za, xa, 0.03, zb, BLANC, **k)
+    p.boite(xb, -0.09, za, xb + 0.18, 0.03, zb, BLANC, **k)
+    p.boite(xa - 0.24, -0.12, zb, xb + 0.24, 0.03, zb + 0.28, BLANC, **k)
+    p.boite(1.40, -0.16, zb - 0.03, 1.60, 0.0, zb + 0.31, BLANC, rug=0.7, ch=0.025, effile=(0.72, 1.0))
+    p.boite(xa - 0.24, -0.20, za - 0.14, xb + 0.24, T, za, BLANC, rug=0.7, ch=0.035)
+    g = dict(rug=0.42, metal=0.3, ch=0, ao=False)
+    for i in range(9):
+        x = xa + (xb - xa) * (i + 0.5) / 9
+        p.boite(x - 0.0125, -0.047, za, x + 0.0125, -0.025, zb, FER, **g)
+    for z in (za + 0.12, (za + zb) / 2, zb - 0.12):
+        p.boite(xa - 0.02, -0.050, z - 0.012, xb + 0.02, -0.022, z + 0.012, FER, **g)
     return p
 
 
@@ -884,7 +919,7 @@ PIECES = [
     lambda: etage_fenetre("Etage_Fenetre", False), lambda: etage_fenetre("Etage_Fenetre_Volets", True), etage_plein,
     lambda: etage_noble("Etage_Noble", False), lambda: etage_noble("Etage_Noble_Volets", True),
     lambda: etage_attique("Etage_Attique", False), lambda: etage_attique("Etage_Attique_Volets", True),
-    rdc_vitrine, rdc_porte_commerce, rdc_plein, rdc_porte, rdc_pilastre, rdc_coque, porte_vitree, porte_bois,
+    rdc_vitrine, rdc_porte_commerce, rdc_plein, rdc_fenetre, rdc_porte, rdc_pilastre, rdc_coque, porte_vitree, porte_bois,
     comptoir, rayonnage, angle_rdc, angle_etage, bandeau, bandeau_angle, couronnement, couronnement_angle,
     toit_dalle, toit_edicule, toit_clim, toit_souche, store,
     lambda: escalier("Escalier_RDC", HR), lambda: escalier("Escalier_Etage", HE), escalier_toit,
@@ -1004,8 +1039,9 @@ def construire():
     objets, infos = {}, {}
     import kit_familles as KF                                # immeuble moderne, barre de cité, entrepôt
     import kit_rue as KR                                     # la ville des 8 images : pierre à blocs, rue en pente
+    import arc as AR
     import enseignes as EN                                   # TG7 : enseignes de métier
-    for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]) + EN.pieces(sys.modules[__name__]):
+    for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]) + EN.pieces(sys.modules[__name__]) + AR.pieces(sys.modules[__name__]):
         t = time.time()
         p = fabrique()
         if SEULES and p.nom not in SEULES:                   # TG1 : FAC_SEULES="Lierre,Borne" : seulement ces pièces

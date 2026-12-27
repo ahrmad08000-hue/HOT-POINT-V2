@@ -36,7 +36,7 @@ float strate = 0.5 + 0.5*sin(p.z*0.85 + 5.0*moyen + 2.0*grand);
 float3 pierre = lerp(float3(0.125, 0.118, 0.108), float3(0.300, 0.282, 0.255), saturate(0.45*strate + 0.55*fin)) * lerp(0.70, 1.10, saturate(h0 / 34.0));
 float3 c = lerp(sol, pierre, roche);
 float lv = dot(Teinte.rgb, float3(0.30, 0.59, 0.11));
-float garde = max(smoothstep(0.55, 0.80, lv), 1.0 - smoothstep(3.0, 14.0, p.z));
+float garde = max(smoothstep(0.55, 0.80, lv), (1.0 - smoothstep(3.0, 14.0, p.z)) * smoothstep(0.22, 0.38, lv));
 c = lerp(lerp(c, Teinte.rgb * 0.55, 0.30), Teinte.rgb, garde);
 Normale = normalize(lerp(n, n0, garde));
 return c;

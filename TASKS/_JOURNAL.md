@@ -7,17 +7,20 @@
 1. **À retravailler d'abord** : le coup vu par ses yeux (le bras cache la moitié de l'écran, le spray a le geste de la batte) ; l'or de la banque, caché derrière la table ; une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
 2. Ligne 3 : T39 (mods d'armes), T40, T41, T42, T45, T55, T56. 38 objets en jeu sur 212.
 3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
-4. Graphismes restants : grands carrefours, façades plates, pylône et château d'eau (`TG6`, `TG2`).
+4. **Graphismes : nouvelle direction du créateur (27/12)**, plan prêt à lancer : `DA1-direction-2712.md` (lot 0, puis lot 1). Pylône et château d'eau : `TG2`.
 
 ## Attendu du créateur
 
 - **Économie** : une dizaine de vraies parties avec son profil neuf (remis à zéro à sa demande le 27/12), puis `python -I -B Tools/economie/simuler.py --mesure` pour régler les gains.
+- **Direction du 27/12** : rien pour démarrer ; une note par version au lot 1 de `DA1`.
 - **Notes sur 20** : boulevard, banque, herbe, lumière, menus, Porte 1.
 - **Modèles 3D** : batte, matraque, machette, hache, poing américain, taser, spray, bâton électrique ; bruit du taser.
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
 
+- **27/12, nuit (Claude) — NOUVELLE DIRECTION ARTISTIQUE** (fiche `DA1-direction-2712.md`, `STYLE.md` §1) : semi-réaliste façon GTA, ville grise et vitrée contre désert ocre. Vingt points du créateur, décisions et neuf lots écrits ; **rien n'est commencé**. Il notera trois versions d'un carrefour témoin avant toute généralisation.
+- **27/12, 20 h à minuit (Claude) — VILLE CRÉDIBLE** (fiche `TG7-ville-credible.md`) : arbres refaits, 702 platanes d'avenue, étages nobles et corniches, anciens murs couverts, Arc sculpté, 846 boutiques d'un seul métier avec leur nom, carrefours tracés, pavés, nuit et pluie. Critique d'un agent neuf : 10,5/20 avant la deuxième passe, pas rejugé depuis. Essais 27 sur 27, chemins de la police refaits ; **vitesse finale à mesurer**.
 - **27/12, 22 h 39 (Codex) — [TC4 · Conduite et sensations de jeu](TC4-sensations.md)**. Plan enregistré à partir du HTML du créateur. Reprendre au lot 0 avec Pastille, Vrille, Verdict et Galet. Les 75 profils sont recensés. Aucun changement en jeu ni nouvel essai. Budget externe nul.
 - **27/12, 20 h (Claude) — POLICE SUR L'HERBE, SEMER, VITRES, VOITURES, LUMIÈRES** (fiche `POURSUITE-2712.md`), demande du créateur : la police quitte la rue et vient sur l'herbe (vue en ville : arrêté au milieu d'un parc et dans la forêt) ; aux paliers 3 et 4, elle n'est prévenue que si un passant voit le voleur ; on tire à travers les vitres, occupants des voitures touchables ; voitures de rue 8 % plus grandes, 95 % volables (E crocheter, Maj + E casser, E sortir un conducteur) ; 1 177 vitrines noires rallumées, fenêtres de nuit qui ne sont plus blanches. 210 essais verts. **Attend** : la note du créateur en jouant.
 - **27/12, 19 h 45 (Claude) — ÉCONOMIE COMPLÈTE** (fiche `T102-economie.md`) : receleur à moitié prix, gros lots, papiers, livraison, assurance, casse et revente des voitures, frais retirés du gain, policier enfin payé, armes plus prêtées. Simulation d'environ un million de parties : objectifs tenus ; première voiture en 5 parties, la dernière vers 220 à 240 pour un joueur moyen. Essais de l'argent verts, réseau compris. Écrans du salon regardés. **Pas vérifié** : gains réels, partie complète. **Trouvé** : les photos et contrôles automatiques écrivaient dans le profil du créateur (d'où son argent d'essai ; je l'ai encore réécrit ce soir) : corrigé, copies dans `HorsProjet\profil_2712` (fiche, §8) ; `T08a.Tables` et `T08a.DeplacementsReseau` sont rouges depuis `6021a5a92`.

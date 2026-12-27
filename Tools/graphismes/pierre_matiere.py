@@ -9,7 +9,7 @@ M, E = unreal.MaterialEditingLibrary, unreal.EditorAssetLibrary
 CHEMIN, PIERRE = "/Game/VilleNeuve/Facades/M_FAC_Stylise", "/Game/HotPoint/Style/Sols/T_HP_Sol_Pierre_C"
 CODE = r"""
 // surfaces mates : enduit et pierre ; pavés (zone 0,03 dans UV1) : grain plus léger
-float m = saturate((Rug - 0.70) * 10.0);
+float m = saturate((Rug - 0.70) * 10.0) * ((Zone > 0.9 || (Rug > 0.835 && Rug < 0.865)) ? 0.0 : 1.0);     // TG7 : la toile des stores n'est pas de la pierre
 m = max(m * 0.62, (Zone > 0.015 && Zone < 0.06) ? 0.75 : 0.0);
 float3 a = Texture2DSample(Tex, TexSampler, UV / 2.4).rgb;
 float b = dot(Texture2DSample(Tex, TexSampler, UV / 11.0 + 0.37).rgb, 0.333);

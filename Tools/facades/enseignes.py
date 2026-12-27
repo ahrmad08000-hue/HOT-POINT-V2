@@ -5,6 +5,10 @@ import math
 
 from mathutils import Matrix
 
+# un métier par boutique (l'étalage dit lequel) ; noms inventés ; ordre : café, livres, fleurs, disques, céramique, pâtisserie
+NOMS = (("CAFÉ DU COURS", "LE PETIT ZINC", "TORRÉFACTION", "CAFÉ DES HALLES"), ("LES PAGES", "LIBRAIRIE DU PORT", "L'ENCRE BLEUE", "LE MARQUE-PAGE"),
+        ("PIVOINE", "FLEURS DU MIDI", "LE MIMOSA", "LA SERRE"), ("SILLON", "33 TOURS", "LA FACE B", "LE DIAMANT"),
+        ("ARGILE", "TERRE ET FEU", "LE TOUR DE POTIER", "FAÏENCES"), ("SUCRE D'OR", "MAISON AMANDINE", "LA BRIOCHE", "DOUCEURS DU SUD"))
 Y, Z = -1.02, 3.58            # centre de la plaque
 
 
@@ -90,4 +94,10 @@ def pieces(K):
                 rond(p, 0.042, x - 0.002, H("#B02A35"), z=Z + 0.225, n=14, rug=0.3)
             return p
         return f
-    return [fabrique(k) for k in range(6)]
+    def nom(t, v):
+        def f():
+            p = K.Piece(f"Nom_{t}{v}")
+            p.texte(NOMS[t][v], 0.40 if len(NOMS[t][v]) < 12 else 0.34, H("#26303C"), 0.02)
+            return p
+        return f
+    return [fabrique(k) for k in range(6)] + [nom(t, v) for t in range(6) for v in range(4)]

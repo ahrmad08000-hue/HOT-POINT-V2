@@ -172,6 +172,9 @@ protected:
 		int32 Index;
 		FVector Tete;
 		bool bModerne;
+		/** Une vitrine ou la lanterne d'une porte (27/12) : lumière plus courte, tournée vers le trottoir */
+		bool bDevanture = false;
+		FVector Vers = FVector::DownVector;
 	};
 	TArray<FLanterne> Lanternes;
 	TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Halos;

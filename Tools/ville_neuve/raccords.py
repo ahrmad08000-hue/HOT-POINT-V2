@@ -54,7 +54,7 @@ def main():
     kit = []
     for nom, _, _, _, liste in obj:
         n = nom[7:]
-        if not n.startswith(("Etage_", "RDC_V", "RDC_P", "Pierre_", "Mur_Uni")) or n in ("RDC_Pilastre",):
+        if not n.startswith(("Etage_", "RDC_V", "RDC_P", "RDC_F", "Pierre_", "Mur_Uni")) or n in ("RDC_Pilastre",):
             continue
         for x, y, z, lacet, sx, sy, sz in liste:
             a, L = math.radians(lacet), (1.0 if n == "Mur_Uni" else 3.0) * sx
@@ -164,26 +164,51 @@ def main():
                     d, chez = t - (t1 - t0) / nb / 2, qui
                 elif not ok and d is not None:
                     fin = min(t1, t - (t1 - t0) / nb / 2)
-                    if fin - d >= 1.0 and coups >= 2:
+                    if fin - d >= 0.7 and coups >= 2:
                         z0 = float(chez["z_m"])
+                        reel = max(z[1] for e in morceaux for z in tous.get(next((k for k in tous if k[:4] == e[3]), None), [(0, 0, 0)]))
+                        niv = min(int(chez["niveaux"]) - 1, int((reel - z0 - RDC + 0.9) // ET))      # le mur bâti est parfois plus bas que la table
+                        if niv < 1:
+                            d = None
+                            continue
                         segs.append(dict(nom=chez["Name"], g=(x_[0] * d + n[0] * off, x_[1] * d + n[1] * off), x=x_, n=n, L=fin - d, z=z0,
-                                         etages=int(chez["niveaux"]) - 1, haut=z0 + RDC + ET * (int(chez["niveaux"]) - 1), coups=coups))
+                                         etages=niv, haut=z0 + RDC + ET * niv, coups=coups))
                     d = None
     print("murs vus des rues :", len(touches), "; à couvrir :", len(segs), round(sum(s["L"] for s in segs)), "m")
     # sur la chaussée ou devant un lieu : on n'avance pas
-    garde = []
+    garde, boutiques = [], [e for e in kit if e[3].startswith(("RDC_V", "RDC_Porte", "Pierre_"))]
+    segs.sort(key=lambda s: -s["L"])
+    fiches = {r["Name"]: r for r in table}
     for s in segs:
+        if axe and FK.RC.borde(fiches[s["nom"]], axe):        # la rue modèle a ses propres maisons, sur la pente
+            compte["rue modèle"] += 1
+            continue
         c = (s["g"][0] + s["x"][0] * s["L"] / 2 + s["n"][0] * DEC, s["g"][1] + s["x"][1] * s["L"] / 2 + s["n"][1] * DEC)
-        if any(math.dist(c, l) < 7.0 for l in lieux):
-            compte["lieu"] += 1
-        elif any(_seg(c, a, b) < demi + 0.7 for a, b, demi in axes):
-            compte["chaussee"] += 1
-        else:
-            garde.append(s)
+        s["dec"] = DEC
+        # dans une ruelle ou près d'un lieu de jeu : au ras de l'ancien mur (36 cm : juste de quoi cacher ses fenêtres peintes)
+        if any(math.dist(c, l) < 7.0 for l in lieux) or any(_seg(c, a, b) < demi + 0.7 for a, b, demi in axes):
+            s["dec"] = 0.36
+            c = (c[0] - s["n"][0] * (DEC - 0.36), c[1] - s["n"][1] * (DEC - 0.36))
+            compte["au ras"] += 1
+            if any(math.dist(c, l) < 2.5 for l in lieux) or any(_seg(c, a, b) < demi + 0.1 for a, b, demi in axes):
+                compte["laissé"] += 1
+                continue
+        mi = (s["g"][0] + s["x"][0] * s["L"] / 2, s["g"][1] + s["x"][1] * s["L"] / 2)
+        # jamais devant une vraie devanture du kit, ni deux fois le même mur (l'ancien plan en a parfois deux à 30 cm l'un de l'autre)
+        points = [(s["g"][0] + s["x"][0] * s["L"] * u + s["n"][0] * s["dec"], s["g"][1] + s["x"][1] * s["L"] * u + s["n"][1] * s["dec"]) for u in (0.08, 0.35, 0.65, 0.92)]
+        if any(e[1] <= s["z"] + 1.5 <= e[2] and any(croise(q, (-s["n"][0], -s["n"][1]), e[0], 3.4) is not None for q in points) for e in boutiques
+               if math.dist(e[0][:2], mi) < s["L"] + 9):
+            compte["devant une boutique"] += 1
+            continue
+        if any(abs(o_["n"][0] * s["n"][0] + o_["n"][1] * s["n"][1] - 1) < 0.02 and abs((mi[0] - o_["g"][0]) * s["n"][0] + (mi[1] - o_["g"][1]) * s["n"][1]) < 1.3
+               and -0.2 < (mi[0] - o_["g"][0]) * o_["x"][0] + (mi[1] - o_["g"][1]) * o_["x"][1] < o_["L"] + 0.2 for o_ in garde):
+            compte["double"] += 1
+            continue
+        garde.append(s)
     # les bouts se rejoignent dans le plan des façades : on prolonge ou raccourcit jusqu'au plan voisin
     plans = [((e[0][0], e[0][1]), (e[0][2], e[0][3])) for e in kit]
     for s in garde:
-        o = (s["g"][0] + s["n"][0] * DEC, s["g"][1] + s["n"][1] * DEC)
+        o = (s["g"][0] + s["n"][0] * s["dec"], s["g"][1] + s["n"][1] * s["dec"])
         s["plan"] = (o, (o[0] + s["x"][0] * s["L"], o[1] + s["x"][1] * s["L"]))
     plans += [s["plan"] for s in garde]
     for s in garde:
@@ -225,19 +250,40 @@ def main():
         fen = ex * 3.0 >= 1.75
         for i in range(nb):
             t = i * L / nb
-            poser("RDC_Plein", t, s["z"], (ex, 1, 1))
+            poser("RDC_Fenetre" if fen and (nb == 1 or i % 2 == (nb % 2 == 0)) else "RDC_Plein", t, s["z"], (ex, 1, 1))
             poser("Bandeau", t, s["z"] + RDC, (ex, 1, 1))
             poser("Couronnement", t, s["haut"], (ex, 1, 1))
             for e in range(s["etages"]):
                 nom = "Etage_Plein" if not fen else "Etage_Noble" if e == 0 and s["etages"] >= 2 else "Etage_Attique" if e == s["etages"] - 1 and s["etages"] >= 3 else "Etage_Fenetre"
                 poser(nom, t, s["z"] + RDC + ET * e, (ex, 1, 1))
-        poser("Toit_Dalle", 0.0, s["haut"] + 0.30, (L, DEC + 0.4, 1))
+        # rue en pente : un soubassement descend jusqu'au trottoir, sinon la façade flotte
+        bas = min(ville.relief.hauteur((o[0] + s["x"][0] * L * u, o[1] + s["x"][1] * L * u)) for u in (0.0, 0.5, 1.0)) - 0.12
+        if bas < s["z"] - 0.42:
+            poser("Mur_Uni", 0.0, bas, (L, 1, s["z"] - bas + 0.02), recul=0.02)
+            compte["soubassements"] += 1
+        poser("Toit_Dalle", 0.0, s["haut"] + 0.30, (L, s["dec"] + 0.4, 1))
         for t, sens in ((0.0, 0), (L, 1)):                        # retour plein à un bout qui ne touche aucun voisin : jamais de jour derrière
             if ("b%d" % sens) not in s:
                 q = (o[0] + s["x"][0] * t, o[1] + s["x"][1] * t)
                 la = math.degrees(math.atan2(-s["n"][1], -s["n"][0])) if sens else math.degrees(math.atan2(s["n"][1], s["n"][0]))
-                g = q if sens else (q[0] - s["n"][0] * DEC, q[1] - s["n"][1] * DEC)
-                poses["Mur_Uni"].append([round(v, 4) for v in (g[0] * 100, g[1] * 100, s["z"] * 100, la, DEC, 1, s["haut"] + 0.3 - s["z"], *FK.lineaire(mur), *FK.lineaire(accent), sal, 0.5)])
+                g = q if sens else (q[0] - s["n"][0] * s["dec"], q[1] - s["n"][1] * s["dec"])
+                ch = [round(v, 6) for v in (*FK.lineaire(mur), *FK.lineaire(accent), sal, 0.5)]
+
+                def libre(piece, p, z, lac, e=(1.0, 1.0, 1.0)):
+                    poses[piece].append([round(v, 4) for v in (p[0] * 100, p[1] * 100, z * 100, lac, *e)] + ch)
+                # le côté : de vrais étages pleins, resserrés (un seul mur étiré sur 15 m avait l'air d'une planche), et la chaîne d'angle
+                k_ = s["dec"] / 3.0
+                libre("RDC_Plein", g, s["z"], la, (k_, 1, 1))
+                libre("Couronnement", g, s["haut"], la, (k_, 1, 1))
+                for e in range(s["etages"]):
+                    libre("Etage_Plein", g, s["z"] + RDC + ET * e, la, (k_, 1, 1))
+                if s["dec"] > 0.5:
+                    lac = la if sens else lacet
+                    libre("Angle_RDC", q, s["z"], lac)
+                    libre("Bandeau_Angle", q, s["z"] + RDC, lac)
+                    libre("Couronnement_Angle", q, s["haut"], lac)
+                    for e in range(s["etages"]):
+                        libre("Angle_Etage", q, s["z"] + RDC + ET * e, lac)
         compte["poses"] += 1
         compte["metres"] += round(L)
     print(dict(compte), {k: len(v) for k, v in poses.items()})

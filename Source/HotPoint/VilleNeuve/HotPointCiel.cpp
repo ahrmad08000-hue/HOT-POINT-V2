@@ -342,8 +342,8 @@ TArray<FHotPointMeteo> AHotPointCiel::MeteosParDefaut()
 	return {
 		Une(TEXT("SOLEIL"), 5.f, -0.15f, 1.0f, 0.0026f, 1.0f, 1.0f, 0.f, 0.f, 0.f, 4.f, 10.f, 0.f, 0.f),   // moins laiteux (juges du 06/11)
 		Une(TEXT("NUAGEUX"), 3.f, 0.35f, 1.2f, 0.008f, 0.5f, 0.75f, 0.f, 0.f, 0.f, 2.f, 5.f, -0.5f, 0.55f),
-		Une(TEXT("PLUIE"), 2.f, 0.6f, 1.5f, 0.018f, 0.22f, 0.5f, 0.7f, 1.f, 0.f, 1.5f, 4.f, -1.1f, 0.9f),
-		Une(TEXT("ORAGE"), 1.f, 0.8f, 1.8f, 0.025f, 0.12f, 0.35f, 1.f, 1.f, 1.f, 1.f, 2.5f, -1.7f, 1.f),
+		Une(TEXT("PLUIE"), 2.f, 0.6f, 1.5f, 0.018f, 0.05f, 0.62f, 0.7f, 1.f, 0.f, 1.5f, 4.f, -1.1f, 0.9f),
+		Une(TEXT("ORAGE"), 1.f, 0.8f, 1.8f, 0.025f, 0.03f, 0.42f, 1.f, 1.f, 1.f, 1.f, 2.5f, -1.7f, 1.f),
 		Une(TEXT("BROUILLARD"), 1.f, 0.25f, 1.0f, 0.09f, 0.4f, 0.7f, 0.f, 0.3f, 0.f, 1.f, 3.f, -0.3f, 0.6f),
 	};
 }
@@ -1010,7 +1010,8 @@ namespace HotPointFacades
 	{
 		static constexpr int32 NbEnseignes = 6;
 		TArray<FTransform> Fleurs, Lampes, Lierre, Chassis, Bois, Email, Enseignes[NbEnseignes];
-		TArray<TPair<FTransform, int32>> Noms;
+		TArray<FTransform> Commerces, Noms[NbEnseignes * 4];
+		TArray<TPair<FVector, int32>> Etals;
 		TArray<FTransform> Vitrines, Sols;		// Sols : pièces où l'on entre (sol du kit), pas de faux étalage devant
 		FBox BoiteSol = FBox(ForceInit);
 
@@ -1078,44 +1079,54 @@ namespace HotPointFacades
 					Lampes.Add(Pose(39, 0, 283));
 					continue;
 				}
-				// Noms de résidences sur les bandeaux existants, sans simuler une entrée jouable.
-				const bool bQuais = P.Y > -25000;
-				if (bQuais || (P.X > -33000 && P.X < -11500 && P.Y < -41500))
+				// 27/12 (TG7) : le nom et l'enseigne attendent que tous les étalages soient lus (Nommer)
+				Commerces.Add(T);
+			}
+		}
+
+		/** Un étalage de la carte : son métier (l'ordre de Tools/facades/enseignes.py) et sa place */
+		void LireEtal(const UInstancedStaticMeshComponent& Source, const FString& Nom)
+		{
+			static const TCHAR* const Metiers[NbEnseignes] = { TEXT("Cafe"), TEXT("Librairie"), TEXT("Fleuriste"), TEXT("Disques"), TEXT("Ceramique"), TEXT("Patisserie") };
+			for (int32 K = 0; K < NbEnseignes; ++K)
+			{
+				if (!Nom.EndsWith(Metiers[K])) continue;
+				for (int32 I = 0; I < Source.GetInstanceCount(); ++I)
 				{
-					const FTransform Plaque = Pose(Milieu, 17.5, 353, FVector::OneVector, FRotator(0, 90, 0).Quaternion());
-					// Deux plaques visibles au même carrefour ne portent pas le même nom.
-					uint32 Pris = 0;
-					for (const auto& Autre : Noms)
-					{
-						if (FVector::DistSquared2D(Plaque.GetLocation(), Autre.Key.GetLocation()) < FMath::Square(5500.0))
-							Pris |= 1u << Autre.Value;
-					}
-					for (int32 Essai = 0; Essai < 8; ++Essai)
-					{
-						const int32 Variante = int32((Graine + Essai) % 8) + (bQuais ? 0 : 8);
-						if (Pris & (1u << Variante)) continue;
-						Noms.Emplace(Plaque, Variante);
-						break;
-					}
+					FTransform T;
+					if (Source.GetInstanceTransform(I, T, true)) Etals.Emplace(T.GetLocation(), K);
 				}
-				if (Graine % 5 < 2) continue;
-				// 27/12 (TG7) : six enseignes de métier en fer forgé (Tools/facades/enseignes.py), au lieu du même disque sur chaque boutique ;
-				// jamais deux fois la même à moins de 60 m
-				uint32 Prises = 0;
-				for (int32 K = 0; K < NbEnseignes; ++K)
+			}
+		}
+
+		/** Chaque boutique porte un nom et une enseigne de SON métier ; deux boutiques proches ne portent pas le même nom */
+		void Nommer()
+		{
+			TArray<TPair<FVector, int32>> Pris;
+			for (const FTransform& T : Commerces)
+			{
+				const FVector P = T.GetLocation();
+				const FQuat Q = T.GetRotation();
+				const FVector Milieu = P + Q.RotateVector(FVector(150.0 * T.GetScale3D().X, 0, 0));
+				int32 Metier = INDEX_NONE;
+				double Mieux = FMath::Square(900.0);
+				for (const TPair<FVector, int32>& E : Etals)
 				{
-					for (const FTransform& Autre : Enseignes[K])
-					{
-						if (FVector::DistSquared2D(P, Autre.GetLocation()) < FMath::Square(6000.0)) Prises |= 1u << K;
-					}
+					const double D = FVector::DistSquared(E.Key, Milieu);
+					if (D < Mieux) { Mieux = D; Metier = E.Value; }
 				}
-				for (int32 Essai = 0; Essai < NbEnseignes; ++Essai)
+				if (Metier == INDEX_NONE) continue;		// un vrai magasin a sa propre enseigne
+				const uint32 Graine = HashCombineFast(GetTypeHash(FMath::RoundToInt(P.X)), GetTypeHash(FMath::RoundToInt(P.Y)));
+				uint32 Deja = 0;
+				for (const TPair<FVector, int32>& Autre : Pris)
 				{
-					const int32 K = int32((Graine / 5 + Essai) % NbEnseignes);
-					if (Prises & (1u << K)) continue;
-					Enseignes[K].Add(Pose(Milieu, 0, 0));
-					break;
+					if (Autre.Value / 4 == Metier && FVector::DistSquared2D(Autre.Key, P) < FMath::Square(12000.0)) Deja |= 1u << (Autre.Value % 4);
 				}
+				int32 V = Graine % 4;
+				for (int32 Essai = 0; Essai < 4 && (Deja & (1u << V)); ++Essai) V = (V + 1) % 4;
+				Pris.Emplace(P, Metier * 4 + V);
+				Noms[Metier * 4 + V].Add(FTransform(Q, Milieu + Q.RotateVector(FVector(0, 17, 338))));
+				if (Graine % 5 >= 2) Enseignes[Metier].Add(FTransform(Q, Milieu));
 			}
 		}
 
@@ -1154,7 +1165,7 @@ namespace HotPointFacades
 		void Poser(AActor& Proprietaire)
 		{
 			Garnir();
-			if (Fleurs.IsEmpty() && Lampes.IsEmpty() && Lierre.IsEmpty() && Noms.IsEmpty() && Chassis.IsEmpty()) return;
+			if (Fleurs.IsEmpty() && Lampes.IsEmpty() && Lierre.IsEmpty() && Commerces.IsEmpty() && Chassis.IsEmpty()) return;
 			UMaterialInterface* Peinture = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/VilleNeuve/Materiaux/M_VN_Base.M_VN_Base"));
 			auto Groupe = [&](const TArray<FTransform>& Pieces, const TCHAR* Chemin, int32 Portee, FColor Teinte = FColor::Transparent, float Lueur = 0.f)
 			{
@@ -1192,26 +1203,13 @@ namespace HotPointFacades
 			Groupe(Chassis, Barre, 95, FColor(48, 41, 43));
 			Groupe(Bois, Barre, 75, FColor(164, 87, 47));
 			Groupe(Email, Barre, 75, FColor(27, 105, 117));
-			static const TCHAR* const Plaques[] = {
-				TEXT("LES EMBRUNS"), TEXT("LE LEVANT"), TEXT("LES VOILES"), TEXT("LA MARINE"), TEXT("LE PONANT"), TEXT("LE PHARE"), TEXT("LES DUNES"), TEXT("LA RADE"),
-				TEXT("LA TERRASSE"), TEXT("LES ORANGERS"), TEXT("LE JARDIN"), TEXT("LES OLIVIERS"), TEXT("LE MIDI"), TEXT("LA PINÈDE"), TEXT("LES ARCADES"), TEXT("LE PATIO")
-			};
-			for (const auto& Entree : Noms)
+			int32 NbNoms = 0;
+			for (int32 K = 0; K < NbEnseignes * 4; ++K)
 			{
-				auto* Lettre = NewObject<UTextRenderComponent>(&Proprietaire, NAME_None, RF_Transient);
-				Lettre->SetWorldTransform(Entree.Key);
-				Lettre->SetHorizontalAlignment(EHTA_Center);
-				Lettre->SetVerticalAlignment(EVRTA_TextCenter);
-				Lettre->SetWorldSize(39.f);
-				Lettre->SetText(FText::FromString(Plaques[Entree.Value]));
-				Lettre->SetTextRenderColor(FColor(21, 47, 58));
-				Lettre->SetCastShadow(false);
-				Lettre->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				Lettre->SetCanEverAffectNavigation(false);
-				Lettre->SetCullDistance(5500.f);
-				Lettre->RegisterComponent();
+				Groupe(Noms[K], *FString::Printf(TEXT("/Game/VilleNeuve/Facades/Pieces/SM_FAC_Nom_%d%d.SM_FAC_Nom_%d%d"), K / 4, K % 4, K / 4, K % 4), 90);
+				NbNoms += Noms[K].Num();
 			}
-			UE_LOG(LogTemp, Display, TEXT("Facades du centre : %d bacs, %d lampes, %d lierres, %d enseignes, %d inscriptions"), Fleurs.Num(), Lampes.Num(), Lierre.Num(), NbPosees, Noms.Num());
+			UE_LOG(LogTemp, Display, TEXT("Facades du centre : %d bacs, %d lampes, %d lierres, %d enseignes, %d inscriptions"), Fleurs.Num(), Lampes.Num(), Lierre.Num(), NbPosees, NbNoms);
 		}
 	};
 }
@@ -1230,6 +1228,7 @@ void AHotPointCiel::RepererLanternes()
 			if (bFacades) Decor.Lire(*Mats, Nom);
 			if (Nom.ToString().StartsWith(TEXT("SM_FAC_Etal_")))
 			{
+				if (bFacades) Decor.LireEtal(*Mats, Nom.ToString());
 				// 27/12 : hors du centre, l'étalage était profond de 80 cm et le mur de l'immeuble, à 30 cm, le cachait : 1 177 vitrines noires.
 				// Même profondeur que celles du centre (Tools/ville_neuve/implantation_vitrines.py, déjà corrigé pour une prochaine pose)
 				for (int32 I = 0; I < Mats->GetInstanceCount(); ++I)
@@ -1247,6 +1246,26 @@ void AHotPointCiel::RepererLanternes()
 			if (Nom == TEXT("SM_VN_Halo_Sol"))
 			{
 				if (Mats->GetVisibleFlag()) Halos.Add(Mats);
+				continue;
+			}
+			// 27/12 (TG7) : les vitrines allumées n'éclairaient pas le trottoir (ruelles noires sous des vitrines vives) : une sur deux, et la
+			// lanterne de chaque porte, entrent dans la même réserve de faisceaux que les lampadaires (les plus proches seulement)
+			const bool bPorteLanterne = Nom == TEXT("SM_FAC_RDC_Porte");
+			if (bPorteLanterne || Nom == TEXT("SM_FAC_RDC_Vitrine"))
+			{
+				if (!Mats->GetVisibleFlag()) continue;
+				for (int32 I = 0; I < Mats->GetInstanceCount(); ++I)
+				{
+					FTransform Pose;
+					if (!Mats->GetInstanceTransform(I, Pose, true)) continue;
+					const FVector P = Pose.GetLocation();
+					if (!bPorteLanterne && (FMath::Abs(FMath::RoundToInt(P.X / 150.0) + FMath::RoundToInt(P.Y / 150.0)) % 2)) continue;
+					const FQuat Q = Pose.GetRotation();
+					FLanterne L{Mats, I, P + Q.RotateVector(bPorteLanterne ? FVector(39, 30, 285) : FVector(150.0 * Pose.GetScale3D().X, 35, 255)), false};
+					L.bDevanture = true;
+					L.Vers = Q.RotateVector(FVector(0, 0.62, -1.0)).GetSafeNormal();
+					Lanternes.Add(L);
+				}
 				continue;
 			}
 			const bool bDouble = Nom == TEXT("SM_StreetLight_02");
@@ -1274,6 +1293,7 @@ void AHotPointCiel::RepererLanternes()
 			}
 		}
 	}
+	Decor.Nommer();
 	Decor.Poser(*this);
 	UE_LOG(LogTemp, Display, TEXT("HotPointCiel : %d lanternes, %d groupes de halos"), Lanternes.Num(), Halos.Num());
 }
@@ -1321,7 +1341,7 @@ void AHotPointCiel::EclairerRue(float DeltaSeconds, float Force)
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const bool bActif = Dose > 0.f && PC && PC->PlayerCameraManager;
 	MasquerHalos(bActif);
-	constexpr int32 Limite = 16;
+	constexpr int32 Limite = 40;		// 27/12 : 16 avant les vitrines ; faisceaux courts et sans ombre
 	constexpr float Rayon = 8500.f;
 	struct FCandidat { int32 Numero; float Distance; };
 	TArray<FCandidat, TInlineAllocator<48>> Proches;
@@ -1367,10 +1387,12 @@ void AHotPointCiel::EclairerRue(float DeltaSeconds, float Force)
 		const FLanterne& L = Lanternes[Proches[I].Numero];
 		USpotLightComponent* F = Faisceaux[I];
 		F->SetWorldLocation(L.Tete);
-		F->SetAttenuationRadius(L.bModerne ? 1750.f : 1150.f);
-		F->SetLightColor(L.bModerne ? FLinearColor(1.f, 0.91f, 0.77f) : FLinearColor(1.f, 0.61f, 0.32f));
+		F->SetWorldRotation(L.Vers.Rotation());
+		F->SetOuterConeAngle(L.bDevanture ? 74.f : 55.f);
+		F->SetAttenuationRadius(L.bDevanture ? 780.f : (L.bModerne ? 1750.f : 1150.f));
+		F->SetLightColor(L.bDevanture ? FLinearColor(1.f, 0.70f, 0.42f) : (L.bModerne ? FLinearColor(1.f, 0.91f, 0.77f) : FLinearColor(1.f, 0.61f, 0.32f)));
 		const float Fondu = 1.f - FMath::SmoothStep(0.65f * Fin, Fin, Proches[I].Distance);
-		F->SetIntensity((L.bModerne ? 105.f : 34.f) * Dose * Force * Fondu);
+		F->SetIntensity((L.bDevanture ? 13.f : (L.bModerne ? 105.f : 34.f)) * Dose * Force * Fondu);
 		F->SetVisibility(true);
 	}
 	for (int32 I = Nombre; I < Faisceaux.Num(); ++I) Faisceaux[I]->SetVisibility(false);
@@ -1466,7 +1488,7 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	struct FTeintes { FLinearColor Horizon, Zenith; };
 	const FTeintes Plein = { FLinearColor(0.26f, 0.77f, 1.30f), FLinearColor(0.019f, 0.225f, 0.92f) };
 	const FTeintes Ras = { FLinearColor(1.42f, 0.65f, 0.54f), FLinearColor(0.24f, 0.12f, 0.57f) };
-	const FTeintes Noir = { FLinearColor(0.021f, 0.031f, 0.074f), FLinearColor(0.0035f, 0.0045f, 0.020f) };   // indigo (cible_6, TG1 B)
+	const FTeintes Noir = { FLinearColor(0.0125f, 0.0185f, 0.041f), FLinearColor(0.0021f, 0.0028f, 0.0112f) };   // indigo (cible_6, TG1 B)
 	const FTeintes Couvert = { FLinearColor(0.40f, 0.44f, 0.50f), FLinearColor(0.20f, 0.23f, 0.29f) };
 	const float Haut = FMath::SmoothStep(2.f, 30.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
 	const float Gris = FMath::Clamp(M.Gris, 0.f, 1.f);

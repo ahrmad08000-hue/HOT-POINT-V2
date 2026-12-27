@@ -20,9 +20,12 @@ COULEUR = r"""
 // TG7 (27/12) : l'ombre peinte du kit tirait au violet (cadres et tableaux des fenetres mauves) : ramenee a une ombre de pierre neutre
 float mn = min(C.r, C.b), vio = mn / max(C.g, 1e-4);
 if (Zone < 0.01 && vio > 1.0) { float v = saturate((1.50 - vio) * 6.0); C.g = lerp(C.g, mn * 0.985, v); C.b = lerp(C.b, C.b * 0.93, v); }
+if (Zone > 0.015 && Zone < 0.06) C = lerp(C, dot(C, 0.333).xxx * float3(1.04, 1.0, 0.94), 0.72);      // TG7 : paves et dalles de granit, plus mauves
 float enduit = (Zone > 0.4 && Zone < 0.6) ? 1.0 : 0.0;
+C = lerp(C, dot(C, float3(0.30, 0.59, 0.11)).xxx * float3(1.03, 1.0, 0.95), 0.15 * enduit);      // TG7 : les grands pignons orange et verts sautaient aux yeux
 float moy = max(dot(Texture2DSampleLevel(Tex, TexSampler, float2(0.5, 0.5), 20.0).rgb, 0.333), 0.02);
-float mat = saturate((Rug - 0.66) * 25.0) * ((Zone > 0.015 && Zone < 0.06) ? 0.0 : 1.0);     // ni vitre, ni peinture, ni métal, ni pavés
+float mat = saturate((Rug - 0.66) * 25.0) * ((Zone > 0.015 && Zone < 0.06) ? 0.0 : 1.0) * ((Zone > 0.9 || (Rug > 0.835 && Rug < 0.865)) ? 0.0 : 1.0);     // TG7 : ni la toile des stores (elle avait un grain de pierre), ni la peinture des volets
+     // ni vitre, ni peinture, ni métal, ni pavés
 float mur = saturate((Rug - 0.76) * 20.0);
 float t1 = dot(Texture2DSample(Tex, TexSampler, UV / 23.0 + 0.31).rgb, 0.333) / moy;
 float t2 = dot(Texture2DSample(Tex, TexSampler, UV / 6.7 + 0.77).rgb, 0.333) / moy;
@@ -39,7 +42,8 @@ return C * lerp(1.0, k * 1.05, mat);
 """
 NORMALE = r"""
 // relief : la pente de la texture de pierre, à deux tailles, dans le repère du monde puis ramenée à celui de la surface
-float mat = saturate((Rug - 0.66) * 25.0) * ((Zone > 0.015 && Zone < 0.06) ? 0.0 : 1.0);
+float mat = saturate((Rug - 0.66) * 25.0) * ((Zone > 0.015 && Zone < 0.06) ? 0.0 : 1.0) * ((Zone > 0.9 || (Rug > 0.835 && Rug < 0.865)) ? 0.0 : 1.0);     // TG7 : ni la toile des stores (elle avait un grain de pierre), ni la peinture des volets
+
 float px = max(length(fwidth(UV)), 1e-4);
 float loin = saturate(0.030 / px);
 if (mat * loin < 0.01) return N0;

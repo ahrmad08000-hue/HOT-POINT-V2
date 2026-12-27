@@ -30,6 +30,7 @@ O = (L[0]["x"], L[0]["y"], L[0]["z"])
 rng = random.Random(1804)
 GRANIT = [(0.50, 0.45, 0.46), (0.57, 0.51, 0.49), (0.45, 0.41, 0.44), (0.63, 0.56, 0.51), (0.53, 0.48, 0.48), (0.48, 0.44, 0.47), (0.60, 0.53, 0.48)]
 DALLE = [(0.80, 0.72, 0.62), (0.73, 0.66, 0.60), (0.85, 0.77, 0.66), (0.77, 0.68, 0.60), (0.70, 0.64, 0.61)]
+ARRET = 0.32                                                     # largeur de la rangée d'arrêt [m]
 JOINT_P, JOINT_M, MOUSSE = (0.25, 0.22, 0.24), (0.42, 0.36, 0.31), (0.27, 0.34, 0.13)
 
 
@@ -236,19 +237,64 @@ def main():
                 ok = False
             if ok and bs[1] is not None and d < bs[1] - 0.06:
                 ok = False
-            if ok:
-                x, y, _ = lieu(*m)
-                ok = not dans_autre(x, y)
+            dd, ll = d, l
+            if ok:                                               # TG7 : au débouché sur une autre rue, le pavé est taillé contre la rangée d'arrêt
+                def dehors(a_, b_):
+                    return not any(dans_autre(*lieu(u_, v_)[:2], marge=ARRET + 0.01) for u_ in (s, s + e) for v_ in (a_, b_))
+                essais = [(d, l)] + [(d + g * l, l * (1 - g)) for g in (0.25, 0.5, 0.7)] + [(d, l * (1 - g)) for g in (0.25, 0.5, 0.7)]
+                bon = next(((a_, l_) for a_, l_ in essais if l_ > 0.06 and dehors(a_, a_ + l_)), None)
+                ok = bon is not None
+                if ok:
+                    dd, ll = bon
             if ok:
                 c = rng.choice(GRANIT)
                 k = rng.uniform(0.86, 1.10)
                 c = tuple(min(1.0, v * k) for v in c)
                 trav = min((abs(d - b) for b in bs if b is not None), default=2.0)
                 usure = 0.36 if 0.6 < trav < 2.0 else 0.50        # les bandes de roulement sont polies : elles brillent
-                bloc(blocs, s + 0.007, s + e - 0.007, d + 0.007, d + l - 0.007, 0.0, 0.021, c, usure + rng.uniform(-0.05, 0.08), 0.013, bosse=0.0035, teinte=0.06, sol=relief)
+                bloc(blocs, s + 0.007, s + e - 0.007, dd + 0.007, dd + ll - 0.007, 0.0, 0.021, c, usure + rng.uniform(-0.05, 0.08), 0.013, bosse=0.0035, teinte=0.06, sol=relief)
                 n["paves"] += 1
             d += l
         s += e
+
+    # 2 bis (TG7, 27/12) : la rangée d'arrêt : une bande de granit qui suit exactement le bord de la chaussée croisée (avant : les pavés
+    # finissaient en marches d'escalier sur le bitume)
+    def sd(x, y):
+        i = min(range(len(L)), key=lambda k_: (L[k_]["x"] - x) ** 2 + (L[k_]["y"] - y) ** 2)
+        ux, uy = L[i]["u"]
+        dx, dy = x - L[i]["x"], y - L[i]["y"]
+        return i * PS + dx * ux + dy * uy, -dx * uy + dy * ux
+    n["arret"] = 0
+    for pts, demi in AUTRES:
+        for sens in (1, -1):
+            bord_ = []
+            for a, b in zip(pts, pts[1:]):
+                t_ = math.dist(a[:2], b[:2]) or 1e-9
+                for k_ in range(max(1, int(t_ / 0.05))):
+                    f_ = k_ * 0.05 / t_
+                    bord_.append((a[0] + (b[0] - a[0]) * f_ - (b[1] - a[1]) / t_ * demi * sens, a[1] + (b[1] - a[1]) * f_ + (b[0] - a[0]) / t_ * demi * sens,
+                                  -(b[1] - a[1]) / t_ * sens, (b[0] - a[0]) / t_ * sens))
+            k_ = 0
+            while k_ + 11 < len(bord_):
+                l_ = rng.choice((9, 10, 11))
+                q = []
+                for (x, y, nx, ny), e_ in ((bord_[k_], 0.0), (bord_[k_ + l_], 0.0), (bord_[k_ + l_], ARRET), (bord_[k_], ARRET)):
+                    q.append(sd(x + nx * e_, y + ny * e_))
+                k_ += l_
+                cs, cd = sum(v[0] for v in q) / 4, sum(v[1] for v in q) / 4
+                if not (0.3 < cs < long - 0.3 and abs(cd) < DEMI - 0.3) or genre(cs, cd) != "ROUTE" or any(genre(*v) not in ("ROUTE", "TROTTOIR") for v in q):
+                    continue
+                if any(dans_autre(*lieu(cs, cd)[:2], marge=-0.02) for _ in (0,)):
+                    continue
+                q = [(cs + (u - cs) * 0.975, cd + (v - cd) * 0.965) for u, v in q]
+                c = tuple(v * rng.uniform(0.92, 1.06) for v in (0.66, 0.62, 0.57))
+                bas, mil = [pt(u, v, -0.02) for u, v in q], [pt(u, v, relief(u, v) + 0.012) for u, v in q]
+                top = [pt(cs + (u - cs) * 0.965, cd + (v - cd) * 0.93, relief(u, v) + 0.022) for u, v in q]
+                base = dict(rug=0.62, metal=0.0, teinte=0.06, lisse=False, ao=False, coins=True)
+                for bas_, haut_ in ((bas, mil), (mil, top)):
+                    blocs._ajouter(bas_ + haut_, [(i, 4 + i, 4 + (i + 1) % 4, (i + 1) % 4) for i in range(4)], [dict(base, c=[c] * 4) for _ in range(4)])
+                blocs._ajouter(top, [(0, 3, 2, 1)], [dict(base, c=[c] * 4)])
+                n["arret"] += 1
 
     # 3. les bordures (blocs de 0,8 à 1,1 m) et les dalles de trottoir
     for cote in (1, -1):

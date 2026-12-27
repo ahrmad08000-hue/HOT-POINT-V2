@@ -31,7 +31,7 @@ for f in sorted(glob.glob(os.path.join(F["FBX"], "SM_FAC_*.fbx"))):
         avant.get_editor_property("asset_import_data").scripted_add_filename(f, 0, "")      # sans fichier source, l'import garde l'ancien modèle sans rien dire
         avant.get_editor_property("asset_import_data").set_editor_property("vertex_color_import_option", unreal.VertexColorImportOption.REPLACE)
     sm, b = F["importer_piece"](f, mat)
-    if nom in F["SANS_COLLISION"]:                        # feuilles fines : gardées de loin
+    if nom in F["SANS_COLLISION"] or nom.startswith(("Etage_Noble", "RDC_Fenetre", "Enseigne_Fer")):        # TG7 : ferronnerie aussi                        # feuilles fines : gardées de loin
         ns = sm.get_editor_property("nanite_settings")
         ns.set_editor_property("shape_preservation", unreal.NaniteShapePreservation.PRESERVE_AREA)
         F["MAILLAGES"].set_nanite_settings(sm, ns, True)

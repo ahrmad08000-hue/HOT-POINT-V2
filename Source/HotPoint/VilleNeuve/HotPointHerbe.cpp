@@ -12,8 +12,8 @@
 namespace HotPointHerbe
 {
 	static TAutoConsoleVariable<int32> Active(TEXT("HotPoint.Ville.Herbe"), 1, TEXT("Herbe en volume autour de la caméra (0 : pelouses plates)"));
-	static TAutoConsoleVariable<float> RayonM(TEXT("HotPoint.Ville.HerbeRayon"), 26.f, TEXT("Rayon semé autour de la caméra [m]"));
-	static TAutoConsoleVariable<int32> ParCase(TEXT("HotPoint.Ville.HerbeParCase"), 60, TEXT("Touffes au plus par case de 6 m (relu au prochain semis)"));
+	static TAutoConsoleVariable<float> RayonM(TEXT("HotPoint.Ville.HerbeRayon"), 24.f, TEXT("Rayon semé autour de la caméra [m]"));
+	static TAutoConsoleVariable<int32> ParCase(TEXT("HotPoint.Ville.HerbeParCase"), 104, TEXT("Touffes au plus par case de 6 m (relu au prochain semis)"));
 
 	constexpr float CoteCm = 600.f;
 	constexpr float PenteMin = 0.72f;	// plus raide : un talus nu
@@ -33,7 +33,8 @@ namespace HotPointHerbe
 		FRandomStream Hasard(static_cast<int32>(HashCombineFast(GetTypeHash(Case), static_cast<uint32>(Numero) * 2654435761u)));
 		const float X = Hasard.FRandRange(0.f, Cote);
 		const float Y = Hasard.FRandRange(0.f, Cote);
-		const float Taille = Hasard.FRandRange(0.65f, 1.15f);
+		// 27/12 (TG7) : des touffes plus petites et presque deux fois plus nombreuses : une pelouse, plus un tapis troué à brins géants
+		const float Taille = Hasard.FRandRange(0.44f, 0.86f);
 		return FTransform(FRotator(0.f, Hasard.FRandRange(0.f, 360.f), 0.f), FVector(X, Y, 0.f), FVector(Taille, Taille, Taille * Hasard.FRandRange(0.8f, 1.2f)));
 	}
 

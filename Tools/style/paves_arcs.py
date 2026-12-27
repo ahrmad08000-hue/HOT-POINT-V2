@@ -37,7 +37,10 @@ c = lerp(c, dot(c, 0.333).xxx * float3(1.03, 1.0, 0.955), 0.75);          // gra
 c *= lerp(1.0, 1.0 + Usure, m.x * m.x * (1.0 - loin) + 0.4 * loin);
 float j = lerp(m.z, 0.24, loin);
 c = lerp(c, CouleurJoint.rgb, j * 0.92);
-return float4(c, j);
+// la pluie : pave fonce et luisant. La sortie A melange les brillances « pave » (0,55) et « joint » (0,95) : une valeur negative passe sous 0,55
+float eau = saturate(Humide);
+c *= lerp(1.0, 0.52, eau);
+return float4(c, lerp(j, -0.98 + 0.75 * j, eau));
 """
 NORMALE = MOTIF + r"""
 float3 n = normalize(Nw);
@@ -64,6 +67,15 @@ while pile:
     if isinstance(n, unreal.MaterialExpressionCustom):
         d = str(n.get_editor_property("description"))
         if d.startswith("Pavés"):
+            if "Humide" not in [str(i.get_editor_property("input_name")) for i in n.get_editor_property("inputs")]:
+                avant, i = M.get_inputs_for_material_expression(m, n), unreal.CustomInput()
+                i.set_editor_property("input_name", "Humide")
+                n.set_editor_property("inputs", list(n.get_editor_property("inputs")) + [i])
+                h = M.create_material_expression(m, unreal.MaterialExpressionCollectionParameter, -1000, 900)
+                h.set_editor_property("collection", unreal.load_asset("/Game/VilleNeuve/Materiaux/MPC_VN_Meteo"))
+                h.set_editor_property("parameter_name", "Humidite")
+                assert M.connect_material_expressions(h, "", n, "Humide")
+                assert all(a == b for a, b in zip(avant, M.get_inputs_for_material_expression(m, n))), "liaisons perdues"
             n.set_editor_property("code", COULEUR)
             faits.append("couleur")
         elif d == "TG3R relief":

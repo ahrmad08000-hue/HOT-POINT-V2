@@ -95,14 +95,20 @@ if (Traces > 0.5)
         float x = abs(frac(dv / voie) - 0.5) * voie;                                                    // distance au milieu de la voie
         float force = lerp(0.35, 1.0, B.n(m / 19.0 + 9.0)) * step(milieu, d);
         poliRoue = (1.0 - smoothstep(0.16, 0.50, abs(x - 0.80 + 0.10*(moyen - 0.5)))) * force;
-        c *= lerp(1.0, 0.76, poliRoue);
+        c *= lerp(1.0, 0.68, poliRoue);
         c *= lerp(1.0, 0.80, (1.0 - smoothstep(0.05, 0.42, x)) * force * smoothstep(0.35, 0.75, petit)); // huile au milieu
         // le joint de pose de l'enrobe, au bord de chaque voie : un filet de bitume, interrompu, qui ondule de 3 cm
         float jv = abs(abs(frac(dv / voie + 0.5) - 0.5) * voie - 0.16 + 0.05*(petit - 0.5));
         float joint = (1.0 - smoothstep(0.006, 0.014 + px, jv)) * saturate(0.02 / px) * smoothstep(0.42, 0.58, B.n(m / 5.3 + 63.0)) * step(milieu + 1.0, d) * step(d, w - 1.0);
         c *= lerp(1.0, 0.62, joint);
         float bord = w - d + 0.35*(petit - 0.5);
-        c = lerp(c, c * float3(0.66, 0.62, 0.55), (1.0 - smoothstep(0.10, 1.10, bord)) * lerp(0.55, 1.0, moyen));   // caniveau
+        c = lerp(c, c * float3(0.66, 0.62, 0.55), (1.0 - smoothstep(0.10, 1.10, bord)) * lerp(0.55, 1.0, moyen));   // bord sali
+        // TG7 : le caniveau de beton, 38 cm le long de la bordure, gris clair, tache, avec son joint
+        float reel = w - d;
+        float can = (1.0 - smoothstep(0.375, 0.385 + px, reel)) * step(0.0, reel);
+        float3 beton = float3(0.155, 0.150, 0.138) * lerp(0.70, 1.12, 0.6*petit + 0.4*moyen) * lerp(1.0, 0.62, smoothstep(0.45, 0.85, B.n(m / 3.7 + 83.0)));
+        c = lerp(c, beton, can * 0.92);
+        c *= lerp(1.0, 0.50, (1.0 - smoothstep(0.008, 0.016 + px, abs(reel - 0.38))) * saturate(0.03 / px));
     }
 }
 if (Joints > 0.5)

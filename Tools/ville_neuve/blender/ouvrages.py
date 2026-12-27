@@ -325,7 +325,7 @@ def marquages(plan, m):
                 while k + F.TIRET_M <= s[-1]:
                     a, b = F._point_a(ligne, s, k), F._point_a(ligne, s, k + F.TIRET_M)
                     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                    if not any(P.dist(mid, c) < r for c, r in zones):
+                    if not any(P.dist(mid, c) < r + (PASSAGE_RECUL_M + PASSAGE_BANDE[1] / 2 + 0.6 if ty.nom in PASSAGE_TYPES else 0.0) for c, r in zones):
                         za = _z_a(s, zs, k)
                         zb = _z_a(s, zs, k + F.TIRET_M)
                         _trait(pose, a, b, za, zb, LARGEUR_TRAIT_M, "VN_Peinture")
@@ -335,7 +335,7 @@ def marquages(plan, m):
                 for i in range(len(ligne) - 1):
                     a, b = ligne[i], ligne[i + 1]
                     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                    if not any(P.dist(mid, c) < r for c, r in zones):
+                    if not any(P.dist(mid, c) < r + (PASSAGE_RECUL_M + PASSAGE_BANDE[1] / 2 + 0.6 if ty.nom in PASSAGE_TYPES else 0.0) for c, r in zones):
                         _trait(pose, a, b, zs[i], zs[i + 1], largeur_rive if abs(d) > 0.01 else LARGEUR_TRAIT_M,
                                "VN_Peinture")
                         nb += 1
@@ -354,7 +354,8 @@ def profil_avenue(plan, pose, t, zones):
     Lignes d'arrêt et flèches à l'entrée des carrefours, du côté où l'on arrive (on roule à droite)."""
     ty, demi, nb = t.type, t.type.terre_plein / 2, 0
     s = P.longueurs(t.points)
-    libre = [k for k in _pas(s[-1], 1.0) if not any(P.dist(F._point_a(t.points, s, k), c) < r + 1.0 for c, r in zones)]
+    # TG7 : les lignes s'arrêtent 60 cm avant le passage piéton (elles le traversaient)
+    libre = [k for k in _pas(s[-1], 1.0) if not any(P.dist(F._point_a(t.points, s, k), c) < r + PASSAGE_RECUL_M + PASSAGE_BANDE[1] / 2 + 0.6 for c, r in zones)]
     if not libre:
         return 0
 

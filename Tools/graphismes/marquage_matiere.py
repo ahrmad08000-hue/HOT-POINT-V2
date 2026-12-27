@@ -55,7 +55,7 @@ tex = noeud(unreal.MaterialExpressionTextureSampleParameter2D, 260, parameter_na
 eau = noeud(unreal.MaterialExpressionCollectionParameter, 500, collection=unreal.load_asset("/Game/VilleNeuve/Materiaux/MPC_VN_Meteo"), parameter_name="Humidite")
 us = noeud(unreal.MaterialExpressionScalarParameter, 580, parameter_name="Usure", default_value=0.85)
 col = noeud(unreal.MaterialExpressionVectorParameter, 660, parameter_name="Couleur", default_value=unreal.LinearColor(0.74, 0.72, 0.67, 1))
-haut = noeud(unreal.MaterialExpressionConstant3Vector, 860, constant=unreal.LinearColor(0, 0, 1.5, 0))
+haut = noeud(unreal.MaterialExpressionConstant3Vector, 860, constant=unreal.LinearColor(0, 0, 0.6, 0))
 P = unreal.MaterialProperty
 C = M.connect_material_expressions
 ok = [C(pos, "", xy, ""), C(xy, "", div, "A"), C(div, "", tex, "UVs"), C(pos, "", c, "Pos"), C(tex, "", c, "Grain"), C(eau, "", c, "Humide"), C(us, "", c, "Usure"),

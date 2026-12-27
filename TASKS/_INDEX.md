@@ -6,6 +6,8 @@
 
 | Fiche | Système | État |
 |---|---|---|
+| `DA1-direction-2712.md` | **nouvelle direction artistique** : ville grise et vitrée, désert ocre ; vingt points et neuf lots | plan prêt, à lancer à la prochaine session |
+| `TG7-ville-credible.md` | arbres, façades, routes, Arc, enseignes, nuit et pluie | fait le 27/12 ; restes listés dans la fiche (lot 0 de `DA1`) |
 | `CODEX-mission-nouveau-joueur.md` | remplacer le joueur à pied (pack RPG_Engine) par le nouveau système du créateur | mission de Codex, attend le pack |
 | `TJ1-joueur-rpg-engine.md` | joueur à pied (pack RPG_Engine) : saut, arme, visée, tir serveur | en cours ; attend l'essai du créateur |
 | `GRILLE-arme-visee-deplacement.md` | les 65 paramètres d'arme, visée, déplacement | référence |
