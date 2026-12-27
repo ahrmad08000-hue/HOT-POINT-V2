@@ -496,12 +496,37 @@ FHotPointMeteo AHotPointCiel::MeteoActuelle() const
 	return FHotPointMeteo::Melange(A, B, FMath::SmoothStep(0.f, 1.f, T));
 }
 
+/**
+ * Les lampes d'intérieur des maisons (« VN_Kit_* », 5 m de portée) n'avaient aucune distance limite : quatre d'entre elles refaisaient
+ * leurs ombres depuis l'autre bout de la ville, 5,2 ms par image sur la colline (27/12). Même limite que les lampes des commerces ;
+ * au-delà, une lampe aussi courte n'éclaire plus rien de visible.
+ */
+static void LimiterPetitesLampes(UWorld* Monde)
+{
+	constexpr float PorteeMaxCm = 800.f, LoinCm = 3500.f;
+	int32 Nombre = 0;
+	for (TObjectIterator<UPointLightComponent> It; It; ++It)
+	{
+		UPointLightComponent* L = *It;
+		if (L->GetWorld() == Monde && L->CastShadows && L->MaxDrawDistance <= 0.f && L->AttenuationRadius <= PorteeMaxCm)
+		{
+			// écrit directement : ces lampes sont « Static » dans la carte, et SetMaxDrawDistance ne fait rien sur elles
+			L->MaxDrawDistance = LoinCm;
+			L->MaxDistanceFadeRange = 800.f;
+			L->MarkRenderStateDirty();
+			++Nombre;
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("HotPointCiel : %d petites lampes éteintes au-delà de %.0f m"), Nombre, LoinCm / 100.f);
+}
+
 void AHotPointCiel::BeginPlay()
 {
 	Super::BeginPlay();
 	if (GetNetMode() != NM_DedicatedServer)
 	{
 		RepererLanternes();
+		LimiterPetitesLampes(GetWorld());
 	}
 	PoserHorloge();
 	PoserGoodSky();
