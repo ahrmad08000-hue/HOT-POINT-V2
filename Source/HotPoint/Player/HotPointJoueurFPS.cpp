@@ -687,7 +687,19 @@ void AHotPointJoueurFPS::JouerGesteFPS(bool Recharge)
 	if (Recharge) { Vitesse = L.rechargement_s > 0.f ? Boucles * Anim->GetPlayLength() / HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s) : 1.f; }
 	// la pompe et la culasse sont dans le geste du tir : il doit être fini quand le coup suivant est permis
 	else if (Regles.mode == TEXT("POMPE") || Regles.mode == TEXT("VERROU")) { Vitesse = FMath::Max(1.f, Anim->GetPlayLength() * L.cadence_par_s); }
+	RelierGestesFPS(Recharge);
 	Corps->PlaySlotAnimationAsDynamicMontage(Anim, TEXT("DefaultSlot"), 0.04f, 0.08f, Vitesse, Boucles);
+}
+
+void AHotPointJoueurFPS::RelierGestesFPS(bool bRelier) const
+{
+	// Le schéma des bras (ABP_FP_ArmsProcedural), branché après celui du corps, repose les mains sur l'arme : sans ce lien, un geste joué
+	// sur le corps n'y arrive jamais et le rechargement était invisible (mesuré le 27/12 : 1 cm de mouvement des mains).
+	// Le tir n'est pas relié : sa sensation, notée par le créateur, reste celle d'avant.
+	for (UAnimInstance* Lie : static_cast<const USkeletalMeshComponent*>(GetMesh())->GetLinkedAnimInstances())
+	{
+		if (Lie) { Lie->SetUseMainInstanceMontageEvaluationData(bRelier); }
+	}
 }
 
 UAnimSequenceBase* AHotPointJoueurFPS::GesteObjetFPS(const TCHAR* Nom) const

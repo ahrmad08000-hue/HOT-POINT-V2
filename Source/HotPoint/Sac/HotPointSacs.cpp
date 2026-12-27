@@ -463,9 +463,10 @@ namespace
 		const int32 Montant = Arguments.Num() > 0 ? FCString::Atoi(*Arguments[0]) : 3000;
 		const FName Objet = Arguments.Num() > 1 ? FName(*Arguments[1].ToUpper()) : NAME_None;
 		const int32 Quantite = Arguments.Num() > 2 ? FMath::Max(1, FCString::Atoi(*Arguments[2])) : 1;
-		for (AHotPointPersonnage* Pion : SacPersonnagesJoueurs(Monde))
+		for (FConstPlayerControllerIterator It = Monde->GetPlayerControllerIterator(); It; ++It)
 		{
-			if (UHotPointSac* Sac = UHotPointSac::De(Pion))
+			APawn* Pion = It->Get() ? It->Get()->GetPawn() : nullptr;	// l'ancien personnage comme le joueur du pack
+			if (UHotPointSac* Sac = Pion ? UHotPointSac::De(Pion) : nullptr)
 			{
 				Sac->AjouterArgent(Montant, true);
 				if (!Objet.IsNone())

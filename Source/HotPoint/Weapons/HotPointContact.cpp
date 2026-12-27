@@ -1,6 +1,7 @@
 #include "Weapons/HotPointContact.h"
 
 #include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
@@ -12,6 +13,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/IConsoleManager.h"
 #include "HotPoint.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
@@ -101,6 +103,23 @@ namespace HotPointContact
 	}
 
 	static USoundBase* Son(const TCHAR* Chemin) { return LoadObject<USoundBase>(nullptr, Chemin); }
+
+#if !UE_BUILD_SHIPPING
+	/** HotPoint.Contact.Frapper [1 = non létal] : le joueur local frappe comme à la touche ; écrit au journal ce qui l'en empêche */
+	static FAutoConsoleCommandWithWorldAndArgs CmdFrapper(TEXT("HotPoint.Contact.Frapper"), TEXT("Essais : le joueur local frappe (0) ou se sert de son objet non létal (1), et dit au journal son état"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W)
+		{
+			const APlayerController* PC = W ? W->GetFirstPlayerController() : nullptr;
+			APawn* P = PC ? PC->GetPawn() : nullptr;
+			UHotPointContact* C = P ? UHotPointContact::De(P) : nullptr;
+			const AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(P);
+			const bool bNonLetal = Args.Num() > 0 && Args[0] == TEXT("1");
+			const FLigne* L = C ? C->Porte(bNonLetal) : nullptr;
+			UE_LOG(LogHotPoint, Display, TEXT("T38 essai : pion %s, composant %d, objet %s, peut agir %d, souris affichée %d, menu %d, case %d"), P ? *P->GetName() : TEXT("aucun"), C != nullptr,
+				L ? *L->Nom.ToString() : TEXT("aucun"), FPS && FPS->PeutUtiliserFPS(), PC && PC->bShowMouseCursor, W && UHotPointMenusPack::EstOuvert(W), FPS ? FPS->CaseFPS() : -9);
+			if (C) { C->Demander(bNonLetal); }
+		}));
+#endif
 }
 
 UHotPointContact::UHotPointContact()
@@ -314,11 +333,16 @@ void UHotPointContact::JouerGeste()
 	UAnimInstance* Corps = P && GetNetMode() != NM_DedicatedServer ? P->GetMesh()->GetAnimInstance() : nullptr;
 	if (!Corps) { return; }
 	// les gestes de son pack : la crosse du fusil, le poing du pistolet, le revers de la main vide
+	// à mains nues, l'animation du pack (ABP_Manny) repose le haut du corps après « DefaultSlot » : le coup ne se voyait jamais (27/12).
+	// Sa couche « UpperBody » vient après cette pose ; les armes à feu, elles, jouent leurs gestes dans « DefaultSlot »
+	const FName Couche = P->CaseFPS() < 0 ? TEXT("UpperBody") : TEXT("DefaultSlot");
 	const TCHAR* Geste = P->CaseFPS() < 0 ? TEXT("Knife/Anim_Character_Knife_AttackLeft") : P->PoingFPS() ? TEXT("Pistol/Anim_Arms_Pistol_Melee") : TEXT("Rifle/Anim_Arms_AmericanRifle_Melee");
 	const FString Chemin = FString(TEXT("/Game/MultiplayerFPSKIT/Character/Animations/WeaponAnims/")) + Geste;
 	if (UAnimSequenceBase* A = LoadObject<UAnimSequenceBase>(nullptr, *(Chemin + TEXT(".") + FPaths::GetCleanFilename(Chemin))))
 	{
-		Corps->PlaySlotAnimationAsDynamicMontage(A, TEXT("DefaultSlot"), 0.04f, 0.1f);
+		P->RelierGestesFPS(P->CaseFPS() >= 0);
+		const UAnimMontage* Montage = Corps->PlaySlotAnimationAsDynamicMontage(A, Couche, 0.04f, 0.1f);
+		UE_LOG(LogHotPoint, Verbose, TEXT("T38 geste : %s (%.2f s) %s"), *A->GetName(), A->GetPlayLength(), Montage ? TEXT("joué") : TEXT("REFUSÉ par le squelette"));
 	}
 	const int32 N = 1 + static_cast<int32>(GFrameCounter % 3);
 	const FString Air = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/Sounds/SFX/Lyra_MeleeWhoosh_0%d.Lyra_MeleeWhoosh_0%d"), N, N);

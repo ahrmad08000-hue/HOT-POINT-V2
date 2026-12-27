@@ -43,14 +43,19 @@ bool FHotPointT14Catalogue::RunTest(const FString&)
 	int32 AVenir = 0;
 	for (const TMap<FString, FString>& L : Lignes)
 	{
-		if (HotPointUI::Nombre(L, TEXT("pret"), 1.f) < 0.5f)
+		const bool bPret = HotPointUI::Nombre(L, TEXT("pret"), 1.f) >= 0.5f;
+		// un article est en vente si, et seulement si, son objet est en jeu dans le catalogue (aucun nombre fixe : des objets entrent en jeu à chaque tâche)
+		if (const HotPointCatalogue::FObjet* Objet = HotPointCatalogue::Trouver(FName(*HotPointUI::Chaine(L, TEXT("objet")))))
+		{
+			TestEqual(FString::Printf(TEXT("%s : en vente comme son objet est en jeu"), *HotPointUI::Chaine(L, TEXT("Name"))), bPret, Objet->bEnJeu);
+		}
+		if (!bPret)
 		{
 			++AVenir;
 			const FString Nom = HotPointUI::Chaine(L, TEXT("Name"));
 			TestNull(FString::Printf(TEXT("%s : pas encore en vente"), *Nom), HotPointBoutique::Trouver(FName(*Nom)));
 		}
 	}
-	TestTrue(TEXT("au moins 150 articles à venir"), AVenir >= 150);
 	TestEqual(TEXT("tout le reste est en vente"), HotPointBoutique::Articles().Num(), Lignes.Num() - AVenir);
 	UE_LOG(LogHotPoint, Display, TEXT("T14 : %d objets, %d en vente, %d à venir, %d erreurs"), HotPointCatalogue::Objets().Num(), HotPointBoutique::Articles().Num(), AVenir, Erreurs.Num());
 	return true;

@@ -8,6 +8,26 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "HotPoint.h"
+#include "UI/HotPointTextes.h"
+
+/**
+ * Data/Personnages/MatieresCopies.csv (Tools/personnages/matieres_morph.py) : la copie, à nous, d'une matière de pack qui n'accepte pas la
+ * corpulence. Sans elle, le moteur met son gris par défaut sur la tenue de tout joueur mince ou fort. Rien si la matière convient.
+ */
+static UMaterialInterface* CopieDeforme(const UMaterialInterface* Matiere)
+{
+	static TMap<FString, FString> Copies;
+	static bool bLu = false;
+	if (!bLu)
+	{
+		bLu = true;
+		TArray<TMap<FString, FString>> Lignes;
+		HotPointUI::LireCsv(TEXT("Data/Personnages/MatieresCopies.csv"), Lignes);
+		for (const TMap<FString, FString>& L : Lignes) { Copies.Add(HotPointUI::Chaine(L, TEXT("Name")), HotPointUI::Chaine(L, TEXT("copie"))); }
+	}
+	const FString* Copie = Matiere ? Copies.Find(Matiere->GetOutermost()->GetName()) : nullptr;
+	return Copie ? LoadObject<UMaterialInterface>(nullptr, *(*Copie + TEXT(".") + FPaths::GetBaseFilename(*Copie))) : nullptr;
+}
 
 FName HotPointAssemblage::EtiquettePiece()
 {
@@ -270,6 +290,14 @@ int32 HotPointAssemblage::Habiller(USkeletalMeshComponent* Meneur, const FHotPoi
 						Piece->SetMaterial(Index, Matiere);
 					}
 				}
+			}
+		}
+		// un joueur mince ou fort déforme sa tenue : les matières des packs qui ne l'acceptent pas devenaient grises en jeu (27/12)
+		for (int32 Index = 0; Index < Piece->GetNumMaterials(); ++Index)
+		{
+			if (UMaterialInterface* Copie = CopieDeforme(Piece->GetMaterial(Index)))
+			{
+				Piece->SetMaterial(Index, Copie);
 			}
 		}
 		if (Ligne.emplacement == HotPointPersonnages::EmplacementCheveux() || Ligne.emplacement == HotPointPersonnages::EmplacementBarbe())

@@ -61,7 +61,7 @@ BANQUE_COFFRES_FOND,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Vault_Box,0,0
 BANQUE_TABLE_COFFRES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_VaultTable,0,0,-12.74,0.00,0.16,90,0,1,1,1,0,0,0,1,,,
 BANQUE_LIASSES,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Money|/Game/ModularBank/Models/Props/SM_Money_Pack1|/Game/ModularBank/Models/Props/SM_Money_Pack2,0,0,-12.85,-0.48,1.46,0,0,2,5,1,0.3,0.25,0.8,0,,,liasses de ModularBank (photo du 07/11 : on prend celles-la)
 BANQUE_CHARIOT,BANQUE,DECOR,/Game/BankHeistBundlePack/Meshes/SM_Cart,0,0,-14.73,2.77,0.16,30,0,1,1,1,0,0,0,1,,,
-BANQUE_CHARIOT_LIASSES,BANQUE,PRODUITS,/Game/BankHeistBundlePack/Meshes/SM_Money,0,0,-14.68,2.77,1.56,0,0,2,1,1,0.2,0,0.9,0,,,
+BANQUE_CHARIOT_LIASSES,BANQUE,PRODUITS,/Game/ModularBank/Models/Props/SM_Money,0,0,-14.68,2.77,1.56,0,0,2,1,1,0.2,0,0.9,0,,,
 BANQUE_HABIT_COFFRE,BANQUE,HABIT_COFFRE,/Game/ModularBank/Models/Props/SM_Money_Pack2,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,"un coffre individuel ouvert (6 petites portes : a faire par nous, TB1 B14)"
 BANQUE_COFFRE_1,BANQUE,COFFRE,,0,0,-9.96,-4.04,1.06,90,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
 BANQUE_COFFRE_2,BANQUE,COFFRE,,0,0,-12.35,-4.04,1.06,90,0,1,1,1,0,0,0,0,,,objectif de la fouille : un coffre individuel (B14)
@@ -75,3 +75,32 @@ BANQUE_CLIENT_2,BANQUE,CLIENT,,0,0,5.81,1.19,0.16,-180.0,0,1,1,1,0,0,0,1,,,clien
 CATHEDRALE_HABIT_TRONC,CATHEDRALE,HABIT_TRONC,/Game/VilleNeuve/Cathedrale/SM_CAT_Tronc,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,tronc des dons
 CATHEDRALE_HABIT_RESERVE,CATHEDRALE,HABIT_RESERVE,/Game/VilleNeuve/Cathedrale/SM_CAT_Calices,0,0,0,0,0,90,0,1,1,1,0,0,0,1,,,calices de la sacristie
 CATHEDRALE_HABIT_RELIQUAIRE,CATHEDRALE,HABIT_RELIQUAIRE,/Game/VilleNeuve/Cathedrale/SM_CAT_Reliquaire,0,0,0,0,0,90,0,1,1,1,0,0,0,1,,,les six reliquaires du trésor
+BANQUE_D27_COFFRES_G_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Ext_Wall2,0,0,-14.80,-5.99,-0.350,90,5.73,2,1,1,4.3,0,0,1,,,
+BANQUE_D27_COFFRES_G_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-14.80,-6.11,-0.350,270,5.73,2,1,1,4.3,0,0,1,,,
+BANQUE_D27_COFFRES_D_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-14.80,6.11,-0.350,90,5.73,2,1,1,4.3,0,0,1,,,
+BANQUE_D27_COFFRES_D_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Ext_Wall2,0,0,-14.80,5.99,-0.350,270,5.73,2,1,1,4.3,0,0,1,,,
+BANQUE_D27_COFFRES_FOND_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Ext_Wall2,0,0,-16.94,-4.05,0.160,0,5.4,1,3,1,0,4.05,0,1,,,
+BANQUE_D27_COFFRES_FOND_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-17.06,-4.05,0.160,180,5.4,1,3,1,0,4.05,0,1,,,
+BANQUE_D27_COFFRES_FACE_G_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-8.14,-3.85,-0.550,0,6.0,1,1,1,0,0,0,1,,,
+BANQUE_D27_COFFRES_FACE_G_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Ext_Wall2,0,0,-8.26,-3.85,-0.550,180,6.0,1,1,1,0,0,0,1,,,
+BANQUE_D27_COFFRES_FACE_D_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-8.14,3.85,-0.550,0,6.0,1,1,1,0,0,0,1,,,
+BANQUE_D27_COFFRES_FACE_D_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Ext_Wall2,0,0,-8.26,3.85,-0.550,180,6.0,1,1,1,0,0,0,1,,,
+BANQUE_D27_COFFRES_LINTEAU,BANQUE,DECOR,/Game/ModularBank/Models/SM_Block,0,0,-8.36,0.00,3.080,0,3.4,1,1,1,0,0,0,1,,,
+BANQUE_D27_COFFRES_SOL,BANQUE,DECOR,/Game/ModularBank/Models/SM_Floor2,0,0,-15.55,-4.50,0.165,0,3,3,4,1,3,3,0,0,,,
+BANQUE_D27_COFFRES_LAMPES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Ceiling_Lamp,0,0,-14.50,0.00,5.180,0,1.2,2,1,1,4,0,0,0,,,
+BANQUE_D27_HALL_SOL,BANQUE,DECOR,/Game/ModularBank/Models/SM_Floor1,0,0,7.65,-14.70,0.165,0,4.2,3,8,1,4.2,4.2,0,0,,,
+BANQUE_D27_HALL_LUSTRES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Lamp_Large,0,0,12.00,-7.00,3.300,0,2.6,1,2,1,0,14,0,0,,,
+BANQUE_D27_HALL_TABLEAUX_G,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Painting3|/Game/ModularBank/Models/Props/SM_Painting5,0,0,8.60,-16.45,2.100,90,2.8,2,1,1,6.0,0,0,0,,,
+BANQUE_D27_HALL_TABLEAUX_D,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Painting4|/Game/ModularBank/Models/Props/SM_Painting5,0,0,8.60,16.45,2.100,270,2.8,2,1,1,6.0,0,0,0,,,
+BANQUE_D27_DIRECTEUR_FACE_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-4.50,9.26,0.160,90,5.4,1,1,1,0,0,0,1,,,
+BANQUE_D27_DIRECTEUR_FACE_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-4.50,9.14,0.160,270,5.4,1,1,1,0,0,0,1,,,
+BANQUE_D27_DIRECTEUR_PORTE,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall_Doors_Big,0,0,-0.45,9.20,0.160,0,5.4,1,1,1,0,0,0,1,,,
+BANQUE_D27_DIRECTEUR_G_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-6.46,11.05,0.160,0,4.9,1,2,1,0,3.67,0,1,,,
+BANQUE_D27_DIRECTEUR_G_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,-6.58,11.05,0.160,180,4.9,1,2,1,0,3.67,0,1,,,
+BANQUE_D27_DIRECTEUR_D_A,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,1.64,11.05,0.160,0,4.9,1,2,1,0,3.67,0,1,,,
+BANQUE_D27_DIRECTEUR_D_B,BANQUE,DECOR,/Game/ModularBank/Models/SM_Wall3,0,0,1.52,11.05,0.160,180,4.9,1,2,1,0,3.67,0,1,,,
+BANQUE_D27_DIRECTEUR_TABLEAU,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Painting4,0,0,1.42,12.00,1.700,180,1.9,1,1,1,0,0,0,0,,,
+BANQUE_D27_DIRECTEUR_TAPIS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Carpet,0,0,-2.60,12.00,0.170,90,4.2,1,1,1,0,0,0,0,,,
+BANQUE_D27_OR_CHARIOT,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Gold_Cart,0,0,-10.60,-2.35,0.160,90,0,1,1,1,0,0,0,1,,,
+BANQUE_D27_OR_CAISSES,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Gold_Box1,0,0,-11.05,2.05,0.160,0,0,2,3,1,0.5,0.24,0,1,,,
+BANQUE_D27_OR_LINGOTS,BANQUE,DECOR,/Game/ModularBank/Models/Props/SM_Gold_Bar,0,0,-11.13,2.00,0.345,90,0.34,3,4,4,0.36,0.15,0.056,0,,,

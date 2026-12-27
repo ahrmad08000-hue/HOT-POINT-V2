@@ -40,6 +40,8 @@ public:
 	bool LunetteFPS() const { return bLunetteFPS; }
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	int32 CaseFPS() const { return EmplacementFPS; }
+	/** Les gestes du corps (rechargement, crosse) passent aussi dans le schéma des bras, ou non (tir) */
+	void RelierGestesFPS(bool bRelier) const;
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	bool RechargeFPS() const { return CaseRechargeFPS >= 0 && CaseRechargeFPS == EmplacementFPS; }
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
