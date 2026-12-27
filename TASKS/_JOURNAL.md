@@ -1,6 +1,6 @@
 # Journal — où on en est (une page)
 
-> Une ligne datée par événement, les plus récents en haut. Les lignes plus anciennes (jusqu'au 25/12, matin) : `git show 26b0c9873:TASKS/_JOURNAL.md`. Le grand journal jusqu'au 16/11 : `Archives/archives-2911/TASKS/_JOURNAL.md`.
+> Une ligne datée par événement, les plus récents en haut. Les lignes plus anciennes (avant le 26/12, midi) : `git show 26b0c9873:TASKS/_JOURNAL.md`. Le grand journal jusqu'au 16/11 : `Archives/archives-2911/TASKS/_JOURNAL.md`.
 
 ## Reprendre (ordre du créateur : `REPRISE-2612.md`)
 
