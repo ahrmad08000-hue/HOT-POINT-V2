@@ -403,7 +403,7 @@ FVector HotPointGestesVoiture::SiegeConducteur(const AHotPointVoiture* Voiture, 
 	const FTransform T = Voiture->GetActorTransform();
 	const FVector Demi = Voiture->DemiBoiteCm;
 	VersInterieur = T.TransformVectorNoScale(FVector::YAxisVector).GetSafeNormal2D();
-	SolZ = Voiture->GetActorLocation().Z - Demi.Z;
+	SolZ = T.TransformPosition(Voiture->GetSolSousCentreLocal()).Z;
 	return T.TransformPosition(FVector(-0.1 * Demi.X, -0.4 * Demi.Y, 0.0));
 }
 
@@ -431,7 +431,7 @@ AHotPointDoublureGeste::AHotPointDoublureGeste()
 	Meneur->SetGenerateOverlapEvents(false);
 }
 
-int32 AHotPointDoublureGeste::Copier(const AHotPointPersonnage* Personnage)
+int32 AHotPointDoublureGeste::Copier(const ACharacter* Personnage)
 {
 	const USkeletalMeshComponent* Source = Personnage ? Personnage->GetMesh() : nullptr;
 	if (!Source)
@@ -454,6 +454,8 @@ int32 AHotPointDoublureGeste::Copier(const AHotPointPersonnage* Personnage)
 	};
 	Recopier(Source, Meneur);
 	Meneur->SetVisibility(Source->IsVisible());
+	Meneur->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	Meneur->SetRelativeScale3D(Source->GetRelativeScale3D());
 	for (const TPair<FName, float>& Morph : Source->GetMorphTargetCurves())
 	{
 		Meneur->SetMorphTarget(Morph.Key, Morph.Value);
@@ -475,6 +477,7 @@ int32 AHotPointDoublureGeste::Copier(const AHotPointPersonnage* Personnage)
 		AddInstanceComponent(Copie);
 		++Nombre;
 	}
+	if (Nombre > 0) Meneur->SetVisibility(false, false);
 	return Nombre;
 }
 
@@ -494,7 +497,7 @@ UHotPointGestesVoiture* UHotPointGestesVoiture::De(const AActor* Personnage)
 	return Personnage ? Personnage->FindComponentByClass<UHotPointGestesVoiture>() : nullptr;
 }
 
-UHotPointGestesVoiture* UHotPointGestesVoiture::Pour(AHotPointPersonnage* Personnage)
+UHotPointGestesVoiture* UHotPointGestesVoiture::Pour(ACharacter* Personnage)
 {
 	if (!Personnage)
 	{
@@ -522,9 +525,9 @@ void UHotPointGestesVoiture::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UHotPointGestesVoiture, Etat);
 }
 
-AHotPointPersonnage* UHotPointGestesVoiture::GetPersonnage() const
+ACharacter* UHotPointGestesVoiture::GetPersonnage() const
 {
-	return Cast<AHotPointPersonnage>(GetOwner());
+	return Cast<ACharacter>(GetOwner());
 }
 
 double UHotPointGestesVoiture::HeureServeur() const
@@ -570,7 +573,7 @@ void UHotPointGestesVoiture::OnRep_Etat()
 
 bool UHotPointGestesVoiture::JoueUnMontage() const
 {
-	const AHotPointPersonnage* P = GetPersonnage();
+	const ACharacter* P = GetPersonnage();
 	const UAnimInstance* Instance = P && P->GetMesh() ? P->GetMesh()->GetAnimInstance() : nullptr;
 	return Instance && MontageJoue.IsValid() && Instance->Montage_IsPlaying(MontageJoue.Get());
 }
@@ -579,7 +582,7 @@ void UHotPointGestesVoiture::Effacer(float Fondu)
 {
 	if (UAnimMontage* Montage = MontageJoue.Get())
 	{
-		const AHotPointPersonnage* P = GetPersonnage();
+		const ACharacter* P = GetPersonnage();
 		if (UAnimInstance* Instance = P && P->GetMesh() ? P->GetMesh()->GetAnimInstance() : nullptr)
 		{
 			if (Instance->Montage_IsPlaying(Montage))
@@ -594,6 +597,11 @@ void UHotPointGestesVoiture::Effacer(float Fondu)
 		D->Destroy();
 	}
 	Doublure.Reset();
+	if (AutoPorte.IsValid())
+	{
+		if (auto* V = AutoPorte->GetVisuel3D()) V->OuvrirPorte(bPorteDroite, 0.f);
+		AutoPorte.Reset();
+	}
 	Affiche = EHotPointGesteVoiture::Aucun;
 	FinAffichage = 0.0;
 }
@@ -605,7 +613,7 @@ void UHotPointGestesVoiture::Afficher()
 	{
 		return;
 	}
-	AHotPointPersonnage* Perso = GetPersonnage();
+	ACharacter* Perso = GetPersonnage();
 	AHotPointVoiture* Voiture = Etat.Voiture;
 	if (Etat.Geste != EHotPointGesteVoiture::Aucun && (!Perso || !Voiture))
 	{
@@ -645,6 +653,13 @@ void UHotPointGestesVoiture::Afficher()
 	}
 	FinAffichage = Ligne->bBoucle ? 0.0 : Monde->GetTimeSeconds() + (Fin - Position) / Ligne->Cadence;
 	Affiche = Etat.Geste;
+	if (Affiche == EHotPointGesteVoiture::Monter || Affiche == EHotPointGesteVoiture::Descendre ||
+		Affiche == EHotPointGesteVoiture::EtreSorti)
+	{
+		AutoPorte = Voiture;
+		bPorteDroite = bDroite;
+		DureePorte = FMath::Max(0.1f, (Fin - Ligne->DebutS) / Ligne->Cadence);
+	}
 
 	if (Ligne->bDoublure)
 	{
@@ -704,12 +719,21 @@ void UHotPointGestesVoiture::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	const UWorld* Monde = GetWorld();
 	const FHotPointReglagesGestesVoiture& R = HotPointGestesVoiture::Reglages();
-	const AHotPointPersonnage* Perso = GetPersonnage();
+	const ACharacter* Perso = GetPersonnage();
 	const AHotPointVoiture* Voiture = Etat.Voiture;
 	if (!Monde || !Perso || !Voiture || (FinAffichage > 0.0 && Monde->GetTimeSeconds() >= FinAffichage))
 	{
 		Effacer(0.2f);
 		return;
+	}
+	if (AutoPorte.IsValid())
+	{
+		if (auto* V = AutoPorte->GetVisuel3D())
+		{
+			const float T = 1.f - float(FinAffichage - Monde->GetTimeSeconds()) / DureePorte;
+			const float Ouverture = Affiche == EHotPointGesteVoiture::Monter ? FMath::SmoothStep(0.f, 0.26f, T) : 1.f;
+			V->OuvrirPorte(bPorteDroite, Ouverture * (1.f - FMath::SmoothStep(0.59f, 0.97f, T)));
+		}
 	}
 	if (Doublure.IsValid())
 	{
@@ -760,7 +784,7 @@ void UHotPointGestesVoitureSysteme::OnWorldBeginPlay(UWorld& Monde)
 
 void UHotPointGestesVoitureSysteme::SurMonte(AActor* Joueur, AActor* Voiture)
 {
-	if (UHotPointGestesVoiture* Gestes = UHotPointGestesVoiture::Pour(Cast<AHotPointPersonnage>(Joueur)))
+	if (UHotPointGestesVoiture* Gestes = UHotPointGestesVoiture::Pour(Cast<ACharacter>(Joueur)))
 	{
 		Gestes->ServeurJouer(EHotPointGesteVoiture::Monter, Cast<AHotPointVoiture>(Voiture));
 	}
@@ -768,7 +792,7 @@ void UHotPointGestesVoitureSysteme::SurMonte(AActor* Joueur, AActor* Voiture)
 
 void UHotPointGestesVoitureSysteme::SurDescendu(AActor* Joueur, AActor* Voiture, bool bSaut)
 {
-	UHotPointGestesVoiture* Gestes = UHotPointGestesVoiture::Pour(Cast<AHotPointPersonnage>(Joueur));
+	UHotPointGestesVoiture* Gestes = UHotPointGestesVoiture::Pour(Cast<ACharacter>(Joueur));
 	if (!Gestes)
 	{
 		return;

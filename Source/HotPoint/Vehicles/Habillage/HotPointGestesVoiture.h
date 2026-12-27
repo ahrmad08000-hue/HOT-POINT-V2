@@ -22,6 +22,7 @@
 #include "HotPointGestesVoiture.generated.h"
 
 class AHotPointPersonnage;
+class ACharacter;
 class AHotPointVoiture;
 class UAnimMontage;
 class UAnimSequenceBase;
@@ -136,7 +137,7 @@ public:
 	AHotPointDoublureGeste();
 	USkeletalMeshComponent* GetMeneur() const { return Meneur; }
 	/** Recopie le corps de ce personnage (meneur, pièces, peau, corpulence) ; le nombre de pièces */
-	int32 Copier(const AHotPointPersonnage* Personnage);
+	int32 Copier(const ACharacter* Personnage);
 
 private:
 	UPROPERTY()
@@ -153,7 +154,7 @@ public:
 	UHotPointGestesVoiture();
 
 	/** Serveur : le composant de ce personnage, créé à la première demande (répliqué) */
-	static UHotPointGestesVoiture* Pour(AHotPointPersonnage* Personnage);
+	static UHotPointGestesVoiture* Pour(ACharacter* Personnage);
 	/** Le composant de ce personnage s'il en a un (toutes les machines) */
 	static UHotPointGestesVoiture* De(const AActor* Personnage);
 
@@ -180,7 +181,7 @@ private:
 	void Afficher();
 	void Effacer(float Fondu);
 	double HeureServeur() const;
-	AHotPointPersonnage* GetPersonnage() const;
+	ACharacter* GetPersonnage() const;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Etat)
 	FHotPointGesteVoitureEtat Etat;
@@ -189,6 +190,9 @@ private:
 	uint8 NumeroAffiche = 255;
 	TWeakObjectPtr<UAnimMontage> MontageJoue;
 	TWeakObjectPtr<AActor> Doublure;
+	TWeakObjectPtr<AHotPointVoiture> AutoPorte;
+	bool bPorteDroite = false;
+	float DureePorte = 0.f;
 	/** L'heure (du monde de cette machine) où l'affichage finit ; 0 : boucle, jusqu'au prochain état */
 	double FinAffichage = 0.0;
 };

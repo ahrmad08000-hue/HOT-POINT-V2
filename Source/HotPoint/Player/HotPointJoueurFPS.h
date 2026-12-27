@@ -26,6 +26,7 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Raison) override;
 	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& Vue) override;
 	virtual bool CanJumpInternal_Implementation() const override;
+	virtual void CheckJumpInput(float DeltaTime) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
 
 	FName LigneFPS() const;
@@ -134,6 +135,11 @@ private:
 	TMap<FName, TObjectPtr<class UNiagaraSystem>> EclairsArmesFPS;
 
 	void ActualiserGlisseFPS(bool bLibre);
+	void ChoisirAllureFPS();
+	UPROPERTY(Transient)
+	TSubclassOf<class UAnimInstance> AnimationArmeeFPS;
+	UPROPERTY(Transient)
+	TSubclassOf<class UAnimInstance> AnimationLibreFPS;
 	void SuivreCameraFPS(bool bActif);
 	void ChangerModeFPS();
 	void EffetsVisuelsFPS();
@@ -160,6 +166,13 @@ private:
 	int32 AllureCameraFPS = -1;
 	bool bGlisseVueFPS = false;
 	bool bEtaitAccroupiFPS = false;
+	double SautEnAttenteFPS = 0.;
+	double DernierElanFPS = -1.;
+	double ProchaineGlisseFPS = 0.;
+	float ElanFPS = 0.f;
+	float FrictionAvantGlisseFPS = 0.f;
+	float FreinAvantGlisseFPS = 0.f;
+	float OuvertureCourseFPS = 0.f;
 	bool bCoupParCoupFPS = false;
 	bool bActionCourseFPS = false;
 	void CourirFPS() { bActionCourseFPS = true; }

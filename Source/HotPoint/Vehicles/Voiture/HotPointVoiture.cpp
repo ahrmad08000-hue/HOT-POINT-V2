@@ -1,6 +1,7 @@
 // LA voiture de POINT CHAUD : voir HotPointVoiture.h
 
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Vehicles/Voiture/HotPointProfilPoursuite.h"
 #include "Vehicles/Degats/HotPointDegatsVoiture.h"
 #include "HAL/IConsoleManager.h"
 #include "PBDRigidsSolver.h"
@@ -458,7 +459,7 @@ bool AHotPointVoiture::RechargerVoiture()
 	Conduite->UnknownMaterialGrip = HotPointVoitureDVK::AdherenceSolSansMatiere();
 	Info = Lue;
 	bVoitureValide = true;
-	PoserCaisse3D();
+	if (!HasActorBegunPlay() || !ActualiserProfilPoursuite()) PoserCaisse3D();
 	return true;
 }
 
@@ -476,10 +477,10 @@ bool AHotPointVoiture::ChoisirVoiture(const FString& Nom)
 		RechargerVoiture();
 		return false;
 	}
-	// avec la conduite neuve, la voiture du pack est seulement choisie : elle sera posée quand F7 reprendra la conduite du pack
+	// En poursuite le profil a déjà été mis à jour par RechargerVoiture.
 	if (ModeConduite != EHotPointModeConduite::Pack)
 	{
-		UE_LOG(LogHotPoint, Display, TEXT("Voiture '%s' : la voiture du pack sera %s (conduite neuve en service)"), *GetName(), *Info.Nom);
+		UE_LOG(LogHotPoint, Display, TEXT("Voiture '%s' : profil de poursuite actualisé pour %s"), *GetName(), *Info.Nom);
 		return true;
 	}
 	PoserVoiture();
@@ -895,6 +896,13 @@ EHotPointModeConduite AHotPointVoiture::ModeDepart() const
 	return Mode;
 }
 
+bool AHotPointVoiture::ActualiserProfilPoursuite()
+{
+	if (!LireReglagesPoursuite() || !bModePose || ModePose != EHotPointModeConduite::Poursuite) return false;
+	PoserCorpsPoursuite();
+	return true;
+}
+
 bool AHotPointVoiture::LireReglagesPoursuite()
 {
 	using namespace HotPointVoitureForme;
@@ -906,6 +914,17 @@ bool AHotPointVoiture::LireReglagesPoursuite()
 		// la table l'a écrit au journal ; la conduite neuve garde sa ligne d'avant (ou ne roule pas, si elle n'en a jamais eu)
 		return false;
 	}
+	FHotPointCarrosserie C;
+	const FString Camp = EstPolice() ? TEXT("police") : (TypeVoiture.ToString().StartsWith(PrefixeBandit) ? TEXT("bandit") : TEXT(""));
+	const auto* Rue = bModeleDeRue && Camp.IsEmpty() ? HotPointCarrosserie::Legeres().Find(Info.Ligne) : nullptr;
+	if (Rue) C = *Rue;
+	else HotPointCarrosserie::Pour(Info.Ligne, Camp, C);
+	const auto* Profil = bConduiteAvant || C.Nom.IsEmpty() ? nullptr : FHotPointProfilPoursuite::Catalogue().Find(FName(*C.Nom));
+	if (Profil)
+	{
+		Profil->Appliquer(Lue);
+		Lue.cylindres = Info.Cylindres;
+	}
 	if (bPoursuiteValide && FHotPointLigneConduitePoursuite::StaticStruct()->CompareScriptStruct(&Lue, &ReglagesPoursuite, PPF_None))
 	{
 		return false;
@@ -914,7 +933,7 @@ bool AHotPointVoiture::LireReglagesPoursuite()
 	ReglagesPoursuite = Lue;
 	bPoursuiteValide = true;
 	InfoPoursuite.Ligne = Ligne;
-	InfoPoursuite.Nom = NomPoursuite;
+	InfoPoursuite.Nom = Profil ? C.Nom.Replace(TEXT("_"), TEXT(" ")) : FString(NomPoursuite);
 	InfoPoursuite.Chevaux = Lue.puissance_kw * ChevauxParKw;
 	InfoPoursuite.VitesseKmh = Lue.vitesse_max_kmh;
 	InfoPoursuite.MasseKg = Lue.masse_kg;
@@ -1071,16 +1090,15 @@ void AHotPointVoiture::DefinirConduiteAvant(bool bAvant)
 		return;
 	}
 	bConduiteAvant = bAvant;
-	// mêmes masse, boîte et moteur dans les deux lignes : seuls les réglages passent au pas de la physique
-	LireReglagesPoursuite();
+	ActualiserProfilPoursuite();
 	UE_LOG(LogHotPoint, Display, TEXT("Voiture '%s' : conduite %s (pointe %.0f km/h)"), *GetName(), bAvant ? TEXT("D'AVANT (20/20 du 13/11)") : TEXT("NOUVELLE (29/11)"),
 		ReglagesPoursuite.vitesse_max_kmh);
 }
 
 void AHotPointVoiture::OnRep_ConduiteAvant()
 {
-	// l'invité prédit sa voiture avec la même ligne que le serveur
-	LireReglagesPoursuite();
+	// L'invité reprend aussi la masse et les ressorts du serveur.
+	ActualiserProfilPoursuite();
 }
 
 void AHotPointVoiture::ToucheConduiteAvant()
@@ -1731,8 +1749,8 @@ void AHotPointVoiture::Peindre()
 	using namespace HotPointVoitureForme;
 	TypePeint = TypeVoiture;
 	CouleurBoite = EstPolice() ? TeintePolice : (TypeVoiture.ToString().StartsWith(PrefixeBandit) ? TeinteBandit : TeinteAutre);
-	// le camp choisit aussi la carrosserie de la conduite neuve
-	PoserCaisse3D();
+	// Le camp peut aussi sélectionner une autre carrosserie et sa mécanique.
+	if (!ActualiserProfilPoursuite()) PoserCaisse3D();
 	if (GetNetMode() == NM_DedicatedServer || !Carrosserie)
 	{
 		return;
@@ -2306,10 +2324,7 @@ void AHotPointVoiture::Tick(float Delta)
 	if (Horloge >= ProchaineRelecture)
 	{
 		ProchaineRelecture = Horloge + RelectureS;
-		if (LireReglagesPoursuite() && bModePose && ModePose == EHotPointModeConduite::Poursuite)
-		{
-			PoserCorpsPoursuite();
-		}
+		ActualiserProfilPoursuite();
 	}
 #endif
 
@@ -2503,6 +2518,20 @@ namespace HotPointInstruments
 				const FVector2f Place = Base + FVector2f(X, Y) * S - FVector2f(Dims.X * Align, Dims.Y * 0.5f);
 				FSlateDrawElement::MakeText(Sortie, ++Couche, Geo.ToPaintGeometry(Dims, FSlateLayoutTransform(Place)), Mot, Police, ESlateDrawEffect::None, Teinte);
 			};
+			const FHotPointDegatsVisibles& D = V->GetDegatsVisibles();
+			const int32 Vie = D.Vie == 0 ? 0 : FMath::Max(1, FMath::RoundToInt(D.Vie * (100.f / 255.f)));
+			const FLinearColor Alerte = FLinearColor::FromSRGBColor(FColor(255, 83, 67));
+			const FLinearColor Sante = Vie <= 25 ? Alerte : Vie <= 55 ? Or : Glace;
+			const auto& Fiche = V->GetInfoVoiture();
+			Bloc(0, -76, 298, 71, Fond);
+			Bloc(294, -76, 4, 71, Sante);
+			Inscrire(Fiche.Nom, 35, -60, 16, Blanc);
+			Inscrire(FString::Printf(TEXT("%.0f km/h"), Fiche.VitesseKmh), 290, -60, 15, Froid, 1.f);
+			const TCHAR* Etat = D.Etat == 0 ? TEXT("DÉGÂTS") : D.Etat == 1 ? TEXT("EN PANNE") : D.Etat == 2 ? TEXT("EN FEU") : TEXT("ÉPAVE");
+			Inscrire(FString::Printf(TEXT("%s  %d %%"), Etat, 100 - Vie), 31, -36, 16, Vie <= 25 ? Alerte : Blanc);
+			Inscrire(FString::Printf(TEXT("VIE  %d %%"), Vie), 288, -36, 16, Sante, 1.f);
+			Bloc(18, -21, 258, 6, Cuve);
+			Bloc(18, -21, 258 * Vie / 100.f, 6, Sante);
 			Bloc(0, 0, 298, 164, Fond);
 			Bloc(294, 0, 4, 164, B.bTurbo ? Glace : Or);
 			const float Regime = FMath::Clamp(B.Regime / FMath::Max(1.f, V->GetRegimeLimite()), 0.f, 1.f);
@@ -2516,14 +2545,14 @@ namespace HotPointInstruments
 			const FString Rapport = B.Rapport < 0 ? TEXT("R") : (B.Rapport == 0 ? TEXT("N") : FString::FromInt(B.Rapport));
 			Inscrire(Rapport, 245, 47, 36, Or, 0.5f);
 			Inscrire(TEXT("KM/H"), 245, 85, 20, Froid, 0.5f);
-			Inscrire(B.bTurbo ? TEXT("NITRO  •  ACTIVE") : TEXT("NITRO  /  MAJ"), 17, 119, 18, Glace);
+			Inscrire(V->EstTurboCoupe() ? TEXT("NITRO  /  HS") : B.bTurbo ? TEXT("NITRO  •  ACTIVE") : TEXT("NITRO  /  MAJ"), 17, 119, 18, Glace);
 			Inscrire(FString::Printf(TEXT("%d %%"), int32(B.Nitro)), 269, 119, 19, Blanc, 1.f);
 			Bloc(18, 137, 258, 10, Cuve);
 			Bloc(18, 137, 258 * FMath::Clamp(B.Nitro / 100.f, 0.f, 1.f), 10, Glace);
 			if (V->GetModeConduite() == EHotPointModeConduite::Pack && (B.Derive > 0 || B.DeriveTotale > 0))
 			{
-				Bloc(0, -42, 298, 36, Fond);
-				Inscrire(FString::Printf(TEXT("%d ×%.1f   /   TOTAL %d"), B.Derive, B.Multiplicateur * 0.1f, B.DeriveTotale), 160, -24, 17, Or, 0.5f);
+				Bloc(0, -117, 298, 36, Fond);
+				Inscrire(FString::Printf(TEXT("%d ×%.1f   /   TOTAL %d"), B.Derive, B.Multiplicateur * 0.1f, B.DeriveTotale), 168, -99, 17, Or, 0.5f);
 			}
 			return Couche;
 		}
@@ -2648,8 +2677,11 @@ void AHotPointVoiture::EclairerRoute(bool bAllume, bool bFrein)
 			const double Cote = I ? Y : -Y;
 			EclairageRoute[I]->SetRelativeLocation(FVector(X, Cote, Z));
 			EclairageRoute[I]->SetCastShadows(bOmbres);
+			const float CoteTouche = (I ? DegatsVisibles.Droite : DegatsVisibles.Gauche) / 255.f;
+			const float Optique = FMath::Clamp(1.f - 0.85f * FMath::Square(DegatsVisibles.Avant / 255.f) - 0.65f * CoteTouche, 0.f, 1.f);
+			EclairageRoute[I]->SetIntensity(165.f * Optique);
 			EclairageRoute[2 + I]->SetRelativeLocation(FVector(-X, Cote, Z));
-			EclairageRoute[2 + I]->SetIntensity(bFrein ? 3.2f : 0.8f);
+			EclairageRoute[2 + I]->SetIntensity((bFrein ? 3.2f : 0.8f) * (1.f - 0.9f * DegatsVisibles.Arriere / 255.f));
 		}
 	}
 	for (USpotLightComponent* Feu : EclairageRoute)
@@ -2694,7 +2726,7 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 	const double VitesseAvance = FVector::DotProduct(GetVelocity(), GetActorForwardVector());
 	// E10 : phares en marche la nuit ou sous la pluie, feux stop quand la voiture ralentit
 	// de plus de 2,5 m/s² au-dessus de 2 m/s (gardés 0,3 s) : déduits sur chaque machine de l'état déjà répliqué, rien de neuf au réseau
-	if (Visuel3D && Delta > 0.f)
+	if (Delta > 0.f && (Visuel3D || GetController() || Tableau.bMoteur || !EclairageRoute.IsEmpty()))
 	{
 		const double Maintenant = GetWorld()->GetTimeSeconds();
 		if (Maintenant >= ProchaineLectureCiel)
@@ -2714,13 +2746,17 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 				bNuitVue = Heure < 7.f || Heure > 20.5f || Ciel->MeteoActuelle().Pluie > 0.35f;
 			}
 		}
-		const double Deceleration = (VitesseAvancePrecedente - VitesseAvance) / Delta;
+		const double Deceleration = (FMath::Abs(VitesseAvancePrecedente) - FMath::Abs(VitesseAvance)) / Delta;
 		FreinTenuS = (Deceleration > 250.0 && FMath::Abs(VitesseAvance) > 200.0) ? 0.3f : FMath::Max(0.f, FreinTenuS - Delta);
 		// (Tableau.bMoteur : chez un invité, ni le contrôleur ni le corps caché d'un policier IA n'existent)
 		const bool bEnMarche = !bMoteurCasse && (Conducteur || GetController() || bPiloteAuto || Tableau.bMoteur);
-		Visuel3D->DefinirPhares(bNuitVue && bEnMarche, FreinTenuS > 0.f);
-		EclairerRoute(bNuitVue && bEnMarche, FreinTenuS > 0.f);
-		Visuel3D->DefinirFeux(GyropharesVoulus(), false);
+		if (Visuel3D)
+		{
+			Visuel3D->AppliquerChocs(DegatsVisibles);
+			Visuel3D->DefinirPhares(bNuitVue && bEnMarche, FreinTenuS > 0.f, bEnMarche);
+			Visuel3D->DefinirFeux(GyropharesVoulus(), false);
+		}
+		EclairerRoute(bNuitVue && bEnMarche && DegatsVisibles.Etat == 0, FreinTenuS > 0.f);
 	}
 	VitesseAvancePrecedente = VitesseAvance;
 

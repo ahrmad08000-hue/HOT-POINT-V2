@@ -356,7 +356,12 @@ int32 HotPointAssemblage::Construire(ACharacter* Personnage, const FHotPointAppa
 
 int32 HotPointAssemblage::ConstruireVueDuCorps(ACharacter* Personnage, const FHotPointApparence& Apparence)
 {
-	return Habiller(Personnage ? Personnage->GetMesh() : nullptr, Apparence, true);
+	// Affiner la taille de l'avatar FPS autour du réglage neutre sans modifier
+	// le profil sauvegardé, la capsule ou les deux extrêmes du curseur.
+	FHotPointApparence Vue = Apparence;
+	const float Valeur = HotPointPersonnages::Curseur(Apparence.Corpulence);
+	Vue.Corpulence = HotPointPersonnages::Octet(Valeur - 0.32f * (1.f - Valeur * Valeur));
+	return Habiller(Personnage ? Personnage->GetMesh() : nullptr, Vue, true);
 }
 
 void HotPointAssemblage::VueDesYeux(ACharacter* Personnage, bool bYeux)

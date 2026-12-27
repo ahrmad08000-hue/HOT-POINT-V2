@@ -1,4 +1,5 @@
 #include "Player/HotPointJoueurFPS.h"
+#include "Vehicles/Habillage/HotPointGestesVoiture.h"
 #include "Weapons/HotPointContact.h"
 #include "Competences/HotPointCompetences.h"
 #include "Partie/Filieres/HotPointSortieJoueur.h"
@@ -141,8 +142,17 @@ void AHotPointJoueurFPS::BeginPlay()
 	AccroupiFPS = GetCharacterMovement()->MaxWalkSpeedCrouched;
 	CourseFPS = L.vitesse_course_cm_s;
 	GetCharacterMovement()->MaxWalkSpeed = MarcheFPS;
+	GetCharacterMovement()->JumpZVelocity = L.saut_cm_s;
+	GetCharacterMovement()->AirControl = L.controle_en_l_air;
+	GetCharacterMovement()->MaxAcceleration = L.acceleration_marche_cm_s2;
+	GetCharacterMovement()->BrakingDecelerationWalking = L.freinage_marche_cm_s2;
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 	JumpMaxCount = 1;
+	if (GetNetMode() != NM_DedicatedServer && GetMesh()->GetAnimInstance())
+	{
+		AnimationArmeeFPS = GetMesh()->GetAnimInstance()->GetClass();
+		AnimationLibreFPS = LoadClass<UAnimInstance>(nullptr, TEXT("/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed.ABP_Unarmed_C"));
+	}
 	MarcheViseeFPS = FMath::Clamp(ValeurPackFPS(this, TEXT("AimWalkSpeed"), AccroupiFPS), 1.f, MarcheFPS);
 	FovViseeFPS = FMath::Clamp(ValeurPackFPS(this, TEXT("AimFOV"), 80.f), 1.f, 90.f);
 	GlisseFPS = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Character/Animations/Anim_Character_SlidingDown.Anim_Character_SlidingDown"));
@@ -308,9 +318,35 @@ bool AHotPointJoueurFPS::CanJumpInternal_Implementation() const
 	return PeutUtiliserFPS() && Super::CanJumpInternal_Implementation();
 }
 
+void AHotPointJoueurFPS::CheckJumpInput(float DeltaTime)
+{
+	// Le moteur vérifie l'espace libre avant de redresser le personnage.
+	// Injecter l'appui au pas où le saut devient autorisé, même après un appui bref.
+	if (SautEnAttenteFPS > 0. && IsLocallyControlled() && !bClientUpdating)
+	{
+		if (GetWorld()->GetTimeSeconds() > SautEnAttenteFPS || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld()))
+			SautEnAttenteFPS = 0.;
+		else if (!bIsCrouched && GetCharacterMovement()->IsMovingOnGround() && CanJump())
+			Jump();
+	}
+	Super::CheckJumpInput(DeltaTime);
+	if (bWasJumping) SautEnAttenteFPS = 0.;
+}
+
 void AHotPointJoueurFPS::SautFPS()
 {
-	if (PeutUtiliserFPS() && !UHotPointMenusPack::EstOuvert(GetWorld())) { Jump(); }
+	if (!PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
+	// UnCrouch ne redresse la capsule qu'au pas suivant, après le contrôle du plafond.
+	if (bIsCrouched || GetCharacterMovement()->bWantsToCrouch)
+	{
+		UnCrouch();
+		SautEnAttenteFPS = GetWorld()->GetTimeSeconds() + 0.22;
+	}
+	else if (GetCharacterMovement()->IsFalling())
+	{
+		SautEnAttenteFPS = GetWorld()->GetTimeSeconds() + 0.12;
+	}
+	else { Jump(); }
 }
 
 void AHotPointJoueurFPS::AccroupirFPS()
@@ -352,6 +388,9 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	Vue.Rotation = GetViewRotation();
 	const float Hanche = HotPointReglages::ChampDeVision();
 	Vue.FOV = Hanche * FMath::Lerp(1.f, ChampViseeFPS / 90.f, FMath::SmoothStep(0.f, 1.f, ZoomFPS));
+	const float VitesseCourse = FMath::SmoothStep(MarcheFPS, CourseFPS, float(GetVelocity().Size2D()));
+	OuvertureCourseFPS = FMath::FInterpTo(OuvertureCourseFPS, bGlisseVueFPS ? 5.f : (bCourseFPS ? VitesseCourse * 4.f : 0.f), DeltaTime, 7.f);
+	Vue.FOV += OuvertureCourseFPS * (1.f - ZoomFPS);
 	RapportSensibiliteFPS = FMath::Tan(FMath::DegreesToRadians(Vue.FOV * 0.5f)) / FMath::Tan(FMath::DegreesToRadians(FMath::Max(Hanche, 1.f) * 0.5f));
 	const FVector Oeil = GetPawnViewLocation();
 	// Le modificateur de caméra du jeu anime ensuite le passage à la première
@@ -361,7 +400,7 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	// sans changer les angles ni les portées des règles du jeu.
 	const float Angle = FMath::Abs(FRotator::NormalizeAxis(Vue.Rotation.Pitch));
 	const float Epaule = 58.f * (1.f - FMath::SmoothStep(15.f, 55.f, Angle));
-	const FVector Fin = Oeil + Vue.Rotation.RotateVector(FVector(-290, Epaule, 25));
+	const FVector Fin = Oeil + Vue.Rotation.RotateVector(FVector(-334.f - OuvertureCourseFPS * 4.f, Epaule, 8.f));
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(HotPointCameraFPS), false, this);
 	Params.AddIgnoredActor(ObjetFPS());
 	FHitResult Hit;
@@ -900,6 +939,24 @@ void AHotPointJoueurFPS::EffetCoupFPS_Implementation()
 	if (!IsLocallyControlled()) { JouerGesteFPS(false); }
 }
 
+void AHotPointJoueurFPS::ChoisirAllureFPS()
+{
+	if (!AnimationArmeeFPS || !AnimationLibreFPS || IsHidden()) return;
+	// À mains vides, la marche, le sprint et la réception du mannequin libèrent les épaules.
+	// L'arme conserve son propre graphe avec visée, recul et rechargement.
+	const bool Libre = EmplacementFPS < 0 && !UHotPointATerrePack::EstNeutralise(this) &&
+		(!bIsCrouched || bGlisseVueFPS || FinGlisseFPS > 0. || bCourseFPS);
+	UClass* Voulue = Libre ? AnimationLibreFPS.Get() : AnimationArmeeFPS.Get();
+	if (GetMesh()->GetAnimClass() == Voulue) return;
+	if (auto* G = UHotPointGestesVoiture::De(this); G && G->JoueUnMontage()) return;
+	GetMesh()->SetAnimInstanceClass(Voulue);
+	if (!GetMesh()->GetAnimInstance())
+	{
+		AnimationLibreFPS = nullptr;
+		GetMesh()->SetAnimInstanceClass(AnimationArmeeFPS);
+	}
+}
+
 void AHotPointJoueurFPS::ActualiserAnimationsFPS()
 {
 	// Le graphe d'animation du pack lit ces propriétés sur chaque copie du corps.
@@ -1052,12 +1109,16 @@ void AHotPointJoueurFPS::Landed(const FHitResult& Hit)
 
 void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
 {
-	if (!GlisseFPS) { return; }
 	const AGameStateBase* Partie = GetWorld()->GetGameState();
 	const double T = Partie ? Partie->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
-	const float Duree = GlisseFPS->GetPlayLength() / CadenceGlisseFPS;
+	const float Duree = GlisseFPS ? GlisseFPS->GetPlayLength() / CadenceGlisseFPS : 0.9f;
 	if (Duree <= 0.f) { return; }
 	UCharacterMovementComponent* Mouvement = GetCharacterMovement();
+	if (bLibre && Mouvement->IsMovingOnGround() && bCourseFPS && !bIsCrouched && GetVelocity().Size2D() > MarcheFPS * 1.18f)
+	{
+		DernierElanFPS = T;
+		ElanFPS = FMath::Min(CourseFPS, float(GetVelocity().Size2D()));
+	}
 	if (HasAuthority())
 	{
 		const auto* Soins = FindComponentByClass<UHotPointSoins>();
@@ -1067,31 +1128,47 @@ void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
 		// On conserve uniquement l'élan de course déjà observé par le serveur.
 		// Aucun décalage d'acteur, la capsule reste soumise aux collisions du moteur.
 		if (!Permise || FinGlisseFPS <= T) { FinGlisseFPS = 0.; }
-		if (Permise && !bEtaitAccroupiFPS && bCourseFPS && GetVelocity().Size2D() > MarcheFPS)
+		if (Permise && !bEtaitAccroupiFPS && T >= ProchaineGlisseFPS && T - DernierElanFPS <= 0.14 && GetVelocity().Size2D() > MarcheFPS)
 		{
 			FinGlisseFPS = T + Duree;
+			ProchaineGlisseFPS = FinGlisseFPS + 0.35;
 			ForceNetUpdate();
 		}
 		bEtaitAccroupiFPS = bIsCrouched;
 	}
-	const bool Active = FinGlisseFPS > T && bIsCrouched && Mouvement->IsMovingOnGround();
+	const bool Active = bLibre && FinGlisseFPS > T && bIsCrouched && Mouvement->IsMovingOnGround();
 	if (Active && bLibre)
 	{
 		const float Reste = FMath::Clamp(float(FinGlisseFPS - T) / Duree, 0.f, 1.f);
-		Mouvement->MaxWalkSpeedCrouched = FMath::Lerp(AccroupiFPS, CourseFPS, Reste);
+		Mouvement->MaxWalkSpeedCrouched = FMath::Lerp(AccroupiFPS, FMath::Max(MarcheFPS, ElanFPS), FMath::SmoothStep(0.f, 1.f, Reste));
 	}
 	if (bGlisseVueFPS == Active) { return; }
 	bGlisseVueFPS = Active;
+	if (Active)
+	{
+		FrictionAvantGlisseFPS = Mouvement->GroundFriction;
+		FreinAvantGlisseFPS = Mouvement->BrakingDecelerationWalking;
+		Mouvement->GroundFriction = 0.55f;
+		Mouvement->BrakingDecelerationWalking = 320.f;
+	}
+	else
+	{
+		Mouvement->GroundFriction = FrictionAvantGlisseFPS;
+		Mouvement->BrakingDecelerationWalking = FreinAvantGlisseFPS;
+		if (bLibre && (HasAuthority() || IsLocallyControlled())) { UnCrouch(); }
+	}
+	if (!GlisseFPS) { return; }
 	if (GetNetMode() == NM_DedicatedServer) { return; }
 	if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
 	{
+		const FName Creneau = Anim->GetClass() == AnimationLibreFPS.Get() ? TEXT("DefaultSlot") : TEXT("Slide");
 		if (Active)
 		{
-			Anim->PlaySlotAnimationAsDynamicMontage(GlisseFPS, TEXT("Slide"), 0.06f, 0.12f, CadenceGlisseFPS);
+			Anim->PlaySlotAnimationAsDynamicMontage(GlisseFPS, Creneau, 0.06f, 0.12f, CadenceGlisseFPS);
 		}
 		else if (Anim->DynamicMontage_IsPlayingFrom(GlisseFPS))
 		{
-			Anim->StopSlotAnimation(0.1f, TEXT("Slide"));
+			Anim->StopSlotAnimation(0.1f, Creneau);
 		}
 	}
 	if (GlissementAudioFPS.IsValid()) { GlissementAudioFPS->FadeOut(0.08f, 0.f); }
@@ -1155,7 +1232,15 @@ void AHotPointJoueurFPS::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	const bool bLibre = PeutUtiliserFPS();
+	ChoisirAllureFPS();
 	ActualiserGlisseFPS(bLibre);
+	if (SautEnAttenteFPS > 0. && !bIsCrouched && bLibre && IsLocallyControlled() &&
+		GetWorld()->GetTimeSeconds() <= SautEnAttenteFPS && GetCharacterMovement()->IsMovingOnGround() &&
+		!UHotPointMenusPack::EstOuvert(GetWorld()) && CanJump())
+	{
+		// Inscrit aussi l'appui dans le mouvement envoyé au serveur.
+		Jump();
+	}
 	if (HasAuthority())
 	{
 		if (!bKitInitialFPS && bLibre && UHotPointMunitionsJoueur::De(this))

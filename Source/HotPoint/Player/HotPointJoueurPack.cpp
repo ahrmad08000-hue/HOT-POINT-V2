@@ -5,6 +5,7 @@
 #include "Signature/HotPointSignature.h"
 #include "Personnages/HotPointAssemblage.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Vehicles/Habillage/HotPointGestesVoiture.h"
 #include "Player/HotPointMains.h"
 #include "Police/HotPointProcedure.h"
 #include "Weapons/HotPointContact.h"
@@ -1115,7 +1116,9 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		: Arme ? FMath::Clamp(static_cast<float>(Avance / 0.26), 0.f, 1.f) : 0.f;
 	// le joueur FPS : l'arme vient à l'œil au même rythme que le champ de vision se serre (visee_duree_s de l'arme ; fiche 02 (m))
 	AlphaViseur = FPS ? FPS->ZoomVueFPS() : FMath::FInterpConstantTo(AlphaViseur, CibleViseur, DeltaTime, 9.f);
-	AlphaPremiere = FMath::FInterpConstantTo(AlphaPremiere, HotPointReglages::VuePremierePersonne() ? 1.f : 0.f, DeltaTime, 5.f);
+	const auto* GestesAuto = FPS ? UHotPointGestesVoiture::De(FPS) : nullptr;
+	const bool bPortiere = GestesAuto && GestesAuto->GetGesteAffiche() != EHotPointGesteVoiture::Aucun;
+	AlphaPremiere = FMath::FInterpConstantTo(AlphaPremiere, HotPointReglages::VuePremierePersonne() && !bPortiere ? 1.f : 0.f, DeltaTime, 5.f);
 	const float A = FMath::Max(AlphaViseur, AlphaPremiere);
 	CacherLaTete(Perso, A > 0.45f);
 	const FRotationMatrix Repere(InOutPOV.Rotation);
@@ -3195,17 +3198,23 @@ FString UHotPointConduitePack::VerifierVolTenu(bool bMemeVoiture, double TenuS, 
 
 void UHotPointConduitePack::ServeurDebutVol_Implementation(AHotPointVoiture* V)
 {
+	if (auto* G = UHotPointGestesVoiture::De(GetOwner())) G->ServeurArreter(EHotPointGesteVoiture::Forcer);
 	VolCible.Reset();
 	VolDebutS = -1.0;
 	if (V && PeutMonter(V, CVarVoitureMargeReseau.GetValueOnGameThread()))
 	{
 		VolCible = V;
+		if (ACharacter* P = Cast<ACharacter>(GetOwner()); P && V->DoitForcer(P))
+		{
+			if (auto* G = UHotPointGestesVoiture::Pour(P)) G->ServeurJouer(EHotPointGesteVoiture::Forcer, V);
+		}
 		VolDebutS = GetWorld()->GetTimeSeconds();
 	}
 }
 
 void UHotPointConduitePack::ServeurMonter_Implementation(AHotPointVoiture* V)
 {
+	if (auto* G = UHotPointGestesVoiture::De(GetOwner())) G->ServeurArreter(EHotPointGesteVoiture::Forcer);
 	FString Raison;
 	// d'abord ce qui ne dépend pas du temps (camp, portée, état), pour que le refus dise la vraie raison
 	if (!PeutMonter(V, CVarVoitureMargeReseau.GetValueOnGameThread(), &Raison))
@@ -3580,8 +3589,10 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	}
 
 	// Le maintien n'est valide que tant que cette portière reste accessible.
-	if (Perso->HasAuthority() && VolCible.IsValid() && !PeutMonter(VolCible.Get(), CVarVoitureMargeReseau.GetValueOnGameThread()))
+	if (Perso->HasAuthority() && VolDebutS >= 0. && (!VolCible.IsValid() ||
+		!PeutMonter(VolCible.Get(), CVarVoitureMargeReseau.GetValueOnGameThread())))
 	{
+		if (auto* G = UHotPointGestesVoiture::De(Perso)) G->ServeurArreter(EHotPointGesteVoiture::Forcer);
 		VolCible.Reset();
 		VolDebutS = -1.0;
 	}
@@ -3635,6 +3646,8 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	const UHotPointMains* Mains = UHotPointMains::De(Perso);
 	if ((Mains && Mains->AUneCible()) || (Prise && (Prise->AUneCible() || Prise->GetCibleEnCours())) || (ATerre && (ATerre->AUneCible() || ATerre->GetCibleReleve())))
 	{
+		if (bDebutVolEnvoye) ServeurDebutVol(nullptr);
+		bDebutVolEnvoye = false;
 		Maintien = FHotPointMaintienTouche();
 		Invite.Reset();
 		InviteAvancee = -1.f;
@@ -3690,6 +3703,8 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	}
 	if (!V)
 	{
+		if (bDebutVolEnvoye) ServeurDebutVol(nullptr);
+		bDebutVolEnvoye = false;
 		Maintien = FHotPointMaintienTouche();
 		return;
 	}

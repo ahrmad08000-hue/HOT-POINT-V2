@@ -1,0 +1,7 @@
+# TC3 · Conduite et personnage
+Demande directe du créateur, reprise de la sauvegarde 966f3bdf4. Méthode de contrôle avant intervention.
+- Comparer les fiches de Data/VoituresJouables.csv, les deux tableaux du plugin de conduite, les carrosseries et les réglages réellement transmis au calcul de HotPointConduitePoursuite. Mesurer les accélérations et pointes avec les quatre roues au sol. Risques à surveiller en priorité, la masse sur les ressorts, les changements de modèle et les entrées réseau.
+- Rejouer en ville la suite marche, course, glisse, saut et vol puis sortie par les commandes du jeu de Tools/joueur/controle_souris_ville.py. Utiliser les déplacements de CharacterMovement et la collision de capsule. Contrôler le compteur sur les prises de vue de la partie. Les valeurs d'équilibrage restent à apprécier à la manette et au clavier.
+- Référence initiale de la partie locale, 410 et 515 cm/s, glisse jusqu'à 150 cm/s, Espace sans saut, tête maintenue basse. Captures dans Saved/Claude/TC3/avant.
+
+Compilation réussie. 12 essais réussis dont 75 profils à 60 Hz. Les performances absentes du catalogue sont des choix de jeu dans Data/ConduiteComplement.csv. En ville 325 puis 680 cm/s, glisse 582, saut en sortie, vol et portières, choc 48 km/h vie 95 %. Visée 90 à 70 degrés, tir 30 à 29, retour caméra validé. Voir Saved/Claude/TC3/essais.html. Relecture indépendante effectuée. Restent les essais réseau, le calage fin des gestes et les modèles légers sans panneaux articulés. Aucun achat.

@@ -101,6 +101,7 @@
 #include "Vehicles/Voiture/HotPointCameraVoiture.h"
 #include "Vehicles/Voiture/HotPointConduitePoursuite.h"
 #include "Vehicles/Voiture/HotPointReglagesPoursuite.h"
+#include "Vehicles/Voiture/HotPointProfilPoursuite.h"
 #include "Vehicles/Voiture/HotPointTourEssai.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "DVKVehicleComponent.h"
@@ -1098,8 +1099,8 @@ namespace HotPointT02pPlat
 	// ---- Les chiffres visés (fiche T02p, « Chiffres visés » et tâche 4 ; Data/ConduitePoursuite.csv est réglé pour les atteindre) ----
 
 	/** 0 à 100 km/h [s] ; vitesse de pointe [km/h], atteinte dans ce délai depuis l'arrêt [s] */
-	constexpr double CentViseS = 3.5, CentToleranceS = 0.4;
-	/* 29/11 (« elle va trop vite dans la ville ») : 240 ± 10 → 150 ± 5 */ constexpr double PointeKmh = 150.0, PointeToleranceKmh = 5.0, PointeDelaiS = 25.0;
+	constexpr double CentToleranceS = 0.4;
+	constexpr double PointeToleranceKmh = 5.0, PointeDelaiS = 25.0;
 	/** Turbo : lancée à 40 km/h (2e virtuelle), 3 s avec et sans : au moins 8 km/h de plus ; la jauge baisse seulement pendant qu'il
 	 *  pousse (vide en turbo_vidage_s, ± 3 %) et il ne se coupe qu'à la vitesse de pointe (20/12, relu le 24/12) ; il marche dès la
 	 *  1re virtuelle (lancée à 15 km/h, 0,5 s) */
@@ -1478,6 +1479,8 @@ namespace HotPointT02pPlat
 				const double Avant = E.M(TEXT("cent_v"));
 				const double Passage = E.M(TEXT("cent_t")) + (E.Maintenant - E.M(TEXT("cent_t"))) * (100.0 - Avant) / FMath::Max(Kmh - Avant, 1e-3);
 				E.M(TEXT("cent")) = Passage - E.M(TEXT("gaz0"));
+				const auto* Fiche = FHotPointProfilPoursuite::Catalogue().Find(FName(*V->GetInfoVoiture().Nom.Replace(TEXT(" "), TEXT("_"))));
+				const double CentViseS = Fiche ? Fiche->Secondes : 3.5;
 				E.Ecrire(FString::Printf(TEXT("0-100 : 100 km/h en %.3f s (visé %.1f ± %.1f s), rapport virtuel %d, %.0f tr/min"), E.M(TEXT("cent")), CentViseS, CentToleranceS,
 					V->GetRapport(), V->GetRegime()));
 				E.Verifier(FMath::Abs(E.M(TEXT("cent")) - CentViseS) <= CentToleranceS, FString::Printf(TEXT("0-100 en %.2f s (%.1f ± %.1f s)"), E.M(TEXT("cent")), CentViseS, CentToleranceS));
@@ -1498,6 +1501,7 @@ namespace HotPointT02pPlat
 				const double Kmh = V->GetVitesseKmh();
 				const double T = E.Maintenant - E.M(TEXT("gaz0"));
 				E.M(TEXT("pointe_max")) = FMath::Max(E.M(TEXT("pointe_max")), Kmh);
+				const double PointeKmh = V->GetInfoVoiture().VitesseKmh;
 				if (E.M(TEXT("pointe_t")) < 0.0 && Kmh >= PointeKmh - PointeToleranceKmh)
 				{
 					E.M(TEXT("pointe_t")) = T;
@@ -1599,6 +1603,7 @@ namespace HotPointT02pPlat
 				const double Jauge = E.M(TEXT("turbo_jauge_min"));
 				const double ActifS = E.M(TEXT("turbo_actif_s"));
 				const double CoupeKmh = E.M(TEXT("turbo_coupe_kmh"));
+				const double PointeKmh = V->GetInfoVoiture().VitesseKmh;
 				const double TurboJaugeFin = 1.0 - ActifS / 5.0;     // GAME_DESIGN §16 : jauge vide en 5 s
 				E.Ecrire(FString::Printf(TEXT("turbo : depuis %.0f km/h (rapport virtuel %.0f), %.0f s à fond : %.1f km/h avec le turbo, %.1f km/h sans (+%.1f km/h, visé au moins +%.0f) ; jauge %.0f %% au départ, %.1f %% après %.0f s (visé %.0f ± %.0f %%)"),
 					TurboDepartKmh, E.M(TEXT("turbo_rapport")), TurboDureeS, Avec, Sans, Avec - Sans, TurboGainMinKmh, 100.0 * E.M(TEXT("turbo_jauge0")), 100.0 * Jauge, TurboDureeS,
@@ -3329,6 +3334,7 @@ public:
 				{
 					TempsNeuve = bSuivi ? T - DebutBascule : -1.0;
 					// 29/11 : F12 chez l'invité (la conduite d'avant, pour comparer) : demandée au serveur, qui décide, puis copiée
+					PointeInitiale = VH->GetInfoVoiture().VitesseKmh;
 					VI->ToucheConduiteAvant();
 					EtapeSuivre = 3;
 					DebutBascule = T;
@@ -3622,8 +3628,8 @@ private:
 		// 29/11 : F12 de l'invité passe par le serveur et revient chez lui, avec la ligne de réglages qui va (240 km/h d'avant, 150 nouvelle)
 		Test->TestTrue(FString::Printf(TEXT("Réseau : F12 de l'invité : conduite d'avant décidée par le serveur et copiée chez l'invité en %.0f s au plus (240 km/h des deux côtés)"), SuivreDelaiS),
 			TempsF12Avant >= 0.0 && TempsF12Avant <= SuivreDelaiS && FMath::IsNearlyEqual(PointeF12AvantH, 240.f) && FMath::IsNearlyEqual(PointeF12AvantI, 240.f));
-		Test->TestTrue(FString::Printf(TEXT("Réseau : F12 encore : retour à la nouvelle conduite des deux côtés (150 km/h)")),
-			TempsF12Retour >= 0.0 && TempsF12Retour <= SuivreDelaiS && FMath::IsNearlyEqual(VH->GetInfoVoiture().VitesseKmh, 150.f) && FMath::IsNearlyEqual(VI->GetInfoVoiture().VitesseKmh, 150.f));
+		Test->TestTrue(FString::Printf(TEXT("Réseau : F12 encore : retour à la nouvelle conduite des deux côtés (pointe de la fiche)")),
+			TempsF12Retour >= 0.0 && TempsF12Retour <= SuivreDelaiS && FMath::IsNearlyEqual(VH->GetInfoVoiture().VitesseKmh, PointeInitiale) && FMath::IsNearlyEqual(VI->GetInfoVoiture().VitesseKmh, PointeInitiale));
 	}
 
 	FAutomationTestBase* Test;
@@ -3644,6 +3650,7 @@ private:
 	bool bModeDepart = false;
 	/** 29/11 : F12 de l'invité (conduite d'avant puis retour) : délais [s] et pointe vue des deux côtés [km/h] */
 	double TempsF12Avant = -1.0;
+	float PointeInitiale = 0.f;
 	double TempsF12Retour = -1.0;
 	float PointeF12AvantH = 0.f;
 	float PointeF12AvantI = 0.f;

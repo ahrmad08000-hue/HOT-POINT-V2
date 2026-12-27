@@ -128,7 +128,9 @@ bool HotPointCarrosserie::Trouver(FName Ligne, FHotPointCarrosserie& Out)
 
 bool HotPointCarrosserie::Pour(FName Ligne, const FString& Camp, FHotPointCarrosserie& Out)
 {
-	const TMap<FName, FHotPointCarrosserie> Lignes = Toutes();
+	// Même collection immuable que pour Legeres. La relecture des réglages ne doit pas
+	// analyser deux fichiers par voiture deux fois par seconde.
+	static const TMap<FName, FHotPointCarrosserie> Lignes = Toutes();
 	const FHotPointCarrosserie* Propre = Lignes.Find(Ligne);
 	if (!Camp.IsEmpty() && (!Propre || Propre->Camp != Camp))
 	{

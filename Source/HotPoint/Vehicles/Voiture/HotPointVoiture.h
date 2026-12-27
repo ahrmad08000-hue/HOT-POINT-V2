@@ -481,6 +481,7 @@ private:
 	void PoserCorpsPoursuite();
 	/** Lit la ligne DEFAUT de Data/ConduitePoursuite.csv (fil du jeu) et la passe au pas de la physique ; vrai si elle a changé */
 	bool LireReglagesPoursuite();
+	bool ActualiserProfilPoursuite();
 	/**
 	 * Fil du jeu : la conduite neuve remise à zéro (et les ressorts du plugin recalés sur le sol) par le pas de la physique ; après une
 	 * téléportation (bAvecCible), au premier pas où la voiture est arrivée à Cible.

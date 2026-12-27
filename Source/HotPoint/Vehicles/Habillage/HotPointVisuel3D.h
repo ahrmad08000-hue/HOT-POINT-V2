@@ -14,6 +14,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"   // DVKCarVisual.h (plugin) déclare un acteur sans inclure son en-tête
 #include "DVKCarVisual.h"
+#include "Vehicles/Degats/HotPointDegatsVisibles.h"
 #include "Vehicles/Habillage/HotPointHabillage.h"
 #include "HotPointVisuel3D.generated.h"
 
@@ -54,7 +55,9 @@ public:
 	 * Phares et feux (E10) : la nuit, phares allumés et feux arrière en veilleuse ; feux stop au freinage (de jour comme de nuit). Joue sur
 	 * l'émission des matières glTF des morceaux PHARES et FEUX (paramètre EmissiveStrength, InterchangeGLTFMaterial.h:86)
 	 */
-	void DefinirPhares(bool bNuit, bool bFrein);
+	void DefinirPhares(bool bNuit, bool bFrein, bool bJour = false);
+	void OuvrirPorte(bool Droite, float Part);
+	void AppliquerChocs(const FHotPointDegatsVisibles& Chocs);
 
 	// ---- lectures (essais) ----
 	bool EstVersionPreparee() const { return bPreparee; }
@@ -84,7 +87,14 @@ private:
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> Lumieres;
 	TArray<float> LumieresBase;
 	TArray<bool> LumieresArriere;
+	bool bDiurnes = false;
 	bool bPhares = true;
+	bool bEmissionSale = true;
+	bool bChocsPoses = false;
+	FHotPointDegatsVisibles DerniersChocs;
+	TMap<FName, FTransform> Repos;
+	TMap<FName, FVector> Finition;
+	TMap<FName, FTransform> PortesFermees;
 	bool bFeuxStop = true;
 	/** Repos des nœuds de roue et d'étrier (repère de ce composant), par coin */
 	FVector ReposRoue[4];

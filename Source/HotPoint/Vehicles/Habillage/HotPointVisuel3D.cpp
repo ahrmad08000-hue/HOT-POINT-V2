@@ -38,6 +38,12 @@ bool UHotPointVisuel3D::Monter(UDVKCarVisualSet* NouvelEnsemble, const FHotPoint
 	using namespace HotPointVisuel3DPrive;
 	Ensemble = NouvelEnsemble;
 	Morceaux.Reset();
+	Repos.Reset();
+	Finition.Reset();
+	PortesFermees.Reset();
+	DerniersChocs = {};
+	bChocsPoses = false;
+	bEmissionSale = true;
 	Optiques.Reset();
 	if (!NouvelEnsemble || !BuildFromSet(NouvelEnsemble))
 	{
@@ -48,6 +54,7 @@ bool UHotPointVisuel3D::Monter(UDVKCarVisualSet* NouvelEnsemble, const FHotPoint
 		if (UStaticMeshComponent* M = Cast<UStaticMeshComponent>(GetNodeComponent(Noeud.Name)))
 		{
 			Morceaux.Add(Noeud.Name, M);
+			Repos.Add(Noeud.Name, M->GetRelativeTransform());
 			for (int32 Index = 0; Index < M->GetNumMaterials(); ++Index)
 			{
 				if (EstOptique(M->GetMaterial(Index)))
@@ -153,6 +160,7 @@ int32 UHotPointVisuel3D::NbMorceauxVisibles() const
 void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPointPeinture* Portes)
 {
 	CouleurCaisse = Caisse.Couleur;
+	bChocsPoses = false;
 	auto Poser = [](UStaticMeshComponent* M, const FHotPointPeinture& P)
 	{
 		M->SetCustomPrimitiveDataVector4(0, FVector4(P.Couleur.R, P.Couleur.G, P.Couleur.B, P.Metal));
@@ -168,7 +176,9 @@ void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPoint
 		}
 		const FString Nom = Paire.Key.ToString();
 		const bool bPorte = Nom == TEXT("PORTE_G") || Nom == TEXT("PORTE_D");
-		Poser(Paire.Value, bPorte && Portes ? *Portes : Caisse);
+		const auto& P = bPorte && Portes ? *Portes : Caisse;
+		Poser(Paire.Value, P);
+		Finition.Add(Paire.Key, FVector(P.Rugosite, P.RugositeVernis, P.Paillettes));
 	}
 }
 
@@ -266,12 +276,73 @@ void UHotPointVisuel3D::PoserRoues(const FVector CentresParent[4], double Braqua
 	}
 }
 
-void UHotPointVisuel3D::DefinirPhares(bool bNuit, bool bFrein)
+void UHotPointVisuel3D::OuvrirPorte(bool Droite, float Part)
 {
-	if (bNuit == bPhares && bFrein == bFeuxStop)
+	// Le panneau et sa vitre ont la même charnière dans les ensembles détaillés.
+	for (const auto& Paire : PortesFermees)
+	{
+		if (Paire.Key.ToString().Contains(TEXT("PORTE_D")) != Droite) continue;
+		if (auto* M = GetMorceau(Paire.Key))
+		{
+			const FQuat Lacet(FRotator(0, (Droite ? -61.f : 61.f) * Part, 0));
+			M->SetRelativeRotation(Lacet * Paire.Value.GetRotation());
+		}
+	}
+}
+
+void UHotPointVisuel3D::AppliquerChocs(const FHotPointDegatsVisibles& Chocs)
+{
+	if (bChocsPoses && DerniersChocs == Chocs) return;
+	bChocsPoses = true;
+	DerniersChocs = Chocs;
+	bEmissionSale = true;
+	for (const auto& Paire : Repos)
+	{
+		const FName Cle = Paire.Key;
+		auto* M = GetMorceau(Cle);
+		if (!M) continue;
+		const FString N = Cle.ToString();
+		const bool PorteG = N.Contains(TEXT("PORTE_G"));
+		const bool PorteD = N.Contains(TEXT("PORTE_D"));
+		const bool Capot = N.Contains(TEXT("CAPOT"));
+		const bool Coffre = N.Contains(TEXT("COFFRE"));
+		const bool Avant = N.Contains(TEXT("PARECHOC_AV")) || N.StartsWith(TEXT("PHARES"));
+		const bool Arriere = N.Contains(TEXT("PARECHOC_AR")) || N.StartsWith(TEXT("FEUX"));
+		const bool Caisse = N == TEXT("CAISSE");
+		if (!(Avant || Arriere || Capot || Coffre || PorteG || PorteD || Caisse)) continue;
+		const float Force = (PorteG ? Chocs.Gauche : PorteD ? Chocs.Droite : (Avant || Capot) ? Chocs.Avant :
+			Caisse ? (255 - Chocs.Vie) : Chocs.Arriere) / 255.f;
+		const float Usure = Chocs.Etat >= 2 ? 1.f : Force;
+		if (const auto* F = Finition.Find(Cle))
+		{
+			M->SetCustomPrimitiveDataFloat(4, FMath::Lerp(float(F->X), 0.81f, Usure));
+			M->SetCustomPrimitiveDataFloat(5, FMath::Lerp(float(F->Y), 0.62f, Usure));
+			M->SetCustomPrimitiveDataFloat(6, float(F->Z) * (1.f - Usure));
+		}
+		if (Caisse) continue;
+		FTransform Pose = Paire.Value;
+		if (PorteG || PorteD)
+		{
+			Pose.AddToTranslation(FVector(0, (PorteG ? 3.2f : -3.2f) * Force, -1.6f * Force));
+			PortesFermees.Add(Cle, Pose);
+		}
+		else if (Capot || Coffre)
+		{
+			Pose.SetRotation(FRotator((Capot ? 5.2f : -4.1f) * Force, 0, Force * 1.4f).Quaternion() * Pose.GetRotation());
+		}
+		else Pose.AddToTranslation(FVector((Avant ? -7.f : 7.f) * Force, 0, -3.5f * Force));
+		M->SetRelativeTransform(Pose);
+	}
+}
+
+void UHotPointVisuel3D::DefinirPhares(bool bNuit, bool bFrein, bool bJour)
+{
+	if (!bEmissionSale && bNuit == bPhares && bFrein == bFeuxStop && bJour == bDiurnes)
 	{
 		return;
 	}
+	bEmissionSale = false;
+	bDiurnes = bJour;
 	bPhares = bNuit;
 	bFeuxStop = bFrein;
 	// de jour, éteints ; la nuit, phares pleins et feux arrière en veilleuse (60 %) ; au freinage, feux arrière à 160 % (comme les feux
@@ -281,7 +352,10 @@ void UHotPointVisuel3D::DefinirPhares(bool bNuit, bool bFrein)
 	{
 		if (UMaterialInstanceDynamic* Mid = Lumieres[Index])
 		{
-			const float Facteur = LumieresArriere[Index] ? (bFeuxStop ? 1.6f : (bPhares ? 0.6f : 0.f)) : (bPhares ? 1.f : 0.f);
+			const float Etat = (LumieresArriere[Index] ? DerniersChocs.Arriere : DerniersChocs.Avant) / 255.f;
+			const float Intensite = LumieresArriere[Index] ? (bFeuxStop ? 3.2f : bPhares ? 0.78f : bDiurnes ? 0.24f : 0.f)
+				: (bPhares ? 1.75f : bDiurnes ? 0.42f : 0.f);
+			const float Facteur = DerniersChocs.Etat ? 0.f : Intensite * (1.f - 0.92f * Etat * Etat);
 			Mid->SetScalarParameterValue(ParamEmission, LumieresBase[Index] * Facteur);
 		}
 	}
