@@ -7,6 +7,7 @@
 #include "GameFramework/Character.h"
 #include "Player/HotPointPersonnage.h"
 #include "Vehicles/Poursuite/HotPointPiloteIA.h"
+#include "Vehicles/Poursuite/HotPointTerrainVoiture.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 
 const FHotPointCirculationReseau* HotPointVolantForme::Voies(const UObject* Contexte)
@@ -29,6 +30,13 @@ double HotPointVolantForme::Hauteur(const TArray<FVector>& Chemin, const FVector
 		}
 	}
 	return Z;
+}
+
+bool HotPointVolantForme::SurChaussee(const FHotPointCirculationReseau& R, const FVector& Lieu)
+{
+	int32 Voie = INDEX_NONE;
+	float S = 0.f, D = 0.f;
+	return R.Projeter(Lieu, ChausseeCm, Voie, S, D);
 }
 
 float FHotPointEvitement::PlaceDemiTour(const AHotPointVoiture& Moi, float Cote)
@@ -70,6 +78,12 @@ void FHotPointEvitement::Chercher(const AHotPointVoiture& Moi, const FHotPointPi
 		return;
 	}
 	const FHotPointCirculationReseau* R = Voies(V);
+	{
+		// le sol sous la voiture (son centre est à une demi-hauteur du sol) et celui qui vient
+		const FVector Pieds = V->GetActorLocation();
+		FVector2D Bientot;
+		bHorsRoute = Terrain && R && (!SurChaussee(*R, Pieds) || (Pilote.PointDevant(20.f, Bientot) && !SurChaussee(*R, FVector(Bientot * 100.0, Hauteur(Chemin, Bientot * 100.0, Pieds.Z)))));
+	}
 	if (Pilote.GetEtat() != FHotPointPiloteIA::EEtat::Chemin)
 	{
 		DecalageM = 0.f; // droit sur elle : la ligne est déjà vérifiée
@@ -82,7 +96,7 @@ void FHotPointEvitement::Chercher(const AHotPointVoiture& Moi, const FHotPointPi
 	const float PasM = FMath::Max(4.f, (LongM - DebutM) / RegardPas);
 
 	// le chemin devant la voiture, une fois pour toutes les trajectoires : ses points, sa droite, sa hauteur
-	struct FPas { FVector P; FVector2D Droite; float SM; };
+	struct FPas { FVector P; FVector2D Droite; float SM; bool bRue; };
 	TArray<FPas, TInlineAllocator<12>> Pas;
 	const double EcartZ = Ici.Z - Hauteur(Chemin, FVector2D(Ici), Ici.Z);
 	for (float S = DebutM; S <= LongM + 0.1f; S += PasM)
@@ -98,7 +112,8 @@ void FHotPointEvitement::Chercher(const AHotPointVoiture& Moi, const FHotPointPi
 			break; // le bout du chemin
 		}
 		P *= 100.0;
-		Pas.Add({ FVector(P, Hauteur(Chemin, P, Ici.Z) + EcartZ + SphereHautCm), FVector2D(-Long.Y, Long.X), S });
+		const FVector Ou(P, Hauteur(Chemin, P, Ici.Z) + EcartZ + SphereHautCm);
+		Pas.Add({ Ou, FVector2D(-Long.Y, Long.X), S, !Terrain || !R || SurChaussee(*R, Ou - FVector(0.0, 0.0, SphereHautCm)) });
 	}
 	if (Pas.Num() == 0)
 	{
@@ -144,11 +159,10 @@ void FHotPointEvitement::Chercher(const AHotPointVoiture& Moi, const FHotPointPi
 		for (const FPas& K : Pas)
 		{
 			const FVector P = K.P + FVector(K.Droite * (D * 100.0), 0.0);
-			int32 Voie = INDEX_NONE;
-			float SV = 0.f, DV = 0.f;
-			if (D != 0.f && R && !R->Projeter(P - FVector(0.0, 0.0, SphereHautCm), ChausseeCm, Voie, SV, DV))
+			// en ville : jamais sur le trottoir ; hors des rues : là où une voiture tient
+			if (D != 0.f && R && !SurChaussee(*R, P - FVector(0.0, 0.0, SphereHautCm)) && (K.bRue || !Terrain->Libre(*V->GetWorld(), P)))
 			{
-				bRoute = false; // sur le trottoir
+				bRoute = false;
 				break;
 			}
 			bool bQuelquun = false;

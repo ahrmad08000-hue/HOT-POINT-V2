@@ -162,31 +162,45 @@ bool FHotPointTR1PistePaliers::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("palier %d traité"), N + 1), bVu[N]);
 	}
 
-	// palier 3, sans aucune source : une zone de 100 m toutes les 10 s, le voleur est dedans
+	// 27/12 : paliers 3 et 4 : rien tant que personne ne le voit ; un passant le reconnaît : une zone de 60 m, le voleur est dedans
 	{
 		FBanc C;
 		APlayerState* W = C.JoueurAvecPion(EHotPointEquipe::Bandit, TEXT("Discret"), FVector(300, 300, 0));
 		C.Pi->ServeurDefinirPalier(W, 3);
 		C.P->ServeurAllerA(300.f);
+		bool bPassant = false;
+		float PorteeDemandee = 0.f;
+		C.Pi->PassantPourTest = [&](const APawn*, float PorteeM) { PorteeDemandee = PorteeM; return bPassant; };
+		C.Passer(35.f);
+		TestNull(TEXT("palier 3, personne ne le voit : la police ne sait rien"), C.Pi->GetPointPolice(W));
+		bPassant = true;
 		C.Passer(10.5f);
+		TestEqual(TEXT("un passant reconnaît à 25 m"), PorteeDemandee, 25.f);
 		const FHotPointPointChaud* Pt = C.Pi->GetPointPolice(W);
-		if (TestNotNull(TEXT("palier 3 : zone sans source"), Pt))
+		if (TestNotNull(TEXT("palier 3 : un passant l'a reconnu"), Pt))
 		{
-			TestEqual(TEXT("zone de 100 m"), Pt->RayonBaseM, 100.f);
-			TestTrue(TEXT("le voleur est dans la zone"), FVector::Dist2D(Pt->Centre, FVector(30000, 30000, 0)) <= 100.f * 100.f);
-			TestTrue(TEXT("… pas forcément au centre (tiré dans la moitié du rayon)"), FVector::Dist2D(Pt->Centre, FVector(30000, 30000, 0)) <= 50.f * 100.f + 1.f);
+			TestEqual(TEXT("zone de 60 m"), Pt->RayonBaseM, 60.f);
+			TestTrue(TEXT("le voleur est dans la zone"), FVector::Dist2D(Pt->Centre, FVector(30000, 30000, 0)) <= 60.f * 100.f);
+			TestTrue(TEXT("… pas forcément au centre (tiré dans la moitié du rayon)"), FVector::Dist2D(Pt->Centre, FVector(30000, 30000, 0)) <= 30.f * 100.f + 1.f);
 		}
-		// palier 4 : la traque, 10 m toutes les 5 s, coupée en planque
+		// palier 4 : 20 m toutes les 5 s tant qu'on le voit, rien en planque, et le cercle grandit dès que personne ne le voit plus
 		C.Pi->ServeurDefinirPalier(W, 4);
 		C.Passer(5.5f);
 		C.Passer(5.5f);
 		const FHotPointPointChaud* Tq = C.Pi->GetPointPolice(W);
-		TestTrue(TEXT("palier 4 : traque à 10 m"), Tq && Tq->Source == FName(TEXT("TRAQUE")) && FMath::IsNearlyEqual(Tq->RayonBaseM, 10.f));
+		TestTrue(TEXT("palier 4 : reconnu à 20 m près"), Tq && Tq->Source == FName(TEXT("TRAQUE")) && FMath::IsNearlyEqual(Tq->RayonBaseM, 20.f));
 		UHotPointEvenements::Get(C.Monde)->DiffuserPlanque(W->GetPawn(), true);
 		const float Avant = Tq ? Tq->SignaleA : 0.f;
 		C.Passer(12.f);
 		const FHotPointPointChaud* Tq2 = C.Pi->GetPointPolice(W);
-		TestTrue(TEXT("en planque : plus de traque (seulement la zone de 100 m)"), Tq2 && (Tq2->Source != FName(TEXT("TRAQUE")) || Tq2->SignaleA == Avant));
+		TestTrue(TEXT("en planque : plus aucun signalement"), Tq2 && Tq2->SignaleA == Avant);
+		UHotPointEvenements::Get(C.Monde)->DiffuserPlanque(W->GetPawn(), false);
+		bPassant = false;
+		C.Passer(20.f);
+		const FHotPointPointChaud* Tq3 = C.Pi->GetPointPolice(W);
+		TestTrue(TEXT("sorti sans être vu : la police n'a que son dernier cercle, qui grandit"), Tq3 && Tq3->SignaleA == Avant && C.Pi->RayonActuelM(*Tq3) > 80.f);
+		C.Passer(60.f);
+		TestNull(TEXT("90 s sans être vu : semée, même au palier 4"), C.Pi->GetPointPolice(W));
 	}
 	return true;
 }

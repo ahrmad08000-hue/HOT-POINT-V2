@@ -1108,7 +1108,27 @@ bool UHotPointPolice::ServeurRemplacerAgent(AController* Controleur)
 
 AHotPointPolicierIA* UHotPointPolice::FaireApparaitre(const FRecherche& Recherche)
 {
-	const FVector Pieds = ChoisirLieuApparition(Recherche);
+	FVector Pieds = ChoisirLieuApparition(Recherche);
+	// 27/12 : jamais sous les yeux d'un joueur ; aucune place cachée : on attend un peu, puis on prend la dernière
+	const UHotPointPoliceVoitures* Voitures = AHotPointPolicierIA::CombatPermis() ? UHotPointPoliceVoitures::Get(this) : nullptr;
+	if (Voitures)
+	{
+		const auto Vue = [Voitures, this](const FVector& P) { return Voitures->UnJoueurVoit(P, Ligne.apparition_loin_des_bandits_m * 100.f, 15000.f); };
+		bool bVu = Vue(Pieds);
+		for (int32 I = 0; I < 5 && bVu; ++I)
+		{
+			Pieds = ChoisirLieuApparition(Recherche);
+			bVu = Vue(Pieds);
+		}
+		const double T = GetWorld()->GetTimeSeconds();
+		if (bVu && (AttenteCacheDepuis < 0.0 || T - AttenteCacheDepuis < 15.0))
+		{
+			AttenteCacheDepuis = AttenteCacheDepuis < 0.0 ? T : AttenteCacheDepuis;
+			DepuisApparitionS = Ligne.apparition_intervalle_s - 1.f; // (nouvel essai dans une seconde)
+			return nullptr;
+		}
+		AttenteCacheDepuis = -1.0;
+	}
 	const FVector Vers = Recherche.Centre - Pieds;
 	AHotPointPolicierIA* Policier = CreerPolicier(Pieds, Vers.IsNearlyZero() ? 0.f : static_cast<float>(Vers.Rotation().Yaw));
 	if (Policier)

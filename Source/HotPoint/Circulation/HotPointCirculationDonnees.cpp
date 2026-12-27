@@ -4,6 +4,7 @@
 
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Vehicles/Voiture/HotPointCarrosserie.h"
 
 namespace HotPointCircCsv
 {
@@ -156,6 +157,12 @@ bool FHotPointCircDonnees::Charger(const FString& DossierData, FString& Erreur)
 		M.EmpattementM = Nombre(R, TEXT("empattement_m"), 2.6f);
 		M.VoieM = Nombre(R, TEXT("voie_m"), 1.5f);
 		M.RayonRoueM = Nombre(R, TEXT("rayon_roue_m"), 0.3f);
+		// 27/12 : la taille des voitures de rue (Data/VoituresDeRue.csv) ; le maillage suit (HotPointVoitureCirculation)
+		const float K = HotPointCarrosserie::ReglageRue(TEXT("echelle"), 1.f);
+		for (float* Mesure : { &M.LongueurM, &M.LargeurM, &M.HauteurM, &M.EmpattementM, &M.VoieM, &M.RayonRoueM })
+		{
+			*Mesure *= K;
+		}
 		M.Poids = Nombre(R, TEXT("poids"), 1.f);
 		M.Teintes = Champ(R, TEXT("teintes"));
 		M.RoueModele = Champ(R, TEXT("roue_modele"));

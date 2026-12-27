@@ -227,6 +227,8 @@ private:
 
 	/** Où faire apparaître un policier : entre `apparition_distance_min_m` et `_max_m` du centre, sur le maillage (sinon au sol), loin des recherchés */
 	FVector ChoisirLieuApparition(const FRecherche& Recherche) const;
+	/** Un policier à pied attend une place que personne ne voit, depuis [s] ; négatif sinon */
+	double AttenteCacheDepuis = -1.0;
 
 	/** Crée un policier du central (force Police, compté dans la liste) à cet endroit (pieds), tourné vers `LacetDeg` */
 	AHotPointPolicierIA* CreerPolicier(const FVector& Pieds, float LacetDeg);

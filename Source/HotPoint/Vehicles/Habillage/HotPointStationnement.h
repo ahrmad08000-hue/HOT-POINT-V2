@@ -43,8 +43,12 @@ private:
 		FTransform Origines[6];
 		TWeakObjectPtr<AHotPointVoiture> Voiture;
 		bool bMasquee = false;
+		/** 27/12 : une sur vingt n'est que du décor (la même sur toutes les machines) */
+		bool bDecor = false;
 
 		bool Masquer(bool bMasquer);
+		/** Grandit la voiture du décor autour du milieu de ses roues */
+		void Agrandir(double K);
 		bool PeutRanger() const;
 	};
 

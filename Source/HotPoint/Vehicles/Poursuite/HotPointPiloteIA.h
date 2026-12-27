@@ -89,6 +89,9 @@ struct FHotPointPiloteIA
 	/** Le point du chemin en cours à cette distance devant la voiture [m] ; faux sans chemin */
 	bool PointDevant(float DistanceM, FVector2D& Out) const { return bCheminValide && Suivi.PointDevant(DistanceM, Out); }
 
+	/** Ce qui reste du chemin en cours [m] ; 0 sans chemin */
+	float ResteDuCheminM() const { return bCheminValide ? FMath::Max(Suivi.LongueurM() - Suivi.AvancementM(), 0.f) : 0.f; }
+
 	/** Les touches de cette image (fil du jeu, serveur) ; Maintenant : le temps de jeu [s] */
 	FHotPointEntreesVoiture Decider(const AHotPointVoiture& Moi, const FHotPointVueIA& Vue, float Maintenant);
 

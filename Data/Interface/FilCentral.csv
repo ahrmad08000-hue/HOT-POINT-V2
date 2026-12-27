@@ -16,5 +16,5 @@ CAMERA_CARREFOUR,Caméra de carrefour,une caméra de carrefour
 RADAR,Brouillage détecté,ton radar
 PLANQUE_LONGUE,Activité suspecte,ta planque
 MEDECIN_CLANDESTIN,Médecin clandestin,le médecin
-ALERTE_PALIER,Ville en alerte,la ville en alerte
-TRAQUE,Traque,la traque
+ALERTE_PALIER,Reconnu par un passant,un passant t'a reconnu
+TRAQUE,Reconnu par un passant,un passant t'a reconnu

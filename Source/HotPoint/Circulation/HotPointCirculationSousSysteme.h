@@ -93,6 +93,13 @@ public:
 		const FVector& CentreB, const FVector& AvantB, const FVector& VitesseB, const FVector& DemiB, float TTC);
 	/** Une voiture de joueur a touché la voiture de cet agent sans que le choc ait été prévu (serveur) */
 	void ChocImprevu(int32 Agent, AActor* VoitureJoueur);
+	/** 27/12, serveur : quelqu'un ouvre sa portière : elle freine et ne repart pas pendant DureeS */
+	void Retenir(int32 Agent, float DureeS);
+	/**
+	 * 27/12, serveur : la voiture de la circulation devient une vraie voiture (même modèle, même couleur, même vitesse), son conducteur en
+	 * sort (tout de suite, ou une fois arrêtée s'il est blessé : BlessureCible) et prend peur d'Auteur. Nulle si c'est impossible.
+	 */
+	class AHotPointVoiture* ServeurVider(AHotPointVoitureCirculation* V, AActor* Auteur, float Blessure = 0.f);
 	/** Diffusé sur le serveur à chaque choc avec une voiture de joueur */
 	FHotPointSurChocCirculation OnChocCirculation;
 	/** Le sol touché par le rayon d'une voiture (serveur : son adhérence) */
@@ -162,6 +169,10 @@ private:
 	};
 	TArray<FSuivi> Suivis;
 	TArray<FVector> Tirs;
+	/** Un conducteur touché par une balle, encore dans sa voiture qui ralentit */
+	struct FBlesse { TWeakObjectPtr<class AHotPointVoiture> Voiture; TWeakObjectPtr<AActor> Auteur; float Degats = 0.f; double Depuis = 0.0; };
+	TArray<FBlesse> Blesses;
+	void SortirConducteur(class AHotPointVoiture* V, AActor* Auteur, float Blessure);
 	/** Points d'apparition : tous les 25 m des voies d'apparition, rangés par case de 100 m */
 	struct FPointApparition { int32 Voie; float S; FVector Lieu; float Poids; };
 	TArray<FPointApparition> PointsApparition;

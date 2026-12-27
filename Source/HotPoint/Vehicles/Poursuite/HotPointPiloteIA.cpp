@@ -501,6 +501,23 @@ FHotPointEntreesVoiture FHotPointPiloteIA::Poursuivre(const AHotPointVoiture& Mo
 		{
 			VitesseChemin = FMath::Min(VitesseChemin, VitesseVers(Cible, VitesseCible, Ici, Conduite));
 		}
+		// 27/12 : le chemin s'arrête avant elle (une voiture ne passe pas plus loin) : elle s'arrête au bout, au lieu de tourner autour
+		if (Plan.Chemin && bCheminValide)
+		{
+			FVector2D Bout;
+			if (Suivi.PointDevant(ResteDuCheminM(), Bout) && FMath::Min(FVector2D::Distance(Bout, Cible), FVector2D::Distance(Bout, Prevue)) > 12.0 + 1.2 * VitesseCible.Size())
+			{
+				const float Reste = ResteDuCheminM();
+				if (Reste < static_cast<float>(DemiLongueurM) + 1.f)
+				{
+					Etat = EEtat::Arret;
+					Touches.Frein = Moi.GetVitesseSolKmh() > CoinceKmh ? 1.f : 0.f;
+					Touches.bFreinMain = Moi.GetVitesseSolKmh() <= CoinceKmh;
+					return Touches;
+				}
+				VitesseChemin = FMath::Min(VitesseChemin, FMath::Max(10.f, FMath::Sqrt(2.f * Conduite.frein_g * G * FMath::Max(Ligne.freinage_arret_part, 0.1f) * Reste) * KmhParMS));
+			}
+		}
 		Touches = bCheminValide ? SuivreChemin(Moi, Conduite, Ici, VitesseChemin)
 			: ConduireVers(Moi, Conduite, Ici, Prevue, DirCible, VitesseChemin);
 	}

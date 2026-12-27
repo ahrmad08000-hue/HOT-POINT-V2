@@ -73,7 +73,7 @@ public:
 	bool ServeurSignaler(const FHotPointSignalement& Signalement);
 	/** Fixe le palier d'un voleur (si son état n'est pas AHotPointEtatJoueur) ; 0 : pas recherché */
 	void ServeurDefinirPalier(APlayerState* Voleur, int32 Palier);
-	/** Il est en planque (ou à l'extraction) : la traque du palier 4 s'arrête */
+	/** Il est en planque (ou à l'extraction) : aucun passant ne le reconnaît */
 	void ServeurDefinirPlanque(APlayerState* Voleur, bool bEnPlanque);
 	/** Sa recherche est remise à zéro (arrestation confirmée, réapparition : R1) : piste perdue tout de suite */
 	void ServeurEffacer(APlayerState* Voleur);
@@ -108,6 +108,8 @@ public:
 	FHotPointSurPointsChauds OnPointsChauds;
 
 	void DefinirGraine(int32 Graine) { Hasard.Initialize(Graine); }
+	/** Essais sans foule : remplace le regard des passants */
+	TFunction<bool(const APawn* Voleur, float PorteeM)> PassantPourTest;
 
 	// ---- Appelé par le canal reçu ----
 	void ClientPointsRecus(AHotPointPisteJoueur* Canal);
@@ -140,6 +142,8 @@ private:
 		bool bPlanque = false;
 		float ProchaineAlerteA = -1.f;
 		float ProchaineTraqueA = -1.f;
+		/** 27/12 : la dernière fois que la zone des policiers IA a été élargie [s] */
+		float DiffuseA = -1.f;
 		/** 03.3 : planque longue (L30) : heure d'entrée, prochain signalement */
 		float PlanqueDepuis = -1.f;
 		float ProchainePlanqueLongueA = -1.f;
@@ -168,6 +172,8 @@ private:
 	void SourcesDuPas(float Heure);
 	/** Un policier joueur voit-il ce pion (distance, cône du regard, rien entre les deux) ? */
 	bool PolicierVoit(const APawn* Policier, const APawn* Voleur) const;
+	/** 27/12 : paliers 3 et 4 : un passant (vivant, avec un téléphone) le voit-il et le reconnaît-il, à PorteeM au plus ? */
+	bool PassantReconnait(const APawn* Voleur, float PorteeM) const;
 	void Perdre(FSuivi& Suivi);
 
 	void SurAvance(float Avant, float Apres);

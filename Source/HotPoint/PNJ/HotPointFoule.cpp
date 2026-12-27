@@ -542,6 +542,12 @@ bool UHotPointFoule::ChoisirType(EHotPointRoleCivil Role, FName& Type)
 	return false;
 }
 
+AHotPointCivil* UHotPointFoule::FaireDescendre(const FVector& Ou, float LacetDeg)
+{
+	FName Type;
+	return ChoisirType(EHotPointRoleCivil::Passant, Type) ? FaireApparaitre(Type, EHotPointRoleCivil::Passant, Ou, LacetDeg) : nullptr;
+}
+
 AHotPointCivil* UHotPointFoule::FaireApparaitre(FName Type, EHotPointRoleCivil Role, const FVector& Ou, float LacetDeg, FName Lieu)
 {
 	UWorld* Monde = GetWorld();

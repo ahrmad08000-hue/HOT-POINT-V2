@@ -127,7 +127,7 @@ Aujourd'hui ✅ (`02` §2.6) : **2 signalements** à moins de **60 s** et **150 
 | 2 lectures de **deux canaux différents** (ex. 🔊 + 📡) | rayon **−50 %** |
 | 3 canaux différents | rayon **−65 %** |
 | 2 policiers lisent le **même canal** au goniomètre en 8 s | **25 m** (`11` §3) |
-| **Jamais** | la **position exacte** ✅ (sauf traque du palier 4 ✅) |
+| **Jamais** | la **position exacte** ✅ (27/12 : même au palier 4) |
 
 **Pour la police** : il faut **choisir ses détecteurs** et se **coordonner** (« moi l'oreille, toi les ondes ») : un jeu d'équipe. **Pour le voleur** : le but n'est pas d'être **invisible**, c'est de ne **pas se faire lire sur deux canaux à la fois**. Un voleur silencieux qui **court** (〰) et **allume son radar** (📡) se fait croiser.
 

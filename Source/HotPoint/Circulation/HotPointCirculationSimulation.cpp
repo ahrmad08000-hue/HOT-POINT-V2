@@ -493,6 +493,7 @@ void FHotPointCirculationSimulation::Avancer(float Dt, double Temps, TConstArray
 		}
 		G.ReposKlaxon = FMath::Max(0.f, G.ReposKlaxon - Dt);
 		G.Detresse = FMath::Max(0.f, G.Detresse - Dt);
+		G.Retenue = FMath::Max(0.f, G.Retenue - Dt);
 		if (G.Etat == EHotPointCircEtat::Roule)
 		{
 			ConduireUn(I, Dt, Temps, ObstaclesPas);
@@ -923,6 +924,10 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 	if (FreinVirage > 0.5f * B)
 	{
 		AccIDM = FMath::Min(AccIDM, -FreinVirage);
+	}
+	if (G.Retenue > 0.f)
+	{
+		AccIDM = -BMax;
 	}
 	const float Acc = FMath::Clamp(AccIDM, -BMax, Params.Acceleration);
 	const float NV = FMath::Max(0.f, G.V + Acc * Dt);

@@ -54,8 +54,8 @@
 |---|---|---|---|
 | 1 | 20 s | × 2 | 300 m toutes les 60 s, sur le dernier délit |
 | 2 | 10 s | × 1,5 | 150 m toutes les 30 s |
-| 3 | 5 s | × 1 | 50 m toutes les 10 s |
-| 4 | 2 s | × 0,5 + **traque** (position presque exacte toutes les 5 s, sauf planque ou extraction) | 10 m toutes les 5 s |
+| 3 | 5 s | × 1 | 60 m toutes les 10 s, **seulement si un passant le voit** (25 m ; 27/12) |
+| 4 | 2 s | × 0,5 | 20 m toutes les 5 s, **seulement si un passant le voit** (35 m ; 27/12) |
 
 Le **point chaud** (position, rayon, âge, description) **grandit** de 3 m/s à pied, 12 m/s en voiture (plafond 400 m) et **disparaît après 90 s** sans nouveau signalement. Le **central** envoie chaque policier IA vers le point le plus **chaud et le plus frais**.
 

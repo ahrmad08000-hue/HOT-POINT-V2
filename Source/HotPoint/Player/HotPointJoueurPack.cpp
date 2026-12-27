@@ -48,6 +48,7 @@
 #include "Police/HotPointPolicierIA.h"
 #include "Weapons/HotPointArmes.h"
 #include "Weapons/HotPointArmesDonnees.h"
+#include "Weapons/HotPointBalleVitres.h"
 #include "Weapons/HotPointCibleBalle.h"
 #include "Weapons/HotPointSante.h"
 #include "Weapons/HotPointTete.h"
@@ -62,6 +63,10 @@
 #include "Prison/HotPointPrison.h"
 #include "TimerManager.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Vehicles/Voiture/HotPointCarrosserie.h"
+#include "Circulation/HotPointCirculationSousSysteme.h"
+#include "Circulation/HotPointVoitureCirculation.h"
+#include "Sens/HotPointSens.h"
 #include "Components/BoxComponent.h"
 #include "Data/HotPointTableJoueur.h"
 #include "GameplayTagContainer.h"
@@ -3196,7 +3201,77 @@ FString UHotPointConduitePack::VerifierVolTenu(bool bMemeVoiture, double TenuS, 
 	return FString();
 }
 
-void UHotPointConduitePack::ServeurDebutVol_Implementation(AHotPointVoiture* V)
+float UHotPointConduitePack::DureeDuVol(bool bEnForce)
+{
+	return bEnForce ? HotPointCarrosserie::ReglageRue(TEXT("casser_s"), 1.2f) : HotPointCarrosserie::ReglageRue(TEXT("crocheter_s"), 4.f);
+}
+
+bool UHotPointConduitePack::PeutSortirConducteur(const AHotPointVoitureCirculation* V, float MargeCm) const
+{
+	const APawn* Perso = Cast<APawn>(GetOwner());
+	if (!Perso || !IsValid(V) || Voiture || V->EstEnPhysique())
+	{
+		return false;
+	}
+	const UHotPointSante* Sante = Perso->FindComponentByClass<UHotPointSante>();
+	const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(Perso);
+	if ((Sante && Sante->EstATerre()) || UHotPointATerrePack::EstNeutralise(Perso) || (Etat && !VerifierCamp(Etat->GetEquipe(), false).IsEmpty()))
+	{
+		return false;
+	}
+	if (FMath::Abs(V->GetEtat().V) * 0.036f > HotPointCarrosserie::ReglageRue(TEXT("sortir_vitesse_kmh"), 15.f))
+	{
+		return false;
+	}
+	const FVector Local = V->GetActorTransform().InverseTransformPosition(Perso->GetActorLocation());
+	const FVector Demi = V->GetDemiCaisse();
+	const double D = FVector2D(FMath::Max(FMath::Abs(Local.X) - Demi.X, 0.0), FMath::Max(FMath::Abs(Local.Y) - Demi.Y, 0.0)).Size();
+	return D <= LigneDuJoueur().distance_interaction_cm + MargeCm && FMath::Abs(Local.Z) < 250.0;
+}
+
+void UHotPointConduitePack::ServeurSortirConducteur_Implementation(AHotPointVoitureCirculation* V, bool bFin)
+{
+	const double T = GetWorld()->GetTimeSeconds();
+	const float Marge = CVarVoitureMargeReseau.GetValueOnGameThread() + 100.f; // (elle freine encore)
+	UHotPointCirculationSousSysteme* SS = UHotPointCirculationSousSysteme::Get(this);
+	const float Duree = HotPointCarrosserie::ReglageRue(TEXT("sortir_s"), 1.2f);
+	if (!SS || !PeutSortirConducteur(V, Marge))
+	{
+		SortieCible.Reset();
+		return;
+	}
+	if (!bFin)
+	{
+		SortieCible = V;
+		SortieDebutS = T;
+		SS->Retenir(V->GetAgent(), Duree + 1.f);
+		return;
+	}
+	const FString Raison = VerifierVolTenu(SortieCible.Get() == V && SortieDebutS >= 0.0, T - SortieDebutS, Duree, FMath::Min(ToleranceVolS, Duree * 0.15f));
+	SortieCible.Reset();
+	SortieDebutS = -1.0;
+	if (!Raison.IsEmpty())
+	{
+		++NbVolsRefuses;
+		UE_LOG(LogHotPoint, Log, TEXT("TJ1 VOITURE : %s ne sort pas le conducteur : %s"), *GetNameSafe(GetOwner()), *Raison);
+		return;
+	}
+	AHotPointVoiture* Vraie = SS->ServeurVider(V, GetOwner());
+	FString Refus;
+	if (Vraie && Monter(Vraie, &Refus))
+	{
+		if (UHotPointEvenements* Evenements = UHotPointEvenements::Get(this))
+		{
+			Evenements->DiffuserVoitureVolee(Vraie, GetOwner());
+		}
+	}
+	else if (Vraie)
+	{
+		UE_LOG(LogHotPoint, Log, TEXT("TJ1 VOITURE : conducteur sorti, mais %s ne monte pas : %s"), *GetNameSafe(GetOwner()), *Refus);
+	}
+}
+
+void UHotPointConduitePack::ServeurDebutVol_Implementation(AHotPointVoiture* V, bool bEnForce)
 {
 	if (auto* G = UHotPointGestesVoiture::De(GetOwner())) G->ServeurArreter(EHotPointGesteVoiture::Forcer);
 	VolCible.Reset();
@@ -3209,6 +3284,7 @@ void UHotPointConduitePack::ServeurDebutVol_Implementation(AHotPointVoiture* V)
 			if (auto* G = UHotPointGestesVoiture::Pour(P)) G->ServeurJouer(EHotPointGesteVoiture::Forcer, V);
 		}
 		VolDebutS = GetWorld()->GetTimeSeconds();
+		bVolEnForce = bEnForce;
 	}
 }
 
@@ -3227,7 +3303,7 @@ void UHotPointConduitePack::ServeurMonter_Implementation(AHotPointVoiture* V)
 		return;
 	}
 	// 08.10 : une voiture garée se vole en tenant E : le serveur a compté le temps depuis ServeurDebutVol (le client ne dit pas « fini »)
-	const float Duree = V->DureeMontee(Cast<APawn>(GetOwner()), LigneDuJoueur().duree_vol_voiture_s);
+	const float Duree = V->DureeMontee(Cast<APawn>(GetOwner()), DureeDuVol(bVolEnForce));
 	if (Duree > 0.f)
 	{
 		const double Tenu = (VolCible.Get() == V && VolDebutS >= 0.0 && GetWorld()) ? GetWorld()->GetTimeSeconds() - VolDebutS : 0.0;
@@ -3273,6 +3349,16 @@ bool UHotPointConduitePack::Monter(AHotPointVoiture* V, FString* Raison)
 		return false;
 	}
 	const bool bEtaitGaree = V->DoitForcer(Perso);
+	if (bEtaitGaree)
+	{
+		// 27/12 : crochetée, l'antivol se tait ; vitre cassée (ou montée sans passer par E : essais), il sonne, et le bris s'entend
+		V->bVolDiscret = !bVolEnForce;
+		if (bVolEnForce)
+		{
+			if (UHotPointOuie* Ouie = UHotPointOuie::Get(this)) { Ouie->ServeurBruit(TEXT("VITRE"), V->GetActorLocation(), Perso); }
+		}
+		bVolEnForce = true;
+	}
 	// une voiture conduite n'est plus « garée » : quand le joueur la quitte, elle est libre pour tous (comme DefinirConducteur)
 	V->ServeurOuvrir();
 
@@ -3685,6 +3771,27 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 				Cible = *It;
 			}
 		}
+		// 27/12 : sinon, une voiture de la circulation arrêtée ou lente : on sort son conducteur
+		const AHotPointVoitureCirculation* RouleAvant = CibleRoule.Get();
+		CibleRoule.Reset();
+		if (!Cible.IsValid())
+		{
+			double Pres = FMath::Square(600.0);
+			for (TActorIterator<AHotPointVoitureCirculation> It(Monde); It; ++It)
+			{
+				const double D2 = FVector::DistSquared(It->GetActorLocation(), Perso->GetActorLocation());
+				const FVector Vers = (It->GetActorLocation() - Perso->GetActorLocation()).GetSafeNormal2D();
+				if (D2 < Pres && FVector::DotProduct(Vers, Regard.Vector().GetSafeNormal2D()) >= CosinusCone && PeutSortirConducteur(*It, RouleAvant == *It ? 100.f : 0.f))
+				{
+					Pres = D2;
+					CibleRoule = *It;
+				}
+			}
+		}
+		if (RouleAvant != CibleRoule.Get())
+		{
+			Maintien = FHotPointMaintienTouche();
+		}
 		if (Avant != Cible.Get())
 		{
 			Maintien = FHotPointMaintienTouche();
@@ -3693,13 +3800,34 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 		}
 	}
 	const AHotPointVoiture* V = Cible.Get();
-	const float Duree = V ? V->DureeMontee(Perso, L.duree_vol_voiture_s) : 0.f;
+	const bool bForcer = V && V->DoitForcer(Perso);
+	const bool bMaj = PC->IsInputKeyDown(EKeys::LeftShift);
+	// (le choix est pris à l'appui de E : Maj relâchée ensuite ne change rien)
+	const bool bEnForce = bDebutVolEnvoye ? bForceLocale : bMaj;
+	const float Duree = V ? V->DureeMontee(Perso, DureeDuVol(bEnForce)) : 0.f;
 	// pour une voiture libre un appui suffit, même bref (commencé et fini dans la même image)
 	bool bE = (PC->IsInputKeyDown(EKeys::E) || (Duree <= 0.f && PC->WasInputKeyJustPressed(EKeys::E))) && !bMenu;
 	if (bAttendRelache)
 	{
 		bAttendRelache = bE;
 		bE = false;
+	}
+	if (AHotPointVoitureCirculation* Roule = V ? nullptr : CibleRoule.Get())
+	{
+		// 27/12 : une voiture qui roule au pas ou attend au feu : le serveur la retient dès l'appui, compte le temps, puis on prend le volant
+		Invite = TEXT("E (maintenir) — Sortir le conducteur");
+		const float DureeSortie = HotPointCarrosserie::ReglageRue(TEXT("sortir_s"), 1.2f);
+		if (bE && Maintien.Avancee(DureeSortie) <= 0.f)
+		{
+			ServeurSortirConducteur(Roule, false);
+		}
+		if (Maintien.Avancer(bE, DeltaTime, DureeSortie))
+		{
+			bAttendRelache = true;
+			ServeurSortirConducteur(Roule, true);
+		}
+		InviteAvancee = bE ? Maintien.Avancee(DureeSortie) : -1.f;
+		return;
 	}
 	if (!V)
 	{
@@ -3708,7 +3836,7 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 		Maintien = FHotPointMaintienTouche();
 		return;
 	}
-	Invite = V->DoitForcer(Perso) ? TEXT("E (maintenir) — Voler la voiture")
+	Invite = bForcer ? (bEnForce ? TEXT("E (maintenir) — Casser la vitre (l'alarme sonne)") : TEXT("E (maintenir) — Crocheter la voiture\nMaj + E — Casser la vitre (vite, l'alarme sonne)"))
 		: V->ALesCles(Perso) ? TEXT("E (maintenir) — Déverrouiller et monter") : TEXT("E — Monter");
 	// 08.10 : le serveur compte le vol depuis l'appui (une demande par appui)
 	if (!bE)
@@ -3719,7 +3847,8 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	else if (Duree > 0.f && !bDebutVolEnvoye)
 	{
 		bDebutVolEnvoye = true;
-		ServeurDebutVol(Cible.Get());
+		bForceLocale = bEnForce;
+		ServeurDebutVol(Cible.Get(), bEnForce);
 	}
 	if (Maintien.Avancer(bE, DeltaTime, Duree))
 	{
@@ -4554,6 +4683,10 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		Cibles.Add(Cible);
 	}
 
+	// 27/12 : ceux qui sont assis dans une voiture, touchés par ses vitres
+	TArray<FHotPointBalle::FAssis> Assis;
+	FHotPointBalle::ListerAssis(*Monde, Tireur, Assis);
+
 	struct FObstacle
 	{
 		ACharacter* Victime = nullptr;
@@ -4572,7 +4705,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		R.Point = B;
 		R.Distance = FVector::Dist(A, B);
 		FHitResult ToucheMonde;
-		if (Monde->LineTraceSingleByChannel(ToucheMonde, A, B, ECC_Visibility, Requete))
+		if (FHotPointBalle::Trace(*Monde, A, B, Requete, ToucheMonde))
 		{
 			R.bMonde = true;
 			R.Monde = ToucheMonde;
@@ -4604,6 +4737,25 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 				R.bTete = FHotPointTete::Touche(A, B, Centre, Capsule->GetScaledCapsuleHalfHeight(), RayonBalle);
 			}
 		}
+		for (const FHotPointBalle::FAssis& Qui : Assis)
+		{
+			// leur voiture là où le tireur la voyait (la place d'un assis est celle de sa voiture, dans le même historique)
+			const UHotPointTirPack* TirCible = UHotPointTirPack::De(Qui.Perso);
+			const UHotPointArmes* ArmesCible = TirCible ? nullptr : UHotPointArmes::De(Qui.Perso);
+			const FVector Avant = Recul <= 0.0 ? FVector::ZeroVector
+				: (TirCible ? TirCible->PositionA(InstantVu) : (ArmesCible ? ArmesCible->PositionA(InstantVu) : Qui.Perso->GetActorLocation())) - Qui.Perso->GetActorLocation();
+			double Distance = 0.0;
+			FVector Point;
+			bool bTete = false;
+			if (FHotPointBalle::ToucheAssis(Qui, Avant, A, B, RayonBalle, Distance, Point, bTete) && Distance < R.Distance)
+			{
+				R.Victime = Qui.Perso;
+				R.bMonde = false;
+				R.Point = Point;
+				R.Distance = Distance;
+				R.bTete = bTete;
+			}
+		}
 		return R;
 	};
 
@@ -4618,6 +4770,15 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		{
 			Impact = DepuisTete;
 		}
+	}
+
+	// 27/12 : les vitres que la balle a traversées cassent ; la victime assise : sa voiture et la police le savent
+	{
+		FHotPointBalle::FVitres Vitres;
+		FHitResult Bout;
+		FHotPointBalle::Trace(*Monde, Tete, Impact.Point, Requete, Bout, &Vitres);
+		FHotPointBalle::CasserVitres(Vitres, Tete, Impact.Point, Tireur, L.degats_vehicule_pct);
+		FHotPointBalle::SignalerAssisTouche(Impact.Victime, Tireur);
 	}
 
 	++NbTirs;
@@ -4677,6 +4838,19 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 			Resultat = FString::Printf(TEXT("touche %s a %.1f m (personnage sans sante), %.1f"), *Impact.Victime->GetName(), DistanceM, Degats);
 		}
 	}
+	else if (AHotPointVoitureCirculation* Roule = Impact.bMonde && Impact.Monde.Item == FHotPointBalle::Chauffeur ? Cast<AHotPointVoitureCirculation>(Impact.Monde.GetActor()) : nullptr)
+	{
+		// 27/12 : le conducteur d'une voiture de la circulation, par la vitre
+		const double DistanceM = FVector::Dist(Tete, Impact.Point) / 100.0;
+		UHotPointCirculationSousSysteme* Circulation = UHotPointCirculationSousSysteme::Get(this);
+		if (Circulation && !UHotPointArmes::BalleDePoliceSansEffet(Tireur, Roule))
+		{
+			Degats = DegatsSelonDistance(L, DistanceM);
+			++NbTouches;
+			Circulation->ServeurVider(Roule, Tireur, Degats);
+		}
+		Resultat = FString::Printf(TEXT("touche le conducteur d'une voiture a %.1f m, %.1f"), DistanceM, Degats);
+	}
 	else if (Impact.bMonde)
 	{
 		AActor* Acteur = Impact.Monde.GetActor();
@@ -4694,7 +4868,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	}
 	// 02/12 : la marque de touche du tireur vient du serveur (blanche au corps, rouge à la tête) : jamais une marque pour un tir refusé
 	if (FPS && !bPlombSuivant) { FPS->ConfirmerCoupFPS(NomArme); }
-	if (Impact.Victime && Degats > 0.f)
+	if (Degats > 0.f)
 	{
 		ClientMarqueTouche(Impact.bTete, bMisATerre);
 		// fiche 02 (m) : le joueur touché apprend d'où vient la balle (arc rouge, sursaut) ; jamais pour un PNJ (aucun écran)

@@ -44,6 +44,21 @@ namespace HotPointVolantForme
 	constexpr float PortiereCm = 320.f;
 	/** Le recherché repart : sa voiture dépasse cette vitesse [km/h] */
 	constexpr float RepartKmh = 15.f;
+	/** 27/12 : en deçà de cette distance [cm], il cherche d'abord à travers l'herbe et les places ; au-delà, les rues font l'approche */
+	constexpr double ToutDroitCm = 9000.0;
+	/** Jusque-là du milieu d'une voie, on est encore « dans la rue » [cm] */
+	constexpr float BordCm = 700.f;
+	/** Quitter la rue vaut la peine si l'on s'approche d'autant au moins [cm] */
+	constexpr double GainCm = 500.0;
+	/** De l'herbe, repasser par la rue n'est utile que si elle mène plus près d'autant au moins [cm] */
+	constexpr double ViaRueCm = 2000.0;
+	/** Descendu parce que la voiture ne passait plus : il cherche à pied au moins ce temps avant de la reprendre [s] */
+	constexpr double APiedApresS = 30.0;
+	/** Un chemin hors des rues, demandé du même endroit au même endroit, resert ce temps [s] */
+	constexpr double MemeCheminS = 4.0;
+	/** Au bout de ce qu'une voiture peut faire, devant un recherché en voiture qui ne roule presque plus : il continue à pied [km/h, s] */
+	constexpr float LenteKmh = 20.f;
+	constexpr double AuBoutS = 1.5;
 }
 
 double FHotPointVolantPolice::CoutS = 0.0;
@@ -90,25 +105,125 @@ void AHotPointPolicierIA::PreparerPilote()
 	using namespace HotPointVolantForme;
 	Volant.Pilote.Demarrer(FHotPointPiloteIA::EComportement::Poursuivre, *FString::Printf(TEXT("POLICE_PALIER_%d"), Volant.Palier), Volant.Rang);
 	FHotPointPlanPilote Plan;
-	Plan.Chemin = [this](const FVector2D& Ici, const FVector2D& Nez, const FVector2D& Vers, TArray<FVector2D>& Out)
+	Plan.Chemin = [this](const FVector2D& Ici, const FVector2D& Nez, const FVector2D& Vers, TArray<FVector2D>& Out) { return CheminVoiture(Ici, Nez, Vers, Out); };
+	Plan.LigneLibre = [this](const FVector2D& A, const FVector2D& B) { return LigneVoitureLibre(A * 100.0, B * 100.0); };
+	Volant.Pilote.DefinirPlan(MoveTemp(Plan));
+	UHotPointPoliceVoitures* Voitures = UHotPointPoliceVoitures::Get(this);
+	Volant.Terrain = Voitures ? &Voitures->GetTerrain() : nullptr;
+	Volant.Hasard.Initialize(GetUniqueID());
+	Volant.bPret = true;
+}
+
+bool AHotPointPolicierIA::CheminVoiture(const FVector2D& Ici, const FVector2D& Nez, const FVector2D& Vers, TArray<FVector2D>& Out)
+{
+	using namespace HotPointVolantForme;
+	const FHotPointCirculationReseau* R = Voies(this);
+	const AHotPointVoiture* V = GetVoiture();
+	const UWorld* W = GetWorld();
+	if (!V || !W)
 	{
-		const FHotPointCirculationReseau* R = Voies(this);
-		const AHotPointVoiture* V = GetVoiture();
-		if (!R || !V || !HotPointRoutesPolice::Chemin(*R, FVector(Ici * 100.0, V->GetActorLocation().Z), FVector(Nez, 0.0), FVector(Vers * 100.0, Volant.ButZ), Volant.Chemin))
-		{
-			return false;
-		}
-		Out.Reset(Volant.Chemin.Points.Num());
-		for (const FVector& P : Volant.Chemin.Points)
+		return false;
+	}
+	const FVector A(Ici * 100.0, V->GetActorLocation().Z);
+	const FVector B(Vers * 100.0, Volant.ButZ);
+	// (au bord de la rue, sur le trottoir ou une place : la rue suffit ; il ne coupe pas la ville à travers les passants)
+	const auto AuBord = [R](const FVector& P)
+	{
+		int32 Voie = INDEX_NONE;
+		float S = 0.f, D = 0.f;
+		return R && R->Projeter(P, BordCm, Voie, S, D);
+	};
+	const bool bMoiRue = AuBord(A);
+	const bool bButRue = AuBord(B);
+	FHotPointCheminRoute& C = Volant.Chemin;
+	const auto Rendre = [&Out, &C]
+	{
+		Out.Reset(C.Points.Num());
+		for (const FVector& P : C.Points)
 		{
 			Out.Add(FVector2D(P) / 100.0);
 		}
-		return true;
+		return Out.Num() > 1;
 	};
-	Plan.LigneLibre = [this](const FVector2D& A, const FVector2D& B) { return LigneVoitureLibre(A * 100.0, B * 100.0); };
-	Volant.Pilote.DefinirPlan(MoveTemp(Plan));
-	Volant.Hasard.Initialize(GetUniqueID());
-	Volant.bPret = true;
+	if (!Volant.Terrain || (bMoiRue && bButRue))
+	{
+		return R && HotPointRoutesPolice::Chemin(*R, A, FVector(Nez, 0.0), B, C) && Rendre();
+	}
+
+	// la même question du même endroit : la même réponse pendant quelques secondes (chercher sans fin un passage qui n'existe pas coûtait
+	// plus d'une milliseconde par image)
+	const double T = W->GetTimeSeconds();
+	if (T < Volant.MemeCheminJusqua && FVector::Dist2D(A, Volant.CheminDe) < 200.0 && FVector::Dist2D(B, Volant.CheminVers) < 300.0 && C.Points.Num() > 1)
+	{
+		return Rendre();
+	}
+	Volant.CheminDe = A;
+	Volant.CheminVers = B;
+	Volant.MemeCheminJusqua = T + MemeCheminS;
+
+	// ---- tout près : à travers ce qui les sépare, si une voiture passe jusqu'au bout ----
+	TArray<FVector> Droit;
+	float Reste = 0.f;
+	const bool bPres = FVector::Dist2D(A, B) < ToutDroitCm;
+	const bool bDroit = bPres && Volant.Terrain->Chemin(*W, A, B, Droit, Reste);
+	if (bDroit && Droit.Num() > 1)
+	{
+		C.Vider();
+		C.Points = MoveTemp(Droit);
+		return Rendre();
+	}
+
+	// ---- sinon : rejoindre la rue la plus proche, la suivre, et la quitter au plus près de lui ----
+	TArray<FVector> Points;
+	FVector Depart = A;
+	FVector Cap(Nez, 0.0);
+	if (R && !bMoiRue)
+	{
+		FVector Rue;
+		float Loin = 0.f, Manque = 0.f;
+		TArray<FVector> Sortie;
+		if (HotPointRoutesPolice::PlusProche(*R, A, Rue, Loin) && Volant.Terrain->Chemin(*W, A, Rue, Sortie, Manque) && Sortie.Num() > 1)
+		{
+			Points = MoveTemp(Sortie);
+			Cap = (Points.Last() - Points[Points.Num() - 2]).GetSafeNormal2D();
+			Depart = Rue;
+		}
+	}
+	FHotPointCheminRoute Route;
+	const bool bRoute = R && HotPointRoutesPolice::Chemin(*R, Depart, Cap, B, Route) && Route.Points.Num() > 1;
+	if (bRoute)
+	{
+		Points.Append(Route.Points);
+	}
+	double ResteRue = Points.Num() > 1 ? FVector::Dist2D(Points.Last(), B) : TNumericLimits<double>::Max();
+	if (!bButRue && bRoute)
+	{
+		TArray<FVector> Fin;
+		float Manque = 0.f;
+		Volant.Terrain->Chemin(*W, Points.Last(), B, Fin, Manque);
+		if (Fin.Num() > 1 && Manque < ResteRue - GainCm)
+		{
+			Points.Append(&Fin[1], Fin.Num() - 1);
+			ResteRue = Manque;
+		}
+	}
+	// déjà dans l'herbe, tout près de lui, sans passage (forêt) : aussi près que possible d'ici, sauf si la rue mène bien plus près. Sans cela
+	// il retournait à la rue, revenait par le même endroit, et tournait en rond (27/12, colline)
+	if (bPres && !bMoiRue && ResteRue > Reste - ViaRueCm)
+	{
+		Points = MoveTemp(Droit);
+		if (Points.Num() < 2)
+		{
+			Points = { A, A + FVector(Nez, 0.0) * 100.0 }; // il y est : il s'arrête
+		}
+	}
+	else if (Points.Num() < 2)
+	{
+		Points = MoveTemp(Droit); // aucune rue : aussi près que le terrain le permet
+	}
+	C.Vider();
+	C.Points = MoveTemp(Points);
+	return Rendre();
 }
 
 bool AHotPointPolicierIA::MonterEnVoiture(AHotPointVoiture* Voiture)
@@ -225,7 +340,11 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 	}
 	else if (bSuit && C->IsA<AHotPointVoiture>())
 	{
-		N = EHotPointConduitePolice::Poursuite;
+		// 27/12 : arrêté là où sa voiture ne passe plus, et lui presque à l'arrêt plus loin : il y va à pied, au lieu de tourner autour
+		const bool bAuBout = Volant.Conduite == EHotPointConduitePolice::Poursuite && Volant.Pilote.GetEtat() == FHotPointPiloteIA::EEtat::Arret
+			&& V->GetVitesseSolKmh() < ArretKmh && DerniereVitesse.Size2D() * 0.036 < LenteKmh;
+		Volant.AuBoutLe = bAuBout ? (Volant.AuBoutLe < 0.0 ? T : Volant.AuBoutLe) : -1.0;
+		N = bAuBout && T - Volant.AuBoutLe > AuBoutS ? EHotPointConduitePolice::Descente : EHotPointConduitePolice::Poursuite;
 	}
 	else if (bSuit)
 	{
@@ -258,7 +377,24 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 		{
 			FVector Sens;
 			// un point qui ne demande pas de demi-tour : une patrouille qui se retourne sans cesse a l'air perdue
-			for (int32 I = 0; I < 6; ++I)
+			// 27/12 : une zone dans un parc se fouille aussi dans le parc (avant : il en faisait le tour par les rues, sans fin)
+			bool bParc = false;
+			if (Volant.Terrain && !SurChaussee(*R, ZoneCentre) && Volant.Hasard.FRand() < 0.6f)
+			{
+				for (int32 I = 0; I < 8 && !bParc; ++I)
+				{
+					const float Angle = Volant.Hasard.FRand() * UE_TWO_PI;
+					const FVector P = ZoneCentre + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0) * (FMath::Sqrt(Volant.Hasard.FRand()) * FMath::Max(ZoneRayonCm, 2000.f));
+					float Sol = 0.f;
+					if (FVector::Dist2D(P, Ici) > 2500.0 && !SurChaussee(*R, P) && Volant.Terrain->Libre(*GetWorld(), P, &Sol))
+					{
+						bParc = true;
+						Volant.bBut = true;
+						Volant.But = FVector(P.X, P.Y, Sol);
+					}
+				}
+			}
+			for (int32 I = 0; I < 6 && !bParc; ++I)
 			{
 				FHotPointCheminRoute Essai;
 				Volant.bBut = HotPointRoutesPolice::PointAuHasard(*R, ZoneCentre, 0.f, FMath::Max(ZoneRayonCm, PatrouilleRayonCm), Volant.Hasard, Volant.But, Sens);
@@ -271,6 +407,40 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 			Volant.Pilote.RefaireChemin();
 		}
 		N = Volant.bBut ? N : EHotPointConduitePolice::Attente;
+	}
+	// 27/12 : il va quelque part (zone, bruit, piste) et sa voiture ne passe plus : il descend et continue à pied
+	// (en patrouille : d'abord un autre endroit de la zone ; au troisième inaccessible, à pied)
+	if (N == EHotPointConduitePolice::Patrouille && Volant.Conduite == N && Volant.Pilote.GetEtat() == FHotPointPiloteIA::EEtat::Arret && V->GetVitesseSolKmh() < ArretKmh
+		&& FVector::Dist2D(Ici, Volant.But) > 1500.0)
+	{
+		Volant.AuBoutLe = Volant.AuBoutLe < 0.0 ? T : Volant.AuBoutLe;
+		if (T - Volant.AuBoutLe > AuBoutS)
+		{
+			Volant.AuBoutLe = -1.0;
+			Volant.bBut = false;
+			if (++Volant.ButsRates >= 3)
+			{
+				Volant.ButsRates = 0;
+				N = EHotPointConduitePolice::Descente;
+				APiedJusqua = T + APiedApresS;
+			}
+		}
+	}
+	else if (N == EHotPointConduitePolice::Patrouille)
+	{
+		Volant.AuBoutLe = -1.0;
+		Volant.ButsRates = V->GetVitesseSolKmh() > 25.f ? 0 : Volant.ButsRates;
+	}
+	else if (N == Volant.Conduite && (N == EHotPointConduitePolice::VersZone || N == EHotPointConduitePolice::VersBruit || N == EHotPointConduitePolice::Piste))
+	{
+		const FVector Vers = N == EHotPointConduitePolice::VersZone ? ZoneCentre : N == EHotPointConduitePolice::VersBruit ? BruitLieu : DernierLieu;
+		const bool bAuBout = Volant.Pilote.GetEtat() == FHotPointPiloteIA::EEtat::Arret && V->GetVitesseSolKmh() < ArretKmh && FVector::Dist2D(Ici, Vers) > Ligne.voiture_descente_m * 100.0;
+		Volant.AuBoutLe = bAuBout ? (Volant.AuBoutLe < 0.0 ? T : Volant.AuBoutLe) : -1.0;
+		if (bAuBout && T - Volant.AuBoutLe > AuBoutS)
+		{
+			N = EHotPointConduitePolice::Descente;
+			APiedJusqua = T + APiedApresS;
+		}
 	}
 	if (N != Volant.Conduite)
 	{
@@ -332,6 +502,13 @@ void AHotPointPolicierIA::AvancerAuVolant(float DeltaS)
 		FHotPointVolantPolice::CoutS += FPlatformTime::Seconds() - DebutCout;
 		++FHotPointVolantPolice::CoutNb;
 	};
+	// 27/12 : touché au volant (une balle par la vitre) et à terre : il ne conduit plus, son corps est dehors
+	if (HotPointActeur::Neutralise(V->GetConducteur()))
+	{
+		DescendreDeVoiture(true);
+		OublierVoiture();
+		return;
+	}
 	if (!Volant.bPret)
 	{
 		PreparerPilote();
@@ -371,6 +548,10 @@ void AHotPointPolicierIA::AvancerAuVolant(float DeltaS)
 	Vue.DecalageM = Volant.DecalageSuiviM;
 	Vue.DemiTourLibreM = Volant.DemiTourLibreM;
 	Vue.VitesseMaxKmh = FMath::Min(Vue.VitesseMaxKmh, Volant.VitesseObstacleKmh);
+	if (Volant.bHorsRoute)
+	{
+		Vue.VitesseMaxKmh = FMath::Min(Vue.VitesseMaxKmh, Ligne.voiture_terrain_kmh);
+	}
 	Volant.ButZ = static_cast<float>(Vue.CiblePos.Z);
 	V->DefinirEntrees(Volant.Pilote.Decider(*V, Vue, static_cast<float>(T)));
 
@@ -414,15 +595,22 @@ bool AHotPointPolicierIA::LigneVoitureLibre(const FVector2D& A, const FVector2D&
 	const double ZA = V->GetActorLocation().Z;
 	const double ZB = C ? C->GetActorLocation().Z : ZA;
 	const double Long = FVector2D::Distance(A, B);
-	// toujours sur la chaussée : sinon il couperait par les trottoirs et les places
-	if (const FHotPointCirculationReseau* R = Voies(this))
+	// d'une rue à l'autre : toujours sur la chaussée, sinon il couperait par les trottoirs ; l'un des deux hors des rues (27/12) : là où une
+	// voiture passe
+	const FHotPointCirculationReseau* R = Voies(this);
+	if (R && Volant.Terrain && (!SurChaussee(*R, FVector(A, ZA)) || !SurChaussee(*R, FVector(B, ZB))))
+	{
+		if (!Volant.Terrain->LigneLibre(*GetWorld(), FVector(A, ZA), FVector(B, ZB)))
+		{
+			return false;
+		}
+	}
+	else if (R)
 	{
 		for (double S = 400.0; S < Long - 300.0; S += 400.0)
 		{
-			int32 Voie = INDEX_NONE;
-			float SV = 0.f, D = 0.f;
 			const FVector2D P = FMath::Lerp(A, B, S / Long);
-			if (!R->Projeter(FVector(P, FMath::Lerp(ZA, ZB, S / Long)), ChausseeCm, Voie, SV, D))
+			if (!SurChaussee(*R, FVector(P, FMath::Lerp(ZA, ZB, S / Long))))
 			{
 				return false;
 			}
@@ -485,7 +673,7 @@ bool AHotPointPolicierIA::RejoindreVoiture(float DeltaS)
 	const APawn* C = Cast<APawn>(Cible.Get());
 	const bool bSuit = C && (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu);
 	const AHotPointVoiture* VC = Cast<AHotPointVoiture>(C);
-	const bool bRepart = bSuit ? (VC && VC->GetVitesseSolKmh() > RepartKmh) : (T - FMath::Max(VuLe, DescenduLe) > SansVoirS && !bCherche);
+	const bool bRepart = bSuit ? (VC && VC->GetVitesseSolKmh() > RepartKmh) : (T - FMath::Max(VuLe, DescenduLe) > SansVoirS && !bCherche && T > APiedJusqua);
 	if (!bRepart && !(bRejoint && VC))
 	{
 		return Laisser();

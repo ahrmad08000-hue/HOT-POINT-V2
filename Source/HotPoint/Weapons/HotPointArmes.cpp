@@ -34,6 +34,9 @@
 #include "Net/UnrealNetwork.h"
 #include "Materials/MaterialInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
+#include "Weapons/HotPointBalleVitres.h"
+#include "Circulation/HotPointCirculationSousSysteme.h"
+#include "Circulation/HotPointVoitureCirculation.h"
 #include "TimerManager.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
@@ -1441,6 +1444,10 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 		}
 	}
 
+	// 27/12 : ceux qui sont assis dans une voiture, touchés par ses vitres
+	TArray<FHotPointBalle::FAssis> Assis;
+	FHotPointBalle::ListerAssis(*Monde, Proprietaire, Assis);
+
 	// la balle part de la tête du tireur (1re comme 3e personne) ; la caméra (à l'épaule en 3e personne) ne donne que la direction
 	const FVector Tete = PointDeTir(Proprietaire);
 	const double MargeMur = HotPointArmesDonnees::Reglages().tir_mur_marge_cm;
@@ -1462,7 +1469,7 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 		R.Point = B;
 		R.Distance = FVector::Dist(A, B);
 		FHitResult ToucheMonde;
-		if (Monde->LineTraceSingleByChannel(ToucheMonde, A, B, ECC_Visibility, Requete))
+		if (FHotPointBalle::Trace(*Monde, A, B, Requete, ToucheMonde))
 		{
 			R.bMonde = true;
 			R.Monde = ToucheMonde;
@@ -1488,6 +1495,21 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 				R.Victime = Cible;
 				R.bMonde = false;
 				R.Point = SurBalle;
+				R.Distance = Distance;
+			}
+		}
+		for (const FHotPointBalle::FAssis& Qui : Assis)
+		{
+			const UHotPointArmes* ArmesCible = De(Qui.Perso);
+			const FVector Recul = ArmesCible ? ArmesCible->PositionA(Instant) - Qui.Perso->GetActorLocation() : FVector::ZeroVector;
+			double Distance = 0.0;
+			FVector Point;
+			bool bTete = false;
+			if (FHotPointBalle::ToucheAssis(Qui, Recul, A, B, RayonBalle, Distance, Point, bTete) && Distance < R.Distance)
+			{
+				R.Victime = Qui.Perso;
+				R.bMonde = false;
+				R.Point = Point;
 				R.Distance = Distance;
 			}
 		}
@@ -1518,6 +1540,13 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 			}
 		}
 
+		// 27/12 : les vitres que la balle a traversées cassent
+		{
+			FHotPointBalle::FVitres Vitres;
+			FHitResult Bout;
+			FHotPointBalle::Trace(*Monde, Tete, Impact.Point, Requete, Bout, &Vitres);
+			FHotPointBalle::CasserVitres(Vitres, Tete, Impact.Point, Proprietaire, L.degats_vehicule_pct);
+		}
 		if (Impact.Victime)
 		{
 			// la chute des dégâts avec la distance au tireur (Armes.csv, T03)
@@ -1538,7 +1567,13 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 		else if (Impact.bMonde)
 		{
 			AActor* Acteur = Impact.Monde.GetActor();
-			if (Acteur && Acteur->GetClass()->ImplementsInterface(UHotPointCibleBalle::StaticClass()) && L.degats_vehicule_pct > 0.f)
+			AHotPointVoitureCirculation* Roule = Impact.Monde.Item == FHotPointBalle::Chauffeur ? Cast<AHotPointVoitureCirculation>(Acteur) : nullptr;
+			UHotPointCirculationSousSysteme* Circulation = Roule && !BalleDePoliceSansEffet(Proprietaire, Roule) ? UHotPointCirculationSousSysteme::Get(this) : nullptr;
+			if (Circulation)
+			{
+				Circulation->ServeurVider(Roule, Proprietaire, L.degats);
+			}
+			else if (Acteur && Acteur->GetClass()->ImplementsInterface(UHotPointCibleBalle::StaticClass()) && L.degats_vehicule_pct > 0.f)
 			{
 				Cast<IHotPointCibleBalle>(Acteur)->RecevoirBalle(L.degats_vehicule_pct, Proprietaire, Impact.Monde);
 			}
@@ -1579,6 +1614,7 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 	}
 	for (const TPair<ACharacter*, float>& Paire : Degats)
 	{
+		FHotPointBalle::SignalerAssisTouche(Paire.Key, Proprietaire);
 		if (UHotPointSante* Sante = Paire.Key->FindComponentByClass<UHotPointSante>())
 		{
 			Sante->RecevoirDegats(Paire.Value, Proprietaire);

@@ -7,6 +7,7 @@
 #include "CoreMinimal.h"
 #include "Data/HotPointLignesJeu.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "Vehicles/Poursuite/HotPointTerrainVoiture.h"
 #include "HotPointPoliceVoitures.generated.h"
 
 class AHotPointPolicierIA;
@@ -56,6 +57,9 @@ public:
 
 	const TArray<TWeakObjectPtr<AHotPointVoiture>>& GetVoitures() const { return Voitures; }
 
+	/** 27/12 : par où passer hors des rues, commun à toutes les voitures de police */
+	FHotPointTerrainVoiture& GetTerrain() { return Terrain; }
+
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 
 private:
@@ -65,4 +69,5 @@ private:
 	float ReleveS = 0.f;
 	int32 ProchainModele = 0;
 	FRandomStream Hasard = FRandomStream(static_cast<int32>(FPlatformTime::Cycles()));
+	FHotPointTerrainVoiture Terrain;
 };

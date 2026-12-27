@@ -357,6 +357,13 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_NomVoiture)
 	bool bModeleDeRue = false;
 
+	/** 27/12 : sa couleur quand elle vient de la circulation (alpha nul : celle du modèle) ; posée par le serveur avant FinishSpawning */
+	UPROPERTY(ReplicatedUsing = OnRep_NomVoiture)
+	FLinearColor TeinteRue = FLinearColor(0.f, 0.f, 0.f, 0.f);
+
+	/** 27/12, serveur : crochetée ou prise à son conducteur : l'antivol ne sonne pas (Piste) */
+	bool bVolDiscret = false;
+
 	/** T80 : véhicule du passeur, conduit par le serveur (fourgon, navette) : personne ne prend son volant ; on monte à l'arrière
 	 *  (Partie/Filieres). Posé par le serveur avant FinishSpawning */
 	UPROPERTY(Replicated)

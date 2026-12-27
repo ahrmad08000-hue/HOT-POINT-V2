@@ -503,7 +503,8 @@ FHotPointMeteo AHotPointCiel::MeteoActuelle() const
  */
 static void LimiterPetitesLampes(UWorld* Monde)
 {
-	constexpr float PorteeMaxCm = 800.f, LoinCm = 3500.f;
+	// 27/12 : à 35 m et 8 m de fondu, on voyait les boutiques s'allumer en marchant : plus loin, et bien plus progressif
+	constexpr float PorteeMaxCm = 800.f, LoinCm = 5500.f, FonduCm = 2500.f;
 	int32 Nombre = 0;
 	for (TObjectIterator<UPointLightComponent> It; It; ++It)
 	{
@@ -512,7 +513,7 @@ static void LimiterPetitesLampes(UWorld* Monde)
 		{
 			// écrit directement : ces lampes sont « Static » dans la carte, et SetMaxDrawDistance ne fait rien sur elles
 			L->MaxDrawDistance = LoinCm;
-			L->MaxDistanceFadeRange = 800.f;
+			L->MaxDistanceFadeRange = FonduCm;
 			L->MarkRenderStateDirty();
 			++Nombre;
 		}
@@ -1219,6 +1220,22 @@ void AHotPointCiel::RepererLanternes()
 			if (!Mats->GetStaticMesh() || !Mats->GetInstanceCount()) continue;
 			const FName Nom = Mats->GetStaticMesh()->GetFName();
 			if (bFacades) Decor.Lire(*Mats, Nom);
+			if (Nom.ToString().StartsWith(TEXT("SM_FAC_Etal_")))
+			{
+				// 27/12 : hors du centre, l'étalage était profond de 80 cm et le mur de l'immeuble, à 30 cm, le cachait : 1 177 vitrines noires.
+				// Même profondeur que celles du centre (Tools/ville_neuve/implantation_vitrines.py, déjà corrigé pour une prochaine pose)
+				for (int32 I = 0; I < Mats->GetInstanceCount(); ++I)
+				{
+					FTransform Pose;
+					if (Mats->GetInstanceTransform(I, Pose, true) && Pose.GetScale3D().Y > 0.1)
+					{
+						Pose.SetScale3D(FVector(Pose.GetScale3D().X, 0.064, Pose.GetScale3D().Z));
+						Mats->UpdateInstanceTransform(I, Pose, true, false, true);
+					}
+				}
+				Mats->MarkRenderStateDirty();
+				continue;
+			}
 			if (Nom == TEXT("SM_VN_Halo_Sol"))
 			{
 				if (Mats->GetVisibleFlag()) Halos.Add(Mats);

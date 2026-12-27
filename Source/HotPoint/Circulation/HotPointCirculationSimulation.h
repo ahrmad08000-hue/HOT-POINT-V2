@@ -73,6 +73,7 @@ struct FHotPointCircAgent
 	int32 Reservation = INDEX_NONE; // raccord réservé
 	float AgeReservation = 0.f;
 	float Detresse = 0.f;           // s restantes de feux de détresse
+	float Retenue = 0.f;            // s : quelqu'un ouvre sa portière : elle freine et ne repart pas
 	int8 Clignotant = 0;            // -1 gauche, +1 droite
 	bool bFrein = false;
 	EHotPointCircRaison Raison = EHotPointCircRaison::Aucune;

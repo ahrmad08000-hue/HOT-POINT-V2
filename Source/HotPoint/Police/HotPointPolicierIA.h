@@ -198,6 +198,10 @@ private:
 	void EviterObstacles();
 	/** Rien pour une voiture entre ces deux points, et toujours sur la chaussée */
 	bool LigneVoitureLibre(const FVector2D& A, const FVector2D& B);
+	/** 27/12 : le chemin jusqu'à Vers [m] : par les rues, puis hors des rues jusqu'à lui (parc, place, plage) si une voiture passe */
+	bool CheminVoiture(const FVector2D& Ici, const FVector2D& Nez, const FVector2D& Vers, TArray<FVector2D>& Out);
+	/** À pied, il vient de le perdre : il court là où il l'a vu, puis regarde autour */
+	void SuivreLaPiste();
 	void ReglerSirene(bool bAllumee, double T);
 	void PreparerPilote();
 	/** À pied : il retourne à sa voiture si le recherché repart ou est perdu ; vrai tant que cela l'occupe */
@@ -271,6 +275,8 @@ private:
 	bool bRejoint = false;
 	double RejointLe = 0.0;
 	double DescenduLe = -1.0e9;
+	/** 27/12 : sa voiture ne passait plus : il cherche à pied jusque-là [s] */
+	double APiedJusqua = -1.0e9;
 	float SansPionS = 0.f;
 
 	mutable FHotPointLigneForce LigneCombat;

@@ -582,7 +582,14 @@ public:
 
 	/** 08.10 : « je commence à tenir E sur cette voiture garée » (le serveur compte le temps) */
 	UFUNCTION(Server, Reliable)
-	void ServeurDebutVol(AHotPointVoiture* V);
+	void ServeurDebutVol(AHotPointVoiture* V, bool bEnForce = false);
+	/** 27/12 : le temps de E tenue pour voler cette voiture [s] : crocheter (sans bruit) ou casser la vitre (Maj, l'antivol sonne) */
+	static float DureeDuVol(bool bEnForce);
+	/** 27/12 : sortir le conducteur d'une voiture de la circulation et prendre sa place ; bFin : E a été tenue assez longtemps (le serveur compte) */
+	UFUNCTION(Server, Reliable)
+	void ServeurSortirConducteur(class AHotPointVoitureCirculation* V, bool bFin);
+	/** Peut-il ouvrir la portière de cette voiture de la circulation ? (à portée, assez lente, un voleur debout) */
+	bool PeutSortirConducteur(const class AHotPointVoitureCirculation* V, float MargeCm) const;
 	int32 NbVolsRefuses = 0;
 
 	UFUNCTION(Server, Reliable)
@@ -639,6 +646,13 @@ private:
 	/** 08.10, serveur : la voiture garée sur laquelle E est tenue, et depuis quand (heure du serveur) */
 	TWeakObjectPtr<AHotPointVoiture> VolCible;
 	double VolDebutS = -1.0;
+	/** (vrai par défaut : montée sans passer par E, l'antivol sonne, comme avant) */
+	bool bVolEnForce = true;
+	TWeakObjectPtr<class AHotPointVoitureCirculation> SortieCible;
+	double SortieDebutS = -1.0;
+	/** Joueur local : la voiture de la circulation visée ; E tenue en force (Maj) au moment de l'appui */
+	TWeakObjectPtr<class AHotPointVoitureCirculation> CibleRoule;
+	bool bForceLocale = false;
 	/** Joueur local : le début du vol a été envoyé pour cet appui */
 	bool bDebutVolEnvoye = false;
 

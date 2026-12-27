@@ -204,7 +204,7 @@ La police n'apprend **jamais** rien par magie : chaque information est un **sign
 | **Traceur de la voiture** (sportive, muscle) | GPS antivol | 0 s | 20 m | toutes les 20 s tant qu'on est dedans | Version 1 |
 | **Traceur du sac** (balise des caisses du yacht ; bijouterie, banque) | Balise dans le sac | 0 s | 30 m | toutes les 30 s hors planque | Avec le yacht, la banque et les lieux concernés dans la version complète |
 
-- **Un délit discret ne prévient pas la police** (décision du créateur, 07/11) : crochetage d'un petit lieu, vol sur un civil en douce sans témoin. La chaleur monte un peu, aucun signalement. Mais **dès le palier 3**, la ville est en alerte : une zone de **100 m** (hypothèse) est donnée toutes les **10 s** même sans source, et au palier 4 la traque (ci-dessous) la resserre. Un joueur discret qui enchaîne les coups finit donc traqué.
+- **Un délit discret ne prévient pas la police** (décision du créateur, 07/11) : crochetage d'un petit lieu, vol sur un civil en douce sans témoin. La chaleur monte un peu, aucun signalement. Mais **dès le palier 3**, la ville connaît son visage : **un passant qui le voit** (25 m, 35 m au palier 4 ; 0,6 fois en voiture ou accroupi ; il lui faut un téléphone) **le reconnaît et prévient** : une zone de 60 m toutes les 10 s, 20 m toutes les 5 s au palier 4. **Personne ne le voit : la police ne sait rien** (27/12, demande du créateur : « j'arrive à les semer, mais ils me retrouvent, on ne sait pas comment » ; avant, la position était donnée toute seule). Semer se joue donc en quittant les regards : parc, ruelle, intérieur, planque ; et l'écran dit qui l'a trahi.
 - **Le palier décide comment le central traite un signalement** : c'est ainsi que les alertes deviennent de plus en plus précises.
 
 | Palier | Délai de traitement | Précision | Réel |
@@ -212,7 +212,7 @@ La police n'apprend **jamais** rien par magie : chaque information est un **sign
 | 1 | 20 s | × 2 | Un appel de routine, mal localisé |
 | 2 | 10 s | × 1,5 | Priorité |
 | 3 | 5 s | × 1 | Cellule de crise |
-| 4 | 2 s | × 0,5, plus la **traque** : position presque exacte toutes les 5 s, sauf en planque ou point d'extraction | Toute la ville est sur lui |
+| 4 | 2 s | × 0,5 ; chaque passant qui le voit le reconnaît (20 m près, toutes les 5 s), sauf en planque ou point d'extraction | Toute la ville est sur lui |
 
   Exemple : au palier 1, une alarme de supérette devient un point de 60 m sur la carte de la police **20 s plus tard** (le bandit a eu le temps de partir) ; au palier 4, un point de 15 m en 2 s.
 - **Le point chaud** = position, rayon, âge, description. Sans nouveau signalement, son rayon **grandit** à la vitesse présumée du suspect (**3 m/s** à pied, **12 m/s** si le dernier signalement le disait en voiture ; plafond **400 m**) et sa couleur pâlit. Après **90 s** sans signalement, il **disparaît** : la police a perdu la piste, les policiers IA finissent de parcourir le dernier cercle puis s'en vont. La position n'est **jamais donnée en continu**.
@@ -239,7 +239,7 @@ Réel : la police recherche une description ; quand elle ne la voit plus et qu'o
 - **Plus vite** : en **planque** ×2 ; **changer de voiture** +1/3 de barre (une fois par palier) ; **changer de tenue** (planque ou boutique) +1/3 de barre (une fois par palier).
 - **Plus lent** : porter du **butin** ×0,5 : le sac de butin visible (plus de 200 $, section 8) ou un objet lourd à deux mains ; en dessous, rien ne se voit (décision du créateur, 06/11 au soir, fiche `TASKS/T06s-argent-sac-rangement.md`, Q5 A) (le ×0,5 et le traceur du sac sont gardés tous les deux : réponse du créateur à la question Q4 d'argent-sac, A).
 - **Palier 4** : la barre ne se remplit **que** dans une planque ou un point d'extraction.
-- La **planque n'est pas invincible** : la police garde le dernier point chaud (et la traque au palier 4) ; si un policier entre et te voit, la règle « vu » s'applique.
+- La **planque n'est pas invincible** : la police garde le dernier point chaud ; si un policier entre et te voit, la règle « vu » s'applique.
 - **Chaleur 0** : le statut **recherché** disparaît.
 
 - **Les noms des lieux sont sur la carte, pas sur l'écran** (créateur, 24/12, T89) : M ouvre la carte sans arrêter la partie ; tirer ou viser à pied la range. Elle montre les lieux, les quartiers, les sorties ouvertes à son camp et, pour les voleurs, planques et médecins.
@@ -653,7 +653,7 @@ Suggestion du créateur (10/12) : pas de vies pour les voleurs, spectateurs en a
 - Pharmacie : 3 lieux, stock refait après 15 min. Les policiers les campent-ils ? Les bandits y retournent-ils trop souvent, ou jamais ?
 - Six emplacements au départ : trop peu, ou trop ? Argent sans plafond mais sale : le plancher de chaleur pousse-t-il à déposer vite, ou à tout garder ? Extraction (section 1) : la police campe-t-elle les points ? Cachettes : trouvées trop vite, ou jamais ? Accroupi, ramper, grimper : les policiers IA, qui ne grimpent pas, laissent-ils les bandits trop libres par les toits ?
 - Tir en réseau : aucune limite pour le moment (décision du 11/11) ; l'anti-triche suffira-t-il ? À voir après les essais.
-- Discret ou bruyant : 20 s d'avance sur un gros lieu crocheté, zone de 100 m toutes les 10 s au palier 3 sans source : la police rattrape-t-elle trop vite, ou jamais ? Un joueur qui ne fait que de petits coups discrets peut-il s'enrichir sans risque ?
+- Discret ou bruyant : 20 s d'avance sur un gros lieu crocheté, reconnu par les passants dès le palier 3 : la police rattrape-t-elle trop vite, ou jamais ? Un joueur qui ne fait que de petits coups discrets peut-il s'enrichir sans risque ?
 - Bords de la ville (sol nu) : zone hors jeu, mur invisible, policiers IA absents ; un bandit y trouve-t-il une cachette ?
 - 14 joueurs par serveur avec voitures, tirs, policiers IA, escouades SWAT, militaires de fin de partie et circulation (test de charge T11).
 - Équilibre 7 policiers contre 7 voleurs : trop dur pour les voleurs quand les policiers sont surtout des IA ? Des policiers IA à pied suffisent-ils contre un bandit en voiture ?

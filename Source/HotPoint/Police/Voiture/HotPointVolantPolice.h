@@ -49,6 +49,14 @@ struct FHotPointVolantPolice : FHotPointEvitement
 	float ButZ = 0.f;
 	double Decision = 0.0;
 	double DescenteLe = 0.0;
+	/** Arrêté au bout de ce qu'une voiture peut faire, depuis [s] ; négatif sinon */
+	double AuBoutLe = -1.0;
+	/** Points de patrouille inaccessibles à la suite */
+	int32 ButsRates = 0;
+	/** Le dernier chemin hors des rues : d'où, vers où, réutilisable jusqu'à [s] */
+	FVector CheminDe = FVector::ZeroVector;
+	FVector CheminVers = FVector::ZeroVector;
+	double MemeCheminJusqua = -1.0;
 
 	/** « Droit sur elle » : le dernier jugement, gardé un dixième de seconde */
 	double LigneLe = -1.0;

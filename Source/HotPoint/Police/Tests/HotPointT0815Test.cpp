@@ -85,7 +85,8 @@ namespace HotPointT0815
 	}
 
 	/** Le sol, un immeuble par pâté (12 m derrière le bord de la chaussée) */
-	static bool CreerVille(FAutomationTestBase* Test)
+	/** bParc : le pâté du milieu est un parc (herbe, arbres, un muret), à 75 m de toute rue en son centre */
+	static bool CreerVille(FAutomationTestBase* Test, bool bParc = false)
 	{
 		UWorld* W = FAutomationEditorCommonUtils::CreateNewMap();
 		if (!Test->TestNotNull(TEXT("carte d'essai"), W))
@@ -99,6 +100,17 @@ namespace HotPointT0815
 		{
 			for (int32 J = 0; J + 1 < VilleN; ++J)
 			{
+				if (bParc && I == 1 && J == 1)
+				{
+					for (int32 A = 0; A < 24; ++A)
+					{
+						// des arbres en cercles, le milieu dégagé ; un muret au sud
+						const double Angle = A * 2.399963, R = 28.0 + 1.2 * A;
+						Bloc(W, (FVector(I + 0.5, J + 0.5, 0.0) * VillePasM - FVector(Demi, Demi, 0.0) + FVector(FMath::Cos(Angle) * R, FMath::Sin(Angle) * R, 3.0)) * 100.0, FVector(0.6, 0.6, 6.0));
+					}
+					Bloc(W, (FVector(I + 0.5, J + 0.5, 0.0) * VillePasM - FVector(Demi, Demi + 40.0, -0.6)) * 100.0, FVector(50.0, 0.5, 1.2));
+					continue;
+				}
 				Bloc(W, FVector((I + 0.5) * VillePasM - Demi, (J + 0.5) * VillePasM - Demi, 10.0) * 100.0, FVector(VillePasM - 26.0, VillePasM - 26.0, 20.0));
 			}
 		}
@@ -518,6 +530,116 @@ namespace HotPointT0815
 		float Pire = 0.f;
 	};
 
+	// ======================================================================================================== Parc (27/12)
+
+	/** Un voleur au milieu d'un parc, à pied puis au volant : la police quitte la rue et le suit, au lieu de tourner autour */
+	class FParc : public FSolo
+	{
+	public:
+		FParc(FAutomationTestBase* InTest) : FSolo(InTest, 230.0) {}
+		virtual ~FParc() { Variable(TEXT("HotPoint.Police.Combat"), 1); }
+	private:
+		static FVector Milieu() { return FVector(1.5 * VillePasM - 0.5 * VillePasM * (VilleN - 1), 1.5 * VillePasM - 0.5 * VillePasM * (VilleN - 1), 0.0) * 100.0; }
+		AHotPointPolicierIA* Agent() const { const TArray<AHotPointPolicierIA*> L = Police()->GetPoliciers(); return L.Num() ? L[0] : nullptr; }
+		double Ecart() const
+		{
+			const AHotPointPolicierIA* A = Agent();
+			return A && A->GetPawn() ? FVector::Dist2D(A->GetPawn()->GetActorLocation(), PC->GetPawn()->GetActorLocation()) / 100.0 : 1.0e6;
+		}
+		void Noter()
+		{
+			if (T < Journal) { return; }
+			Journal = T + 2.0;
+			const AHotPointPolicierIA* A = Agent();
+			const AHotPointVoiture* V = A ? A->GetVoiture() : nullptr;
+			Dire(FString::Printf(TEXT("parc %.0f s : %s, pilote %s, %.0f km/h en (%.0f ; %.0f), à %.0f m du voleur, voit %d, hors route %d, %d chemins, %d ratés, %d cases, voleur %.0f km/h, voiture de police cassée %d"), T - Debut,
+				!A ? TEXT("personne") : V ? FHotPointVolantPolice::Nom(A->GetVolant().Conduite) : AHotPointPolicierIA::NomEtat(A->GetEtat()), V ? FHotPointPiloteIA::NomEtat(A->GetVolant().Pilote.GetEtat()) : TEXT("à pied"),
+				V ? V->GetVitesseSolKmh() : 0.f, A && A->GetPawn() ? A->GetPawn()->GetActorLocation().X / 100.0 : 0.0, A && A->GetPawn() ? A->GetPawn()->GetActorLocation().Y / 100.0 : 0.0, Ecart(),
+				A && A->VoitSaCible() ? 1 : 0, A && A->GetVolant().bHorsRoute ? 1 : 0, A ? A->GetVolant().Pilote.GetPlans() : 0, A ? A->GetVolant().Pilote.GetPlansRates() : 0,
+				UHotPointPoliceVoitures::Get(Monde.Get())->GetTerrain().NbCases(), Voiture.IsValid() ? Voiture->GetVitesseSolKmh() : 0.f,
+				A && (V ? V : A->GetVoitureLaissee()) ? ((V ? V : A->GetVoitureLaissee())->EstMoteurCasse() ? 1 : 0) : -1));
+		}
+		virtual bool Avancer() override
+		{
+			UWorld* W = Monde.Get();
+			AHotPointEtatJoueur* Etat = Cast<AHotPointEtatJoueur>(PC->PlayerState);
+			Noter();
+			switch (Etape)
+			{
+			case 0:
+				Voir(UHotPointCirculationSousSysteme::Get(W)->Forcer(Plan()), TEXT("les voies de la ville d'essai"));
+				UHotPointCirculationSousSysteme::Get(W)->DefinirDensite(0, 0);
+				Police()->DefinirPlacesPourTest(1);
+				Variable(TEXT("HotPoint.Police.Combat"), 2);
+				UHotPointPoliceVoitures::Get(W)->DefinirGraine(3);
+				Corps = PC->GetPawn();
+				Corps->SetActorLocation(Milieu() + FVector(0.0, 0.0, 110.0), false, nullptr, ETeleportType::TeleportPhysics);
+				Etat->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
+				Etat->ServeurDefinirChaleur(40.f);
+				Etat->ServeurDefinirRecherche(true);
+				UHotPointEvenements::Get(W)->DiffuserZoneRecherche(Corps.Get(), Milieu(), 3000.f);
+				Passer();
+				return false;
+			case 1:
+				if (!Agent() || !Agent()->GetVoiture()) { return Depuis() > 20.0 ? (Test->AddError(TEXT("aucune voiture de police")), true) : false; }
+				Passer();
+				return false;
+			case 2: // à pied au milieu du parc : elle entre dans l'herbe et arrive jusqu'à lui
+				Pres = FMath::Min(Pres, Ecart());
+				bHerbe |= Agent() && Agent()->GetVoiture() && Agent()->GetVolant().bHorsRoute;
+				if (Pres > 22.0 && Depuis() < 70.0) { return false; }
+				Voir(Pres <= 22.0, FString::Printf(TEXT("un voleur à pied au milieu du parc est rejoint en %.0f s (au plus près %.0f m)"), Depuis(), Pres));
+				Voir(bHerbe, TEXT("la voiture a quitté la rue"));
+				Passer();
+				return false;
+			case 3: // il monte dans une voiture, dans l'herbe, et repart en rond
+			{
+				if (Depuis() < 1.0) { return false; }
+				const FVector Ou = Corps->GetActorLocation() + FVector(600.0, 0.0, -100.0);
+				Voiture = PoserVoiture(W, FVector(Ou.X, Ou.Y, 0.0), 0.f, TEXT("CIVILE_SPORT"));
+				Corps->SetActorLocation(FVector(Ou.X, Ou.Y - 230.0, 110.0), false, nullptr, ETeleportType::TeleportPhysics);
+				Passer();
+				return false;
+			}
+			case 4:
+			{
+				if (Depuis() < 0.6) { return false; }
+				FString Raison;
+				Voir(UHotPointConduitePack::De(Corps.Get())->Monter(Voiture.Get(), &Raison), TEXT("le voleur est au volant ") + Raison);
+				Avant = T;
+				Passer();
+				return false;
+			}
+			case 5:
+			{
+				if (!Voiture.IsValid()) { Test->AddError(TEXT("sa voiture a disparu")); return true; }
+				FHotPointEntreesVoiture E;
+				const float Kmh = Voiture->GetVitesseSolKmh();
+				E.Gaz = Kmh < 38.f ? 0.7f : 0.f;
+				E.Volant = 0.16f;
+				Voiture->DefinirEntrees(E);
+				if (Depuis() > 12.0)
+				{
+					Total += T - Avant;
+					TempsPres += Ecart() < 40.0 ? T - Avant : 0.0;
+					Loin = FMath::Max(Loin, Ecart());
+				}
+				Avant = T;
+				if (Voiture->EstSaisie()) { Dire(TEXT("saisi avant la fin")); return true; }
+				if (Depuis() < 45.0) { return false; }
+				Voir(TempsPres > 0.7 * Total, FString::Printf(TEXT("un voleur qui tourne dans l'herbe à 38 km/h est tenu à moins de 40 m %.0f %% du temps (au plus loin %.0f m)"), 100.0 * TempsPres / FMath::Max(Total, 0.1), Loin));
+				return true;
+			}
+			default:
+				return true;
+			}
+		}
+		TWeakObjectPtr<APawn> Corps;
+		TWeakObjectPtr<AHotPointVoiture> Voiture;
+		double Journal = 0.0, Pres = 1.0e6, Avant = 0.0, TempsPres = 0.0, Total = 0.0, Loin = 0.0;
+		bool bHerbe = false;
+	};
+
 	// ======================================================================================================== Serveur dédié
 
 	class FReseau : public IAutomationLatentCommand
@@ -857,9 +979,9 @@ bool FHotPointT0815Regle::RunTest(const FString&)
 	return true;
 }
 
-static bool HotPointT0815Solo(FAutomationTestBase* Test, IAutomationLatentCommand* Commande)
+static bool HotPointT0815Solo(FAutomationTestBase* Test, IAutomationLatentCommand* Commande, bool bParc = false)
 {
-	if (!HotPointT0815::CreerVille(Test)) { delete Commande; return false; }
+	if (!HotPointT0815::CreerVille(Test, bParc)) { delete Commande; return false; }
 	ADD_LATENT_AUTOMATION_COMMAND(HotPointT0815::FTemps(true));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 	FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShareable(Commande));
@@ -873,6 +995,9 @@ bool FHotPointT0815Poursuite::RunTest(const FString&) { return HotPointT0815Solo
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT0815Obstacles, "HotPoint.T0815.Obstacles", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FHotPointT0815Obstacles::RunTest(const FString&) { return HotPointT0815Solo(this, new HotPointT0815::FObstacles(this)); }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT0815Parc, "HotPoint.T0815.Parc", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT0815Parc::RunTest(const FString&) { return HotPointT0815Solo(this, new HotPointT0815::FParc(this), true); }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT0815ServeurDedie, "HotPoint.T0815.ServeurDedie", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FHotPointT0815ServeurDedie::RunTest(const FString&)

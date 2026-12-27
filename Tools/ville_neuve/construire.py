@@ -314,6 +314,7 @@ def _lier(a, sortie, b, entree):
         raise RuntimeError(f"liaison refusée : {a.get_name()}.{sortie} -> {b.get_name()}.{entree}")
 
 
+FENETRE_NUIT = (0.22, 0.13, 0.055)       # la lueur d'une fenêtre allumée (la même que Tools/facades/importer.py)
 METEO = {}       # « mpc » : la collection de paramètres de la météo (Humidite, Pluie), posée par l'acteur du ciel (C++)
 
 
@@ -735,7 +736,7 @@ def matiere_vitres(defaut_tex, defaut_masque, defaut_relief):
     allumee = _expr(m, unreal.MaterialExpressionSaturate, -400, 900)
     _lier(marche, "", allumee, "")
     nuit = _expr(m, unreal.MaterialExpressionCollectionParameter, -550, 1100, collection=METEO["mpc"], parameter_name="Nuit")
-    lampe = _expr(m, unreal.MaterialExpressionConstant3Vector, -550, 1200, constant=unreal.LinearColor(5.0, 2.9, 1.3, 1.0))
+    lampe = _expr(m, unreal.MaterialExpressionConstant3Vector, -550, 1200, constant=unreal.LinearColor(*FENETRE_NUIT, 1.0))  # 27/12 : 5 sortait blanc
     e1 = _expr(m, unreal.MaterialExpressionMultiply, -250, 950)
     _lier(allumee, "", e1, "A")
     _lier(masque, "R", e1, "B")

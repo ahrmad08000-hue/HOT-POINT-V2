@@ -5,6 +5,7 @@
 #include "Carriere/HotPointCarriereTables.h"
 #include "Partie/HotPointPlanPartie.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -24,9 +25,11 @@
 #include "Engine/HitResult.h"
 #include "Partie/HotPointPartie.h"
 #include "PNJ/HotPointCivil.h"
+#include "Prison/HotPointBlessure.h"
 #include "PNJ/HotPointFoule.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Piste/HotPointDossiers.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Piste/HotPointPisteDonnees.h"
 #include "UI/HotPointTextes.h"
 #include "HAL/IConsoleManager.h"
@@ -177,7 +180,7 @@ namespace HotPointPisteDonnees
 				Erreurs.Add(FString::Printf(TEXT("Piste.csv : le palier %d traite moins vite ou moins précis que le %d"), Ta.Paliers[I].Palier, Ta.Paliers[I - 1].Palier));
 			}
 		}
-		for (const TCHAR* N : { TEXT("croissance_pied_m_s"), TEXT("croissance_voiture_m_s"), TEXT("rayon_max_m"), TEXT("perdu_apres_s"), TEXT("vu_humain_portee_m"), TEXT("vu_humain_demi_angle_deg"), TEXT("vu_humain_duree_s"), TEXT("planque_longue_s"), TEXT("planque_sac_min") })
+		for (const TCHAR* N : { TEXT("croissance_pied_m_s"), TEXT("croissance_voiture_m_s"), TEXT("rayon_max_m"), TEXT("perdu_apres_s"), TEXT("vu_humain_portee_m"), TEXT("vu_humain_demi_angle_deg"), TEXT("vu_humain_duree_s"), TEXT("planque_longue_s"), TEXT("planque_sac_min"), TEXT("passant_vue_m"), TEXT("passant_vue_palier4_m"), TEXT("zone_elargir_s") })
 		{
 			if (!Ta.Reglages.Contains(N))
 			{
@@ -651,7 +654,8 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 		Traiter(A, A.TraiterA);
 		bChange = true;
 	}
-	// 2. alerte du palier 3 et traque du palier 4 (sans source : la ville est en alerte)
+	// 2. paliers 3 et 4 : la ville connaît son visage. 27/12 (créateur : « j'arrive à les semer, mais ils me retrouvent, on ne sait pas
+	// comment ») : la police n'est plus prévenue toute seule ; il faut qu'un passant le voie. Sans témoin, elle n'a que son dernier cercle.
 	for (FSuivi& S : Suivis)
 	{
 		APlayerState* V = S.Voleur.Get();
@@ -670,8 +674,11 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 			else if (Apres >= S.ProchaineAlerteA)
 			{
 				S.ProchaineAlerteA = Apres + L.AlertePeriodeS;
-				Zone(S, L.AlerteRayonM, TEXT("ALERTE_PALIER"), Apres);
-				bChange = true;
+				if (!S.bPlanque && PassantReconnait(V->GetPawn(), HotPointPisteDonnees::Reglage(TEXT("passant_vue_m"), 25.f)))
+				{
+					Zone(S, L.AlerteRayonM, TEXT("ALERTE_PALIER"), Apres);
+					bChange = true;
+				}
 			}
 		}
 		else
@@ -690,8 +697,11 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 			else if (Apres >= S.ProchaineTraqueA)
 			{
 				S.ProchaineTraqueA = Apres + Periode;
-				Zone(S, L.TraqueRayonM, TEXT("TRAQUE"), Apres);
-				bChange = true;
+				if (PassantReconnait(V->GetPawn(), HotPointPisteDonnees::Reglage(TEXT("passant_vue_palier4_m"), 35.f)))
+				{
+					Zone(S, L.TraqueRayonM, TEXT("TRAQUE"), Apres);
+					bChange = true;
+				}
 			}
 		}
 		else
@@ -712,6 +722,20 @@ void UHotPointPiste::SurAvance(float Avant, float Apres)
 		{
 			S.bVuParLui = false; // sa propre vue (une alarme silencieuse a pu garder la police sur lui)
 			bChange = true;
+		}
+		// 27/12 : les policiers IA fouillent le cercle qui grandit, comme les policiers joueurs le voient (avant : le cercle du départ)
+		if (S.bPolice && HotPointPisteDonnees::Reglage(TEXT("diffuser_zone_core"), 1.f) > 0.5f)
+		{
+			const APlayerState* V = S.Voleur.Get();
+			S.DiffuseA = FMath::Max(S.DiffuseA > Apres ? -1.f : S.DiffuseA, S.Police.SignaleA);
+			if (V && V->GetPawn() && Apres - S.DiffuseA >= HotPointPisteDonnees::Reglage(TEXT("zone_elargir_s"), 5.f))
+			{
+				S.DiffuseA = Apres;
+				if (UHotPointEvenements* E = UHotPointEvenements::Get(this))
+				{
+					E->DiffuserZoneRecherche(V->GetPawn(), S.Police.Centre, RayonActuelM(S.Police) * 100.f);
+				}
+			}
 		}
 	}
 	SourcesDuPas(Apres);
@@ -780,6 +804,45 @@ bool UHotPointPiste::PolicierVoit(const APawn* Policier, const APawn* Voleur) co
 	// touché le voleur, ou la voiture où il est assis : il est vu (par la vitre)
 	const AActor* Touche = Impact.GetActor();
 	return Touche == Voleur || (Touche && Touche == Voleur->GetAttachParentActor());
+}
+
+bool UHotPointPiste::PassantReconnait(const APawn* Voleur, float PorteeM) const
+{
+	if (PassantPourTest)
+	{
+		return PassantPourTest(Voleur, PorteeM);
+	}
+	const UHotPointFoule* Foule = UHotPointFoule::Get(this);
+	const UWorld* Monde = GetWorld();
+	if (!Foule || !Monde || !Voleur)
+	{
+		return false;
+	}
+	const AActor* Voiture = Voleur->GetAttachParentActor();
+	const ACharacter* Corps = Cast<ACharacter>(Voleur);
+	// derrière un pare-brise ou accroupi, on le reconnaît de moins loin
+	const float Portee = PorteeM * 100.f * (Voiture || !Corps || Corps->bIsCrouched ? 0.6f : 1.f);
+	const FVector Tete = Voleur->GetActorLocation() + FVector(0.0, 0.0, Voiture || !Corps ? 40.0 : 55.0);
+	for (const AHotPointCivil* C : Foule->Civils())
+	{
+		if (!C || C->EstMort() || (C->GetBlessure() && C->GetBlessure()->EstATerre()) || !C->PeutAppeler())
+		{
+			continue;
+		}
+		const FVector Vers = Tete - C->GetPawnViewLocation();
+		if (Vers.SizeSquared() > FMath::Square(Portee) || FVector::DotProduct(Vers.GetSafeNormal2D(), C->GetActorForwardVector()) < 0.2)
+		{
+			continue;
+		}
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(HotPointPistePassant), false, C);
+		Q.AddIgnoredActor(Voleur);
+		Q.AddIgnoredActor(Voiture);
+		if (!Monde->LineTraceTestByChannel(C->GetPawnViewLocation(), Tete, ECC_Visibility, Q))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void UHotPointPiste::SourcesDuPas(float Heure)
@@ -992,7 +1055,9 @@ void UHotPointPiste::SurTemoin(AHotPointCivil* Temoin, AActor* Auteur, const FVe
 void UHotPointPiste::SurVoitureVoleeCore(AActor* Voiture, AActor* Voleur)
 {
 	APlayerState* Suspect = PisteEtatDe(Voleur);
-	if (!Suspect || !Voiture)
+	// 27/12 : crochetée sans bruit, ou prise à son conducteur (c'est lui le témoin) : l'antivol ne sonne pas
+	const AHotPointVoiture* V = Cast<AHotPointVoiture>(Voiture);
+	if (!Suspect || !Voiture || (V && V->bVolDiscret))
 	{
 		return;
 	}

@@ -378,6 +378,21 @@ struct FHotPointLignePolice : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
 	float voiture_descente_m = 20.f;
 
+	/** 27/12 : hors des rues (herbe, place, plage), il ne roule pas plus vite que cela [km/h] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float voiture_terrain_kmh = 60.f;
+
+	/** 27/12 : à pied, celui qu'il poursuit (déjà « vu ») reste vu jusqu'à cette distance [m] et sous cet angle [degrés], tant que rien ne le cache */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float poursuite_vue_distance_m = 65.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float poursuite_vue_angle_deg = 200.f;
+
+	/** 27/12 : à pied, il l'a perdu : il court là où il l'a vu pendant ce temps au plus [s] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
+	float poursuite_piste_s = 12.f;
+
 	/** Descendu, il reprend sa voiture si elle est à moins de cette distance et que le recherché repart [m] */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police")
 	float voiture_remonter_m = 40.f;

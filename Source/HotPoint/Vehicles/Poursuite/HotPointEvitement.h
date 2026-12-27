@@ -8,6 +8,7 @@
 class AActor;
 class AHotPointVoiture;
 class FHotPointCirculationReseau;
+class FHotPointTerrainVoiture;
 struct FHotPointPiloteIA;
 
 namespace HotPointVolantForme
@@ -47,6 +48,8 @@ namespace HotPointVolantForme
 	const FHotPointCirculationReseau* Voies(const UObject* Contexte);
 	/** La hauteur du chemin au point le plus proche de P [cm] */
 	double Hauteur(const TArray<FVector>& Chemin, const FVector2D& P, double ParDefaut);
+	/** Lieu est sur la chaussée d'une voie [cm] */
+	bool SurChaussee(const FHotPointCirculationReseau& R, const FVector& Lieu);
 }
 
 struct FHotPointEvitement
@@ -62,6 +65,10 @@ struct FHotPointEvitement
 	float VitesseObstacleKmh = 500.f;
 	float LibreM = 0.f;
 	float DemiTourLibreM = 1000.f;
+
+	/** 27/12 : par où passer hors des rues (nul : jamais hors des rues, comme le fourgon) ; elle y est, ou y entre dans les 20 m */
+	FHotPointTerrainVoiture* Terrain = nullptr;
+	bool bHorsRoute = false;
 
 	/** Juge les trajectoires. Suivi : celui qu'elle suit (jamais un piéton à éviter) ; bTraverserSuivi : sa voiture non plus n'est pas un obstacle */
 	void Chercher(const AHotPointVoiture& Moi, const FHotPointPiloteIA& Pilote, const TArray<FVector>& Chemin, const AActor* Suivi = nullptr, bool bTraverserSuivi = false);

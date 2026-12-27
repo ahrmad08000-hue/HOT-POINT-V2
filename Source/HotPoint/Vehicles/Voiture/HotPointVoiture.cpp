@@ -582,7 +582,9 @@ void AHotPointVoiture::PoserCaisse3D()
 		if (!C.TypeGaree.IsNone())
 		{
 			// Le passage décor → voiture ne doit changer ni longueur, ni largeur, ni hauteur du modèle.
+			// 27/12 : à la taille des voitures de rue (Data/VoituresDeRue.csv)
 			Lieu.Z = CentreRoueRepos - R.rayon_roue_cm;
+			Echelle = FVector(HotPointCarrosserie::ReglageRue(TEXT("echelle"), 1.f));
 		}
 		else if (HotPointCarrosserie::PlacementPoursuite(C, R.demi_empattement_cm, R.demi_voie_cm, CentreRoueRepos, LieuP, EchelleP))
 		{
@@ -635,6 +637,10 @@ void AHotPointVoiture::PoserCaisse3D()
 	{
 		Caisse3D->SetRelativeLocation(Lieu);
 		Caisse3D->SetRelativeScale3D(Echelle);
+		if (TeinteRue.A > 0.f && !C.TypeGaree.IsNone())
+		{
+			Caisse3D->SetCustomPrimitiveDataVector4(0, FVector4(TeinteRue.R, TeinteRue.G, TeinteRue.B, 1.f));
+		}
 	}
 	if (!C.TypeGaree.IsNone() && Mesh)
 	{
@@ -682,14 +688,16 @@ void AHotPointVoiture::TournerRouesRue(const FVector Centres[4], double VitesseC
 	{
 		return;
 	}
-	TourRueDeg = FMath::Fmod(TourRueDeg + FMath::RadiansToDegrees(VitesseCmS * Delta / RayonRueCm), 360.0);
+	// les roues sont dans le repère de la caisse, agrandie avec elles
+	const double K = FMath::Max(Caisse3D->GetRelativeScale3D().Z, 0.01);
+	TourRueDeg = FMath::Fmod(TourRueDeg + FMath::RadiansToDegrees(VitesseCmS * Delta / (RayonRueCm * K)), 360.0);
 	for (int32 I = 0; I < 4; ++I)
 	{
 		// Conserver la voie et les passages de roue du modèle. La hauteur suit le bas du pneu simulé.
 		const double RayonPhysique = ModeConduite == EHotPointModeConduite::Poursuite
 			? ReglagesPoursuite.rayon_roue_cm : Conduite->VehicleData->GetWheel(I).RadiusCm;
 		FVector Lieu = RouesRue[I]->GetRelativeLocation();
-		Lieu.Z = Centres[I].Z - RayonPhysique + RayonRueCm - Caisse3D->GetRelativeLocation().Z;
+		Lieu.Z = (Centres[I].Z - RayonPhysique - Caisse3D->GetRelativeLocation().Z) / K + RayonRueCm;
 		const bool bDroite = I % 2 == 1;
 		const double Cap = (I < 2 ? BraquageAffiche : 0.0) + (bDroite ? 180.0 : 0.0);
 		RouesRue[I]->SetRelativeLocationAndRotation(Lieu, FRotator(bDroite ? TourRueDeg : -TourRueDeg, Cap, 0.0));
@@ -1451,6 +1459,7 @@ void AHotPointVoiture::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AHotPointVoiture, bConduiteAvant);
 	DOREPLIFETIME(AHotPointVoiture, TypeVoiture);
 	DOREPLIFETIME(AHotPointVoiture, bModeleDeRue);
+	DOREPLIFETIME(AHotPointVoiture, TeinteRue);
 	DOREPLIFETIME(AHotPointVoiture, bDuPasseur);
 	DOREPLIFETIME(AHotPointVoiture, Habillage);
 }

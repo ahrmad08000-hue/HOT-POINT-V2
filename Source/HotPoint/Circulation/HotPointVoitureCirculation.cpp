@@ -10,6 +10,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Vehicles/Voiture/HotPointCarrosserie.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
@@ -147,15 +148,17 @@ void AHotPointVoitureCirculation::AppliquerApparence()
 	// les modèles légers de S2 (TC1 E6) ont leurs roues à part : repère avant +X, sol z = 0, milieu des essieux x = 0
 	UStaticMesh* Roue = (Mesh && Roues.Num() == 0) ? SS->ChargerRoue(Apparence.Modele) : nullptr;
 	float DecalageX = 0.f;
+	const float Taille = HotPointCarrosserie::ReglageRue(TEXT("echelle"), 1.f);
 	if (Mesh)
 	{
 		Carrosserie->SetStaticMesh(Mesh);
+		Carrosserie->SetRelativeScale3D(FVector(Taille));
 		const FBox B = Mesh->GetBoundingBox();
-		const FVector Milieu = B.GetCenter();
+		const FVector Milieu = B.GetCenter() * Taille;
 		// centré en long et en large sur la caisse de collision ; le sol du modèle sur le bas de la caisse (S2 : z = 0 ; silhouettes de
 		// voitures garées, roues comprises : le bas du modèle)
 		DecalageX = -Milieu.X;
-		Carrosserie->SetRelativeLocation(FVector(DecalageX, -Milieu.Y, -DemiCaisse.Z - (Roue ? 0.f : B.Min.Z)));
+		Carrosserie->SetRelativeLocation(FVector(DecalageX, -Milieu.Y, -DemiCaisse.Z - (Roue ? 0.f : Taille * B.Min.Z)));
 	}
 	if (D.Teintes.IsValidIndex(Apparence.Teinte))
 	{
@@ -181,6 +184,7 @@ void AHotPointVoitureCirculation::AppliquerApparence()
 			UStaticMeshComponent* R = NewObject<UStaticMeshComponent>(this);
 			R->SetupAttachment(Corps);
 			R->SetStaticMesh(Roue);
+			R->SetRelativeScale3D(FVector(Taille));
 			R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			// la roue de S2 est la roue avant gauche (flanc extérieur vers -Y) : les roues droites tournées de 180° en lacet
 			R->SetRelativeLocation(FVector(DecalageX + (K < 2 ? DemiEmpattement : -DemiEmpattement), (K % 2 == 0) ? -DemiVoie : DemiVoie,

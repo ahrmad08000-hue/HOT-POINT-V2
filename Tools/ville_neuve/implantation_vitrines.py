@@ -43,8 +43,8 @@ def vitrines(pieces, lieux):
         assert cle not in occupees
         # Châssis de HotPointCiel à -18,5 cm et ancienne tablette à -23 cm.
         # Le décor reste toujours en retrait du verre, même en cas de casse.
-        etroit = t[2] <= 1530.1 and t[1] <= .1 and t[0] <= 12000.1
-        echelle = .064 if etroit else .90
+        # 27/12 : partout la même profondeur ; à .90, le mur de l'immeuble (30 cm derrière la vitre) cachait l'étalage hors du centre.
+        echelle = .064
         px,py = decalage(v,0,-3.3)
         pose = [px,py,v[2]+.3,v[3],v[4]/2.452,echelle,1.0]
         occupees.add(cle)

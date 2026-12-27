@@ -14,6 +14,7 @@
 #include "Prison/HotPointTableArrestation.h"
 #include "Prison/HotPointLigneArrestation.h"
 #include "Weapons/HotPointArmes.h"
+#include "Weapons/HotPointBalleVitres.h"
 #include "Weapons/HotPointSante.h"
 #include "Data/HotPointTablesJeu.h"
 #include "HotPoint.h"
@@ -340,9 +341,9 @@ bool AHotPointPolicierIA::TirLibre(const APawn* C, const FVector& Oeil, const FV
 	}
 	FCollisionQueryParams Requete(SCENE_QUERY_STAT(TirLibrePolicier), true, GetPawn());
 	FHitResult Touche;
-	if (!Monde->LineTraceSingleByChannel(Touche, Oeil, Vise, ECC_Visibility, Requete))
+	if (!FHotPointBalle::Trace(*Monde, Oeil, Vise, Requete, Touche))
 	{
-		return true;
+		return true; // (27/12 : une vitre ne bouche pas le tir)
 	}
 	// le premier obstacle : la cible elle-même (ou ce qu'elle porte), sinon le tir est bouché (décor, collègue, civil)
 	const AActor* Touchee = Touche.GetActor();

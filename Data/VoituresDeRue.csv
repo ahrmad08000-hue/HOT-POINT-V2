@@ -1,0 +1,8 @@
+Name,valeur,description
+echelle,1.08,"27/12 (créateur : « légèrement grossir les voitures de la map ») : taille des voitures de rue, garées et en circulation, et de celles qu'on y vole ; la voiture du joueur (conduite notée 20/20) ne change pas"
+decor_pct,5,"27/12 (créateur) : part des voitures garées qui ne sont que du décor [%] ; toutes les autres se volent"
+activation_m,12,"une voiture garée devient une vraie voiture quand un joueur à pied est à moins de cela [m]"
+crocheter_s,4,"E maintenu : crocheter une voiture garée, sans bruit ni alarme [s]"
+casser_s,1.2,"Maj + E maintenu : casser la vitre, plus vite, mais l'antivol sonne [s]"
+sortir_s,1.2,"E maintenu : sortir le conducteur d'une voiture de la circulation [s]"
+sortir_vitesse_kmh,15,"… tant qu'elle ne roule pas plus vite que cela [km/h]"

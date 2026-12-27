@@ -28,7 +28,7 @@ class Implantation(unittest.TestCase):
                 self.assertAlmostEqual(pose[4],largeur)
                 self.assertAlmostEqual(pose[2],300.7)
                 self.assertEqual(pose[3],a)
-                self.assertEqual(pose[5],.90)
+                self.assertEqual(pose[5],.064)  # 27/12 : partout la même profondeur
 
     def test_passage_etroit(self):
         t, = presents(kit([[0,-50,0,180,1,1,1]]))

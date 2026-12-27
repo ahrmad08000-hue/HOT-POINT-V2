@@ -66,6 +66,9 @@ void AHotPointPlacesDeRue::Recenser()
 		}
 	}
 
+	const double Echelle = HotPointCarrosserie::ReglageRue(TEXT("echelle"), 1.f);
+	const float DecorPct = HotPointCarrosserie::ReglageRue(TEXT("decor_pct"), 0.f);
+	int32 Decors = 0;
 	const auto& Modeles = HotPointCarrosserie::Legeres();
 	TArray<FName> Lignes;
 	Modeles.GetKeys(Lignes);
@@ -111,10 +114,38 @@ void AHotPointPlacesDeRue::Recenser()
 			P.Collision = Collision;
 			P.Caisse = Caisse;
 			P.Roues = Roues;
+			P.Agrandir(Echelle);
+			// (le même tirage partout : le lieu, à 10 cm près)
+			const uint32 Tirage = GetTypeHash(FIntVector(FMath::RoundToInt32(Sol.GetLocation().X / 10.0), FMath::RoundToInt32(Sol.GetLocation().Y / 10.0), 2712));
+			P.bDecor = static_cast<float>(FMath::Abs(FRandomStream(static_cast<int32>(Tirage)).FRand())) * 100.f < DecorPct;
+			Decors += P.bDecor ? 1 : 0;
 		}
 	}
-	UE_LOG(LogHotPoint, Display, TEXT("Stationnement : %d places, %d modèles de rue (%s)"),
-		Places.Num(), Types, HasAuthority() ? TEXT("serveur") : TEXT("invité"));
+	UE_LOG(LogHotPoint, Display, TEXT("Stationnement : %d places (%d de décor), %d modèles de rue (%s)"),
+		Places.Num(), Decors, Types, HasAuthority() ? TEXT("serveur") : TEXT("invité"));
+}
+
+void AHotPointPlacesDeRue::FPlace::Agrandir(double K)
+{
+	if (FMath::IsNearlyEqual(K, 1.0))
+	{
+		return;
+	}
+	UInstancedStaticMeshComponent* C[] = { Collision.Get(), Caisse.Get(), Roues.Get() };
+	for (int32 N = 0; N < 6; ++N)
+	{
+		UInstancedStaticMeshComponent* I = C[FMath::Min(2, N)];
+		const int32 Numero = N < 2 ? Index : 4 * Index + N - 2;
+		FTransform T;
+		if (I && I->GetInstanceTransform(Numero, T, true))
+		{
+			T.SetLocation(Sol.GetLocation() + (T.GetLocation() - Sol.GetLocation()) * K);
+			T.SetScale3D(T.GetScale3D() * K);
+			I->UpdateInstanceTransform(Numero, T, true, false, true);
+			I->MarkRenderStateDirty();
+		}
+	}
+	Sol.SetScale3D(Sol.GetScale3D() * K);
 }
 
 bool AHotPointPlacesDeRue::FPlace::Masquer(bool bMasquer)
@@ -176,8 +207,11 @@ bool AHotPointPlacesDeRue::Activer(int32 Id, FPlace& Place)
 	// Un joueur peut apparaître tout près, ou une autre voiture déborder sur cette place.
 	FCollisionObjectQueryParams Objets(ECC_Pawn);
 	Objets.AddObjectTypesToQuery(ECC_Vehicle);
+	// 27/12 : la place de CE modèle, un peu réduite (la boîte commune, plus longue, touchait la voisine : la voiture restait du décor)
+	const UInstancedStaticMeshComponent* Boite = Place.Collision.Get();
+	const FVector Demi = Boite && Boite->GetStaticMesh() ? Boite->GetStaticMesh()->GetBoundingBox().GetExtent() * Place.Sol.GetScale3D().GetAbs() : GetDefault<AHotPointVoiture>()->DemiBoiteCm;
 	if (GetWorld()->OverlapAnyTestByObjectType(Pose.GetLocation(), Pose.GetRotation(), Objets,
-		FCollisionShape::MakeBox(GetDefault<AHotPointVoiture>()->DemiBoiteCm)) || !Place.Masquer(true))
+		FCollisionShape::MakeBox(FVector(0.92 * Demi.X, 0.9 * Demi.Y, 30.0))) || !Place.Masquer(true))
 	{
 		return false;
 	}
@@ -232,6 +266,7 @@ void AHotPointPlacesDeRue::Tick(float DeltaSeconds)
 			Pietons.Add(P->GetActorLocation());
 		}
 	}
+	const double Activation = 100.0 * HotPointCarrosserie::ReglageRue(TEXT("activation_m"), 8.f);
 	// Une seule création par passage, la plus proche en premier. Les deux rayons évitent les
 	// apparitions et disparitions répétées quand le joueur marche le long des places.
 	TArray<TPair<double, int32>, TInlineAllocator<16>> Proches;
@@ -243,7 +278,7 @@ void AHotPointPlacesDeRue::Tick(float DeltaSeconds)
 		{
 			Distance = FMath::Min(Distance, FVector::DistSquared(Position, P.Sol.GetLocation()));
 		}
-		if (!P.bMasquee && Distance < FMath::Square(800.0))
+		if (!P.bMasquee && !P.bDecor && Distance < FMath::Square(Activation))
 		{
 			Proches.Emplace(Distance, Paire.Key);
 		}

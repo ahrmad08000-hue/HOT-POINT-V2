@@ -15,6 +15,7 @@
 #include "Police/Voiture/HotPointPoliceVoitures.h"
 #include "Sens/HotPointSens.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Weapons/HotPointBalleVitres.h"
 #include "Weapons/HotPointSante.h"
 #include "HotPoint.h"
 #include "CollisionQueryParams.h"
@@ -376,6 +377,12 @@ bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) cons
 			AngleDeg = 360.f;
 		}
 	}
+	else if (Etat == EHotPointEtatPolicier::Vu && Pion == Cible.Get() && CombatPermis())
+	{
+		// 27/12 : à pied, il ne lâche pas des yeux celui qu'il poursuit ; il faut passer derrière quelque chose pour lui échapper
+		AngleDeg = FMath::Max(AngleDeg, Ligne.poursuite_vue_angle_deg);
+		PorteeM = FMath::Max(PorteeM, Ligne.poursuite_vue_distance_m);
+	}
 	// T13 : accroupi, un voleur discret se voit de moins loin
 	if (const ACharacter* Perso = Cast<ACharacter>(Pion); Perso && Perso->bIsCrouched) { PorteeM = HotPointCompetences::Reduire(Pion, TEXT("REPERAGE_ACCROUPI"), PorteeM); }
 	if (DistanceCmOut > PorteeM * 100.f || DistanceCmOut < 1.f)
@@ -399,11 +406,12 @@ bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) cons
 	FRotator RegardCible;
 	Pion->GetActorEyesViewPoint(YeuxCible, RegardCible);
 	FHitResult Touche;
-	if (!Monde->LineTraceSingleByChannel(Touche, Oeil, YeuxCible, ECC_Visibility, Requete))
+	// (27/12 : on voit à travers une vitre)
+	if (!FHotPointBalle::Trace(*Monde, Oeil, YeuxCible, Requete, Touche))
 	{
 		return true;
 	}
-	return !Monde->LineTraceSingleByChannel(Touche, Oeil, Centre, ECC_Visibility, Requete);
+	return !FHotPointBalle::Trace(*Monde, Oeil, Centre, Requete, Touche);
 }
 
 APawn* AHotPointPolicierIA::ChoisirCible(float& DistanceCmOut) const
@@ -499,6 +507,7 @@ void AHotPointPolicierIA::Voir(float DeltaS)
 			// perdu de vue depuis assez longtemps : « plus vu », retour à la zone
 			ChangerEtat(EstDansLaZone() ? EHotPointEtatPolicier::Recherche : EHotPointEtatPolicier::Arrivee);
 			Cible.Reset();
+			SuivreLaPiste();
 		}
 		return;
 	}
@@ -615,6 +624,15 @@ bool AHotPointPolicierIA::AllerVoir(const FVector& Lieu, float DureeS)
 	bCherche = true;
 	SuivreS = 0.f;
 	return true;
+}
+
+void AHotPointPolicierIA::SuivreLaPiste()
+{
+	// ce qu'il a vu, et rien d'autre : le dernier endroit, prolongé d'un instant dans le sens où l'autre allait
+	if (!GetVoiture() && CombatPermis() && Ligne.poursuite_piste_s > 0.f)
+	{
+		AllerVoir(DernierLieu + DerniereVitesse.GetClampedToMaxSize(800.0) * 1.5, Ligne.poursuite_piste_s);
+	}
 }
 
 bool AHotPointPolicierIA::SuivreBruit(float DeltaS)

@@ -41,6 +41,29 @@ const TMap<FName, FHotPointCarrosserie>& HotPointCarrosserie::Legeres()
 	return Catalogue;
 }
 
+float HotPointCarrosserie::ReglageRue(FName Nom, float ParDefaut)
+{
+	static const TMap<FName, float> Valeurs = []()
+	{
+		TMap<FName, float> V;
+		FString Texte;
+		if (FFileHelper::LoadFileToString(Texte, *(FPaths::ProjectDir() / TEXT("Data/VoituresDeRue.csv"))))
+		{
+			const FCsvParser Lecteur(Texte);
+			for (const TArray<const TCHAR*>& Rang : Lecteur.GetRows())
+			{
+				if (Rang.Num() > 1 && FString(Rang[1]).IsNumeric())
+				{
+					V.Add(FName(Rang[0]), FCString::Atof(Rang[1]));
+				}
+			}
+		}
+		return V;
+	}();
+	const float* V = Valeurs.Find(Nom);
+	return V ? *V : ParDefaut;
+}
+
 void HotPointCarrosseriePrive::Lire(const FString& Chemin, TMap<FName, FHotPointCarrosserie>& Lignes, bool bRue)
 {
 	FString Texte;

@@ -72,6 +72,8 @@ public:
 	// ---- Les civils ----
 	/** Serveur : fait apparaître un civil à `Ou` (sol), tourné de `LacetDeg` */
 	AHotPointCivil* FaireApparaitre(FName Type, EHotPointRoleCivil Role, const FVector& Ou, float LacetDeg, FName Lieu = NAME_None);
+	/** 27/12, serveur : un passant tiré au hasard descend d'une voiture à `Ou` (sol) */
+	AHotPointCivil* FaireDescendre(const FVector& Ou, float LacetDeg);
 	/** Serveur : le retire (recyclage) */
 	void Retirer(AHotPointCivil* Civil);
 	TArray<AHotPointCivil*> Civils() const;

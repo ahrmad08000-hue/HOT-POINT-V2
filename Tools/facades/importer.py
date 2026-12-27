@@ -202,7 +202,7 @@ def matiere(tex):
         nuit = E(unreal.MaterialExpressionCollectionParameter, collection=mpc, parameter_name="Nuit")
         allumee = fois(fois(marche(frac(fois(hasard, 9.37)), 0.60, 1000.0), verre), nuit)
         # dosage : 0,9 au plus (13/11 : à 2,6 les fenêtres sortaient blanches sur la capture de nuit) ; à régler avec le ciel de S15
-        chaude = E(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.9, 0.58, 0.26, 1.0))
+        chaude = E(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.22, 0.13, 0.055, 1.0))  # 27/12 : 0,9 sortait blanc avec la nuit de TG3
         emissif = plus(emissif, fois(fois(chaude, melange(1.0, lames, a_store)), allumee))
     else:
         note("MPC_VN_Meteo absente : pas de fenêtres allumées la nuit")

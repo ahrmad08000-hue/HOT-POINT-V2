@@ -184,6 +184,50 @@ namespace HotPointPoliceVoitureEssai
 	}
 }
 
+/** 27/12 : HotPoint.Police.EssaiPieton <palier> <secondes> : le joueur, là où il est, devient un voleur recherché ; une ligne par seconde */
+static FAutoConsoleCommandWithWorldAndArgs CmdPoliceEssaiPieton(TEXT("HotPoint.Police.EssaiPieton"), TEXT("Essais : le joueur est recherché ici : palier, secondes"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+	{
+		if (!Monde) { return; }
+		const int32 Palier = FMath::Clamp(Args.IsValidIndex(0) ? FCString::Atoi(*Args[0]) : 2, 1, 4);
+		const double Fin = Monde->GetTimeSeconds() + (Args.IsValidIndex(1) ? FCString::Atof(*Args[1]) : 60.0);
+		static FTimerHandle Minuteur;
+		TSharedRef<double> Proche = MakeShared<double>(1.0e6);
+		Monde->GetTimerManager().SetTimer(Minuteur, FTimerDelegate::CreateLambda([W = TWeakObjectPtr<UWorld>(Monde), Palier, Fin, Proche, bZone = false]() mutable
+		{
+			APlayerController* PC = W.IsValid() ? W->GetFirstPlayerController() : nullptr;
+			APawn* Moi = PC ? PC->GetPawn() : nullptr;
+			AHotPointEtatJoueur* Etat = PC ? Cast<AHotPointEtatJoueur>(PC->PlayerState) : nullptr;
+			if (!Moi || !Etat) { return; }
+			static const float Chaleurs[] = { 0.f, 20.f, 40.f, 65.f, 90.f };
+			Etat->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
+			Etat->ServeurDefinirChaleur(Chaleurs[Palier]);
+			Etat->ServeurDefinirRecherche(true);
+			if (!bZone)
+			{
+				bZone = true;
+				UHotPointEvenements::Get(W.Get())->DiffuserZoneRecherche(Moi, Moi->GetActorLocation(), 3000.f);
+			}
+			for (const AHotPointPolicierIA* A : UHotPointPolice::Get(W.Get())->GetPoliciers())
+			{
+				const APawn* P = A ? A->GetPawn() : nullptr;
+				if (!P) { continue; }
+				const double D = FVector::Dist2D(P->GetActorLocation(), Moi->GetActorLocation()) / 100.0;
+				*Proche = FMath::Min(*Proche, D);
+				const AHotPointVoiture* V = A->GetVoiture();
+				UE_LOG(LogHotPoint, Display, TEXT("PIETON %s : %s, %s, %.0f km/h en (%.0f ; %.0f ; %.1f), à %.0f m, voit %d, hors route %d"), *A->GetName(),
+					V ? FHotPointVolantPolice::Nom(A->GetVolant().Conduite) : AHotPointPolicierIA::NomEtat(A->GetEtat()), V ? FHotPointPiloteIA::NomEtat(A->GetVolant().Pilote.GetEtat()) : TEXT("à pied"),
+					P->GetVelocity().Size2D() * 0.036, P->GetActorLocation().X / 100.0, P->GetActorLocation().Y / 100.0, P->GetActorLocation().Z / 100.0, D, A->VoitSaCible() ? 1 : 0, A->GetVolant().bHorsRoute ? 1 : 0);
+			}
+			if (W->GetTimeSeconds() > Fin)
+			{
+				UE_LOG(LogHotPoint, Display, TEXT("PIETON : FIN en (%.0f ; %.0f), au plus près %.1f m, %.3f ms par image et par conducteur"), Moi->GetActorLocation().X / 100.0, Moi->GetActorLocation().Y / 100.0, *Proche,
+					FHotPointVolantPolice::CoutS / FMath::Max<int64>(FHotPointVolantPolice::CoutNb, 1) * 1000.0);
+				W->GetTimerManager().ClearTimer(Minuteur);
+			}
+		}), 1.f, true, 0.1f);
+	}));
+
 /** (au tic suivant : lancé par Python, le moteur jouerait les appels réseau en local) */
 static FAutoConsoleCommandWithWorldAndArgs CmdPoliceEssaiVoiture(TEXT("HotPoint.Police.EssaiVoiture"), TEXT("08.15, essais : palier, km/h, secondes de fuite, graine"),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)

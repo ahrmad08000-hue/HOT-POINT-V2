@@ -52,6 +52,9 @@ namespace HotPointCarrosserie
 	 * ses roues au repos à CentreRoueReposZCm du centre de la boîte. Mise à l'échelle de l'empattement ; la voie suit à ±10 % au plus.
 	 * Lieu et Echelle : par rapport à la boîte. Faux si le repère de C est vide.
 	 */
+	/** 27/12 : une valeur de Data/VoituresDeRue.csv (taille des voitures de rue, part de décor, durées du vol) */
+	HOTPOINT_API float ReglageRue(FName Nom, float ParDefaut);
+
 	HOTPOINT_API bool PlacementPoursuite(const FHotPointCarrosserie& C, double DemiEmpattementCm, double DemiVoieCm, double CentreRoueReposZCm,
 		FVector& Lieu, FVector& Echelle);
 }

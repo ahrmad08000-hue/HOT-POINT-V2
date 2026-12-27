@@ -25,7 +25,12 @@
 #include "Misc/Paths.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Sound/SoundBase.h"
+#include "PNJ/HotPointCivil.h"
+#include "PNJ/HotPointCivilIA.h"
+#include "PNJ/HotPointFoule.h"
+#include "Vehicles/Voiture/HotPointCarrosserie.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "HotPoint.h"
 #include "VilleNeuve/HotPointCiel.h"
 #include "Vehicles/Voiture/HotPointSonVoiture.h"
 
@@ -538,6 +543,112 @@ void UHotPointCirculationSousSysteme::Retirer(int32 Agent)
 	++NbRetraits;
 }
 
+void UHotPointCirculationSousSysteme::Retenir(int32 Agent, float DureeS)
+{
+	if (bServeur && Simulation.Agents.IsValidIndex(Agent) && Simulation.Agents[Agent].bActif)
+	{
+		Simulation.Agents[Agent].Retenue = FMath::Max(Simulation.Agents[Agent].Retenue, DureeS);
+	}
+}
+
+AHotPointVoiture* UHotPointCirculationSousSysteme::ServeurVider(AHotPointVoitureCirculation* V, AActor* Auteur, float Blessure)
+{
+	UWorld* W = GetWorld();
+	const int32 Agent = V ? V->GetAgent() : INDEX_NONE;
+	if (!bServeur || !W || !V || GetVoiture(Agent) != V || !Donnees.Modeles.IsValidIndex(V->GetApparence().Modele))
+	{
+		return nullptr;
+	}
+	const FName Type = Donnees.Modeles[V->GetApparence().Modele].Nom;
+	FName Ligne;
+	for (const auto& Paire : HotPointCarrosserie::Legeres())
+	{
+		if (Paire.Value.TypeGaree == Type)
+		{
+			Ligne = Paire.Key;
+			break;
+		}
+	}
+	if (Ligne.IsNone())
+	{
+		return nullptr;
+	}
+	const FVector Avant = V->GetActorForwardVector();
+	const float VitesseCmS = V->EstEnPhysique() ? static_cast<float>(FVector::DotProduct(V->GetVelocity(), Avant)) : Simulation.Agents[Agent].V;
+	const FVector Sol = V->GetActorLocation() - V->GetActorUpVector() * V->GetDemiCaisse().Z;
+	const FTransform Pose(FRotator(V->GetActorRotation().Pitch, V->GetActorRotation().Yaw, 0.f), Sol + V->GetActorUpVector() * 58.0);
+	const uint8 Teinte = V->GetApparence().Teinte;
+	Retirer(Agent);
+	AHotPointVoiture* N = W->SpawnActorDeferred<AHotPointVoiture>(AHotPointVoiture::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!N)
+	{
+		return nullptr;
+	}
+	N->bGaree = false;
+	N->bModeleDeRue = true;
+	N->bVolDiscret = true; // son conducteur est là : c'est lui qui appelle, pas l'antivol
+	if (Donnees.Teintes.IsValidIndex(Teinte))
+	{
+		N->TeinteRue = Donnees.Teintes[Teinte].Couleur;
+		N->TeinteRue.A = 1.f;
+	}
+	N->PreparerModele(Ligne);
+	N->FinishSpawning(Pose);
+	if (!IsValid(N) || !N->EstVoitureValide())
+	{
+		if (IsValid(N)) { N->Destroy(); }
+		return nullptr;
+	}
+	N->Teleporter(Pose, VitesseCmS);
+	if (Blessure > 0.f)
+	{
+		Blesses.Add({ N, Auteur, Blessure, W->GetTimeSeconds() });
+	}
+	else
+	{
+		SortirConducteur(N, Auteur, 0.f);
+	}
+	UE_LOG(LogHotPoint, Log, TEXT("Circulation : %s (%s) n'a plus de conducteur (%s, %.0f km/h)"), *N->GetName(), *Type.ToString(), Blessure > 0.f ? TEXT("touché") : TEXT("sorti"), VitesseCmS * 0.036f);
+	return N;
+}
+
+void UHotPointCirculationSousSysteme::SortirConducteur(AHotPointVoiture* V, AActor* Auteur, float Blessure)
+{
+	UHotPointFoule* Foule = UHotPointFoule::Get(this);
+	UWorld* W = GetWorld();
+	if (!Foule || !W || !V)
+	{
+		return;
+	}
+	// à sa portière, à gauche ; contre un mur, de l'autre côté
+	const FVector Bas = V->GetActorTransform().TransformPosition(V->GetSolSousCentreLocal());
+	FVector Ou = Bas;
+	for (const double Cote : { -1.0, 1.0 })
+	{
+		Ou = Bas + V->GetActorRightVector() * (Cote * (V->DemiBoiteCm.Y + 75.0));
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(ConducteurSort), false, V);
+		if (!W->OverlapBlockingTestByChannel(Ou + FVector(0.0, 0.0, 110.0), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(32.f, 80.f), Q))
+		{
+			break;
+		}
+	}
+	AHotPointCivil* C = Foule->FaireDescendre(Ou, V->GetActorRotation().Yaw - 90.f);
+	if (!C)
+	{
+		return;
+	}
+	if (Blessure > 0.f)
+	{
+		FHitResult H;
+		H.Location = H.ImpactPoint = C->GetActorLocation() + FVector(0.0, 0.0, 50.0);
+		C->RecevoirBalle(Blessure, Auteur, H);
+	}
+	else if (AHotPointCivilIA* IA = Cast<AHotPointCivilIA>(C->GetController()))
+	{
+		IA->Entendre(C->GetActorLocation(), Auteur, false, true);
+	}
+}
+
 void UHotPointCirculationSousSysteme::RemettreMesures()
 {
 	TempsMoyenMs = TempsMaxMs = 0.0;
@@ -750,6 +861,28 @@ void UHotPointCirculationSousSysteme::Tick(float DeltaTime)
 			}
 		}
 		Simulation.DefinirBarrages(Zones);
+	}
+	// 27/12 : un conducteur touché : sa voiture ralentit, puis il en sort
+	for (int32 I = Blesses.Num() - 1; I >= 0; --I)
+	{
+		const FBlesse B = Blesses[I];
+		AHotPointVoiture* V = B.Voiture.Get();
+		const bool bArretee = V && V->GetVitesseSolKmh() < 4.f;
+		if (V && !V->GetController() && !bArretee && W->GetTimeSeconds() - B.Depuis < 8.0)
+		{
+			FHotPointEntreesVoiture Touches;
+			Touches.Frein = V->GetVitesseKmh() > 6.f ? 0.5f : 0.f;
+			Touches.bFreinMain = Touches.Frein <= 0.f;
+			V->DefinirEntrees(Touches);
+			continue;
+		}
+		Blesses.RemoveAt(I);
+		if (V)
+		{
+			V->DefinirEntrees(FHotPointEntreesVoiture());
+			V->RendreLeClavier();
+			SortirConducteur(V, B.Auteur.Get(), B.Degats);
+		}
 	}
 	GererPhysique(Dt, Joueurs);
 	Simulation.Avancer(Dt, Maintenant, Obstacles, Tirs);
