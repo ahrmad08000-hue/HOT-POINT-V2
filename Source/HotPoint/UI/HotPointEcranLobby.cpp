@@ -1883,7 +1883,7 @@ namespace HotPointEcranLobby
 				Rangee(TEXT("À payer"), Dollars(Salon->Facturer(A)), Vert);
 			}
 			else if (X && X->bAbimee) { Rangee(X->Etat == EHotPointEtatGarage::Saisie ? TEXT("Sortie de fourrière") : (X->Etat == EHotPointEtatGarage::Detruite ? TEXT("Moteur à refaire") : TEXT("Carrosserie à refaire")), Dollars(Salon->PrixReparation(A.Nom)), Rouge); }
-			Rangee(TEXT("Entretien, par partie gagnante"), Dollars(Eco::Entretien(Base)), Blanc);
+			Rangee(bPolice ? TEXT("Entretien, par partie") : TEXT("Entretien, par partie gagnante"), Dollars(Eco::Entretien(Base)), Blanc);
 			if (bPolice)
 			{
 				Rangee(TEXT("Casse retenue sur ta solde"), TEXT("jusqu'à ") + Dollars(Eco::Reparation(Base, EHotPointEtatGarage::Detruite, false)), Blanc);

@@ -9,7 +9,7 @@ Skills utilisés : `balance-check` (chaque prix comparé à un objectif écrit, 
 
 | Constat | Preuve | Corrigé |
 |---|---|---|
-| **De l'argent d'essai était dans le profil du créateur** : 22 100 $ sales et 12 500 $ propres au 26/12, niveau 18, pour environ 1 000 $ vraiment gagnés | journaux de profil `_AAAC` du 19 au 27/12 ; 3 vraies parties avec gain : 0, 212 et 800 $ | **non : à lui de dire s'il repart à zéro** |
+| **De l'argent d'essai était dans le profil du créateur** : 22 100 $ sales et 12 500 $ propres au 26/12, niveau 18, pour environ 1 000 $ vraiment gagnés. Cause : les contrôles et photos automatiques (`Tools/joueur/controle.ps1`) écrivaient dans son vrai profil | journaux de profil `_AAAC` du 19 au 27/12 ; ses seuls gains relevés dans les résultats de parties : 212 et 800 $ | cause **oui** (§8) ; **son profil : à lui de dire s'il repart à zéro** |
 | **Toutes les armes étaient prêtées** par `Tools/Jouer.bat` | `HotPoint.Lobby.ArmesOuvertes 1` | oui |
 | **Un fusil d'assaut gratuit** pour chaque nouveau joueur, le même que celui à 750 $ du niveau 10 | `ARME_FUSIL_PRET` | oui, retiré |
 | **Posséder ne coûtait rien** : ni papiers, ni entretien ; 10 % du prix si cassée | `Salon.csv` | oui |
@@ -97,7 +97,7 @@ Parties jouées avant l'achat, joueur du milieu.
 ## 6. Dans le jeu
 
 - `Source/HotPoint/Economie/` : calculs, garage, facture. Tout se décide sur le serveur ; l'écran lit les mêmes calculs.
-- Écran : garage (facture, papiers, livraison, assurance, casse, revente), réserve (revendre), bilan (« La facture »), logements (charges).
+- Écrans regardés le 27/12 (`Tools/joueur/controle_t102.py`, captures `Saved/Claude/TJ1/t102` et `t102b`) : garage (facture, papiers, livraison, assurance, casse, revente), réserve (revendre), bilan (« La facture »), logements (charges).
 - Commandes : `HotPoint.Lobby.Demander express|revendre|assurer ARTICLE`.
 
 **Essais** : `HotPoint.T102.Regles`, `.Garage`, `.Facture`, et voisins : 146 verts, dont l'achat en réseau (`TL1.Reseau` et `TL1.ServeurDedie`, 100 ms, 1 % de pertes) et `Revue.Tricheur` : acheter, assurer et revendre demandés par un joueur distant, le serveur refuse ce qui n'est pas à lui et ne paie qu'une fois une revente demandée trois fois. 3 rouges, sans lien avec l'argent : `T08a.Tables` et `T08a.DeplacementsReseau` (attendent la marche et la course d'avant `6021a5a92`), `T0815.Obstacles` (en cours de modification par la session de la police).
@@ -105,6 +105,12 @@ Parties jouées avant l'achat, joueur du milieu.
 ## 7. Pas vérifié
 
 - **Les gains réels.** La façon de jouer des trois joueurs simulés est une hypothèse. Si une vraie partie rapporte deux fois moins, un voleur moyen ne finit pas son garage en 900 parties ; deux fois plus, il le finit en 86. Après une dizaine de vraies parties : `python -I -B Tools/economie/simuler.py --mesure`, puis régler `gain_pct`.
-- **Les nouveaux écrans n'ont pas été regardés** : il fallait 14 Go de mémoire libre, il en restait 5.
 - Aucune partie complète jouée avec ces règles ; la facture de fin est essayée par calcul, sans vraie partie de 45 min.
 - Le **niveau demandé pour la banque** (20, `GAME_DESIGN.md` §4) n'est appliqué nulle part : colonne lue par aucun code. Le gros lot limite le gain, pas l'accès.
+
+## 8. Le profil du créateur
+
+- **Le 27/12 à 19 h 43, mes photos des écrans ont réécrit son profil** (niveau 18, 21 559 $ propres, voitures Riff et Tremolo, fusil d'assaut) avec un profil d'essai. La même chose était déjà arrivée les 20 et 26/12 ; ce profil venait donc déjà presque entièrement d'un essai. La version d'avant 19 h 43 n'existe plus.
+- **Cause corrigée** : un lancement avec `-ProfilPersonnage=essai…` écrit maintenant dans un profil à part (`HotPointSalon_Essai_…`, `UHotPointSalon::CaseSauvegarde`).
+- **Copies gardées** dans `D:\Hot Point\HorsProjet\profil_2712\` : `copie_du_26-12_13h17.sav` (avant l'essai du 26/12 à 15 h 29, avec ses gains réels) et `apres_photos_T102_27-12_19h44.sav`.
+- **À décider par lui** : repartir d'un profil neuf (conseillé, c'est le seul moyen de juger la difficulté) ou reprendre la copie du 26/12.

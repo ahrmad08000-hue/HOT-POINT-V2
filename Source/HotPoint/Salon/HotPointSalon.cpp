@@ -19,6 +19,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Containers/Ticker.h"
 #include "Kismet/GameplayStatics.h"
 #include "NarrativeSave.h"
@@ -906,7 +908,11 @@ FString UHotPointSalon::CaseSauvegarde() const
 			C = TEXT('_');
 		}
 	}
-	return FString::Printf(TEXT("HotPointSalon_%s"), *Id);
+	// un contrôle ou des photos (-ProfilPersonnage=essai…, Tools/joueur/controle.ps1) n'écrivent jamais dans le profil du vrai joueur : sans
+	// -StableNullID, le premier Unreal ouvert prend quand même son nom, et son argent était remplacé par celui des essais (20, 26 et 27/12)
+	FString Profil;
+	const bool bEssai = FParse::Value(FCommandLine::Get(), TEXT("ProfilPersonnage="), Profil) && Profil.StartsWith(TEXT("essai"));
+	return FString::Printf(TEXT("HotPointSalon_%s%s"), bEssai ? TEXT("Essai_") : TEXT(""), *Id);
 }
 
 void UHotPointSalon::PrepareForSave_Implementation()
