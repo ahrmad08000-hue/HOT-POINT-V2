@@ -441,7 +441,9 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 **4. Deux argents** (idée du créateur)
 - Le butin extrait arrive **sale**. L'argent sale paie le **marché noir** : armes (mitraillette, mitrailleuse), outils illégaux, fausses plaques, masques.
 - L'argent **propre** paie la **boutique** : gilets, soins, outils légaux, tenues, accessoires.
-- **Blanchir** se fait au salon, tout de suite : l'argent sale devient propre, moins une part perdue de **20 %** ; la salle de blanchiment et les compétences la font baisser, jamais sous **5 %** (T15 ; remplace les filières à attendre).
+- **Blanchir** se fait au salon, tout de suite : l'argent sale devient propre, moins une part perdue de **30 %** ; la salle de blanchiment et les compétences la font baisser, jamais sous **15 %** (T15, chiffres de T101 ; remplace les filières à attendre).
+- **Tout a un coût** (T102, 27/12 ; détail : `Docs/GDD-COMPLET/19-ECONOMIE.md`, chiffres : `Data/Economie/Regles.csv`) : le receleur paie la moitié de la valeur d'un objet volé ; au-delà de 2 500 $ sortis par une seule personne, le réseau paie moins ; une voiture a des papiers, une livraison, un entretien, une assurance facultative et une remise en état. Tout est retiré du **gain de la partie**, jamais des économies : rien gagné, rien à payer. Aucun frais jusqu'au niveau 3.
+- **Le policier est payé** en argent propre : 10 $ par minute de service, 250 $ par arrestation, 25 % du butin saisi ; bavures et voiture cassée retenues, 30 % au plus.
 
 **5. Les plus recherchés** (idée du QG, comme les primes de *Hunt: Showdown*)
 - Chaque extraction réussie fait monter la **prime** du voleur, qui reste d'une partie à l'autre (plafonnée). Un tableau du commissariat affiche les **3 voleurs les plus recherchés de la partie**. La police qui arrête l'un d'eux touche sa prime (expérience et argent propre) ; le voleur qui extrait malgré la chasse touche un bonus. Plus on est connu, plus on est chassé : évoluer a un prix.
@@ -471,7 +473,7 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 ### Carrière (GDD complet `01`, construite le 20/12, T12)
 
 - **Mobile** : chaque joueur choisit pourquoi il joue, un mobile par camp (6 pour le voleur, 5 pour le policier, `Data/Motivations.csv`). Chacun a **4 objectifs de vie** (`ObjectifsVie.csv`) : les trois premiers donnent de l'XP, le dernier **1 point de compétence**. Une récompense ne se touche qu'une fois.
-- **Changer de mobile** : au salon seulement ; gratuit la première fois, puis 300 $ propres ; les objectifs en cours repartent de zéro, les paliers atteints restent.
+- **Changer de mobile** : au salon seulement ; gratuit la première fois, puis 1 500 $ propres ; les objectifs en cours repartent de zéro, les paliers atteints restent.
 - **Rangs** : un nom par tranche de niveaux, de Petite main à Parrain / Marraine, de Gardien à Divisionnaire (`Rangs.csv`, `Grades.csv`).
 - **Notoriété** (voleur, 0 à 100 %) : gagnée en jeu, **gardée seulement si on sort libre** ; arrêté, on perd ce qui est en jeu et 5 % de plus ; −1 % par jour réel sans jouer ; un plafond par partie et par source (`Notoriete.csv`, `NotorietePaliers.csv`). *Les gains en jeu seront branchés par T26.*
 - **Mérite** (policier) : gagné par les arrestations vivantes, les affaires, les civils secourus ; une bavure en retire toujours (`MeritePolice.csv`). *Gains en jeu : T31, T36.*
