@@ -14,6 +14,8 @@ Skills utilisés : aucun nouveau (`ue-performance`, déjà lu : mesurer, trouver
 ## Banque
 
 - Grande salle nue : salle des coffres fermée, marbre, bureau du directeur, tableaux, lustres, lingots, plus de billets vert fluo. Uniquement des pièces du pack ModularBank. `Tools/commerces/banque_decor.py`, lignes `BANQUE_D27_*`.
+- **Erreur réparée le jour même** : la porte du bureau du directeur bouchait le chemin du tiroir du code, donc le braquage ; un écran et un vase plus anciens bouchaient le passage privé du hall. Après tout changement : `Tools/commerces/verifier_passages.py` (20 trajets, tous libres).
+- À reprendre : les lingots sont cachés derrière la table quand on entre.
 - Pas vérifié : un braquage complet joué à la main dans la nouvelle disposition (essais S13 verts).
 - **Objets de valeur en 3D** : bijoux et montres déjà faits, or et tableaux pris au pack. Restent buste, couronne, vase : à faire avec les lieux qui les montrent (musée, villa ; T21).
 

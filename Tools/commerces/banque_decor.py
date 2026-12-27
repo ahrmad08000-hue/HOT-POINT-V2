@@ -3,7 +3,7 @@ tableaux, or. Seulement des pièces du pack ModularBank, comme le reste. Lignes 
 chaque lancement ; les autres lignes ne bougent pas (sauf les billets vert fluo, remplacés par ceux de ModularBank).
 
   python -I -B Tools/commerces/banque_decor.py
-Puis : table livrée DT_BanqueMobilier (git lfs lock, essai HotPoint.Atelier.CreerTablesS13).
+Puis : table livrée DT_BanqueMobilier (git lfs lock, essai Atelier.CreerTablesS13), et verifier_passages.py : on doit pouvoir marcher partout où le braquage le demande.
 Repère : x vers la façade, y vers la droite, sol 0,16 m, plafond 5,34 m, intérieur ±18 (x) et ±16,3 (y).
 """
 import csv
@@ -44,15 +44,16 @@ poser("HALL_TABLEAUX_G", P + "SM_Painting3|" + P + "SM_Painting5", 8.6, -16.45, 
 poser("HALL_TABLEAUX_D", P + "SM_Painting4|" + P + "SM_Painting5", 8.6, 16.45, 2.1, 270, 2.8, nx=2, px=6.0, bloque=0)
 # le bureau du directeur : une vraie pièce, porte vers les bureaux
 mur("DIRECTEUR_FACE", -4.50, 9.20, True, 5.40)
-poser("DIRECTEUR_PORTE", M + "SM_Wall_Doors_Big", -0.45, 9.20, 0.16, 0, 5.4)
+# la forme solide de cette pièce bouche son ouverture (mesuré le 27/12 : le tiroir du code était hors d'atteinte) : vue seulement
+poser("DIRECTEUR_PORTE", M + "SM_Wall_Doors_Big", -0.45, 9.20, 0.16, 0, 5.4, bloque=0)
 mur("DIRECTEUR_G", -6.52, 11.05, False, 4.90, 2, 3.67)
 mur("DIRECTEUR_D", 1.58, 11.05, False, 4.90, 2, 3.67)
 poser("DIRECTEUR_TABLEAU", P + "SM_Painting4", 1.42, 12.0, 1.7, 180, 1.9, bloque=0)
 poser("DIRECTEUR_TAPIS", P + "SM_Carpet", -2.6, 12.0, 0.17, 90, 4.2, bloque=0)
-# l'or : le chariot du pack et une palette de lingots (caisses, puis quatre rangs)
+# l'or : le chariot du pack et une palette de lingots au fond, face à la porte (caisses, puis quatre rangs) ; jamais devant un coffre
 poser("OR_CHARIOT", P + "SM_Gold_Cart", -10.60, -2.35, 0.16, 90)
-poser("OR_CAISSES", P + "SM_Gold_Box1", -11.05, 2.05, 0.16, 0, nx=2, ny=3, px=0.50, py=0.24)
-poser("OR_LINGOTS", P + "SM_Gold_Bar", -11.13, 2.00, 0.345, 90, 0.34, nx=3, ny=4, nz=4, px=0.36, py=0.15, pz=0.056, bloque=0)
+poser("OR_CAISSES", P + "SM_Gold_Box1", -15.35, -0.24, 0.16, 0, nx=2, ny=3, px=0.50, py=0.24)
+poser("OR_LINGOTS", P + "SM_Gold_Bar", -15.43, -0.22, 0.345, 90, 0.34, nx=3, ny=4, nz=4, px=0.36, py=0.15, pz=0.056, bloque=0)
 
 with open(CHEMIN, newline="", encoding="utf-8") as f:
     lecteur = csv.DictReader(f)
@@ -61,6 +62,11 @@ with open(CHEMIN, newline="", encoding="utf-8") as f:
 for l in garde:
     if l["Name"] == "BANQUE_CHARIOT_LIASSES" or "BankHeistBundlePack/Meshes/SM_Money" in l["maillages"]:
         l["maillages"] = l["maillages"].replace("/Game/BankHeistBundlePack/Meshes/SM_Money", P + "SM_Money")
+    # 27/12 : posés devant le passage privé du hall (y de 6,2 à 7,7 m), ils le bouchaient : contre les murs pleins, de part et d'autre
+    if l["Name"] == "BANQUE_ECRANS":
+        l["dy_m"], l["pas_y_m"] = "-5.04", "10.08"
+    if l["Name"] == "BANQUE_VASES":
+        l["dy_m"], l["pas_y_m"] = "-8.80", "17.6"
 with open(CHEMIN, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=tete, lineterminator="\n")
     w.writeheader()

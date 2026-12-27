@@ -29,6 +29,7 @@ Abus : enchaîner le taser → 2 cartouches, 40 s de recharge, 6 s de protection
 
 ## Reprendre
 
+0. **Mal fait, vu le 27/12** : par ses yeux, le bras cache la moitié de l'écran au début du coup, puis disparaît ; le spray et le taser font le même grand geste que la batte. Refaire un geste court pour chacun (skills `fps-shooter`, `game-feel`, `unreal-animation` à ouvrir avant : ils ne l'ont pas été).
 1. Pas regardés : écran noir du spray, images des objets au marché, porte ouverte à la hache, geste vu par un autre joueur en réseau.
 2. Relancer `Tools/economie/rarete.py` avec T109 (huit objets de plus en jeu).
 3. Pas faits : bouclier et fusil à bean-bag (modèle 3D), lacrymogène (T43).

@@ -12,8 +12,12 @@
 | `RECHERCHE-arme-fps-1511.md` | valeurs de référence des jeux de tir | référence |
 | `AUDIT-joueur-etat-1511.md` | état des 65 paramètres au 15/11 | référence |
 | `TM5-ville-neuve-carte-unique.md` | la Ville Neuve seule carte ; ancienne ville retirée (06/12) | faite ; quarantaine en attente du GO |
-| `TG2-arbres-objets.md` | arbres, plantes, mobilier de rue et objets, refaits pièce par pièce d'après ses images | arbres et mobilier faits le 26/12 ; suite : butin, herbe |
+| `TG2-arbres-objets.md` | arbres, plantes, mobilier de rue et objets, refaits pièce par pièce d'après ses images | arbres et mobilier faits le 26/12 ; suite : pylône, château d'eau, buste, couronne, vase |
 | `TG3-rendu-aaa.md` | rendu : lumière du ciel, ombres, reflets, image finale, relief des matières | fait le 26/12 ; attend l'avis du créateur |
+| `T101-prix.md` | nouveaux prix, d'après `20-PRIX.md` | fait le 26/12 ; gains par partie jamais mesurés |
+| `TG5-herbe.md` | herbe en volume | fait le 26/12 ; attend la note |
+| `TG6-boulevard-banque-vitesse.md` | chaussée des avenues, banque habillée, vitesse de la colline | fait le 27/12 ; reste : carrefours, façades, or mal placé |
+| `T38-melee-non-letal.md` | huit objets de mêlée et non létaux | construit ; geste à la première personne à refaire, modèles 3D absents |
 | `UI1-menu-qg.md` | titre, QG, marché, garage : images, 3D, mouvement, sons | fait le 26/12 ; attend la note du créateur |
 | `T13-T15-competences-planque.md` | compétences, planque, commissariat, blanchiment | faits le 26/12 ; prix et vitesse de progression à régler sur de vraies parties |
 | `TG1F-cathedrale.md` | la cathédrale de la colline : monument entièrement visitable et grand coup | **fini le 26/12** ; avis du créateur bienvenu |
