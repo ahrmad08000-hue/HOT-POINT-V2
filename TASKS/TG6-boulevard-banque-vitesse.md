@@ -27,6 +27,10 @@ Skills utilisés : aucun nouveau (`ue-performance`, déjà lu : mesurer, trouver
 
 Pylône radio et château d'eau (formes trop simples), grands carrefours, façades.
 
+## Traînées de la route : corrigées (27/12, accord du créateur)
+
+Cause : les fissures suivaient les lignes de niveau d'un bruit et s'étalaient là où il est presque plat. Remplacées par des craquelures de quelques millimètres, de largeur constante, sur quelques plaques (`sols_textures.py`, posé par `Tools/graphismes/poser_route.py`, instances intactes). Même boulevard : 87 images/s. Preuve : `trainees_avant_apres.jpg`.
+
 ## Attendu du créateur
 
-Corriger ou non les grandes traînées sombres de la route (visibles sur `chaussee_avant_apres.jpg`). Conseil : corriger.
+Note sur 20 du boulevard et de la banque.

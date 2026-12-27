@@ -18,4 +18,4 @@ Skills utilisés : `ue-performance` (un budget et une mesure avant/après, à fa
 
 ## Attendu du créateur
 
-- **Route** (vues 79 et 81 du 26/12) : de grandes traînées sombres et floues serpentent sur l'asphalte. Matière dessinée par Claude, posée par Codex : corriger ou non ? Conseil : corriger.
+Note sur 20 de l'herbe. (Traînées de la route : corrigées le 27/12, fiche `TG6`.)

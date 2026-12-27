@@ -61,11 +61,30 @@ if (Traces > 0.5)
     float large = B.n(m / 31.0 + 3.0), moyen = B.n(m / 7.3 + 19.0), petit = B.n(m / 1.7 + 41.0);
     c *= lerp(0.80, 1.24, 0.55*large + 0.45*moyen);                                                     // goudron passe ou plus neuf
     c = lerp(c, c * float3(1.10, 1.02, 0.90), 0.6 * smoothstep(0.45, 0.8, moyen));                      // poussiere
-    // fissures : deux tailles, par plaques, effacees au loin
-    float f1 = abs(B.n(m / 2.6 + 0.35*petit) - 0.5), f2 = abs(B.n(m / 0.9 + 60.0) - 0.5);
-    float vieux = smoothstep(0.52, 0.72, B.n(m / 12.0 + 77.0));
-    float fis = max(1.0 - smoothstep(0.0, 0.010 + 0.6*px, f1), 0.7*(1.0 - smoothstep(0.0, 0.016 + 1.4*px, f2))) * vieux * saturate(0.05 / px);
-    c *= lerp(1.0, 0.42, fis);
+    // craquelures (27/12) : bords de cellules, a distance vraie en metres, donc un trait fin de largeur constante. Avant, les lignes
+    // de niveau d'un bruit : la ou il etait presque plat, elles s'etalaient en grandes trainees floues.
+    float vieux = smoothstep(0.62, 0.78, B.n(m / 14.0 + 77.0));
+    float fis = 0.0;
+    if (vieux > 0.01 && px < 0.05)
+    {
+        float2 q = (m + 0.22 * float2(moyen + petit, B.n(m / 0.45 + 23.0) + petit)) / 1.15, qi = floor(q), qf = frac(q), mg = 0, mr = 0;
+        float mini = 8.0;
+        for (int j1 = -1; j1 <= 1; j1++) for (int i1 = -1; i1 <= 1; i1++)
+        {
+            float2 v = float2(i1, j1), r = v + float2(B.h(qi + v), B.h(qi + v + 57.0)) - qf;
+            if (dot(r, r) < mini) { mini = dot(r, r); mr = r; mg = v; }
+        }
+        float ecart = 8.0;
+        for (int j2 = -2; j2 <= 2; j2++) for (int i2 = -2; i2 <= 2; i2++)
+        {
+            float2 v = mg + float2(i2, j2), r = v + float2(B.h(qi + v), B.h(qi + v + 57.0)) - qf;
+            if (dot(mr - r, mr - r) > 1e-4) ecart = min(ecart, dot(0.5 * (mr + r), normalize(r - mr)));
+        }
+        ecart *= 1.15;                                                                                  // en metres
+        float trait = 0.006 * smoothstep(0.30, 0.65, B.n(m / 0.8 + 11.0));                              // 0 a 6 mm : le reseau se coupe
+        fis = (1.0 - smoothstep(trait, trait + 0.004 + px, ecart)) * step(0.0005, trait) * saturate(0.012 / px) * vieux;
+    }
+    c *= lerp(1.0, 0.50, fis);
     float w = Route.y, d = abs(Route.x);
     if (w > 1.0)
     {
