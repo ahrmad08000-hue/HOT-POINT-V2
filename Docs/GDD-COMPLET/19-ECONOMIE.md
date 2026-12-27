@@ -1,19 +1,19 @@
 # 19 — L'économie du jeu (26/12/2026)
 
-> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. Étape 1 (prix) en jeu depuis T101 ; « après la porte 1 » ne bloque plus.
+> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. **En jeu depuis le 27/12** (T102 à T105, T107, T108), sauf les voitures d'occasion (T106). Chiffres : `Data/Economie/Regles.csv`. Mesures, sources et changements : `TASKS/T102-economie.md`.
 > Liste de tous les prix : `20-PRIX.md`.
 > Calculs faits par programme. Les **gains par partie sont des hypothèses** : aucune vraie partie n'est mesurée.
 
-## 1. Résultat
+## 1. Résultat (simulation du 27/12)
 
-| | Aujourd'hui | Étape 1 : prix seuls | Étape 2 : toutes les règles |
+Parties jouées avant l'achat, en revendant l'ancienne voiture. Une partie = 50 min.
+
+| | Faible | Moyen | Fort |
 |---|---|---|---|
-| Voleur : 1re voiture achetée | 1 partie | 3 parties | 4 parties |
-| Voleur : les 9 voitures | 25 parties (≈21 h) | 176 (≈147 h) | 361 (≈301 h) |
-| Policier : 1re voiture achetée | 1 partie | 6 parties | 6 parties |
-| Policier : les 9 voitures | 39 parties (≈32 h) | 159 (≈132 h) | 209 (≈174 h) |
-
-Une partie = 50 min.
+| Voleur : 1re voiture achetée | 13 | 5 (≈4 h) | 3 |
+| Voleur : la dernière voiture | 477 | 217 (≈181 h) | 98 |
+| Policier : 1re voiture achetée | 7 | 5 (≈4 h) | 3 |
+| Policier : la dernière voiture | 387 | 242 (≈202 h) | 144 |
 
 ## 2. Les 6 règles d'or
 
@@ -28,79 +28,72 @@ Une partie = 50 min.
 
 | Source | Règle |
 |---|---|
-| Butin en billets | Inchangé (l'XP ne change pas). Argent **sale**. |
+| Butin en billets | Payé en entier (l'XP ne change pas). Argent **sale**. |
+| **Gros lot** | Par personne et par partie : tout jusqu'à 2 500 $, puis 50 %, puis 25 % au-delà de 5 000. Le score du camp et l'XP comptent tout. |
 | Objets volés | Vendus au **receleur à 50 %** de leur valeur. Receleur niveaux 1 à 4 : 60 / 70 / 80 / 90 %. |
-| Blanchiment | Sale → propre : on perd **30 %** (installation niveaux 1 à 3 : 25 / 20 / 15 %). Jamais moins de 15 %. |
+| Blanchiment | Sale → propre : on perd **30 %** (installation niveaux 1 à 3 : 26 / 23 / 20 % ; la compétence Blanchisseur retire encore 1 à 5). Jamais moins de 15 %. |
 | Objet chaud | ×0,8 tant qu'il n'est pas refroidi (inchangé, GDD 13). |
 | Commandes | Bonus +50 % (inchangé). |
 | Objet mis de côté puis revendu | **40 %** (avant 80 %). |
-| Police | Salaire de partie, en argent **propre** (inchangé). |
+| Police | En argent **propre** : 10 $ par minute de service, 250 $ par arrestation, 25 % du butin saisi (§7). |
 
 ## 4. Les voitures
 
 ### 4.1 Changer de voiture : la vraie facture
 
-Exemple : Violane Tremolo → Volute Rebond.
+Exemple : Violane Tremolo → Volute Rebond (à régler en deux gestes : revendre, puis commander).
 
 | Ligne | Montant |
 |---|---|
 | Prix neuf | 3 000 |
 | Immatriculation (8 % + 100) | +340 |
-| Reprise de l'ancienne (45 %) | −900 |
-| **À payer (argent propre)** | **2 440** |
+| Reprise de l'ancienne (45 % de 1 100) | −495 |
+| **À payer (argent propre)** | **2 845** |
 
-Puis, **à chaque partie où elle sort** : entretien 15 + assurance 20.
+Puis, **à chaque partie gagnante où elle sort** : entretien 16, et assurance 40 s'il l'a prise.
 
 ### 4.2 Règles
 
 | Sujet | Règle |
 |---|---|
 | Livraison | Après **1 partie jouée**. Tout de suite : **+10 %**. |
-| Entretien | 0,2 % du prix + 10, seulement si la voiture sort. |
-| Assurance (facultative) | 0,4 % du prix + 10 par partie. Elle paie réparation et fourrière, sauf **10 %** (franchise). Elle ne verse **jamais** d'argent. |
-| Sans assurance | Abîmée 5 %, fourrière (saisie) 10 %, détruite 15 % du prix. |
+| Entretien | 0,2 % du prix + 10, retiré du gain de la partie. |
+| Assurance (facultative) | 1 % du prix + 10. Elle paie la remise en état, sauf **20 %** (franchise). Elle ne verse **jamais** d'argent. L'assurer après l'accident ne sert à rien. |
+| Plafond | Entretien et assurance : au plus **25 %** du gain de la partie. **Rien gagné, rien à payer.** |
+| Remise en état | Abîmée (moins de 60 % de vie) 1 %, fourrière 2 %, moteur cassé 4 % du prix. Le plus grave compte seul. |
 | Tant que ce n'est pas payé | La voiture reste au garage. La voiture de départ reste libre. |
+| Après son départ de la ville | Ce qui arrive à sa voiture ne le regarde plus. |
 | Reprise | **45 %** du prix. **30 %** si abîmée. Voiture saisie : payer la fourrière avant. Voiture gratuite : 0. |
-| Occasion | **65 %** du prix. Elle arrive **signalée** : la police lit la plaque jusqu'à une peinture (270). Reprise : 30 %. |
+| Occasion (**pas construite**, T106) | **65 %** du prix. Elle arrive **signalée** : la police lit la plaque jusqu'à une peinture (270). Reprise : 30 %. |
 | Plusieurs voitures | Permis. On n'est pas obligé de revendre. |
 
 ### 4.3 Voleur
 
-| Voiture | Niv. | Avant | **Neuf** | Immatriculation | Occasion | Reprise | Entretien / partie | Assurance / partie | Détruite (sans assurance) | Achetée à la partie |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Violane Riff | 3 | 150 | **900** | 170 | 600 | 405 | 10 | 15 | 135 | 4 (≈3 h) |
-| Violane Tremolo | 5 | 200 | **2 000** | 260 | 1 300 | 900 | 15 | 20 | 300 | 20 (≈17 h) |
-| Volute Rebond | 8 | 400 | **3 000** | 340 | 1 950 | 1 350 | 15 | 20 | 450 | 38 (≈32 h) |
-| Volute Boucle | 11 | 600 | **4 500** | 460 | 2 900 | 2 025 | 20 | 30 | 675 | 53 (≈44 h) |
-| Garrick Boucan | 14 | 800 | **6 500** | 600 | 4 200 | 2 925 | 25 | 35 | 975 | 76 (≈63 h) |
-| Garrick Fournaise | 17 | 1 050 | **9 000** | 800 | 5 900 | 4 050 | 30 | 45 | 1 350 | 109 (≈91 h) |
-| Embrun Frisson | 20 | 1 350 | **12 000** | 1 050 | 7 800 | 5 400 | 35 | 60 | 1 800 | 156 (≈130 h) |
-| Violane Toccata | 24 | 1 700 | **17 000** | 1 450 | 11 000 | 7 650 | 45 | 80 | 2 550 | 230 (≈192 h) |
-| Kestrane Alibi | 28 | 2 150 | **25 000** | 2 100 | 16 500 | 11 250 | 60 | 110 | 3 750 | 361 (≈301 h) |
+| Voiture | Niv. | **Neuf** | Papiers | Reprise | Entretien / partie | Assurance / partie | Moteur cassé, sans / avec assurance | Achetée à la partie : faible / moyen / fort |
+|---|---|---|---|---|---|---|---|---|
+| Violane Riff | 3 | **600** | 148 | 270 | 11 | 16 | 24 / 5 | 13 / 5 / 3 |
+| Violane Tremolo | 5 | **1 100** | 188 | 495 | 12 | 21 | 44 / 9 | 35 / 15 / 8 |
+| Volute Rebond | 8 | **3 000** | 340 | 1 350 | 16 | 40 | 120 / 24 | 60 / 28 / 16 |
+| Volute Boucle | 11 | **4 500** | 460 | 2 025 | 19 | 55 | 180 / 36 | 88 / 42 / 22 |
+| Garrick Boucan | 14 | **6 500** | 620 | 2 925 | 23 | 75 | 260 / 52 | 116 / 60 / 32 |
+| Embrun Frisson | 17 | **9 000** | 820 | 4 050 | 28 | 100 | 360 / 72 | 158 / 82 / 42 |
+| Garrick Fournaise | 20 | **12 000** | 1 060 | 5 400 | 34 | 130 | 480 / 96 | 212 / 107 / 54 |
+| Kestrane Alibi | 24 | **17 000** | 1 460 | 7 650 | 44 | 180 | 680 / 136 | 306 / 151 / 72 |
+| Violane Toccata | 28 | **25 000** | 2 100 | 11 250 | 60 | 260 | 1 000 / 200 | 477 / 217 / 98 |
 
 ### 4.4 Policier
 
-| Voiture | Niv. | Avant | **Neuf** | Immatriculation | Occasion | Reprise | Entretien / partie | Assurance / partie | Détruite (sans assurance) | Achetée à la partie |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Volute Schuss | 3 | 500 | **2 500** | 300 | 1 650 | 1 125 | 15 | 20 | 375 | 6 (≈5 h) |
-| Embrun Furet | 5 | 800 | **4 000** | 420 | 2 600 | 1 800 | 20 | 25 | 600 | 15 (≈12 h) |
-| Kestrane Cordon | 8 | 1 400 | **6 000** | 580 | 3 900 | 2 700 | 20 | 35 | 900 | 24 (≈20 h) |
-| Violane Fanfare | 11 | 2 100 | **9 000** | 800 | 5 900 | 4 050 | 30 | 45 | 1 350 | 36 (≈30 h) |
-| Embrun Fauve | 14 | 2 800 | **13 000** | 1 150 | 8 500 | 5 850 | 35 | 60 | 1 950 | 50 (≈42 h) |
-| Kestrane Vigie | 17 | 3 800 | **18 000** | 1 550 | 11 500 | 8 100 | 45 | 80 | 2 700 | 70 (≈58 h) |
-| Garrick Molosse | 20 | 4 800 | **25 000** | 2 100 | 16 500 | 11 250 | 60 | 110 | 3 750 | 98 (≈82 h) |
-| Embrun Masque | 24 | 6 000 | **35 000** | 2 900 | 23 000 | 15 750 | 80 | 150 | 5 250 | 141 (≈118 h) |
-| Kestrane Verdict | 28 | 7 600 | **50 000** | 4 100 | 32 500 | 22 500 | 110 | 210 | 7 500 | 209 (≈174 h) |
-
-« Achetée à la partie » : joueur moyen qui n'achète que des voitures, sans reprise.
-
-### 4.5 Selon le joueur
-
-| Joueur (étape 2) | Voleur : 9 voitures | Avec reprise | Policier : 9 voitures | Avec reprise |
-|---|---|---|---|---|
-| prudent | 293 (≈244 h) | 214 (≈178 h) | 281 (≈234 h) | 204 (≈170 h) |
-| moyen | 361 (≈301 h) | 264 (≈220 h) | 209 (≈174 h) | 153 (≈128 h) |
-| bon | 135 (≈112 h) | 102 (≈85 h) | 141 (≈118 h) | 104 (≈87 h) |
+| Voiture | Niv. | **Neuf** | Papiers | Reprise | Entretien / partie | Moteur cassé (retenu) | Achetée à la partie : faible / moyen / fort |
+|---|---|---|---|---|---|---|---|
+| Volute Schuss | 3 | **2 500** | 300 | 1 125 | 15 | 100 | 7 / 5 / 3 |
+| Embrun Furet | 5 | **4 000** | 420 | 1 800 | 18 | 160 | 16 / 10 / 7 |
+| Kestrane Cordon | 8 | **6 000** | 580 | 2 700 | 22 | 240 | 30 / 19 / 12 |
+| Violane Fanfare | 11 | **9 000** | 820 | 4 050 | 28 | 360 | 51 / 32 / 19 |
+| Embrun Fauve | 14 | **13 000** | 1 140 | 5 850 | 36 | 520 | 80 / 51 / 31 |
+| Kestrane Vigie | 17 | **18 000** | 1 540 | 8 100 | 46 | 720 | 121 / 76 / 46 |
+| Garrick Molosse | 20 | **25 000** | 2 100 | 11 250 | 60 | 1 000 | 180 / 112 / 67 |
+| Embrun Masque | 24 | **35 000** | 2 900 | 15 750 | 80 | 1 400 | 263 / 164 / 98 |
+| Kestrane Verdict | 28 | **50 000** | 4 100 | 22 500 | 110 | 2 000 | 387 / 242 / 144 |
 
 ## 5. La vie de chaque objet
 
@@ -108,7 +101,7 @@ Puis, **à chaque partie où elle sort** : entretien 15 + assurance 20.
 |---|---|---|---|---|
 | Armes voleur | Prix inchangé (déjà cher) | **Entretien 2 %** du prix, payé à chaque partie où elle sort | Perdue si arrêté ou mort | 40 % |
 | Mods d'arme | Inchangé | Suit l'arme | Perdus avec l'arme | 40 % |
-| Gilets, casques | Inchangé | Abîmé : réparation **20 %** | Perdu si arrêté ou mort | 40 % si réparé |
+| Gilets, casques | Inchangé | Revenu abîmé : réparation **20 %**, retirée du gain | Perdu si arrêté ou mort | 40 % |
 | Outils, pièges, clés, informations | Inchangé | Usage selon GDD 10 | Perdus si arrêté ou mort | 40 % |
 | Balles, soins | **×2** | Consommés | — | Jamais |
 | Sacs | **×3** | — | Contenu perdu, sac perdu | 40 % |
@@ -122,14 +115,14 @@ La **poche sûre** garde son rôle : ce qu'elle tient n'est pas perdu. Une reven
 
 **Pourquoi les armes ne montent pas :** testé avec ×2, le joueur moyen perdait plus qu'il ne gagnait. Plus personne ne sortait armé. Un gros équipement perdu coûte déjà environ **4 parties** (1 590).
 
-### Ce qu'il reste au joueur moyen (voleur, par partie, argent propre)
+### Ce que gagne et dépense le joueur moyen (par partie, simulation)
 
-| Niveau | Aujourd'hui | Étape 2 | Part du butin mangée par le matériel (étape 2) |
-|---|---|---|---|
-| 1-5 | 237 | 151 | 22 % |
-| 6-11 | 305 | 178 | 42 % |
-| 12-19 | 390 | 161 | 59 % |
-| 20-30 | 628 | 374 | 56 % |
+| Niveau | Voleur : gagné (sale) | Voleur : frais et pertes | Policier : gagné (propre) | Policier : retenues |
+|---|---|---|---|---|
+| 1-5 | 172 | 56 | 643 | 31 |
+| 6-11 | 361 | 126 | 635 | 57 |
+| 12-19 | 656 | 216 | 621 | 75 |
+| 20-30 | 984 | 443 | 630 | 116 |
 
 ## 6. La maison et le reste
 
@@ -152,20 +145,21 @@ La **poche sûre** garde son rôle : ce qu'elle tient n'est pas perdu. Une reven
 
 | Poste | Prix |
 |---|---|
-| 9 voitures (immatriculation comprise) | 87 130 |
+| 9 voitures (immatriculation comprise) | 85 976 |
 | Installations de la planque | 104 600 |
 | 4 logements | 76 000 |
 | Décors | 56 360 |
 | Tenues et prestige | 49 200 |
 | Sacs | 7 150 |
-| **Total** | **380 440** (≈ 1034 parties, 862 h) |
+| **Total** | **≈ 379 000** (plusieurs centaines de parties : personne n'est censé tout avoir vite) |
 
 ## 7. Le policier
 
 | Coût | Règle |
 |---|---|
 | Matériel | Acheté une fois (×2,5), jamais perdu |
-| Voiture de service | Mêmes règles que le voleur |
+| Gain d'une partie | 10 $ par minute de service (45 min au plus), 250 $ par arrestation confirmée, 25 % du butin saisi. Renfort et morts après mise à terre : comme pour l'XP. |
+| Voiture de service | Papiers, livraison et reprise comme le voleur ; pas d'assurance ; cassée, elle reste à lui |
 | Réparation et bavures | Retenues sur le salaire, **30 % maximum** d'une partie |
 | Bavure | 200 par bavure (dans les mêmes 30 %) |
 | Soins et balles | Payés par le policier |
@@ -174,7 +168,9 @@ La **poche sûre** garde son rôle : ce qu'elle tient n'est pas perdu. Une reven
 
 | Règle | Comment un malin en abuse | Ce que vit le perdant | Identité |
 |---|---|---|---|
-| Assurance | Détruire exprès | Rien à gagner : aucun argent versé, franchise payée | Oui |
+| Assurance | Détruire exprès, ou assurer après l'accident | Rien à gagner : aucun argent versé, la couverture est notée au moment du choc | Oui |
+| Gros lot | Partager avec son équipe | Sans effet sur une petite partie | Oui : braquer à plusieurs |
+| Solde de police | Rester sans rien faire : retiré pour inactivité | Payé même sans arrestation | Oui : un métier |
 | Reprise / occasion | Acheter puis revendre | Perd toujours au moins 35 % | Oui : marché noir |
 | Objets à 50 % | Attendre le bon prix | Cote qui baisse si on inonde (déjà prévu) | Oui |
 | Entretien d'arme | Ne sortir qu'avec le gratuit | Joue avec moins fort | Oui : le risque paie |
@@ -204,22 +200,21 @@ La **poche sûre** garde son rôle : ce qu'elle tient n'est pas perdu. Une reven
 |---|---|---|
 | **T101** | Nouveaux prix : `Boutique.csv` (colonne `prix` seule, pas `valeur`), `Planque/Niveaux.csv`, `Planque/Logements.csv`, `Signatures.csv`, `Nourriture.csv`, `Carriere.csv` (mobile), `Planque/Reglages.csv` (blanchir 30, mini 15), valeur des niveaux de blanchiment 5 / 10 / 15 (vérifier qu'elle est bien retirée des 30 %) | Les prix en jeu = `20-PRIX.md` ; les essais qui écrivent les anciens prix (ex. T15 : 299 $) sont mis à jour et passent |
 
-### Étape 2 — règles (après la porte 1)
+### Étape 2 — règles (27/12)
 
-| Tâche | Contenu | Réussi si |
+| Tâche | Contenu | État |
 |---|---|---|
-| T102 | Receleur à 50 % (niveaux : +10 / +20 / +30 / +40) ; objet mis de côté à 40 % | Un objet de 500 extrait rapporte 250 |
-| T103 | Immatriculation, reprise, livraison | La facture de l'exemple 4.1 est exacte |
-| T104 | Entretien, assurance, fourrière | L'assurance ne fait jamais gagner d'argent |
-| T105 | Entretien d'arme, réparation de gilet, revente | Aucun achat-revente ne rapporte |
-| T106 | Occasion signalée | La police lit la plaque jusqu'à la peinture |
-| T107 | Charges de maison, retenues police | Plafonds de 10 % et 30 % respectés |
-| T108 | Molettes dans `Salon.csv` : `prix_voiture_pct`, `gain_pct` (100) | Changer 1 chiffre change tout, sans code |
+| T102 | Receleur à 50 % ; objet mis de côté à 40 % ; gros lot | en jeu |
+| T103 | Immatriculation, reprise, livraison | en jeu |
+| T104 | Entretien, assurance, fourrière | en jeu |
+| T105 | Entretien d'arme, réparation de gilet, revente | en jeu |
+| T106 | Occasion signalée | **pas construit** : la police ne lit pas encore les plaques |
+| T107 | Charges de maison, solde et retenues de la police | en jeu |
+| T108 | Molettes `prix_voiture_pct`, `gain_pct` : `Data/Economie/Regles.csv` | en jeu |
 
 ## 11. Risques (honnêtement)
 
-- **Gains non mesurés.** Si une vraie partie rapporte deux fois moins, tout dure deux fois plus. → mesurer 20 parties à la porte 1, puis régler les molettes.
-- **Étape 2 peut être trop dure** : 361 parties pour les voitures. Gran Turismo 7 a dû reculer. **Mon conseil : faire l'étape 1 seule, tester, puis décider l'étape 2.**
+- **Gains non mesurés.** Si une vraie partie rapporte deux fois moins, tout devient beaucoup trop long. → `python -I -B Tools/economie/simuler.py --mesure` après une dizaine de vraies parties, puis régler `gain_pct`.
 - **Le gros matériel n'est pas rentable** : le joueur prudent (petit équipement) achète ses voitures plus vite que le moyen. C'est déjà un peu le cas aujourd'hui. → à tester à la porte 1.
 - **Niveaux 6 à 19 plats** : on gagne presque pareil, le matériel mange le surplus.
 - **La Dette** devient plus longue à rembourser.

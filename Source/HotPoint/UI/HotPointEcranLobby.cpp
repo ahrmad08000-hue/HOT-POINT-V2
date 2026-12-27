@@ -1844,6 +1844,10 @@ namespace HotPointEcranLobby
 				Bouton(Cle(TEXT("equiper")), TEXT("ÉQUIPER"), 1440.f, 724.f, 400.f, 62.f, true, bUn ? N == 0 : N < Salon->Possede(A.Nom), Demande(EHotPointDemandeLobby::Equiper, A.Nom, 1), 34.f);
 				Bouton(Cle(TEXT("retirer")), TEXT("Retirer"), 1460.f, 796.f, 360.f, 44.f, false, N > 0, Demande(EHotPointDemandeLobby::Equiper, A.Nom, -1), 24.f);
 			}
+			if (const int32 Rendu = Salon->PrixRevente(A.Nom); Rendu > 0)
+			{
+				Bouton(Cle(TEXT("revendre")), TEXT("Revendre · ") + Dollars(Rendu), 1460.f, 866.f, 360.f, 46.f, false, true, Demande(EHotPointDemandeLobby::Revendre, A.Nom), 24.f);
+			}
 		}
 
 		// ---- GARAGE ----
@@ -1856,6 +1860,43 @@ namespace HotPointEcranLobby
 			const float Parts[] = { HotPointUI::Nombre(*V, TEXT("vmax_kmh")) / 330.f, FMath::GetMappedRangeValueClamped(FVector2f(7.5f, 2.5f), FVector2f(0.1f, 1.f), HotPointUI::Nombre(*V, TEXT("zero_cent_s"))),
 				HotPointUI::Nombre(*V, TEXT("ps")) / 930.f, HotPointUI::Nombre(*V, TEXT("masse_kg")) / 1900.f };
 			for (int32 I = 0; I < Combien; ++I) { Jauge(Noms[I], X, Y + I * Pas, L, Parts[I]); }
+		}
+
+		/** Parties à jouer avant que cette voiture soit livrée */
+		int32 Livraison(FName Nom) const { const FHotPointStock* X = Salon->EnReserve(Nom); return X ? X->Attente : 0; }
+
+		/** T103, T104 : ce que cette voiture coûte vraiment : l'achat (ou la revente), puis chaque partie */
+		void CoutVoiture(const FHotPointArticle& A, bool bMienne) const
+		{
+			namespace Eco = HotPointEconomie;
+			const int32 Prix = Salon->PrixPour(A), Base = Eco::PrixVoiture(A.Prix);
+			const FHotPointStock* X = Salon->EnReserve(A.Nom);
+			const bool bPolice = Salon->EstPolicier();
+			Panneau(1430.f, 690.f, 460.f, 314.f);
+			EnTete(bMienne ? TEXT("CE QU'ELLE COÛTE") : TEXT("LA FACTURE"), 1454.f, 722.f, 400.f, 34.f);
+			float Y = 768.f;
+			const auto Rangee = [&](const FString& Nom, const FString& Valeur, const FLinearColor& Couleur) { Texte(Nom, 1454.f, Y, 21.f, Doux, Normal, 0.f, 280.f); Texte(Valeur, 1866.f, Y, 23.f, Couleur, Gras, 1.f); Y += 31.f; };
+			if (!bMienne)
+			{
+				Rangee(TEXT("Prix"), Dollars(Prix), Blanc);
+				Rangee(TEXT("Papiers"), Dollars(Eco::Immatriculation(Prix)), Blanc);
+				Rangee(TEXT("À payer"), Dollars(Salon->Facturer(A)), Vert);
+			}
+			else if (X && X->bAbimee) { Rangee(X->Etat == EHotPointEtatGarage::Saisie ? TEXT("Sortie de fourrière") : (X->Etat == EHotPointEtatGarage::Detruite ? TEXT("Moteur à refaire") : TEXT("Carrosserie à refaire")), Dollars(Salon->PrixReparation(A.Nom)), Rouge); }
+			Rangee(TEXT("Entretien, par partie gagnante"), Dollars(Eco::Entretien(Base)), Blanc);
+			if (bPolice)
+			{
+				Rangee(TEXT("Casse retenue sur ta solde"), TEXT("jusqu'à ") + Dollars(Eco::Reparation(Base, EHotPointEtatGarage::Detruite, false)), Blanc);
+			}
+			else
+			{
+				const bool bAssuree = X && X->bAssuree;
+				Rangee(TEXT("Assurance, par partie gagnante"), Dollars(Eco::Assurance(Base)), bAssuree ? Or : Blanc);
+				Rangee(TEXT("Moteur cassé, sans assurance"), Dollars(Eco::Reparation(Base, EHotPointEtatGarage::Detruite, false)), Blanc);
+				Rangee(TEXT("Moteur cassé, assurée"), Dollars(Eco::Reparation(Base, EHotPointEtatGarage::Detruite, true)), Blanc);
+				if (bMienne) { Bouton(Cle(TEXT("assurer")), bAssuree ? TEXT("Assurée") : TEXT("Assurer"), 1448.f, 946.f, 200.f, 46.f, bAssuree, true, Demande(EHotPointDemandeLobby::Assurer, A.Nom, bAssuree ? 0 : 1), 23.f); }
+			}
+			if (bMienne) { Bouton(Cle(TEXT("revendre")), TEXT("Revendre · ") + Dollars(Salon->PrixRevente(A.Nom)), 1660.f, 946.f, 212.f, 46.f, false, true, Demande(EHotPointDemandeLobby::Revendre, A.Nom), 22.f); }
 		}
 
 		void PageGarage(UHotPointEcranLobby& M) const
@@ -1891,7 +1932,7 @@ namespace HotPointEcranLobby
 				DessinArticle(A, 58.f, Y + 6.f, 120.f, 61.f, bMienne ? Blanc : (bNiveau ? Doux : FLinearColor(1.f, 1.f, 1.f, 0.25f)));
 				if (!bNiveau && !bMienne) { Cadenas(466.f, Y + 38.f, 1.f, Faible); }
 				Texte(NomCourt(A), 194.f, Y + 25.f, 25.f, bNiveau || bMienne ? Blanc : Doux, Titre, 0.f, 262.f);
-				const FString Bas = Nom == Prise ? TEXT("Choisie") : (Salon->EstAbimee(Nom) ? TEXT("À réparer") : (bMienne ? TEXT("À toi") : (bNiveau ? Dollars(Salon->PrixPour(A)) : HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)))));
+				const FString Bas = Nom == Prise ? TEXT("Choisie") : (Salon->EstAbimee(Nom) ? TEXT("À réparer") : (bMienne ? (Livraison(Nom) > 0 ? TEXT("En livraison") : TEXT("À toi")) : (bNiveau ? Dollars(Salon->PrixPour(A)) : HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice)))));
 				Texte(Bas, 194.f, Y + 52.f, 21.f, Nom == Prise ? Or : (Salon->EstAbimee(Nom) ? Rouge : (bMienne ? Doux : (bNiveau ? Vert : Faible))), Gras);
 			}
 			if (!Vue) { M.Voiture = NAME_None; return; }
@@ -1915,13 +1956,19 @@ namespace HotPointEcranLobby
 			}
 			const bool bMienne = A.bKit || Salon->Possede(A.Nom) > 0;
 			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
-			if (A.Nom == Prise)
+			if (!A.bKit) { CoutVoiture(A, bMienne); }
+			if (const int32 Attente = Livraison(A.Nom); Attente > 0)
 			{
-				Bouton(Cle(TEXT("garage")), TEXT("VÉHICULE CHOISI"), 670.f, 866.f, 600.f, 92.f, true, false, []() {}, 52.f);
+				Bouton(Cle(TEXT("garage")), Attente > 1 ? FString::Printf(TEXT("LIVRÉE DANS %d PARTIES"), Attente) : FString(TEXT("LIVRÉE APRÈS TA PROCHAINE PARTIE")), 620.f, 866.f, 700.f, 92.f, true, false, []() {}, 40.f);
 			}
 			else if (Salon->EstAbimee(A.Nom))
 			{
-				Bouton(Cle(TEXT("garage")), TEXT("RÉPARER"), 670.f, 866.f, 600.f, 92.f, true, true, Demande(EHotPointDemandeLobby::RemettreEnEtat, A.Nom), 52.f);
+				const int32 Cout = Salon->PrixReparation(A.Nom);
+				Bouton(Cle(TEXT("garage")), TEXT("RÉPARER · ") + Dollars(Cout), 670.f, 866.f, 600.f, 92.f, true, Salon->GetArgentPropre() >= Cout, Demande(EHotPointDemandeLobby::RemettreEnEtat, A.Nom), 52.f);
+			}
+			else if (A.Nom == Prise)
+			{
+				Bouton(Cle(TEXT("garage")), TEXT("VÉHICULE CHOISI"), 670.f, 866.f, 600.f, 92.f, true, false, []() {}, 52.f);
 			}
 			else if (bMienne)
 			{
@@ -1929,9 +1976,11 @@ namespace HotPointEcranLobby
 			}
 			else
 			{
-				const bool bOk = bNiveau && (A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre()) >= Salon->PrixPour(A);
-				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("ACHETER · ") + Dollars(Salon->PrixPour(A)) : HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))), 670.f, 866.f, 600.f, 92.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 52.f);
-				if (bNiveau && !bOk) { Texte(TEXT("Il te manque ") + Dollars(Salon->PrixPour(A) - (A.bSale ? Salon->GetArgentSale() : Salon->GetArgentPropre())), 970.f, 982.f, 24.f, Rouge, Gras, 0.5f); }
+				const int32 Bourse = Salon->GetArgentPropre(), Total = Salon->Facturer(A), Vite = Salon->Facturer(A, true);
+				const bool bOk = bNiveau && Bourse >= Total;
+				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("COMMANDER · ") + Dollars(Total) : HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))), 670.f, 866.f, 600.f, 80.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 46.f);
+				if (bNiveau && !bOk) { Texte(TEXT("Il te manque ") + Dollars(Total - Bourse), 970.f, 978.f, 24.f, Rouge, Gras, 0.5f); }
+				else if (bNiveau) { Bouton(Cle(TEXT("express")), TEXT("Livrée tout de suite · ") + Dollars(Vite), 760.f, 956.f, 420.f, 46.f, false, Bourse >= Vite, Demande(EHotPointDemandeLobby::AcheterExpress, A.Nom), 24.f); }
 			}
 		}
 
@@ -1966,7 +2015,7 @@ namespace HotPointEcranLobby
 			Bouton(Cle(TEXT("invite"), 0), TEXT("Refuser"), 990.f, 560.f, 230.f, 70.f, false, true, Demande(EHotPointDemandeLobby::Repondre, NAME_None, 0), 28.f);
 		}
 
-		void ListeArticles(const TArray<FHotPointStock>& Liste, const TCHAR* Nom, const FLinearColor& Couleur, float X, float Y) const
+		void ListeArticles(const TArray<FHotPointStock>& Liste, const TCHAR* Nom, const FLinearColor& Couleur, float X, float Y, float L = 390.f) const
 		{
 			Texte(Nom, X, Y, 27.f, Couleur, Titre);
 			if (Liste.Num() == 0) { Texte(TEXT("Rien"), X, Y + 40.f, 22.f, Faible); }
@@ -1974,8 +2023,8 @@ namespace HotPointEcranLobby
 			{
 				const FHotPointArticle* A = HotPointBoutique::Trouver(Liste[I].Article);
 				const float Yi = Y + 42.f + I * 34.f;
-				Texte(A ? NomCourt(*A) : Liste[I].Article.ToString(), X, Yi, 22.f, Blanc, Normal, 0.f, 330.f);
-				Texte(FString::Printf(TEXT("×%d"), Liste[I].Quantite), X + 390.f, Yi, 22.f, Doux, Gras, 1.f);
+				Texte(A ? NomCourt(*A) : Liste[I].Article.ToString(), X, Yi, 22.f, Blanc, Normal, 0.f, L - 60.f);
+				Texte(FString::Printf(TEXT("×%d"), Liste[I].Quantite), X + L, Yi, 22.f, Doux, Gras, 1.f);
 			}
 		}
 
@@ -1988,7 +2037,7 @@ namespace HotPointEcranLobby
 			if (Age > 1.35f && !bBilanSonne) { bBilanSonne = true; if (B.Dollars > 0) { SonInterface(EHotPointSon::Achat); } }
 			const bool bSorti = B.Issue == EHotPointIssueLobby::Sorti;
 			const bool bService = B.Issue == EHotPointIssueLobby::Service;
-			Panneau(460.f, 150.f, 1000.f, 780.f, bSorti ? Or : Trait, 18.f, FLinearColor(0.f, 0.f, 0.f, 0.94f), 2.f);
+			Panneau(340.f, 150.f, 1240.f, 780.f, bSorti ? Or : Trait, 18.f, FLinearColor(0.f, 0.f, 0.f, 0.94f), 2.f);
 			Texte(bSorti ? TEXT("EXTRAIT") : (bService ? TEXT("FIN DE SERVICE") : TEXT("PAS SORTI")), 960.f, 222.f, 92.f, Blanc, Titre, 0.5f);
 			Penchee(760.f, 276.f, 400.f, 8.f, bSorti || bService ? Or : Rouge, 1.f);
 			Texte(bSorti ? TEXT("Tu gardes ton butin et ton équipement") : (bService ? TEXT("Ton équipement t'attend au commissariat") : TEXT("Le butin et l'équipement emportés sont perdus")), 960.f, 318.f, 26.f, Doux, Normal, 0.5f);
@@ -1998,12 +2047,21 @@ namespace HotPointEcranLobby
 			Panneau(970.f, 360.f, 450.f, 130.f, B.NiveauApres > B.NiveauAvant ? Or : Trait, 10.f, FondCase);
 			Texte(B.NiveauApres > B.NiveauAvant ? FString::Printf(TEXT("NIVEAU %d ATTEINT"), B.NiveauApres) : FString::Printf(TEXT("NIVEAU %d"), B.NiveauApres), 1195.f, 388.f, 24.f, B.NiveauApres > B.NiveauAvant ? Or : Faible, Gras, 0.5f);
 			Texte(TEXT("+") + Milliers(FMath::RoundToInt64(static_cast<double>(B.Xp) * Compte)) + TEXT(" XP"), 1195.f, 440.f, 60.f, Blanc, Titre, 0.5f, 420.f);
-			ListeArticles(B.Rendus, TEXT("REVENU DANS TA RÉSERVE"), Vert, 520.f, 530.f);
-			ListeArticles(B.Perdus, TEXT("UTILISÉ OU PERDU"), Rouge, 1000.f, 530.f);
+			Texte(TEXT("LA FACTURE"), 380.f, 530.f, 27.f, Or, Titre);
+			if (B.Facture.Num() == 0) { Texte(TEXT("Rien"), 380.f, 570.f, 22.f, Faible); }
+			for (int32 I = 0; I < FMath::Min(B.Facture.Num(), 8); ++I)
+			{
+				const FHotPointLigneFacture& L = B.Facture[I];
+				const float Yi = 570.f + I * 27.f;
+				Texte(L.Texte, 380.f, Yi, 20.f, L.Montant == 0 ? Or : Blanc, Normal, 0.f, L.Montant == 0 ? 390.f : 290.f);
+				if (L.Montant != 0) { Texte((L.Montant > 0 ? TEXT("+") : TEXT("-")) + Dollars(FMath::Abs(L.Montant)), 770.f, Yi, 21.f, L.Montant > 0 ? Vert : Rouge, Gras, 1.f); }
+			}
+			ListeArticles(B.Rendus, TEXT("REVENU DANS TA RÉSERVE"), Vert, 810.f, 530.f, 350.f);
+			ListeArticles(B.Perdus, TEXT("UTILISÉ OU PERDU"), Rouge, 1200.f, 530.f, 350.f);
 			// T15 : ce que la partie a changé chez lui (objets gardés, travaux)
 			FString Chez;
 			for (const FString& N : B.Nouvelles) { Chez += (Chez.IsEmpty() ? TEXT("") : TEXT("  ·  ")) + N; }
-			Texte(Chez, 960.f, 798.f, 23.f, Or, Gras, 0.5f, 900.f);
+			Texte(Chez, 960.f, 798.f, 23.f, Or, Gras, 0.5f, 1160.f);
 			const int32 Vu = B.Numero;
 			TFunction<void()> Lancer = Demande(EHotPointDemandeLobby::Pret, NAME_None, 1);
 			Bouton(Cle(TEXT("fin"), 1), TEXT("REJOUER"), 560.f, 826.f, 420.f, 76.f, true, !Moi->bAttendFin, [this, Vu, Lancer]() { if (Maitre.IsValid()) { Maitre->BilanVu = Vu; } Lancer(); }, 42.f);
@@ -2254,10 +2312,12 @@ void UHotPointEcranLobby::SonnerReponse(bool bBonne)
 	switch (static_cast<EHotPointDemandeLobby>(Quoi))
 	{
 	case EHotPointDemandeLobby::Acheter:
+	case EHotPointDemandeLobby::AcheterExpress:
 		Bande->Interface(EHotPointSon::Achat);
 		if (A && A->Categorie == EHotPointCategorieArticle::Voiture) { Bande->Interface(EHotPointSon::Voiture); }
 		break;
-	case EHotPointDemandeLobby::RemettreEnEtat: Bande->Interface(EHotPointSon::Achat); break;
+	case EHotPointDemandeLobby::RemettreEnEtat:
+	case EHotPointDemandeLobby::Revendre: Bande->Interface(EHotPointSon::Achat); break;
 	case EHotPointDemandeLobby::Equiper:
 		if (A && A->Categorie == EHotPointCategorieArticle::Voiture) { Bande->Interface(EHotPointSon::Voiture); }
 		else { Bande->Interface(A && A->Categorie == EHotPointCategorieArticle::Arme && DernierNombre > 0 ? EHotPointSon::EquiperArme : EHotPointSon::EquiperSac); }

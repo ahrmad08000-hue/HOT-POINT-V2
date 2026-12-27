@@ -88,7 +88,7 @@ def main():
     ecarts += traiter("Carriere.csv", "valeur", un("mobile_change_cout_propre", 1500), ecrire)
     ecarts += traiter("Planque/Reglages.csv", "valeur", un("blanchir_pct", 30), ecrire)
     ecarts += traiter("Planque/Reglages.csv", "valeur", un("blanchir_min_pct", 15), ecrire)
-    niveaux = {"BLANCHIMENT_1": 5, "BLANCHIMENT_2": 10, "BLANCHIMENT_3": 15}
+    niveaux = {"BLANCHIMENT_1": 4, "BLANCHIMENT_2": 7, "BLANCHIMENT_3": 10}  # T102 : la compétence Blanchisseur sert encore
     ecarts += traiter("Planque/Niveaux.csv", "valeur", lambda c: niveaux.get(c["Name"]), ecrire)
     print("\n".join(ecarts))
     print(f"{len(ecarts)} écart(s)" + (" avant écriture" if ecrire else ""))

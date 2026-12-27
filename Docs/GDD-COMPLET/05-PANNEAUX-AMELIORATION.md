@@ -96,7 +96,7 @@ Question à poser à Ahrmad (`07` §7) : veut-il **zéro attente** (tout instant
 | **Plaque de collection** | 1 | Plaque **personnalisée** (cosmétique) | niveau 20 |
 | **Parc de police** | 1-3 | Voitures de police **supplémentaires** (carrosseries ✅) | grade |
 
-**Les 3 questions** : abus (voiture de collection en partie) → **cible** (`01` §8) ; perdant (voiture saisie) → remise en état ✅ 10 %. Identité : oui.
+**Les 3 questions** : abus (voiture de collection en partie) → **cible** (`01` §8) ; perdant (voiture saisie) → remise en état ✅ 1 à 4 % (`19`). Identité : oui.
 
 ## 7. P6 — La planque du voleur (🆕)
 
@@ -123,7 +123,7 @@ La Fortune est **mesurée** (argent propre + sale + valeur des biens, `01` §3).
 | **Salle des cartes** | 1-3 | **Cartes de la ville** : lieux connus, patrouilles **d'hier** (carte du jour) | niveau 8 | 🆕 |
 | **Vitrine de trophées** | 1-5 | **Trophées gardés** (`03` §K) : 4, 8, 12, 16, 20 | palier de logement | 🆕 |
 | **Coffre-fort** | 1-5 | **Argent propre mis de côté** (jamais perdu à l'arrestation ✅ `Butin.csv`) : 500, 2 000, 6 000, 15 000, 40 000 $ | niveau 6, 12, 18, 24, 30 | 🆕 |
-| **Salle de blanchiment** | 1-3 | Le **Blanchisseur** peut travailler **chez toi** : frais 15 % → 12 % → 10 % | niveau 10 | 🆕 |
+| **Salle de blanchiment** | 1-3 | Le **Blanchisseur** peut travailler **chez toi** : frais 26 % → 23 % → 20 % (`19`) | niveau 10 | 🆕 |
 | **Chambre forte de collection** | 1-3 | Garde **2, 4, 8 objets rares** | palier 3 | 🆕 |
 | **Salle des écrans** | 1-3 | Voit les **annonces de la ville** (écrans de nouvelles : « braquage à la banque ») ; notoriété | niveau 7 | 🆕 |
 | **Bar** | 1-3 | **Inviter 1, 2, 3 contacts** ; la **confiance** monte plus vite (+20 %) | niveau 5 | 🆕 |
@@ -171,9 +171,9 @@ Même logique que la planque : **argent propre** (**solde** du policier ✅ en a
 | Module | Niveaux | Effet | État |
 |---|---|---|---|
 | **Boutique** ✅ | — | Tout ce qu'on achète (`Boutique.csv`) | ✅ |
-| **Receleur** | 1-5 | Prix de vente **+0/+5/+10/+15/+20 %** ; **cote du jour** visible | 🟡 |
+| **Receleur** | 1-5 | Objets volés payés **50/60/70/80/90 %** de leur valeur (`19`) ; **cote du jour** visible | 🟡 |
 | **Marché aux enchères** | 1-3 | Mettre un objet rare **en vente** (délai : 1 partie) | 🆕 |
-| **Blanchiment** ✅ | 1-3 | Argent sale → propre (frais 15 %) ; N2 : 12 % ; N3 : 10 % | 🟡 |
+| **Blanchiment** ✅ | 1-3 | Argent sale → propre (frais 30 % ; 26, 23 puis 20 % avec la salle, `19`) | 🟡 |
 | **Faussaire** | 1-3 | Plaques, papiers, **tenues spéciales** ; 🆕 **doubles de clés** (à partir d'une empreinte) et **badges falsifiés** (`09` §12) | 🆕 |
 | **Casier de refroidissement** (Receleur) | 1-3 | Garde **2, 4, 8 objets chauds** (`10` §4 K) : après **1 partie**, ils se vendent **×1,0** au lieu de ×0,8 | 🆕 |
 | **Fournisseur officiel** (police) | 1-3 | Équipement police, **argent propre** | ✅ |

@@ -97,6 +97,8 @@ public:
 	static FString VisiblesDe(const AActor* Voiture);
 
 	float GetVie() const { return Vie; }
+	/** 0 à 1 (T104 : l'état de la voiture au garage) */
+	float GetPartVie() const;
 	bool EstEpave() const { return bEpave; }
 	int32 NbChocs = 0;
 	int32 NbBalles = 0;

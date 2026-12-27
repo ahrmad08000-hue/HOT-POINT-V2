@@ -270,25 +270,58 @@ namespace HotPointRevue
 				if (Depuis < 1.5) { return false; }
 				Voir(S->Possede(Soin) == Objets && S->GetChoix().Objets.Num() == ChoixAvant, FString::Printf(TEXT("en ville : ni achat (%d, %d avant) ni changement de matériel"), S->Possede(Soin), Objets));
 				const_cast<FHotPointLobbyRegles&>(UHotPointLobby::Get(Serveur.Get())->GetRegles()).Membre(AS->GetPlayerState()->GetPlayerId())->bEnVille = false;
+				UHotPointLobby::Get(Serveur.Get())->EssaiCanal(AS->GetPlayerState(), true);
 				Commander(C, Soin);
 				Passer();
 				return false;
 			case 4:
 				if (Depuis < 1.5) { return false; }
 				Voir(S->Possede(Soin) == Objets + 1 && S->GetChoix().Objets.Num() == 1, TEXT("au lobby : les mêmes demandes passent"));
+				// T103, T104 : le garage par le canal du lobby : tout part de chez lui, le serveur juge
+				S->ServeurDefinirNiveau(false, 8);
+				S->ServeurDonnerArgent(0, 10000 - S->GetArgentPropre());
+				if (AHotPointLobbyJoueur* Canal = AHotPointLobbyJoueur::Local(AC->GetWorld()))
+				{
+					Canal->ServerDemander(EHotPointDemandeLobby::Revendre, TEXT("VOITURE_Taipan"), 0, nullptr); // pas à lui
+					Canal->ServerDemander(EHotPointDemandeLobby::Assurer, TEXT("VOITURE_Taipan"), 1, nullptr);
+					Canal->ServerDemander(EHotPointDemandeLobby::AcheterExpress, TEXT("VOITURE_Taipan"), 0, nullptr); // niveau 14
+					Canal->ServerDemander(EHotPointDemandeLobby::AcheterExpress, TEXT("VOITURE_car_017"), 0, nullptr);
+					Canal->ServerDemander(EHotPointDemandeLobby::Assurer, TEXT("VOITURE_car_017"), 1, nullptr);
+					Canal->ServerDemander(EHotPointDemandeLobby::Acheter, TEXT("VOITURE_car_051"), 0, nullptr);
+				}
+				else { Test->AddError(TEXT("pas de canal du lobby chez lui")); }
+				Passer();
+				return false;
+			case 5:
+			{
+				if (Depuis < 1.5) { return false; }
+				const FHotPointStock* Chez = C->EnReserve(TEXT("VOITURE_car_017"));
+				const FHotPointStock* Commandee = C->EnReserve(TEXT("VOITURE_car_051"));
+				Voir(S->Possede(TEXT("VOITURE_Taipan")) == 0 && S->GetArgentPropre() == 10000 - (3000 + 340 + 300) - (1100 + 188), FString::Printf(TEXT("garage : seules les deux voitures permises sont payées (%d $ restent)"), S->GetArgentPropre()));
+				Voir(Chez && Chez->bAssuree && Chez->Attente == 0 && Commandee && Commandee->Attente == 1 && C->GetArgentPropre() == S->GetArgentPropre(), TEXT("il voit chez lui : l'une livrée et assurée, l'autre en route, son argent juste"));
+				FString Refus;
+				Voir(!C->ServeurRevendre(TEXT("VOITURE_car_017"), &Refus) && !C->ServeurAssurer(TEXT("VOITURE_car_051"), true, &Refus), TEXT("sa machine ne décide de rien seule"));
+				for (int32 I = 0; I < 3; ++I) { if (AHotPointLobbyJoueur* Canal = AHotPointLobbyJoueur::Local(AC->GetWorld())) { Canal->ServerDemander(EHotPointDemandeLobby::Revendre, TEXT("VOITURE_car_017"), 0, nullptr); } }
+				Passer();
+				return false;
+			}
+			case 6:
+				if (Depuis < 1.5) { return false; }
+				Voir(S->Possede(TEXT("VOITURE_car_017")) == 0 && S->GetArgentPropre() == 10000 - 3640 - 1288 + 1350, TEXT("trois demandes de revente : une seule voiture, payée une fois"));
+				UHotPointLobby::Get(Serveur.Get())->EssaiCanal(AS->GetPlayerState(), false);
 				UHotPointLobby::ForcerActif(TOptional<bool>());
 				// 3. il prend le nom d'un autre, puis fait écrire son profil
 				Case = S->CaseSauvegarde();
 				PC->SetName(TEXT("RevueVictime"));
 				Passer();
 				return false;
-			case 5:
+			case 7:
 				if (AS->GetPlayerState()->GetPlayerName() != TEXT("RevueVictime") && Depuis < 5.0) { return false; }
 				Voir(AS->GetPlayerState()->GetPlayerName() == TEXT("RevueVictime"), TEXT("le serveur a bien pris le nouveau nom"));
 				C->DemanderAchat(Soin);
 				Passer();
 				return false;
-			case 6:
+			case 8:
 				if (Depuis < 1.5) { return false; }
 				Voir(S->Possede(Soin) == Objets + 2, TEXT("l'achat d'après est servi"));
 				Voir(S->CaseSauvegarde() == Case && UGameplayStatics::DoesSaveGameExist(Case, 0) && !UGameplayStatics::DoesSaveGameExist(TEXT("HotPointSalon_RevueVictime"), 0),
@@ -297,9 +330,9 @@ namespace HotPointRevue
 				Passer();
 				return false;
 			// 4. son horloge va trois fois trop vite : honnête, puis triche sans la parade (elle marche vraiment), puis avec
-			case 7: return Courir(Depuis, 1.f, true, Honnete);
-			case 8: return Courir(Depuis, 3.f, false, SansParade);
-			case 9: return Courir(Depuis, 3.f, true, AvecParade);
+			case 9: return Courir(Depuis, 1.f, true, Honnete);
+			case 10: return Courir(Depuis, 3.f, false, SansParade);
+			case 11: return Courir(Depuis, 3.f, true, AvecParade);
 			default:
 				Voir(Honnete > 500.0, FString::Printf(TEXT("4 s de course honnête : %.1f m"), Honnete / 100.0));
 				Voir(SansParade > Honnete * 2.0, FString::Printf(TEXT("horloge x3, parade éteinte : %.1f m (la triche marche)"), SansParade / 100.0));

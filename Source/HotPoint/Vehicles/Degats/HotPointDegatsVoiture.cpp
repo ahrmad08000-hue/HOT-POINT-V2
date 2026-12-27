@@ -266,6 +266,8 @@ void UHotPointDegatsVoiture::ServeurDegats(float Points, const FVector& NormaleM
 	Publier();
 }
 
+float UHotPointDegatsVoiture::GetPartVie() const { return Vie / FMath::Max(1.f, Ligne().Vie); }
+
 void UHotPointDegatsVoiture::Publier()
 {
 	AHotPointVoiture* V = Cast<AHotPointVoiture>(GetOwner());

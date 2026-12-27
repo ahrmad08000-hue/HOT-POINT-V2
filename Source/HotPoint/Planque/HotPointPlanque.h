@@ -42,6 +42,8 @@ namespace HotPointPlanque
 		FString NomAffiche, Phrase;
 		int64 FortuneMin = 0;
 		int32 Prix = 0, Installations = 0;
+		/** T107 : à payer par partie qui rapporte ($) */
+		int32 Charges = 0;
 	};
 	const TArray<FModule>& Modules();
 	const FModule* Trouver(FName Nom);
@@ -135,6 +137,8 @@ public:
 	int32 ServeurAvantDepot(UHotPointSac* Sac);
 	/** À la fin de la partie : avance les travaux, et rend l'argent qui arrive vraiment dans sa poche */
 	int32 ServeurFinDePartie(const FHotPointXpPartie& Feuille, int32 Dollars, bool bSorti);
+	/** Il est resté assez longtemps pour que la partie compte (travaux, livraisons) : entrer et sortir ne suffit pas */
+	static bool VraiePartie(const FHotPointXpPartie& Feuille);
 	void ServeurDebutPartie();
 	void ServeurDonnerButin(FName Objet, int32 Quantite);
 	void ServeurProfilNeuf();

@@ -14,6 +14,7 @@
 | `TM5-ville-neuve-carte-unique.md` | la Ville Neuve seule carte ; ancienne ville retirée (06/12) | faite ; quarantaine en attente du GO |
 | `TG2-arbres-objets.md` | arbres, plantes, mobilier de rue et objets, refaits pièce par pièce d'après ses images | arbres et mobilier faits le 26/12 ; suite : pylône, château d'eau, buste, couronne, vase |
 | `TG3-rendu-aaa.md` | rendu : lumière du ciel, ombres, reflets, image finale, relief des matières | fait le 26/12 ; attend l'avis du créateur |
+| `T102-economie.md` | toute l'économie : gains, voitures, frais, solde de police, simulation | dans le jeu le 27/12 ; reste : gains réels à mesurer, écrans à regarder, occasions (T106) |
 | `T101-prix.md` | nouveaux prix, d'après `20-PRIX.md` | fait le 26/12 ; gains par partie jamais mesurés |
 | `TG5-herbe.md` | herbe en volume | fait le 26/12 ; attend la note |
 | `PRODUCTION-AAA/04_lieux-securites-butin.md` (m) | supérette « Marché Soleil » de Codex : porte, contact, caméra, coffret | dans le jeu le 27/12 ; attend la note du créateur |

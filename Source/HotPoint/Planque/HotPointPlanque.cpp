@@ -3,6 +3,7 @@
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Competences/HotPointCompetences.h"
+#include "Economie/HotPointEconomie.h"
 #include "HotPoint.h"
 #include "Net/UnrealNetwork.h"
 #include "Progression/HotPointProgression.h"
@@ -45,7 +46,7 @@ namespace HotPointPlanque
 			Lire(TEXT("Objets"), [](const TMap<FString, FString>& L, FName N) { T.Noms.Add(N, HotPointUI::Chaine(L, TEXT("nom"))); });
 			Lire(TEXT("Logements"), [&](const TMap<FString, FString>& L, FName N)
 			{
-				T.Logements.Add({ N, HotPointUI::Chaine(L, TEXT("nom")), HotPointUI::Chaine(L, TEXT("phrase")), Entier(L, TEXT("fortune_min")), Entier(L, TEXT("prix_propre")), Entier(L, TEXT("installations")) });
+				T.Logements.Add({ N, HotPointUI::Chaine(L, TEXT("nom")), HotPointUI::Chaine(L, TEXT("phrase")), Entier(L, TEXT("fortune_min")), Entier(L, TEXT("prix_propre")), Entier(L, TEXT("installations")), Entier(L, TEXT("charges")) });
 			});
 			Lire(TEXT("Modules"), [](const TMap<FString, FString>& L, FName N)
 			{
@@ -481,15 +482,17 @@ int32 UHotPointPlanque::ServeurFinDePartie(const FHotPointXpPartie& Feuille, int
 {
 	const bool bPolice = Feuille.Camp == EHotPointEquipe::Police;
 	Gain = FMath::Max(0, Dollars - Retenue);
-	if (const int32 Plus = bPolice ? 0 : FMath::RoundToInt(FMath::Min(Vendus, Gain) * HotPointCompetences::Bonus(GetOwner(), TEXT("VENTE_BUTIN")) / 100.f); Plus > 0)
+	// T102 : le camp et l'XP comptent la valeur entière ; dans sa poche, le receleur ne paie qu'une part des objets (les billets : tout)
+	if (const int32 Objets = bPolice ? 0 : FMath::Min(Vendus, Gain); Objets > 0)
 	{
-		Gain += Plus;
-		Nouvelles.Add(FString::Printf(TEXT("Receleur attitré : %d $ de plus"), Plus));
+		const float Pct = FMath::Clamp(HotPointEconomie::Regle(TEXT("receleur_pct"), 50.f) + HotPointCompetences::Bonus(GetOwner(), TEXT("VENTE_BUTIN")), 0.f, 100.f);
+		const int32 Paye = HotPointEconomie::Part(Objets, Pct);
+		Gain -= Objets - Paye;
+		Nouvelles.Add(FString::Printf(TEXT("Receleur : %d $ d'objets payés %d $"), Objets, Paye));
 	}
 	Retenue = Vendus = 0;
 	// une vraie partie seulement : entrer et sortir n'avance pas les travaux
-	const FHotPointLigneXp* Temps = Feuille.Lignes.FindByPredicate([](const FHotPointLigneXp& L) { return L.Cle == TEXT("TEMPS"); });
-	if (!bSorti && (!Temps || Temps->Nombre < FMath::RoundToInt(HotPointPlanque::Reglage(TEXT("partie_min"), 10.f)))) { return Gain; }
+	if (!bSorti && !VraiePartie(Feuille)) { return Gain; }
 	for (FHotPointInstallation& I : Liste)
 	{
 		const HotPointPlanque::FModule* M = HotPointPlanque::Trouver(I.Module);
@@ -502,6 +505,12 @@ int32 UHotPointPlanque::ServeurFinDePartie(const FHotPointXpPartie& Feuille, int
 		else { Nouvelles.Add(FString::Printf(TEXT("%s : encore %d partie%s"), *M->NomAffiche, I.Reste, I.Reste > 1 ? TEXT("s") : TEXT(""))); }
 	}
 	return Gain;
+}
+
+bool UHotPointPlanque::VraiePartie(const FHotPointXpPartie& Feuille)
+{
+	const FHotPointLigneXp* Temps = Feuille.Lignes.FindByPredicate([](const FHotPointLigneXp& L) { return L.Cle == TEXT("TEMPS"); });
+	return Temps && Temps->Nombre >= FMath::RoundToInt(HotPointPlanque::Reglage(TEXT("partie_min"), 10.f));
 }
 
 void UHotPointPlanque::ServeurDebutPartie()

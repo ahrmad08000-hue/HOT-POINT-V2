@@ -603,7 +603,7 @@ float UHotPointCarriere::ServeurNoterMerite(FName Source, float Valeur)
 	const TablesCarriere::FSourceMerite* S = TablesCarriere::Merite().FindByPredicate([Source](const TablesCarriere::FSourceMerite& X) { return X.Nom == Source; });
 	if (!EstServeur() || !S) { return 0.f; }
 	const float Avant = MeriteEnJeu;
-	if (Source.ToString().StartsWith(TEXT("BAVURE"))) { bBavureEnJeu = true; }
+	if (Source.ToString().StartsWith(TEXT("BAVURE"))) { bBavureEnJeu = true; ++BavuresEnJeu; }
 	if (Source == TEXT("RAPPORT_BAVURE"))
 	{
 		// T36 (GDD 02 §5 : le grade s'affaiblit avec les bavures) : jamais plus bas que Gardien
@@ -661,6 +661,7 @@ void UHotPointCarriere::ServeurDebutPartie()
 	DejaCompte.Reset();
 	NotorieteEnJeu = MeriteEnJeu = RenomPartie = 0.f;
 	GradesPerdus = 0;
+	BavuresEnJeu = 0;
 	ServeurActualiserGrade();
 }
 
@@ -698,6 +699,7 @@ void UHotPointCarriere::ServeurFinDePartie(const FHotPointXpPartie& Feuille, con
 		MeriteEnJeu = 0.f;
 		ServeurAvancerMesure(TEXT("PARTIES_SANS_BAVURE"), bBavureEnJeu ? 0.0 : 1.0); // T31
 		bBavureEnJeu = false;
+		BavuresEnJeu = 0;
 		GradesPerdus = 0;
 		J.Renom = Merite - Avant;
 	}

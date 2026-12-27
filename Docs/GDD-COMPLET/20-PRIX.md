@@ -1,13 +1,12 @@
 # 20 — Tous les prix (26/12/2026)
 
-> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. Appliqué et contrôlé par `Tools/economie/appliquer_prix.py`. Règles : `19-ECONOMIE.md`. S = argent sale, P = argent propre. Revente : voir `19` §5.
+> **Validé par Ahrmad le 26/12/2026** ; les chiffres se règlent à l'essai. Voitures du voleur revues le 27/12 (`TASKS/T102-economie.md`). Appliqué et contrôlé par `Tools/economie/appliquer_prix.py`. Règles : `19-ECONOMIE.md`. S = argent sale, P = argent propre. Revente : voir `19` §5.
 
 ## Armes
 
 | ID | Nom | Camp | Niv. | Avant | Neuf |
 |---|---|---|---|---|---|
 | `ARME_PISTOLET` | Pistolet (kit de base) | Tous | 1 | 0 P | 0 P |
-| `ARME_FUSIL_PRET` | Fusil d'assaut prêté | Tous | 1 | 0 P | 0 P |
 | `ARME_PISTOLET_LOURD_V` | Pistolet lourd « Taureau » | Voleur | 3 | 180 S | 180 S |
 | `ARME_MITRAILLETTE_V` | Mitraillette | Voleur | 5 | 300 S | 300 S |
 | `ARME_FUSIL_POMPE_V` | Fusil à pompe « Bélier » | Voleur | 7 | 450 S | 450 S |
@@ -208,15 +207,15 @@
 | ID | Nom | Camp | Niv. | Avant | Neuf |
 |---|---|---|---|---|---|
 | `VOITURE_car_002` | Volute Vrille (voiture de départ) | Voleur | 1 | 0 P | 0 P |
-| `VOITURE_car_047` | Violane Riff | Voleur | 3 | 150 P | **900** P |
-| `VOITURE_car_051` | Violane Tremolo | Voleur | 5 | 200 P | **2 000** P |
+| `VOITURE_car_047` | Violane Riff | Voleur | 3 | 150 P | **600** P |
+| `VOITURE_car_051` | Violane Tremolo | Voleur | 5 | 200 P | **1 100** P |
 | `VOITURE_car_017` | Volute Rebond | Voleur | 8 | 400 P | **3 000** P |
 | `VOITURE_car_046` | Volute Boucle | Voleur | 11 | 600 P | **4 500** P |
 | `VOITURE_Taipan` | Garrick Boucan | Voleur | 14 | 800 P | **6 500** P |
-| `VOITURE_RoebuckStriker` | Garrick Fournaise | Voleur | 17 | 1 050 P | **9 000** P |
-| `VOITURE_Cotes_Legend` | Embrun Frisson | Voleur | 20 | 1 350 P | **12 000** P |
-| `VOITURE_Thunderbolt_T40` | Violane Toccata | Voleur | 24 | 1 700 P | **17 000** P |
-| `VOITURE_car_016` | Kestrane Alibi | Voleur | 28 | 2 150 P | **25 000** P |
+| `VOITURE_Cotes_Legend` | Embrun Frisson | Voleur | 17 | 1 350 P | **9 000** P |
+| `VOITURE_RoebuckStriker` | Garrick Fournaise | Voleur | 20 | 1 050 P | **12 000** P |
+| `VOITURE_car_016` | Kestrane Alibi | Voleur | 24 | 2 150 P | **17 000** P |
+| `VOITURE_Thunderbolt_T40` | Violane Toccata | Voleur | 28 | 1 700 P | **25 000** P |
 | `VOITURE_car_053` | Volute Quadrille (voiture de départ) | Police | 1 | 0 P | 0 P |
 | `VOITURE_car_028` | Volute Schuss | Police | 3 | 500 P | **2 500** P |
 | `VOITURE_car_015` | Embrun Furet | Police | 5 | 800 P | **4 000** P |
@@ -227,6 +226,68 @@
 | `VOITURE_DelrayVenom` | Garrick Molosse | Police | 20 | 4 800 P | **25 000** P |
 | `VOITURE_car_023` | Embrun Masque | Police | 24 | 6 000 P | **35 000** P |
 | `VOITURE_car_039` | Kestrane Verdict | Police | 28 | 7 600 P | **50 000** P |
+
+### Les 55 autres voitures : valeur de référence, pas en vente
+
+Calculée d'après la vitesse de pointe et le 0 à 100 (`Data/ConduiteComplement.csv`), sur la courbe des prix du voleur.
+
+| Voiture | ch | km/h | 0 à 100 (s) | Valeur ($) |
+|---|---|---|---|---|
+| Volute Grelot | 64 | 135 | 11,6 | 300 |
+| Volute Moka | 65 | 148 | 13,2 | 300 |
+| Volute Bille | 71 | 153 | 12,1 | 400 |
+| Embrun Boitier | 92 | 168 | 11,2 | 500 |
+| Violane Polka | 112 | 165 | 12 | 500 |
+| Volute Pastille | 83 | 164 | 11,8 | 500 |
+| Embrun Caravelle | 152 | 182 | 11,3 | 600 |
+| Volute Fanal | 105 | 175 | 10,6 | 600 |
+| Volute Galet | 110 | 171 | 10,4 | 600 |
+| Garrick Alcove | 145 | 185 | 10,9 | 700 |
+| Violane Randonnee | 145 | 191 | 10,2 | 700 |
+| Volute Saccade | 94 | 178 | 9,5 | 700 |
+| Kestrane Mirador | 205 | 196 | 9,3 | 800 |
+| Volute Brise | 120 | 188 | 8,8 | 800 |
+| Volute Sautille | 118 | 186 | 8,9 | 800 |
+| Embrun Pavois | 156 | 205 | 8,8 | 900 |
+| Embrun Ricochet | 128 | 194 | 8,6 | 900 |
+| Kestrane Cabotage | 162 | 201 | 9,1 | 900 |
+| Embrun Fiacre | 190 | 219 | 8,2 | 1 000 |
+| Embrun Sillage | 180 | 207 | 7,6 | 1 000 |
+| Kestrane Escale | 168 | 212 | 7,9 | 1 000 |
+| Kestrane Glissade | 135 | 210 | 7,9 | 1 000 |
+| Volute Tourbillon | 146 | 210 | 7,8 | 1 000 |
+| Volute Zephyr | 146 | 208 | 8,4 | 1 000 |
+| Embrun Horizon | 272 | 215 | 7,8 | 1 100 |
+| Kestrane Remous | 206 | 216 | 7,5 | 1 100 |
+| Garrick Prelat | 230 | 228 | 7,2 | 1 500 |
+| Garrick Ranch | 290 | 226 | 7 | 1 500 |
+| Embrun Bourrasque | 203 | 233 | 6,9 | 1 700 |
+| Garrick Doyen | 296 | 233 | 6,9 | 1 700 |
+| Volute Spirale | 198 | 225 | 6,4 | 1 700 |
+| Kestrane Rempart | 350 | 222 | 6,1 | 1 800 |
+| Volute Alize | 181 | 225 | 6,2 | 1 800 |
+| Embrun Ambassade | 260 | 241 | 6,8 | 1 900 |
+| Violane Sprint | 225 | 227 | 6,2 | 1 900 |
+| Kestrane Virage | 205 | 235 | 6,3 | 2 000 |
+| Volute Toupie | 232 | 235 | 6,4 | 2 000 |
+| Embrun Gravier | 300 | 255 | 6,9 | 2 200 |
+| Kestrane Sentinelle | 305 | 235 | 5,9 | 2 200 |
+| Kestrane Derive | 220 | 239 | 5,8 | 2 400 |
+| Kestrane Notable | 280 | 253 | 6,2 | 2 500 |
+| Kestrane Eclair | 283 | 250 | 5,9 | 2 600 |
+| Garrick Belier | 425 | 230 | 4,9 | 2 800 |
+| Garrick Orage | 305 | 253 | 5,6 | 2 800 |
+| Embrun Orniere | 280 | 239 | 5 | 2 900 |
+| Embrun Ravine | 300 | 241 | 5 | 3 000 |
+| Kestrane Foudre | 330 | 260 | 5,4 | 3 300 |
+| Garrick Tonnerre | 455 | 233 | 4,25 | 4 500 |
+| Volute Etincelle | 299 | 265 | 4,86 | 4 700 |
+| Kestrane Rafale | 280 | 255 | 4,4 | 5 500 |
+| Embrun Pepin | 250 | 270 | 4 | 7 500 |
+| Garrick Comete | 492 | 292 | 4,4 | 7 500 |
+| Garrick Etalon | 480 | 277 | 4,1 | 7 500 |
+| Embrun Meteore | 812 | 300 | 3,1 | 15 000 |
+| Garrick Taureau | 1375 | 383 | 2,5 | 38 500 |
 
 ## Véhicules et accessoires
 

@@ -243,8 +243,10 @@ public:
 			Verifier(SalonS->Possede(TEXT("ARME_MITRAILLETTE_V")) == 1 && SalonS->Possede(TEXT("GILET_CIVIL_2")) == 1 && SalonS->Possede(TEXT("SOIN_PANSEMENT")) == 2
 				&& SalonS->Possede(TEXT("MUN_LEGER_V")) == 1 && SalonS->Possede(TEXT("VOITURE_car_047")) == 1,
 				TEXT("serveur : les 6 achats demandés par l'invité sont dans sa réserve"));
-			Verifier(SalonS->GetArgentSale() == 10000 - 300 - 20 && SalonS->GetArgentPropre() == 10500 - 200 - 2 * 20 - 900,
-				TEXT("serveur : argent sale débité des armes et munitions, argent propre du gilet, des soins et de la voiture"));
+			Verifier(SalonS->GetArgentSale() == 10000 - 300 - 20 && SalonS->GetArgentPropre() == 10500 - 200 - 2 * 20 - (600 + 148),
+				TEXT("serveur : argent sale débité des armes et munitions, argent propre du gilet, des soins, de la voiture et de ses papiers (600 + 8 % + 100)"));
+			Verifier(SalonS->EnReserve(TEXT("VOITURE_car_047")) && SalonS->EnReserve(TEXT("VOITURE_car_047"))->Attente == 1, TEXT("serveur : la voiture est commandée, pas encore livrée (T103)"));
+			SalonS->ServeurAvancerLivraisons();
 			// le tricheur : niveau trop bas, mauvais camp, objet non possédé, plafond dépassé, deuxième voiture identique
 			FString Raison;
 			{ const bool bRefus = !SalonS->ServeurAcheter(TEXT("ARME_MITRAILLEUSE_V"), &Raison) && Raison.Contains(TEXT("niveau")); Verifier(bRefus, TEXT("refusé : mitrailleuse au niveau 10 (niveau 18 requis) : ") + Raison); }
@@ -343,12 +345,12 @@ public:
 			const bool bRelu = SalonS->ServeurCharger();
 			Verifier(bRelu && SalonS->GetArgentPropre() == ArgentAvant && SalonS->GetReserve().Num() == LignesAvant && SalonS->Possede(TEXT("VOITURE_car_047")) == 1,
 				TEXT("serveur : profil relu de la sauvegarde Narrative (argent, réserve, garage)"));
-			// remise en état d'une voiture saisie (10 % du prix)
-			SalonS->ServeurVoitureAbimee();
+			// remise en état d'une voiture au moteur cassé (T104 : 4 % du prix, sans assurance)
+			SalonS->ServeurVoitureAbimee(EHotPointEtatGarage::Detruite);
 			FString Raison;
 			{ const bool bRefus = !SalonS->ServeurChoisir(Choix, &Raison); Verifier(bRefus, TEXT("refusé : partir avec une voiture saisie avant sa remise en état : ") + Raison); }
 			const int32 Propre = SalonS->GetArgentPropre();
-			Verifier(SalonS->ServeurRemettreEnEtat(TEXT("VOITURE_car_047"), &Raison) && SalonS->GetArgentPropre() == Propre - 90, TEXT("remise en état payée (10 % de 900 $)"));
+			Verifier(SalonS->ServeurRemettreEnEtat(TEXT("VOITURE_car_047"), &Raison) && SalonS->GetArgentPropre() == Propre - 24, TEXT("remise en état payée (4 % de 600 $)"));
 			UGameplayStatics::DeleteGameInSlot(SalonS->CaseSauvegarde(), 0);
 			return true;
 		}

@@ -179,6 +179,31 @@ bool UHotPointLobby::ArmeTenable(FName Objet)
 	return HotPointArmesMains::Trouver(Objet) != nullptr;
 }
 
+void UHotPointLobby::EssaiCanal(APlayerState* Qui, bool bOuvrir)
+{
+	if (!GIsAutomationTesting || !Qui || !Qui->HasAuthority()) { return; }
+	const int32 Id = Qui->GetPlayerId();
+	if (bOuvrir && !Etat)
+	{
+		FActorSpawnParameters P;
+		P.ObjectFlags |= RF_Transient;
+		Etat = GetWorld()->SpawnActor<AHotPointLobbyEtat>(P);
+		P.Owner = Controleur(Qui);
+		AHotPointLobbyJoueur* Canal = GetWorld()->SpawnActor<AHotPointLobbyJoueur>(P);
+		Canal->EtatJoueur = Qui;
+		Joueurs.Add(Id, Qui);
+		Canaux.Add(Id, Canal);
+	}
+	else if (!bOuvrir && Etat)
+	{
+		if (AHotPointLobbyJoueur* Canal = Canaux.FindRef(Id).Get()) { Canal->Destroy(); }
+		Canaux.Remove(Id);
+		Joueurs.Remove(Id);
+		Etat->Destroy();
+		Etat = nullptr;
+	}
+}
+
 bool UHotPointLobby::EstPretee(const FHotPointArticle& Article)
 {
 	return HotPointLobbyPrive::CVarArmesOuvertes.GetValueOnGameThread() != 0 && Article.Categorie == EHotPointCategorieArticle::Arme && !Article.bKit && ArmeTenable(Article.Objet);
@@ -686,8 +711,12 @@ void UHotPointLobby::FaireBilans()
 		if (const UHotPointPlanque* Planque = UHotPointPlanque::De(PS))
 		{
 			// T15 : ce qui est vraiment arrivé dans sa poche, et ce que la partie a changé chez lui
-			if (XpRecue.Contains(M.Id)) { B.Dollars = Planque->GetGain(); }
 			B.Nouvelles = Planque->GetNouvelles();
+		}
+		if (XpRecue.Contains(M.Id))
+		{
+			B.Dollars = Salon->GetGainNet();
+			B.Facture = Salon->GetFacture();
 		}
 		B.Rendus = Salon->GetRendus();
 		B.Perdus = Salon->GetPerdus();
@@ -784,11 +813,21 @@ FString UHotPointLobby::ServeurDemander(APlayerState* Qui, EHotPointDemandeLobby
 	case EHotPointDemandeLobby::RemettreEnEtat:
 		if (!Salon->ServeurRemettreEnEtat(Article, &Dit)) { Refus = Dit; }
 		break;
+	case EHotPointDemandeLobby::AcheterExpress:
+		if (!A || A->Categorie != EHotPointCategorieArticle::Voiture) { Refus = TEXT("la livraison immédiate, c'est pour une voiture"); }
+		else if (!Salon->ServeurAcheter(Article, &Dit, true)) { Refus = Dit; }
+		break;
+	case EHotPointDemandeLobby::Revendre:
+		if (!Salon->ServeurRevendre(Article, &Dit)) { Refus = Dit; }
+		break;
+	case EHotPointDemandeLobby::Assurer:
+		if (!Salon->ServeurAssurer(Article, Nombre != 0, &Dit)) { Refus = Dit; }
+		break;
 	default:
 		return TEXT("demande inconnue");
 	}
 	// changer d'équipement retire « prêt » : on ne part pas avec autre chose que ce qu'on voit
-	if (Refus.IsEmpty() && (Quoi == EHotPointDemandeLobby::Equiper || Quoi == EHotPointDemandeLobby::PocheSure))
+	if (Refus.IsEmpty() && (Quoi == EHotPointDemandeLobby::Equiper || Quoi == EHotPointDemandeLobby::PocheSure || Quoi == EHotPointDemandeLobby::Revendre))
 	{
 		Regles.DefinirPret(Id, false);
 	}
@@ -916,7 +955,7 @@ void UHotPointLobby::Publier()
 namespace
 {
 	FAutoConsoleCommandWithWorldAndArgs CmdLobby(TEXT("HotPoint.Lobby.Demander"),
-		TEXT("Demande du joueur local au lobby : camp 1|2, taille 1-4, completer 0|1, inviter NOM, repondre 0|1, quitter, pret 0|1, acheter|prendre|poser|poche|reparer ARTICLE, retour"),
+		TEXT("Demande du joueur local au lobby : camp 1|2, taille 1-4, completer 0|1, inviter NOM, repondre 0|1, quitter, pret 0|1, acheter|express|revendre|assurer|prendre|poser|poche|reparer ARTICLE, retour"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
 		{
 			const FString Mot = Args.Num() > 0 ? Args[0].ToLower() : FString();
@@ -926,6 +965,7 @@ namespace
 				{ TEXT("inviter"), EHotPointDemandeLobby::Inviter }, { TEXT("repondre"), EHotPointDemandeLobby::Repondre }, { TEXT("quitter"), EHotPointDemandeLobby::QuitterGroupe },
 				{ TEXT("pret"), EHotPointDemandeLobby::Pret }, { TEXT("acheter"), EHotPointDemandeLobby::Acheter }, { TEXT("prendre"), EHotPointDemandeLobby::Equiper },
 				{ TEXT("poser"), EHotPointDemandeLobby::Equiper }, { TEXT("poche"), EHotPointDemandeLobby::PocheSure }, { TEXT("reparer"), EHotPointDemandeLobby::RemettreEnEtat },
+				{ TEXT("express"), EHotPointDemandeLobby::AcheterExpress }, { TEXT("revendre"), EHotPointDemandeLobby::Revendre }, { TEXT("assurer"), EHotPointDemandeLobby::Assurer },
 				{ TEXT("retour"), EHotPointDemandeLobby::RetourLobby } };
 			const EHotPointDemandeLobby* Quoi = Mots.Find(Mot);
 			if (!Quoi)
@@ -933,7 +973,7 @@ namespace
 				UE_LOG(LogHotPoint, Warning, TEXT("LOBBY : demande inconnue « %s »"), *Mot);
 				return;
 			}
-			const int32 Nombre = Mot == TEXT("prendre") ? 1 : (Mot == TEXT("poser") ? -1 : FCString::Atoi(*Suite));
+			const int32 Nombre = Mot == TEXT("prendre") || Mot == TEXT("assurer") ? 1 : (Mot == TEXT("poser") ? -1 : FCString::Atoi(*Suite));
 			const EHotPointDemandeLobby Demande = *Quoi;
 			TWeakObjectPtr<UWorld> Faible(Monde);
 			// au tic suivant : une commande lancée par un script tourne sous une garde où le moteur joue tout appel serveur en local

@@ -18,4 +18,4 @@ Skills utilisés : `balance-check` (chaque valeur comparée à sa cible écrite)
 ## Pas vérifié, à savoir
 
 - Prix lus à l'écran du salon par un joueur : pas regardés. Gains réels par partie : toujours pas mesurés.
-- **La compétence « Blanchisseur » ne sert plus à rien avec l'installation de niveau 3** : les 15 % sont le plancher. Avant le niveau 3, elle compte toujours. À trancher avec T102.
+- **La compétence « Blanchisseur » ne sert plus à rien avec l'installation de niveau 3** : les 15 % sont le plancher. Avant le niveau 3, elle compte toujours. **Réglé par T102** : installation 26 / 23 / 20 %, plancher 15 %.

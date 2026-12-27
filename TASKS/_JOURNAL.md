@@ -6,17 +6,19 @@
 
 1. **À retravailler d'abord** : le coup vu par ses yeux (le bras cache la moitié de l'écran, le spray a le geste de la batte) ; l'or de la banque, caché derrière la table ; une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
 2. Ligne 3 : T39 (mods d'armes), T40, T41, T42, T45, T55, T56. 38 objets en jeu sur 212.
-3. Lignes 4 à 7 : T109 et T110, T108 puis T102 à T107, T94 à T100, reste du GDD. Pas commencées.
+3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
 4. Graphismes restants : grands carrefours, façades plates, pylône et château d'eau (`TG6`, `TG2`).
 
 ## Attendu du créateur
 
+- **Économie** : repartir d'un profil neuf ou garder l'argent d'essai ? Puis une dizaine de vraies parties, pour mesurer les gains.
 - **Notes sur 20** : boulevard, banque, herbe, lumière, menus, Porte 1.
 - **Modèles 3D** : batte, matraque, machette, hache, poing américain, taser, spray, bâton électrique ; bruit du taser.
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
 
+- **27/12, 19 h 45 (Claude) — ÉCONOMIE COMPLÈTE** (fiche `T102-economie.md`) : receleur à moitié prix, gros lots, papiers, livraison, assurance, casse et revente des voitures, frais retirés du gain, policier enfin payé, armes plus prêtées. Simulation d'environ un million de parties : objectifs tenus ; première voiture en 5 parties, la dernière vers 220 à 240 pour un joueur moyen. Essais de l'argent verts, réseau compris. **Pas vérifié** : gains réels, nouveaux écrans. **Trouvé** : le profil du créateur contient de l'argent d'essai ; `T08a.Tables` et `T08a.DeplacementsReseau` sont rouges depuis `6021a5a92`.
 - **27/12, 19 h (Claude) — TRAVAIL DE CODEX RÉUNI DANS HOTPOINT** (fiches `T59-conduite-trafic.md` et `PRODUCTION-AAA/04_lieux-securites-butin.md`, section m) : P1 à P5 (marche arrière en glisse, trafic devant une sirène, Doppler) et supérette « Marché Soleil » (enseigne, porte coulissante à crocheter ou à forcer, contact, caméra, coffret) dans la ville actuelle. Les trois copies de travail sont retirées, leurs branches gardées ; ce qui n'existait que là : `D:\Hot Point\HorsProjet\quarantaine_2712\LISTE.md`. **Attend** : note sur 20 du braquage de la supérette.
 - **27/12, 15 h (Claude) — BOULEVARD, BANQUE, GESTES ET VITESSE** (fiches `TG6-boulevard-banque-vitesse.md`, `T38-melee-non-letal.md`) : avenues enfin tracées (piste cyclable, stationnement, flèches) ; banque habillée ; coup et **rechargement, invisibles jusqu'ici, enfin vus** ; tenues grises réparées ; colline sous la pluie 54 → 72 images par seconde. 44 essais verts. **Reprendre** : ligne 3 de `REPRISE-2612.md` (T39 mods d'armes, puis T40, T41…). **Bilan demandé par le créateur (15 h 30)** : la porte du bureau du directeur, posée le jour même, bouchait le braquage ; réparée, contrôle écrit (`Tools/commerces/verifier_passages.py`). Traînées de la route corrigées avec son accord. Attend le créateur : notes, modèles 3D de mêlée.
 - **26/12, 23 h 25 (Claude) — HERBE EN VOLUME ET MÊLÉE ; PC ÉTEINT À LA DEMANDE DU CRÉATEUR.** Herbe allumée (fiche `TG5-herbe.md`, 74 images par seconde à la marina). T38 construit (fiche `T38-melee-non-letal.md`) : A frappe, W taser ou spray, essais réseau verts, jamais regardé en jeu. **Reprendre** : essai rouge `T14.Catalogue` (seuil périmé), puis regarder T38 en jeu, puis formes du boulevard, objets de valeur, T39 à T56. Attend le créateur : traînées de la route, notes.

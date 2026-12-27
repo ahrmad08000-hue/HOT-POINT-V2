@@ -111,7 +111,10 @@ void UHotPointProfilPartie::SurFeuilles(const TArray<FHotPointXpPartie>& Feuille
 		const FHotPointLigneBilan* L = B.Lignes.FindByPredicate([J](const FHotPointLigneBilan& X) { return X.Joueur == J; });
 		int32 Dollars = L ? FMath::Max(L->DollarsGagnes, L->Dollars) : 0;
 		// T15 : les travaux avancent ; ce qui est gardé pour la planque n'est pas payé, le receleur attitré ajoute sa part
-		if (UHotPointPlanque* Planque = UHotPointPlanque::De(J)) { Dollars = Planque->ServeurFinDePartie(F, Dollars, F.Camp == EHotPointEquipe::Bandit && Dollars > 0); }
+		const bool bSorti = F.Camp == EHotPointEquipe::Bandit && Dollars > 0;
+		if (UHotPointPlanque* Planque = UHotPointPlanque::De(J)) { Dollars = Planque->ServeurFinDePartie(F, Dollars, bSorti); }
+		// T102 à T107 : la facture de la partie : solde du policier, gros lots, voiture, équipement, logement
+		Dollars = Salon->ServeurFacturer(F.Camp == EHotPointEquipe::Police, Dollars, F, L, bSorti || UHotPointPlanque::VraiePartie(F));
 		Salon->ServeurEcrireFinDePartie(F.Camp == EHotPointEquipe::Police, F.XpTotale, Dollars);
 		// T12 : la carrière après l'XP (le niveau a pu monter), puis tout est enregistré
 		if (UHotPointCarriere* Carriere = L ? UHotPointCarriere::De(J) : nullptr)

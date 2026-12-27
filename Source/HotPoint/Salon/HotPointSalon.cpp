@@ -219,7 +219,10 @@ void UHotPointSalon::Repondre(bool bReussi, const FString& Texte, FString* Raiso
 	}
 }
 
-int32 UHotPointSalon::PrixPour(const FHotPointArticle& Article) const { return HotPointCompetences::Prix(GetOwner(), Article.Prix); }
+int32 UHotPointSalon::PrixPour(const FHotPointArticle& Article) const
+{
+	return HotPointCompetences::Prix(GetOwner(), Article.Categorie == EHotPointCategorieArticle::Voiture ? HotPointEconomie::PrixVoiture(Article.Prix) : Article.Prix);
+}
 
 // ---- Demandes ----
 
@@ -265,7 +268,7 @@ void UHotPointSalon::RpcLancer_Implementation() { if (!RefuserDemande()) { Serve
 
 // ---- Serveur ----
 
-bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison)
+bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison, bool bExpress)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
 	{
@@ -302,7 +305,8 @@ bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison)
 	// la police n'a pas d'argent sale : elle paie tout en argent propre (TL1 L1)
 	const bool bSale = A->bSale && !bPolice;
 	int32& Bourse = bSale ? ArgentSale : ArgentPropre;
-	const int32 Prix = PrixPour(*A);
+	const bool bVoiture = A->Categorie == EHotPointCategorieArticle::Voiture;
+	const int32 Prix = Facturer(*A, bExpress);
 	if (Bourse < Prix)
 	{
 		Repondre(false, FString::Printf(TEXT("pas assez d'argent %s (%d $ requis)"), bSale ? TEXT("sale") : TEXT("propre"), Prix), Raison);
@@ -310,7 +314,13 @@ bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison)
 	}
 	Bourse -= Prix;
 	Ajouter(Article, 1);
-	Repondre(true, FString::Printf(TEXT("acheté : %s"), *A->NomAffiche), Raison);
+	int32 Attente = 0;
+	if (FHotPointStock* S = bVoiture && !bExpress ? Reserve.FindByPredicate([Article](const FHotPointStock& X) { return X.Article == Article; }) : nullptr)
+	{
+		Attente = FMath::Clamp(FMath::RoundToInt(HotPointEconomie::Regle(TEXT("livraison_parties"), 1.f)), 0, 255);
+		S->Attente = static_cast<uint8>(Attente);
+	}
+	Repondre(true, Attente > 0 ? FString::Printf(TEXT("commandée : %s, livrée après ta prochaine partie"), *A->NomAffiche) : FString::Printf(TEXT("acheté : %s"), *A->NomAffiche), Raison);
 	ServeurSauver();
 	return true;
 }
@@ -352,6 +362,11 @@ bool UHotPointSalon::Verifier(const FHotPointChoixSalon& NouveauChoix, FString& 
 		if (EstAbimee(Nom))
 		{
 			Motif = FString::Printf(TEXT("%s : à remettre en état"), *A->NomAffiche);
+			return false;
+		}
+		if (const FHotPointStock* S = EnReserve(Nom); S && S->Attente > 0)
+		{
+			Motif = FString::Printf(TEXT("%s : pas encore livrée"), *A->NomAffiche);
 			return false;
 		}
 		return true;
@@ -453,7 +468,7 @@ bool UHotPointSalon::ServeurRemettreEnEtat(FName Article, FString* Raison)
 		Repondre(false, TEXT("rien à remettre en état"), Raison);
 		return false;
 	}
-	const int32 Cout = FMath::RoundToInt(A->Prix * HotPointBoutique::Reglage(TEXT("remise_etat_pct"), 10.f) * 0.01f);
+	const int32 Cout = PrixReparation(Article);
 	if (ArgentPropre < Cout)
 	{
 		Repondre(false, FString::Printf(TEXT("remise en état : %d $ d'argent propre requis"), Cout), Raison);
@@ -464,7 +479,8 @@ bool UHotPointSalon::ServeurRemettreEnEtat(FName Article, FString* Raison)
 	{
 		if (S.Article == Article)
 		{
-			S.bAbimee = false;
+			S.bAbimee = S.bCouverte = false;
+			S.Etat = EHotPointEtatGarage::Bonne;
 		}
 	}
 	Repondre(true, FString::Printf(TEXT("remise en état : %s (%d $)"), *A->NomAffiche, Cout), Raison);
@@ -745,22 +761,35 @@ void UHotPointSalon::ServeurRendre(const TArray<FHotPointStock>& Rendus)
 	ServeurSauver();
 }
 
-void UHotPointSalon::ServeurVoitureAbimee()
+void UHotPointSalon::ServeurVoitureAbimee(EHotPointEtatGarage Etat)
 {
 	const FHotPointArticle* A = HotPointBoutique::Trouver(ArticleVoitureDePartie);
-	// TL3 : un policier ne perd jamais rien (GD §7.3) : sa voiture cassée est remplacée par le service
-	if (!GetOwner() || !GetOwner()->HasAuthority() || !A || A->bKit || EstPolicier())
+	if (!GetOwner() || !GetOwner()->HasAuthority() || !A || A->bKit || bVoitureFigee || Etat == EHotPointEtatGarage::Bonne)
 	{
 		return;
 	}
+	// TL3 : un policier ne perd jamais rien (GD §7.3) : sa voiture reste à lui, la réparation est retenue sur sa solde (T107)
+	if (EstPolicier())
+	{
+		EtatService = FMath::Max(EtatService, Etat);
+		return;
+	}
+	if (HotPointEconomie::EstDebutant(GetNiveau(false)))
+	{
+		return;
+	}
+	bool bChange = false;
 	for (FHotPointStock& S : Reserve)
 	{
-		if (S.Article == A->Nom)
+		if (S.Article == A->Nom && S.Etat < Etat)
 		{
+			S.bCouverte = S.bAbimee ? S.bCouverte : S.bAssuree;
 			S.bAbimee = true;
+			S.Etat = Etat; // le plus grave seulement : on ne paie pas deux fois la même partie
+			bChange = true;
 		}
 	}
-	ServeurSauver();
+	if (bChange) { ServeurSauver(); }
 }
 
 void UHotPointSalon::ServeurFinDePartie()
@@ -768,7 +797,7 @@ void UHotPointSalon::ServeurFinDePartie()
 	const AHotPointVoiture* Voiture = VoitureDePartie.Get();
 	if (Voiture && Voiture->EstMoteurCasse())
 	{
-		ServeurVoitureAbimee();
+		ServeurVoitureAbimee(EHotPointEtatGarage::Detruite);
 	}
 }
 
@@ -887,6 +916,11 @@ void UHotPointSalon::PrepareForSave_Implementation()
 
 void UHotPointSalon::Load_Implementation()
 {
+	// un article retiré de la boutique (le fusil prêté, T105) sort des équipements gardés : sinon il refuserait tout le départ
+	for (FHotPointChoixSalon* C : { &Choix, &ChoixAutreCamp, &DernierDepart })
+	{
+		if (!C->Arme.IsNone() && !HotPointBoutique::Trouver(C->Arme)) { C->Arme = NAME_None; }
+	}
 	bProfilLu = true;
 }
 
@@ -1294,7 +1328,7 @@ void UHotPointSalons::SurVoitureSaisie(AActor* Voiture, AActor* Conducteur)
 		if (Salon && bLesSiens && Salon->GetVoitureDePartie() && Salon->GetVoitureDePartie() == Voiture)
 		{
 			// saisie : elle revient au garage, à remettre en état (TL1 L7) ; la voiture de départ n'a rien à payer
-			Salon->ServeurVoitureAbimee();
+			Salon->ServeurVoitureAbimee(EHotPointEtatGarage::Saisie);
 		}
 	}
 }
@@ -1473,10 +1507,9 @@ void UHotPointSalons::Tick(float DeltaTime)
 		if (Salon && Monde->GetMapName().EndsWith(TEXT("L_VilleNeuve")))
 		{
 			PreparerDepart(Etat, Salon);
-			if (Salon->GetVoitureDePartie() && Salon->GetVoitureDePartie()->EstMoteurCasse()
-				&& !Salon->EstAbimee(Salon->ArticleVoitureDePartie))
+			if (Salon->GetVoitureDePartie() && Salon->GetVoitureDePartie()->EstMoteurCasse())
 			{
-				Salon->ServeurVoitureAbimee();
+				Salon->ServeurVoitureAbimee(EHotPointEtatGarage::Detruite); // sans effet si c'est déjà noté
 			}
 		}
 		if (Salon && Salon->EstRetourADonner())

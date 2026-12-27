@@ -5,6 +5,7 @@
 
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Economie/HotPointEconomie.h"
 #include "GameFramework/PlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Partie/HotPointCompteurPartie.h"
@@ -60,7 +61,11 @@ bool FHotPointTR1ProfilFin::RunTest(const FString&)
 	TestTrue(TEXT("voleur : jamais redescendu sous son niveau"), SV->GetNiveau(false) >= 3);
 	TestEqual(TEXT("voleur : niveau = celui de son XP"), SV->GetNiveau(false), FMath::Max(3, HotPointProgression::Niveau(SV->GetXp(false))));
 	TestTrue(TEXT("policier : de l'XP aussi (temps de service)"), SP->GetXp(true) >= XpPolAvant);
-	TestEqual(TEXT("policier : aucune saisie, aucun argent propre en plus"), SP->GetArgentPropre() - PropreAvant, 0);
+	const FHotPointXpPartie* FP = UHotPointProgressionPartie::Get(W.Monde)->GetFeuille(Flic);
+	const FHotPointLigneXp* TP = FP ? FP->Lignes.FindByPredicate([](const FHotPointLigneXp& X) { return X.Cle == TEXT("TEMPS"); }) : nullptr;
+	TestEqual(TEXT("policier : aucune saisie, mais la solde de ses minutes de service (T107), avec son renfort (GD §9 bis)"), SP->GetArgentPropre() - PropreAvant,
+		HotPointEconomie::Part(HotPointEconomie::Solde(TP ? TP->Nombre : 0, 0, 0), 100.f + (P->EstRenfort(Flic) ? UHotPointPartie::RenfortPct() : 0)));
+	TestTrue(TEXT("… et elle n'est pas nulle"), SP->GetArgentPropre() > PropreAvant);
 	W.Passer(5.f);
 	TestEqual(TEXT("une seule écriture par partie"), SV->GetArgentSale() - SaleAvant, 2000);
 

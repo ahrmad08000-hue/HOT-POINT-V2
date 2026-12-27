@@ -16,7 +16,7 @@
 | 2 | **Graphismes, là où tu t'es arrêté** : les « Suite » du journal du 26/12 (formes du boulevard, objets de valeur en 3D, herbe) | fiches `TG1`, `TG2`, `TG3` | Comme dans les fiches |
 | 3 | **Usages des objets** : T38, T39, T40, T41, T42, T45, T55, T56 (sauf ceux déjà faits) | `GDD-COMPLET-VAGUES.md`, `03`, `10` | Chaque objet sorti fait quelque chose |
 | 4 | **T109** : tirage des objets par le serveur ; **T110** : nom, rareté et description visibles en jeu | `21`, `15` | Voir plus bas |
-| 5 | **T108** (molettes) puis **T102 à T107** : règles d'économie | `19` | Voir `19` §10 |
+| 5 | **T108** (molettes) puis **T102 à T107** : règles d'économie | `19` | **Fait le 27/12** (`T102-economie.md`), sauf T106 (occasion) |
 | 6 | **T94 à T100** : lieux de police | `17`, `18` | Voir `18` |
 | 7 | Le reste du GDD : couche 2 puis couche 3 | `16`, `GDD-COMPLET-VAGUES.md` | Comme dans les fiches |
 

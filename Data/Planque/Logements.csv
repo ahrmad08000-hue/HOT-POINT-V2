@@ -1,6 +1,6 @@
-Name,ordre,nom,fortune_min,prix_propre,installations,phrase
-LOFT,1,Loft,0,0,3,Ton point de départ
-PENTHOUSE,2,Penthouse,5000,3000,5,La ville à tes pieds
-VILLA,3,Villa,25000,8000,6,Un jardin et de la place
-MANOIR,4,Manoir,80000,20000,7,Tout le monde sait à qui il est
-DOMAINE,5,Domaine,200000,45000,99,Il n'y a rien au-dessus
+Name,ordre,nom,fortune_min,prix_propre,installations,phrase,charges
+LOFT,1,Loft,0,0,3,Ton point de départ,0
+PENTHOUSE,2,Penthouse,5000,3000,5,La ville à tes pieds,20
+VILLA,3,Villa,25000,8000,6,Un jardin et de la place,40
+MANOIR,4,Manoir,80000,20000,7,Tout le monde sait à qui il est,70
+DOMAINE,5,Domaine,200000,45000,99,Il n'y a rien au-dessus,100

@@ -67,7 +67,7 @@ bool FHotPointT15Planque::RunTest(const FString&)
 	P->ServeurFinDePartie(Feuille(true, 40), 0, false);
 	TestEqual(TEXT("une partie de policier n'avance pas la planque"), P->Chantier(TEXT("BLANCHIMENT")), 1);
 	P->ServeurFinDePartie(Feuille(false, 12), 0, false);
-	TestTrue(TEXT("une vraie partie : fini"), P->Niveau(TEXT("BLANCHIMENT")) == 1 && P->Chantier(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 25);
+	TestTrue(TEXT("une vraie partie : fini"), P->Niveau(TEXT("BLANCHIMENT")) == 1 && P->Chantier(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 26);
 	TestTrue(TEXT("le bilan le dit"), P->GetNouvelles().Num() > 0 && P->GetNouvelles().Last().Contains(TEXT("Travaux finis")));
 
 	// --- le niveau 2 demande un bijou ; finir tout de suite coûte la moitié
@@ -86,10 +86,10 @@ bool FHotPointT15Planque::RunTest(const FString&)
 	const int32 Garde = P->ServeurAvantDepot(Sac);
 	TestTrue(FString::Printf(TEXT("un bijou gardé (%d $ sur %d $)"), Garde, Avant), Garde == 200 && P->Objets(TEXT("BIJOUX")) == 1 && Sac->GetContenu().Combien(TEXT("BIJOUX")) == 1 && Sac->GetContenu().Combien(TEXT("LINGOT")) == 1);
 	TestEqual(TEXT("rien n'est créé ni perdu"), Sac->GetValeurButin() + Garde, Avant);
-	TestEqual(TEXT("son camp compte 900 $, sa poche en reçoit 700"), P->ServeurFinDePartie(Feuille(false, 20), 900, true), 700);
+	TestEqual(TEXT("son camp compte 900 $ ; un bijou gardé (200), les 700 $ d'objets payés à moitié"), P->ServeurFinDePartie(Feuille(false, 20), 900, true), 350);
 	TestTrue(TEXT("travaux du niveau 2"), P->ServeurConstruire(TEXT("BLANCHIMENT")) && P->Objets(TEXT("BIJOUX")) == 0 && P->Chantier(TEXT("BLANCHIMENT")) == 2 && P->GetProjet().IsNone());
 	const int32 Sale = S->GetArgentSale();
-	TestTrue(TEXT("finir tout de suite : la moitié du prix"), P->PrixFinir(TEXT("BLANCHIMENT")) == 1150 && P->ServeurFinir(TEXT("BLANCHIMENT")) && S->GetArgentSale() == Sale - 1150 && P->FraisPct() == 20);
+	TestTrue(TEXT("finir tout de suite : la moitié du prix"), P->PrixFinir(TEXT("BLANCHIMENT")) == 1150 && P->ServeurFinir(TEXT("BLANCHIMENT")) && S->GetArgentSale() == Sale - 1150 && P->FraisPct() == 23);
 	TestFalse(TEXT("rien à finir deux fois"), P->ServeurFinir(TEXT("BLANCHIMENT")));
 
 	// --- deux travaux à la fois ; la place du loft ; déménager
@@ -110,22 +110,22 @@ bool FHotPointT15Planque::RunTest(const FString&)
 	// --- le receleur attitré paie mieux les objets, pas les billets
 	P->ServeurDebutPartie();
 	P->ServeurAvantDepot(Sac); // un bijou 200, un lingot 500
-	TestEqual(TEXT("1 700 $ dont 700 d'objets : +5 % de 700"), P->ServeurFinDePartie(Feuille(false, 20), 1700, true), 1735);
+	TestEqual(TEXT("1 700 $ dont 700 d'objets, payés 60 %"), P->ServeurFinDePartie(Feuille(false, 20), 1700, true), 1420);
 
 	// --- vendre un objet gardé
 	P->ServeurDonnerButin(TEXT("LINGOT"), 1);
 	const int32 AvantVente = S->GetArgentSale();
-	TestTrue(TEXT("lingot revendu 400 $"), P->ServeurVendre(TEXT("LINGOT")) && S->GetArgentSale() == AvantVente + 400 && P->Objets(TEXT("LINGOT")) == 0);
+	TestTrue(TEXT("lingot revendu 200 $"), P->ServeurVendre(TEXT("LINGOT")) && S->GetArgentSale() == AvantVente + 200 && P->Objets(TEXT("LINGOT")) == 0);
 	TestFalse(TEXT("pas deux fois"), P->ServeurVendre(TEXT("LINGOT")));
 
 	// --- la sauvegarde, puis « Partir et revenir » : la planque reste, mais dort
 	S->ServeurSauver();
 	S->ServeurCharger();
-	TestTrue(TEXT("relu"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->Logement().Nom == TEXT("PENTHOUSE") && P->FraisPct() == 20);
+	TestTrue(TEXT("relu"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->Logement().Nom == TEXT("PENTHOUSE") && P->FraisPct() == 23);
 	S->ServeurRepartirVoleur();
 	TestTrue(TEXT("niveau 1 : tout dort"), P->Niveau(TEXT("BLANCHIMENT")) == 2 && P->NiveauActif(TEXT("BLANCHIMENT")) == 0 && P->FraisPct() == 30);
 	S->ServeurDefinirNiveau(false, 3);
-	TestEqual(TEXT("niveau 3 : le premier niveau se réveille"), P->FraisPct(), 25);
+	TestEqual(TEXT("niveau 3 : le premier niveau se réveille"), P->FraisPct(), 26);
 
 	// --- la police : son commissariat, en argent propre ; rien de la planque
 	V->ServeurDefinirEquipe(EHotPointEquipe::Police);

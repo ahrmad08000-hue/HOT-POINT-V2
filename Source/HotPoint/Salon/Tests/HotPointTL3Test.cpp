@@ -127,14 +127,14 @@ bool FHotPointTL3Equipement::RunTest(const FString&)
 	UGameplayStatics::DeleteGameInSlot(S->CaseSauvegarde(), 0);
 	S->ServeurProfilNeuf();
 	FString Raison;
-	const FName Pret(TEXT("ARME_FUSIL_PRET")), Pansement(TEXT("SOIN_PANSEMENT")), Pince(TEXT("OUTIL_PIED_DE_BICHE"));
-	TestTrue(TEXT("un nouveau joueur part avec le fusil prêté"), S->GetChoix().Arme == Pret);
-	TestTrue(TEXT("poser l'arme"), S->ServeurEquiper(Pret, -1, &Raison) && S->GetChoix().Arme.IsNone());
-	TestTrue(TEXT("la reprendre"), S->ServeurEquiper(Pret, 1, &Raison) && S->GetChoix().Arme == Pret);
+	const FName Pret(TEXT("ARME_MITRAILLETTE_V")), Pansement(TEXT("SOIN_PANSEMENT")), Pince(TEXT("OUTIL_PIED_DE_BICHE"));
+	TestTrue(TEXT("un nouveau joueur part avec le pistolet du kit, rien d'autre n'est offert (T102)"), S->GetChoix().Arme.IsNone() && !HotPointBoutique::Trouver(TEXT("ARME_FUSIL_PRET")));
 	TestFalse(TEXT("prendre un soin qu'on n'a pas : refusé"), S->ServeurEquiper(Pansement, 1, &Raison));
 
 	S->ServeurDefinirNiveau(false, 12);
 	S->ServeurDonnerArgent(20000, 20000);
+	TestTrue(TEXT("acheter une arme, la prendre"), S->ServeurAcheter(Pret, &Raison) && S->ServeurEquiper(Pret, 1, &Raison) && S->GetChoix().Arme == Pret);
+	TestTrue(TEXT("la poser"), S->ServeurEquiper(Pret, -1, &Raison) && S->GetChoix().Arme.IsNone());
 	for (int32 I = 0; I < 12; ++I) { S->ServeurAcheter(Pince, &Raison); }
 	for (int32 I = 0; I < 2; ++I) { S->ServeurAcheter(Pansement, &Raison); }
 	int32 Places = 0;

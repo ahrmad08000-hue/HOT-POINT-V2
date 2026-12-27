@@ -200,7 +200,7 @@ bool FHotPointT23Commande::RunTest(const FString&)
 		const int32 Avant = B.Sac()->GetContenu().Combien(TEXT("AUTOINJECTEUR"));
 		B.P->ServeurNoterVol(TEXT("AUTOINJECTEUR"), 1, TEXT("PHARMACIE"));
 		B.Extraire(0);
-		TestEqual(TEXT("un volé, les autres achetés : un seul payé (20 $ × 1,5)"), Extrait(B), 30);
+		TestEqual(TEXT("un volé, les autres achetés : un seul payé (40 $, son prix depuis T101, × 1,5)"), Extrait(B), 60);
 		TestEqual(TEXT("un seul quitte le sac"), B.Sac()->GetContenu().Combien(TEXT("AUTOINJECTEUR")), Avant - 1);
 	}
 	{

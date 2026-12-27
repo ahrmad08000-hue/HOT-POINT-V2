@@ -101,6 +101,9 @@ struct FHotPointBilanLobby
 	/** T15 : sa planque : objets gardés, travaux finis… */
 	UPROPERTY()
 	TArray<FString> Nouvelles;
+	/** T102 : d'où vient l'argent, et ce que la partie a coûté */
+	UPROPERTY()
+	TArray<FHotPointLigneFacture> Facture;
 };
 
 UCLASS()
@@ -137,6 +140,9 @@ enum class EHotPointDemandeLobby : uint8
 	Equiper,        // Article, Nombre : +1 ou -1
 	PocheSure,      // Article (vide : rien)
 	RemettreEnEtat, // Article
+	AcheterExpress, // Article (une voiture, livrée tout de suite)
+	Revendre,       // Article
+	Assurer,        // Article, Nombre : 0 ou 1
 	RetourLobby     // en ville, quand sa partie est finie
 };
 
@@ -230,6 +236,8 @@ public:
 	static bool ArmeTenable(FName Objet);
 	/** T11 : les armes du camp sont prêtées pour un essai (HotPoint.Lobby.ArmesOuvertes, serveur) : choisies sans achat, jamais perdues ni gardées */
 	static bool EstPretee(const FHotPointArticle& Article);
+	/** Essais automatiques seulement : ouvre (ou ferme) le canal de ce joueur dans un monde sans lobby */
+	void EssaiCanal(APlayerState* Qui, bool bOuvrir);
 
 private:
 	void Suivre();

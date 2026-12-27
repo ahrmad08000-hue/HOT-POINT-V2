@@ -162,7 +162,7 @@ void PlanqueLogement(UHotPointPlanque& Pl) const
 		Panneau(X, CarY, L, 230.f, bIci ? Or : Trait, 10.f, bIci ? FLinearColor(0.05f, 0.045f, 0.02f, 0.95f) : FondCase, bIci ? 2.5f : 1.5f);
 		Texte(Haut(Q.NomAffiche), X + L * 0.5f, CarY + 40.f, 34.f, bIci ? Or : (bPasse ? Doux : Blanc), Titre, 0.5f, L - 30.f);
 		Paragraphe(Q.Phrase, X + 20.f, CarY + 82.f, 21.f, Doux, L - 40.f, 2);
-		Texte(Q.Installations > 20 ? FString(TEXT("Toutes les installations")) : FString::Printf(TEXT("%d installations"), Q.Installations), X + 20.f, CarY + 154.f, 22.f, Blanc, Gras, 0.f, L - 40.f);
+		Texte((Q.Installations > 20 ? FString(TEXT("Toutes")) : FString::Printf(TEXT("%d installations"), Q.Installations)) + (Q.Charges > 0 ? TEXT(" · ") + Dollars(Q.Charges) + TEXT(" par partie") : FString()), X + 20.f, CarY + 154.f, 22.f, Blanc, Gras, 0.f, L - 40.f);
 		Texte(bIci ? FString(TEXT("Tu habites ici")) : (bPasse ? FString() : TEXT("Fortune ") + Dollars(Q.FortuneMin)), X + 20.f, CarY + 196.f, 22.f, bIci ? Or : (Fortune >= Q.FortuneMin ? Vert : Faible), Gras, 0.f, L - 40.f);
 	}
 	// --- déménager

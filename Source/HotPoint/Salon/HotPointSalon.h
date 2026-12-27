@@ -14,12 +14,15 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Economie/HotPointEconomie.h"
 #include "NarrativeSavableComponent.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "HotPointSalon.generated.h"
 
 class AHotPointVoiture;
 struct FHotPointArticle;
+struct FHotPointXpPartie;
+struct FHotPointLigneBilan;
 class APlayerController;
 
 /** Une ligne de la réserve : un article de Data/Boutique.csv et sa quantité */
@@ -37,6 +40,20 @@ struct FHotPointStock
 	/** Une voiture détruite ou saisie : à remettre en état avant de la reprendre (TL1 L7) */
 	UPROPERTY(SaveGame)
 	bool bAbimee = false;
+
+	/** T104 : pourquoi elle est arrêtée (abîmée, à la fourrière, moteur cassé) : le prix de la remise en état en dépend */
+	UPROPERTY(SaveGame)
+	EHotPointEtatGarage Etat = EHotPointEtatGarage::Bonne;
+
+	/** T104 : le joueur l'assure (choisi au garage) ; couverte : elle l'était quand c'est arrivé */
+	UPROPERTY(SaveGame)
+	bool bAssuree = false;
+	UPROPERTY(SaveGame)
+	bool bCouverte = false;
+
+	/** T103 : parties à jouer avant qu'elle soit livrée (0 : elle est là) */
+	UPROPERTY(SaveGame)
+	uint8 Attente = 0;
 };
 
 /** Ce que le joueur emporte dans sa prochaine partie */
@@ -124,7 +141,21 @@ public:
 	void ServeurMarquerRetourADonner() { bRetourADonner = true; }
 	bool EstRetourADonner() const { return bRetourADonner; }
 	int32 GetNbRefusRetour() const { return NbRefusRetour; }
-	bool ServeurAcheter(FName Article, FString* Raison = nullptr);
+	/** Une voiture : son prix, ses papiers, et la livraison immédiate si bExpress (T103) */
+	bool ServeurAcheter(FName Article, FString* Raison = nullptr, bool bExpress = false);
+	/** T103, T105 : revend un exemplaire de la réserve ou une voiture du garage, dans la monnaie de l'achat */
+	bool ServeurRevendre(FName Article, FString* Raison = nullptr);
+	/** T104 : assure cette voiture, ou arrête de l'assurer */
+	bool ServeurAssurer(FName Article, bool bAssurer, FString* Raison = nullptr);
+	/** T103 : une partie de plus de jouée : les voitures commandées se rapprochent */
+	void ServeurAvancerLivraisons();
+	/** T102 à T107 : la seule facture de la partie. Gain : ce que le receleur a payé (voleur) ou ce qu'il a saisi (policier).
+	 *  Rend ce qui entre vraiment dans sa poche ; jamais négatif, jamais un sou de pris sur ses économies */
+	int32 ServeurFacturer(bool bPolice, int32 Gain, const FHotPointXpPartie& Feuille, const FHotPointLigneBilan* Ligne, bool bVraiePartie);
+	/** Essais : fait comme si cette voiture sortait en ville (sans personnage ni carte) */
+	void ServeurEssaiSortie(FName Voiture);
+	const TArray<FHotPointLigneFacture>& GetFacture() const { return Facture; }
+	int32 GetGainNet() const { return GainNet; }
 	bool ServeurChoisir(const FHotPointChoixSalon& NouveauChoix, FString* Raison = nullptr);
 	bool ServeurRemettreEnEtat(FName Article, FString* Raison = nullptr);
 	bool ServeurLancer(FString* Raison = nullptr);
@@ -139,7 +170,7 @@ public:
 	/** Fin de partie : la voiture du joueur au moteur cassé passe « abîmée » */
 	void ServeurFinDePartie();
 	/** La voiture de partie du joueur est saisie ou détruite : à remettre en état (sauf la voiture de départ) */
-	void ServeurVoitureAbimee();
+	void ServeurVoitureAbimee(EHotPointEtatGarage Etat = EHotPointEtatGarage::Detruite);
 	/** Argent et niveaux (extraction, progression ; commande d'essai HotPoint.Salon.Donner) */
 	void ServeurDonnerArgent(int32 Sale, int32 Propre);
 	void ServeurDefinirNiveau(bool bPolice, int32 Niveau, bool bSauver = true);
@@ -158,6 +189,12 @@ public:
 
 	/** Ce que cet article lui coûte (T13 : Carnet d'adresses) */
 	int32 PrixPour(const FHotPointArticle& Article) const;
+	/** T103 : ce qu'il paie vraiment : le prix, et pour une voiture les papiers et l'express */
+	int32 Facturer(const FHotPointArticle& Article, bool bExpress = false) const;
+	/** Ce qu'il en tirerait en la revendant (0 : ne se revend pas) */
+	int32 PrixRevente(FName Article) const;
+	int32 PrixReparation(FName Article) const;
+	const FHotPointStock* EnReserve(FName Article) const;
 	/** Le kit gratuit de son camp, avec ce que sa planque et ses compétences y ajoutent */
 	TMap<FName, int32> KitOffert() const;
 	/** Cases du sac prises par le kit et ce choix ; Places : combien il y en a */
@@ -233,6 +270,8 @@ private:
 	TArray<TObjectPtr<AHotPointVoiture>> ClesGarage;
 	bool PoserVoiture(APawn* Personnage, const FTransform& Place);
 	void DonnerArme(APawn* Personnage, FName Arme);
+	/** T104 : l'état de sa voiture de partie, noté quand il quitte la ville ; ensuite, ce qui lui arrive ne le regarde plus */
+	void ServeurFigerVoiture();
 
 	UPROPERTY(Replicated, SaveGame)
 	int32 NiveauVoleur = 1;
@@ -305,6 +344,12 @@ private:
 	bool bDernierDepartPolice = false;
 	/** Sorti de la réserve au départ ; puis ce qui est revenu et ce qui est perdu */
 	TArray<FHotPointStock> Emportes, RendusFin, PerdusFin;
+	TArray<FHotPointLigneFacture> Facture;
+	int32 GainNet = 0;
+	bool bGiletAbime = false;
+	bool bVoitureFigee = false;
+	/** Policier : ce qui est arrivé à sa voiture de service pendant cette partie (retenu sur sa solde, elle reste à lui) */
+	EHotPointEtatGarage EtatService = EHotPointEtatGarage::Bonne;
 	FName PocheEmportee;
 	bool bEquipementClos = false;
 	FName ArmeVoulue;

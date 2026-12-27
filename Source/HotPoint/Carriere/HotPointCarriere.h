@@ -125,6 +125,7 @@ public:
 	float GetMerite() const { return Merite; }
 	float GetMeriteEnJeu() const { return MeriteEnJeu; }
 	int64 GetDollarsExtraits() const { return DollarsExtraits; }
+	int32 GetBavuresEnJeu() const { return BavuresEnJeu; }
 	int32 GetTrahisons() const { return Trahisons; }
 	const TArray<FHotPointLigneJournal>& GetJournal() const { return Journal; }
 	const TArray<FHotPointRival>& GetRivaux() const { return Rivaux; }
@@ -292,6 +293,8 @@ private:
 	uint8 GradesPerdus = 0;
 	/** T31 : au moins une bavure dans cette partie (serveur) */
 	bool bBavureEnJeu = false;
+	/** T107 : combien, pour la retenue sur sa solde */
+	int32 BavuresEnJeu = 0;
 	double DernierTitreS = 0.0;
 	UPROPERTY(Replicated, SaveGame)
 	int64 DollarsExtraits = 0;

@@ -339,6 +339,8 @@ bool UHotPointSalon::ServeurEquiperJoueur(APawn* Personnage)
 	bApplique = true;
 	bDepartDemande = false;
 	bEquipementClos = false;
+	bVoitureFigee = bGiletAbime = false;
+	EtatService = EHotPointEtatGarage::Bonne;
 	UE_LOG(LogHotPoint, Warning, TEXT("LOBBY DEPART : %s (%s) part avec : arme %s, gilet %s +%d plaques, objets %s, poche sure %s, voiture %s ; sorti de la reserve : %s"),
 		*CaseSauvegarde(), bPolice ? TEXT("police") : TEXT("voleur"), *Choix.Arme.ToString(), *Choix.Gilet.ToString(), Choix.Plaques, *Ecrire(Choix.Objets),
 		*Choix.PocheSure.ToString(), *Choix.Voiture.ToString(), *Ecrire(Emportes));
@@ -536,6 +538,7 @@ void UHotPointSalon::ServeurRendreEquipement(APawn* Personnage)
 		return;
 	}
 	bEquipementClos = true;
+	ServeurFigerVoiture();
 	RendusFin.Reset();
 	PerdusFin.Reset();
 	const bool bPolice = EstPolicier();
@@ -567,6 +570,7 @@ void UHotPointSalon::ServeurRendreEquipement(APawn* Personnage)
 		if (const FHotPointArticle* A = ArticleDe(Armure->GetGilet(), EHotPointCategorieArticle::Gilet, bPolice))
 		{
 			Compter(RendusFin, A->Nom, 1);
+			bGiletAbime = Armure->GetArmure() < Armure->GetArmureMax();
 			Compter(RendusFin, PlaqueRenforcee, FMath::Min(Armure->GetPlaquesRenforcees(), Combien(Emportes, PlaqueRenforcee)));
 		}
 		Compter(RendusFin, PlaqueRechange, Armure->GetPlaquesRechange());
@@ -622,6 +626,7 @@ void UHotPointSalon::ServeurPerdreEquipement(APawn* Personnage)
 		return;
 	}
 	bEquipementClos = true;
+	ServeurFigerVoiture();
 	RendusFin.Reset();
 	PerdusFin = Emportes;
 	if (!EstPolicier() && !PocheEmportee.IsNone())

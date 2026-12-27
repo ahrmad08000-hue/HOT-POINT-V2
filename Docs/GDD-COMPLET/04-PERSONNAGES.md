@@ -109,7 +109,7 @@ Le salon est la **planque** du voleur. On y croise des **contacts**. Chaque cont
 | **Le Parrain / La Marraine** | Patron de la ville ; **donne la dette** (mobile La Dette) et les **grands contrats** | Contrats (« Le gros coup ») ; **prête** de l'argent propre à intérêt ; offre le titre | P9 Carrière | Rang Caïd débloqué ; la dette est **gelée** |
 | **Le Fixeur « Tuyau »** | Propose des **commandes** (objet précis, lieu précis) ✅ (`01` §9) | Commandes ×1,5 ; renseignements sur lieux ; **plan du coup** | P10 Équipement | Commande « lieu rare » + ×1,8 |
 | **Le Receleur** | Achète le butin **à la cote du jour** ✅ | Vente de butin ; achat de **trophées** ; **cote** | P8 Marché noir | Prix +15 % |
-| **Le Blanchisseur** | Transforme l'argent **sale** en **propre** ✅ (blanchiment) | Blanchiment (frais 15 % → 8 %) | P8 Marché noir | Frais 8 % |
+| **Le Blanchisseur** | Transforme l'argent **sale** en **propre** ✅ (blanchiment) | Blanchiment (frais 30 % → 15 %, `19`) | P8 Marché noir | Frais 15 % |
 | **L'Armurier** | Vend, **modifie** les armes (mods, `03` §D) | Atelier d'armes ; armes sales | P3 Atelier d'armes | Mods rares |
 | **Le Mécano** | **Répare**, peint, améliore les **voitures** (sans toucher aux PV ✅) | Garage cosmétique et utilitaire | P5 Garage | Plaques valables 20 min au lieu de 10 |
 | **Le Médecin clandestin** | Soigne **sans signalement** (✅ `MEDECIN_CLANDESTIN` dans `Signalements.csv`) | Soins hors partie ; **opération** (soin complet, sans signalement) | P4 Protection | −20 % durée de soin |
