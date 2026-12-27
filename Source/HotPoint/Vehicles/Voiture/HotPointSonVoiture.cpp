@@ -1356,9 +1356,7 @@ namespace HotPointSignalPrive
 			const int32 S = P->Sirene.load(std::memory_order_relaxed);
 			// borné comme celui du moteur : l'oreille qui saute d'un coup (réapparition, changement de caméra) donnait une vitesse énorme, un
 			// rapport négatif, et la lecture partait avant le début du son : plantage (25/12)
-			const float Voulu = P->Doppler.load(std::memory_order_relaxed);
-			const float Max = FMath::Max(R.DopplerMax, 1.f);
-			Doppler += ((FMath::IsFinite(Voulu) ? FMath::Clamp(Voulu, 1.f / Max, Max) : 1.f) - Doppler) * 0.2f;
+			Doppler += (R.BornerDoppler(P->Doppler.load(std::memory_order_relaxed)) - Doppler) * 0.2f;
 			FMemory::Memzero(Sortie, sizeof(float) * N);
 			if (bSirene)
 			{

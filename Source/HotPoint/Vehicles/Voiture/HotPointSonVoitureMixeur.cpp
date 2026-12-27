@@ -322,7 +322,7 @@ float FHotPointMixeurSonVoiture::Rendre(float* Sortie, int32 NumSamples)
 
 	// ---- état lissé : charge, effet de passage, allumage, démarrage et calage
 	Charge = Lisser(Charge, FMath::Clamp(E.Charge, 0.f, 1.f), Dt, R.LissageChargeS);
-	Doppler = Lisser(Doppler, FMath::Clamp(E.Doppler, 1.f / R.DopplerMax, R.DopplerMax), Dt, 0.08f);
+	Doppler = Lisser(Doppler, R.BornerDoppler(E.Doppler), Dt, 0.08f);
 	float Regime = FMath::Max(E.Regime, 100.f);
 	float ChargeMoteur = Charge;
 	float Toux = FMath::Clamp(E.Toux, 0.f, 1.f);

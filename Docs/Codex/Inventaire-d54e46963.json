@@ -1,0 +1,80 @@
+{
+  "association": "5.9",
+  "cartes": {
+    "District": {
+      "meme_chemin_jeu": 0,
+      "pack": 2
+    },
+    "RaceTrackComplex": {
+      "meme_chemin_jeu": 0,
+      "pack": 9
+    }
+  },
+  "classes_probables": {
+    "Environment": {
+      "Material": 1,
+      "MaterialInstanceConstant": 25,
+      "StaticMesh": 28,
+      "Texture2D": 62
+    },
+    "Maps/RaceTrackComplex": {
+      "MaterialInstanceConstant": 3,
+      "StaticMesh": 9
+    }
+  },
+  "parc": {
+    "anomalies": [],
+    "jouables": 20,
+    "roues": 80
+  },
+  "plugins": {
+    "DVKPresentation": {
+      "absents": [],
+      "differents": [
+        "DVKPresentation/Private/DVKForceFeedback.cpp"
+      ],
+      "jeu": 17,
+      "pack": 17
+    },
+    "DriftVehicleKit": {
+      "absents": [],
+      "differents": [
+        "DriftVehicleKit/Private/DVKDriftScoreComponent.cpp",
+        "DriftVehicleKit/Private/DVKVehicleComponent.cpp",
+        "DriftVehicleKit/Public/DVKDriftScoreComponent.h",
+        "DriftVehicleKit/Public/DVKTypes.h",
+        "DriftVehicleKit/Public/DVKVehicleComponent.h"
+      ],
+      "jeu": 24,
+      "pack": 24
+    }
+  },
+  "rue_temoin": {
+    "carte": "L_VilleNeuve",
+    "centres_sur_chaussee_2d": [],
+    "chaussee_m": 16,
+    "debut_m": [
+      -679,
+      680,
+      0
+    ],
+    "fin_m": [
+      -640,
+      905,
+      0
+    ],
+    "largeur_m": 26,
+    "mobilier_dans_emprise_2d": {
+      "BORNE": 6,
+      "CORBEILLE": 10,
+      "CORBEILLE_MODERNE": 4,
+      "HERBE_RUE": 9,
+      "LAMPADAIRE": 16,
+      "LAMPADAIRE_MODERNE": 4,
+      "PANNEAU_ROND": 2,
+      "PANNEAU_TRIANGLE": 2,
+      "SAC_POUBELLE": 2
+    },
+    "rue": "QUAI_PORT"
+  }
+}
