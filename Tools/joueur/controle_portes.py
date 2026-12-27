@@ -106,8 +106,11 @@ def autour(lieu, recul, z=1.4):
 COURT = "-Court" in S.get_command_line()                    # la bijouterie et les photos de l'entrepot, du snack et d'une planque
 PLAN = [(6.0, c("HotPoint.Lobby.ArmesOuvertes 0")), (0.3, c("HotPoint.Lobby.Demander camp 1")), (1.5, c("HotPoint.Lobby.Demander pret 1")), (28.0, c("HotPoint.JoueurPack.Touche W lacher"))]
 for _s in devantures.seuils():
-    if not COURT or _s[0].startswith("BIJ"):
-        PLAN += [(0.1, devant(_s)), (0.35, c("HotPoint.JoueurPack.Touche W tenir")), (1.5, passe(_s))]
+    if not COURT or _s[0].startswith(("BIJ", "SUPERETTE")):
+        PLAN += [(0.1, devant(_s))]
+        if _s[0].startswith("SUPERETTE") and _s[1] == "rue":    # 04.5 : la porte coulissante s'ouvre avec E
+            PLAN += [(0.6, c("HotPoint.JoueurPack.Touche E tenir")), (0.3, c("HotPoint.JoueurPack.Touche E lacher")), (0.3, photo)]
+        PLAN += [(0.35, c("HotPoint.JoueurPack.Touche W tenir")), (1.5, passe(_s))]
 if "-Interieurs" in S.get_command_line():                   # une photo de l'interieur, juste apres la porte de la rue
     for _s in devantures.seuils():
         if _s[1] == "rue":

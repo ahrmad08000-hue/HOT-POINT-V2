@@ -16,6 +16,8 @@
 | `TG3-rendu-aaa.md` | rendu : lumière du ciel, ombres, reflets, image finale, relief des matières | fait le 26/12 ; attend l'avis du créateur |
 | `T101-prix.md` | nouveaux prix, d'après `20-PRIX.md` | fait le 26/12 ; gains par partie jamais mesurés |
 | `TG5-herbe.md` | herbe en volume | fait le 26/12 ; attend la note |
+| `PRODUCTION-AAA/04_lieux-securites-butin.md` (m) | supérette « Marché Soleil » de Codex : porte, contact, caméra, coffret | dans le jeu le 27/12 ; attend la note du créateur |
+| `T59-conduite-trafic.md` | P1 à P5 de Codex : marche arrière, Doppler, trafic et sirène | repris le 27/12, essais verts ; reste : note de conduite |
 | `TG6-boulevard-banque-vitesse.md` | chaussée des avenues, banque habillée, vitesse de la colline | fait le 27/12 ; reste : carrefours, façades, or mal placé |
 | `T38-melee-non-letal.md` | huit objets de mêlée et non létaux | construit ; geste à la première personne à refaire, modèles 3D absents |
 | `UI1-menu-qg.md` | titre, QG, marché, garage : images, 3D, mouvement, sons | fait le 26/12 ; attend la note du créateur |

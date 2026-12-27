@@ -359,3 +359,49 @@ Total : **229 heures** (149 avant la relecture : ajout des vigiles et du fourgon
 9. **§4, principe du butin (« aucun lieu ne rapporte plus qu'un lieu plus surveillé »)** — ajouter : « Fourchettes par lieu entier : N1 50-500 $, N2 300-1 800 $, N3 2 000-9 000 $ ; bijouterie 1 200-1 800 $ (bijoux 150-300 $), villa 2 000-3 000 $, entrepôt du port 2 200-3 200 $, fourgon blindé 3 000 $ (4 sacs de 750 $), marché couvert 250-500 $, pharmacie 300-450 $, tour de bureaux 300-700 $ (L27). Un lieu ne rapporte jamais plus qu'un lieu à la fois plus surveillé et de niveau plus haut. »
 10. **§3 et §4, gardes des lieux** — ajouter : « Vigiles et gardes postés des lieux (y compris les 2 gardes armés de la banque) : hors des 7 places de force de l'ordre (socle A). »
 11. **§4, grands coups, ajout (salle des scellés, section M du socle)** — texte à coller : « Salle des scellés du commissariat (N3, niveau 25) : elle garde tout ce que la police a saisi aux voleurs arrêtés sans être délivrés (100 %, butin, argent ramassé et armes ; jamais la poche sûre). Ce que des voleurs y reprennent sort du compteur de la police et redevient du butin à extraire ; une arme reprise ne retourne pas à la réserve de son ancien propriétaire. »
+
+## (m) 04.5 supérette (Codex, 18/12/2026)
+
+### Méthode avant réalisation
+
+- Trois devantures aux poses de SUPERETTE_1 à _3. Repère de la fouille en cm, façade vers +X, 8 m en profondeur et 12 m en façade. Conserver le plan S13, les rayons et les articles de StorePropsCollection, le comptoir Vendors_And_Customers, les civils et les matières de VilleNeuve. Réutiliser les éléments fournis sans modifier les originaux. Porte vitrée, accès de service indépendant, plaque N1, contact et caméra visibles. Contrôler les passages et la hauteur sur les captures.
+- Règles de GAME_DESIGN §4, R2, R3, R7, R8, L21, L37 et T06c. Comme dans les repères déjà étudiés en (b) et TASKS/JEU-commerces.md (Payday 2, GTA Online, ROB RUN, Hitman), choisir entre vitesse et discrétion. Pas de délit pour un client ordinaire. Forcer alerte dès le début, crocheter et passer par le service évitent le contact. La caméra ne juge que les délits visibles. Le caissier remet la recette du coffre après 6 s sous la menace à 8 m, le bouton est muet 3 s après relâchement. Le butin vient une seule fois des objectifs du lieu. Une deuxième issue laisse une chance au perdant. Le bruit attire la police au magasin, sans suivre le voleur.
+- Risques à vérifier en priorité : le joueur FPS hérite directement de ACharacter et les anciens contrôles prennent AHotPointPersonnage. Adapter les entrées, garder le caissier, le sac, les horaires, le tirage et la recharge de T06a et T06c. Éviter la double alerte entre l'ancien crime Alarme et UHotPointPieges. Refuser police, distance, mur, interruption et double remise. Vérifier 600 s et les deux états d'ouverture.
+- Skills utilisés
+  - ue-networking — contrôle côté serveur et déroulé 60, deux clients, retard 100 ms et pertes 1 % sur 17778.
+  - ue-networking-replication — demandes sur le personnage possédé, état persistant répliqué et réveil à chaque changement. [Epic, appels réseau](https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine).
+  - ue-mcp — inspection dans l'éditeur 5.9 local, sauvegarde limitée aux Blueprints et acteurs de la mission. [Epic, un fichier par acteur](https://dev.epicgames.com/documentation/en-us/unreal-engine/one-file-per-actor-in-unreal-engine).
+- Références moteur 5.9 sous Engine/Source/Runtime/Engine, Classes/GameFramework/Actor.h (autorité et réveil), Classes/Components/ActorComponent.h, Classes/Components/StaticMeshComponent.h, Classes/Components/TextRenderComponent.h, Classes/Engine/World.h et Public/Net/UnrealNetwork.h. Critère de sortie : compilation, filtres de la mission et L04 verts, journaux des trois processus et captures examinées. La note reste au créateur.
+
+#### Contrôle des accès avant livraison
+
+La première partie a montré l'ancienne façade derrière le coulissant. Le contrôle par déplacement direct du joueur jusqu'au caissier ne suffit pas. Relever les triangles du bloc urbain aux trois adresses dans l'éditeur par MCP. Sur copie des seuls blocs concernés, retirer les anciennes faces du rez-de-chaussée, conserver le reste de la rue et vérifier la collision. Utiliser Geometry Script déjà chargé dans Unreal 5.9, en-têtes `Plugins/Runtime/GeometryScripting/Source/GeometryScriptingCore/Public/GeometryScript/{MeshAssetFunctions,MeshSelectionFunctions,MeshBasicEditFunctions}.h`. Comparer les faces avant et après afin d'éviter de supprimer une façade voisine. Aligner le sol sur les 14 cm de `Batiments_VilleNeuve.csv`, dégager les deux accès et exiger le franchissement réel du seuil dans le déroulé 60.
+
+### Réalisation et décisions
+
+- `BP_Superette` est placé trois fois dans `L_VilleNeuve`. Chaque instance fait apparaître côté serveur `BP_ContactPorte` et `BP_CameraFixe`, reliés aux objets existants du commerce. L'enseigne « Marché Soleil » et les vitrines encadrent la porte coulissante. Les noms de quartiers et les horaires viennent des tables. Le quatrième emplacement reste hors de la mission.
+- Les maillages de ville 02, 10 et 12 ont chacun perdu exactement quatre triangles sur copie, ceux des deux pans de façade entre le sol et 4,50 m. Les trois acteurs de blocs référencent ces copies. `Tools/commerces/unreal/ouvrir_superettes.py` contrôle les dimensions, le nombre de faces et la collision. `superette.py` pose les boutiques. Les données de hauteur et de mobilier ont été ajustées pour que la dalle recouvre le terrain et que les rayons ne passent plus par la vitrine.
+- Un passant peut ouvrir avec E sans crime aux heures d'ouverture. La nuit, la recette des boutiques fermées est au coffre. Le voleur peut contourner le contact par la sortie arrière, mais la caméra surveille aussi les délits à l'intérieur. Le coffret extérieur coupe les capteurs pendant 180 s. Masquer la caméra la coupe pendant 900 s. L'entrée forcée déclenche le contact dès l'appui, même si le voleur lâche ensuite. La police connaît le magasin, sans position continue du braqueur.
+- Au comptoir, maintenir E sur le caissier engage le braquage de caisse de 20 s. Tenir le caissier en joue pendant 6 s à moins de 8 m permet la remise du coffre s'il cède. La tolérance de visée couvre une brève interruption mais ne permet pas de payer avec l'arme baissée. Le relâchement laisse au caissier le temps d'appuyer sur son bouton muet après 3 s. Un caissier blessé peut aussi appeler. La riposte reprend le tirage du commerce. La visite ne donne qu'une alerte locale, même si plusieurs dispositifs réagissent.
+- Caisse, coffre et réserve partagent le stock de la fouille existante. Maintenir E pour crocheter, Maj + E pour forcer. Le serveur recalcule camp, partie, portée, visée, obstacle, disponibilité et durée, puis remplit le sac. Le joueur qui arrive après le premier voit le point occupé ou vide. Le stock revient après 600 s. Les raccords nécessaires hors dossier Pièges sont dans Ville/Commerces, Crime/Lieux, les deux fichiers partagés du joueur et de l'interface, les tables de butin, de mobilier et de repères et le lanceur réseau.
+
+### Reprise dans le jeu actuel (27/12)
+
+Depuis ce travail, la ville a été refaite (25/12) et la touche E est devenue commune à tous les lieux (T26b, 20/12). Consigne du créateur (27/12) : entre le travail de Codex et celui de Claude, celui de Codex passe ; le code plus récent ne s'écrase pas.
+
+| Travail de Codex | Dans le jeu |
+|---|---|
+| Enseigne « Marché Soleil », filet orange, plaque « Vigie 24 », écriteau « Sortie » | Repris, posés sur les façades actuelles des trois adresses |
+| Porte coulissante vitrée | Reprise, à la taille de la baie actuelle (1,30 m sur 2,50 m). E l'ouvre aux heures d'ouverture ; fermé, crocheter 6 s ou forcer 2 s ; de l'intérieur elle s'ouvre toujours ; elle se referme après 5 s |
+| Contact de porte | Repris : forcer le déclenche dès l'appui, même si le voleur lâche ; crocheter ou passer derrière, jamais |
+| Alerte de la caméra | Reprise : fouille, menace ou braquage filmés, police prévenue 2 s plus tard, avec la tenue si le voleur n'est pas masqué ; rien ne sonne |
+| Coffret électrique | Repris, dehors, contre le mur du fond : E tenu 6 s, contact et caméra coupés 3 min |
+| Recette de nuit au coffre ; caissier payé seulement s'il est encore visé | Repris |
+| Sortie du caissier devant la porte de service | Reprise, recalée sur la porte percée le 25/12 (−4 m) |
+| Touche E à part (`UHotPointActionMagasin`) | Non reprise : deux composants sur la même touche se gêneraient ; les mêmes gestes passent par `UHotPointMains`, jugés par le serveur |
+| Murs, sol, plafond, trois immeubles percés, positions, rayons | Non repris : faits pour l'ancienne ville ; ils restent dans la branche `agent/codex/superette` |
+| Déroulé 60 et ses sondes | Remplacés par `HotPoint.L04.Reseau.Superette` (serveur dédié, 2 clients, 100 ms, 1 % de pertes, demandes d'un client modifié) |
+
+- **Ajouté pour la ville** : la porte s'ouvre seule devant un civil ou un policier IA (ils n'appuient pas sur E) ; le rideau de fer, qui dépassait en travers du trottoir la nuit, est retiré de ces trois magasins.
+- **Skills utilisés** : `ue-networking-replication` (état de la porte et des pièges répliqué, le client ne fait que demander) ; `finishing-a-development-branch` (essais verts avant de retirer un dossier, aucun fichier unique effacé).
+- Code : `Source/HotPoint/Pieges/HotPointSuperette.*`, posé par `AHotPointCommerce::PoserActeurs`.

@@ -78,7 +78,7 @@
 
 ## 6. Comment on travaille (rappel des faits ; les règles sont dans `CLAUDE.md` et `AGENTS.md`)
 
-- **Branches** : `main` = état du 13/12. Nouveau joueur : `agent/codex/nouveau-joueur` (copie de travail `C:\Users\Ahramd\.codex\worktrees\nouveau-joueur\HOT-POINT-V2`). Branche de travail des sessions Claude Code : `agent/claude/TM3-ville-neuve` ; enregistrer avec `python -I -B Tools/enregistrer.py "message" <fichiers> --pousser`. Travail de Codex : `agent/codex/P1-P5-UE59` (plan P1 à P5 dans `TASKS/Codex-P1-P5-UE59.md` sur cette branche, non fusionné).
+- **Branches** : `main` = état du 13/12. Un seul dossier de travail depuis le 27/12 : `D:\Hot Point\HotPoint` ; les branches de Codex restent, ses copies sont retirées. Branche de travail des sessions Claude Code : `agent/claude/TM3-ville-neuve` ; enregistrer avec `python -I -B Tools/enregistrer.py "message" <fichiers> --pousser`. Travail de Codex : `agent/codex/P1-P5-UE59` (plan `TASKS/Codex-P1-P5-UE59.md`, repris le 27/12).
 - **Unreal** : un seul à la fois. Avant tout Unreal ou compilation, lire puis écrire dans la file `D:\Hot Point\HorsProjet\FILE-UNREAL.md`. Compilation éditeur fermé : `Build.bat HotPointEditor Win64 Development -Project="D:\Hot Point\HotPoint\HotPoint.uproject" -WaitMutex` (moteur `C:\Users\Ahramd\Epic Games\UE_5.9`). Écrire dans Unreal par le MCP (port 18765).
 - **Essais** : `Tools/lancer_tests.ps1 -Filtre <HotPoint.X> -Dossier <d>` ; réseau : `Tools/joueur/essai_serveur_dedie.ps1 -Deroule <perte|menottes|unevie|reanimation|tir|…> -Retard 100 -Pertes 1 -Port 17777` (réglages par essai : `Docs/Migration-5.9/tache6_essais.md`).
 - **Pièges connus de l'outillage** : `Docs/Passation/memoire-claude/hotpoint-outillage-pieges.md`.

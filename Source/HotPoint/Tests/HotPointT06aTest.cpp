@@ -110,7 +110,10 @@ bool FHotPointT06aTablesTest::RunTest(const FString& Parameters)
 			{
 				const TArray<FHotPointLigneButin> Lignes = ButinDeLObjectif(Nom, Objectif);
 				TestTrue(FString::Printf(TEXT("%s/%s : au moins une ligne de butin"), *Nom.ToString(), *Objectif.ToString()), Lignes.Num() > 0);
-				const bool bPieces = Lignes.ContainsByPredicate([](const FHotPointLigneButin& L) { return L.categorie == TEXT("PIECES") && FMath::IsNearlyEqual(L.chance_pct, 100.f) && L.quand.IsNone(); });
+				// 04.5 (Codex, 27/12) : la nuit, la recette de la supérette est au coffre : sa caisse ne paie qu'aux heures d'ouverture
+				const bool bRecetteDeJour = Nom == TEXT("SUPERETTE") && Objectif == TEXT("CAISSE")
+					&& ButinDeLObjectif(Nom, TEXT("COFFRE")).ContainsByPredicate([](const FHotPointLigneButin& L) { return L.categorie == TEXT("PIECES") && FMath::IsNearlyEqual(L.chance_pct, 100.f) && L.quand == TEXT("FERME"); });
+				const bool bPieces = Lignes.ContainsByPredicate([bRecetteDeJour](const FHotPointLigneButin& L) { return L.categorie == TEXT("PIECES") && FMath::IsNearlyEqual(L.chance_pct, 100.f) && (L.quand.IsNone() || (bRecetteDeJour && L.quand == TEXT("OUVERT"))); });
 				// lot 2b (S13, 11/11) : à la pharmacie, de l'argent à la caisse seulement et seulement ouverte (E23) : rayon et réserve sont des soins ; le stock du tabac n'est que de la marchandise (cartouches), comme le râtelier
 				// bijouterie (13/11) : vitrines et coffre paient en bijoux, montres et lingots (objets de valeur), seule la caisse a de l'argent
 				if (Objectif != TEXT("RATELIER") && Objectif != TEXT("STOCK") && Nom != TEXT("PHARMACIE") && !(Nom == TEXT("BIJOUTERIE") && Objectif != TEXT("CAISSE")))

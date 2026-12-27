@@ -98,4 +98,4 @@ Sources lues :
 
 **Pas vérifié** : la sensation (note du créateur), 14 joueurs réels, le son de la sirène à l'oreille.
 
-**La copie de travail** `D:\Hot Point\HorsProjet\AtelierPolice` : vrai `git worktree` ; ses packs sont des **liens** vers le vrai projet. Ne jamais l'effacer d'un bloc (`rmdir` de chaque lien d'abord), ne jamais y enregistrer un asset de pack. Compiler : `Saved/Claude/T0815/compiler.ps1 -Actions 4` ; essais : `essai.ps1` à côté (hors Git). Enregistrer : `git add` et `git commit` dans la copie (`Tools/enregistrer.py` refuse cette branche).
+**La copie de travail** (retirée le 27/12 ; captures et journaux dans `HorsProjet\quarantaine_2712`) `D:\Hot Point\HorsProjet\AtelierPolice` : vrai `git worktree` ; ses packs sont des **liens** vers le vrai projet. Ne jamais l'effacer d'un bloc (`rmdir` de chaque lien d'abord), ne jamais y enregistrer un asset de pack. Compiler : `Saved/Claude/T0815/compiler.ps1 -Actions 4` ; essais : `essai.ps1` à côté (hors Git). Enregistrer : `git add` et `git commit` dans la copie (`Tools/enregistrer.py` refuse cette branche).

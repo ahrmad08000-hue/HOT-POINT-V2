@@ -1313,7 +1313,10 @@ namespace HotPointT02pPlat
 			E.Verifier(V->GetController() == nullptr, TEXT("posée : personne au volant"));
 			if (E.Verifier(bLigne, TEXT("posée : la ligne DEFAUT de Data/ConduitePoursuite.csv se lit")))
 			{
-				E.Verifier(FMath::Abs(V->GetCorps()->GetMass() - L.masse_kg) < 1.f, FString::Printf(TEXT("posée : la masse du CSV (%.0f kg)"), L.masse_kg));
+				// TC3 (27/12) : chaque voiture a la masse de sa fiche ; celle du CSV pour une voiture sans fiche
+				const auto* Fiche = FHotPointProfilPoursuite::Catalogue().Find(FName(*V->GetInfoVoiture().Nom.Replace(TEXT(" "), TEXT("_"))));
+				const float MasseKg = Fiche ? Fiche->Kg : L.masse_kg;
+				E.Verifier(FMath::Abs(V->GetCorps()->GetMass() - MasseKg) < 1.f, FString::Printf(TEXT("posée : la masse de sa fiche (%.0f kg)"), MasseKg));
 				E.Verifier(V->DemiBoiteCm.Equals(FVector(L.demi_longueur_cm, L.demi_largeur_cm, L.demi_hauteur_cm), 0.1), TEXT("posée : la boîte du CSV"));
 			}
 			return true;

@@ -2,6 +2,7 @@
 
 #include "Ville/Commerces/HotPointCommerce.h"
 #include "Piste/HotPointPisteDonnees.h"
+#include "Pieges/HotPointSuperette.h"
 #include "Acces/HotPointCles.h"
 #include "Sac/HotPointSac.h"
 
@@ -145,6 +146,7 @@ void AHotPointCommerce::EndPlay(const EEndPlayReason::Type Raison)
 			}
 		}
 		if (Employe) { Employe->Destroy(); }
+		if (Boutique) { Boutique->Destroy(); }
 		if (Camera) { Camera->Destroy(); }
 		if (Enregistreur) { Enregistreur->Destroy(); }
 	}
@@ -286,7 +288,8 @@ void AHotPointCommerce::ConstruireVisuels()
 	{
 		Place = FTransform(FVector(Pose.TailleCm.X * 0.5f + 5.f, 0.f, 0.f)) * Pose.Repere;
 	}
-	Rideau = Poser(HotPointVille::Maillage(MaillageDuRole(TEXT("RIDEAU"), TEXT("/Game/CityStreets/Meshes/Architecture/Commercial01/SM_Commercial_Shutters_4m"))), FTransform(FRotator(0.f, 90.f, 0.f)) * Place, TailleDuRole(TEXT("RIDEAU"), 0.f));
+	// 04.5 : une supérette a sa porte coulissante, qui se ferme vraiment : pas de rideau
+	if (Pose.Ligne.type != TEXT("SUPERETTE") || Pose.Ligne.carte != TEXT("L_VilleNeuve")) Rideau = Poser(HotPointVille::Maillage(MaillageDuRole(TEXT("RIDEAU"), TEXT("/Game/CityStreets/Meshes/Architecture/Commercial01/SM_Commercial_Shutters_4m"))), FTransform(FRotator(0.f, 90.f, 0.f)) * Place, TailleDuRole(TEXT("RIDEAU"), 0.f));
 	// le panneau d'horaires (S1) : « OUVERT 7 h - 20 h » ou « FERMÉ — ouvre à 7 h »
 	if (!HotPointVille::Place(Pose, Reperes, Mobilier, TEXT("PANNEAU"), Place))
 	{
@@ -536,6 +539,7 @@ void AHotPointCommerce::PoserActeurs()
 			Enregistreur->Initialiser(this, Ligne.enregistreur_consulter_s, Ligne.enregistreur_casser_s, Ligne.enregistreur_memoire_s, ModeleEnr, Lieu->GetNomLieu().ToString());
 		}
 	}
+	Boutique = AHotPointSuperette::Poser(this);
 }
 
 // =====================================================================================================================
@@ -1012,7 +1016,8 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 	if (MenacePar)
 	{
 		APawn* Menaceur = HotPointActeur::Joueur(MenacePar);
-		if (Menaceur && HotPointVille::EstLibreAPied(Menaceur) && Vise(Menaceur))
+		const bool bToujoursEnJoue = Menaceur && HotPointVille::EstLibreAPied(Menaceur) && Vise(Menaceur);
+		if (bToujoursEnJoue)
 		{
 			MenaceVueS = Maintenant;
 		}
@@ -1033,7 +1038,7 @@ void AHotPointCommerce::ControlerMenace(double Maintenant)
 		// 6 s tenu : il ouvre le coffre et vide la recette dans le sac du bandit (la « clé » du QG, A9 ; voir la fiche, décision S13)
 		// T26 : un voleur craint est obéi plus vite
 		const HotPointCarriereTables::FPalierNotoriete* Connu = UHotPointCarriere::PalierDe(MenacePar);
-		if (!bCleDonnee && Maintenant - DebutMenaceS >= FMath::Max(1.f, Ligne.menace_s + (Connu ? Connu->MenaceS : 0.f)) && Employe->EstPresent())
+		if (bToujoursEnJoue && !bCleDonnee && Maintenant - DebutMenaceS >= FMath::Max(1.f, Ligne.menace_s + (Connu ? Connu->MenaceS : 0.f)) && Employe->EstPresent())
 		{
 			bCleDonnee = true;
 			HotPointVille::DiffuserCrime(this, EHotPointTypeCrime::ButinPorte, MenacePar, Employe, Employe->GetActorLocation(), TEXT("MENACE_EMPLOYE_CLE"));

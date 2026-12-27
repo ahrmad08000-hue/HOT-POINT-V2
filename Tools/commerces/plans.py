@@ -115,7 +115,7 @@ L(T, "COFFRE", "COFFRE", fx=-1, fy=1, dx=0.6, dy=-2.2, lacet=0, collision=0, not
 L(T, "RESERVE_HABIT", "HABIT_RESERVE", SP + "WarehouseAssets/SM_WarehouseShelfSingle", lacet=0, taille=1.8)
 L(T, "RESERVE", "RESERVE", fx=-1, fy=-1, dx=0.6, dy=0.9, lacet=0, collision=0, notes="objectif de la fouille : la réserve")
 L(T, "RESERVE_CARTONS", "DECOR", CARTONS, fx=-1, fy=-1, dx=1.5, dy=0.5, lacet=12, taille=0.6, nx=2, px=0.7, collision=1)
-L(T, "PORTE_SERVICE", "PORTE_SERVICE", fx=-1, fy=-1, dx=0.4, dy=0.5, lacet=180, notes="fuite du caissier")
+L(T, "PORTE_SERVICE", "PORTE_SERVICE", fx=-1, fy=-1, dx=0.4, dy=2.0, lacet=180, notes="fuite du caissier : la porte percée par devantures.py (fond = -4)")
 L(T, "ARME_GERANT", "ARME_GERANT", fx=1, fy=1, dx=-3.4, dy=-0.4, z=0.98, lacet=0, notes="étui sous la caisse, visible depuis l'entrée (O11)")
 L(T, "BOUTON_ALARME", "BOUTON_ALARME", fx=1, fy=1, dx=-2.9, dy=-1.8, z=0.8, lacet=180)
 L(T, "CAMERA", "CAMERA", SP + "MarketAssets/SM_CCTV_Camera", fx=1, fy=-1, dx=-0.4, dy=0.4, z=2.75, lacet=120, notes="voit la caisse et le magasin (O8)")

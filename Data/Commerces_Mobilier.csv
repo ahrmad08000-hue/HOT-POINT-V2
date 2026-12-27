@@ -47,7 +47,7 @@ SUPERETTE_COFFRE,SUPERETTE,COFFRE,,-1,1,0.6,-2.2,0,0,0,1,1,1,0,0,0,0,,,objectif 
 SUPERETTE_RESERVE_HABIT,SUPERETTE,HABIT_RESERVE,/Game/StorePropsCollection/StaticMeshes/WarehouseAssets/SM_WarehouseShelfSingle,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,
 SUPERETTE_RESERVE,SUPERETTE,RESERVE,,-1,-1,0.6,0.9,0,0,0,1,1,1,0,0,0,0,,,objectif de la fouille : la réserve
 SUPERETTE_RESERVE_CARTONS,SUPERETTE,DECOR,/Game/QAPoliceStation/Meshes/Props/SM_BoxA|/Game/QAPoliceStation/Meshes/Props/SM_BoxB|/Game/QAPoliceStation/Meshes/Props/SM_BoxBig|/Game/QAPoliceStation/Meshes/Props/SM_BoxBigA|/Game/QAPoliceStation/Meshes/Props/SM_BoxBigB|/Game/QAPoliceStation/Meshes/Props/SM_BoxC,-1,-1,1.5,0.5,0,12,0,2,1,1,0.7,0,0,1,,,
-SUPERETTE_PORTE_SERVICE,SUPERETTE,PORTE_SERVICE,,-1,-1,0.4,0.5,0,180,0,1,1,1,0,0,0,1,,,fuite du caissier
+SUPERETTE_PORTE_SERVICE,SUPERETTE,PORTE_SERVICE,,-1,-1,0.4,2.0,0,180,0,1,1,1,0,0,0,1,,,fuite du caissier
 SUPERETTE_ARME_GERANT,SUPERETTE,ARME_GERANT,,1,1,-3.4,-0.4,0.98,0,0,1,1,1,0,0,0,1,,,"étui sous la caisse, visible depuis l'entrée (O11)"
 SUPERETTE_BOUTON_ALARME,SUPERETTE,BOUTON_ALARME,,1,1,-2.9,-1.8,0.8,180,0,1,1,1,0,0,0,1,,,
 SUPERETTE_CAMERA,SUPERETTE,CAMERA,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CCTV_Camera,1,-1,-0.4,0.4,2.75,120,0,1,1,1,0,0,0,1,,,voit la caisse et le magasin (O8)

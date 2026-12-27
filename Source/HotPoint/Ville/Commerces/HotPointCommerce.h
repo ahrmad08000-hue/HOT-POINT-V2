@@ -24,6 +24,7 @@ class AHotPointCameraVille;
 class AHotPointEnregistreur;
 class AHotPointLieu;
 class AHotPointObjectif;
+class AHotPointSuperette;
 class APawn;
 class UHotPointSonnerie;
 class UStaticMeshComponent;
@@ -69,6 +70,8 @@ public:
 	const TArray<TObjectPtr<AHotPointArticle>>& GetArticles() const { return Articles; }
 	AHotPointCameraVille* GetCamera() const { return Camera; }
 	AHotPointEnregistreur* GetEnregistreur() const { return Enregistreur; }
+	/** Serveur : la boutique d'une supérette : porte, enseigne, contact, caméra, coffret (04.5) */
+	AHotPointSuperette* GetBoutique() const { return Boutique; }
 	/** L'employé a son arme (étui plein) : armé au départ, la nuit, ou pendant la méfiance (O11) */
 	bool EstArme() const { return bArme; }
 	APawn* GetMenacePar() const { return MenacePar; }
@@ -266,6 +269,9 @@ private:
 	double VisuelsDepuisS = -1.0;
 
 	// ---- Serveur ----
+
+	UPROPERTY(Transient)
+	TObjectPtr<AHotPointSuperette> Boutique;
 
 	FRandomStream Hasard;
 	FTimerHandle MinuterieControle;
