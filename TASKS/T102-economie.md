@@ -9,7 +9,7 @@ Skills utilisés : `balance-check` (chaque prix comparé à un objectif écrit, 
 
 | Constat | Preuve | Corrigé |
 |---|---|---|
-| **De l'argent d'essai était dans le profil du créateur** : 22 100 $ sales et 12 500 $ propres au 26/12, niveau 18, pour environ 1 000 $ vraiment gagnés. Cause : les contrôles et photos automatiques (`Tools/joueur/controle.ps1`) écrivaient dans son vrai profil | journaux de profil `_AAAC` du 19 au 27/12 ; ses seuls gains relevés dans les résultats de parties : 212 et 800 $ | cause **oui** (§8) ; **son profil : à lui de dire s'il repart à zéro** |
+| **De l'argent d'essai était dans le profil du créateur** : 22 100 $ sales et 12 500 $ propres au 26/12, niveau 18, pour environ 1 000 $ vraiment gagnés. Cause : les contrôles et photos automatiques (`Tools/joueur/controle.ps1`) écrivaient dans son vrai profil | journaux de profil `_AAAC` du 19 au 27/12 ; ses seuls gains relevés dans les résultats de parties : 212 et 800 $ | **oui** : cause corrigée, profil remis à zéro (§8) |
 | **Toutes les armes étaient prêtées** par `Tools/Jouer.bat` | `HotPoint.Lobby.ArmesOuvertes 1` | oui |
 | **Un fusil d'assaut gratuit** pour chaque nouveau joueur, le même que celui à 750 $ du niveau 10 | `ARME_FUSIL_PRET` | oui, retiré |
 | **Posséder ne coûtait rien** : ni papiers, ni entretien ; 10 % du prix si cassée | `Salon.csv` | oui |
@@ -113,4 +113,4 @@ Parties jouées avant l'achat, joueur du milieu.
 - **Le 27/12 à 19 h 43, mes photos des écrans ont réécrit son profil** (niveau 18, 21 559 $ propres, voitures Riff et Tremolo, fusil d'assaut) avec un profil d'essai. La même chose était déjà arrivée les 20 et 26/12 ; ce profil venait donc déjà presque entièrement d'un essai. La version d'avant 19 h 43 n'existe plus.
 - **Cause corrigée** : un lancement avec `-ProfilPersonnage=essai…` écrit maintenant dans un profil à part (`HotPointSalon_Essai_…`, `UHotPointSalon::CaseSauvegarde`).
 - **Copies gardées** dans `D:\Hot Point\HorsProjet\profil_2712\` : `copie_du_26-12_13h17.sav` (avant l'essai du 26/12 à 15 h 29, avec ses gains réels) et `apres_photos_T102_27-12_19h44.sav`.
-- **À décider par lui** : repartir d'un profil neuf (conseillé, c'est le seul moyen de juger la difficulté) ou reprendre la copie du 26/12.
+- **Décidé par lui le 27/12 : repartir à zéro.** Sa sauvegarde est déplacée dans le même dossier (`avant_remise_a_zero_27-12.sav`) ; le jeu en crée une neuve au prochain lancement (niveau 1, 500 $ propres). Son personnage (tenue, visage) est gardé.

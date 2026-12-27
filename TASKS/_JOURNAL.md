@@ -11,7 +11,7 @@
 
 ## Attendu du créateur
 
-- **Économie** : repartir d'un profil neuf ou garder l'argent d'essai ? Puis une dizaine de vraies parties, pour mesurer les gains.
+- **Économie** : une dizaine de vraies parties avec son profil neuf (remis à zéro à sa demande le 27/12), puis `python -I -B Tools/economie/simuler.py --mesure` pour régler les gains.
 - **Notes sur 20** : boulevard, banque, herbe, lumière, menus, Porte 1.
 - **Modèles 3D** : batte, matraque, machette, hache, poing américain, taser, spray, bâton électrique ; bruit du taser.
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
