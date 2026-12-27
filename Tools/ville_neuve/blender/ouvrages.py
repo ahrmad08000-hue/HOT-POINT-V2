@@ -8,6 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import commun as C  # noqa: E402  (ajoute Tools/ville_neuve au chemin)
 import numpy as np  # noqa: E402
 
 import formes as F  # noqa: E402
@@ -308,6 +309,9 @@ def marquages(plan, m):
             for cote in (1, -1):
                 tirets += [cote * (demi + k * ty.largeur_voie) for k in range(1, ty.voies)]
                 continues.append(cote * (demi + ty.voies * ty.largeur_voie))
+        if ty.nom in PROFIL_TYPES and t.niveau == "SOL":
+            nb += profil_avenue(plan, pose, t, zones)
+            continue
         largeur_rive = LARGEUR_RIVE_AUTOROUTE_M if ty.nom == "AUTOROUTE" else LARGEUR_TRAIT_M
         for d, en_tirets in [(d, False) for d in continues] + [(d, True) for d in tirets]:
             ligne = P.decaler(t.points, d)
@@ -333,6 +337,128 @@ def marquages(plan, m):
                                "VN_Peinture")
                         nb += 1
     return nb + passages_pietons(plan, pose, zones)
+
+
+PROFIL_TYPES = {"AVENUE", "BOULEVARD"}
+CYCLABLE, PEINTURE = "VN_Piste_Cyclable", "VN_Peinture"
+PLACE_M = 5.8                    # une place de stationnement le long du trottoir (les voitures garées sont à 11 m de l'axe)
+
+
+def profil_avenue(plan, pose, t, zones):
+    """27/12 : la chaussée de 24 m des avenues était une plaque nue de bord à bord. Son profil, en peinture seulement (rien de solide : la
+    conduite, la circulation et la police ne changent pas), de l'axe vers le trottoir, de chaque côté :
+      0 à 0,9 m bande centrale hachurée (sans terre-plein) ; deux voies ; 8,0 à 9,7 m piste cyclable ; 9,9 à 12 m stationnement.
+    Lignes d'arrêt et flèches à l'entrée des carrefours, du côté où l'on arrive (on roule à droite)."""
+    ty, demi, nb = t.type, t.type.terre_plein / 2, 0
+    s = P.longueurs(t.points)
+    libre = [k for k in _pas(s[-1], 1.0) if not any(P.dist(F._point_a(t.points, s, k), c) < r + 1.0 for c, r in zones)]
+    if not libre:
+        return 0
+
+    def coin(k, d):
+        """Le point à la distance k le long de la route, d mètres à droite de l'axe quand on la suit (à gauche : négatif ; le repère
+        d'Unreal est à main gauche)."""
+        a, b = F._point_a(t.points, s, max(0.0, k - 0.5)), F._point_a(t.points, s, min(s[-1], k + 0.5))
+        n = P.dist(a, b) or 1.0
+        p = F._point_a(t.points, s, k)
+        q = (p[0] - (b[1] - a[1]) / n * d, p[1] + (b[0] - a[0]) / n * d)
+        return q
+
+    def zed(q, bas):
+        return t.z_au_point(q, plan.relief) + Z_MARQUAGE - bas
+
+    def pave(k0, k1, d0, d1, matiere=PEINTURE, biais=0.0, bas=0.0):
+        nonlocal nb
+        pts = [coin(k0, d0), coin(k1, d0), coin(k1 + biais, d1), coin(k0 + biais, d1)]
+        pose.dessus([(q[0], q[1], zed(q, bas)) for q in pts], matiere)
+        nb += 1
+
+    def bande(d, largeur, matiere=PEINTURE, plein=None, pas=None, bas=0.0):
+        """Une ligne à d mètres de l'axe : continue par mètre courant, ou en tirets de `plein` mètres tous les `pas` mètres."""
+        for k in libre:
+            if plein is None:
+                pave(k, min(s[-1], k + 1.0), d - largeur / 2, d + largeur / 2, matiere, bas=bas)
+            elif k % pas < 0.5 and k + plein <= s[-1] and all(k + j in permis for j in range(int(plein))):
+                pave(k, k + plein, d - largeur / 2, d + largeur / 2, matiere, bas=bas)
+
+    permis = set(libre)
+    if demi > 0:
+        for d in (-demi, demi):
+            bande(d, LARGEUR_TRAIT_M)
+    else:
+        for d in (-0.9, 0.9):
+            bande(d, LARGEUR_TRAIT_M)
+        for k in libre:
+            if k % 4 < 0.5 and k + 2 in permis:
+                pave(k, k + 0.45, -0.82, 0.82, biais=1.4)
+    for cote in (1, -1):
+        bande(cote * (demi + 4.4), LARGEUR_TRAIT_M, plein=F.TIRET_M, pas=F.PAS_TIRET_M)
+        bande(cote * (demi + 8.0), 0.25)
+        bande(cote * (demi + 8.92), 1.58, CYCLABLE, bas=0.012)
+        bande(cote * (demi + 9.8), 0.12)
+        for k in libre:
+            # les séparations des places, en T
+            if k % PLACE_M < 1.0 and k + 1 in permis:
+                j = k - k % PLACE_M + PLACE_M
+                if j <= s[-1]:
+                    pave(j - 0.06, j + 0.06, cote * (demi + 9.8), cote * (demi + 11.7))
+        for k in libre:
+            # un vélo stylisé tous les 40 m : deux roues et un cadre
+            if k % 40 == 20 and k + 3 in permis:
+                axe = cote * (demi + 8.9)
+                for r in (0.0, 1.3):
+                    _anneau(pose, coin, zed, k + r, axe, 0.42)
+                    nb += 1
+                pave(k + 0.2, k + 1.1, axe - 0.05, axe + 0.05, biais=0.0)
+    # les entrées de carrefour : l'arrêt derrière le passage piéton, puis une flèche par voie
+    for bout, sens in ((0, -1), (-1, 1)):
+        fin = t.points[bout]
+        c, r = min(zones, key=lambda z_: P.dist(fin, z_[0]))
+        if P.dist(fin, c) > r + 1.0:
+            continue
+        arret = r + PASSAGE_RECUL_M + PASSAGE_BANDE[1] / 2 + 1.2
+        if arret + 25.0 > s[-1] / 2:
+            continue
+        en_k = (lambda d_: d_) if bout == 0 else (lambda d_: s[-1] - d_)
+        droite = sens                                         # le côté où l'on arrive : à droite dans son sens de marche
+        k0, k1 = sorted((en_k(arret), en_k(arret + 0.5)))
+        pave(k0, k1, droite * (demi + 1.0), droite * (demi + 7.9))
+        for voie, tourne in ((2.65, 1), (6.2, 0)):
+            for recul in (9.0, 24.0):
+                pointe, talon = en_k(arret + recul), en_k(arret + recul + 4.2)
+                axe, dk = droite * (demi + voie), (pointe - talon) / 4.2
+                a_, b_ = sorted((talon, talon + dk * 2.9))
+                pave(a_, b_, axe - 0.09, axe + 0.09)
+                tete = [coin(pointe, axe), coin(talon + dk * 2.8, axe - 0.42), coin(talon + dk * 2.8, axe + 0.42)]
+                pose.dessus([(q[0], q[1], zed(q, 0.0)) for q in tete], PEINTURE)
+                nb += 1
+                if tourne:
+                    # tout droit ou à gauche : une branche vers l'axe de la route
+                    vers = -droite
+                    a_, b_ = sorted((talon + dk * 1.2, talon + dk * 1.4))
+                    d0, d1 = sorted((axe, axe + vers * 0.75))
+                    pave(a_, b_, d0, d1)
+                    k = talon + dk * 1.3
+                    tete = [coin(k, axe + vers * 1.35), coin(k - 0.4, axe + vers * 0.7), coin(k + 0.4, axe + vers * 0.7)]
+                    pose.dessus([(q[0], q[1], zed(q, 0.0)) for q in tete], PEINTURE)
+                    nb += 1
+    return nb
+
+
+def _pas(fin, pas):
+    k, sortie = 0.0, []
+    while k < fin:
+        sortie.append(k)
+        k += pas
+    return sortie
+
+
+def _anneau(pose, coin, zed, k, d, rayon, cotes=12, trait=0.09):
+    """Une roue peinte au sol, centrée à k mètres le long de la route et d mètres de l'axe."""
+    for i in range(cotes):
+        a0, a1 = 2 * math.pi * i / cotes, 2 * math.pi * (i + 1) / cotes
+        pts = [coin(k + math.cos(a) * r, d + math.sin(a) * r) for a, r in ((a0, rayon), (a1, rayon), (a1, rayon - trait), (a0, rayon - trait))]
+        pose.dessus([(q[0], q[1], zed(q, 0.0)) for q in pts], "VN_Peinture")
 
 
 PASSAGE_TYPES = {"RUE", "PETITE_RUE", "AVENUE", "BOULEVARD", "QUAI_HAUT"}
@@ -402,3 +528,28 @@ def construire(plan, tranchees):
     bilan.update(voie_rapide(plan, ouv))
     bilan["traits"] = marquages(plan, marq)
     return {"VN_Ouvrages": ouv, "VN_Marquages": marq, "VN_Eclairage": lum}, bilan
+
+
+def main():
+    """Les marquages seuls (10 s), sans refaire la ville : blender.exe -b --python Tools/ville_neuve/blender/ouvrages.py -- marquages
+    Avant : BLENDER_USER_EXTENSIONS=<un dossier vide> ; scene_vide() remet Blender à zéro et, sans cela, il retire les modules des
+    extensions du créateur (27/12, Bonsai ; un démarrage normal de Blender les remet).
+    Sortie : Saved/Claude/TM3/blender/sol/VN_Marquages_*.fbx ; pose : Tools/ville_neuve/poser_marquages.py (éditeur ouvert, MCP)."""
+    C.scene_vide()
+    plan = P.Plan()
+    plan.analyser()
+    m = S.Morceau()
+    nb = marquages(plan, m)
+    coll = C.collection("Marquages")
+    os.makedirs(os.path.join(C.SORTIE, "sol"), exist_ok=True)
+    for (i, j), t in sorted(m.tuiles.items()):
+        noms = sorted(set(t["mats"]))
+        rang = {n: k for k, n in enumerate(noms)}
+        ob = C.maillage(f"VN_Marquages_{i}{j}", t["liste"], t["faces"], [rang[x] for x in t["mats"]], noms, coll, lisse=False, uv=t["uv"], couleurs=t["couleurs"])
+        C.exporter_fbx([ob], os.path.join(C.SORTIE, "sol", ob.name + ".fbx"))
+        C.note(f"{ob.name} : {len(ob.data.polygons)} faces, {noms}")
+    C.note(f"fini : {nb} traits")
+
+
+if __name__ == "__main__":
+    main()

@@ -13,7 +13,7 @@ Skills utilisés : `ue-performance` (un budget et une mesure avant/après, à fa
 ## Fait (26/12, 23 h 20) : allumée par défaut
 
 - Couleur mesurée et accordée à la pelouse. Réglage retenu : 26 m, 60 touffes par case de 6 m. Photos regardées : marina, campagne, colline sous la pluie.
-- Vitesse, 3440 × 1440, sans puis avec : marina 91 → 74, campagne 86 → 75, colline sous la pluie 55 → 54 images/s. **La colline sous la pluie était déjà sous 60 sans l'herbe : à alléger.** Le rayon ne coûte presque rien, l'herbe toute proche coûte presque tout. Mesure : `Tools/graphismes/mesurer_herbe.py`.
+- Vitesse, 3440 × 1440, sans puis avec : marina 91 → 74, campagne 86 → 75, colline sous la pluie 55 → 54 images/s. La colline sous la pluie, déjà sous 60 sans l'herbe, est réglée le 27/12 (72, fiche `TG6`). Le rayon ne coûte presque rien, l'herbe toute proche coûte presque tout. Mesure : `Tools/graphismes/mesurer_herbe.py`.
 - Pas vérifié : partie par `Jouer.bat`, conduite rapide dans l'herbe, nuit.
 
 ## Attendu du créateur

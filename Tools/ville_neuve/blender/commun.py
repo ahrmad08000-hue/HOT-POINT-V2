@@ -51,6 +51,7 @@ MATIERES = {   # tour 21 (juges des tours 16 et 19 : « une seule palette : herb
     "VN_Paves": ("#6B6258", 0.9, 0.0),
     "VN_Terre": ("#8A7356", 0.95, 0.0),
     "VN_Peinture": ("#E8E6DE", 0.6, 0.0),
+    "VN_Piste_Cyclable": ("#7A4B3A", 0.8, 0.0),
     "VN_Trottoir": ("#A9A49B", 0.9, 0.0),
     "VN_Bordure": ("#8E8B86", 0.8, 0.0),
     "VN_Dalle": ("#C9BBA3", 0.85, 0.0),

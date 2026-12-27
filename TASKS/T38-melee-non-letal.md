@@ -1,6 +1,6 @@
 # T38 — Mêlée et non létal (26/12)
 
-> `Docs/GDD-COMPLET/03` §A et C. Ligne 3 de `REPRISE-2612.md`. **Construit, essais verts ; jamais regardé en jeu ni noté.**
+> `Docs/GDD-COMPLET/03` §A et C. Ligne 3 de `REPRISE-2612.md`. **Construit, essais verts, geste regardé en jeu le 27/12 ; pas noté.**
 
 Skills utilisés : aucun nouveau (`ue-performance`, `ue-assets` pour TG5, `balance-check` pour T101).
 
@@ -17,15 +17,22 @@ Abus : enchaîner le taser → 2 cartouches, 40 s de recharge, 6 s de protection
 
 ## Preuves
 
-`Saved/Claude/T38/a` et `b` : T38.Regles, T38.Reseau (serveur dédié, 2 joueurs, 100 ms, 1 % de pertes, triches), T31, T27, T36, T60, TL1, TL3, T14 (sauf Catalogue), TG5 verts.
+`Saved/Claude/T38/a` et `b` : T38.Regles, T38.Reseau (serveur dédié, 2 joueurs, 100 ms, 1 % de pertes, triches), T31, T27, T36, T60, TL1, TL3, T14, TG5 verts.
+
+## Regardé en jeu (27/12) : trois défauts trouvés et corrigés
+
+- **Le coup ne se voyait pas.** À mains nues, l'animation du pack (ABP_Manny) repose le haut du corps après « DefaultSlot » : le geste passe maintenant par « UpperBody ». Arme en main, le schéma des bras (ABP_FP_ArmsProcedural) ignorait les gestes du corps : `AHotPointJoueurFPS::RelierGestesFPS`.
+- **Le rechargement était invisible lui aussi**, pour la même raison (mains : 1 cm de mouvement avant, 50 cm après). Le tir n'est pas relié exprès : sa sensation a été notée par le créateur.
+- **La tenue d'un joueur mince ou fort était grise en jeu** : les matières des packs n'acceptaient pas la corpulence. Copies à nous (`Tools/personnages/matieres_morph.py`, `Data/Personnages/MatieresCopies.csv`), originaux intacts.
+- `T14.Catalogue` : plus de nombre fixe ; un article est en vente si, et seulement si, son objet est en jeu.
+- Outils : `Tools/joueur/seance_photos.py` (jouer une petite séance et photographier), `planche.py`, commande `HotPoint.Contact.Frapper`.
 
 ## Reprendre
 
-1. **Rouge : `HotPoint.T14.Catalogue`**, « au moins 150 articles à venir » (`HotPointT14Test.cpp` l.54) : seuil dépassé parce que des objets entrent en jeu. Le remplacer par un contrôle qui ne dépend pas du nombre.
+1. Pas regardés : écran noir du spray, images des objets au marché, porte ouverte à la hache, geste vu par un autre joueur en réseau.
 2. Relancer `Tools/economie/rarete.py` avec T109 (huit objets de plus en jeu).
-3. Regarder en jeu : geste, écran noir du spray, images des objets au marché, porte ouverte à la hache.
-4. Pas faits : bouclier et fusil à bean-bag (modèle 3D), lacrymogène (avec les grenades du joueur actuel, T43).
+3. Pas faits : bouclier et fusil à bean-bag (modèle 3D), lacrymogène (T43).
 
 ## Attendu du créateur
 
-Modèles 3D de ces objets (rien n'apparaît encore en main), bruit du taser.
+Modèles 3D de ces objets (rien n'apparaît en main ; aucun de vos packs n'en contient, cherché le 27/12), bruit du taser.

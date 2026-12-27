@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **27/12, 15 h (Claude) — BOULEVARD, BANQUE, GESTES ET VITESSE** (fiches `TG6-boulevard-banque-vitesse.md`, `T38-melee-non-letal.md`) : avenues enfin tracées (piste cyclable, stationnement, flèches) ; banque habillée ; coup et **rechargement, invisibles jusqu'ici, enfin vus** ; tenues grises réparées ; colline sous la pluie 54 → 72 images par seconde. 44 essais verts. **Reprendre** : ligne 3 de `REPRISE-2612.md` (T39 mods d'armes, puis T40, T41…). Attend le créateur : traînées de la route, notes, modèles 3D de mêlée.
 - **26/12, 23 h 25 (Claude) — HERBE EN VOLUME ET MÊLÉE ; PC ÉTEINT À LA DEMANDE DU CRÉATEUR.** Herbe allumée (fiche `TG5-herbe.md`, 74 images par seconde à la marina). T38 construit (fiche `T38-melee-non-letal.md`) : A frappe, W taser ou spray, essais réseau verts, jamais regardé en jeu. **Reprendre** : essai rouge `T14.Catalogue` (seuil périmé), puis regarder T38 en jeu, puis formes du boulevard, objets de valeur, T39 à T56. Attend le créateur : traînées de la route, notes.
 - **26/12, 21 h 47 (Claude) — PAUSE, LE CRÉATEUR JOUE.** Herbe en volume commencée (fiche `TG5-herbe.md`), éteinte, à compiler et à voir. Reprendre là, puis formes du boulevard et objets de valeur. Attend le créateur : corriger les traînées floues de la route ?
 - **26/12, 21 h 45 (Claude) — T101 : NOUVEAUX PRIX EN JEU** (fiche `T101-prix.md`) : 179 prix changés d'après `20`, contrôlés par programme ; 19 essais verts. Documents 17 à 21 validés par le créateur. Suite : ligne 2 de `REPRISE-2612.md` (herbe, formes du boulevard, objets de valeur).
