@@ -105,7 +105,7 @@ Les scénarios de validation comprennent notamment :
 
 ## 8. Références
 
-- [TC4 · Conduite et sensations de jeu](TASKS/TC4-sensations.md) — Plan de reprise proposé le 27/12. Commencer par mesurer quatre voitures, puis valider les réglages graphiques et les effets en partie avant extension.
+- [TC4 · Conduite et sensations de jeu](TASKS/TC4-sensations.md) — Le 28/12, quatre voitures pilotes intégrées. Reprendre par les essais humains sur carte et les réglages en partie avant extension aux 71 autres profils.
 - Règles de jeu : `GAME_DESIGN.md`
 - Règles visuelles : `STYLE.md`
 - Architecture technique : `ARCHITECTURE.md`
