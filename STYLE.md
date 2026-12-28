@@ -20,6 +20,8 @@ Une ville française méditerranéenne inventée, en **3D stylisée semi-cartoon
 
 **FILM D'ACTION CRIMINEL MODERNE (créateur, 27/12) — cette direction passe avant toutes les précédentes.** Rendu **semi-réaliste inspiré de GTA**, lisible avant d'être photoréaliste. Deux mondes qui s'opposent : une **ville côtière moderne** aux tons neutres (gris béton, asphalte sombre, verre bleuté) et un **désert** chaud et poussiéreux (ocre, sable, jaune pâle, roche brune). Contrastes de lumière forts. Couleurs vives **réservées** : orange fluo des détenus, doré du butin, bleu de la police ; jamais sur les murs. Personnages aux proportions réalistes et textures épurées, street-wear et tactique. Planques brutes (tôle, bois, béton), cibles luxueuses. Effets et interface sobres. Contours marqués et grain : **images promotionnelles et écrans de chargement seulement**. Ce qu'elle remplace : « couleurs vives » des immeubles (version A), le « dessin animé façon Fortnite », et la palette des 8 images du 13/11. Les vingt points, les décisions et le plan : `TASKS/DA1-direction-2712.md`.
 
+**CHARTE FORTNITE × ROB RUN (créateur, 28/12) — cette direction passe avant toutes les précédentes, dont celle du 27/12.** ROB RUN dit quoi montrer (ville moderne, voitures, ambiance criminelle) ; Fortnite dit comment le fabriquer (formes stylisées, matières peintes, lumière, finitions). Ni photoréalisme, ni enfantin, ni cubique, aucune photo collée. Règles et palette : `TASKS/DA3-charte-fortnite-robrun.md`.
+
 ## 2. Les références du créateur
 
 Images rangées sur le PC du créateur (`Saved/`, hors Git) :

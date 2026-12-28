@@ -1,6 +1,6 @@
 # DA3 — Charte proposée : Fortnite × ROB RUN (28/12)
 
-**Statut** : proposée, **en attente du oui du créateur**. Aucun asset ni réglage modifié. `STYLE.md` ne change qu'après son oui.
+**Statut** : **validée le 28/12** (« oui » du créateur à « cette charte est-elle la bonne ? »). Aucun asset ni réglage encore modifié.
 **Planche de références** : `Saved/Claude/DA3/planche_charte.jpg` (hors Git : elle montre des images d'autres jeux et le dépôt est public).
 
 ## La phrase
@@ -42,6 +42,14 @@ Matériau maître et instances, Nanite pour le décor fixe, pièces répétées 
 - **Façades : à décider** — kit à nous ou pack stylisé de sa bibliothèque Fab (liste attendue) ; 3 choix notés avant toute création (règle du projet).
 - Assets actuels (dont les packs réalistes) : **pas encore confrontés à la charte**. Tri après son oui, sans rien modifier avant.
 - Vieille ville : mêmes règles, façades plus anciennes (mon choix).
+
+## Voitures ajoutées via Fab le 28/12 (premier travail)
+
+De ses ajouts, **seules les voitures l'intéressent** : « il faut juste retravailler leur taille et leurs couleurs ». Pas encore téléchargées (« Add to My Library » ne met rien sur le PC) : attend qu'il les ajoute au projet.
+
+- Taille : à caler sur les nôtres (`Data/CarrosseriesLegeres.csv`) : citadine 3,4 à 4,0 m ; berline 4,2 à 4,9 m de long, environ 2 m de large, 1,45 m de haut ; puis le même agrandissement que la rue (`Data/VoituresDeRue.csv`, 1,08). La voiture du joueur (conduite 20/20) ne change pas.
+- Couleurs : civiles en gris, blanc, noir, bordeaux, vert bouteille, bleu nuit ; police noire et blanche ; jamais l'orange des détenus, le doré du butin ni le bleu police sur une civile.
+- On travaille sur des copies, l'original reste intact ; leur dossier ne va pas sur GitHub (dépôt public).
 
 ## Images d'essai
 
