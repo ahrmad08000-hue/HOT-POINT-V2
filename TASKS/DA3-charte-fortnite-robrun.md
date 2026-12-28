@@ -53,6 +53,28 @@ L'atelier `HorsProjet/AtelierVille` (2e « HotPoint » du lanceur) est **masqué
 - Couleurs : civiles en gris, blanc, noir, bordeaux, vert bouteille, bleu nuit ; police noire et blanche ; jamais l'orange des détenus, le doré du butin ni le bleu police sur une civile.
 - On travaille sur des copies, l'original reste intact ; leur dossier ne va pas sur GitHub (dépôt public).
 
+### Vérification du 28/12 (Unreal 5.9 sans image)
+
+1 405 fichiers ; 177 modèles et Blueprints ouverts, **aucun échec**, 47 Blueprints chargés ; les erreurs du journal ne citent pas ce dossier. Non vérifié : le rendu à l'image et la conduite.
+
+Tailles mesurées (cm, longueur × largeur × hauteur, maillages `*_LOD` ou `*_No_Wheel`) et échelle proposée avant le 1,08 de la rue (à juger à l'image) :
+
+| Modèle | Mesure | Échelle |
+|---|---|---|
+| vehCar 06 | 437 × 188 × 138 | 1,00 |
+| vehCar 07 | 441 × 206 × 127 | 1,00 |
+| vehCar 05 | 452 × 202 × 170 | 1,00 |
+| vehCar 02 | 479 × 211 × 175 | 0,95 |
+| vehVan 01 | 479 × 222 × 185 | 0,95 |
+| vehCar 03 | 540 × 219 × 154 | 0,90 |
+| vehCar 12 | 540 × 219 × 193 | 0,90 |
+| vehCar 13 | 552 × 219 × 184 | 0,90 |
+| vehTruck 04 | 555 × 240 × 184 | 0,92 |
+| vehVan 09 | 639 × 255 × 254 | 0,90 |
+| poids lourds et bus (08, 10, 11, remorque) | 639 à 1133 de long | à voir |
+
+Prochaine étape : planche photo des voitures avec les couleurs proposées (Unreal avec image), avant de les mettre dans la ville.
+
 ## Images d'essai
 
 4 images demandées à ChatGPT (consigne : `D:\Hot Point\HorsProjet\codex_da3\consigne.md`). Limite d'usage atteinte à 18 h 20 : lancement automatique prévu à **20 h 31**. À regarder avant envoi.
