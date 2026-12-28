@@ -138,6 +138,12 @@ def vues(plan):
     # 25/12 : les vues posées dans une rue de l'ancien dessin ne servent plus : vues_rues.py les remplace
     perimees = ("18", "33", "34", "35", "36", "41", "43", "44", "50", "51", "52", "54", "55", "56", "57", "58", "60", "61")
     sortie = [v for v in sortie if v[0][:2] not in perimees] + vues_rues.vues(plan, vise)
+    # 28/12 (DA2 secteur 1, les Halles) : quatre rues du quartier et une vue d'ensemble
+    sortie += [("90_halles_rue",) + vise(sol(-50.0, 20.0, 1.7), sol(-52.0, 100.0, 7.0)),
+               ("91_halles_avenue",) + vise(sol(-132.0, 8.0, 1.7), sol(-158.0, 130.0, 8.0)),
+               ("92_halles_ruelle",) + vise(sol(-190.0, 34.0, 1.7), sol(-280.0, 48.0, 8.0)),
+               ("93_halles_ensemble",) + vise(sol(-390.0, -130.0, 120.0), sol(-190.0, 50.0, 0.0)),
+               ("94_halles_carrefour",) + vise(sol(-226.0, -66.0, 1.7), sol(-206.0, 20.0, 8.0))]
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}
     for r in csv.DictReader(open(os.path.join(P.DATA, "Lieux_VilleNeuve.csv"), encoding="utf-8")):

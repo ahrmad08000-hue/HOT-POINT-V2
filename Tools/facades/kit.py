@@ -1041,7 +1041,8 @@ def construire():
     import kit_rue as KR                                     # la ville des 8 images : pierre à blocs, rue en pente
     import arc as AR
     import enseignes as EN                                   # TG7 : enseignes de métier
-    for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]) + EN.pieces(sys.modules[__name__]) + AR.pieces(sys.modules[__name__]):
+    import kit_moderne as KM                                 # DA2 : les immeubles modernes des Halles
+    for fabrique in PIECES + KF.pieces(sys.modules[__name__]) + KR.pieces(sys.modules[__name__]) + EN.pieces(sys.modules[__name__]) + AR.pieces(sys.modules[__name__]) + KM.pieces(sys.modules[__name__]):
         t = time.time()
         p = fabrique()
         if SEULES and p.nom not in SEULES:                   # TG1 : FAC_SEULES="Lierre,Borne" : seulement ces pièces

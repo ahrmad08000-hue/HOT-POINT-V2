@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 
 import formes as F  # noqa: E402
 import kits as K  # noqa: E402
+import moderne as M  # noqa: E402
 import plan as P  # noqa: E402
 import sol as S  # noqa: E402
 
@@ -494,7 +495,7 @@ def CLIMATISEUR_3D():
     return "CLIMATISEUR" in O3.noms("mobilier")
 
 
-def noter_batiment(plan, coins, hauteur, profil, style, usage=None, rdc=None, lieu=""):
+def noter_batiment(plan, coins, hauteur, profil, style, usage=None, rdc=None, lieu="", niveaux=None):
     """07/11 (fiche TM3, « bâtiments utiles ») : un bâtiment posé, pour Batiments_VilleNeuve.csv : son usage, son niveau
     d'entrée, son emprise (coins : la façade avant, côté rue, est coins[0] -> coins[1]) et sa porte (milieu de cette façade)."""
     a, b = coins[0], coins[1]
@@ -507,8 +508,9 @@ def noter_batiment(plan, coins, hauteur, profil, style, usage=None, rdc=None, li
         n = (-n[0], -n[1])                                  # vers la rue
     prof = max(abs((q[0] - m[0]) * n[0] + (q[1] - m[1]) * n[1]) for q in coins)
     pr = PROFILS.get(profil, PROFILS["CENTRE"])
-    hauteur = plafond(profil, hauteur)
-    niveaux = 1 + max(0, int(round((hauteur - pr["rdc"]) / pr["etage"]))) if profil != "PARKING" else PARKING_NIVEAUX + 1
+    if niveaux is None:
+        hauteur = plafond(profil, hauteur)
+    niveaux = niveaux or 1 + max(0, int(round((hauteur - pr["rdc"]) / pr["etage"]))) if profil != "PARKING" else PARKING_NIVEAUX + 1
     us, rd = USAGES.get(style, ("LOGEMENT", "HALL"))
     z = _hauteur_sol(plan, coins)[1] + 0.02
     DERNIER["batiments"].append(dict(
@@ -867,7 +869,7 @@ def _interieur(s_, prof):
     return dedans
 
 
-def anneau(poly, facade, rng, hauteurs, prof=PROF_ILOT_M):
+def anneau(poly, facade, rng, hauteurs, prof=PROF_ILOT_M, decoupe=None):
     """Îlot fermé : une rangée continue d'immeubles le long du tour, cour au milieu. Rend [(coins, hauteur)] (coins : rue a -> b,
     cour b' -> a' ; a' = b' pour un pan coupé), ou None si l'îlot est trop petit ou trop tordu (on garde alors formes.lots).
     Les petits îlots ont des immeubles moins profonds (9 m), la cour reste."""
@@ -895,9 +897,12 @@ def anneau(poly, facade, rng, hauteurs, prof=PROF_ILOT_M):
         for i in range(n):
             a, b = s_[i], s_[(i + 1) % n]
             ai, bi = dedans[i], dedans[(i + 1) % n]
-            k = max(1, round(P.dist(a, b) / rng.uniform(*facade)))
-            for j in range(k):
-                t0, t1 = j / k, (j + 1) / k
+            if decoupe:                                     # DA2 : parcelles de largeurs différentes (moderne.decoupe)
+                ts = decoupe(P.dist(a, b), rng)
+            else:
+                k = max(1, round(P.dist(a, b) / rng.uniform(*facade)))
+                ts = [j / k for j in range(k + 1)]
+            for t0, t1 in zip(ts, ts[1:]):
                 pieces.append(([_lerp(a, b, t0), _lerp(a, b, t1), _lerp(ai, bi, t1), _lerp(ai, bi, t0)],
                                round(rng.uniform(*hauteurs) * 2) / 2))
         return pieces
@@ -1990,18 +1995,82 @@ def coins_hors_chaussee(coins, loc):
     return None
 
 
+# ---------------------------------------------------------------- DA2 secteur 1 : les immeubles modernes des Halles (28/12)
+def secteur_moderne(bat, plan, gardes, rng):
+    """Les immeubles d'un îlot des Halles (gardes : les parcelles d'îlot retenues). Ici : le soubassement, le noyau plein, les
+    toits, les vitrines cassables et la ligne du CSV ; les façades sont des pièces du kit (moderne.pieces -> moderne.json)."""
+    blanc = (1.0, 1.0, 1.0)
+
+    def mur_droit(poly, i, z0, z1, couleur):
+        A, B = poly[i], poly[(i + 1) % len(poly)]
+        nx, ny = M.normale(poly, i)
+        L = P.dist(A, B)
+        if L < 0.05 or z1 - z0 < 0.02:
+            return
+        vers = ((A[0] + B[0]) / 2 + nx * 10, (A[1] + B[1]) / 2 + ny * 10, (z0 + z1) / 2)
+        uv = [(0.0, z0 / 4), (L / 4, z0 / 4), (L / 4, z1 / 4), (0.0, z1 / 4)]
+        bat.face([(A[0], A[1], z0), (B[0], B[1], z0), (B[0], B[1], z1), (A[0], A[1], z1)], _mat("T_Pignon"), uv, couleur, vers)
+
+    def dalle(poly, z, tex, couleur, haut=True):
+        sens = M.aire_signee(list(poly))
+        n = len(poly)
+        for k in range(n):                                  # commencer par un coin saillant (polygones en L)
+            a, b, c = poly[k], poly[(k + 1) % n], poly[(k + 2) % n]
+            if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) * sens > 0:
+                pts = list(poly[k:]) + list(poly[:k])
+                bat.plan_horizontal(pts, z, tex, couleur, haut=haut)
+                return
+
+    for parcelle, v in M.ilot(gardes, rng):
+        emprise = parcelle["poly"]
+        DERNIER["moderne_emprises"].append([[round(x, 2), round(y, 2)] for x, y in emprise])
+        z_min, z_max = _hauteur_sol(plan, emprise)
+        z_sol = z_max + 0.02
+        base = v["etages"][0][0]
+        for i in range(len(base)):
+            mur_droit(base, i, z_min - ENFONCE_M, z_sol + 0.02, _lin("#8D867D"))
+        for poly, _, e0, e1 in v["etages"]:
+            z0 = z_sol + M.RDC + e0 * M.ETAGE
+            z1 = z_sol + M.RDC + e1 * M.ETAGE
+            noyau = M.retrait(poly, [M.NOYAU_M] * len(poly)) or list(poly)
+            for i in range(len(noyau)):
+                mur_droit(noyau, i, z0 - 0.05, z1, _lin("#3A3C40"))
+            if e0 == 0:
+                dalle(noyau, z_sol + M.RDC - 0.05, "T_Pignon", _lin("#3A3C40"), haut=False)
+            dalle(poly, z1, "T_Toit_Membrane", blanc)
+        inst, vitres = M.pieces(v, z_sol, rng)
+        DERNIER["moderne"] += inst
+        for x, y, z, nx, ny, la, ha in vitres:
+            DERNIER["vitres"].append((x, y, z, nx, ny, la, ha, "VITRE_VITRINE"))
+        noter_batiment(plan, emprise, M.hauteur(v), "CENTRE", "MODERNE", usage="LOGEMENT", rdc="BOUTIQUE",
+                       niveaux=v["niveaux"] + 1)
+
+
+def ecrire_moderne(chemin):
+    import json
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump(DERNIER.get("moderne", []), f, ensure_ascii=False)
+    with open(chemin.replace(".json", "_emprises.json"), "w", encoding="utf-8") as f:
+        json.dump(DERNIER.get("moderne_emprises", []), f)
+    return len(DERNIER.get("moderne", []))
+
+
 def construire(plan, ilots, r):
     _textures()
     sol_vu = S.Localisateur(r)
     DERNIER["climatiseurs"] = []
     DERNIER["batiments"] = []                               # Batiments_VilleNeuve.csv (07/11)
     DERNIER["vitres"] = []                                  # Vitres.csv (07/11, casse)
+    DERNIER["moderne"] = []                                 # moderne.json (DA2 : pièces des immeubles modernes)
+    DERNIER["moderne_emprises"] = []                        # moderne_emprises.json (leurs contours)
     DERNIER["_lieu"] = False
     DERNIER["reperes"] = []                                 # (Name, type, x, y, z, lacet, notes) : Reperes_VilleNeuve.csv
     DERNIER["acces"] = []                                   # 25/12 : sur_acces()
     DERNIER["packs"] = []                                   # S9 : conteneurs et bittes fournis (Fab) : packs.csv, instances Unreal
     m = S.Morceau()
     bat = Batisseur(m)
+    mh = S.Morceau()                                         # DA2 : les Halles à part (remplaçables seules dans Unreal)
+    bat_halles = Batisseur(mh)
     quartiers = {q["Name"]: q for q in plan.quartiers}
     lieux = lire_lieux()
     boites_lieux = [(l, boite_lieu(l)) for l in lieux]
@@ -2039,7 +2108,10 @@ def construire(plan, ilots, r):
         regle = dict(regle, hauteurs=(hmin, hmax))
         rng = random.Random(1000 + k)
         if style == "CENTRE":
-            pieces = anneau([tuple(p) for p in il["points"]], regle["facade"], rng, (hmin, hmax))
+            moderne = il["quartier"] in M.QUARTIERS          # DA2 : secteur 1
+            gardes = []
+            pieces = anneau([tuple(p) for p in il["points"]], regle["facade"], rng, (hmin, hmax),
+                            decoupe=M.decoupe if moderne else None)
             if pieces:
                 trop = _pres_des_routes(plan, [c for c, _ in pieces])
                 for (coins, h), mauvais in zip(pieces, trop):
@@ -2056,6 +2128,12 @@ def construire(plan, ilots, r):
                            for l, bl in boites_lieux):
                         bilan["retires_pour_un_lieu"] += 1
                         continue
+                    if moderne:
+                        gardes.append([tuple(c) for c in coins])
+                        toutes.append(bx)
+                        coins_toutes.append(coins)
+                        bilan["par_style"]["MODERNE"] = bilan["par_style"].get("MODERNE", 0) + 1
+                        continue
                     temoin = borde_temoin(plan, coins)        # dessiné à part et jeté : mêmes tirages, aucune boîte sur la rue témoin
                     batiment_anneau(Batisseur(S.Morceau()) if temoin else bat, plan, coins, rng, rng.choice(TEINTES[style]), h)
                     bilan["lots_rue_temoin"] = bilan.get("lots_rue_temoin", 0) + (1 if temoin else 0)
@@ -2063,6 +2141,8 @@ def construire(plan, ilots, r):
                     toutes.append(bx)
                     coins_toutes.append(coins)
                     bilan["par_style"]["CENTRE_ILOT_FERME"] = bilan["par_style"].get("CENTRE_ILOT_FERME", 0) + 1
+                if gardes:
+                    secteur_moderne(bat_halles, plan, gardes, rng)
                 bilan["ilots_fermes"] = bilan.get("ilots_fermes", 0) + 1
                 continue
         boites = F.lots([tuple(p) for p in il["points"]], style, 1000 + k, (hmin, hmax), regle=regle)
@@ -2307,7 +2387,7 @@ def construire(plan, ilots, r):
     bilan["trop_pres_ou"] = DERNIER.get("trop_pres", [])[:10]
     DERNIER["boites"] = toutes
     DERNIER["lieux"] = [b for _, b in boites_lieux]
-    return {"VN_Batiments": m}, bilan
+    return {"VN_Batiments": m, "VN_Halles": mh}, bilan
 
 
 DERNIER = {"boites": [], "lieux": []}

@@ -66,6 +66,7 @@ def main():
         b["climatiseurs"] = B.ecrire_facades(os.path.join(C.SORTIE, "facades.csv"))   # 06/11 : objets des façades en instances
         b["batiments_csv"] = B.ecrire_batiments(os.path.join(P.DATA, "Batiments_VilleNeuve.csv"))   # 07/11 : usages et portes
         b["vitres_csv"] = B.ecrire_vitres(os.path.join(P.DATA, "Vitres.csv"))   # 07/11 : vitres cassables (session casse)
+        b["moderne"] = B.ecrire_moderne(os.path.join(C.SORTIE, "moderne.json"))  # 28/12 : DA2, les Halles
         # S9 (11/11) : objets fournis posés en instances par Unreal (Data/VilleNeuve/Packs.csv : VN_Pack_<type>)
         with open(os.path.join(C.SORTIE, "packs.csv"), "w", newline="", encoding="utf-8") as f:
             f.write("type,x_m,y_m,z_m,lacet_deg,echelle\n")

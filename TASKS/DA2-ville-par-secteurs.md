@@ -58,3 +58,38 @@ Codex travaille dans le même dossier (`TC4-sensations.md`) : ne committer que s
 ## Source
 
 - https://www.fab.com/listings/008fe959-5511-428e-93bd-f99b1179f6d5 (lu le 28/12 : gratuit ; taille et versions d'Unreal non affichées)
+
+## Méthode des Halles (28/12, soir) — version 2 retenue (décision du chef : le créateur a demandé de faire la carte sans attendre)
+
+Skills utilisés : ue-assets, unreal-pcg-python (lus en début de session) ; règles appliquées : une pièce = un maillage Nanite
+instancié (kit), une seule matière ; générateur au hasard mais reproductible (graine), contrôlé par programme.
+
+1. **Volumes** (`Tools/ville_neuve/moderne.py`, sans Blender ni Unreal) : parcelles de 9 à 28 m de large ; 3 à 8 niveaux, au plus une
+   tour (9 à 15) par îlot, en retrait sur un socle ; un immeuble d'angle unique à chaque coin d'îlot, à pan coupé ; retraits en haut
+   (1 à 2 niveaux) et en façade (0 à 1,5 m) : finie la ligne droite ; deux voisins jamais du même nombre de niveaux ni du même style.
+2. **Façades** (`Tools/facades/kit_moderne.py`) : quatre styles (verre, béton, brique sombre, métal), rez-de-chaussée vitré, bords et
+   corniches épais, toits occupés (local d'ascenseur, réservoir, climatiseurs). Matière `M_FAC_Stylise` (peinte, sans photo).
+3. **Intégration** : `blender/batiments.py` garde pour ces immeubles le toit, le noyau plein, les vitres cassables et la ligne de
+   `Batiments_VilleNeuve.csv` (style MODERNE, donc ni l'ancien kit ni les anciennes corniches) ; `construire.py` pose les instances.
+4. **Preuve** : essai du générateur, aperçu Blender à hauteur de joueur regardé, puis photos en jeu.
+
+## Les Halles posées dans le jeu (28/12, soir)
+
+- **Fait** : 119 immeubles pareils remplacés par 109 immeubles modernes tous différents (façades vitrées, béton, brique, métal ;
+  angles à pan coupé ; retraits en hauteur ; une tour au plus par îlot). Marché couvert gardé.
+- **Ne jamais lancer `tout_construire.ps1` pour l'instant** : la ville du jeu vient de l'atelier du 25/12 puis de retouches faites
+  directement dans la carte (cathédrale, arbres, raccords, balcons ôtés). Une reconstruction complète les effacerait, et le
+  générateur seul ne redonne pas les mêmes immeubles. Un secteur se remplace **seul** :
+  1. `maquette.py` puis `exporter.py -- fbx` (Blender ; garder à part les CSV écrits, puis remettre ceux du dépôt) ;
+  2. `python -I -B -X utf8 Tools/ville_neuve/halles_donnees.py <dossier des CSV neufs>` ;
+  3. `poser_halles.py` dans l'éditeur sans fenêtre avec `-EnablePlugins=GeometryScripting` (`HALLES_ESSAI=1` compte sans rien changer) ;
+  4. chemins de la police : `navigation.py` (`calculer`, `verifier`, `enregistrer`), dans un éditeur qui a fini de charger.
+- **Contrôles** : essais du générateur et du plan verts ; vitres cassables 7/7 ; chemins de la police : 429 points de rue des
+  Halles sur les chemins (un seul non relié, au coin `ILE_OUEST` 72 ; 6), 3 départs reliés ; relevé : 0 trou, 20 défauts, **aucun à
+  moins de 30 m des Halles** (ailleurs en ville, le relevé finit ROUGE). Photos en jeu regardées :
+  `Saved/Claude/TM3/photos_jeu/9x_halles_*.png`.
+- **Pas fait** : vitrines sans intérieur ni étals (les anciens étals flottaient, ôtés) ; cours nues ; arrières sur cour sans
+  fenêtres ; relief ; arbres ; image de la carte (touche M) pas redessinée ; aucun essai à deux joueurs, aucune mesure d'images par
+  seconde.
+- **Verrous** : les fichiers de `Content/VilleNeuve` sont verrouillés (`git lfs lock`) à notre nom pour la durée de la refonte des six
+  secteurs ; les libérer (`git lfs unlock`) après la fusion dans `main`.

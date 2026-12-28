@@ -16,6 +16,7 @@ Pose sans risque, réversible en une reconstruction partielle (TM3_ETAPES=facade
     haut est raccourci (comme le mur réellement bâti, vu sur la photo des corniches du 13/11).
 """
 import csv
+import json
 import math
 import os
 import random
@@ -44,6 +45,20 @@ OMBRE = ("Couronnement", "Couronnement_Angle", "Bandeau", "Bandeau_Angle", "Stor
 OMBRE = tuple(dict.fromkeys(OMBRE + RC.OMBRE))          # + les pièces de pierre de S19 (rue témoin)
 FIN_150M = ("Echelle", "Store", "Porte_Bois", "Toit_Clim", "Toit_Souche")
 LONGUEUR_MIN_M = 6.0
+# 28/12 (DA2 secteur 1) : les immeubles modernes des Halles (moderne.py, pièces Tools/facades/kit_moderne.py), écrits par la
+# fabrique Blender ; TM3_KIT=aucun les retire aussi
+MODERNE = os.path.join(RACINE, "Saved", "Claude", "TM3", "blender", "moderne.json")
+OMBRE = OMBRE + ("M_Verre", "M_Beton", "M_Metal", "M_Acrotere", "M_Corniche", "M_Angle", "M_Auvent", "M_Edicule",
+                 "M_Reservoir", "M_Antenne")
+SANS_COLLISION = SANS_COLLISION + ("M_Auvent",)
+
+
+def modernes(chemin=MODERNE):
+    """[(pièce, position cm, lacet, échelle, mur, accent, salissure)] des immeubles modernes (vide si le fichier manque)."""
+    if not os.path.exists(chemin):
+        return []
+    with open(chemin, encoding="utf-8") as f:
+        return json.load(f)
 # 13/11, 16 h 30 (chef) : l'immeuble beige à balcons juste à gauche du départ du joueur (le premier qu'il voit) est habillé avec la
 # famille « cité » de S19 (rez-de-chaussée 3,0 m, étages 2,8 m : la plus proche de notre résidentiel 3,2 / 2,9) ; ses balcons sortent
 # de 1,0 m : le kit est posé 1,4 m devant ; il est seul (pas de voisin collé) : ses côtés sont posés 0,35 m dehors (sinon nos murs
@@ -251,6 +266,8 @@ def poses(table=None, zone="defaut", implantations=None):
     if axe:
         groupes.append(("coques", mobilier_temoin(axe, RC.BORDURE_M)))   # pas un immeuble : rien dans noms
     noms += noms_coques
+    if (ZONE if zone == "defaut" else zone) is not None:
+        groupes.append(("coques", modernes()))
     for nom, pieces in groupes:
         if nom != "coques":
             noms.append(nom)
