@@ -289,7 +289,7 @@ void AHotPointCommerce::ConstruireVisuels()
 		Place = FTransform(FVector(Pose.TailleCm.X * 0.5f + 5.f, 0.f, 0.f)) * Pose.Repere;
 	}
 	// 04.5 : une supérette a sa porte coulissante, qui se ferme vraiment : pas de rideau
-	if (Pose.Ligne.type != TEXT("SUPERETTE") || Pose.Ligne.carte != TEXT("L_VilleNeuve")) Rideau = Poser(HotPointVille::Maillage(MaillageDuRole(TEXT("RIDEAU"), TEXT("/Game/CityStreets/Meshes/Architecture/Commercial01/SM_Commercial_Shutters_4m"))), FTransform(FRotator(0.f, 90.f, 0.f)) * Place, TailleDuRole(TEXT("RIDEAU"), 0.f));
+	if (Ligne.proximite_m <= 0.f && (Pose.Ligne.type != TEXT("SUPERETTE") || Pose.Ligne.carte != TEXT("L_VilleNeuve"))) Rideau = Poser(HotPointVille::Maillage(MaillageDuRole(TEXT("RIDEAU"), TEXT("/Game/CityStreets/Meshes/Architecture/Commercial01/SM_Commercial_Shutters_4m"))), FTransform(FRotator(0.f, 90.f, 0.f)) * Place, TailleDuRole(TEXT("RIDEAU"), 0.f));
 	// le panneau d'horaires (S1) : « OUVERT 7 h - 20 h » ou « FERMÉ — ouvre à 7 h »
 	if (!HotPointVille::Place(Pose, Reperes, Mobilier, TEXT("PANNEAU"), Place))
 	{
@@ -413,6 +413,57 @@ void AHotPointCommerce::Tick(float DeltaS)
 // Les acteurs de jeu (serveur)
 // =====================================================================================================================
 
+void AHotPointCommerce::CreerEmploye()
+{
+	UWorld* Monde = GetWorld();
+	if (!Monde || Employe)
+	{
+		return;
+	}
+	FActorSpawnParameters Parametres;
+	Parametres.Owner = this;
+	Parametres.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Parametres.ObjectFlags |= RF_Transient;
+	Reveiller();
+	Employe = Monde->SpawnActor<AHotPointEmploye>(AHotPointEmploye::StaticClass(), PosteEmploye.GetLocation(), PosteEmploye.Rotator(), Parametres);
+	if (Employe)
+	{
+		Employe->Initialiser(this, Ligne.gestes, ModeleEmploye, PosteEmploye, SortieEmploye, FName(*TitreDe(Ligne.tenue)));
+		Employe->SetGraine(Hasard.GetCurrentSeed() + 1);
+	}
+}
+
+void AHotPointCommerce::ControlerProximite()
+{
+	UWorld* Monde = GetWorld();
+	if (Ligne.proximite_m <= 0.f || !Monde)
+	{
+		return;
+	}
+	// 20 m de marge au départ : un joueur qui fait des allers-retours ne fait pas clignoter le vendeur
+	const float Portee = (Ligne.proximite_m + (Employe ? 20.f : 0.f)) * 100.f;
+	bool bPres = false;
+	for (TActorIterator<APawn> It(Monde); It && !bPres; ++It)
+	{
+		bPres = HotPointActeur::Joueur(*It) && FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation()) < FMath::Square(Portee);
+	}
+	if (bPres && !Employe)
+	{
+		CreerEmploye();
+		if (Employe && Etat != EHotPointEtatCommerce::Ouvert)
+		{
+			Employe->ServeurChangerEtat(EHotPointEtatEmploye::Absent);
+		}
+	}
+	else if (!bPres && Employe && Employe->EstVivant() && !MenacePar && !Braqueur && !CibleRiposte.IsValid()
+		&& (Employe->GetEtat() == EHotPointEtatEmploye::AuPoste || Employe->GetEtat() == EHotPointEtatEmploye::Absent))
+	{
+		Reveiller();
+		Employe->Destroy();
+		Employe = nullptr;
+	}
+}
+
 void AHotPointCommerce::PoserActeurs()
 {
 	UWorld* Monde = GetWorld();
@@ -458,11 +509,12 @@ void AHotPointCommerce::PoserActeurs()
 	}
 	const TArray<FString> Modeles = HotPointVilleTables::Liste(Ligne.modeles);
 	const FString Modele = Modeles.IsEmpty() ? FString() : Modeles[HotPointVille::TirageStable(Lieu->GetNomLieu(), Releves + GetTypeHash(NomPoste.ToString()), Modeles.Num())];
-	Employe = Monde->SpawnActor<AHotPointEmploye>(AHotPointEmploye::StaticClass(), Poste.GetLocation(), Poste.Rotator(), Parametres);
-	if (Employe)
+	PosteEmploye = Poste;
+	SortieEmploye = Sortie;
+	ModeleEmploye = Modele;
+	if (Ligne.proximite_m <= 0.f)
 	{
-		Employe->Initialiser(this, Ligne.gestes, Modele, Poste, Sortie, FName(*TitreDe(Ligne.tenue)));
-		Employe->SetGraine(Hasard.GetCurrentSeed() + 1);
+		CreerEmploye();
 	}
 
 	// O7 : les présentoirs (pas pour un guichet)
@@ -649,6 +701,7 @@ void AHotPointCommerce::Controler()
 	const double Maintenant = HotPointVille::TempsServeur(Monde);
 	DernierControleS = Maintenant;
 
+	ControlerProximite();
 	ControlerVisite();
 	ControlerHoraires(Maintenant);
 	ControlerDeuil(Maintenant);
@@ -992,9 +1045,9 @@ void AHotPointCommerce::Temoin(AActor* Bandit, FName Acte, bool bVuParEmploye)
 
 void AHotPointCommerce::ControlerMenace(double Maintenant)
 {
-	if (Braqueur && !bBraquageTermine)
+	if (!Employe || (Braqueur && !bBraquageTermine))
 	{
-		return; // pendant un braquage à portée de E, la menace est comprise dedans
+		return; // pas de vendeur (créé à l'approche), ou braquage à portée de E : la menace est comprise dedans
 	}
 	auto Vise = [this](const APawn* Perso) -> bool
 	{
@@ -1128,7 +1181,7 @@ void AHotPointCommerce::ControlerBraquage(double Maintenant)
 void AHotPointCommerce::ControlerArmes(double Maintenant)
 {
 	// A4.1 : une arme à feu en main dans le commerce, sans menace ni braquage : mains levées 6 s, puis il s'enfuit par l'arrière
-	if (EmployeEstTenu() || CibleRiposte.IsValid() || Etat != EHotPointEtatCommerce::Ouvert)
+	if (!Employe || EmployeEstTenu() || CibleRiposte.IsValid() || Etat != EHotPointEtatCommerce::Ouvert)
 	{
 		return;
 	}
@@ -1235,7 +1288,7 @@ void AHotPointCommerce::ControlerObjectifs()
 			}
 		}
 		APawn* Voleur = Objectif->GetOccupant();
-		if (!Voleur || AttaquesVues.Contains(Voleur) || EmployeEstTenu() || !HotPointVille::EstBandit(Voleur))
+		if (!Voleur || !Employe || AttaquesVues.Contains(Voleur) || EmployeEstTenu() || !HotPointVille::EstBandit(Voleur))
 		{
 			continue;
 		}

@@ -129,3 +129,36 @@ Demande : corriger et chercher d'autres incohérences, se critiquer. Trouvées e
 - **Pas fait** : personnages de l'image 2 (aucun modèle dans le projet) ; intérieurs peu profonds (26 cm), meubles en formes
   simples de près ; aucun essai à deux joueurs, aucune mesure d'images par seconde.
 
+
+## Boutiques des Halles : profondeur, 60 % ouvertes, vraies vitres (28/12, nuit) — méthode
+
+Demande : environ 60 % des boutiques exploitables, intérieurs profonds visibles par des vitrines transparentes, vitres qui
+cassent naturellement et restent transparentes. Skills ouverts : `destruction` (vitre intacte = une instance, cachée à la casse,
+remplacée par des éclats de la réserve ; dents de verre gardées au cadre), `ue-networking` (le serveur décide la casse ; les
+éclats et l'instance cachée sont faits sur chaque machine d'après la liste répliquée, qui vaut aussi pour un arrivant).
+
+- **Une boutique** = 2 à 4 travées d'une même façade, une enseigne. 60 % sont ouvertes : porte, pièce de 6 m, vendeur, caisse à
+  voler ou braquer (`AHotPointCommerce`, tout par les tables) ; les autres gardent une pièce profonde, porte fermée.
+- **Butin petit** (8 à 20 pièces la caisse, 900 s de fermeture) : braquer la rue entière rapporte peu et fait monter la chaleur.
+  Le perdant (police) reçoit des alarmes groupées, faciles à rejoindre. Identité : « tout peut être volé ».
+- **Perf** : vendeur créé seulement quand un joueur est à moins de 60 m ; décor des pièces fondu en un maillage.
+- **Verre** : casse par balle, coude (E) ou voiture (déjà là) ; la vitre disparaît, éclats transparents, dents au cadre ; rebord
+  de 30 cm, on entre par la vitrine cassée.
+- **Pas compris** : les fenêtres des étages restent opaques.
+
+### Fait (28/12, nuit)
+
+- 180 boutiques dans les Halles (2 à 4 travées, une enseigne) ; **108 ouvertes (60 %)**, dont 61 d'alimentation ; 60 halls d'immeuble.
+- Scripts, dans l'ordre après un changement des immeubles : `boutiques_plan.py` (portes, `boutiques.json`), `vitres_halles.py`,
+  `boutiques_donnees.py`, `Tools/commerces/fouille.py`, `blender/marche.py` (pièces `VN_Salles` solides et `VN_Boutiques` décor,
+  `salles.py`), puis dans l'éditeur `importer.py` (FAC_SEULES=M_RDC_Porte_Boutique), `poser_halles.py` (HALLES_PIECES=1),
+  `poser_marche.py` (MARCHE_PIECES=1).
+- Types `ECHOPPE` / `ECHOPPE_VIVRES` (le type `BOUTIQUE` existait déjà pour autre chose) ; colonne `proximite_m` de Commerces.csv.
+- Verre : la vitre transparente (instance `SM_FAC_Vitre`) est cachée à la casse sur chaque machine, dents au cadre, éclats
+  triangulaires transparents qui tombent ; 24 éclats par vitrine ; commande d'essai `HotPoint.Casse.Vitre x y z`.
+- Comptoir des échoppes : en bois, dans le décor (`salles.py`) ; `CAISSE_HABIT` à « - » (le comptoir du pack était rose).
+  Vendeurs sans l'ouvrier casqué.
+- **Essais (29/12)** : TM3.Casse 7/7, S13, T06a, T06s verts (T03 : comptes de lignes mis à jour : 136 lieux, 20 types, 61 butins) ;
+  `DT_Lieux`, `DT_Butin`, `DT_TypesLieux`, `DT_SacObjets` refaites d'après les CSV (la dernière était en retard depuis T38).
+  Entrées : 108 échoppes sur 108 accessibles depuis la rue ; rues des Halles : 474 points, les 3 mêmes coupés qu'avant.
+- **Pas vérifié** : un braquage d'échoppe joué à la main, le jeu à deux, les images par seconde.

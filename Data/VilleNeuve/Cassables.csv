@@ -21,7 +21,7 @@ TRANSAT,1,SM_VN_Mob_Transat,boite,,1,3,8,1.4,2,#8A6240,180,wood_crash_designed,,
 PARASOL,1,SM_VN_Mob_Parasol_1|SM_VN_Mob_Parasol_2|SM_VN_Mob_Parasol_3,poteau,0.05,1,2,6,1.4,2,#F0F0EC,180,wood_crash_designed,,plage : seul le mât compte
 VITRE_TOUR,1,,vitre,,0,0,20,0,6,#BFD8E6,180,glass_crash_designed,,vitres des tours vitrées (Vitres.csv de la session carte) : balles, coude (E), voiture ; aucune perte de vitesse (le mur arrête la voiture)
 VITRE_RDC,1,,vitre,,0,0,20,0,8,#BFD8E6,180,glass_crash_designed,,fenêtres des rez-de-chaussée
-VITRE_VITRINE,1,,vitre,,0,0,40,0,12,#BFD8E6,180,glass_crash_designed,,vitrines de commerce : brisée à pied par un joueur = crime VITRE_BRISEE (fiche TM3e) ; même règle que la vitrine de bijouterie des intérieurs
+VITRE_VITRINE,1,,vitre,,0,0,40,0,24,#BFD8E6,180,glass_crash_designed,,vitrines de commerce : brisée à pied par un joueur = crime VITRE_BRISEE (fiche TM3e) ; même règle que la vitrine de bijouterie des intérieurs
 GENS_PLAGE,0,SM_VN_Mob_Baigneur_1|SM_VN_Mob_Baigneur_2|SM_VN_Mob_Baigneur_3|SM_VN_Mob_Allonge_1|SM_VN_Mob_Allonge_2,boite,,0,0,70,0,0,,180,,,des personnes : jamais cassées (on les traverse comme aujourd'hui)
 SERVIETTE,0,SM_VN_Mob_Serviette_1|SM_VN_Mob_Serviette_2|SM_VN_Mob_Serviette_3|SM_VN_Mob_Serviette_4|SM_VN_Mob_Serviette_5|SM_VN_Mob_Serviette_6,boite,,0,0,1,0,0,,180,,,à plat sur le sable
 POSTE_SECOURS,0,SM_VN_Mob_Poste_secours,boite,,0,0,2000,0,0,,180,,,un bâtiment

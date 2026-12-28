@@ -25,7 +25,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import commun as C  # noqa: E402
-import boutiques as B  # noqa: E402
+import boutiques as B
+import salles as SA  # noqa: E402
 import balcons as BA  # noqa: E402
 
 import plan as P  # noqa: E402
@@ -546,62 +547,40 @@ FONDS = (("VN_Vert_Mobilier", "VN_Creme"), ("VN_Toile_Rouge", "VN_Creme"), ("VN_
          ("VN_Bois_Pile", "VN_Creme"), ("VN_Creme", "VN_Metal_Fonce"), ("VN_Pierre_Blanche", "VN_Vert_Mobilier"))
 
 
-def enseignes(piece, plan, rng, dedans, terrasses, sol):
-    """Un panneau peint et son nom de métier sur le bandeau des vitrines du secteur (lues dans Vitres.csv), l'intérieur
-    éclairé qui va avec derrière chaque vitre (boutiques.py) et une terrasse devant les cafés."""
-    hasard = random.Random(2814)                    # les intérieurs n'ont pas à changer les noms des enseignes
-    faces = {}
-    with open(os.path.join(P.DATA, "Vitres.csv"), encoding="utf-8-sig", newline="") as f:
-        for r in csv.DictReader(f):
-            if r["type"] != "VITRE_VITRINE" or r["hauteur_cm"] != "315":      # 3,15 m : les vitrines des immeubles modernes
-                continue
-            x, y, z = (float(r[k]) / 100 for k in ("x_cm", "y_cm", "z_cm"))
-            nx, ny = float(r["nx"]), float(r["ny"])
-            cle = (round(math.degrees(math.atan2(ny, nx))), round(x * nx + y * ny, 1), round(z, 1))
-            faces.setdefault(cle, []).append((y * nx - x * ny, x, y, z, nx, ny, float(r["largeur_cm"]) / 100))
-    nb, avant = 0, None
-    for _, vitres in sorted(faces.items()):
-        vitres.sort()
-        suites = [[vitres[0]]]
-        for v in vitres[1:]:
-            if v[0] - suites[-1][-1][0] > 1.3 * v[6]:       # la porte d'entrée (ou un trou) coupe la boutique
-                suites.append([])
-            suites[-1].append(v)
-        for suite in suites:
-            i = 0
-            while i < len(suite):
-                reste = len(suite) - i
-                n = reste if reste <= 3 else rng.choice((2, 2, 3))
-                lot, i = suite[i:i + n], i + n
-                _, x0, y0, z, nx, ny, la = lot[0]
-                _, x1, y1 = lot[-1][:3]
-                rep = Repere((x0 + x1) / 2, (y0 + y1) / 2, math.degrees(math.atan2(ny, nx)))
-                large = math.hypot(x1 - x0, y1 - y0) + la * 3.0 / 2.72 - 0.3
-                nom = None
-                if large >= 1.9:                              # une travée étroite : pas d'enseigne illisible
-                    nom = rng.choice([m for m in METIERS if m != avant])
-                    avant = nom
-                for v in lot:
-                    ici = Repere(v[1], v[2], math.degrees(math.atan2(v[5], v[4])))
-                    B.interieur(dedans, ici, v[3] - 1.575, v[6], nom, hasard, boule)
-                if nom is None:
+def enseignes(piece, plan, rng, dedans, dur, terrasses, sol):
+    """Une enseigne par boutique (boutiques_plan.py), sa pièce derrière la vitrine (salles.py) et une terrasse devant les cafés."""
+    hasard = random.Random(2814)                    # les intérieurs n'ont pas à changer les enseignes
+    with open(os.path.join(P.RACINE, "Saved", "Claude", "TM3", "blender", "boutiques.json"), encoding="utf-8") as f:
+        d = json.load(f)
+    for b in d["halls"]:
+        SA.salle(dedans, dur, b, hasard, boule, Repere)
+    nb = 0
+    for b in d["boutiques"]:
+        SA.salle(dedans, dur, b, hasard, boule, Repere)
+        nom, (x0, y0), (x1, y1), (nx, ny) = b["metier"], b["p0"], b["p1"], b["n"]
+        angle = math.degrees(math.atan2(ny, nx))
+        large = math.hypot(x1 - x0, y1 - y0) - 0.3
+        rep = Repere((x0 + x1) / 2, (y0 + y1) / 2, angle)
+        if nom in B.TERRASSES:
+            for k, t in enumerate(b["travees"]):
+                ux, uy = b["u"]
+                ici = Repere(t["x"] + ux * t["l"] / 2, t["y"] + uy * t["l"] / 2, angle)
+                centre = (ici.c[0] - x0) * ux + (ici.c[1] - y0) * uy
+                if b.get("ouverte") and abs(centre - b["porte"]) < 0.5:
+                    continue                                # pas de table devant la porte
+                if not all(sol.libre(ici.xy(du, 1.05), 0.2, 1.2) for du in (-0.9, 0.0, 0.9)):
                     continue
-                if nom in B.TERRASSES:
-                    for k, v in enumerate(lot):
-                        ici = Repere(v[1], v[2], math.degrees(math.atan2(v[5], v[4])))
-                        if not all(sol.libre(ici.xy(du, 1.05), 0.2, 1.2) for du in (-0.9, 0.0, 0.9)):
-                            continue
-                        B.table(terrasses, ici, 0.0, 1.05, Z0)
-                        B.chaise(terrasses, ici, -0.58, 1.05, Z0, -1)
-                        B.chaise(terrasses, ici, 0.58, 1.05, Z0, 1)
-                        if k == len(lot) // 2 and sol.libre(ici.xy(1.25, 1.35), 0.6, 1.6):
-                            B.parasol(terrasses, ici, 1.25, 1.35, Z0)
-                fond, lettres = rng.choice(FONDS)
-                zc = z + 2.115                                # le milieu du bandeau (vitre : 1,875 m ; bandeau : 3,99 m)
-                rep.boite(piece, 0, 0.07, zc - 0.26, zc + 0.26, large, 0.04, fond, dessous=True)
-                taille = min(0.36, (large - 0.3) / (0.68 * len(nom)))
-                texte(piece, rep, nom, taille, 0, 0.096, zc, cote_v=1, mat=lettres)
-                nb += 1
+                B.table(terrasses, ici, 0.0, 1.05, b["z"])
+                B.chaise(terrasses, ici, -0.58, 1.05, b["z"], -1)
+                B.chaise(terrasses, ici, 0.58, 1.05, b["z"], 1)
+                if k == 0 and sol.libre(ici.xy(1.25, 1.35), 0.6, 1.6):
+                    B.parasol(terrasses, ici, 1.25, 1.35, b["z"])
+        fond, lettres = rng.choice(FONDS)
+        zc = b["z"] + 3.99                                  # le milieu du bandeau
+        rep.boite(piece, 0, 0.07, zc - 0.26, zc + 0.26, large, 0.04, fond, dessous=True)
+        taille = min(0.36, (large - 0.3) / (0.68 * len(nom)))
+        texte(piece, rep, nom, taille, 0, 0.096, zc, cote_v=1, mat=lettres)
+        nb += 1
     return nb
 
 
@@ -659,6 +638,28 @@ def barrage(piece, rng):
 
 # ---------------------------------------------------------------- tout
 
+def verre_casse(eclat, dents, rng):
+    """Le verre cassé (CasseMonde.cpp) : un éclat triangulaire d'un mètre (1 cm d'épaisseur) et, pour une vitre d'un mètre sur un
+    mètre, les dents qui restent au cadre ; tout dans le plan YZ, centré, mis à l'échelle par le jeu."""
+    coins = ((-0.5, -0.36), (0.46, -0.2), (0.06, 0.5))
+    for x in (-0.005, 0.005):
+        eclat.face([(x, y, z) for y, z in coins], "VN_Verre_Eclat", (x, 0, 0))
+    for (y0, z0), (y1, z1) in zip(coins, coins[1:] + coins[:1]):
+        eclat.face([(-0.005, y0, z0), (-0.005, y1, z1), (0.005, y1, z1), (0.005, y0, z0)], "VN_Verre_Eclat",
+                   (0, (y0 + y1) / 2, (z0 + z1) / 2))
+    # les quatre bords : (départ, sens le long, sens vers le milieu, profondeurs)
+    for dep, long_, dedans, mini, maxi in (((-0.5, -0.5), (1, 0), (0, 1), 0.015, 0.085), ((-0.5, 0.5), (1, 0), (0, -1), 0.02, 0.11),
+                                           ((-0.5, -0.5), (0, 1), (1, 0), 0.02, 0.09), ((0.5, -0.5), (0, 1), (-1, 0), 0.02, 0.09)):
+        u = 0.0
+        while u < 0.99:
+            large = min(rng.uniform(0.07, 0.2), 1.0 - u)
+            prof, pointe = rng.uniform(mini, maxi), u + large * rng.uniform(0.15, 0.85)
+            pts = [(u, 0.0), (u + large, 0.0), (pointe, prof)]
+            dents.face([(0.0, dep[0] + long_[0] * a + dedans[0] * b, dep[1] + long_[1] * a + dedans[1] * b) for a, b in pts],
+                       "VN_Verre_Eclat", (1, 0, 0))
+            u += large
+
+
 def main():
     C.scene_vide()
     plan = P.Plan()
@@ -671,13 +672,14 @@ def main():
     rng = random.Random(2812)
     coll = C.collection("DA2")
     pieces = {"VN_Marche": Piece(), "VN_Place_Halles": Piece(), "VN_Barrage_Amont": Piece(), "VN_Enseignes": Piece(),
-              "VN_Boutiques": Piece(), "VN_Terrasses": Piece(),
+              "VN_Boutiques": Piece(), "VN_Salles": Piece(), "VN_Terrasses": Piece(),
               "VN_Balcons": Piece(), "VN_Pistes": Piece()}
     halle(pieces["VN_Marche"], marche, rng)
     arbres, bancs, buissons = [], [], []
     nb = place(pieces["VN_Place_Halles"], plan, Sol(plan, contours, marche), marche, rng, arbres, bancs, buissons)
     barrage(pieces["VN_Barrage_Amont"], rng)
-    nb_e = enseignes(pieces["VN_Enseignes"], plan, random.Random(2813), pieces["VN_Boutiques"], pieces["VN_Terrasses"],
+    nb_e = enseignes(pieces["VN_Enseignes"], plan, random.Random(2813), pieces["VN_Boutiques"], pieces["VN_Salles"],
+                     pieces["VN_Terrasses"],
                      Sol(plan, contours, marche))
     print(f"enseignes : {nb_e}")
     print(f"façades : {BA.balcons(pieces['VN_Balcons'], Repere, buissons)}")
@@ -687,6 +689,8 @@ def main():
         if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= 14.0 for q in espaces):
             espaces.append(p)
     arbres = espaces
+    pieces["VN_Verre_Eclat"], pieces["VN_Verre_Dents"] = Piece(), Piece()
+    verre_casse(pieces["VN_Verre_Eclat"], pieces["VN_Verre_Dents"], random.Random(2817))
     os.makedirs(os.path.join(SORTIE, "fbx"), exist_ok=True)
     for nom, piece in pieces.items():
         for n in piece.noms:        # seuls les noms comptent : Unreal pose ses matières MI_<nom>

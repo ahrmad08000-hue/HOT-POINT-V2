@@ -31,7 +31,7 @@ def _travees(repere):
         colonnes.setdefault(cle, []).append((piece, pos[2] / 100))
     sortie = []
     for piece, pos, lacet, ech, *_ in pieces:
-        if piece != "M_RDC_Vitrine":
+        if piece not in ("M_RDC_Vitrine", "M_RDC_Porte_Boutique"):
             continue
         x0, y0, large = pos[0] / 100, pos[1] / 100, L_TRAVEE * ech[0]
         mx, my, meilleur = None, None, 9.0
@@ -42,6 +42,10 @@ def _travees(repere):
                     d = abs(math.hypot(ux, uy) - large / 2) + abs(ux * nx + uy * ny) * 4
                     if d < meilleur:
                         mx, my, meilleur, n = x - nx * 0.02, y - ny * 0.02, d, (nx, ny)
+        if piece == "M_RDC_Porte_Boutique":                               # la porte n'a pas de vitre : le milieu de la travée
+            a = math.radians(lacet)
+            mx, my = x0 + math.cos(a) * large / 2, y0 + math.sin(a) * large / 2
+            n, meilleur = (-math.sin(a), math.cos(a)), 0.0
         if meilleur > 0.2:
             continue
         au_dessus = colonnes[(round(pos[0] / 20), round(pos[1] / 20), round(lacet / 2))]

@@ -95,6 +95,29 @@ def rdc_vitrine(K):
     return p
 
 
+def rdc_porte_boutique(K):
+    """La travée d'entrée d'une boutique ouverte : porte grande ouverte (2 m), son battant rabattu à l'intérieur."""
+    p = K.Piece("M_RDC_Porte_Boutique")
+    sombre = K.hexa(CADRE)
+    for x0, x1 in ((0.0, 0.14), (2.86, 3.0)):
+        p.boite(x0, -0.12, 0.0, x1, 0.12, 3.45, K.TEINTE, teinte=1, rug=0.85, ch=0.03)
+    for x0, x1 in ((0.14, 0.46), (2.54, 2.86)):                                                              # parties fixes
+        p.boite(x0, -0.10, 0.0, x1, 0.12, 2.76, K.TEINTE, teinte=1, rug=0.85, ch=0.03)
+    for x0, z0, x1, z1 in ((0.46, 2.70, 2.54, 2.76), (0.14, 3.37, 2.86, 3.45)):
+        p.boite(x0, -0.02, z0, x1, 0.10, z1, sombre, rug=0.4, metal=0.4, ch=0.012, seg=1)
+    for x in (0.46, 2.54):                                                                                   # montants
+        p.boite(x - 0.04, -0.02, 0.0, x + 0.04, 0.10, 2.76, sombre, rug=0.4, metal=0.4, ch=0.012, seg=1)
+    for z0, z1 in ((0.02, 0.12), (1.05, 1.11), (2.56, 2.66)):                                               # battant ouvert
+        p.boite(2.45, 0.14, z0, 2.51, 1.06, z1, sombre, rug=0.4, metal=0.4, ch=0.01, seg=1)
+    for y in (0.14, 1.00):
+        p.boite(2.45, y, 0.02, 2.51, y + 0.06, 2.66, sombre, rug=0.4, metal=0.4, ch=0.01, seg=1)
+    p.mur(0, 2.76, 3.0, 3.37, c=sombre)
+    p.mur(0, 3.45, 3.0, HR, c=K.TEINTE)
+    p.boite(0.08, -0.07, 3.72, 2.92, 0.0, 4.26, K.TEINTE, teinte=2, rug=0.6, ch=0.03)                         # bandeau d'enseigne
+    p.boite(0.46, -0.14, -0.02, 2.54, 0.22, 0.02, K.gris(0.45), rug=0.9, ch=0.008)                            # seuil bas
+    return p
+
+
 def rdc_entree(K):
     p = K.Piece("M_RDC_Entree")
     sombre = K.hexa(CADRE)
@@ -182,9 +205,9 @@ def antenne(K):
 
 
 HR = 4.5
-PIECES = (verre, beton, brique, metal, mur_plein, rdc_vitrine, rdc_entree, rdc_mur, acrotere, corniche, angle, auvent,
+PIECES = (verre, beton, brique, metal, mur_plein, rdc_vitrine, rdc_entree, rdc_porte_boutique, rdc_mur, acrotere, corniche, angle, auvent,
           edicule, reservoir, antenne)
-NOMS = ("M_Verre", "M_Beton", "M_Brique", "M_Metal", "M_Mur", "M_RDC_Vitrine", "M_RDC_Entree", "M_RDC_Mur", "M_Acrotere",
+NOMS = ("M_Verre", "M_Beton", "M_Brique", "M_Metal", "M_Mur", "M_RDC_Vitrine", "M_RDC_Entree", "M_RDC_Porte_Boutique", "M_RDC_Mur", "M_Acrotere",
         "M_Corniche", "M_Angle", "M_Auvent", "M_Edicule", "M_Reservoir", "M_Antenne")
 
 

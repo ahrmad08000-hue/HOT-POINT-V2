@@ -153,6 +153,10 @@ def vues(plan):
                ("81_dalle_air",) + vise(sol(-20.0, 0.0, 90.0), sol(250.0, 80.0, 20.0)),
                ("82_marche_dedans",) + vise(sol(-178.7, 48.0, 1.7), sol(-188.6, 80.7, 2.5)),
                ("84_boutiques",) + vise(sol(-137.1, -7.7, 1.7), sol(-143.5, -20.4, 3.2)),
+               # 28/12 : une échoppe des Halles (HALLES_B042, café) : de la rue, depuis la porte, sa vitrine (cassable)
+               ("85_echoppe",) + vise(sol(-143.9, 13.0, 1.65), sol(-152.0, 8.3, 1.4)),
+               ("86_echoppe_dedans",) + vise(sol(-150.6, 9.4, 1.65), sol(-155.0, 8.4, 1.2)),
+               ("87_vitrine",) + vise(sol(-144.9, 7.6, 1.65), sol(-149.8, 6.5, 1.5)),
                ("83_cour",) + vise(sol(-255.0, 1.0, 2.4), sol(-244.45263157894738, 12.031578947368422, 1.2))]
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}

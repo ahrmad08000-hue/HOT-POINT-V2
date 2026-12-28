@@ -27,12 +27,28 @@
 #include "Sound/SoundConcurrency.h"
 #include "VilleNeuve/CasseSecousse.h"
 #include "VilleNeuve/CasseVitres.h"
+#include "UObject/UObjectIterator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHotPointCasse, Log, All);
 
 /** Vitres cassables en service (1) ou non (0) : pour comparer les images par seconde (-dpcvars=HotPoint.Casse.Vitres=0), lu au début de la partie */
 static TAutoConsoleVariable<int32> CVarHotPointCasseVitres(TEXT("HotPoint.Casse.Vitres"), 1,
 	TEXT("Vitres cassables de la ville neuve (Data/VilleNeuve/Vitres.csv) : 1 en service, 0 coupées ; lu au début de la partie"));
+
+#if !UE_BUILD_SHIPPING
+/** Essais et photos : « HotPoint.Casse.Vitre x y z » (mètres) casse la vitrine intacte la plus proche (serveur ou solo) */
+static FAutoConsoleCommandWithWorldAndArgs CommandeHotPointCasseVitre(TEXT("HotPoint.Casse.Vitre"), TEXT("Casse la vitrine la plus proche de x y z (mètres)"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* Monde)
+	{
+		UHotPointCasseSousSysteme* S = Monde ? Monde->GetSubsystem<UHotPointCasseSousSysteme>() : nullptr;
+		if (S && A.Num() >= 3)
+		{
+			const FVector Place(FCString::Atod(*A[0]) * 100.0, FCString::Atod(*A[1]) * 100.0, FCString::Atod(*A[2]) * 100.0);
+			const int32 N = S->CasserPourEssai(TEXT("VITRE_VITRINE"), Place, 1, 600.0);
+			UE_LOG(LogConsoleResponse, Display, TEXT("Vitrine cassée : %d"), N);
+		}
+	}));
+#endif
 
 float UHotPointCasseSousSysteme::RetourForce = -1.f;
 bool UHotPointCasseSousSysteme::bVitresForcees = false;
@@ -64,6 +80,15 @@ namespace HotPointCassePrive
 	/** Le nom du type de la vitrine de commerce (seule à donner le crime « vitre brisée ») et l'acte de chaleur */
 	const FName TypeVitrine(TEXT("VITRE_VITRINE"));
 	const FName ActeVitreBrisee(TEXT("VITRE_BRISEE"));
+	/** DA2 : le verre transparent des immeubles modernes (vitres_halles.py écrit leurs vitrines à cette hauteur) */
+	constexpr float HauteurDevantureCm = 315.f;
+	/** La vitre vue est 10 cm derrière le centre de Vitres.csv (moderne.py : 8 cm sous le mur ; le centre 2 cm devant) */
+	constexpr double RetraitVerreCm = 10.0;
+	const FName MaillageVitreVue(TEXT("SM_FAC_Vitre"));
+	const TCHAR* const CheminEclatVerre = TEXT("/Game/VilleNeuve/Maillages/SM_VN_Verre_Eclat.SM_VN_Verre_Eclat");
+	const TCHAR* const CheminDentsVerre = TEXT("/Game/VilleNeuve/Maillages/SM_VN_Verre_Dents.SM_VN_Verre_Dents");
+	const TCHAR* const CheminMatiereVerre = TEXT("/Game/VilleNeuve/Materiaux/M_VN_Eclat.M_VN_Eclat");
+	bool EstDevanture(const FHotPointVitre& V) { return V.Type == TypeVitrine && FMath::IsNearlyEqual(V.HauteurCm, HauteurDevantureCm, 1.f); }
 
 	FVector VecteurCasse(const Chaos::FVec3& V)
 	{
@@ -344,6 +369,22 @@ void UHotPointCasseSousSysteme::OnWorldBeginPlay(UWorld& InWorld)
 		Plaques->SetCastShadow(false);
 		Plaques->RegisterComponent();
 		PlaquesBrisees = Plaques;
+
+		// les éclats transparents et les dents au cadre des devantures (absents : le cube et la plaque d'avant)
+		MatiereVerre = LoadObject<UMaterialInterface>(nullptr, HotPointCassePrive::CheminMatiereVerre, {}, LOAD_NoWarn | LOAD_Quiet);
+		MaillageEclatVerre = LoadObject<UStaticMesh>(nullptr, HotPointCassePrive::CheminEclatVerre, {}, LOAD_NoWarn | LOAD_Quiet);
+		if (UStaticMesh* Dents = LoadObject<UStaticMesh>(nullptr, HotPointCassePrive::CheminDentsVerre, {}, LOAD_NoWarn | LOAD_Quiet))
+		{
+			UInstancedStaticMeshComponent* I = NewObject<UInstancedStaticMeshComponent>(Porteur, TEXT("DentsVerre"));
+			I->SetStaticMesh(Dents);
+			if (MatiereVerre) { I->SetMaterial(0, MatiereVerre); }
+			I->SetMobility(EComponentMobility::Movable);
+			I->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			I->SetCanEverAffectNavigation(false);
+			I->SetCastShadow(false);
+			I->RegisterComponent();
+			DentsVerre = I;
+		}
 		if (EstServeur() && Cube)
 		{
 			// la collision des vitres intactes, pour les balles (serveur seulement : les tirs sont tracés sur le serveur)
@@ -896,6 +937,11 @@ void UHotPointCasseSousSysteme::Tick(float DeltaTime)
 		ProchainRecensement = Maintenant + 0.5;
 	}
 	const bool bServeur = EstServeur();
+	if ((VerresEnAttente.Num() > 0 || VerresCaches.Num() > 0) && Maintenant >= ProchainVerreS)
+	{
+		SuivreVerres();
+		ProchainVerreS = Maintenant + 1.0;
+	}
 	// les chocs des pas de la physique de cette image
 	for (const FChocPas& Choc : ChocsDuPas)
 	{
@@ -1455,8 +1501,33 @@ void UHotPointCasseSousSysteme::CasserVitre(int32 Objet, const FVector& Elan, bo
 		Cachee.SetScale3D(O.Origine.GetScale3D() * HotPointCassePrive::EchelleCachee);
 		Porteuses->GetPlaques()->UpdateInstanceTransform(O.Instance, Cachee, true, false, true);
 	}
-	// toutes les machines : la plaque de verre brisé
-	if (UInstancedStaticMeshComponent* Plaques = PlaquesBrisees.Get())
+	// toutes les machines : une devanture moderne perd sa vitre et garde des dents ; une fenêtre pleine reçoit la plaque brisée
+	const bool bDevanture = HotPointCassePrive::EstDevanture(V) && DentsVerre.IsValid();
+	if (bDevanture)
+	{
+		if (!CacherVerre(Objet, true))
+		{
+			VerresEnAttente.Add(Objet);
+		}
+		UInstancedStaticMeshComponent* Dents = DentsVerre.Get();
+		if (!DentDeObjet.Contains(Objet))
+		{
+			const FTransform Pose(V.Normale.Rotation(), V.Centre - V.Normale * HotPointCassePrive::RetraitVerreCm,
+				FVector(1.0, V.LargeurCm / 100.0, V.HauteurCm / 100.0));
+			int32 Dent = INDEX_NONE;
+			if (DentsLibres.Num() > 0)
+			{
+				Dent = DentsLibres.Pop(EAllowShrinking::No);
+				Dents->UpdateInstanceTransform(Dent, Pose, true, true, true);
+			}
+			else
+			{
+				Dent = Dents->AddInstance(Pose, true);
+			}
+			DentDeObjet.Add(Objet, Dent);
+		}
+	}
+	else if (UInstancedStaticMeshComponent* Plaques = PlaquesBrisees.Get())
 	{
 		if (!PlaqueDeObjet.Contains(Objet))
 		{
@@ -1486,6 +1557,14 @@ void UHotPointCasseSousSysteme::RestaurerVitre(int32 Objet)
 	{
 		Porteuses->GetPlaques()->UpdateInstanceTransform(O.Instance, O.Origine, true, false, true);
 	}
+	MontrerVerre(Objet);
+	int32 Dent = INDEX_NONE;
+	UInstancedStaticMeshComponent* Dents = DentsVerre.Get();
+	if (Dents && DentDeObjet.RemoveAndCopyValue(Objet, Dent))
+	{
+		Dents->UpdateInstanceTransform(Dent, FTransform(FQuat::Identity, Vitres[O.Vitre].Centre - FVector(0.0, 0.0, 10000.0), FVector(HotPointCassePrive::EchelleCachee)), true, true, true);
+		DentsLibres.Add(Dent);
+	}
 	int32 Plaque = INDEX_NONE;
 	UInstancedStaticMeshComponent* Plaques = PlaquesBrisees.Get();
 	if (Plaques && PlaqueDeObjet.RemoveAndCopyValue(Objet, Plaque))
@@ -1494,6 +1573,89 @@ void UHotPointCasseSousSysteme::RestaurerVitre(int32 Objet)
 		const FHotPointVitre& V = Vitres[O.Vitre];
 		Plaques->UpdateInstanceTransform(Plaque, FTransform(FQuat::Identity, V.Centre - FVector(0.0, 0.0, 10000.0), FVector(HotPointCassePrive::EchelleCachee)), true, true, true);
 		PlaquesLibres.Add(Plaque);
+	}
+}
+
+bool UHotPointCasseSousSysteme::CacherVerre(int32 Objet, bool bRecenser)
+{
+	if (VerresCaches.Contains(Objet))
+	{
+		return true;
+	}
+	UWorld* Monde = GetWorld();
+	const FHotPointVitre& V = Vitres[Objets[Objet].Vitre];
+	const FVector Point = V.Centre - V.Normale * HotPointCassePrive::RetraitVerreCm;
+	for (int32 Passe = 0; Passe < 2; ++Passe)
+	{
+		for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Faible : FacadesVerre)
+		{
+			UInstancedStaticMeshComponent* C = Faible.Get();
+			if (!C || !C->IsRegistered() || !C->GetStaticMesh())
+			{
+				continue;
+			}
+			const FVector Milieu = C->GetStaticMesh()->GetBounds().Origin;
+			for (const int32 I : C->GetInstancesOverlappingSphere(Point, 40.f, true))
+			{
+				FTransform T;
+				if (C->GetInstanceTransform(I, T, true) && FVector::DistSquared(T.TransformPosition(Milieu), Point) < FMath::Square(60.0))
+				{
+					VerresCaches.Add(Objet, FVerreCache{ C, I, T });
+					T.SetScale3D(T.GetScale3D() * HotPointCassePrive::EchelleCachee);
+					C->UpdateInstanceTransform(I, T, true, true, true);
+					return true;
+				}
+			}
+		}
+		if (!bRecenser || !Monde || Passe > 0)
+		{
+			break;
+		}
+		// pas trouvée : les façades ont pu être chargées depuis le dernier recensement
+		FacadesVerre.Reset();
+		for (TObjectIterator<UInstancedStaticMeshComponent> It; It; ++It)
+		{
+			if (It->GetWorld() == Monde && It->GetStaticMesh() && It->GetStaticMesh()->GetFName() == HotPointCassePrive::MaillageVitreVue)
+			{
+				FacadesVerre.Add(*It);
+			}
+		}
+	}
+	return false;
+}
+
+void UHotPointCasseSousSysteme::MontrerVerre(int32 Objet)
+{
+	VerresEnAttente.Remove(Objet);
+	FVerreCache Cache;
+	if (VerresCaches.RemoveAndCopyValue(Objet, Cache))
+	{
+		if (UInstancedStaticMeshComponent* C = Cache.Composant.Get())
+		{
+			C->UpdateInstanceTransform(Cache.Instance, Cache.Origine, true, true, true);
+		}
+	}
+}
+
+void UHotPointCasseSousSysteme::SuivreVerres()
+{
+	// une façade déchargée puis rechargée revient avec sa vitre : on la recache
+	for (auto It = VerresCaches.CreateIterator(); It; ++It)
+	{
+		if (!It.Value().Composant.IsValid())
+		{
+			VerresEnAttente.Add(It.Key());
+			It.RemoveCurrent();
+		}
+	}
+	bool bRecenser = true;
+	for (auto It = VerresEnAttente.CreateIterator(); It; ++It)
+	{
+		if (CacherVerre(*It, bRecenser))
+		{
+			It.RemoveCurrent();
+		}
+		bRecenser = false;
 	}
 }
 
@@ -1511,17 +1673,26 @@ void UHotPointCasseSousSysteme::EclatsVitre(int32 Objet, const FVector& Elan)
 	{
 		return;
 	}
-	TObjectPtr<UMaterialInstanceDynamic>& Mid = MatieresEclats.FindOrAdd(Familles[O.Famille].Type);
-	if (!Mid)
+	// le verre : des éclats triangulaires transparents (à défaut : des cubes aplatis teintés)
+	UStaticMesh* Maillage = MaillageEclatVerre ? MaillageEclatVerre.Get() : Cube.Get();
+	UMaterialInterface* Matiere = MatiereVerre.Get();
+	if (!Matiere)
 	{
-		Mid = UMaterialInstanceDynamic::Create(MatiereEclat, this);
-		Mid->SetVectorParameterValue(HotPointCassePrive::ParamCouleur, Type.CouleurEclats);
+		TObjectPtr<UMaterialInstanceDynamic>& Mid = MatieresEclats.FindOrAdd(Familles[O.Famille].Type);
+		if (!Mid)
+		{
+			Mid = UMaterialInstanceDynamic::Create(MatiereEclat, this);
+			Mid->SetVectorParameterValue(HotPointCassePrive::ParamCouleur, Type.CouleurEclats);
+		}
+		Matiere = Mid.Get();
 	}
-	const TArray<UMaterialInterface*> MatiereCube = { Mid.Get() };
-	const FBox BoiteCube = Cube->GetBoundingBox();
-	// des éclats plats sur toute la vitre, poussés dans le sens du coup (balle, coude, voiture) et vers la rue ; ils retombent
+	const TArray<UMaterialInterface*> Matieres = { Matiere };
+	const FBox Boite = Maillage->GetBoundingBox();
+	// sur toute la vitre ; poussés un peu dans le sens du coup (balle, coude, voiture), surtout ils tombent : quelques grands, beaucoup de petits
 	const FVector Sens = Elan.IsNearlyZero() ? -V.Normale : Elan.GetSafeNormal();
 	const FVector Largeur = V.Largeur();
+	const FVector Plan = V.Centre - V.Normale * (HotPointCassePrive::EstDevanture(V) ? HotPointCassePrive::RetraitVerreCm : 0.0);
+	const float Poussee = FMath::Clamp(static_cast<float>(Elan.Size()), 80.f, 450.f);
 	for (int32 I = 0; I < Type.Eclats; ++I)
 	{
 		AHotPointCasseMorceau* E = PrendreMorceau(PetitsMorceaux, Reglages.EclatsMax);
@@ -1529,12 +1700,13 @@ void UHotPointCasseSousSysteme::EclatsVitre(int32 Objet, const FVector& Elan)
 		{
 			break;
 		}
-		const double Taille = Hasard.FRandRange(0.06f, 0.2f);
-		const FVector Depart = V.Centre + Largeur * Hasard.FRandRange(-0.45f, 0.45f) * V.LargeurCm + FVector(0.0, 0.0, Hasard.FRandRange(-0.45f, 0.45f) * V.HauteurCm);
-		const FTransform T(FRotator(Hasard.FRandRange(0.f, 360.f), Hasard.FRandRange(0.f, 360.f), Hasard.FRandRange(0.f, 360.f)).Quaternion(), Depart,
-			FVector(Taille * 0.08, Taille, Taille * Hasard.FRandRange(0.6f, 1.2f)));
-		const FVector VitesseEclat = Sens * Hasard.FRandRange(150.f, 450.f) + V.Normale * Hasard.FRandRange(50.f, 250.f) + Hasard.GetUnitVector() * 120.0;
-		E->Lancer(Cube, MatiereCube, T, BoiteCube, VitesseEclat, Hasard.GetUnitVector() * 10.0, 1.f, Reglages.EclatsDureeS * Hasard.FRandRange(0.7f, 1.3f));
+		const double Taille = I % 5 == 0 ? Hasard.FRandRange(0.25f, 0.45f) : Hasard.FRandRange(0.06f, 0.18f);
+		const FVector Depart = Plan + Largeur * Hasard.FRandRange(-0.45f, 0.45f) * V.LargeurCm + FVector(0.0, 0.0, Hasard.FRandRange(-0.45f, 0.45f) * V.HauteurCm);
+		const FVector Echelle = MaillageEclatVerre ? FVector(1.0, Taille, Taille * Hasard.FRandRange(0.6f, 1.4f)) : FVector(Taille * 0.08, Taille, Taille);
+		// couché dans le plan de la vitre, tourné au hasard
+		const FTransform T(FQuat(V.Normale, Hasard.FRandRange(0.f, UE_TWO_PI)) * V.Normale.Rotation().Quaternion(), Depart, Echelle);
+		const FVector Vitesse = Sens * Poussee * Hasard.FRandRange(0.3f, 0.9f) + Hasard.GetUnitVector() * 70.0 + FVector(0.0, 0.0, -Hasard.FRandRange(0.f, 120.f));
+		E->Lancer(Maillage, Matieres, T, Boite, Vitesse, Hasard.GetUnitVector() * 5.0, 1.f, Reglages.EclatsDureeS * Hasard.FRandRange(0.8f, 1.6f));
 		++Mesures.Eclats;
 	}
 }

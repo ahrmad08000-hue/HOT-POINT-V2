@@ -273,6 +273,14 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AHotPointSuperette> Boutique;
 
+	/** Le vendeur : sa place, sa porte de fuite et son apparence (gardées pour le recréer quand un joueur revient) */
+	FTransform PosteEmploye;
+	FTransform SortieEmploye;
+	FString ModeleEmploye;
+	void CreerEmploye();
+	/** Les boutiques à proximite_m : le vendeur arrive quand un joueur approche, repart quand il n'y a plus personne */
+	void ControlerProximite();
+
 	FRandomStream Hasard;
 	FTimerHandle MinuterieControle;
 	FDelegateHandle AbonnementCrime;

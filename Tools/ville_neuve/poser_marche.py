@@ -99,7 +99,8 @@ MATIERES_INT = {"Int_Mur": ((0.30, 0.16, 0.07), 0.30), "Int_Mur_Bis": ((0.15, 0.
                 "Int_Sombre": ((0.045, 0.038, 0.035), 0.15), "Int_Pain": ((0.45, 0.21, 0.05), 0.35),
                 "Int_Feuillage": ((0.06, 0.14, 0.04), 0.25), "Int_Lumiere": ((1.0, 0.58, 0.24), 1.6),
                 "Int_Croix": ((0.05, 0.75, 0.25), 2.0), "Int_Miroir": ((0.16, 0.24, 0.30), 0.25),
-                "Toile_Parasol": ((0.72, 0.62, 0.44), 0.0), "Int_Piste": ((0.23, 0.055, 0.035), 0.0)}
+                "Toile_Parasol": ((0.72, 0.62, 0.44), 0.0), "Int_Piste": ((0.23, 0.055, 0.035), 0.0),
+                "Int_Sol": ((0.17, 0.12, 0.082), 0.22), "Int_Sol_Bis": ((0.148, 0.103, 0.07), 0.22)}
 
 
 def matieres():
@@ -164,11 +165,25 @@ def verre_clair(acteurs):
     return nb
 
 
+def verre_casse():
+    """Le verre cassé (CasseMonde) : sa matière transparente, l'éclat triangulaire et les dents qui restent au cadre."""
+    verre("M_VN_Eclat", (0.30, 0.48, 0.55), 0.30, 0.80)
+    for nom in ("SM_VN_Verre_Eclat", "SM_VN_Verre_Dents"):
+        sm = C["importer_fbx"](os.path.join(DA2, "fbx", nom[3:] + ".fbx"), C["MAILLAGES"])
+        ns = sm.get_editor_property("nanite_settings")          # du verre transparent : jamais de Nanite
+        ns.set_editor_property("enabled", False)
+        sm.set_editor_property("nanite_settings", ns)
+        sm.set_material(0, u.load_asset(f"{C['MATIERES']}/M_VN_Eclat"))
+        assert u.EditorAssetLibrary.save_loaded_asset(sm, False), nom
+        noter(f"verre cassé : {sm.get_name()} {sm.get_bounding_box().max}")
+
+
 def pieces(acteurs):
     deja = {a.get_actor_label() for a in acteurs}
     matieres()
     balcon = verre("M_VN_Verre_Balcon", (0.03, 0.09, 0.13), 0.30, 0.75)
-    for nom in ("VN_Marche", "VN_Place_Halles", "VN_Barrage_Amont", "VN_Enseignes", "VN_Boutiques", "VN_Terrasses", "VN_Balcons", "VN_Pistes"):
+    verre_casse()
+    for nom in ("VN_Marche", "VN_Place_Halles", "VN_Barrage_Amont", "VN_Enseignes", "VN_Boutiques", "VN_Salles", "VN_Terrasses", "VN_Balcons", "VN_Pistes"):
         sm = C["importer_fbx"](os.path.join(DA2, "fbx", nom + ".fbx"), C["MAILLAGES"])
         mats = {}
         for s in sm.get_editor_property("static_materials"):
@@ -188,7 +203,7 @@ def pieces(acteurs):
         assert u.EditorAssetLibrary.save_loaded_asset(sm, False), nom
         if nom not in deja:
             acteur = C["poser"](sm, nom, solide)
-            if nom == "VN_Boutiques":
+            if nom in ("VN_Boutiques", "VN_Salles"):
                 acteur.static_mesh_component.set_editor_property("cast_shadow", False)
         noter(f"posé {nom}")
 
@@ -225,10 +240,16 @@ def main():
     C["verifier_ecriture"]()
     assert u.get_editor_subsystem(u.LevelEditorSubsystem).load_level(C["CARTE"])
     acteurs = u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()
+    if os.environ.get("MARCHE_VERRE") == "1":                 # après HALLES_PIECES=1 : les vitres claires, sans rien d'autre
+        verre_casse()
+        noter(f"vitres éclaircies : {verre_clair(acteurs)}")
+        assert u.get_editor_subsystem(u.LevelEditorSubsystem).save_current_level(), "carte non enregistrée"
+        return
     noter(f"boîte : {vider_la_boite()} triangles")
     noter(f"accroches ôtées : {decrocher(acteurs)}")
     pieces(acteurs)
-    vegetation(acteurs)
+    if os.environ.get("MARCHE_PIECES") != "1":                 # 1 : les arbres et les bancs restent comme ils sont
+        vegetation(acteurs)
     noter(f"vitres éclaircies : {verre_clair(acteurs)}")
     assert u.get_editor_subsystem(u.LevelEditorSubsystem).save_current_level(), "carte non enregistrée"
     assert u.EditorAssetLibrary.save_directory(C["DOSSIER"], True, True), "des fichiers de la ville n'ont pas été enregistrés"

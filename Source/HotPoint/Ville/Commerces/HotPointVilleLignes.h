@@ -99,6 +99,8 @@ struct FHotPointLigneCommerce : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Commerce") float fuite_s = 4.f;
 	/** L'objectif que l'employé ouvre et vide sous la menace (A9 ; ceux du braquage : colonne braquage_ouvre de TypesLieux.csv, fouille E19) */
 	UPROPERTY(EditAnywhere, Category = "Commerce") FName menace_ouvre = TEXT("COFFRE_BUREAU");
+	/** > 0 : le vendeur n'existe que si un joueur est à moins de tant de mètres (les petites boutiques, très nombreuses) */
+	UPROPERTY(EditAnywhere, Category = "Commerce") float proximite_m = 0.f;
 };
 
 /**

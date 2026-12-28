@@ -405,6 +405,29 @@ private:
 	bool bPlaqueCube = false;
 	TMap<int32, int32> PlaqueDeObjet;
 	TArray<int32> PlaquesLibres;
+	// DA2 (28/12) : les devantures des immeubles modernes ont une vraie vitre transparente (instance SM_FAC_Vitre des façades).
+	// Cassée : elle est cachée (on voit et on passe), des dents de verre restent au cadre. Fait sur chaque machine d'après la
+	// liste répliquée ; une façade pas encore chargée est reprise dans Tick (SuivreVerres).
+	struct FVerreCache
+	{
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Composant;
+		int32 Instance = INDEX_NONE;
+		FTransform Origine;
+	};
+	TMap<int32, FVerreCache> VerresCaches;
+	TSet<int32> VerresEnAttente;
+	TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> FacadesVerre;
+	double ProchainVerreS = 0.0;
+	bool CacherVerre(int32 Objet, bool bRecenser);
+	void MontrerVerre(int32 Objet);
+	void SuivreVerres();
+	TWeakObjectPtr<UInstancedStaticMeshComponent> DentsVerre;
+	TMap<int32, int32> DentDeObjet;
+	TArray<int32> DentsLibres;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> MaillageEclatVerre;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> MatiereVerre;
 	TMap<TWeakObjectPtr<APlayerController>, TWeakObjectPtr<AHotPointVitreProche>> VitresProches;
 	double ProchaineVisee = 0.0;
 

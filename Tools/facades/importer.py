@@ -26,11 +26,13 @@ import glob
 import json
 import math
 import os
+import sys
 
 import unreal
 
-import essai as ES
-import immeuble as IM
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))         # lancé par -ExecutePythonScript : essai et immeuble
+import essai as ES                                                     # noqa: E402
+import immeuble as IM                                                  # noqa: E402
 
 RACINE = os.path.normpath(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
 SORTIE = os.path.join(RACINE, "Saved", "Claude", "TF1")
@@ -558,7 +560,18 @@ def carte(maillages):
     return total
 
 
+def une_piece(noms):
+    """FAC_SEULES="M_RDC_Porte_Boutique" : ces pièces seulement, avec la matière déjà là (rien d'autre n'est refait)."""
+    mat = EAL.load_asset(DOSSIER + "/M_FAC_Stylise")
+    for nom in noms:
+        _, boite = importer_piece(os.path.join(FBX, f"SM_FAC_{nom}.fbx"), mat)
+        unreal.log(f"TF1 pièce importée : {nom} {boite}")
+
+
 def main():
+    seules = [n for n in os.environ.get("FAC_SEULES", "").split(",") if n]
+    if seules:
+        return une_piece(seules)
     tex = texture()
     mat = matiere(tex)
     maillages, boites = {}, {}
