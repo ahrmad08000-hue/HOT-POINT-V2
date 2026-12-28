@@ -7,6 +7,10 @@
   VN_Place_Halles    la place du marché et les cours des îlots : pelouses bordées, massifs, jardinières, étals dehors
   VN_Barrage_Amont   le mur nu du bord de carte, au fond de la rivière, habillé en barrage
   VN_Enseignes       les enseignes des boutiques, au-dessus des vitrines du secteur (noms de métiers, aucune marque)
+  VN_Boutiques       derrière chaque vitrine, l'intérieur éclairé qui va avec l'enseigne (boutiques.py)
+  VN_Terrasses       tables, chaises et parasols devant les cafés
+  VN_Balcons         balcons vitrés, bacs et pergolas sur les immeubles du secteur (balcons.py)
+  VN_Pistes          pistes cyclables rouges et bandes hachurées des avenues du secteur
 Écrit les FBX dans Saved/Claude/DA2/fbx et la place des arbres et des bancs dans Saved/Claude/DA2/place.json
 (poser_marche.py les pose dans Unreal).
 """
@@ -21,6 +25,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import commun as C  # noqa: E402
+import boutiques as B  # noqa: E402
+import balcons as BA  # noqa: E402
 
 import plan as P  # noqa: E402
 
@@ -540,17 +546,16 @@ FONDS = (("VN_Vert_Mobilier", "VN_Creme"), ("VN_Toile_Rouge", "VN_Creme"), ("VN_
          ("VN_Bois_Pile", "VN_Creme"), ("VN_Creme", "VN_Metal_Fonce"), ("VN_Pierre_Blanche", "VN_Vert_Mobilier"))
 
 
-def enseignes(piece, plan, rng):
-    """Un panneau peint et son nom de métier sur le bandeau des vitrines du secteur (lues dans Vitres.csv)."""
-    quartiers = [q["poly"] for q in plan.quartiers if q["Name"] in ("HALLES", "SQUARE_4")]
+def enseignes(piece, plan, rng, dedans, terrasses, sol):
+    """Un panneau peint et son nom de métier sur le bandeau des vitrines du secteur (lues dans Vitres.csv), l'intérieur
+    éclairé qui va avec derrière chaque vitre (boutiques.py) et une terrasse devant les cafés."""
+    hasard = random.Random(2814)                    # les intérieurs n'ont pas à changer les noms des enseignes
     faces = {}
     with open(os.path.join(P.DATA, "Vitres.csv"), encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
-            if r["type"] != "VITRE_VITRINE":
+            if r["type"] != "VITRE_VITRINE" or r["hauteur_cm"] != "315":      # 3,15 m : les vitrines des immeubles modernes
                 continue
             x, y, z = (float(r[k]) / 100 for k in ("x_cm", "y_cm", "z_cm"))
-            if not any(P.dans_polygone((x, y), q) for q in quartiers):
-                continue
             nx, ny = float(r["nx"]), float(r["ny"])
             cle = (round(math.degrees(math.atan2(ny, nx))), round(x * nx + y * ny, 1), round(z, 1))
             faces.setdefault(cle, []).append((y * nx - x * ny, x, y, z, nx, ny, float(r["largeur_cm"]) / 100))
@@ -572,10 +577,25 @@ def enseignes(piece, plan, rng):
                 _, x1, y1 = lot[-1][:3]
                 rep = Repere((x0 + x1) / 2, (y0 + y1) / 2, math.degrees(math.atan2(ny, nx)))
                 large = math.hypot(x1 - x0, y1 - y0) + la * 3.0 / 2.72 - 0.3
-                if large < 1.9:                               # une travée étroite : pas d'enseigne illisible
+                nom = None
+                if large >= 1.9:                              # une travée étroite : pas d'enseigne illisible
+                    nom = rng.choice([m for m in METIERS if m != avant])
+                    avant = nom
+                for v in lot:
+                    ici = Repere(v[1], v[2], math.degrees(math.atan2(v[5], v[4])))
+                    B.interieur(dedans, ici, v[3] - 1.575, v[6], nom, hasard, boule)
+                if nom is None:
                     continue
-                nom = rng.choice([m for m in METIERS if m != avant])
-                avant = nom
+                if nom in B.TERRASSES:
+                    for k, v in enumerate(lot):
+                        ici = Repere(v[1], v[2], math.degrees(math.atan2(v[5], v[4])))
+                        if not all(sol.libre(ici.xy(du, 1.05), 0.2, 1.2) for du in (-0.9, 0.0, 0.9)):
+                            continue
+                        B.table(terrasses, ici, 0.0, 1.05, Z0)
+                        B.chaise(terrasses, ici, -0.58, 1.05, Z0, -1)
+                        B.chaise(terrasses, ici, 0.58, 1.05, Z0, 1)
+                        if k == len(lot) // 2 and sol.libre(ici.xy(1.25, 1.35), 0.6, 1.6):
+                            B.parasol(terrasses, ici, 1.25, 1.35, Z0)
                 fond, lettres = rng.choice(FONDS)
                 zc = z + 2.115                                # le milieu du bandeau (vitre : 1,875 m ; bandeau : 3,99 m)
                 rep.boite(piece, 0, 0.07, zc - 0.26, zc + 0.26, large, 0.04, fond, dessous=True)
@@ -650,12 +670,23 @@ def main():
         contours = [[tuple(p) for p in c] for c in json.load(f)["contours"]]
     rng = random.Random(2812)
     coll = C.collection("DA2")
-    pieces = {"VN_Marche": Piece(), "VN_Place_Halles": Piece(), "VN_Barrage_Amont": Piece(), "VN_Enseignes": Piece()}
+    pieces = {"VN_Marche": Piece(), "VN_Place_Halles": Piece(), "VN_Barrage_Amont": Piece(), "VN_Enseignes": Piece(),
+              "VN_Boutiques": Piece(), "VN_Terrasses": Piece(),
+              "VN_Balcons": Piece(), "VN_Pistes": Piece()}
     halle(pieces["VN_Marche"], marche, rng)
     arbres, bancs, buissons = [], [], []
     nb = place(pieces["VN_Place_Halles"], plan, Sol(plan, contours, marche), marche, rng, arbres, bancs, buissons)
     barrage(pieces["VN_Barrage_Amont"], rng)
-    print(f"enseignes : {enseignes(pieces['VN_Enseignes'], plan, random.Random(2813))}")
+    nb_e = enseignes(pieces["VN_Enseignes"], plan, random.Random(2813), pieces["VN_Boutiques"], pieces["VN_Terrasses"],
+                     Sol(plan, contours, marche))
+    print(f"enseignes : {nb_e}")
+    print(f"façades : {BA.balcons(pieces['VN_Balcons'], Repere, buissons)}")
+    print(f"marquages : {BA.marquages(pieces['VN_Pistes'], plan)} tronçons de 2 m")
+    espaces = []                                       # moins d'arbres (créateur, 28/12) : un tous les 14 m au plus
+    for p in arbres:
+        if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= 14.0 for q in espaces):
+            espaces.append(p)
+    arbres = espaces
     os.makedirs(os.path.join(SORTIE, "fbx"), exist_ok=True)
     for nom, piece in pieces.items():
         for n in piece.noms:        # seuls les noms comptent : Unreal pose ses matières MI_<nom>

@@ -91,20 +91,105 @@ def decrocher(acteurs):
     return total
 
 
+# DA2 (28/12) : les matières des intérieurs de boutiques (couleur, lumière propre) ; l'intérieur s'éclaire un peu lui-même
+MATIERES_INT = {"Int_Mur": ((0.30, 0.16, 0.07), 0.30), "Int_Mur_Bis": ((0.15, 0.10, 0.07), 0.30),
+                "Int_Bois": ((0.11, 0.05, 0.022), 0.25), "Int_Clair": ((0.55, 0.45, 0.30), 0.30),
+                "Int_Rouge": ((0.24, 0.055, 0.035), 0.30), "Int_Vert": ((0.065, 0.13, 0.07), 0.30),
+                "Int_Bleu": ((0.05, 0.085, 0.16), 0.30), "Int_Ocre": ((0.45, 0.24, 0.06), 0.30),
+                "Int_Sombre": ((0.045, 0.038, 0.035), 0.15), "Int_Pain": ((0.45, 0.21, 0.05), 0.35),
+                "Int_Feuillage": ((0.06, 0.14, 0.04), 0.25), "Int_Lumiere": ((1.0, 0.58, 0.24), 1.6),
+                "Int_Croix": ((0.05, 0.75, 0.25), 2.0), "Int_Miroir": ((0.16, 0.24, 0.30), 0.25),
+                "Toile_Parasol": ((0.72, 0.62, 0.44), 0.0), "Int_Piste": ((0.23, 0.055, 0.035), 0.0)}
+
+
+def matieres():
+    ML = u.MaterialEditingLibrary
+    base = u.load_asset(f"{C['MATIERES']}/M_VN_Base")
+    for nom, ((r, g, b), lumiere) in MATIERES_INT.items():
+        chemin = f"{C['MATIERES']}/MI_VN_{nom}"
+        mi = u.load_asset(chemin) if u.EditorAssetLibrary.does_asset_exist(chemin) else u.AssetToolsHelpers.get_asset_tools().create_asset(
+            f"MI_VN_{nom}", C["MATIERES"], u.MaterialInstanceConstant, u.MaterialInstanceConstantFactoryNew())
+        ML.set_material_instance_parent(mi, base)
+        ML.set_material_instance_vector_parameter_value(mi, "Couleur", u.LinearColor(r, g, b, 1))
+        ML.set_material_instance_scalar_parameter_value(mi, "Lumiere", lumiere)
+        ML.set_material_instance_scalar_parameter_value(mi, "Rugosite", 0.7)
+        assert u.EditorAssetLibrary.save_loaded_asset(mi, False), nom
+
+
+def verre(nom, teinte, face, biais_max):
+    """Un verre clair, qui ne reflète fort que de biais."""
+    ML = u.MaterialEditingLibrary
+    chemin = f"{C['MATIERES']}/{nom}"
+    m = u.load_asset(chemin) if u.EditorAssetLibrary.does_asset_exist(chemin) else u.AssetToolsHelpers.get_asset_tools().create_asset(
+        nom, C["MATIERES"], u.Material, u.MaterialFactoryNew())
+    ML.delete_all_material_expressions(m)
+    m.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("two_sided", True)
+    m.set_editor_property("translucency_lighting_mode", u.TranslucencyLightingMode.TLM_SURFACE)
+    m.set_editor_property("used_with_instanced_static_meshes", True)
+    couleur = ML.create_material_expression(m, u.MaterialExpressionConstant3Vector, -600, 0)
+    couleur.set_editor_property("constant", u.LinearColor(*teinte, 1))
+    ML.connect_material_property(couleur, "", u.MaterialProperty.MP_BASE_COLOR)
+    for prop, valeur, y in ((u.MaterialProperty.MP_ROUGHNESS, 0.03, 150), (u.MaterialProperty.MP_SPECULAR, 1.0, 250)):
+        c = ML.create_material_expression(m, u.MaterialExpressionConstant, -600, y)
+        c.set_editor_property("r", valeur)
+        ML.connect_material_property(c, "", prop)
+    biais = ML.create_material_expression(m, u.MaterialExpressionFresnel, -800, 400)
+    biais.set_editor_property("exponent", 4.0)
+    biais.set_editor_property("base_reflect_fraction", 0.04)
+    op = ML.create_material_expression(m, u.MaterialExpressionLinearInterpolate, -500, 400)
+    op.set_editor_property("const_a", face)
+    op.set_editor_property("const_b", biais_max)
+    ML.connect_material_expressions(biais, "", op, "Alpha")
+    ML.connect_material_property(op, "", u.MaterialProperty.MP_OPACITY)
+    # sans écran, pas de compilation ici : l'éditeur la fait à l'ouverture de la carte
+    assert u.EditorAssetLibrary.save_loaded_asset(m, False), nom
+    return m
+
+
+def verre_clair(acteurs):
+    """Les vitres du secteur étaient laiteuses : on voit maintenant les boutiques."""
+    m = verre("M_VN_Verre_Boutique", (0.015, 0.03, 0.045), 0.07, 0.55)
+    nb = 0
+    for a in acteurs:
+        if a.get_actor_label() != "VN_Fac_Halles":
+            continue
+        for c in a.get_components_by_class(u.InstancedStaticMeshComponent):
+            if c.static_mesh and c.static_mesh.get_name() == "SM_FAC_Vitre":
+                a.modify()
+                c.modify()
+                c.set_material(0, m)
+                nb += c.get_instance_count()
+    assert nb, "vitres du secteur introuvables"
+    return nb
+
+
 def pieces(acteurs):
     deja = {a.get_actor_label() for a in acteurs}
-    for nom in ("VN_Marche", "VN_Place_Halles", "VN_Barrage_Amont", "VN_Enseignes"):
+    matieres()
+    balcon = verre("M_VN_Verre_Balcon", (0.03, 0.09, 0.13), 0.30, 0.75)
+    for nom in ("VN_Marche", "VN_Place_Halles", "VN_Barrage_Amont", "VN_Enseignes", "VN_Boutiques", "VN_Terrasses", "VN_Balcons", "VN_Pistes"):
         sm = C["importer_fbx"](os.path.join(DA2, "fbx", nom + ".fbx"), C["MAILLAGES"])
         mats = {}
         for s in sm.get_editor_property("static_materials"):
             case = str(s.get_editor_property("material_slot_name")).split(".")[0]
             if u.EditorAssetLibrary.does_asset_exist(f"{C['MATIERES']}/MI_{case}"):
                 mats[case] = u.load_asset(f"{C['MATIERES']}/MI_{case}")
-        manquantes = C["habiller"](sm, mats, True)
+        if any(str(s.get_editor_property("material_slot_name")).startswith("VN_Verre_Balcon")
+               for s in sm.get_editor_property("static_materials")):
+            mats["VN_Verre_Balcon"] = balcon
+        solide = nom not in ("VN_Boutiques", "VN_Pistes")     # derrière le verre ou à plat : rien à heurter
+        manquantes = C["habiller"](sm, mats, solide)
         assert not manquantes, manquantes
+        if nom == "VN_Boutiques":                             # des centaines de petits objets : Nanite
+            ns = sm.get_editor_property("nanite_settings")
+            ns.set_editor_property("enabled", True)
+            sm.set_editor_property("nanite_settings", ns)
         assert u.EditorAssetLibrary.save_loaded_asset(sm, False), nom
         if nom not in deja:
-            C["poser"](sm, nom, True)
+            acteur = C["poser"](sm, nom, solide)
+            if nom == "VN_Boutiques":
+                acteur.static_mesh_component.set_editor_property("cast_shadow", False)
         noter(f"posé {nom}")
 
 
@@ -144,6 +229,7 @@ def main():
     noter(f"accroches ôtées : {decrocher(acteurs)}")
     pieces(acteurs)
     vegetation(acteurs)
+    noter(f"vitres éclaircies : {verre_clair(acteurs)}")
     assert u.get_editor_subsystem(u.LevelEditorSubsystem).save_current_level(), "carte non enregistrée"
     assert u.EditorAssetLibrary.save_directory(C["DOSSIER"], True, True), "des fichiers de la ville n'ont pas été enregistrés"
     noter("MARCHE POSE")

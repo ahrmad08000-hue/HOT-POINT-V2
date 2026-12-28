@@ -112,3 +112,20 @@ Demande : corriger et chercher d'autres incohérences, se critiquer. Trouvées e
   Photos regardées (`photos_jeu.py 82,83,84,9`).
 - **Vu et laissé** : un immeuble blanc moderne seul parmi les anciens du quartier ouest (vers -430 ; 175, secteur suivant) ; voitures
   violette et turquoise trop vives (avec les voitures) ; intérieurs des boutiques.
+
+## Les images cibles DA3 dans le jeu (28/12, nuit) — « moins d'arbres, et le jeu comme les images »
+
+- **Arbres** : en ville, un arbre tous les 19 m le long des rues (14 m ailleurs), environ 700 retirés ; des palmiers (un sur trois,
+  puis un platane sur deux aux avenues du secteur). `eclaircir_arbres.py`, à relancer après `poser_marche.py`.
+- **Comme l'image de la rue** : boutiques éclairées avec un intérieur par métier (`blender/boutiques.py`), verre clair, terrasses
+  de café, 871 balcons de verre, pergolas, plantes, stores beiges (`blender/balcons.py`), pierre crème et brique claire
+  (`moderne.py`), lampadaires fins, voitures aux couleurs sobres (`Tools/nature/importer_lampadaire.py`), piste cyclable rouge et
+  bande hachurée sur les avenues (`VN_Pistes`).
+- **Corrigé au passage** : une centaine de vitrines modernes ne se cassaient pas et d'anciennes lignes cassaient du vide
+  (`vitres_halles.py`, à relancer après un changement d'immeubles). La tour et la grue d'essai, plantées seules dans la forêt
+  derrière le barrage, ont été retirées.
+- **Contrôles** : essais du plan et des immeubles verts ; casse 7/7 ; chemins de la police recalculés, 474 points des Halles
+  tous sur les chemins, les 3 mêmes coupés qu'avant. Photos regardées : 81, 84, 90, 91, 94, 96, 99.
+- **Pas fait** : personnages de l'image 2 (aucun modèle dans le projet) ; intérieurs peu profonds (26 cm), meubles en formes
+  simples de près ; aucun essai à deux joueurs, aucune mesure d'images par seconde.
+

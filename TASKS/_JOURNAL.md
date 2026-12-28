@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **28/12, fin de soirée (Claude) — [DA2](DA2-ville-par-secteurs.md)** : les images Fortnite × ROB RUN portées dans les Halles (moins d'arbres, palmiers, boutiques éclairées, balcons, façades claires, pistes rouges, mobilier et voitures sobres) ; vitrines cassables réparées. Essais verts, **pas essayé à deux ni mesuré en images/s**. Attend l'avis du créateur ; personnages à faire (3 choix à lui proposer).
 - **28/12, 21 h (Claude) — [DA2](DA2-ville-par-secteurs.md)** : secteur 1, incohérences corrigées (vraie halle à la place du bloc vert, jardins, barrage au bout du lac, fenêtres, enseignes). Reste : intérieurs des boutiques, relief ; puis secteur 2.
 - **28/12, 18 h 30 (Claude) — [DA3 · Charte Fortnite × ROB RUN](DA3-charte-fortnite-robrun.md)** : à la demande du créateur, remplace la direction GTA du 27/12 ; City Sample écarté, `DA2` (six secteurs) gardé. **Validée le 28/12.** Premier travail : ses voitures Fab (taille et couleurs), **ajoutées au projet le 28/12** ; atelier en double masqué. Images d'essai : lancement à 20 h 31.
 - **28/12, soir (Claude) — [DA2 · La ville par secteurs](DA2-ville-par-secteurs.md)** : palette **B** choisie ; 83 % des immeubles sont du même modèle. Six quartiers, les Halles d'abord, immeubles City Sample (gratuits). Version 2 retenue (le créateur a demandé de faire la carte) ; **les Halles posées dans le jeu** : 109 immeubles tous différents (`moderne.py`, `kit_moderne.py`). **Ne pas lancer `tout_construire.ps1`** (il effacerait les retouches de la carte) : un secteur se remplace seul (fiche).

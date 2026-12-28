@@ -18,15 +18,15 @@ TOUR = (8, 14)                              # étages d'une tour sur son socle
 CHANFREIN_M = 4.0
 
 # style : (murs, accents) ; charte DA3 : murs peu saturés, ni bleu police, ni orange détenu, ni or du butin
-TEINTES = {
-    "VERRE": (("#747A80", "#C6C3BC"), ("#77848D", "#C6C3BC"), ("#748892", "#55595E"), ("#728079", "#C6C3BC")),
-    "BETON": (("#9A9C9B", "#55595E"), ("#B9B7B1", "#3E5A48"), ("#D9BE8C", "#55595E"), ("#8F8A82", "#B9B7B1")),
-    "BRIQUE": (("#98746A", "#C6C3BC"), ("#A68374", "#D6CAB0"), ("#836861", "#C6C3BC"), ("#948174", "#55595E")),
-    "METAL": (("#7A8086", "#C6C3BC"), ("#8D949A", "#4A4D52"), ("#7E8B86", "#C6C3BC"), ("#8A8378", "#55595E")),
+TEINTES = {   # 28/12, images du créateur : pierre crème, brique claire, verre bleuté (saturation des murs <= 36 %, charte DA3)
+    "VERRE": (("#8FA9BC", "#E4E0D6"), ("#9BB2BE", "#E4E0D6"), ("#86A4BA", "#55595E"), ("#94A8B4", "#E4E0D6")),
+    "BETON": (("#E6DECD", "#55595E"), ("#EFECE4", "#3E5A48"), ("#D9C7A6", "#55595E"), ("#CFC8BB", "#B9B7B1")),
+    "BRIQUE": (("#AD7E6E", "#E4DCCB"), ("#BC8F7C", "#E4DCCB"), ("#9C7264", "#E4DCCB"), ("#B59A86", "#55595E")),
+    "METAL": (("#C3C4C0", "#4A4D52"), ("#DCD9D1", "#4A4D52"), ("#B3B9B4", "#E4E0D6"), ("#D2C3A9", "#55595E")),
 }
 POIDS = {"VERRE": 2, "BETON": 3, "BRIQUE": 3, "METAL": 2}
-AUVENTS = ("#62393C", "#46584D", "#363D4C", "#55595E", "#77706A")
-RDC_TEINTES = ("#8D867D", "#55595E", "#B9B7B1", "#6B6A66", "#A49B8C")   # rez-de-chaussée : pierre ou béton, neutres
+AUVENTS = ("#D8C7A6", "#CDB892", "#E3D5B8", "#BFA882", "#62393C")   # stores beiges (images du créateur, 28/12)
+RDC_TEINTES = ("#CFC6B4", "#66696D", "#E4DED2", "#9A948A", "#BDAF97")   # rez-de-chaussée : pierre ou béton, neutres
 
 
 # ---------------------------------------------------------------- géométrie

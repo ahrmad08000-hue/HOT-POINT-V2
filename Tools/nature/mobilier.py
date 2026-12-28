@@ -297,6 +297,20 @@ def lampadaire(nom="Lampadaire", double=False, h=4.2):
     return o
 
 
+def lampadaire_moderne(nom="Lampadaire", h=4.2):
+    """DA3 (28/12, image « véhicules et objets » du créateur) : mât fin gris anthracite, crosse courte vers la rue (-Y),
+    tête plate dont le dessous éclaire. Même hauteur et même pied que l'ancien : la casse et les lumières ne changent pas."""
+    o = Objet(nom, 7)
+    anthracite, f = lin("#2C333A"), dict(rug=0.38, met=0.6)
+    o.tour([(0.15, 0), (0.15, 0.03), (0.105, 0.06), (0.085, 0.10), (0.085, 0.55), (0.072, 0.58)], anthracite, n=20, **f)
+    o.tour([(0.066, 0.56), (0.045, h - 0.30)], anthracite, n=16, **f)
+    o.tour([(0.052, 0.90), (0.056, 0.92), (0.052, 0.94)], lin("#9AA3AB"), n=16, rug=0.3, met=0.9)
+    o.tube([(0, 0, h - 0.34), (0, -0.02, h - 0.14), (0, -0.14, h - 0.02), (0, -0.34, h)], [0.045, 0.038, 0.033, 0.030], anthracite, n=12, **f)
+    o.boite((0, -0.55, h - 0.005), (0.26, 0.48, 0.075), anthracite, biseau=0.03, **f)
+    o.boite((0, -0.57, h - 0.048), (0.19, 0.36, 0.016), lin("#FFE3A6"), biseau=0.004, rug=0.25, lampe=1.0)
+    return o
+
+
 def fleurs(o, z, r, graine=4, lavande=True, geranium=True, lierre=True):
     """Une touffe vivante : feuilles, épis de lavande au centre, géraniums au bord, lierre qui retombe."""
     a = A.Arbre("f", graine)
@@ -938,7 +952,7 @@ def fleurs_basses(nom, teintes, graine):
 
 OBJETS = {"Fosse_Arbre": fosse, "Bac_Tri": bac_tri, "Fleurs_Rose": lambda n: fleurs_basses(n, ("#7A2F56", "#B0587E", "#D793AE", "#F0CBD8"), 51),
           "Fleurs_Blanc": lambda n: fleurs_basses(n, ("#9A958A", "#D5D0C2", "#F0ECE0", "#FFFDF5"), 52), "Fleurs_Rouge": lambda n: fleurs_basses(n, ("#6E1D1C", "#A8352E", "#C9553F", "#E08A6C"), 53),
-          "Fleurs_Violet": lambda n: fleurs_basses(n, ("#40386E", "#6A60A0", "#978FC2", "#C9C4E4"), 54), "Rond_Fleuri": lambda n: rond(n), "Rond_Petit": lambda n: rond(n, 4.0, False), "Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
+          "Fleurs_Violet": lambda n: fleurs_basses(n, ("#40386E", "#6A60A0", "#978FC2", "#C9C4E4"), 54), "Rond_Fleuri": lambda n: rond(n), "Rond_Petit": lambda n: rond(n, 4.0, False), "Garde_Corps": garde_corps, "Banc": banc, "Corbeille": corbeille, "Lampadaire": lampadaire_moderne, "Lampadaire_Double": lambda n: lampadaire(n, True), "Jardiniere": jardiniere,
           "Boite_Lettres": boite_lettres, "Range_Velo": range_velo, "Terrasse": terrasse, "Terrasse_Rouge": lambda n: terrasse(n, lin("#D2573F")), "Colonne_Affiches": colonne,
           "Kiosque": kiosque, "Abribus": abribus, "Fontaine": fontaine, "Potelet": potelet}
 
