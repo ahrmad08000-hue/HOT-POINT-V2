@@ -1,7 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "InputCoreTypes.h"
+class UUserWidget;
+class UWidget;
 
 class UGameViewportClient;
 class ULocalPlayer;
@@ -22,6 +23,14 @@ namespace HotPointOptionsTC4
 	bool DoubleGaz();
 
 	void SuivreMenu(UGameViewportClient& Fenetre, float DeltaTime);
-	bool TraiterTouche(const FKey& Touche);
+	void SuivreOuverture(bool bOuvert);
+	bool RenduPersonnalise();
+	bool Expliquer(FName Classe, const FString& Cle, FString& Titre, FString& Aide, FString& Valeur);
+	bool CompleterPanneau(UUserWidget* Panneau);
+	int32 NombreBarres();
+	const TCHAR* CleBarre(int32 I);
+	int32 ValeurBarre(int32 I);
+	void ActualiserBarre(UWidget* W, int32 I);
+	bool ChangerBarre(int32 I, int32 Valeur);
 	void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue);
 }

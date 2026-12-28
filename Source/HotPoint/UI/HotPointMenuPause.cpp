@@ -15,7 +15,6 @@
 #include "Player/HotPointTouches.h"
 #include "UI/HotPointEcranLobby.h"
 #include "UI/HotPointMenusPack.h"
-#include "UI/HotPointOptionsTC4.h"
 
 // ============================================================================================================
 // Le filtre de touches (avant le jeu)
@@ -40,7 +39,11 @@ public:
 			}
 			return true;
 		}
-		if (M && !Evenement.IsRepeat() && HotPointOptionsTC4::TraiterTouche(Evenement.GetKey())) { return true; }
+		if (M && !Evenement.IsRepeat() && Evenement.GetKey() == EKeys::F8 && UHotPointMenusPack::EstOuvert(M->GetWorld()))
+		{
+			return UHotPointMenusPack::MontrerPage(M->GetWorld(),
+				TEXT("/Game/UltimateMenu/UserInterface/Examples/InGame/WB_PausedVideoSettings.WB_PausedVideoSettings_C"));
+		}
 		return M && !Evenement.IsRepeat() && M->TraiterTouche(Evenement.GetKey());
 	}
 

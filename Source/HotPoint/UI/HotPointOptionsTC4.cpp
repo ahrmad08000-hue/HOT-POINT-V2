@@ -1,7 +1,9 @@
 #include "UI/HotPointOptionsTC4.h"
 
 #include "Camera/CameraActor.h"
-#include "Brushes/SlateColorBrush.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/PanelWidget.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Components/PlanarReflectionComponent.h"
@@ -11,22 +13,12 @@
 #include "Engine/PlanarReflection.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
-#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ConfigCacheIni.h"
 #include "SceneView.h"
-#include "Styling/CoreStyle.h"
 #include "UI/HotPointEcranLobby.h"
 #include "UI/HotPointMenusPack.h"
-#include "Widgets/Input/SButton.h"
-#include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SBox.h"
-#include "Widgets/Layout/SScaleBox.h"
-#include "Widgets/Layout/SScrollBox.h"
-#include "Widgets/SBoxPanel.h"
-#include "Widgets/SOverlay.h"
-#include "Widgets/Text/STextBlock.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #endif
@@ -38,7 +30,7 @@ namespace Detail
 	enum EChoix
 	{
 		Volumes, Matieres, Reflets, Air, Profondeur, Confort, Vitesse, Angle, Mouvement,
-		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Nombre
+		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Halo, Bords, Grain, Lentille, Nombre
 	};
 	struct FLigne
 	{
@@ -52,6 +44,7 @@ namespace Detail
 	{
 		static const TArray<FString> Intensites = { TEXT("Sans"), TEXT("25 %"), TEXT("50 %"), TEXT("75 %"), TEXT("100 %") };
 		static const TArray<FString> OuiNon = { TEXT("Non"), TEXT("Oui") };
+		static const TArray<FString> Actions = { TEXT("Défaut"), TEXT("Annuler"), TEXT("Appliquer") };
 		static const FLigne Liste[] = {
 			{ TEXT("Volumes"), TEXT("Éclairage volumétrique"), TEXT("Lumière dans la brume. La qualité élevée demande plus de calcul."), 0,
 			  { TEXT("Auto"), TEXT("Sans"), TEXT("Bas"), TEXT("Élevé") } },
@@ -75,9 +68,16 @@ namespace Detail
 			{ TEXT("DoubleGaz"), TEXT("Dérapage au double appui"), TEXT("Deux pressions sur l’accélérateur pour amorcer la glisse."), 0, OuiNon },
 			{ TEXT("Musique"), TEXT("Volume de la musique"), TEXT("Salon, conduite et poursuite. Les sirènes restent audibles."), 4, Intensites },
 			{ TEXT("Etalonnage"), TEXT("Palette de la ville"), TEXT("Aperçu de la lumière et du contraste en jeu. Le compteur garde ses couleurs."), 0,
-			  { TEXT("Actuelle"), TEXT("Naturelle"), TEXT("Cinéma") } }
+			  { TEXT("Actuelle"), TEXT("Naturelle"), TEXT("Cinéma") } },
+			{ TEXT("Halo"), TEXT("Halo lumineux"), TEXT("Dose la lumière qui déborde des phares et des néons."), 4, Intensites },
+			{ TEXT("Vignette"), TEXT("Vignettage"), TEXT("Atténue ou rétablit les bords sombres de l’image."), 4, Intensites },
+			{ TEXT("Grain"), TEXT("Grain de pellicule"), TEXT("Ajoute une texture fine aux zones peu éclairées."), 0, Intensites },
+			{ TEXT("Lentille"), TEXT("Reflets d’objectif"), TEXT("Règle les éclats lumineux visibles face au soleil."), 4, Intensites },
+			{ TEXT("ActionsRendu"), TEXT("Lumière et rendu"), TEXT("Rétablir, annuler ou valider les réglages de lumière et de rendu."), -1, Actions },
+			{ TEXT("ActionsConduite"), TEXT("Caméra et conduite"), TEXT("Règle les deux sections de caméra et de conduite."), -1, Actions },
+			{ TEXT("ActionsMusique"), TEXT("Musique"), TEXT("Rétablir, annuler ou valider le volume musical."), -1, Actions }
 		};
-		static_assert(UE_ARRAY_COUNT(Liste) == Nombre);
+		static_assert(UE_ARRAY_COUNT(Liste) == Nombre + 3);
 		return Liste;
 	}
 
@@ -227,41 +227,15 @@ namespace Detail
 		}
 	};
 
-	// Un panneau Slate au-dessus du pack, commun au salon et à la pause.
-	// Les widgets sont détenus par la fenêtre, pas par une variable statique au déchargement.
+	// Les pages du pack sont recréées à chaque ouverture et à chaque changement d’onglet.
 	struct FMenu
 	{
 		FSceneLocale Scene;
 		FChoix Avant;
-		TWeakPtr<SWidget> Racine;
-		TWeakPtr<SWidget> Premier;
-		TWeakPtr<SWidget> Retour;
-		TWeakObjectPtr<UGameViewportClient> Fenetre;
+		int32 Dernier[3] = { INDEX_NONE, INDEX_NONE, INDEX_NONE };
 		bool bOuvert = false;
-		float Attente = 0.f;
 		float ProchaineScene = 0.f;
 
-		void Terminer(bool bSauver)
-		{
-			if (!bOuvert) return;
-			if (bSauver) Actifs().Sauver();
-			else
-			{
-				Actifs() = Avant;
-				AppliquerQualite();
-				Scene.Appliquer();
-			}
-			bOuvert = false;
-			if (TSharedPtr<SWidget> Cible = Retour.Pin()) FSlateApplication::Get().SetKeyboardFocus(Cible);
-		}
-		void Ouvrir()
-		{
-			if (bOuvert || !Racine.IsValid()) return;
-			Avant = Actifs();
-			Retour = FSlateApplication::Get().GetKeyboardFocusedWidget();
-			bOuvert = true;
-			if (TSharedPtr<SWidget> Cible = Premier.Pin()) FSlateApplication::Get().SetKeyboardFocus(Cible);
-		}
 		bool Disponible(int32 I) const
 		{
 			if (I == Reflets) return Scene.bCoupe && !Scene.Plans.IsEmpty();
@@ -276,118 +250,56 @@ namespace Detail
 			if (!Disponible(I)) return FText::FromString(TEXT("Neutralisé par le mode confort."));
 			return FText::FromString(Lignes()[I].Aide);
 		}
-		TSharedRef<SWidget> Bouton(const TCHAR* Libelle, TFunction<void()> Action)
-		{
-			return SNew(SButton)
-				.ContentPadding(FMargin(15.f, 7.f)).HAlign(HAlign_Center)
-				.ButtonColorAndOpacity(FLinearColor(.025f, .12f, .14f))
-				.OnClicked_Lambda([Action]() { Action(); return FReply::Handled(); })
-				[SNew(STextBlock).Text(FText::FromString(Libelle)).ColorAndOpacity(FLinearColor::White)
-				.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 12))];
-		}
-
-		TSharedRef<SWidget> Construire()
-		{
-			// Le style par défaut teinte déjà ses boutons en gris sombre. Ici le fond
-			// uni conserve la couleur choisie et le contraste du texte sélectionné.
-			static const FButtonStyle ChoixStyle = FButtonStyle()
-				.SetNormal(FSlateColorBrush(FLinearColor::White))
-				.SetHovered(FSlateColorBrush(FLinearColor(.74f,.85f,.95f)))
-				.SetPressed(FSlateColorBrush(FLinearColor(.56f,.67f,.7f)))
-				.SetNormalPadding(FMargin(0.f)).SetPressedPadding(FMargin(0.f));
-			const FLinearColor Bleu(.018f, .04f, .059f);
-			const FLinearColor Turquoise(.18f, .93f, .78f);
-			const FSlateBrush* Uni = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
-			TSharedRef<SScrollBox> Liste = SNew(SScrollBox).ScrollBarVisibility(EVisibility::Visible);
-			for (int32 I = 0; I < Nombre; ++I)
-			{
-				const FLigne& L = Lignes()[I];
-				TSharedRef<SHorizontalBox> Valeurs = SNew(SHorizontalBox);
-				for (int32 J = 0; J < L.Niveaux.Num(); ++J)
-				{
-					TSharedRef<SButton> B = SNew(SButton).ButtonStyle(&ChoixStyle).HAlign(HAlign_Center)
-						.ContentPadding(FMargin(5.f, 6.f))
-						.IsEnabled_Lambda([this, I]() { return Disponible(I); })
-						.ButtonColorAndOpacity_Lambda([I, J, Bleu, Turquoise]() -> FSlateColor
-						{
-							return Actifs().V[I] == J ? Turquoise : Bleu;
-						})
-						.OnClicked_Lambda([this, I, J]()
-						{
-							if (Actifs().V[I] != J)
-							{
-								Actifs().V[I] = J;
-								if (I == Volumes || I == Matieres || I == Profondeur) AppliquerQualite();
-								if (I == Reflets || I == Air || I == Volumes) Scene.Appliquer();
-							}
-							return FReply::Handled();
-						})
-						[SNew(STextBlock).Text(FText::FromString(L.Niveaux[J]))
-							.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 11))
-							.ColorAndOpacity_Lambda([I, J, Bleu]() -> FSlateColor
-							{
-								return Actifs().V[I] == J ? Bleu : FLinearColor::White;
-							})];
-					if (!I && !J) Premier = B;
-					Valeurs->AddSlot().FillWidth(1.f).Padding(2.f, 0.f)[B];
-				}
-				Liste->AddSlot().Padding(0.f, 0.f, 6.f, 2.f)
-				[SNew(SBorder).BorderImage(Uni).BorderBackgroundColor(I % 2 ? FLinearColor(.019f,.035f,.051f) : Bleu)
-					.Padding(FMargin(10.f, 6.f))
-					[SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1.23f).VAlign(VAlign_Center)
-						[SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight()
-							[SNew(STextBlock).Text(FText::FromString(L.Nom)).ColorAndOpacity(FLinearColor::White)
-								.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 12))]
-							+ SVerticalBox::Slot().AutoHeight()
-							[SNew(STextBlock).Text_Lambda([this, I]() { return Aide(I); })
-								.WrapTextAt(460.f).ColorAndOpacity(FLinearColor(.58f,.72f,.81f))
-								.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 10))]]
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Valeurs]]];
-			}
-
-			return SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(24.f)
-				[SNew(SBox).Visibility_Lambda([this]() { return bOuvert ? EVisibility::Collapsed : EVisibility::Visible; })
-					[Bouton(TEXT("IMAGE ET CONFORT    F8"), [this]() { Ouvrir(); })]]
-				+ SOverlay::Slot()
-				[SNew(SBorder).BorderImage(Uni).BorderBackgroundColor(FLinearColor(0,0,0,.60f))
-					.Visibility_Lambda([this]() { return bOuvert ? EVisibility::Visible : EVisibility::Collapsed; })
-					.OnMouseButtonDown_Lambda([](const FGeometry&, const FPointerEvent&) { return FReply::Handled(); })
-					.Padding(16.f)
-					[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
-						[SNew(SBox).WidthOverride(990.f).HeightOverride(670.f)
-							[SNew(SBorder).BorderImage(Uni).BorderBackgroundColor(FLinearColor(.006f,.014f,.022f)).Padding(20.f)
-								[SNew(SVerticalBox)
-									+ SVerticalBox::Slot().AutoHeight()
-									[SNew(STextBlock).Text(FText::FromString(TEXT("IMAGE ET CONFORT"))).ColorAndOpacity(Turquoise)
-										.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 21))]
-									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 12.f)
-									[SNew(STextBlock).Text(FText::FromString(TEXT("Aperçu immédiat   /   Auto suit la qualité du jeu. Les choix personnalisés sont conservés sur ce PC.")))
-										.ColorAndOpacity(FLinearColor(.69f,.8f,.86f))]
-									+ SVerticalBox::Slot().FillHeight(1.f)[Liste]
-									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)
-									[SNew(SHorizontalBox)
-										+ SHorizontalBox::Slot().AutoWidth()
-										[Bouton(TEXT("Réinitialiser"), [this]() { Actifs() = FChoix(); AppliquerQualite(); Scene.Appliquer(); })]
-										+ SHorizontalBox::Slot().FillWidth(1.f)[SNullWidget::NullWidget]
-										+ SHorizontalBox::Slot().AutoWidth().Padding(10.f,0.f)
-										[Bouton(TEXT("Annuler    Échap"), [this]() { Terminer(false); })]
-										+ SHorizontalBox::Slot().AutoWidth()
-										[Bouton(TEXT("Appliquer"), [this]() { Terminer(true); })]
-									]
-								]
-							]
-						]
-					]
-				];
-		}
 	};
 	FMenu& Menu()
 	{
 		static FMenu M;
 		return M;
+	}
+	enum EPage { Image, Jeu, Son };
+	EPage Page(int32 I)
+	{
+		if (I == Musique) return Son;
+		return I <= Profondeur || I >= Rendu ? Image : Jeu;
+	}
+
+	// Les champs des structures Blueprint portent un suffixe généré différent selon la version du pack.
+	template<typename T>
+	T* Champ(UStruct* Type, const TCHAR* Nom)
+	{
+		for (TFieldIterator<T> It(Type); It; ++It)
+			if (It->GetName().StartsWith(Nom)) return *It;
+		return nullptr;
+	}
+
+	bool Remplir(UUserWidget* Barre, const FLigne& Ligne, int32 Valeur)
+	{
+		auto* Style = FindFProperty<FStructProperty>(Barre->GetClass(), TEXT("SettingBar"));
+		auto* Etiquette = Style ? Champ<FStructProperty>(Style->Struct, TEXT("LabelSettings_")) : nullptr;
+		auto* Texte = Etiquette ? Champ<FTextProperty>(Etiquette->Struct, TEXT("Text_")) : nullptr;
+		auto* Liste = FindFProperty<FArrayProperty>(Barre->GetClass(), TEXT("SwitcherButtons"));
+		auto* Bouton = Liste ? CastField<FStructProperty>(Liste->Inner) : nullptr;
+		if (!Texte || !Bouton) return false;
+		Texte->SetPropertyValue_InContainer(Etiquette->ContainerPtrToValuePtr<void>(Style->ContainerPtrToValuePtr<void>(Barre)),
+			FText::FromString(Ligne.Nom));
+		if (Ligne.Niveaux.IsEmpty()) return true;
+		auto* Cle = Champ<FNameProperty>(Bouton->Struct, TEXT("ButtonName_"));
+		auto* Libelle = Champ<FTextProperty>(Bouton->Struct, TEXT("LabelText_"));
+		auto* Selection = Champ<FBoolProperty>(Bouton->Struct, TEXT("Selected?"));
+		auto* Actif = Champ<FBoolProperty>(Bouton->Struct, TEXT("IsEnabled?"));
+		if (!Cle || !Libelle || !Selection || !Actif) return false;
+		FScriptArrayHelper Choix(Liste, Liste->ContainerPtrToValuePtr<void>(Barre));
+		Choix.Resize(Ligne.Niveaux.Num());
+		for (int32 J = 0; J < Choix.Num(); ++J)
+		{
+			uint8* B = Choix.GetRawPtr(J);
+			if (J > 0) Bouton->CopyCompleteValue(B, Choix.GetRawPtr(0));
+			Cle->SetPropertyValue_InContainer(B, FName(*FString::FromInt(J)));
+			Libelle->SetPropertyValue_InContainer(B, FText::FromString(Ligne.Niveaux[J]).ToUpper());
+			Selection->SetPropertyValue_InContainer(B, J == Valeur);
+			Actif->SetPropertyValue_InContainer(B, true);
+		}
+		return true;
 	}
 }
 float VolumeMusique() { return Detail::Actifs().V[Detail::Musique] * .25f; }
@@ -401,59 +313,198 @@ bool Relance() { return Detail::Actifs().V[Detail::Reprise] != 0; }
 bool FreinDerive() { return Detail::Actifs().V[Detail::Frein] != 0; }
 bool DoubleGaz() { return Detail::Actifs().V[Detail::Gaz] != 0; }
 
-bool TraiterTouche(const FKey& Touche)
+int32 NombreBarres() { return Detail::Nombre + 3; }
+const TCHAR* CleBarre(int32 I) { return Detail::Lignes()[I].Cle; }
+int32 ValeurBarre(int32 I) { return I < Detail::Nombre ? Detail::Actifs().V[I] : -1; }
+
+void ActualiserBarre(UWidget* W, int32 I)
 {
-	Detail::FMenu& M = Detail::Menu();
-	if (!M.Racine.IsValid()) return false;
-	if (M.bOuvert && (Touche == EKeys::Escape || Touche == EKeys::Gamepad_Special_Right || Touche == EKeys::Gamepad_FaceButton_Right))
+	using namespace Detail;
+	W->SetIsEnabled(Menu().Disponible(I));
+
+}
+
+bool ChangerBarre(int32 I, int32 Valeur)
+{
+	using namespace Detail;
+	if (I < 0 || I >= NombreBarres() || !Lignes()[I].Niveaux.IsValidIndex(Valeur) || !Menu().Disponible(I)) return false;
+	FChoix& Choix = Actifs();
+	if (I < Nombre)
 	{
-		M.Terminer(false);
-		return true;
+		if (Choix.V[I] == Valeur) return true;
+		Choix.V[I] = Valeur;
+		Menu().Dernier[Page(I)] = I;
 	}
-	if (Touche != EKeys::F8) return false;
-	if (M.bOuvert) M.Terminer(false);
-	else M.Ouvrir();
+	else
+	{
+		// Chaque rangée d’actions ne touche que les réglages ajoutés sur sa page.
+		for (int32 J = 0; J < Nombre; ++J)
+		{
+			if (Page(J) != I - Nombre) continue;
+			if (Valeur == 0) Choix.V[J] = Lignes()[J].Defaut;
+			else if (Valeur == 1) Choix.V[J] = Menu().Avant.V[J];
+			else Menu().Avant.V[J] = Choix.V[J];
+		}
+	}
+	if (I <= Profondeur || I == Nombre + Image)
+	{
+		AppliquerQualite();
+		Menu().Scene.Appliquer();
+	}
+	if (I >= Nombre && Valeur == 2 && !GIsEditor && GConfig && !GGameUserSettingsIni.IsEmpty()) Menu().Avant.Sauver();
 	return true;
+}
+
+bool CompleterPanneau(UUserWidget* Panneau)
+{
+	using namespace Detail;
+	const FName Type = Panneau->GetClass()->GetFName();
+	const bool bImage = Type == TEXT("WB_Video_VideoSettings_C");
+	const bool bJeu = Type == TEXT("WB_PausedGameplaySettings_C");
+	const bool bSon = Type == TEXT("WB_PausedAudioSettings_C");
+	if (!bImage && !bJeu && !bSon) return false;
+	UWidgetTree* Arbre = Panneau->WidgetTree;
+	const FName Marque = bImage ? TEXT("HP_Volumes") : bJeu ? TEXT("HP_Confort") : TEXT("HP_Musique");
+	if (Arbre->FindWidget(Marque)) return false;
+	UUserWidget* Modele = Cast<UUserWidget>(Arbre->FindWidget(bImage ? TEXT("HP_SynchroVerticale") :
+		bJeu ? TEXT("HP_Inverser") : TEXT("HP_VolumeGeneral")));
+	UPanelWidget* Liste = Modele ? Modele->GetParent() : nullptr;
+	if (!Liste) return false;
+	auto Ajouter = [&](int32 I, const TCHAR* Titre = nullptr)
+	{
+		const FName Nom = Titre ? FName(*FString::Printf(TEXT("TitreTC4_%d"), I)) :
+			FName(*(FString(TEXT("HP_")) + Lignes()[I].Cle));
+		UUserWidget* W = Arbre->ConstructWidget<UUserWidget>(Modele->GetClass(), Nom);
+		if (!W) return;
+		for (const TCHAR* Cle : { TEXT("SettingBar"), TEXT("SwitcherButtons"), TEXT("LabelContainerWidth") })
+			if (FProperty* P = W->GetClass()->FindPropertyByName(Cle)) P->CopyCompleteValue_InContainer(W, Modele);
+		FProperty* Genre = W->GetClass()->FindPropertyByName(TEXT("BarType"));
+		if (!Genre || !Genre->ImportText_InContainer(Titre ? TEXT("NewEnumerator4") : TEXT("NewEnumerator1"), W, W, PPF_None)) return;
+		W->SetIsFocusable(!Titre);
+		if (Titre)
+		{
+			if (auto* P = FindFProperty<FTextProperty>(W->GetClass(), TEXT("Title")))
+				P->SetPropertyValue_InContainer(W, FText::FromString(Titre));
+			if (auto* P = FindFProperty<FTextProperty>(W->GetClass(), TEXT("DescriptionText")))
+				P->SetPropertyValue_InContainer(W, FText::FromString(bImage ? (I == Halo ? TEXT("Appliquer enregistre les effets et le rendu.") : TEXT("Auto suit la qualité du jeu. Les reflets plans nécessitent une scène compatible."))
+					: I == Nombre ? TEXT("La taille et les marges s’appliquent directement.") : I == Confort ? TEXT("Le mode confort réduit les mouvements de caméra.") : TEXT("Appliquer enregistre aussi les réglages de caméra.")));
+		}
+		else
+		{
+			if (!ensureMsgf(Remplir(W, Lignes()[I], I >= Nombre ? 2 : ValeurBarre(I)), TEXT("Structure Ultimate Menu incompatible pour %s"), *Nom.ToString())) return;
+			ActualiserBarre(W, I);
+		}
+		Liste->AddChild(W);
+	};
+	if (bImage)
+	{
+		Ajouter(Volumes, TEXT("Lumière et rendu"));
+		for (int32 I : { Volumes, Matieres, Reflets, Air, Profondeur, Rendu }) Ajouter(I);
+		Ajouter(Halo, TEXT("Effets de caméra"));
+		for (int32 I : { Halo, Bords, Grain, Lentille }) Ajouter(I);
+		Ajouter(Nombre + Image);
+	}
+	else if (bJeu)
+	{
+		Ajouter(Confort, TEXT("Caméra et confort"));
+		for (int32 I : { Confort, Vitesse, Angle, Mouvement, Vibrations, Impact }) Ajouter(I);
+		Ajouter(Frein, TEXT("Conduite et compteur"));
+		for (int32 I : { Frein, Gaz, Lecture, Reprise }) Ajouter(I);
+		Ajouter(Nombre + Jeu);
+		Ajouter(Nombre, TEXT("Interface"));
+		for (bool bTaille : { true, false })
+		{
+			UUserWidget* W = Arbre->ConstructWidget<UUserWidget>(Modele->GetClass(), bTaille ? TEXT("HP_TailleInterface") : TEXT("HP_MargeEcran"));
+			if (!W) continue;
+			if (FProperty* P = W->GetClass()->FindPropertyByName(TEXT("SettingBar"))) P->CopyCompleteValue_InContainer(W, Modele);
+			const FLigne Ligne { TEXT(""), bTaille ? TEXT("Taille de l’interface (%)") : TEXT("Marge de l’écran (%)"), TEXT(""), 0, {} };
+			if (!Remplir(W, Ligne, 0)) continue;
+			auto Fixer = [W](const TCHAR* Nom, const TCHAR* V)
+			{
+				if (FProperty* P = W->GetClass()->FindPropertyByName(Nom)) P->ImportText_InContainer(V, W, W, PPF_None);
+			};
+			Fixer(TEXT("BarType"), TEXT("NewEnumerator2"));
+			Fixer(TEXT("MinSliderRange"), bTaille ? TEXT("75") : TEXT("0"));
+			Fixer(TEXT("MaxSliderRange"), bTaille ? TEXT("125") : TEXT("5"));
+			Fixer(TEXT("DefaultValue"), bTaille ? TEXT("100") : TEXT("0"));
+			Fixer(TEXT("FractionalDigits"), bTaille ? TEXT("0") : TEXT("1"));
+			W->SetIsFocusable(true);
+			Liste->AddChild(W);
+		}
+	}
+	else
+	{
+		Ajouter(Musique);
+		Ajouter(Nombre + Son);
+	}
+	return bImage;
+}
+
+bool Expliquer(FName Classe, const FString& Cle, FString& Titre, FString& Aide, FString& Valeur)
+{
+	using namespace Detail;
+	Titre.Reset();
+	Aide.Reset();
+	Valeur.Reset();
+	int32 P = INDEX_NONE;
+	if (Classe == TEXT("WB_PausedVideoSettings_C")) P = Image;
+	if (Classe == TEXT("WB_PausedGameplaySettings_C")) P = Jeu;
+	if (Classe == TEXT("WB_PausedAudioSettings_C")) P = Son;
+	if (P == INDEX_NONE) return false;
+
+	int32 Selection = Cle.IsEmpty() ? Menu().Dernier[P] : INDEX_NONE;
+	bool bApercu = false;
+	for (int32 I = 0; I < Nombre; ++I)
+	{
+		if (Page(I) != P) continue;
+		bApercu |= Actifs().V[I] != Menu().Avant.V[I];
+		if (Cle == Lignes()[I].Cle) Selection = I;
+	}
+	if (Selection != INDEX_NONE)
+	{
+		const auto& L = Lignes()[Selection];
+		Titre = L.Nom;
+		Aide = Menu().Aide(Selection).ToString();
+		Valeur = Menu().Disponible(Selection) ? L.Niveaux[Actifs().V[Selection]] : TEXT("Indisponible");
+	}
+	return bApercu;
+}
+
+bool RenduPersonnalise()
+{
+	using namespace Detail;
+	for (int32 I = Volumes; I < Nombre; ++I)
+		if (Page(I) == Image && Actifs().V[I] != Lignes()[I].Defaut) return true;
+	return false;
 }
 
 void SuivreMenu(UGameViewportClient& Fenetre, float DeltaTime)
 {
-	if (GIsEditor || IsRunningDedicatedServer() || !FSlateApplication::IsInitialized()) return;
+	if (GIsEditor || IsRunningDedicatedServer()) return;
 	UWorld* Monde = Fenetre.GetWorld();
 	if (!Monde || !Monde->IsGameWorld()) return;
 	Detail::FMenu& M = Detail::Menu();
-	M.Attente -= DeltaTime;
+	const bool bChangement = M.Scene.Monde.Get() != Monde;
 	M.ProchaineScene -= DeltaTime;
-	if (M.Attente > 0.f) return;
-	M.Attente = .12f;
-	const bool bChangement = M.Fenetre.Get() != &Fenetre || M.Scene.Monde.Get() != Monde;
-	if (bChangement)
+	if (M.ProchaineScene > 0.f && !bChangement) return;
+	if (bChangement) Detail::AppliquerQualite();
+	M.Scene.Recenser(Monde);
+	M.Scene.Appliquer();
+	M.ProchaineScene = 3.f;
+}
+
+void SuivreOuverture(bool bOuvert)
+{
+	auto& M = Detail::Menu();
+	if (bOuvert && !M.bOuvert) M.Avant = Detail::Actifs();
+	if (!bOuvert && M.bOuvert)
 	{
-		M.Terminer(false);
-		if (M.Fenetre.IsValid() && M.Racine.IsValid()) M.Fenetre->RemoveViewportWidgetContent(M.Racine.Pin().ToSharedRef());
-		M.Racine.Reset();
-		M.Fenetre = &Fenetre;
+		for (int32& Dernier : M.Dernier) Dernier = INDEX_NONE;
+		Detail::Actifs() = M.Avant;
 		Detail::AppliquerQualite();
-	}
-	const bool bMenu = UHotPointMenusPack::EstOuvert(Monde);
-	if (bChangement || (bMenu && !M.Racine.IsValid()) || M.ProchaineScene <= 0.f)
-	{
-		M.Scene.Recenser(Monde);
 		M.Scene.Appliquer();
-		M.ProchaineScene = 3.f;
 	}
-	if (bMenu && !M.Racine.IsValid())
-	{
-		TSharedRef<SWidget> Racine = M.Construire();
-		M.Racine = Racine;
-		Fenetre.AddViewportWidgetContent(Racine, 100000);
-	}
-	else if (!bMenu && M.Racine.IsValid())
-	{
-		M.Terminer(false);
-		Fenetre.RemoveViewportWidgetContent(M.Racine.Pin().ToSharedRef());
-		M.Racine.Reset();
-	}
+	M.bOuvert = bOuvert;
 }
 
 void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue)
@@ -461,6 +512,11 @@ void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue)
 	if (!Local || GIsEditor) return;
 	auto& Image = Vue.FinalPostProcessSettings;
 	Image.MotionBlurAmount *= Flou();
+	const auto& ChoixImage = Detail::Actifs();
+	Image.BloomIntensity *= ChoixImage.V[Detail::Halo] * 0.25f;
+	Image.VignetteIntensity *= ChoixImage.V[Detail::Bords] * 0.25f;
+	Image.LensFlareIntensity *= ChoixImage.V[Detail::Lentille] * 0.25f;
+	Image.FilmGrainIntensity = 0.12f * ChoixImage.V[Detail::Grain];
 	const int32 Palette = Detail::Actifs().V[Detail::Rendu];
 	if (Palette > 0)
 	{
@@ -477,7 +533,7 @@ void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue)
 	const bool bSalon = Salon && Salon->GetVue() == EHotPointVueLobby::Lobby;
 	// Le salon est une texture HDR avec son propre masque alpha, pas une vue de jeu.
 	const bool bFilm = PC && !bSalon && (PC->bCinematicMode || Cast<ACameraActor>(PC->GetViewTarget()));
-	const bool bPause = !bSalon && Choix == 3 && Detail::Menu().Racine.IsValid() &&
+	const bool bPause = !bSalon && Choix == 3 && Detail::Menu().bOuvert &&
 		UHotPointMenusPack::EstOuvert(Local->GetWorld());
 	if (Choix == 1 || (!bFilm && !bPause))
 	{
@@ -503,6 +559,12 @@ bool FHotPointTC4Options::RunTest(const FString& Parameters)
 	// Instance isolée, sans toucher au profil local, à la scène ni aux variables de rendu.
 	FChoix Choix;
 	TSet<FString> Noms;
+	for (int32 I = 0; I < HotPointOptionsTC4::NombreBarres(); ++I)
+	{
+		double Lu = 0.;
+		TestTrue(TEXT("Clé enregistrée dans Ultimate Menu"), UHotPointMenusPack::Lire(nullptr, HotPointOptionsTC4::CleBarre(I), Lu));
+		TestEqual(TEXT("Valeur du registre et de la barre"), Lu, double(HotPointOptionsTC4::ValeurBarre(I)));
+	}
 	for (int32 I = 0; I < Nombre; ++I)
 	{
 		const FLigne& Ligne = Lignes()[I];

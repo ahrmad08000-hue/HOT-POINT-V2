@@ -25,6 +25,8 @@
 #include "Player/HotPointTouches.h"
 #include "TimerManager.h"
 #include "UI/HotPointMenuPause.h"
+#include "UI/HotPointHabillageMenu.h"
+#include "UI/HotPointOptionsTC4.h"
 
 namespace
 {
@@ -138,6 +140,7 @@ namespace
 		TFunction<void(UWorld*, double)> Ecrire;
 		/** Pour une liste : les textes proposés, dans l'ordre */
 		TFunction<TArray<FString>(const UWorld*)> Options;
+		int32 IndiceTC4 = INDEX_NONE;
 	};
 
 	UGameUserSettings* Affichage()
@@ -292,6 +295,16 @@ namespace
 				return &R;
 			}
 		}
+		static const TArray<FReglage> Ajouts = []()
+		{
+			TArray<FReglage> Liste;
+			for (int32 I = 0; I < HotPointOptionsTC4::NombreBarres(); ++I)
+				Liste.Add({HotPointOptionsTC4::CleBarre(I), EGenre::Choix,
+					[I](const UWorld*) { return double(HotPointOptionsTC4::ValeurBarre(I)); },
+					[I](UWorld*, double V) { HotPointOptionsTC4::ChangerBarre(I, FMath::RoundToInt32(V)); }, nullptr, I});
+			return Liste;
+		}();
+		for (const FReglage& R : Ajouts) if (Cle == R.Cle) return &R;
 		return nullptr;
 	}
 
@@ -341,9 +354,24 @@ namespace
 			}
 			return;
 		}
+		if (R.IndiceTC4 != INDEX_NONE) HotPointOptionsTC4::ActualiserBarre(Barre, R.IndiceTC4);
 		const double V = R.Lire(Monde);
 		if (R.Genre == EGenre::Choix)
 		{
+			const bool bAction = R.IndiceTC4 != INDEX_NONE && V < 0;
+			const bool bPerso = FCString::Strcmp(R.Cle, TEXT("QualiteGenerale")) == 0 && HotPointOptionsTC4::RenduPersonnalise();
+			if (bAction || bPerso || V < 0)
+			{
+				if (const auto* P = FindFProperty<FObjectPropertyBase>(Barre->GetClass(), TEXT("SelectedSwitcherButton")))
+				{
+					if (UObject* Bouton = P->GetObjectPropertyValue_InContainer(Barre))
+					{
+						Appeler(Bouton, TEXT("Set_Selected"));
+						P->SetObjectPropertyValue_InContainer(Barre, nullptr);
+					}
+				}
+				return;
+			}
 			Appeler(Barre, TEXT("Set_Switcher_Selected"), { { TEXT("Name"), FString::FromInt(FMath::RoundToInt32(V)) } });
 		}
 		else if (R.Genre == EGenre::Liste)
@@ -378,6 +406,8 @@ namespace
 		{
 			UWidget* W = E ? E->Barre.Get() : nullptr;
 			const FReglage* R = W ? Trouver(E->Cle) : nullptr;
+			// Le minuteur du pack lit encore le choix initial des actions pendant la construction.
+			if (R && R->IndiceTC4 != INDEX_NONE && E->AffichagesRestants >= 2 && R->Lire(Monde) < 0) continue;
 			if (R && R->Genre != EGenre::Glissiere && R->Genre != EGenre::Bouton)      // une glissière en cours de mouvement n'est pas reposée
 			{
 				Afficher(W, *R, Monde);
@@ -830,6 +860,8 @@ void UHotPointBarreReglage::ProcessEvent(UFunction* Function, void* Parms)
 		Super::ProcessEvent(Function, Parms);
 		return;
 	}
+	// Les boutons d’action émettent aussi une sélection à leur construction.
+	if (AffichagesRestants > 0 && Cle.ToString().StartsWith(TEXT("Actions"))) return;
 	FString Texte;
 	for (TFieldIterator<FProperty> It(S); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
 	{
@@ -1023,6 +1055,8 @@ void UHotPointMenusPack::EcrireDepuisLaBarre(UWorld* Monde, FName Cle, const FSt
 		}
 		return;
 	}
+	// Le constructeur du pack envoie « None » quand aucune action n’est sélectionnée.
+	if (R->IndiceTC4 != INDEX_NONE && !Texte.IsNumeric()) return;
 	double Valeur = FCString::Atod(*Texte);
 	if (R->Genre == EGenre::Liste)
 	{
@@ -1065,6 +1099,12 @@ bool UHotPointMenusPack::Ecrire(UWorld* Monde, FName Cle, double Valeur)
 	{
 		return false;
 	}
+	if (R->IndiceTC4 != INDEX_NONE)
+	{
+		const bool bEcrit = FMath::IsFinite(Valeur) && HotPointOptionsTC4::ChangerBarre(R->IndiceTC4, FMath::RoundToInt32(Valeur));
+		RafraichirLesBarres(Monde);
+		return bEcrit;
+	}
 	R->Ecrire(Monde, Valeur);
 	RafraichirLesBarres(Monde);
 	// enregistré peu après le dernier changement (une glissière en envoie beaucoup)
@@ -1094,9 +1134,25 @@ namespace
 		{
 			return 0;
 		}
+		const bool bOngletCree = HotPointOptionsTC4::CompleterPanneau(Ecran);
 		int32 Reliees = 0;
 		TArray<UWidget*> Tous;
 		Ecran->WidgetTree->GetAllWidgets(Tous);
+		if (bOngletCree)
+		{
+			// Le constructeur d’onglets a déjà initialisé les barres de la page Image.
+			for (UWidget* W : Tous)
+			{
+				if (!W) continue;
+				const FString Nom = W->GetName();
+				const auto* R = Nom.StartsWith(TEXT("HP_")) ? Trouver(*Nom.RightChop(3)) : nullptr;
+				if (!Nom.StartsWith(TEXT("TitreTC4_")) && (!R || R->IndiceTC4 == INDEX_NONE)) continue;
+				Appeler(W, TEXT("On_WidgetConstructed"));
+				W->SetRenderOpacity(1.f);
+				if (UUserWidget* B = Cast<UUserWidget>(W))
+					if (UWidget* Racine = B->GetRootWidget()) Racine->SetRenderOpacity(1.f);
+			}
+		}
 		for (UWidget* W : Tous)
 		{
 			const FString Nom = W ? W->GetName() : FString();
@@ -1181,7 +1237,9 @@ void UHotPointMenusPack::Suivre(UWorld* Monde, float DeltaTime)
 	{
 		RecevoirTouche(Monde, EKeys::Escape);
 	}
-	if (!EstOuvert(Monde))
+	const bool bMenuOuvert = EstOuvert(Monde);
+	HotPointOptionsTC4::SuivreOuverture(bMenuOuvert);
+	if (!bMenuOuvert)
 	{
 		return;
 	}
@@ -1195,6 +1253,20 @@ void UHotPointMenusPack::Suivre(UWorld* Monde, float DeltaTime)
 		Etat->PauseHabillee = Page;
 	}
 	const int32 Reliees = RelierLesBarres(Page, Etat, Monde);
+	UWidget* Focus = nullptr;
+	if (const auto* Maitre = WidgetMaitre(Monde))
+		if (const auto* P = FindFProperty<FObjectPropertyBase>(Maitre->GetClass(), TEXT("FocusedNavigable")))
+			Focus = Cast<UWidget>(P->GetObjectPropertyValue_InContainer(Maitre));
+	bool bStyle = Reliees > 0;
+	for (const auto& Ecoute : Etat->Ecoutes)
+	{
+		if (UWidget* W = Ecoute->Barre.Get())
+		{
+			if (W->IsHovered()) Focus = W;
+			bStyle |= Ecoute->AffichagesRestants == 1;
+		}
+	}
+	HotPointHabillageMenu::Suivre(Page, Focus, bStyle);
 	if (Reliees > 0)
 	{
 		UE_LOG(LogHotPoint, Log, TEXT("Menus du pack : page affichée, %d barres de plus reliées à nos réglages"), Reliees);
@@ -1205,6 +1277,11 @@ void UHotPointMenusPack::Suivre(UWorld* Monde, float DeltaTime)
 		const FReglage* R = (W && E->AffichagesRestants > 0) ? Trouver(E->Cle) : nullptr;
 		if (R)
 		{
+			if (R->IndiceTC4 != INDEX_NONE && R->Lire(Monde) < 0 && E->AffichagesRestants == 3)
+			{
+				--E->AffichagesRestants;
+				continue;
+			}
 			--E->AffichagesRestants;
 			Afficher(W, *R, Monde);
 		}
