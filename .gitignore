@@ -169,6 +169,7 @@ Content/__ExternalActors__/PoliceAI/
 Content/__ExternalObjects__/PoliceAI/
 # 28/12 : ce que le greffon Fab importe (dépôt public : jamais sur GitHub)
 Content/Fab/
+Content/CitySampleVehicles/
 
 # 13/11 : voitures détaillées du créateur (police, taxi, 3 berlines à portes séparées), hors Git
 Content/Vehicles_Vol1/

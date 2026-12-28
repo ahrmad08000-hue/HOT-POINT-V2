@@ -45,7 +45,9 @@ Matériau maître et instances, Nanite pour le décor fixe, pièces répétées 
 
 ## Voitures ajoutées via Fab le 28/12 (premier travail)
 
-De ses ajouts, **seules les voitures l'intéressent** : « il faut juste retravailler leur taille et leurs couleurs ». Pas encore téléchargées (« Add to My Library » ne met rien sur le PC) : attend qu'il les ajoute au projet.
+De ses ajouts, **seules les voitures l'intéressent** : « il faut juste retravailler leur taille et leurs couleurs ». **Ajoutées le 28/12 à 18 h 35** par le lanceur Epic (le créateur a demandé à Claude de prendre la main) : `Content/CitySampleVehicles` (7,5 Go, hors Git). Aussi `City Street Props` (Dekogon) dans `Content/Deko_MatrixDemo` (5,8 Go, déjà hors Git). City Sample Buildings non ajouté. Les copies de téléchargement posées à la racine du projet sont rangées dans `D:\Hot Point\HorsProjet\fab_cache_2812\` (13 Go, mêmes fichiers).
+
+L'atelier `HorsProjet/AtelierVille` (2e « HotPoint » du lanceur) est **masqué** : `HotPoint.uproject` renommé en `HotPoint.uproject.masque`. Rien d'effacé : 8 fichiers y sont uniques, et ses liens pointent vers les vrais dossiers du jeu (jamais d'effacement récursif).
 
 - Taille : à caler sur les nôtres (`Data/CarrosseriesLegeres.csv`) : citadine 3,4 à 4,0 m ; berline 4,2 à 4,9 m de long, environ 2 m de large, 1,45 m de haut ; puis le même agrandissement que la rue (`Data/VoituresDeRue.csv`, 1,08). La voiture du joueur (conduite 20/20) ne change pas.
 - Couleurs : civiles en gris, blanc, noir, bordeaux, vert bouteille, bleu nuit ; police noire et blanche ; jamais l'orange des détenus, le doré du butin ni le bleu police sur une civile.
