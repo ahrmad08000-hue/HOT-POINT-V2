@@ -393,7 +393,7 @@ protected:
 	/** Serveur -> le joueur TOUCHÉ : d'où venait la balle (l'œil du tireur), pour l'arc rouge et le sursaut de la vue (fiche 02 (m)).
 	 *  Il n'apprend que la direction d'un tireur qui vient de le blesser (comme Call of Duty). Non fiable : une perte ne coûte rien */
 	UFUNCTION(Client, Unreliable)
-	void ClientTouchePar(FVector_NetQuantize Origine);
+	void ClientTouchePar(FVector_NetQuantize Origine, uint8 ForceCoup);
 
 private:
 	FHotPointCadenceTirPack Cadence;

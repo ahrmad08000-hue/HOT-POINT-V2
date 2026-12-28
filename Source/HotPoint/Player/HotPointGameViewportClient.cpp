@@ -8,6 +8,7 @@
 #include "Player/HotPointJoueurFPS.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointOptionsTC4.h"
 #include "Widgets/SWindow.h"
 #include "Engine/Console.h"
 #include "UnrealClient.h"
@@ -31,9 +32,19 @@ void UHotPointGameViewportClient::RemapControllerInput(FInputKeyEventArgs& Args)
 	}
 }
 
+void UHotPointGameViewportClient::FinalizeViews(FSceneViewFamily* ViewFamily, const TMap<ULocalPlayer*, FSceneView*>& PlayerViewMap)
+{
+	Super::FinalizeViews(ViewFamily, PlayerViewMap);
+	for (const auto& Paire : PlayerViewMap)
+	{
+		if (Paire.Value) { HotPointOptionsTC4::FinaliserVue(Paire.Key, *Paire.Value); }
+	}
+}
+
 void UHotPointGameViewportClient::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	HotPointOptionsTC4::SuivreMenu(*this, DeltaTime);
 	// Après le lobby ou Alt-Tab, Slate peut rendre le clavier avant la souris.
 	// Ne jamais reprendre la main à une autre fenêtre, à la console ou à un menu.
 	if (GIsEditor || !Viewport || IgnoreInput() || Viewport->HasMouseCapture() || !Viewport->HasFocus())

@@ -15,6 +15,7 @@
 #include "Player/HotPointTouches.h"
 #include "UI/HotPointEcranLobby.h"
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointOptionsTC4.h"
 
 // ============================================================================================================
 // Le filtre de touches (avant le jeu)
@@ -39,6 +40,7 @@ public:
 			}
 			return true;
 		}
+		if (M && !Evenement.IsRepeat() && HotPointOptionsTC4::TraiterTouche(Evenement.GetKey())) { return true; }
 		return M && !Evenement.IsRepeat() && M->TraiterTouche(Evenement.GetKey());
 	}
 

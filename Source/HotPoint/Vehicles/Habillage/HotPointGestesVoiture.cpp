@@ -737,8 +737,8 @@ void UHotPointGestesVoiture::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	if (Doublure.IsValid())
 	{
-		// la voiture part : la doublure s'efface (le joueur est déjà au volant)
-		if (Voiture->GetVelocity().Size() > R.VitesseEffacerDoublureCmS)
+		// La doublure attachée termine son geste pendant le départ.
+		if (Affiche != EHotPointGesteVoiture::Monter && Voiture->GetVelocity().Size() > R.VitesseEffacerDoublureCmS)
 		{
 			Effacer(0.f);
 		}
@@ -784,6 +784,7 @@ void UHotPointGestesVoitureSysteme::OnWorldBeginPlay(UWorld& Monde)
 
 void UHotPointGestesVoitureSysteme::SurMonte(AActor* Joueur, AActor* Voiture)
 {
+	if (AHotPointVoiture* V = Cast<AHotPointVoiture>(Voiture)) V->DebutInstallationTC4();
 	if (UHotPointGestesVoiture* Gestes = UHotPointGestesVoiture::Pour(Cast<ACharacter>(Joueur)))
 	{
 		Gestes->ServeurJouer(EHotPointGesteVoiture::Monter, Cast<AHotPointVoiture>(Voiture));

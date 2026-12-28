@@ -17,6 +17,7 @@ class UHotPointGameViewportClient : public UGameViewportClient
 public:
 	virtual void RemapControllerInput(FInputKeyEventArgs& Args) override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void FinalizeViews(FSceneViewFamily* ViewFamily, const TMap<ULocalPlayer*, FSceneView*>& PlayerViewMap) override;
 	virtual bool InputKey(const FInputKeyEventArgs& EventArgs) override;
 
 private:

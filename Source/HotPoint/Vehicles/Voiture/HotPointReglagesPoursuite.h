@@ -20,6 +20,11 @@ struct FHotPointLigneConduitePoursuite : public FTableRowBase
 {
 	GENERATED_BODY()
 
+	// TC4 : données calculées par profil après lecture de la table, sans modifier le format CSV.
+	bool bTC4 = false;
+	float PartMotriceAvant = 0.f;
+	float HauteurEffortM = 0.f;
+
 	// ---- Corps ----
 
 	/** Masse de la voiture [kg] */

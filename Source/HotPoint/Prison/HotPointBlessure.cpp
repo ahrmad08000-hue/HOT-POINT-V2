@@ -197,6 +197,8 @@ void UHotPointBlessure::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(UHotPointBlessure, GesteMains);
 	DOREPLIFETIME(UHotPointBlessure, bTenu);
 	DOREPLIFETIME(UHotPointBlessure, bMort);
+	DOREPLIFETIME(UHotPointBlessure, ElanMort);
+	DOREPLIFETIME(UHotPointBlessure, bImpactHaut);
 	DOREPLIFETIME(UHotPointBlessure, bCorpsSepare);
 	DOREPLIFETIME(UHotPointBlessure, bATerrePnj);
 	DOREPLIFETIME(UHotPointBlessure, Variante);
@@ -355,12 +357,34 @@ void UHotPointBlessure::ServeurDefinirTenu(bool bOui)
 	}
 }
 
+void UHotPointBlessure::ServeurImpact(const FVector& Direction, float VitesseCmS, bool bTete)
+{
+	if (!EstServeur() || bMort || !GetWorld()) return;
+	DernierImpactS = HeureServeur();
+	ElanImpact = GetOwner()->GetVelocity() + Direction.GetSafeNormal() * FMath::Clamp(VitesseCmS, 0.f, 220.f);
+	bImpactTete = bTete;
+}
+
+void UHotPointBlessure::TransmettreElan(USkeletalMeshComponent* Corps) const
+{
+	if (!Corps || ElanMort.IsNearlyZero()) return;
+	Corps->SetAllPhysicsLinearVelocity(ElanMort * 0.8);
+	const FName Os = bImpactHaut ? FName(TEXT("head")) : FName(TEXT("spine_01"));
+	if (Corps->GetBoneIndex(Os) != INDEX_NONE)
+		Corps->AddImpulseToAllBodiesBelow(ElanMort * 0.2, Os, true);
+}
+
 void UHotPointBlessure::ServeurMourir()
 {
 	if (!EstServeur() || bMort)
 	{
 		return;
 	}
+	// Le dernier coup ne doit pas être rejoué après une longue agonie ou un abandon.
+	const bool bRecent = DernierImpactS >= 0. && HeureServeur() - DernierImpactS < 0.25;
+	ElanMort = (bRecent ? ElanImpact : GetOwner()->GetVelocity()).GetClampedToMaxSize(360.);
+	bImpactHaut = bRecent && bImpactTete;
+	DernierImpactS = -1.;
 	bMort = true;
 	bTenu = false;
 	GesteMains = EHotPointGesteMains::Aucun;
@@ -455,6 +479,9 @@ void UHotPointBlessure::ServeurRessusciter()
 		return;
 	}
 	bMort = false;
+	ElanMort = FVector::ZeroVector;
+	bImpactHaut = false;
+	DernierImpactS = -1.;
 	bTenu = false;
 	GesteMains = EHotPointGesteMains::Aucun;
 	DebutChuteS = 0.0;
@@ -548,6 +575,21 @@ void UHotPointBlessure::PoserCorpsSepare()
 			++NbPoses;
 		}
 	}
+	// Après une agonie immobile garder la pose figée. Si l'impact entraîne encore le corps,
+	// seul le double visuel reçoit l'élan. Ses os n'entrent jamais dans les traces de tir.
+	if (USkeletalMeshComponent* Double = Copies.FindRef(Perso->GetMesh());
+		Double && Double->GetPhysicsAsset() && !Double->LeaderPoseComponent.IsValid() && ElanMort.SizeSquared() > 900.)
+	{
+		Double->RefreshBoneTransforms();
+		Double->SetCollisionProfileName(TEXT("Ragdoll"));
+		Double->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Double->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+		Double->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+		Double->SetAllBodiesSimulatePhysics(true);
+		Double->SetSimulatePhysics(true);
+		Double->bBlendPhysics = true;
+		TransmettreElan(Double);
+	}
 	FHotPointLigneArrestation L;
 	Corps->SetLifeSpan(Ligne(L) ? FMath::Max(1.f, L.corps_s) : 60.f);
 	CorpsSepare = Corps;
@@ -617,6 +659,7 @@ void UHotPointBlessure::PasserEnPoupee()
 	Corps->SetAllBodiesSimulatePhysics(true);
 	Corps->SetSimulatePhysics(true);
 	Corps->WakeAllRigidBodies();
+	TransmettreElan(Corps);
 	Corps->bBlendPhysics = true;
 	AnimationJouee.Reset();
 	MontageJoue.Reset();

@@ -47,6 +47,7 @@
 #include "Prison/HotPointSoins.h"
 #include "Reseau/HotPointPiloteReseau.h"
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointOptionsTC4.h"
 #include "UI/HotPointTextes.h"
 #include "Weapons/HotPointArmesDonnees.h"
 #include "Weapons/HotPointArmesMains.h"
@@ -146,6 +147,10 @@ void AHotPointJoueurFPS::BeginPlay()
 	GetCharacterMovement()->AirControl = L.controle_en_l_air;
 	GetCharacterMovement()->MaxAcceleration = L.acceleration_marche_cm_s2;
 	GetCharacterMovement()->BrakingDecelerationWalking = L.freinage_marche_cm_s2;
+	// La friction latérale donne du répondant en changeant de direction. Le freinage
+	// est moins brutal au lâcher, surtout après un sprint. Même calcul client/serveur.
+	GetCharacterMovement()->GroundFriction = 8.f;
+	GetCharacterMovement()->BrakingFrictionFactor = 0.65f;
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 	JumpMaxCount = 1;
 	if (GetNetMode() != NM_DedicatedServer && GetMesh()->GetAnimInstance())
@@ -292,7 +297,7 @@ bool AHotPointJoueurFPS::PeutUtiliserFPS() const
 void AHotPointJoueurFPS::BougerFPS(const FInputActionValue& Valeur)
 {
 	if (!Controller || UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
-	const FVector2D V = Valeur.Get<FVector2D>();
+	const FVector2D V = Valeur.Get<FVector2D>().GetClampedToMaxSize(1.0);
 	const FRotationMatrix Axes(FRotator(0, Controller->GetControlRotation().Yaw, 0));
 	AddMovementInput(Axes.GetUnitAxis(EAxis::Y), V.X);
 	AddMovementInput(Axes.GetUnitAxis(EAxis::X), V.Y);
@@ -389,8 +394,10 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	const float Hanche = HotPointReglages::ChampDeVision();
 	Vue.FOV = Hanche * FMath::Lerp(1.f, ChampViseeFPS / 90.f, FMath::SmoothStep(0.f, 1.f, ZoomFPS));
 	const float VitesseCourse = FMath::SmoothStep(MarcheFPS, CourseFPS, float(GetVelocity().Size2D()));
-	OuvertureCourseFPS = FMath::FInterpTo(OuvertureCourseFPS, bGlisseVueFPS ? 5.f : (bCourseFPS ? VitesseCourse * 4.f : 0.f), DeltaTime, 7.f);
-	Vue.FOV += OuvertureCourseFPS * (1.f - ZoomFPS);
+	const float CibleCourse = VitesseCourse * (bGlisseVueFPS ? 5.f : 4.f);
+	OuvertureCourseFPS += (CibleCourse - OuvertureCourseFPS) * (1.f - FMath::Exp(-7.f * DeltaTime));
+	const float Ouverture = OuvertureCourseFPS * (1.f - ZoomFPS) * HotPointOptionsTC4::Camera();
+	Vue.FOV += Ouverture;
 	RapportSensibiliteFPS = FMath::Tan(FMath::DegreesToRadians(Vue.FOV * 0.5f)) / FMath::Tan(FMath::DegreesToRadians(FMath::Max(Hanche, 1.f) * 0.5f));
 	const FVector Oeil = GetPawnViewLocation();
 	// Le modificateur de caméra du jeu anime ensuite le passage à la première
@@ -400,7 +407,7 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	// sans changer les angles ni les portées des règles du jeu.
 	const float Angle = FMath::Abs(FRotator::NormalizeAxis(Vue.Rotation.Pitch));
 	const float Epaule = 58.f * (1.f - FMath::SmoothStep(15.f, 55.f, Angle));
-	const FVector Fin = Oeil + Vue.Rotation.RotateVector(FVector(-334.f - OuvertureCourseFPS * 4.f, Epaule, 8.f));
+	const FVector Fin = Oeil + Vue.Rotation.RotateVector(FVector(-334.f - Ouverture * 4.f, Epaule, 8.f));
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(HotPointCameraFPS), false, this);
 	Params.AddIgnoredActor(ObjetFPS());
 	FHitResult Hit;
@@ -420,8 +427,9 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	};
 	Ressort(CoupVuePitch, VitesseVuePitch);
 	Ressort(CoupVueRoulis, VitesseVueRoulis);
-	Vue.Rotation.Pitch += CoupVuePitch;
-	Vue.Rotation.Roll += CoupVueRoulis;
+	const float Force = HotPointOptionsTC4::Secousses();
+	Vue.Rotation.Pitch += CoupVuePitch * Force;
+	Vue.Rotation.Roll += (CoupVueRoulis + Appuis.Inclinaison * (1.f - ZoomFPS)) * Force;
 }
 
 void AHotPointJoueurFPS::CoupVue(float Pitch, float Roulis)
@@ -432,11 +440,13 @@ void AHotPointJoueurFPS::CoupVue(float Pitch, float Roulis)
 	VitesseVueRoulis += Roulis * W * UE_EULERS_NUMBER;
 }
 
-void AHotPointJoueurFPS::SursautFPS()
+void AHotPointJoueurFPS::SursautFPS(const FVector& Origine, float Degats)
 {
-	if (!IsLocallyControlled()) { return; }
-	const float S = SensationTir(TEXT("sursaut_deg"), 1.4f);
-	CoupVue(S, ((++NumeroCoupVue % 2) ? 0.5f : -0.5f) * S);
+	if (!IsLocallyControlled() || IsHidden() || UHotPointPackJoueur::VoitureDe(this)) { return; }
+	const FVector VersTir = (Origine - GetActorLocation()).GetSafeNormal2D();
+	const float Cote = float(FVector::DotProduct(VersTir, GetActorRightVector()));
+	const float S = SensationTir(TEXT("sursaut_deg"), 1.4f) * FMath::Sqrt(FMath::Clamp(Degats / 40.f, 0.f, 1.5f));
+	CoupVue(S, -0.7f * Cote * S);
 }
 
 float AHotPointJoueurFPS::SensationTir(const TCHAR* Nom, float Defaut)
@@ -1006,6 +1016,12 @@ void AHotPointJoueurFPS::PlacerArmeFPS(float DeltaTime)
 		Tour = FRotator(FCString::Atof(*V[3]), FCString::Atof(*V[4]), FCString::Atof(*V[5]));
 	}
 	const float Part = FMath::SmoothStep(0.f, 1.f, PartDehorsFPS);
+	if (!bViseeFPS && !RechargeFPS() && !Lieu.IsZero())
+	{
+		// Repère de l'arme du pack : X vers le haut, Z vers la droite.
+		Lieu += FVector(Appuis.MainsCm.Z, Appuis.MainsCm.X, Appuis.MainsCm.Y);
+		Tour.Roll += Appuis.Inclinaison;
+	}
 	Lieu *= Part;
 	Tour = FQuat::Slerp(FQuat::Identity, Tour.Quaternion(), Part).Rotator();
 	const auto Ecrire = [](UObject* Objet, const TCHAR* Nom, const UScriptStruct* Type, const void* Valeur)
@@ -1075,35 +1091,43 @@ void AHotPointJoueurFPS::SuivreCameraFPS(bool bActif)
 {
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	APlayerCameraManager* Cam = PC ? PC->PlayerCameraManager.Get() : nullptr;
-	const bool bMarche = bActif && Cam && Cam->GetViewTarget() == this && !bViseeFPS && !bGlisseVueFPS &&
+	const float Intensite = bActif && Cam ? HotPointOptionsTC4::Secousses() : 0.f;
+	const bool bMarche = bActif && Intensite > 0.f && Cam && Cam->GetViewTarget() == this && !bViseeFPS && !bGlisseVueFPS &&
 		GetCharacterMovement()->IsMovingOnGround() && GetVelocity().SizeSquared2D() > 1.;
 	const int32 Allure = bMarche ? (bCourseFPS ? 1 : 0) : -1;
 	if (Allure != AllureCameraFPS || Cam != CameraLocaleFPS.Get())
 	{
 		if (CameraLocaleFPS.IsValid() && BalancementFPS.IsValid())
 		{
-			CameraLocaleFPS->StopCameraShake(BalancementFPS.Get(), !bActif || bViseeFPS);
+			CameraLocaleFPS->StopCameraShake(BalancementFPS.Get(), !bActif || bViseeFPS || Intensite <= 0.f);
 		}
 		CameraLocaleFPS = Cam;
 		AllureCameraFPS = Allure;
 		BalancementFPS.Reset();
 	}
-	if (Cam && CamerasFPS.IsValidIndex(Allure) && CamerasFPS[Allure] &&
-		(!BalancementFPS.IsValid() || BalancementFPS->IsFinished()))
+	if (Cam && CamerasFPS.IsValidIndex(Allure) && CamerasFPS[Allure])
 	{
-		const float Force = ValeurPackFPS(this, bCourseFPS ? TEXT("RunCameraShake") : TEXT("WalkCameraShake"), 0.f);
-		BalancementFPS = Cam->StartCameraShake(CamerasFPS[Allure], Force);
+		const float Vitesse = FMath::Max(1.f, bCourseFPS ? CourseFPS : MarcheFPS);
+		const float Force = ValeurPackFPS(this, bCourseFPS ? TEXT("RunCameraShake") : TEXT("WalkCameraShake"), 0.f)
+			* Intensite * FMath::SmoothStep(0.f, Vitesse, float(GetVelocity().Size2D()));
+		if (!BalancementFPS.IsValid() || BalancementFPS->IsFinished())
+			BalancementFPS = Cam->StartCameraShake(CamerasFPS[Allure], Force);
+		else BalancementFPS->ShakeScale = Force;
 	}
 }
 
 void AHotPointJoueurFPS::Landed(const FHitResult& Hit)
 {
+	const float Reception = FHotPointAppuis::Reception(GetVelocity(), Hit.ImpactNormal, GetCharacterMovement()->JumpZVelocity);
 	Super::Landed(Hit);
+	if (GetNetMode() == NM_DedicatedServer || Reception <= 0.f) return;
+	Appuis.Compression = Reception;
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (PC && PC->IsLocalController() && PC->PlayerCameraManager && PC->GetViewTarget() == this &&
 		PeutUtiliserFPS() && !bViseeFPS && CamerasFPS.IsValidIndex(2) && CamerasFPS[2])
 	{
-		PC->PlayerCameraManager->StartCameraShake(CamerasFPS[2], ValeurPackFPS(this, TEXT("LandCameraShake"), 0.f));
+		const float Force = ValeurPackFPS(this, TEXT("LandCameraShake"), 0.f) * Reception * HotPointOptionsTC4::Secousses();
+		if (Force > 0.f) PC->PlayerCameraManager->StartCameraShake(CamerasFPS[2], Force);
 	}
 }
 
@@ -1148,6 +1172,8 @@ void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
 	{
 		FrictionAvantGlisseFPS = Mouvement->GroundFriction;
 		FreinAvantGlisseFPS = Mouvement->BrakingDecelerationWalking;
+		FacteurAvantGlisseFPS = Mouvement->BrakingFrictionFactor;
+		Mouvement->BrakingFrictionFactor = 2.f;
 		Mouvement->GroundFriction = 0.55f;
 		Mouvement->BrakingDecelerationWalking = 320.f;
 	}
@@ -1155,6 +1181,7 @@ void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
 	{
 		Mouvement->GroundFriction = FrictionAvantGlisseFPS;
 		Mouvement->BrakingDecelerationWalking = FreinAvantGlisseFPS;
+		Mouvement->BrakingFrictionFactor = FacteurAvantGlisseFPS;
 		if (bLibre && (HasAuthority() || IsLocallyControlled())) { UnCrouch(); }
 	}
 	if (!GlisseFPS) { return; }
@@ -1175,8 +1202,10 @@ void AHotPointJoueurFPS::ActualiserGlisseFPS(bool bLibre)
 	USoundBase* Son = Active ? SonGlisseFPS.Get() : FinSonGlisseFPS.Get();
 	if (Son && PorteeGlisseFPS && !IsHidden())
 	{
+		const float Allure = FMath::Clamp(float(GetVelocity().Size2D()) / FMath::Max(1.f, CourseFPS), 0.f, 1.f);
 		GlissementAudioFPS = UGameplayStatics::SpawnSoundAttached(Son, GetRootComponent(), NAME_None,
-			FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true, 1.f, 1.f, 0.f, PorteeGlisseFPS);
+			FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true,
+			FMath::Lerp(0.35f, 1.f, Allure), FMath::Lerp(0.92f, 1.04f, Allure), 0.f, PorteeGlisseFPS);
 	}
 	UE_LOG(LogHotPoint, Display, TEXT("FPS GLISSE %s %d"), *GetName(), Active);
 }
@@ -1329,6 +1358,11 @@ void AHotPointJoueurFPS::Tick(float Dt)
 	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{
+		const UCharacterMovementComponent* Pas = GetCharacterMovement();
+		if (bLibre && (IsLocallyControlled() || WasRecentlyRendered(0.25f)))
+			Appuis.Avancer(Dt, GetVelocity(), GetActorQuat(), Pas->CurrentFloor.HitResult.ImpactNormal,
+				MarcheFPS, CourseFPS, Pas->MaxAcceleration, Pas->IsMovingOnGround(), bIsCrouched);
+		else Appuis = FHotPointAppuis();
 		HabillerObjetFPS();
 		RegarderDansLaLunetteFPS();
 		PlacerArmeFPS(Dt);

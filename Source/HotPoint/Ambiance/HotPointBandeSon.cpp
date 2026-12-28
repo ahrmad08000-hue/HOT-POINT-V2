@@ -10,6 +10,8 @@
 #include "Misc/AutomationTest.h"
 #include "UI/HotPointEcranLobby.h"
 #include "UI/HotPointLanceur.h"
+#include "Core/HotPointEtatJoueur.h"
+#include "UI/HotPointOptionsTC4.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 
 namespace HotPointBandeSon
@@ -92,12 +94,12 @@ void UHotPointBandeSon::Impact(float Force01)
 	ChocDepuis = Maintenant;
 	DernierChoc = F;
 	Jouer(F < 0.45f ? EHotPointSon::Contact : EHotPointSon::Carrosserie,
-		FMath::Lerp(0.13f, 0.63f, F), FMath::Lerp(1.09f, 0.87f, F));
+		FMath::Lerp(0.13f, 0.63f, F), FMath::Lerp(1.09f, 0.87f, F) * FMath::FRandRange(0.976f, 1.024f));
 }
 
 void UHotPointBandeSon::Fond(EHotPointSon Piste, float Gain)
 {
-	Gain *= FMath::Clamp(HotPointBandeSon::Volume.GetValueOnGameThread(), 0.f, 1.f);
+	Gain *= HotPointOptionsTC4::VolumeMusique() * FMath::Clamp(HotPointBandeSon::Volume.GetValueOnGameThread(), 0.f, 1.f);
 	if (Gain <= 0.f || !GetWorld()) Piste = EHotPointSon::Aucun;
 	if (Piste == EHotPointSon::Aucun && !Musique) return;
 	if (EnCours != Piste || !IsValid(Musique) || Musique->GetWorld() != GetWorld())
@@ -149,16 +151,29 @@ bool UHotPointBandeSon::Tic(float Dt)
 		Jouer(EHotPointSon::Nitro, 0.32f);
 	}
 	bTurboAvant = bTurbo;
+	APawn* Pion = PC && !bMenu ? PC->GetPawn() : nullptr;
+	const auto* Etat = PC && Pion ? PC->GetPlayerState<AHotPointEtatJoueur>() : nullptr;
+	const float Menace = Etat && Etat->EstRecherche() ? FMath::Clamp(Etat->GetChaleur() * 0.01f + .3f, 0.f, 1.f) : 0.f;
+	Tension = Pion ? FMath::FInterpTo(Tension, Menace, Dt, Menace > Tension ? 2.f : 0.35f) : 0.f;
+	if (DernierPion.Get() != Pion) { DernierPion = Pion; DerniereSerie = 0; }
+	const int32 Serie = V ? V->GetTableau().Derive : 0;
+	if (V && Serie > DerniereSerie && V->GetModeConduite() == EHotPointModeConduite::Poursuite)
+	{
+		const float Niveau = FMath::Clamp(V->GetTableau().Multiplicateur / 50.f, .2f, 1.f);
+		Jouer(EHotPointSon::Valider, .08f + Niveau * .09f, 1.f + Niveau * .22f);
+	}
+	DerniereSerie = Serie;
 	if (V)
 	{
 		// Réserver de la place aux sons utiles, y compris au crissement des pneus.
 		const bool bPriorite = bTurbo || Maintenant - ChocDepuis < 0.55 || V->GetTableau().Crissement > 100;
 		const float Allure = FMath::Clamp(FMath::Abs(V->GetVitesseKmh()) / 105.f, 0.f, 1.f);
-		Fond(EHotPointSon::Route, FMath::Lerp(0.085f, 0.155f, Allure) * (bPriorite ? 0.42f : 1.f));
+		Fond(EHotPointSon::Route, (FMath::Lerp(0.085f, 0.155f, Allure) + 0.045f * Tension) * (bPriorite ? 0.42f : 1.f));
 	}
 	else
 	{
-		Fond(bMenu ? EHotPointSon::Salon : EHotPointSon::Aucun, 0.235f);
+		if (!bMenu && Tension > .04f) Fond(EHotPointSon::Route, 0.105f * Tension);
+		else Fond(bMenu ? EHotPointSon::Salon : EHotPointSon::Aucun, 0.235f);
 	}
 	return true;
 }

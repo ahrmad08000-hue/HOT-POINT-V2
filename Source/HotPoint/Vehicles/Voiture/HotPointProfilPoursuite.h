@@ -8,6 +8,9 @@ struct FHotPointProfilPoursuite
 	enum class ETransmission : uint8 { Traction, Propulsion, Integrale };
 	ETransmission Transmission = ETransmission::Propulsion;
 
+	bool bTemoinTC4 = false;
+	bool bHautTC4 = false;
+
 	static const TMap<FName, FHotPointProfilPoursuite>& Catalogue();
 	void Appliquer(FHotPointLigneConduitePoursuite& R) const;
 };

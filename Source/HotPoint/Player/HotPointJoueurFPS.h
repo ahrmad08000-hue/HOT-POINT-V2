@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Player/HotPointJeuGameMode.h"
+#include "Player/HotPointAppuis.h"
 #include "HotPointJoueurFPS.generated.h"
 
 class UInputMappingContext;
@@ -62,7 +63,8 @@ public:
 	/** Un réglage de Data/SensationTir.csv (fiche 02 (m)) ; Defaut si la ligne manque */
 	static float SensationTir(const TCHAR* Nom, float Defaut);
 	/** Chez celui qui est touché : la vue sursaute (visuel seulement, la visée ne bouge pas) */
-	void SursautFPS();
+	void SursautFPS(const FVector& Origine, float Degats);
+	const FVector& DeplacementMainsFPS() const { return Appuis.MainsCm; }
 	/** Pour les essais : le coup visible en cours sur l'image [degrés], le rapport de sensibilité en visée */
 	float CoupVueFPS() const { return CoupVuePitch; }
 	/** L'avancée de la mise en joue, 0 hanche → 1 visée (le champ de vision et l'arme devant l'œil la suivent ensemble) */
@@ -172,6 +174,8 @@ private:
 	float ElanFPS = 0.f;
 	float FrictionAvantGlisseFPS = 0.f;
 	float FreinAvantGlisseFPS = 0.f;
+	float FacteurAvantGlisseFPS = 0.f;
+	FHotPointAppuis Appuis;
 	float OuvertureCourseFPS = 0.f;
 	bool bCoupParCoupFPS = false;
 	bool bActionCourseFPS = false;

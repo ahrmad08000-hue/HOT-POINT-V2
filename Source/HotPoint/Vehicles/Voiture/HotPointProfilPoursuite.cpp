@@ -1,6 +1,8 @@
 #include "Vehicles/Voiture/HotPointProfilPoursuite.h"
 #include "HotPoint.h"
 #include "Misc/FileHelper.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Serialization/Csv/CsvParser.h"
 
@@ -47,6 +49,9 @@ const TMap<FName, FHotPointProfilPoursuite>& FHotPointProfilPoursuite::Catalogue
 				}
 				P.Transmission = Type == TEXT("traction") ? ETransmission::Traction :
 					Type == TEXT("integrale") ? ETransmission::Integrale : ETransmission::Propulsion;
+				P.bHautTC4 = Nom == FName(TEXT("Volute_Galet"));
+				P.bTemoinTC4 = P.bHautTC4 || Nom == FName(TEXT("Volute_Pastille")) ||
+					Nom == FName(TEXT("Volute_Vrille")) || Nom == FName(TEXT("Kestrane_Verdict"));
 				Resultat.Add(Nom, P);
 			}
 		}
@@ -93,4 +98,23 @@ void FHotPointProfilPoursuite::Appliquer(FHotPointLigneConduitePoursuite& R) con
 	R.drift_retour_s *= Derive;
 	R.drift_debut_deg /= Derive;
 	R.drift_maintien = Avant ? 0.f : R.drift_maintien;
+
+	// TC4 : le réglage de comparaison conserve aussi la motorisation et la masse du modèle.
+	static const bool bSansTC4 = FParse::Param(FCommandLine::Get(), TEXT("HotPointSansTC4"));
+	R.bTC4 = bTemoinTC4 && !bSansTC4;
+	if (R.bTC4)
+	{
+		// Le changement de côté doit rester réactif même en appui sur l'essieu extérieur.
+		// Réduire la phase de retour au centre, sans amplifier les petites corrections.
+		R.volant_inversion_s = R.volant_entree_lent_s + 0.006f;
+		R.volant_entree_rapide_s *= 0.84f;
+		R.PartMotriceAvant = Avant ? 1.f : Integrale ? 0.5f : 0.f;
+		// Bras de levier effectif au roulis, limité pour conserver les appuis à grande vitesse.
+		R.HauteurEffortM = bHautTC4 ? 0.44f : FMath::Lerp(0.39f, 0.33f, Sport);
+		R.anti_roulis_n_m *= bHautTC4 ? 0.58f : 1.f + 0.18f * Sport;
+		R.frein_main_entree_s = 0.20f;
+		R.drift_maintien = 1.f;
+		R.drift_debut_deg = Avant ? 8.f : R.drift_debut_deg;
+		R.drift_retour_s = FMath::Min(0.19f, R.drift_retour_s);
+	}
 }

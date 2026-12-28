@@ -272,11 +272,27 @@ void HotPointPoursuiteCalcul::RegimeEtRapport(float VitesseAvantMS, float Gaz01,
 
 void FHotPointConduitePoursuite::Configurer(const FHotPointLigneConduitePoursuite& Reglages)
 {
+	Pivot = FEtatPivot{};
 	R = Reglages;
+}
+
+void FHotPointConduitePoursuite::AnnulerCommandesTC4()
+{
+	const float Reserve = Turbo;
+	const bool bEpuise = bTurboEpuise;
+	const float DureeToit = TempsSurToit;
+	const int32 PasEffectues = MesuresPas.NombrePas;
+	Reinitialiser();
+	Turbo = Reserve;
+	bTurboEpuise = bEpuise;
+	TempsSurToit = DureeToit;
+	MesuresPas.Turbo01 = Reserve;
+	MesuresPas.NombrePas = PasEffectues;
 }
 
 void FHotPointConduitePoursuite::Reinitialiser()
 {
+	Pivot = FEtatPivot{};
 	Volant = 0.f;
 	GazLisse = 0.f;
 	Turbo = 1.f;
@@ -291,6 +307,46 @@ void FHotPointConduitePoursuite::Reinitialiser()
 	DriftLeveDeg = 0.f;
 	TempsSurToit = 0.f;
 	MesuresPas = FHotPointMesuresPoursuite();
+}
+
+void FHotPointConduitePoursuite::SuivrePivot(const FHotPointEntreesVoiture& Entree, const FVector& Avant,
+	const FVector& Vitesse, float VitesseKmh, float Vf, bool bAppuis, float Dt)
+{
+	// Le cap de la caisse est indépendant de l'angle de glisse, ambigu au-delà de 90°.
+	const FVector Axe = Avant.GetSafeNormal2D();
+	const bool bDebut = Entree.bFreinMain && !Pivot.bFreinPrecedent;
+	Pivot.bFreinPrecedent = Entree.bFreinMain;
+	const bool bAutorise = bAppuis && !bMarcheArriere && !bMoteurCasse && !Axe.IsNearlyZero();
+	if (bDebut && !Pivot.bEngage && bAutorise && FMath::Abs(Entree.Volant) > 0.8f &&
+		Vf > 0.f && VitesseKmh >= 25.f && VitesseKmh <= 65.f)
+	{
+		Pivot.Sens = FMath::Sign(Entree.Volant);
+		Pivot.Duree = 0.f;
+		Pivot.AngleDeg = 0.f;
+		Pivot.AxePrecedent = Axe;
+		Pivot.VitessePrecedente = Vitesse;
+	}
+	if (Pivot.Sens == 0.f) return;
+	Pivot.Duree += Dt;
+	const float Braquage = Entree.Volant * Pivot.Sens;
+	const float Delta = static_cast<float>(FMath::Atan2(FVector::CrossProduct(Pivot.AxePrecedent, Axe).Z,
+		FVector::DotProduct(Pivot.AxePrecedent, Axe)));
+	Pivot.AngleDeg += FMath::RadiansToDegrees(Delta);
+	Pivot.AxePrecedent = Axe;
+	// Un choc ou une correction de position ne doit jamais provoquer un second coup de volant.
+	const bool bChoc = (Vitesse - Pivot.VitessePrecedente).Size2D() > 2.5f + 45.f * Dt || FMath::Abs(Delta) > 5.f * Dt + 0.04f;
+	Pivot.VitessePrecedente = Vitesse;
+	const bool bInterrompu = !Pivot.bEngage && (!Entree.bFreinMain || Braquage <= 0.8f);
+	if (!bAutorise || bChoc || bInterrompu || Braquage < -0.15f || Pivot.Duree > 2.3f ||
+		Pivot.AngleDeg * Pivot.Sens >= 177.f)
+	{
+		Pivot.Sens = 0.f;
+		Pivot.bEngage = false;
+	}
+	else if (Pivot.Duree + UE_KINDA_SMALL_NUMBER >= 0.30f)
+	{
+		Pivot.bEngage = true;
+	}
 }
 
 FVector FHotPointConduitePoursuite::AttacheLocale(int32 Roue) const
@@ -358,6 +414,8 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	float ChargeN = 0.f;
 	for (int32 Roue = 0; Roue < 4; ++Roue)
 	{
+		MesuresPas.bContact[Roue] = bPorte[Roue];
+		MesuresPas.ChargeRoueN[Roue] = 0.f;
 		MesuresPas.CompressionCm[Roue] = Ecrase[Roue] * CmParM;
 		if (!bPorte[Roue])
 		{
@@ -381,6 +439,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		const FVector ForceRoue = Haut * Ressort;
 		Force += ForceRoue;
 		Couple += FVector::CrossProduct((Contact - Corps.CentreMasseMonde) / CmParM, ForceRoue);
+		MesuresPas.ChargeRoueN[Roue] = Ressort;
 		ChargeN += Ressort;
 		++RouesAuSol;
 	}
@@ -392,6 +451,22 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		Commande.Couple = Couple * CoupleVersUnreal;
 		return Commande;
 	}
+
+	MesuresPas.PousseeN = MesuresPas.FreinN = 0.f;
+	const bool bTC4 = R.bTC4 && !bEntreeAncienne;
+	const float ChargeAvantN = MesuresPas.ChargeRoueN[0] + MesuresPas.ChargeRoueN[1];
+	const float ChargeArriereN = MesuresPas.ChargeRoueN[2] + MesuresPas.ChargeRoueN[3];
+	if (bTC4)
+	{
+		SuivrePivot(Touches, Avant, Vitesse, VitesseKmh, Vf,
+			ChargeAvantN > 0.f && ChargeArriereN > 0.f && ChargeN > Poids * 0.25f, Dt);
+	}
+	else if (Pivot.Sens != 0.f || Pivot.bFreinPrecedent)
+	{
+		Pivot = FEtatPivot{};
+	}
+	MesuresPas.bPivot = Pivot.bEngage;
+	MesuresPas.RotationPivotDeg = Pivot.AngleDeg;
 
 	// ---- 3. volant, marche arrière, gaz lissé ----
 	Volant = VolantSuivant(Volant, Touches.Volant, VitesseKmh, Dt, R);
@@ -425,7 +500,8 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		TempsFreinArret = 0.f;
 	}
 	// la pédale qui fait avancer : le gaz, ou le frein en marche arrière ; rien si le moteur est cassé
-	const float Pedale = bMoteurCasse ? 0.f : FMath::Clamp(bMarcheArriere ? Touches.Frein : Touches.Gaz, 0.f, 1.f);
+	const bool bPrioriteFrein = bTC4 && bFreinTenu && !bMarcheArriere && !bDrift && !Pivot.bEngage;
+	const float Pedale = bMoteurCasse || bPrioriteFrein ? 0.f : FMath::Clamp(bMarcheArriere ? Touches.Frein : Touches.Gaz, 0.f, 1.f);
 	GazLisse = Suivre(GazLisse, Pedale, GazMonteeParS * Dt, GazDescenteParS * Dt);
 	// le frein qui freine (en marche arrière, il fait reculer)
 	const float Frein = bMarcheArriere ? 0.f : FMath::Clamp(Touches.Frein, 0.f, 1.f);
@@ -445,7 +521,9 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	const bool bGazDrift = GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse;
 	// 29/11 : un drift pris survit au gaz lâché (drift_leve_deg_s > 0) : son angle baisse, il finit sous drift_fin_deg
 	const bool bGazOuDriftLeve = bGazDrift || (bDrift && R.drift_leve_deg_s > 0.f && !bMarcheArriere && !bMoteurCasse);
-	const bool bDriftPermis = R.drift_maintien > 0.5f && !bEntreeAncienne && bGazOuDriftLeve && RouesAuSol > 0 && Vf > 0.f && VitesseKmh >= R.drift_vitesse_min_kmh;
+	const bool bDemandeGlisse = !bTC4 || (!Pivot.bEngage && (bFreinMain ||
+		(FMath::Abs(Touches.Volant) > 0.08f && R.PartMotriceAvant < 1.f && Touches.Volant * GlisseDeg <= 0.f)));
+	const bool bDriftPermis = bDemandeGlisse && R.drift_maintien > 0.5f && !bEntreeAncienne && bGazOuDriftLeve && RouesAuSol > 0 && Vf > 0.f && VitesseKmh >= R.drift_vitesse_min_kmh;
 	if (bDrift)
 	{
 		bDrift = bDriftPermis && (FMath::Abs(GlisseDeg) >= R.drift_fin_deg || bFreinMain);
@@ -480,13 +558,13 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			FMath::Lerp(1.f, FMath::Clamp(R.drift_adherence, 0.f, 1.f), EffetDrift));
 
 		// ACCROCHE LATÉRALE, au centre de masse : ramène la trajectoire vers le nez, plafonnée par l'adhérence
-		const float LateraleMax = AccelLaterale * Masse * Prise * PartAccroche;
+		float LateraleMax = AccelLaterale * Masse * Prise * PartAccroche;
 		float Laterale = -Vl * Masse * FMath::Min(1.f, R.reponse_laterale_par_s * Dt) / Dt;
 
 		// LONGITUDINAL
 		float Longitudinale = 0.f;
 		float FreinMainN = 0.f;
-		const bool bMaintien = FMath::Abs(Vf) < MaintienVitesseMS && Pedale <= SeuilTouche && Frein <= SeuilTouche;
+		const bool bMaintien = (bTC4 ? VitessePlan : FMath::Abs(Vf)) < MaintienVitesseMS && Pedale <= SeuilTouche && Frein <= SeuilTouche;
 		if (bMaintien)
 		{
 			// arrêtée sans touche : frein de maintien, qui annule la vitesse et compense la pente, en long et en travers (immobile en
@@ -503,7 +581,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			// en boucle quand la résistance de l'air ralentit légèrement la voiture.
 			const float Pointe = R.vitesse_max_kmh * (1.f + R.turbo_pointe_pct / 100.f);
 			const float SeuilKmh = Pointe * (bTurboActif ? 0.99f : 0.95f);
-			bTurboActif = Touches.bNitro && !bTurboEpuise && Turbo > ReserveMin && bGazTenu && !bFreinTenu
+			bTurboActif = !Pivot.bEngage && Touches.bNitro && !bTurboEpuise && Turbo > ReserveMin && bGazTenu && !bFreinTenu
 				&& GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse && Vf * KmhParMS < SeuilKmh;
 			// Montée brève et progressive pour garder le contrôle en sortie de virage.
 			if (bTurboActif) PressionTurbo = FMath::Min(1.f, PressionTurbo + Dt / 0.09f);
@@ -511,7 +589,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			// frein_main_poussee_part (T02u, l'élan gardé ; entrée d'avant, F6 : rien)
 			const float PartPoussee = bEntreeAncienne ? (bFreinMain ? 0.f : 1.f) : FMath::Lerp(1.f, FMath::Clamp(R.frein_main_poussee_part, 0.f, 1.f), FreinMain01);
 			float Poussee = 0.f;
-			if (PartPoussee > 0.f && !bMoteurCasse)
+			if (PartPoussee > 0.f && !bMoteurCasse && !bPrioriteFrein)
 			{
 				Poussee = bMarcheArriere ? -PousseeAvecPointe(Vf, GazLisse, 1.f, R.marche_arriere_max_kmh / KmhParMS, R) : PousseeN(Vf, GazLisse, false, R);
 				if (bTurboActif)
@@ -531,7 +609,46 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			// dépasser avec la part du frein à main (aucun recul dû au frein)
 			const float Ralentissement = Frein * R.frein_g * Poids + R.frein_moteur_g * Poids * (1.f - GazLisse);
 			const float ResteAvant = FMath::Max(0.f, FMath::Abs(Vf) * Masse / Dt - FreinMainN * FMath::Abs(Vf) / FMath::Max(VitessePlan, UE_KINDA_SMALL_NUMBER));
-			Longitudinale = Poussee - FMath::Sign(Vf) * FMath::Min(Ralentissement, ResteAvant);
+			MesuresPas.PousseeN = Poussee;
+			MesuresPas.FreinN = FMath::Min(Ralentissement, ResteAvant);
+			Longitudinale = Poussee - FMath::Sign(Vf) * MesuresPas.FreinN;
+		}
+
+		// TC4 : séparer les deux essieux. À charge identique, la somme des deux capacités
+		// retrouve celle du profil. Au frein à main, la perte d’adhérence commence à l’arrière.
+		float PartLateraleMotrice = 0.f;
+		float CoupleEssieux = 0.f;
+		float PriseMotrice = Prise;
+		if (bTC4)
+		{
+			const float PartAvant = ChargeAvantN / FMath::Max(ChargeN, UE_KINDA_SMALL_NUMBER);
+			const float PartArriere = 1.f - PartAvant;
+			const float BaseN = AccelLaterale * Masse * Prise;
+			const float Glisse = 1.f - PartAccroche;
+			const float GripAvantN = BaseN * PartAvant * (1.f - 0.45f * Glisse);
+			const float GripArriereN = BaseN * PartArriere * FMath::Max(0.06f, 1.f - 1.55f * Glisse);
+			LateraleMax = GripAvantN + GripArriereN;
+			const float EffortAvant = FMath::Clamp(Laterale * 0.5f, -GripAvantN, GripAvantN);
+			const float EffortArriere = FMath::Clamp(Laterale * 0.5f, -GripArriereN, GripArriereN);
+			Laterale = EffortAvant + EffortArriere;
+			// Le contrôleur de lacet compense l'essentiel du moment pour garder la précision au clavier.
+			CoupleEssieux = (EffortAvant - EffortArriere) * R.demi_empattement_cm / CmParM;
+			const float UsageAvant = FMath::Abs(EffortAvant) / FMath::Max(GripAvantN, UE_KINDA_SMALL_NUMBER);
+			const float UsageArriere = FMath::Abs(EffortArriere) / FMath::Max(GripArriereN, UE_KINDA_SMALL_NUMBER);
+			PartLateraleMotrice = FMath::Lerp(UsageArriere, UsageAvant, R.PartMotriceAvant);
+			// Normaliser à la charge statique des roues motrices afin de préserver les moteurs TC3.
+			PriseMotrice = FMath::Min(PriseMax, 2.f * FMath::Lerp(ChargeArriereN, ChargeAvantN, R.PartMotriceAvant) / Poids);
+			if (Pivot.bEngage)
+			{
+				// Au milieu de la rotation, ne pas maintenir artificiellement la poussée vers le travers.
+				MesuresPas.PousseeN *= FMath::SmoothStep(85.f, 155.f, FMath::Abs(Pivot.AngleDeg));
+			}
+			if (!bMaintien && MesuresPas.PousseeN != 0.f)
+			{
+				const float Reprise = FMath::Min(1.f, PriseMotrice);
+				MesuresPas.PousseeN *= Reprise;
+			}
+			if (!bMaintien) Longitudinale = MesuresPas.PousseeN - FMath::Sign(Vf) * MesuresPas.FreinN;
 		}
 
 		// le cercle d'adhérence : l'accroche latérale d'abord, la part en long avec ce qui reste (jamais moins de PartLongMin)
@@ -541,7 +658,13 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		const float AdherenceLongG = bTurboActif && Longitudinale > 0.f ? FMath::Max(R.adherence_long_g, R.turbo_adherence_long_g) : R.adherence_long_g;
 		// S17 : en drift, les roues patinent mais poussent (drift_adherence_long_part de l'adhérence en long toujours donnée à la poussée)
 		const float PartLongMinDrift = FMath::Lerp(PartLongMin, FMath::Max(PartLongMin, R.drift_adherence_long_part), Longitudinale > 0.f ? EffetDrift : 0.f);
-		const float LongitudinaleMax = AdherenceLongG * Poids * Prise * FMath::Max(PartLongMinDrift, FMath::Sqrt(FMath::Max(0.f, 1.f - PartLaterale * PartLaterale)));
+		const bool bMotrice = bTC4 && Longitudinale * MesuresPas.PousseeN > 0.f;
+		const float Usage = bMotrice ? PartLateraleMotrice : PartLaterale;
+		const float LongitudinaleMax = AdherenceLongG * Poids * (bMotrice ? PriseMotrice : Prise) *
+			FMath::Max(PartLongMinDrift, FMath::Sqrt(FMath::Max(0.f, 1.f - Usage * Usage)));
+		const float Echelle = FMath::Min(1.f, LongitudinaleMax / FMath::Max(UE_KINDA_SMALL_NUMBER, FMath::Abs(Longitudinale)));
+		MesuresPas.PousseeN *= Echelle;
+		MesuresPas.FreinN = MesuresPas.FreinN * Echelle + FreinMainN;
 		Longitudinale = FMath::Clamp(Longitudinale, -LongitudinaleMax, LongitudinaleMax);
 		// 29/11 (« améliorer le drift ») : en drift, gaz tenu, ce que les pneus font le long de la trajectoire ne freine pas plus que
 		// drift_ralentissement_max_g ; la retenue ajoutée est sur la trajectoire même, sa rotation ne change donc pas (angle et rayon du
@@ -555,6 +678,15 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			{
 				RetenueDrift = (Avant * Vf + Droite * Vl) * ((Plancher - LeLong) * EffetDrift / VitessePlan);
 			}
+		}
+		if (bTC4)
+		{
+			// Le transfert de charge agit sur la vraie caisse et revient aux quatre ressorts au pas suivant.
+			const FVector Tangente = Avant * Longitudinale + Droite * Laterale -
+				(Avant * Vf + Droite * Vl) * (FreinMainN / FMath::Max(VitessePlan, UE_KINDA_SMALL_NUMBER));
+			const FVector Moment = FVector::CrossProduct(-Haut * R.HauteurEffortM, Tangente);
+			const float Limite = Poids * R.demi_voie_cm / CmParM * 0.78f;
+			Couple += Moment.GetClampedToMaxSize(Limite);
 		}
 		// la traînée de l'air (pas par les pneus : hors du plafond)
 		Longitudinale -= R.trainee_n_m2_s2 * Vf * FMath::Abs(Vf);
@@ -610,13 +742,20 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		// drift_tenue_par_s × (angle visé − angle) : la glisse rejoint l'angle visé sans à-coup (accélération bornée plus bas). Le côté du
 		// drift : celui de la glisse ; au tout début (glisse nulle), celui que le volant demande
 		// 29/11 : la loi de drift tient aussi un drift pris gaz lâché (son angle baisse, sans à-coup)
-		const float PartDrift = bEntreeAncienne || R.drift_maintien <= 0.5f || !(bGazDrift || bDrift) ? 0.f : FMath::Max(EffetDrift, FreinMain01);
+		const float PartDrift = !bDemandeGlisse || bEntreeAncienne || R.drift_maintien <= 0.5f || !(bGazDrift || bDrift) ? 0.f : FMath::Max(EffetDrift, FreinMain01);
 		if (PartDrift > 0.f && VitessePlan > GlisseVitesseMinMS)
 		{
 			const float Cote = FMath::Abs(GlisseDeg) > 0.5f ? FMath::Sign(GlisseDeg) : -FMath::Sign(Volant);
 			if (Cote != 0.f)
 			{
 				DriftAngleVise = FMath::Max(0.f, AngleDriftViseDeg(-Volant * Cote, R) - DriftLeveDeg);
+				if (bTC4)
+				{
+					// Le volant neutre ne maintient aucun angle parasite. Sur traction,
+					// la glisse n'est entretenue que le temps de l'impulsion au frein à main.
+					const float Intention = FMath::SmoothStep(0.f, 0.38f, -Touches.Volant * Cote);
+					DriftAngleVise *= Intention * FMath::Lerp(0.38f, 1.f, GazLisse);
+				}
 				// rotation de la trajectoire [rad/s, positive à droite] : l'accélération perpendiculaire à la vitesse, sur la vitesse
 				const float RotationTrajectoire = (Vf * Laterale - Vl * Longitudinale) / (Masse * FMath::Square(VitessePlan));
 				const float LacetMax = FMath::DegreesToRadians(FMath::Max(R.drift_lacet_max_deg_s, 0.f));
@@ -624,16 +763,26 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 				Visee = FMath::Lerp(Visee, ViseeDrift, PartDrift);
 			}
 		}
+		if (Pivot.bEngage)
+		{
+			// Commander le couple, jamais le cap. Avec environ 180°/s, le freinage commence
+			// vers 145°. Le terme en racine borne la vitesse par la distance d'arrêt angulaire.
+			const float ResteRad = FMath::DegreesToRadians(FMath::Max(0.f, 180.f - Pivot.Sens * Pivot.AngleDeg));
+			const float Freinage = FMath::Min(7.5f, R.lacet_couple_max_rad_s2) * FMath::Min(Prise, 1.f);
+			Visee = Pivot.Sens * FMath::Min3(UE_PI, FMath::Sqrt(2.f * Freinage * ResteRad), 7.f * ResteRad);
+			DriftAngleVise = 0.f;
+		}
 		// un couple autour du haut de la voiture amène la rotation vers la visée (il freine aussi la rotation donnée par un choc),
 		// plafonné par la prise des pneus
 		const float InertieLacet = static_cast<float>(Inertie.Z);
 		// T02u : dès que le frein à main agit (tiré, ou encore en train de revenir), l'accélération de la rotation ne dépasse pas
 		// frein_main_lacet_accel_max_rad_s2 ; sans frein à main et avec l'entrée d'avant (F6) : lacet_couple_max_rad_s2 comme avant (un
 		// plafond qui monte avec la part du frein à main laissait passer le début de l'entrée : 279 °/s² à 160 km/h, essai du 03/11)
-		const float AccelLacetMax = !bEntreeAncienne && (FreinMain01 > 0.f || EffetDrift > 0.f) ? FMath::Min(R.lacet_couple_max_rad_s2, R.frein_main_lacet_accel_max_rad_s2)
+		const float AccelLacetMax = !Pivot.bEngage && !bEntreeAncienne && (FreinMain01 > 0.f || EffetDrift > 0.f) ? FMath::Min(R.lacet_couple_max_rad_s2, R.frein_main_lacet_accel_max_rad_s2)
 			: R.lacet_couple_max_rad_s2;
 		const float CoupleLacetMax = AccelLacetMax * InertieLacet * FMath::Min(Prise, 1.f);
-		const float CoupleLacet = FMath::Clamp(InertieLacet * (Visee - Lacet) * FMath::Min(1.f, R.lacet_reactivite_par_s * Dt) / Dt, -CoupleLacetMax, CoupleLacetMax);
+		const float MomentLibre = Pivot.bEngage ? 0.f : 0.16f * CoupleEssieux;
+		const float CoupleLacet = FMath::Clamp(InertieLacet * (Visee - Lacet) * FMath::Min(1.f, R.lacet_reactivite_par_s * Dt) / Dt + MomentLibre, -CoupleLacetMax, CoupleLacetMax);
 		Couple += Haut * CoupleLacet;
 
 		// ROULIS / TANGAGE : au-delà de roulis_tangage_max_rad_s, un couple ramène la part en trop
@@ -708,7 +857,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			Crissement = FMath::Max(Crissement, GazLisse * FMath::Clamp(1.f - FMath::Abs(Vf) / VitessePremierRapport, 0.f, 1.f));
 		}
 	}
-	MesuresPas.Crissement01 = Crissement;
+	MesuresPas.Crissement01 = bTC4 ? Crissement * FMath::Clamp(ChargeN / Poids, 0.f, 1.f) : Crissement;
 
 	Commande.Force = Force * ForceVersUnreal;
 	Commande.Couple = Couple * CoupleVersUnreal;

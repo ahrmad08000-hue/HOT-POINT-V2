@@ -637,12 +637,13 @@ void UHotPointEffetsVoiture::MettreAJourRoues(AHotPointVoiture& Voiture, UHotPoi
 		FVector Normale = Voiture.GetActorUpVector();
 		const bool bAuSol = Voiture.GetContactRoue(Roue, Point, Normale);
 		bRoueAuSol[Roue] = bAuSol;
+		const float Effort = FMath::Clamp(Glissement * FMath::Sqrt(Voiture.ChargePneuTC4(Roue)), 0.f, 1.f);
 		PlaceFumee[Roue] = Point;
 		PlaceFumeeLocale[Roue] = Repere.InverseTransformPositionNoScale(Point);
 
 		// fumée : le glissement du serveur, lissé ; la montée plus rapide quand la roue tourne vite
 		RotationRoue[Roue] = Voiture.GetRotationRoue(Roue);
-		GlissementLisse[Roue] = HotPointEffetsCalcul::AvancerGlissementLisse(GlissementLisse[Roue], Glissement, bAuSol, RotationRoue[Roue], Delta, E);
+		GlissementLisse[Roue] = HotPointEffetsCalcul::AvancerGlissementLisse(GlissementLisse[Roue], Effort, bAuSol, RotationRoue[Roue], Delta, E);
 		bFumee[Roue] = bEnService && HotPointEffetsCalcul::FumeeAllumee(GlissementLisse[Roue], E);
 		if (UNiagaraComponent* Fumee = GetFumee(Roue))
 		{
@@ -669,7 +670,7 @@ void UHotPointEffetsVoiture::MettreAJourRoues(AHotPointVoiture& Voiture, UHotPoi
 		// traces : un morceau tous les trace_pas_cm, dans le tampon du monde ; le saut permis d'après la vitesse du bas de la roue
 		VitesseRoue[Roue] = HotPointEffetsCalcul::VitessePointCmS(VitesseCentre, Rotation, Point - CentreMasse);
 		MorceauxImage.Reset();
-		HotPointEffetsCalcul::AvancerTrace(Traces[Roue], Point, Normale, Glissement, bAuSol, VitesseRoue[Roue], Delta, E, MorceauxImage);
+		HotPointEffetsCalcul::AvancerTrace(Traces[Roue], Point, Normale, Effort, bAuSol, VitesseRoue[Roue], Delta, E, MorceauxImage);
 		if (MorceauxImage.Num() > 0)
 		{
 			Monde.Ajouter(MorceauxImage);

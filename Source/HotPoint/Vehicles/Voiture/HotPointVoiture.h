@@ -50,6 +50,7 @@
 #include "Vehicles/Voiture/HotPointPredictionVoiture.h"
 #include "Vehicles/Voiture/HotPointVoitureDVK.h"
 #include "Vehicles/Habillage/HotPointHabillage.h"
+#include "Vehicles/Voiture/HotPointStyleTC4.h"
 #include "HotPointVoiture.generated.h"
 
 class UHotPointVisuel3D;
@@ -108,6 +109,13 @@ struct FHotPointTableauVoiture
 	/** Régime du moteur [tr/min] et rapport (-1 marche arrière, 0 point mort) */
 	UPROPERTY()
 	uint16 Regime = 0;
+	/** Heure serveur du début de l’entrée validée. Négative hors geste. */
+	UPROPERTY()
+	double DebutSiege = -1.;
+	UPROPERTY()
+	int8 AngleGlisse = 0;
+	UPROPERTY()
+	bool bPivot = false;
 	UPROPERTY()
 	int8 Rapport = 1;
 	/** Charge (la pédale qui fait avancer, 0 à 255) et crissement des pneus (0 à 255) */
@@ -205,6 +213,11 @@ public:
 	float GetVitesseSolKmh() const;
 	/** Glissement : angle entre le nez et la trajectoire [degrés], au dernier pas de la conduite en service (serveur) */
 	float GetGlisseDeg() const;
+	void DebutInstallationTC4();
+	float ImpactTC4(float& Sens) const;
+	float ChargePneuTC4(int32 Roue) const;
+	void ExporterTC4();
+	const FHotPointMesuresPoursuite& MesuresCompteurTC4() const { return PoursuiteJeu.Mesures(); }
 	/** Roues au sol au dernier pas de la physique */
 	int32 GetRouesAuSol() const;
 	/** Régime du moteur [tr/min] et rapport engagé (-1 marche arrière), au dernier pas de la conduite en service (serveur ; virtuels
@@ -431,6 +444,26 @@ protected:
 private:
 	/** 08.21, serveur : touches hors bornes reçues, et l'heure de la dernière ligne de journal (une par seconde au plus) */
 	int32 NbEntreesHorsBornes = 0;
+	FHotPointStyleTC4 StyleTC4;
+	double HeureChocTC4 = -10., HeureGazTC4 = -10., HeureFreinTC4 = -10., AmorceTC4 = -10.;
+	float ForceChocTC4 = 0.f, SensChocTC4 = 0.f, AccesGazTC4 = 1.f;
+	bool bCouperTC4 = false;
+	void ActualiserSiegeTC4();
+#if !UE_BUILD_SHIPPING
+	struct FTraceTC4
+	{
+		double Temps;
+		float Dt, Cap, Trajectoire, Gaz, Volant, Frein, GazApplique, Acces, Champ;
+		int32 Corrections;
+		FHotPointMesuresPoursuite Mesure;
+		bool bFreinMain, bNitro, bFreinMainApplique, bNitroApplique;
+	};
+	TArray<FTraceTC4> TracesTC4;
+	double HorlogeTC4 = 0.;
+	int32 IndexTC4 = 0;
+	bool bTraceTC4 = false;
+	float ChampTC4 = 0.f;
+#endif
 	/** 08.21, client tricheur : touches hors bornes à envoyer à l'image suivante, hors de la console (une commande lancée par la sonde
 	 * Python s'exécute avec GAllowActorScriptExecutionInEditor : un appel au serveur y resterait local, Actor.cpp GetFunctionCallspace) */
 	bool bTricheEnAttente = false;

@@ -24,11 +24,13 @@
 #include "Player/HotPointTouches.h"
 #include "Police/HotPointPolicierIA.h"
 #include "Police/HotPointProcedure.h"
+#include "Prison/HotPointBlessure.h"
 #include "Sac/HotPointSac.h"
 #include "Sens/HotPointSens.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointOptionsTC4.h"
 #include "UI/HotPointTextes.h"
 #include "Ville/Commerces/HotPointVilleOutils.h"
 #include "Weapons/HotPointArmes.h"
@@ -139,6 +141,7 @@ void UHotPointContact::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 
 void UHotPointContact::EndPlay(const EEndPlayReason::Type Raison)
 {
+	ReprendreGeste();
 	const APawn* P = Cast<APawn>(GetOwner());
 	APlayerController* PC = P ? Cast<APlayerController>(P->GetController()) : nullptr;
 	if (Noir > 0.f && PC && PC->IsLocalController() && PC->PlayerCameraManager) { PC->PlayerCameraManager->StopCameraFade(); }
@@ -188,7 +191,7 @@ void UHotPointContact::Demander(bool bNonLetal)
 		return;
 	}
 	ProchainGeste = T + L->CadenceS;
-	JouerGeste();
+	JouerGeste(L->Nom);
 	ServeurDemande(bNonLetal);
 }
 
@@ -246,12 +249,12 @@ ACharacter* UHotPointContact::ServeurUtiliser(bool bNonLetal)
 		Cible = Lui;
 	}
 
-	VoirCoup(Cible != nullptr);
 	if (UHotPointOuie* O = UHotPointOuie::Get(this)) { O->ServeurBruit(L->Bruit, Moi->GetActorLocation(), Moi); }
-	if (!Cible) { return nullptr; }
+	if (!Cible) { VoirCoup(false, L->Nom); return nullptr; }
 	++NbTouches;
 	if (UHotPointProcedure* P = UHotPointProcedure::De(Moi)) { P->ServeurJugerTir(Cible, L->Degats <= 0.f); }
-	if (UHotPointArmes::BalleDePoliceSansEffet(Moi, Cible)) { return Cible; }
+	if (UHotPointArmes::BalleDePoliceSansEffet(Moi, Cible)) { VoirCoup(false, L->Nom); return Cible; }
+	VoirCoup(true, L->Nom);
 
 	bool bSonner = L->EtourdiS > 0.f || L->AveugleS > 0.f;
 	if (bSonner && L->CoupsPourEtourdir > 1)
@@ -265,6 +268,8 @@ ACharacter* UHotPointContact::ServeurUtiliser(bool bNonLetal)
 	if (bSonner && !ServeurNeutraliser(Cible, L->EtourdiS, L->VitesseEtourdi, L->AveugleS)) { ClientDire(TEXT("Il tient encore debout"), 1.5f); }
 	if (L->Degats > 0.f || Cast<AHotPointCivil>(Cible))
 	{
+		if (UHotPointBlessure* Blessure = Cible->FindComponentByClass<UHotPointBlessure>())
+			Blessure->ServeurImpact(Regard, FMath::Max(L->ReculCmS, L->Degats * 2.f), false);
 		if (UHotPointSante* S = Cible->FindComponentByClass<UHotPointSante>()) { S->RecevoirDegats(L->Degats, Moi); }
 		else if (IHotPointCibleBalle* B = Cast<IHotPointCibleBalle>(Cible))
 		{
@@ -314,21 +319,38 @@ bool UHotPointContact::ServeurNeutraliser(AActor* Victime, float EtourdiS, float
 	return true;
 }
 
-void UHotPointContact::VoirCoup_Implementation(bool bTouche)
+void UHotPointContact::VoirCoup_Implementation(bool bTouche, FName Objet)
 {
 	const APawn* P = Cast<APawn>(GetOwner());
 	if (GetNetMode() == NM_DedicatedServer || !P) { return; }
-	if (!P->IsLocallyControlled()) { JouerGeste(); }
-	if (bTouche)
+	if (!P->IsLocallyControlled()) { JouerGeste(Objet); }
+	const HotPointContact::FLigne* L = HotPointContact::Trouver(Objet);
+	if (bTouche && L && Objet != TEXT("SPRAY_POIVRE") && Objet != TEXT("TASER"))
 	{
+		const float Force = FMath::Clamp(FMath::Max(L->Degats / 40.f, L->ReculCmS / 550.f), 0.15f, 1.f);
+		// Stopper seulement le geste de mêlée confirmé. Ni horloge serveur, ni déplacement, ni visée.
+		if (P->IsLocallyControlled() && ObjetContact == Objet && MontageContact.IsValid())
+			PauseVoulue = HotPointOptionsTC4::ArretImpact() * FMath::Lerp(0.018f, 0.052f, Force);
 		static const TCHAR* Coup = TEXT("/Game/MultiplayerFPSKIT/Audio/Character/HitEffects/SoundCue_Punch.SoundCue_Punch");
-		UGameplayStatics::PlaySoundAtLocation(this, HotPointContact::Son(Coup), P->GetPawnViewLocation(), 0.9f, FMath::FRandRange(0.94f, 1.06f), 0.f,
+		UGameplayStatics::PlaySoundAtLocation(this, HotPointContact::Son(Coup), P->GetPawnViewLocation(), 0.5f + 0.5f * Force, FMath::FRandRange(0.96f, 1.04f) - 0.06f * Force, 0.f,
 			LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/AttenuationPresets/ATT_Foley.ATT_Foley")));
 	}
 }
 
-void UHotPointContact::JouerGeste()
+void UHotPointContact::ReprendreGeste()
 {
+	if (FinPause > 0. && InstanceContact.IsValid() && MontageContact.IsValid() &&
+		!InstanceContact->Montage_GetIsStopped(MontageContact.Get()))
+		InstanceContact->Montage_Resume(MontageContact.Get());
+	FinPause = 0.;
+	PauseVoulue = 0.f;
+}
+
+void UHotPointContact::JouerGeste(FName Objet)
+{
+	ReprendreGeste();
+	MontageContact.Reset();
+	ObjetContact = Objet;
 	const AHotPointJoueurFPS* P = Cast<AHotPointJoueurFPS>(GetOwner());
 	UAnimInstance* Corps = P && GetNetMode() != NM_DedicatedServer ? P->GetMesh()->GetAnimInstance() : nullptr;
 	if (!Corps) { return; }
@@ -336,14 +358,19 @@ void UHotPointContact::JouerGeste()
 	// à mains nues, l'animation du pack (ABP_Manny) repose le haut du corps après « DefaultSlot » : le coup ne se voyait jamais (27/12).
 	// Sa couche « UpperBody » vient après cette pose ; les armes à feu, elles, jouent leurs gestes dans « DefaultSlot »
 	const FName Couche = P->CaseFPS() < 0 ? TEXT("UpperBody") : TEXT("DefaultSlot");
-	const TCHAR* Geste = P->CaseFPS() < 0 ? TEXT("Knife/Anim_Character_Knife_AttackLeft") : P->PoingFPS() ? TEXT("Pistol/Anim_Arms_Pistol_Melee") : TEXT("Rifle/Anim_Arms_AmericanRifle_Melee");
+	const bool bProjete = Objet == TEXT("SPRAY_POIVRE") || Objet == TEXT("TASER");
+	const TCHAR* Geste = bProjete ? TEXT("Pistol/Anim_Arms_Pistol_Fire") :
+		P->CaseFPS() < 0 ? TEXT("Knife/Anim_Character_Knife_AttackLeft") : P->PoingFPS() ? TEXT("Pistol/Anim_Arms_Pistol_Melee") : TEXT("Rifle/Anim_Arms_AmericanRifle_Melee");
 	const FString Chemin = FString(TEXT("/Game/MultiplayerFPSKIT/Character/Animations/WeaponAnims/")) + Geste;
 	if (UAnimSequenceBase* A = LoadObject<UAnimSequenceBase>(nullptr, *(Chemin + TEXT(".") + FPaths::GetCleanFilename(Chemin))))
 	{
 		P->RelierGestesFPS(P->CaseFPS() >= 0);
-		const UAnimMontage* Montage = Corps->PlaySlotAnimationAsDynamicMontage(A, Couche, 0.04f, 0.1f);
+		UAnimMontage* Montage = Corps->PlaySlotAnimationAsDynamicMontage(A, Couche, 0.04f, 0.1f, Objet == TEXT("SPRAY_POIVRE") ? 0.6f : 1.f);
+		InstanceContact = Corps;
+		MontageContact = Montage;
 		UE_LOG(LogHotPoint, Verbose, TEXT("T38 geste : %s (%.2f s) %s"), *A->GetName(), A->GetPlayLength(), Montage ? TEXT("joué") : TEXT("REFUSÉ par le squelette"));
 	}
+	if (bProjete) return;
 	const int32 N = 1 + static_cast<int32>(GFrameCounter % 3);
 	const FString Air = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/Sounds/SFX/Lyra_MeleeWhoosh_0%d.Lyra_MeleeWhoosh_0%d"), N, N);
 	UGameplayStatics::PlaySoundAtLocation(this, HotPointContact::Son(*Air), P->GetPawnViewLocation(), 0.7f, 1.f, 0.f,
@@ -363,6 +390,31 @@ void UHotPointContact::TickComponent(float Delta, ELevelTick Type, FActorCompone
 	Super::TickComponent(Delta, Type, Fonction);
 	const double T = GetWorld()->GetTimeSeconds();
 	APawn* P = Cast<APawn>(GetOwner());
+	if (FinPause > 0.)
+	{
+		if (T >= FinPause || !P || !P->IsLocallyControlled() || HotPointOptionsTC4::ArretImpact() <= 0.f)
+			ReprendreGeste();
+	}
+	else if (PauseVoulue > 0.f)
+	{
+		UAnimMontage* Montage = MontageContact.Get();
+		UAnimInstance* Anim = InstanceContact.Get();
+		if (!Montage || !Anim || !P || !P->IsLocallyControlled() || !Anim->Montage_IsPlaying(Montage)
+			|| Montage->HasRootMotion() || HotPointOptionsTC4::ArretImpact() <= 0.f)
+			PauseVoulue = 0.f;
+		else
+		{
+			// Une réponse tardive ne doit pas geler la fin du geste.
+			const float Part = Anim->Montage_GetPosition(Montage) / FMath::Max(Montage->GetPlayLength(), 0.001f);
+			if (Part > 0.65f) PauseVoulue = 0.f;
+			else if (Part >= 0.28f)
+			{
+				Anim->Montage_Pause(Montage);
+				FinPause = T + PauseVoulue;
+				PauseVoulue = 0.f;
+			}
+		}
+	}
 	if (!P) { return; }
 	if (P->HasAuthority())
 	{

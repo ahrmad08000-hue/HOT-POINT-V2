@@ -4,6 +4,10 @@
 #include "Vehicles/Voiture/HotPointProfilPoursuite.h"
 #include "Vehicles/Degats/HotPointDegatsVoiture.h"
 #include "HAL/IConsoleManager.h"
+#include "GameFramework/GameStateBase.h"
+#include "UI/HotPointOptionsTC4.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "PBDRigidsSolver.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "PhysicsReplicationInterface.h"
@@ -1224,6 +1228,9 @@ void AHotPointVoiture::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 void AHotPointVoiture::PossessedBy(AController* NouveauControleur)
 {
 	Super::PossessedBy(NouveauControleur);
+	StyleTC4 = {};
+	Tableau.DebutSiege = -1.;
+	HeureGazTC4 = HeureFreinTC4 = AmorceTC4 = -10.;
 	// un nouveau conducteur part de zéro, au clavier
 	Entrees = FHotPointEntreesVoiture();
 	bPiloteAuto = false;
@@ -1236,6 +1243,8 @@ void AHotPointVoiture::PossessedBy(AController* NouveauControleur)
 void AHotPointVoiture::UnPossessed()
 {
 	Super::UnPossessed();
+	Tableau.DebutSiege = -1.;
+	StyleTC4 = {};
 	// personne au volant : plus d'accélérateur ; à l'arrêt ou presque, le frein à main est serré ; sinon elle continue sur sa lancée
 	// (08.15 : le policier IA descendu, elle n'est plus pilotée : sirène et moteur s'éteignent)
 	RendreLeClavier();
@@ -1244,7 +1253,87 @@ void AHotPointVoiture::UnPossessed()
 	// T02t : plus de touches datées, le pas reprend Entrees
 	FScopeLock Verrou(&VerrouPas);
 	Prediction.Reinitialiser();
+	AccesGazTC4 = 1.f;
+	bCouperTC4 = true;
 	bEntreesDatees = false;
+}
+
+#if !UE_BUILD_SHIPPING
+static TAutoConsoleVariable<int32> CVarTC4Trace(TEXT("HotPoint.TC4.Trace"), 0, TEXT("Télémétrie du véhicule local sur 20 s."));
+static FAutoConsoleCommandWithWorld ExportTC4(TEXT("HotPoint.TC4.Export"), TEXT("Exporte les 20 dernières secondes du véhicule local."),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Monde)
+	{
+		auto* PC = Monde ? Monde->GetFirstPlayerController() : nullptr;
+		if (auto* V = PC ? Cast<AHotPointVoiture>(PC->GetPawn()) : nullptr) V->ExporterTC4();
+	}));
+#endif
+
+void AHotPointVoiture::ExporterTC4()
+{
+#if !UE_BUILD_SHIPPING
+	TArray<FTraceTC4> Lignes;
+	{
+		FScopeLock Verrou(&VerrouPas);
+		for (int32 I = 0; I < TracesTC4.Num(); ++I)
+		{
+			const auto& L = TracesTC4[(IndexTC4 + I) % TracesTC4.Num()];
+			if (HorlogeTC4 - L.Temps <= 20.) Lignes.Add(L);
+		}
+	}
+	if (Lignes.IsEmpty()) return;
+	FString CSV(TEXT("temps_s,dt_s,cap_deg,trajectoire_deg,gaz,volant,frein,gaz_autorise,acces_siege,champ_deg,corrections,kmh,derive_deg,cible_deg,lacet_deg_s,poussee_N,frein_N,pivot_deg,contact_ag,N_ag,cm_ag,contact_ad,N_ad,cm_ad,contact_rg,N_rg,cm_rg,contact_rd,N_rd,cm_rd,frein_main,nitro,frein_main_autorise,nitro_autorise\n"));
+	for (const auto& L : Lignes)
+	{
+		const auto& M = L.Mesure;
+		CSV += FString::Printf(TEXT("%.5f,%.5f,%.2f,%.2f,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%d,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f"),
+			L.Temps, L.Dt, L.Cap, L.Trajectoire, L.Gaz, L.Volant, L.Frein, L.GazApplique, L.Acces, L.Champ, L.Corrections,
+			M.VitesseSolKmh, M.GlisseDeg, M.DriftAngleViseDeg, M.LacetDegS, M.PousseeN, M.FreinN, M.RotationPivotDeg);
+		for (int32 R = 0; R < 4; ++R)
+			CSV += FString::Printf(TEXT(",%d,%.1f,%.3f"), int32(M.bContact[R]), M.ChargeRoueN[R], M.CompressionCm[R]);
+		CSV += FString::Printf(TEXT(",%d,%d,%d,%d"), int32(L.bFreinMain), int32(L.bNitro),
+			int32(L.bFreinMainApplique), int32(L.bNitroApplique));
+		CSV += LINE_TERMINATOR;
+	}
+	const FString Dossier = FPaths::ProjectSavedDir() / TEXT("Claude/TC4/traces");
+	IFileManager::Get().MakeDirectory(*Dossier, true);
+	const FString Fichier = Dossier / (FPaths::MakeValidFileName(GetInfoVoiture().Nom) + TEXT("_") + FDateTime::Now().ToString() + TEXT(".csv"));
+	if (FFileHelper::SaveStringToFile(CSV, *Fichier, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+		UE_LOG(LogHotPoint, Display, TEXT("TC4 %d pas : %s"), Lignes.Num(), *Fichier);
+#endif
+}
+
+void AHotPointVoiture::DebutInstallationTC4()
+{
+	if (!HasAuthority() || !IsPlayerControlled()) return;
+	Tableau.DebutSiege = GetWorld()->GetTimeSeconds();
+	FScopeLock Verrou(&VerrouPas);
+	AccesGazTC4 = 0.f;
+}
+
+void AHotPointVoiture::ActualiserSiegeTC4()
+{
+	const AGameStateBase* GS = GetWorld()->GetGameState();
+	const double Heure = GS ? GS->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+	// Repère partagé au début de la fermeture (59 % de la séquence de 1,6 s lue à 1,45).
+	const float Acces = Tableau.DebutSiege < 0. ? 1.f :
+		FMath::SmoothStep(0.65f, 0.85f, float(Heure - Tableau.DebutSiege));
+	FScopeLock Verrou(&VerrouPas);
+	AccesGazTC4 = Acces;
+}
+
+float AHotPointVoiture::ImpactTC4(float& Sens) const
+{
+	Sens = SensChocTC4;
+	return ForceChocTC4 * FMath::Max(0.f, 1.f - float(GetWorld()->GetTimeSeconds() - HeureChocTC4) / 0.32f);
+}
+
+float AHotPointVoiture::ChargePneuTC4(int32 Roue) const
+{
+	if (ModeConduite != EHotPointModeConduite::Poursuite || Roue < 0 || Roue >= 4) return 1.f;
+	const auto& M = PoursuiteJeu.Mesures();
+	if (M.NombrePas == 0) return 1.f;
+	const float Poids = FMath::Max(1.f, float(ReglagesPoursuite.masse_kg) * 2.4525f);
+	return FMath::Clamp(M.ChargeRoueN[Roue] / Poids, 0.f, 1.4f);
 }
 
 void AHotPointVoiture::LireClavier()
@@ -1263,6 +1352,25 @@ void AHotPointVoiture::LireClavier()
 	Lues.bFreinMain = Joueur->IsInputKeyDown(EKeys::SpaceBar);
 	// nitro : Maj ou Ctrl de gauche (Ctrl : la touche du jeu d'origine, TOUCHES.md du pack)
 	Lues.bNitro = Bas(EKeys::LeftShift, EKeys::LeftControl);
+	// La manette et le clavier émettent le même format borné vers le serveur.
+	const float Axe = Joueur->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+	if (FMath::Abs(Axe) > 0.12f && Lues.Volant == 0.f)
+		Lues.Volant = FMath::Sign(Axe) * FMath::Clamp((FMath::Abs(Axe) - 0.12f) / 0.88f, 0.f, 1.f);
+	Lues.Gaz = FMath::Max(Lues.Gaz, Joueur->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis));
+	Lues.Frein = FMath::Max(Lues.Frein, Joueur->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis));
+	Lues.bFreinMain |= Joueur->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom);
+	Lues.bNitro |= Joueur->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
+	const double T = GetWorld()->GetTimeSeconds();
+	const bool bCourbe = FMath::Abs(Lues.Volant) > 0.55f && GetVitesseKmh() > 30.f;
+	if (Lues.Gaz > 0.6f && Entrees.Gaz <= 0.6f)
+	{
+		if (bCourbe && HotPointOptionsTC4::DoubleGaz() && T - HeureGazTC4 < 0.32) AmorceTC4 = T;
+		HeureGazTC4 = T;
+	}
+	if (Lues.Frein > 0.5f && Entrees.Frein <= 0.5f) HeureFreinTC4 = T;
+	if (bCourbe && HotPointOptionsTC4::FreinDerive() && Entrees.Frein > 0.5f && Lues.Frein <= 0.5f && T - HeureFreinTC4 < 0.20)
+		AmorceTC4 = T;
+	if (bCourbe && T - AmorceTC4 < 0.18) Lues.bFreinMain = true;
 	Entrees = Lues;
 }
 
@@ -1854,6 +1962,7 @@ void AHotPointVoiture::SurCoup(UPrimitiveComponent* Composant, AActor* Autre, UP
 		const FVector VitesseAutre = AutreVoiture ? AutreVoiture->GetCorps()->GetPhysicsLinearVelocityAtPoint(Point) : VitesseAutreMaintenant;
 		Rapprochement = FMath::Max(0.0, -FVector::DotProduct(Corps->GetPhysicsLinearVelocityAtPoint(Point) - VitesseAutre, Normale));
 	}
+	if (Rapprochement * 0.036 >= 22.) StyleTC4.Choc();
 	OnChoc.Broadcast(this, Autre, static_cast<float>(Rapprochement * 0.036), Point, Normale);
 	// T02q : les étincelles chez tous les joueurs (sans garantie ; le choc reste celui du serveur)
 	MulticastChoc(Point, Normale, static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(Rapprochement * 0.036), 0, 255)));
@@ -1861,6 +1970,17 @@ void AHotPointVoiture::SurCoup(UPrimitiveComponent* Composant, AActor* Autre, UP
 
 void AHotPointVoiture::MulticastChoc_Implementation(FVector_NetQuantize Point, FVector_NetQuantizeNormal Normale, uint8 VitesseChocKmh)
 {
+	if (IsLocallyControlled() && IsPlayerControlled() && VitesseChocKmh > 8)
+	{
+		float Sens = 0.f;
+		const float Force = FMath::SmoothStep(8.f, 85.f, float(VitesseChocKmh));
+		if (Force >= ImpactTC4(Sens))
+		{
+			HeureChocTC4 = GetWorld()->GetTimeSeconds();
+			ForceChocTC4 = Force;
+			SensChocTC4 = float(FVector::DotProduct(Normale, GetActorRightVector()));
+		}
+	}
 	// rien sur un serveur dédié (pas de composant d'effets)
 	if (Effets)
 	{
@@ -2095,6 +2215,9 @@ void AHotPointVoiture::SimulerPas(FBodyInstanceAsyncPhysicsTickHandle& Poignee, 
 			Prediction.Noter(Actuel);
 		}
 	}
+#if !UE_BUILD_SHIPPING
+	const FHotPointEntreesVoiture CommandeDatee = TouchesPas;
+#endif
 	// une voiture endormie par la physique ne reçoit pas les forces de la conduite : réveillée dès qu'une touche la commande
 	if (bComplet && HotPointVoitureReseau::ToucheQuiBouge(TouchesPas) && Poignee->ObjectState() == Chaos::EObjectStateType::Sleeping)
 	{
@@ -2113,6 +2236,18 @@ void AHotPointVoiture::SimulerPas(FBodyInstanceAsyncPhysicsTickHandle& Poignee, 
 	bool bSommeil = false;
 	{
 		FScopeLock Verrou(&VerrouPas);
+		if (bCouperTC4)
+		{
+			Poursuite.AnnulerCommandesTC4();
+			bCouperTC4 = false;
+		}
+		TouchesPas.Gaz *= AccesGazTC4;
+		if (AccesGazTC4 < 1.f)
+		{
+			TouchesPas.bNitro = false;
+			// Au repos le frein commande aussi la marche arrière.
+			if (AccesGazTC4 <= 0.f) { TouchesPas.Frein = 0.f; TouchesPas.bFreinMain = false; }
+		}
 		bSommeil = bSommeilPhysiquePas && !bRemiseAPasser && !bReglagesAPasser;
 		Mode = ModeVoulu;
 		bCasse = bMoteurCassePas;
@@ -2173,6 +2308,22 @@ void AHotPointVoiture::SimulerPas(FBodyInstanceAsyncPhysicsTickHandle& Poignee, 
 		// la photo du pas pour le fil du jeu ; sur le toit, arrêtée : la demande de remise sur roues (sauf si une remise à zéro attend)
 		FScopeLock Verrou(&VerrouPas);
 		PoursuitePhoto = Poursuite;
+#if !UE_BUILD_SHIPPING
+		if (bTraceTC4 && bComplet)
+		{
+			HorlogeTC4 += Dt;
+			const float CapBrut = float(Acces.Transform.Rotator().Yaw);
+			const int32 Precedent = IndexTC4 ? IndexTC4 - 1 : TracesTC4.Num() - 1;
+			const float Cap = Precedent < 0 ? CapBrut : TracesTC4[Precedent].Cap +
+				FMath::FindDeltaAngleDegrees(FRotator::NormalizeAxis(TracesTC4[Precedent].Cap), CapBrut);
+			const float Direction = Acces.Vitesse.SizeSquared2D() > 1. ? float(Acces.Vitesse.Rotation().Yaw) : Cap;
+			const FTraceTC4 L {HorlogeTC4, Dt, Cap, Direction, CommandeDatee.Gaz, CommandeDatee.Volant, CommandeDatee.Frein,
+				TouchesPas.Gaz, AccesGazTC4, ChampTC4, MesuresRecalage.Appliques, Poursuite.Mesures(),
+				CommandeDatee.bFreinMain, CommandeDatee.bNitro, TouchesPas.bFreinMain, TouchesPas.bNitro};
+			if (TracesTC4.Num() < 4800) TracesTC4.Add(L);
+			else { TracesTC4[IndexTC4] = L; IndexTC4 = (IndexTC4 + 1) % TracesTC4.Num(); }
+		}
+#endif
 		if (Commande.bRemettreSurRoues && !bRemiseAPasser)
 		{
 			bRemettreSurRouesDemande = true;
@@ -2236,6 +2387,13 @@ void AHotPointVoiture::Tick(float Delta)
 	{
 		FScopeLock Verrou(&VerrouPas);
 		PoursuiteJeu = PoursuitePhoto;
+#if !UE_BUILD_SHIPPING
+		const auto* PCTrace = Cast<APlayerController>(GetController());
+		bTraceTC4 = PCTrace && PCTrace->IsLocalController() && CVarTC4Trace.GetValueOnGameThread() != 0;
+		if (bTraceTC4 && PCTrace->PlayerCameraManager)
+			ChampTC4 = PCTrace->PlayerCameraManager->GetFOVAngle();
+		if (!bTraceTC4 && TracesTC4.Num()) { TracesTC4.Empty(); HorlogeTC4 = 0.; IndexTC4 = 0; }
+#endif
 		bRemettre = bRemettreSurRouesDemande && !bRemiseAPasser;
 		bRemettreSurRouesDemande = false;
 	}
@@ -2337,6 +2495,7 @@ void AHotPointVoiture::Tick(float Delta)
 	}
 #endif
 
+	if (Tableau.DebutSiege >= 0. && (HasAuthority() || IsLocallyControlled())) ActualiserSiegeTC4();
 	if (IsLocallyControlled())
 	{
 		if (!bPiloteAuto)
@@ -2356,6 +2515,9 @@ void AHotPointVoiture::Tick(float Delta)
 	}
 	if (HasAuthority())
 	{
+		if (ModeConduite == EHotPointModeConduite::Poursuite && IsPlayerControlled() && !bMoteurCasse)
+			StyleTC4.Avancer(PoursuiteJeu.Mesures(), GetActorLocation(), Delta);
+		else if (bMoteurCasse) StyleTC4.Choc();
 		MettreAJourTableau();
 	}
 	MettreAJourVisuel(Delta);
@@ -2401,7 +2563,7 @@ void AHotPointVoiture::MettreAJourTableau()
 	Tableau.bPiloteAuto = bPiloteAuto && Conducteur == nullptr && !IsPlayerControlled();
 	if (ModeConduite == EHotPointModeConduite::Poursuite)
 	{
-		// la conduite neuve : régime et rapport virtuels, la pédale lissée, ses pneus, son turbo ; pas de score de dérive
+		// la conduite neuve : régime et rapport virtuels, la pédale lissée, ses pneus, son turbo et le score de style
 		const FHotPointMesuresPoursuite& M = PoursuiteJeu.Mesures();
 		// avant son premier pas, ses mesures sont vides (régime 0) : le tableau garde ses valeurs de départ
 		if (M.Regime <= 0.f)
@@ -2414,9 +2576,11 @@ void AHotPointVoiture::MettreAJourTableau()
 		Tableau.Crissement = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(M.Crissement01, 0.f, 1.f) * 255.f));
 		// 08.6 : turbo coupé (sous 10 % de vie) ou moteur cassé : le tableau montre un turbo vide (vu à l'image le 03/12 : « 100 % »)
 		Tableau.Nitro = EstTurboCoupe() ? 0 : static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(M.Turbo01, 0.f, 1.f) * 100.f));
-		Tableau.Derive = 0;
-		Tableau.Multiplicateur = FHotPointTableauVoiture().Multiplicateur;
-		Tableau.DeriveTotale = 0;
+		Tableau.Derive = StyleTC4.Points;
+		Tableau.Multiplicateur = uint8(10 * FMath::Max(1, StyleTC4.Palier));
+		Tableau.DeriveTotale = StyleTC4.Total;
+		Tableau.AngleGlisse = int8(FMath::Clamp(FMath::RoundToInt(M.GlisseDeg), -90, 90));
+		Tableau.bPivot = M.bPivot;
 		Tableau.bMoteur = bMoteur;
 		// le turbo pousse (le pas l'a décidé : touche, réserve, gaz, marche avant, moteur pas cassé)
 		Tableau.bTurbo = M.bTurbo && bMoteur;
@@ -2490,6 +2654,7 @@ namespace HotPointInstruments
 		void Construct(const FArguments&, AHotPointVoiture* Source)
 		{
 			Voiture = Source;
+			Arrivee = Source->GetWorld()->GetTimeSeconds();
 			SetVisibility(EVisibility::HitTestInvisible);
 			ForceVolatile(true);
 		}
@@ -2504,7 +2669,8 @@ namespace HotPointInstruments
 			const FVector2f Marge = T * (HotPointReglages::MargeEcran() / 100.f);
 			const float S = (T.Y - 2.f * Marge.Y) / 900.f * HotPointReglages::TailleInterface() / 100.f;
 			const FVector2f Base = T - Marge - FVector2f(334.f, 196.f) * S;
-			const FLinearColor Fond = FLinearColor::FromSRGBColor(FColor(7, 18, 33, 224));
+			const bool bContraste = HotPointOptionsTC4::Contraste();
+			const FLinearColor Fond(0.005f, 0.012f, 0.025f, 0.83f);
 			const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(255, 195, 43));
 			const FLinearColor Glace = FLinearColor::FromSRGBColor(FColor(87, 238, 222));
 			const FLinearColor Blanc = FLinearColor::White;
@@ -2522,7 +2688,9 @@ namespace HotPointInstruments
 			const auto Mesure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
 			auto Inscrire = [&](const FString& Mot, float X, float Y, float Taille, const FLinearColor& Teinte, float Align = 0.f)
 			{
-				const auto Police = FCoreStyle::GetDefaultFontStyle("BoldItalic", FMath::Max(7, FMath::RoundToInt(Taille * S * 0.75f)));
+				auto Police = FCoreStyle::GetDefaultFontStyle("BoldItalic", FMath::Max(7, FMath::RoundToInt(Taille * S * 0.75f)));
+				Police.OutlineSettings.OutlineSize = FMath::Max(1, FMath::RoundToInt(S * (bContraste ? 2.5f : 1.5f)));
+				Police.OutlineSettings.OutlineColor = FLinearColor(0.f, 0.003f, 0.012f, 0.84f);
 				const FVector2f Dims(Mesure->Measure(Mot, Police));
 				const FVector2f Place = Base + FVector2f(X, Y) * S - FVector2f(Dims.X * Align, Dims.Y * 0.5f);
 				FSlateDrawElement::MakeText(Sortie, ++Couche, Geo.ToPaintGeometry(Dims, FSlateLayoutTransform(Place)), Mot, Police, ESlateDrawEffect::None, Teinte);
@@ -2532,40 +2700,49 @@ namespace HotPointInstruments
 			const FLinearColor Alerte = FLinearColor::FromSRGBColor(FColor(255, 83, 67));
 			const FLinearColor Sante = Vie <= 25 ? Alerte : Vie <= 55 ? Or : Glace;
 			const auto& Fiche = V->GetInfoVoiture();
-			Bloc(0, -76, 298, 71, Fond);
-			Bloc(294, -76, 4, 71, Sante);
-			Inscrire(Fiche.Nom, 35, -60, 16, Blanc);
-			Inscrire(FString::Printf(TEXT("%.0f km/h"), Fiche.VitesseKmh), 290, -60, 15, Froid, 1.f);
-			const TCHAR* Etat = D.Etat == 0 ? TEXT("DÉGÂTS") : D.Etat == 1 ? TEXT("EN PANNE") : D.Etat == 2 ? TEXT("EN FEU") : TEXT("ÉPAVE");
-			Inscrire(FString::Printf(TEXT("%s  %d %%"), Etat, 100 - Vie), 31, -36, 16, Vie <= 25 ? Alerte : Blanc);
-			Inscrire(FString::Printf(TEXT("VIE  %d %%"), Vie), 288, -36, 16, Sante, 1.f);
-			Bloc(18, -21, 258, 6, Cuve);
-			Bloc(18, -21, 258 * Vie / 100.f, 6, Sante);
-			Bloc(0, 0, 298, 164, Fond);
-			Bloc(294, 0, 4, 164, B.bTurbo ? Glace : Or);
-			const float Regime = FMath::Clamp(B.Regime / FMath::Max(1.f, V->GetRegimeLimite()), 0.f, 1.f);
-			for (int32 I = 0; I < 20; ++I)
+			const double Tps = V->GetWorld()->GetTimeSeconds();
+			const float Vitesse = V->GetVitesseSolKmh();
+			const int32 Angle = FMath::RoundToInt(V->GetGlisseDeg());
+			const bool bPoursuite = V->GetModeConduite() == EHotPointModeConduite::Poursuite;
+			float Sens = 0.f;
+			const bool bChoc = V->ImpactTC4(Sens) > 0.f;
+			const auto& M = V->MesuresCompteurTC4();
+			Lecture.Actualiser(M, Tps, !bPoursuite || bChoc || Vie == 0);
+			const bool bPivot = bPoursuite && !bChoc && M.bPivot && M.RouesAuSol >= 2;
+			const bool bGlisse = bPoursuite ? Lecture.bGlisse :
+				(!bChoc && V->GetRouesAuSol() >= 2 && B.Derive > 0 && Vitesse >= 15.f && FMath::Abs(Angle) >= 10);
+			if (bContraste) Bloc(7, -34, 296, 204, Fond);
+			const TCHAR* AlerteEtat = D.Etat == 2 ? TEXT("EN FEU") : D.Etat == 3 ? TEXT("ÉPAVE") :
+				(Vie == 0 || D.Etat != 0) ? TEXT("MOTEUR HS") : V->EstTurboCoupe() ? TEXT("NITRO HS") : TEXT("");
+			if (*AlerteEtat)
+				Inscrire(AlerteEtat, 288, -10, 22, Alerte, 1.f);
+			else if (bGlisse || bPivot)
+				Inscrire(FString::Printf(TEXT("%+d°   %s"), Angle, bPivot ? TEXT("PIVOT") : TEXT("DÉRIVE")), 288, -10, 22, Glace, 1.f);
+			else if (HotPointOptionsTC4::Relance() && Tps - Lecture.Reprise < 0.65)
+				Inscrire(TEXT("RELANCE"), 288, -10, 22, Glace, 1.f);
+			else if (Tps - Arrivee < 2.6)
+				Inscrire(FString::Printf(TEXT("%s   %.0f KM/H"), *Fiche.Nom.Replace(TEXT("_"), TEXT(" ")), Fiche.VitesseKmh), 288, -10, 15, Froid, 1.f);
+			const FString Rapport = B.Rapport < 0 ? TEXT("R") : (B.Rapport == 0 || Vie == 0 ? TEXT("N") : FString::FromInt(B.Rapport));
+			Inscrire(FString::FromInt(FMath::RoundToInt(Vitesse)), 212, 56, 95, Blanc, 1.f);
+			Inscrire(Rapport, 262, 41, 38, B.bTurbo ? Glace : Or, 0.5f);
+			Inscrire(TEXT("KM/H"), 262, 78, 17, Blanc, 0.5f);
+			Inscrire(B.bTurbo ? TEXT("NITRO  +") : TEXT("NITRO"), 36, 118, 17, Glace);
+			Inscrire(FString::Printf(TEXT("%d %%"), int32(B.Nitro)), 290, 118, 17, Blanc, 1.f);
+			Bloc(39, 130, 252, 6, Cuve);
+			Bloc(39, 130, 252 * FMath::Clamp(B.Nitro / 100.f, 0.f, 1.f), 6, Glace);
+			Inscrire(FString::Printf(TEXT("VIE   %d %%"), Vie), 288, 154, 17, Sante, 1.f);
+			if (B.Derive > 0)
 			{
-				const FLinearColor Plein = I >= 17 ? FLinearColor(1.f, 0.105f, 0.04f) : (B.bTurbo ? Glace : Or);
-				Bloc(18.f + I * 13.f, 12, 10.5f, 5, I + 0.5f <= Regime * 20.f ? Plein : Cuve);
+				Inscrire(FString::Printf(TEXT("+%d   ×%.1f"), B.Derive, B.Multiplicateur * 0.1f),
+					38, 154, 15 + FMath::Min(5.f, B.Multiplicateur * 0.1f), Or);
 			}
-			const int32 Vitesse = FMath::RoundToInt(FMath::Abs(V->GetVitesseKmh()));
-			Inscrire(FString::FromInt(Vitesse), 175, 64, 86, Blanc, 1.f);
-			const FString Rapport = B.Rapport < 0 ? TEXT("R") : (B.Rapport == 0 ? TEXT("N") : FString::FromInt(B.Rapport));
-			Inscrire(Rapport, 245, 47, 36, Or, 0.5f);
-			Inscrire(TEXT("KM/H"), 245, 85, 20, Froid, 0.5f);
-			Inscrire(V->EstTurboCoupe() ? TEXT("NITRO  /  HS") : B.bTurbo ? TEXT("NITRO  •  ACTIVE") : TEXT("NITRO  /  MAJ"), 17, 119, 18, Glace);
-			Inscrire(FString::Printf(TEXT("%d %%"), int32(B.Nitro)), 269, 119, 19, Blanc, 1.f);
-			Bloc(18, 137, 258, 10, Cuve);
-			Bloc(18, 137, 258 * FMath::Clamp(B.Nitro / 100.f, 0.f, 1.f), 10, Glace);
-			if (V->GetModeConduite() == EHotPointModeConduite::Pack && (B.Derive > 0 || B.DeriveTotale > 0))
-			{
-				Bloc(0, -117, 298, 36, Fond);
-				Inscrire(FString::Printf(TEXT("%d ×%.1f   /   TOTAL %d"), B.Derive, B.Multiplicateur * 0.1f, B.DeriveTotale), 168, -99, 17, Or, 0.5f);
-			}
+			else if (B.DeriveTotale > 0)
+				Inscrire(FString::Printf(TEXT("STYLE   %d"), B.DeriveTotale), 38, 154, 15, Blanc);
 			return Couche;
 		}
 	private:
+		double Arrivee = 0.;
+		mutable FHotPointLectureGlisse Lecture;
 		TWeakObjectPtr<AHotPointVoiture> Voiture;
 	};
 }

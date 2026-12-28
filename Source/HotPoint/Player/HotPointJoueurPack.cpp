@@ -1292,7 +1292,8 @@ bool UHotPointChampDeVision::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	// où la mire doit être : en visée sur l'axe du regard ; à la hanche plus bas, à droite et plus loin (arme en bas à droite de l'image)
 	const FVector OeilVrai = InOutPOV.Location;
 	const FVector CibleVisee = OeilVrai + Avant * Recul;
-	const FVector CibleHanche = CibleVisee + Avant * (bPoing ? CVarHancheReculPistolet : CVarHancheReculFusil).GetValueOnGameThread()
+	const FVector MouvementMains = FPS ? Vue.RotateVector(FPS->DeplacementMainsFPS()) : FVector::ZeroVector;
+	const FVector CibleHanche = CibleVisee + MouvementMains + Avant * (bPoing ? CVarHancheReculPistolet : CVarHancheReculFusil).GetValueOnGameThread()
 		- Haut * (bPoing ? CVarHancheHautPistolet : CVarHancheHautFusil).GetValueOnGameThread()
 		+ Droite * (bPoing ? CVarHancheGauchePistolet : CVarHancheGaucheFusil).GetValueOnGameThread();
 	// la rotation voulue : canon sur l'axe du regard, sans inclinaison ; à la hanche à peine tourné vers l'intérieur
@@ -4803,6 +4804,8 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		// 02.17 : la tête (×1,25, précision ×1,5, pompe ×1 : Data/TirTete.csv), jugée par le serveur seul sur la capsule rembobinée
 		const float MultTete = Impact.bTete ? FHotPointTete::Multiplicateur(NomArme) : 1.f;
 		Degats *= MultTete;
+		if (UHotPointBlessure* Blessure = Impact.Victime->FindComponentByClass<UHotPointBlessure>())
+			Blessure->ServeurImpact(Visee, Degats * 2.f, Impact.bTete);
 		++NbTouches;
 		FHitResult Coup(Impact.Victime, Impact.Victime->GetCapsuleComponent(), Impact.Point, -Visee);
 		Coup.bBlockingHit = true;
@@ -4875,7 +4878,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		const APawn* PionTouche = Cast<APawn>(Impact.Victime);
 		if (UHotPointTirPack* TirTouche = PionTouche && PionTouche->IsPlayerControlled() ? UHotPointTirPack::De(PionTouche) : nullptr)
 		{
-			TirTouche->ClientTouchePar(Tete);
+			TirTouche->ClientTouchePar(Tete, uint8(FMath::Clamp(FMath::RoundToInt(Degats), 1, 255)));
 		}
 	}
 	UE_CLOG(bJournal, LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : TIR de %s (%s) ACCEPTE : %s ; regard a %.1f deg, oeil annonce a %.0f cm de la tete, retard %.0f ms, cibles remontees de %.0f ms, chargeur du serveur %d"),
@@ -4893,13 +4896,13 @@ void UHotPointTirPack::ClientMarqueTouche_Implementation(bool bTete, bool bATerr
 	UE_LOG(LogHotPoint, Log, TEXT("TJ1 MARQUE de touche recue du serveur : %s%s (n %d)"), bTete ? TEXT("TETE") : TEXT("corps"), bATerre ? TEXT(", A TERRE") : TEXT(""), NbMarques);
 }
 
-void UHotPointTirPack::ClientTouchePar_Implementation(FVector_NetQuantize Origine)
+void UHotPointTirPack::ClientTouchePar_Implementation(FVector_NetQuantize Origine, uint8 ForceCoup)
 {
 	++NbCoupsRecus;
 	OrigineDernierCoup = Origine;
 	if (AHotPointJoueurFPS* FPS = Cast<AHotPointJoueurFPS>(GetOwner()))
 	{
-		FPS->SursautFPS();
+		FPS->SursautFPS(Origine, float(ForceCoup));
 	}
 	UE_LOG(LogHotPoint, Log, TEXT("TJ1 TOUCHE PAR une balle venant de %s (n %d)"), *Origine.ToCompactString(), NbCoupsRecus);
 }

@@ -39,7 +39,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> Air;
 	FTSTicker::FDelegateHandle Tictac;
 	EHotPointSon EnCours = EHotPointSon::Aucun;
-	float DernierGain = 0.f;
+	float DernierGain = 0.f, Tension = 0.f;
+	int32 DerniereSerie = 0;
+	TWeakObjectPtr<APawn> DernierPion;
 	double SurvolDepuis = -1.;
 	double ChocDepuis = -1.;
 	float DernierChoc = 0.f;

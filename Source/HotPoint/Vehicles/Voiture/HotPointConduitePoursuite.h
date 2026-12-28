@@ -100,6 +100,13 @@ struct FHotPointMesuresPoursuite
 	float DriftAngleViseDeg = 0.f;
 	/** Écrasement de chaque ressort [cm] (0 AvG, 1 AvD, 2 ArG, 3 ArD) */
 	float CompressionCm[4] = { 0.f, 0.f, 0.f, 0.f };
+	/** TC4 : charge et contact mesurés (avant G/D, arrière G/D), poussée et freinage effectivement transmis. */
+	float ChargeRoueN[4] = {};
+	bool bContact[4] = {};
+	float PousseeN = 0.f;
+	float FreinN = 0.f;
+	bool bPivot = false;
+	float RotationPivotDeg = 0.f;
 	/** Pas faits depuis la dernière remise à zéro (T02u : les essais mesurent leurs fenêtres en pas de physique, pas en images) */
 	int32 NombrePas = 0;
 };
@@ -113,6 +120,10 @@ public:
 
 	/** Volant, gaz lissé, marche arrière, minuteries, frein à main, mémoire des roues : à zéro ; turbo plein (téléportation, touche R) */
 	void Reinitialiser();
+
+	/** Changement de conducteur, sur le fil physique : couper les aides et les commandes,
+	 * sans recharger le turbo, réparer le moteur ou supprimer la vitesse. */
+	void AnnulerCommandesTC4();
 
 	/** Attache de la roue Roue dans le repère de la voiture [cm] : 0 AvG, 1 AvD, 2 ArG, 3 ArD ; la sonde part de là vers le bas */
 	FVector AttacheLocale(int32 Roue) const;
@@ -140,6 +151,20 @@ public:
 	const FHotPointLigneConduitePoursuite& GetReglages() const { return R; }
 
 private:
+	/** TC4 : une seule tentative de pivot par pression du frein à main. */
+	struct FEtatPivot
+	{
+		bool bFreinPrecedent = false;
+		bool bEngage = false;
+		float Sens = 0.f;
+		float Duree = 0.f;
+		float AngleDeg = 0.f;
+		FVector AxePrecedent = FVector::ForwardVector;
+		FVector VitessePrecedente = FVector::ZeroVector;
+	};
+	FEtatPivot Pivot;
+	void SuivrePivot(const FHotPointEntreesVoiture& Entree, const FVector& Avant, const FVector& Vitesse,
+		float VitesseKmh, float Vf, bool bAppuis, float Dt);
 	FHotPointLigneConduitePoursuite R;
 	FHotPointMesuresPoursuite MesuresPas;
 

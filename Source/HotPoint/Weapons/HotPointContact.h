@@ -83,11 +83,17 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServeurDemande(bool bNonLetal);
 	UFUNCTION(NetMulticast, Unreliable)
-	void VoirCoup(bool bTouche);
+	void VoirCoup(bool bTouche, FName Objet);
 	UFUNCTION(Client, Reliable)
 	void ClientDire(const FString& Texte, float DureeS);
 
-	void JouerGeste();
+	void JouerGeste(FName Objet);
+	void ReprendreGeste();
+	TWeakObjectPtr<class UAnimMontage> MontageContact;
+	TWeakObjectPtr<class UAnimInstance> InstanceContact;
+	FName ObjetContact;
+	float PauseVoulue = 0.f;
+	double FinPause = 0.;
 	void Dire(const FString& Texte, float DureeS);
 	FHotPointChargeContact& Charge(const HotPointContact::FLigne& L);
 

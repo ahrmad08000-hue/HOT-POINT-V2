@@ -22,6 +22,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/NetSerialization.h"
 #include "HotPointBlessure.generated.h"
 
 class UAnimSequenceBase;
@@ -114,6 +115,8 @@ public:
 
 	/** Il meurt (arrêté qui succombe, civil tué) : poupée de chiffon sur chaque écran, capsule sans collision */
 	void ServeurMourir();
+	/** Élan purement visuel du dernier impact validé. Ne déplace pas la capsule. */
+	void ServeurImpact(const FVector& Direction, float VitesseCmS, bool bTete);
 
 	/**
 	 * 02.9 (30/11 soir) : le joueur de la base garde le même personnage à sa réapparition. Avec `bOui`, sa mort laisse un CORPS
@@ -188,6 +191,14 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Mort)
 	bool bMort = false;
+	UPROPERTY(Replicated)
+	FVector_NetQuantize10 ElanMort = FVector::ZeroVector;
+	UPROPERTY(Replicated)
+	bool bImpactHaut = false;
+	FVector ElanImpact = FVector::ZeroVector;
+	double DernierImpactS = -1.;
+	bool bImpactTete = false;
+	void TransmettreElan(class USkeletalMeshComponent* Corps) const;
 
 	UPROPERTY(Replicated)
 	bool bCorpsSepare = false;

@@ -5,6 +5,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Player/HotPointJoueurPack.h"
 #include "UI/HotPointMenusPack.h"
+#include "UI/HotPointOptionsTC4.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 
@@ -91,11 +92,15 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	}
 
 	// le cap visé : le nez, une part de la trajectoire, la souris ; puis un seul retard (plus long quand l'arrière glisse)
-	const float Part = PartTrajectoire(KmhAvant, KmhHorizontal);
-	const float LacetVise = CapVoiture + Part * EcartTrajectoire;
+	const float Stabilite = FMath::SmoothStep(6.f, 26.f, FMath::Abs(EcartTrajectoire));
+	const float Part = PartTrajectoire(KmhAvant, KmhHorizontal) * HotPointOptionsTC4::Suivi()
+		* (1.f + 0.75f * Stabilite) * (1.f - FMath::SmoothStep(60.f, 90.f, FMath::Abs(EcartTrajectoire)));
+	const float LacetVise = CapVoiture + FMath::Clamp(Part * EcartTrajectoire, -32.f, 32.f);
 	const float Glisse = KmhHorizontal > 10.f && KmhAvant > 0.f ? FMath::Abs(EcartTrajectoire) : 0.f;
-	const float Retard = FMath::Lerp(RetardS, RetardGlisseS, FMath::SmoothStep(GlisseDebutDeg, GlissePleineDeg, Glisse));
-	const float ChampVise = ChampVoulu(KmhAvant);
+	const float Retard = FMath::Lerp(RetardS, 0.18f, FMath::SmoothStep(GlisseDebutDeg, GlissePleineDeg, Glisse));
+	const float Echelle = HotPointReglages::ChampDeVision() / HotPointReglages::ChampDefaut;
+	const float ChampVise = Echelle * (ChampArretDeg + HotPointOptionsTC4::Camera() *
+		(ChampVoulu(KmhHorizontal) - ChampArretDeg + (Voiture->GetTableau().bTurbo ? 2.f : 0.f)));
 	if (!bInitialise)
 	{
 		LacetAffiche = LacetVise;
@@ -104,7 +109,7 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	}
 	else
 	{
-		const float PartPas = FMath::Clamp(DeltaTime / FMath::Max(Retard, 0.01f), 0.f, 1.f);
+		const float PartPas = 1.f - FMath::Exp(-DeltaTime / Retard);
 		LacetAffiche = FRotator::NormalizeAxis(LacetAffiche + FMath::FindDeltaAngleDegrees(LacetAffiche, LacetVise) * PartPas);
 		ChampAffiche = FMath::FInterpTo(ChampAffiche, ChampVise, DeltaTime, LissageChamp);
 	}
@@ -136,6 +141,17 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	InOutPOV.Location = Place;
 	InOutPOV.Rotation = FRotator(Bras.Pitch - PlongeeDeg, LacetCamera, 0.f);
 	InOutPOV.FOV = ChampAffiche;
+	InOutPOV.PostProcessBlendWeight = 1.f;
+	InOutPOV.PostProcessSettings.bOverride_MotionBlurAmount = true;
+	InOutPOV.PostProcessSettings.MotionBlurAmount = 0.27f * FMath::SmoothStep(42.f, 240.f, KmhHorizontal);
+	float Sens = 0.f;
+	const float Impact = Voiture->ImpactTC4(Sens) * HotPointOptionsTC4::Secousses();
+	if (Impact > 0.f)
+	{
+		const double Phase = Voiture->GetWorld()->GetTimeSeconds() * 63.;
+		InOutPOV.Rotation.Pitch += FMath::Sin(Phase) * Impact * 1.5;
+		InOutPOV.Rotation.Yaw += FMath::Cos(Phase * 0.79) * Impact * Sens * 2.;
+	}
 	bEnService = true;
 	return false;
 }
