@@ -161,4 +161,5 @@ remplacée par des éclats de la réserve ; dents de verre gardées au cadre), `
 - **Essais (29/12)** : TM3.Casse 7/7, S13, T06a, T06s verts (T03 : comptes de lignes mis à jour : 136 lieux, 20 types, 61 butins) ;
   `DT_Lieux`, `DT_Butin`, `DT_TypesLieux`, `DT_SacObjets` refaites d'après les CSV (la dernière était en retard depuis T38).
   Entrées : 108 échoppes sur 108 accessibles depuis la rue ; rues des Halles : 474 points, les 3 mêmes coupés qu'avant.
+- Vitrines (vraie partie, 2 boutiques) : intacte, le personnage reste dehors ; cassée, il entre à pied.
 - **Pas vérifié** : un braquage d'échoppe joué à la main, le jeu à deux, les images par seconde.
