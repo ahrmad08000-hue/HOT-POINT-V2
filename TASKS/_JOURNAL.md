@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **29/12, nuit (Codex) — [TC4](TC4-sensations.md)** — Pause et réglages Ultimate Menu remaniés, aide et aperçu dans la page active, quatre effets d’image en plus et deux curseurs d’interface accessibles. Peintures et finitions des 62 détaillées, six teintes pour chacune des 13 voitures de rue. 16 essais réussis dont 9 avec avertissements. Vérifier la manette, le redémarrage, les feux de 11 légères et le ressenti des quatre témoins. 0 € et 0 crédit ElevenLabs.
 - **28/12, nuit (Claude) — [DA2](DA2-ville-par-secteurs.md)** : Halles, 180 boutiques dont **108 où l'on entre et vole** (vendeur quand un joueur approche), pièces profondes derrière les vitrines, verre transparent qui se casse (dents au cadre). Tables livrées remises à jour (lieux, butin, types, sac). **Pas essayé à deux ni mesuré en images/s** ; fenêtres des étages opaques.
 - **28/12, fin de soirée (Claude) — [DA2](DA2-ville-par-secteurs.md)** : les images Fortnite × ROB RUN portées dans les Halles (moins d'arbres, palmiers, boutiques éclairées, balcons, façades claires, pistes rouges, mobilier et voitures sobres) ; vitrines cassables réparées. Essais verts, **pas essayé à deux ni mesuré en images/s**. Attend l'avis du créateur ; personnages à faire (3 choix à lui proposer).
 - **28/12, 21 h (Claude) — [DA2](DA2-ville-par-secteurs.md)** : secteur 1, incohérences corrigées (vraie halle à la place du bloc vert, jardins, barrage au bout du lac, fenêtres, enseignes). Reste : intérieurs des boutiques, relief ; puis secteur 2.
