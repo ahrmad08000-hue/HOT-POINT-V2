@@ -1,0 +1,55 @@
+# DA3 — Charte proposée : Fortnite × ROB RUN (28/12)
+
+**Statut** : proposée, **en attente du oui du créateur**. Aucun asset ni réglage modifié. `STYLE.md` ne change qu'après son oui.
+**Planche de références** : `Saved/Claude/DA3/planche_charte.jpg` (hors Git : elle montre des images d'autres jeux et le dépôt est public).
+
+## La phrase
+
+**ROB RUN dit QUOI montrer** (ville moderne, voitures, infrastructures, ambiance criminelle). **Fortnite dit COMMENT le fabriquer** (formes stylisées, matières, lumière, finitions, lisibilité).
+
+## Sept règles communes (ce qui empêche qu'un élément détonne)
+
+1. Un seul matériau maître, tout le reste en est une copie réglée. Couleur peinte, relief et brillance ; **aucune photo collée**.
+2. Même arrondi visible des arêtes partout.
+3. Même finesse de détail sur un immeuble, une voiture et une poubelle.
+4. Les grandes formes sont modelées, le très petit détail est peint.
+5. Une seule lumière domine ; ombres douces un peu bleutées, jamais noires.
+6. Murs et sols en couleurs calmes (saturation 35 % au plus). Bleu police, orange détenu et doré butin : vifs et réservés au jeu.
+7. **Scène témoin** : tout nouvel élément est photographié à côté d'un personnage, d'une voiture et d'un immeuble validés. S'il jure, il n'entre pas.
+
+## Par famille (chiffres = mes propositions)
+
+| Famille | À faire | À éviter |
+|---|---|---|
+| Bâtiments | Verre, béton, brique sombre, métal ; aucun pareil à son voisin ; bords, fenêtres, corniches épaissis de 15 % ; rez-de-chaussée où l'on voit dedans | Boîtes identiques, façades plates, photo de mur |
+| Personnages | Corps crédible, tête +5 %, mains +10 % ; visage expressif ; coutures, sangles, poches ; camp lisible de loin | Poupées, visages photo, silhouettes pareilles |
+| Voitures | Proportions vraies ; peinture brillante, reflets ; jantes, phares, calandre ; marques inventées | Jouets arrondis, vraies marques |
+| Routes | Asphalte peint avec réparations ; marquages francs ; bordures épaisses ; feux, panneaux, plaques ; reflets la nuit | Gris uni, marquages flous |
+| Végétation | Grosses masses de feuilles en volume ; troncs un peu épais ; herbe et buissons en touffes ; palmiers côté mer | Boules vertes, feuilles photo |
+| Objets | Même arrondi et même matière que les immeubles ; un peu plus gros ; ce qui se vole brille | Objet repris tel quel d'un pack réaliste |
+
+**Couleurs** : béton `#9A9C9B`, pierre claire `#B9B7B1`, anthracite `#55595E`, brique `#7E4334`, verre `#6F93A8`, asphalte `#3A3C40`, sable `#D9BE8C`, feuillage `#5E8C3A` ; police `#2456C4`, détenu `#F26A1B`, butin `#E3AE2B`.
+
+## Faisabilité (Unreal 5.9 ; la demande dit 5.8, le projet est passé à 5.9 les 11-12/12)
+
+Matériau maître et instances, Nanite pour le décor fixe, pièces répétées en instances, Lumen avec un soleil. Des textures peintes pèsent moins que des photos. Cible : 60 images/s au moins en 3440 × 1440, à mesurer. Le visuel ne change rien aux décisions du serveur.
+
+## Ce que ça change
+
+- **Remplace** la direction « semi-réaliste façon GTA » du 27/12 (`DA1`). La palette B choisie le 28/12 reste compatible.
+- **City Sample Buildings écarté** (conseillé dans `DA2`) : photoréaliste, contraire à cette charte. Gratuit, rien à télécharger, rien dépensé.
+- **`DA2` reste** : six secteurs, les Halles d'abord, volumes variés.
+- **Façades : à décider** — kit à nous ou pack stylisé de sa bibliothèque Fab (liste attendue) ; 3 choix notés avant toute création (règle du projet).
+- Assets actuels (dont les packs réalistes) : **pas encore confrontés à la charte**. Tri après son oui, sans rien modifier avant.
+- Vieille ville : mêmes règles, façades plus anciennes (mon choix).
+
+## Images d'essai
+
+4 images demandées à ChatGPT (consigne : `D:\Hot Point\HorsProjet\codex_da3\consigne.md`). Limite d'usage atteinte à 18 h 20 : lancement automatique prévu à **20 h 31**. À regarder avant envoi.
+
+## Sources
+
+Fortnite ne publie pas de charte officielle trouvée : les règles viennent de l'observation des images.
+- https://store.steampowered.com/app/4262460/
+- https://gdcvault.com/play/1024936/Developing-the-Art-of-Fortnite (description seule)
+- https://forums.unrealengine.com/t/ask-epic-art-production-january-25-2024-10-am-et/1626687

@@ -5,6 +5,8 @@
 
 **Statut** : plan et croquis présentés le 28/12, **en attente du créateur**. Rien n'est changé dans le jeu.
 
+> **28/12, 18 h 30** : la charte `DA3-charte-fortnite-robrun.md` écarte City Sample Buildings (photoréaliste). Décision 5 ci-dessous suspendue ; le reste tient.
+
 ## Sa demande (28/12)
 
 - Palette **B** retenue (béton, verre bleuté, brique sombre), lot 1 de `DA1`.
