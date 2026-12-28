@@ -2,6 +2,7 @@
 
 #include "UI/HotPointMessageInteraction.h"
 #include "Engine/Engine.h"
+#include "Player/HotPointTouches.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Engine/GameViewportClient.h"
 #include "Styling/CoreStyle.h"
@@ -67,7 +68,7 @@ void FHotPointMessageInteraction::Retirer()
 
 void FHotPointMessageInteraction::Afficher(const FText& InMessage, float InProgression)
 {
-	Message = InMessage;
+	Message = HotPointTouches::Touche(TEXT("Agir")) == EKeys::E ? InMessage : FText::FromString(HotPointTouches::InviteAction(InMessage.ToString()));
 	Progression = InProgression;
 	bVisible = true;
 }

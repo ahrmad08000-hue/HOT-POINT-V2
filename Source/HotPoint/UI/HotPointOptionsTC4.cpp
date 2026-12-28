@@ -302,6 +302,7 @@ namespace Detail
 		return true;
 	}
 }
+bool ModeConfort() { return Detail::Actifs().V[Detail::Confort] != 0; }
 float VolumeMusique() { return Detail::Actifs().V[Detail::Musique] * .25f; }
 float Flou() { return Detail::Actifs().Intensite(Detail::Mouvement); }
 float Camera() { return Detail::Actifs().Intensite(Detail::Vitesse); }

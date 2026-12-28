@@ -435,6 +435,11 @@ protected:
 	virtual void AsyncPhysicsTickActor(float Delta, float TempsSim) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+private:
+	int32 IndexInteraction = INDEX_NONE;
+public:
+	void ActualiserToucheAction();
+protected:
 	virtual void PossessedBy(AController* NouveauControleur) override;
 	virtual void UnPossessed() override;
 	virtual void EndPlay(const EEndPlayReason::Type Raison) override;

@@ -65,4 +65,7 @@ namespace HotPointTouches
 
 	/** Ce qu'on écrit au joueur pour cette touche : la lettre de SON clavier, en français pour les touches nommées */
 	FString Etiquette(const FKey& Touche);
+
+	/** Adapte uniquement les raccourcis des invites de jeu, sans modifier les noms ni le texte de la cible. */
+	FString InviteAction(const FString& Texte);
 }

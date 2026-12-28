@@ -34,8 +34,8 @@ namespace
 		{TEXT("WB_PausedVideoSettings_C"), TEXT("Image"), TEXT("Lumière et rendu"), TEXT("Fais défiler Affichage pour régler les matériaux, la lumière et les effets de caméra. Qualité règle le niveau de détail.")},
 		{TEXT("WB_PausedKeybindingsPanel_C"), TEXT("Touches"), TEXT("Commandes"), TEXT("Sélectionne une action, puis appuie sur la touche à lui attribuer. Échap annule la saisie.")},
 	};
-	const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(255,195,43));
-	const FLinearColor Encre = FLinearColor::FromSRGBColor(FColor(12,18,29));
+	const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(92,238,216));
+	const FLinearColor Encre = FLinearColor::FromSRGBColor(FColor(6,18,30));
 	const FLinearColor Clair = FLinearColor::FromSRGBColor(FColor(214,224,235));
 
 	// Ce dessin appartient à la page UMG. Le pack garde ses zones de clic et son ordre de navigation.
@@ -48,6 +48,11 @@ namespace
 		{
 			Page = InPage;
 			SetVisibility(EVisibility::HitTestInvisible);
+			if (!HotPointOptionsTC4::ModeConfort())
+			{
+				Entree = 0.f;
+				RegisterActiveTimer(0.f,FWidgetActiveTimerDelegate::CreateSP(this,&SIdentite::Animer));
+			}
 		}
 		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
 		FString Titre, Aide, Valeur;
@@ -84,11 +89,11 @@ namespace
 				FSlateDrawElement::MakeText(Out,Z,G.ToPaintGeometry(M,FSlateLayoutTransform(Pos(A,B))),T,P,ESlateDrawEffect::None,C);
 			};
 			// Bandeau et titre du menu.
-			Boite(50,31,9,16,Or);
-			Boite(62,31,4,16,Or);
+			for (int32 I=0; I<3; ++I) Boite(50+I*7,31+(2-I)*3,5,16-(2-I)*3,I==2 ? Or : Clair);
 			Texte(TEXT("POINT CHAUD"),76,30,14,Or,"BoldItalic");
 			Texte(FText::FromString(Page->Titre).ToUpper().ToString(),48,52,44,FLinearColor::White,"BoldItalic");
-			const float A = 751.f, B = 148.f, L = 460.f;
+			const float Recul = FMath::Cube(1.f-Entree);
+			const float A = 751.f+27.f*Recul, B = 148.f, L = 460.f;
 			Boite(A-4,B+6,L+8,371,Encre.CopyWithNewOpacity(.28f),14);
 			++Z;
 			Boite(A,B,L,368,Encre.CopyWithNewOpacity(.965f),10);
@@ -102,8 +107,8 @@ namespace
 			Ciel.Emplace(FVector2f(0,145*S), FLinearColor::FromSRGBColor(bNuit ? FColor(202,94,154) : bAube ? FColor(248,201,142) : FColor(255,167,68)));
 			FSlateDrawElement::MakeGradient(Out,Z,G.ToPaintGeometry(FVector2f((L-16)*S,151*S),FSlateLayoutTransform(Pos(A+8,B+8))),Ciel,Orient_Horizontal);
 			++Z;
-			if (bNuit) Boite(A+320,B+30,52,52,Clair,26.f);
-			else Boite(A+288,B+26,113,113,FLinearColor::FromSRGBColor(FColor(255,211,109)),56.5f);
+			if (bNuit) Boite(A+320,B+30+32*Recul,52,52,Clair,26.f);
+			else Boite(A+288,B+26+32*Recul,113,113,FLinearColor::FromSRGBColor(FColor(255,211,109)),56.5f);
 			++Z;
 			for (int32 I=0; I<22; ++I)
 			{
@@ -125,6 +130,7 @@ namespace
 			Boite(A+8,B+155,L-16,9,Encre);
 			++Z;
 			Texte(TEXT("VILLE-NEUVE"),A+24,B+19,13,FLinearColor::White,"BoldItalic");
+			Boite(A+8,B+155,(L-16)*(1.f-Recul),2,Or.CopyWithNewOpacity(.72f));
 			Texte(Valeur.IsEmpty() ? TEXT("POINT CHAUD    /    GUIDE") : FText::FromString(Valeur).ToUpper().ToString(),A+26,B+176,13,Or,"Bold",406);
 			Texte(Titre.IsEmpty() ? Page->Sujet : Titre,A+26,B+198,28,FLinearColor::White,"Bold",406);
 			TArray<FString> Mots;
@@ -149,6 +155,13 @@ namespace
 			return Z;
 		}
 	private:
+		float Entree = 1.f;
+		EActiveTimerReturnType Animer(double, float Delta)
+		{
+			Entree = HotPointOptionsTC4::ModeConfort() ? 1.f : FMath::Min(1.f, Entree + Delta / .28f);
+			Invalidate(EInvalidateWidgetReason::Paint);
+			return Entree < 1.f ? EActiveTimerReturnType::Continue : EActiveTimerReturnType::Stop;
+		}
 		const FFiche* Page = nullptr;
 	};
 
@@ -181,6 +194,7 @@ namespace
 			else if (auto* B = Cast<UBorder>(E))
 			{
 				if (!Profondeur && Nom == TEXT("Border_57")) B->SetBrushColor(FLinearColor(.006f,.012f,.026f,.62f));
+				if (bBouton && (Nom == TEXT("ButtonHoverBG") || Nom == TEXT("Border_0"))) B->SetBrushColor(bOnglet ? FLinearColor(.008f,.17f,.18f,1.f) : Or);
 				if (bBarre && Nom == TEXT("BGBorder")) B->SetBrushColor(Encre.CopyWithNewOpacity(.88f));
 			}
 		}

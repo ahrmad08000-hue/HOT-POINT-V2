@@ -63,6 +63,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTextureRenderTarget2D> Image;
 	float Champ = 0.f;
+	float AngleAffiche = 0.f;
 	float ChampCapture = 0.f;
 	float DepuisPhoto = 1.f;
 	bool bPrete = false;

@@ -1,4 +1,5 @@
 #include "UI/HotPointLanceur.h"
+#include "UI/HotPointOptionsTC4.h"
 
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -101,8 +102,8 @@ EHotPointChoixLanceur FHotPointLanceurEtat::Valider()
 
 namespace HotPointLanceurEcran
 {
-	// une seule couleur d'accent : le jaune d'or (B11, maquette du salon notée 20/20)
-	const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(232, 181, 58));
+	// Même accent que dans le QG.
+	const FLinearColor Accent = FLinearColor::FromSRGBColor(FColor(92, 238, 216));
 	const FLinearColor Blanc = FLinearColor::White;
 	const FLinearColor Doux(1.f, 1.f, 1.f, 0.72f);
 	const TCHAR* const Choix[] = { TEXT("JOUER"), TEXT("RÉGLAGES"), TEXT("QUITTER") };
@@ -198,6 +199,7 @@ namespace HotPointLanceurEcran
 			const int32 Sous = L && L->GetEtat().Etape == EHotPointEtapeLanceur::Menu ? ChoixSous(Geo, Evenement.GetScreenSpacePosition()) : -1;
 			if (Sous >= 0)
 			{
+				L->IndiquerManette(false);
 				L->SurSurvol(Sous);
 			}
 			return FReply::Unhandled();
@@ -213,9 +215,11 @@ namespace HotPointLanceurEcran
 			}
 			const FHotPointLanceurEtat& E = L->GetEtat();
 			const FVector2f T = FVector2f(Geo.GetLocalSize());
-			const float S = T.Y / 1080.f;
+			const float S = FMath::Min(T.Y / 1080.f,T.X / 1250.f);
 			// l'horloge du processus : le travelling continue celui de l'écran de chargement (07.24) sans saut
-			const float Temps = static_cast<float>(FPlatformTime::Seconds() - GStartTime);
+			const bool bSobre = HotPointOptionsTC4::ModeConfort();
+			const float Temps = bSobre ? 0.f : static_cast<float>(FMath::Fmod(FPlatformTime::Seconds() - GStartTime, 3600.0));
+			const float Ouverture = bSobre ? 1.f : 1.f - FMath::Pow(1.f-FMath::Clamp(E.DansEtapeS/.36f,0.f,1.f),3.f);
 
 			Boite(Sortie, Geo, Couche, 0.f, 0.f, T.X, T.Y, FLinearColor::Black);
 			if (E.Etape == EHotPointEtapeLanceur::LogoMoteur || E.Etape == EHotPointEtapeLanceur::LogoJeu)
@@ -239,7 +243,7 @@ namespace HotPointLanceurEcran
 			{
 				const FVector2f TailleImage(Image->GetSizeX(), Image->GetSizeY());
 				const float Couvre = FMath::Max(T.X / TailleImage.X, T.Y / TailleImage.Y);
-				const float Zoom = 1.08f + 0.04f * FMath::Sin(Temps * UE_TWO_PI / 46.f);
+				const float Zoom = bSobre ? 1.f : 1.08f + 0.04f * FMath::Sin(Temps * UE_TWO_PI / 46.f);
 				const FVector2f Taille = TailleImage * Couvre * Zoom;
 				const FVector2f Marge = Taille - T;
 				const float Gx = 0.5f + 0.4f * FMath::Sin(Temps * UE_TWO_PI / 70.f);
@@ -276,8 +280,13 @@ namespace HotPointLanceurEcran
 				Ombre.Emplace(FVector2f(Largeur * 0.44f, 0.f), FLinearColor(0.004f, 0.012f, 0.029f, 0.72f));
 				Ombre.Emplace(FVector2f(Largeur, 0.f), FLinearColor(0.004f, 0.012f, 0.029f, 0.f));
 				FSlateDrawElement::MakeGradient(Sortie, Couche + 3, Geo.ToPaintGeometry(), Ombre, Orient_Vertical);
-				Texte(Sortie, Geo, Couche + 4, TEXT("POINT CHAUD"), 108.f * S, TEXT("BoldItalic"), Blanc, X, Y, false);
-				Boite(Sortie, Geo, Couche + 4, X, Y + 134.f * S, 214.f * S, 9.f * S, Or);
+				const float Recul = 28.f * (1.f-Ouverture) * S;
+				for (int32 I=0; I<3; ++I)
+					Boite(Sortie,Geo,Couche+4,X+I*10.f*S,Y+(2-I)*4.f*S,6.f*S,(22.f-(2-I)*4.f)*S,I==2 ? Accent : Blanc);
+				Texte(Sortie,Geo,Couche+4,TEXT("VILLE-NEUVE     /     CÔTE MÉDITERRANÉENNE"),19.f*S,TEXT("Bold"),Accent,X+42.f*S,Y-S,false);
+				Texte(Sortie,Geo,Couche+4,TEXT("POINT CHAUD"),110.f*S,TEXT("BoldCondensedItalic"),Blanc,X-Recul,Y+22.f*S,false);
+				Boite(Sortie,Geo,Couche+4,X,Y+166.f*S,496.f*S,1.5f*S,Doux.CopyWithNewOpacity(.36f));
+				Boite(Sortie,Geo,Couche+4,X,Y+164.f*S,96.f*S*Ouverture,5.f*S,Accent);
 			}
 			else
 			{
@@ -285,33 +294,36 @@ namespace HotPointLanceurEcran
 			}
 			if (E.Etape == EHotPointEtapeLanceur::Titre)
 			{
-				const float Pulse = 0.72f + 0.28f * (0.5f + 0.5f * FMath::Sin(Temps * 3.2f));
+				const float Pulse = bSobre ? 1.f : 0.72f + 0.28f * (0.5f + 0.5f * FMath::Sin(Temps * 3.2f));
 				Boite(Sortie, Geo, Couche + 3, T.X * 0.5f - 245.f * S, T.Y * 0.78f - 14.f * S, 490.f * S, 66.f * S, FLinearColor(0.005f, 0.009f, 0.018f, 0.85f), 5.f * S);
 				Texte(Sortie, Geo, Couche + 4, TEXT("APPUYEZ SUR UNE TOUCHE"), 28.f * S, TEXT("Bold"), FLinearColor(1.f, 1.f, 1.f, Pulse), T.X * 0.5f, T.Y * 0.78f, true);
 			}
 			else if (E.Etape == EHotPointEtapeLanceur::Menu)
 			{
-				Poussieres(Sortie, Geo, Couche + 3, T, S);
+				if (!bSobre) Poussieres(Sortie, Geo, Couche + 3, T, S);
 				const float Dt = FMath::Clamp(Temps - TempsAvant, 0.f, 0.1f);
 				TempsAvant = Temps;
 				for (int32 I = 0; I < FHotPointLanceurEtat::NombreChoix; ++I)
 				{
 					const FBox2f Repos = CaseChoix(T, S, I);
 					const bool bTenu = I == E.Selection;
-					// le choix tenu avance de quelques pixels, en douceur
-					Avance[I] += ((bTenu ? 1.f : 0.f) - Avance[I]) * (1.f - FMath::Exp(-Dt * 18.f));
-					const FVector2f Pousse(14.f * S * Avance[I], 0.f);
-					const FBox2f Case(Repos.Min + Pousse, Repos.Max + Pousse);
-					const FLinearColor Lettre = bTenu ? FLinearColor(0.008f, 0.012f, 0.020f) : Blanc;
-					if (bTenu)
-					{
-						const FSlateRoundedBoxBrush FondChoix(FLinearColor::White, 3.f * S);
-						FSlateDrawElement::MakeBox(Sortie, Couche + 4, Geo.ToPaintGeometry(Case.GetSize(), FSlateLayoutTransform(Case.Min),
-							FSlateRenderTransform(FShear2D(-0.15f, 0.f)), FVector2f(0.5f, 0.5f)), &FondChoix, ESlateDrawEffect::None, Or);
-					}
-					const float Taille = (bTenu ? 41.f : 34.f) * S;
-					Texte(Sortie, Geo, Couche + 5, Choix[I], Taille, TEXT("BoldItalic"), Lettre, Case.Min.X + 32.f * S, Case.GetCenter().Y - (bTenu ? 0.86f : 0.61f) * Taille, false);
-					if (bTenu) { Texte(Sortie, Geo, Couche + 5, Suite[I], 20.f * S, TEXT("Bold"), FLinearColor(0.008f, 0.012f, 0.020f, 0.85f), Case.Min.X + 34.f * S, Case.GetCenter().Y + 13.f * S, false); }
+					// Cadre fixe et curseur mobile, même zone pour la souris et le rendu.
+					Avance[I] = bSobre ? (bTenu ? 1.f : 0.f) : FMath::Lerp(Avance[I], bTenu ? 1.f : 0.f, 1.f-FMath::Exp(-Dt*21.f));
+					const FBox2f& Case = Repos;
+					const float A = Avance[I];
+					const float Y0 = Case.Min.Y;
+					const float X0 = Case.Min.X;
+					const float H = Case.GetSize().Y;
+					const float Lg = Case.GetSize().X;
+					const FLinearColor Lettre = bTenu ? Accent : Blanc;
+					const FLinearColor Fond = FMath::Lerp(FLinearColor(.002f,.008f,.016f,.47f), FLinearColor(.006f,.065f,.083f,.90f), A);
+					Boite(Sortie,Geo,Couche+4,X0,Y0,Lg,H,Fond,6.f*S);
+					Boite(Sortie,Geo,Couche+4,X0,Y0+S*9.f,(2.f+4.f*A)*S,H-18.f*S,Lettre.CopyWithNewOpacity(bTenu?1.f:.25f),3.f*S);
+					Texte(Sortie,Geo,Couche+5,FString::Printf(TEXT("0%d"),I+1),20.f*S,TEXT("Bold"),Lettre,X0+26.f*S,Y0+31.f*S,false);
+					const float XTexte = X0+(76.f+9.f*A)*S;
+					Texte(Sortie,Geo,Couche+5,Choix[I],35.f*S,TEXT("BoldCondensed"),Lettre,XTexte,Y0+(22.f-14.f*A)*S,false);
+					if (A > .01f)
+						Texte(Sortie,Geo,Couche+5,Suite[I],20.f*S,TEXT("Regular"),Blanc.CopyWithNewOpacity(A),XTexte,Y0+50.f*S,false);
 					if (bTenu)
 					{
 						const float X = Case.Max.X - (36.f + 3.f * FMath::Cos(Temps * 4.f)) * S;
@@ -345,7 +357,7 @@ namespace HotPointLanceurEcran
 
 		static FBox2f CaseChoix(const FVector2f& T, float S, int32 I)
 		{
-			const float X = T.X * 0.065f, L = FMath::Min(482.f * S, T.X * 0.76f), H = 86.f * S;
+			const float X = T.X * 0.065f, L = FMath::Min(496.f * S, T.X * 0.76f), H = 86.f * S;
 			const float Y = T.Y * 0.325f + I * (H + 10.f * S);
 			return FBox2f(FVector2f(X, Y), FVector2f(X + L, Y + H));
 		}
@@ -354,7 +366,7 @@ namespace HotPointLanceurEcran
 		{
 			const FVector2f Ici = FVector2f(Geo.AbsoluteToLocal(Ecran));
 			const FVector2f T = FVector2f(Geo.GetLocalSize());
-			const float S = T.Y / 1080.f;
+			const float S = FMath::Min(T.Y / 1080.f,T.X / 1250.f);
 			for (int32 I = 0; I < FHotPointLanceurEtat::NombreChoix; ++I)
 			{
 				if (CaseChoix(T, S, I).IsInside(Ici))
@@ -382,12 +394,12 @@ namespace HotPointLanceurEcran
 			return M.X;
 		}
 
-		/** « POINT CHAUD » blanc, gras, en italique, souligné d'or */
+		/** « POINT CHAUD » blanc, gras, en italique, souligné */
 		static void Logo(FSlateWindowElementList& Sortie, const FGeometry& Geo, int32 Couche, const FVector2f& T, float S, float Y, float A)
 		{
 			Texte(Sortie, Geo, Couche, TEXT("POINT CHAUD"), 132.f * S, TEXT("BoldItalic"), FLinearColor(0.f, 0.f, 0.f, 0.65f * A), T.X * 0.5f + 2.f * S, Y + 5.f * S, true);
 			const float Largeur = Texte(Sortie, Geo, Couche, TEXT("POINT CHAUD"), 132.f * S, TEXT("BoldItalic"), FLinearColor(1.f, 1.f, 1.f, A), T.X * 0.5f, Y, true);
-			Boite(Sortie, Geo, Couche, T.X * 0.5f - Largeur * 0.36f, Y + 150.f * S, Largeur * 0.72f, 7.f * S, Or * FLinearColor(1.f, 1.f, 1.f, A));
+			Boite(Sortie, Geo, Couche, T.X * 0.5f - Largeur * 0.36f, Y + 150.f * S, Largeur * 0.72f, 7.f * S, Accent * FLinearColor(1.f, 1.f, 1.f, A));
 		}
 
 		TWeakObjectPtr<UHotPointLanceur> Lanceur;

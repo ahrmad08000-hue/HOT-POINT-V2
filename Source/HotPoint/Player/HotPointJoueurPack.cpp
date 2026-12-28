@@ -3691,7 +3691,7 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 		if (PC && PC->IsLocalController())
 		{
 			// un appui bref peut commencer et finir dans la même image : « vient d'être pressée » compte aussi
-			const bool bE = PC->IsInputKeyDown(EKeys::E) || PC->WasInputKeyJustPressed(EKeys::E);
+			const bool bE = PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || HotPointTouches::JustePressee(PC, TEXT("Agir"));
 			if (!bE)
 			{
 				bAttendRelache = false;
@@ -3802,12 +3802,12 @@ void UHotPointConduitePack::TickComponent(float DeltaTime, ELevelTick TickType, 
 	}
 	const AHotPointVoiture* V = Cible.Get();
 	const bool bForcer = V && V->DoitForcer(Perso);
-	const bool bMaj = PC->IsInputKeyDown(EKeys::LeftShift);
+	const bool bMaj = PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir")));
 	// (le choix est pris à l'appui de E : Maj relâchée ensuite ne change rien)
 	const bool bEnForce = bDebutVolEnvoye ? bForceLocale : bMaj;
 	const float Duree = V ? V->DureeMontee(Perso, DureeDuVol(bEnForce)) : 0.f;
 	// pour une voiture libre un appui suffit, même bref (commencé et fini dans la même image)
-	bool bE = (PC->IsInputKeyDown(EKeys::E) || (Duree <= 0.f && PC->WasInputKeyJustPressed(EKeys::E))) && !bMenu;
+	bool bE = (PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || (Duree <= 0.f && HotPointTouches::JustePressee(PC, TEXT("Agir")))) && !bMenu;
 	if (bAttendRelache)
 	{
 		bAttendRelache = bE;

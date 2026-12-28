@@ -44,6 +44,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/InputComponent.h"
+#include "Player/HotPointTouches.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -1215,11 +1216,21 @@ void AHotPointVoiture::EndPlay(const EEndPlayReason::Type Raison)
 // Conducteur, touches, réseau
 // ============================================================================================================
 
+void AHotPointVoiture::ActualiserToucheAction()
+{
+	if (InputComponent && IndexInteraction != INDEX_NONE && InputComponent->KeyBindings.IsValidIndex(IndexInteraction))
+	{
+		const FKey Agir = HotPointTouches::Touche(TEXT("Agir"));
+		InputComponent->KeyBindings[IndexInteraction].Chord.Key = Agir;
+	}
+}
+
 void AHotPointVoiture::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 	// la conduite est lue au clavier à chaque image (LireClavier) ; E, au volant : descendre
-	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AHotPointVoiture::EntreeDescendre);
+	IndexInteraction = PlayerInputComponent->KeyBindings.Num();
+	PlayerInputComponent->BindKey(HotPointTouches::Touche(TEXT("Agir")), IE_Pressed, this, &AHotPointVoiture::EntreeDescendre);
 	// 29/11 : F12, la conduite d'avant la reprise ou la nouvelle, pour comparer (F1-F5, F9 et F11 sont pris par Unreal ; F6-F8 ailleurs)
 	PlayerInputComponent->BindKey(EKeys::F12, IE_Pressed, this, &AHotPointVoiture::ToucheConduiteAvant);
 }

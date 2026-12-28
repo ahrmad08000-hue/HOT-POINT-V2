@@ -11,6 +11,7 @@ class FSceneView;
 /** Préférences locales, utilisables sur le fil de jeu. Aucun réglage ne part au serveur. */
 namespace HotPointOptionsTC4
 {
+	bool ModeConfort();
 	float VolumeMusique();
 	float Flou();
 	float Camera();

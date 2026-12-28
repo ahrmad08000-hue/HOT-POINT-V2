@@ -19,6 +19,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
+#include "Player/HotPointTouches.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/OverlapResult.h"
@@ -260,6 +261,16 @@ FVector AHotPointPersonnage::GetPawnViewLocation() const
 // Entrées
 // ============================================================================================================
 
+void AHotPointPersonnage::ActualiserToucheAction()
+{
+	if (InputComponent && IndexInteraction != INDEX_NONE && InputComponent->KeyBindings.IsValidIndex(IndexInteraction + 1))
+	{
+		const FKey Agir = HotPointTouches::Touche(TEXT("Agir"));
+		InputComponent->KeyBindings[IndexInteraction].Chord.Key = Agir;
+		InputComponent->KeyBindings[IndexInteraction + 1].Chord.Key = Agir;
+	}
+}
+
 void AHotPointPersonnage::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
@@ -280,8 +291,9 @@ void AHotPointPersonnage::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	PlayerInputComponent->BindKey(EKeys::SpaceBar, IE_Released, this, &AHotPointPersonnage::FinSaut);
 
 	// la touche E : un seul système pour tout
-	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AHotPointPersonnage::DebutInteraction);
-	PlayerInputComponent->BindKey(EKeys::E, IE_Released, this, &AHotPointPersonnage::FinInteraction);
+	IndexInteraction = PlayerInputComponent->KeyBindings.Num();
+	PlayerInputComponent->BindKey(HotPointTouches::Touche(TEXT("Agir")), IE_Pressed, this, &AHotPointPersonnage::DebutInteraction);
+	PlayerInputComponent->BindKey(HotPointTouches::Touche(TEXT("Agir")), IE_Released, this, &AHotPointPersonnage::FinInteraction);
 
 	// S5 (12/11) : H se soigne avec le meilleur soin du sac (choisi par le serveur), ou arrête le soin en cours
 	PlayerInputComponent->BindKey(EKeys::H, IE_Pressed, this, &AHotPointPersonnage::DemanderSoin);
@@ -367,7 +379,7 @@ void AHotPointPersonnage::LireClavier(float& Avant, float& Droite, bool& bCourse
 	{
 		Droite -= 1.f;
 	}
-	bCourse = Controleur->IsInputKeyDown(EKeys::LeftShift);
+	bCourse = Controleur->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir")));
 }
 
 void AHotPointPersonnage::DefinirEntreesTest(float Avant, float Droite, bool bCourse)

@@ -518,18 +518,26 @@ namespace
 			// ---------------------------------------------------------------- l'invite d'une action (bas, au centre) et la barre du maintien
 			if (!E.Invite.IsEmpty() && !EC.EstActif())
 			{
-				const FVector2f M = P.Mesure(E.Invite, 22.f * S, "BoldCondensed");
-				const float LargeurInvite = M.X + 36.f * S;
-				// T26b : les invites de deux lignes (crocheter / forcer) : le cadre grandit vers le haut, la barre reste dessous
-				int32 LignesInvite = 1;
-				for (const TCHAR Lettre : E.Invite) { LignesInvite += Lettre == TEXT('\n') ? 1 : 0; }
-				const float PlusHaut = FMath::Max(0.f, M.Y - 26.f * S) * (LignesInvite > 1 ? 1.f : 0.f);
-				P.Boite(XC(800.f) - LargeurInvite * 0.5f, YB(716.f) - PlusHaut, LargeurInvite, 38.f * S + PlusHaut, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 6.f * S);
-				P.Texte(E.Invite, XC(800.f), YB(722.f) - PlusHaut, 22.f * S, FLinearColor::White, "BoldCondensed", 1);
+				const FString& Invite = E.Invite;
+				const float Espace = FMath::Min(TE.X*.87f, 1040.f*S);
+				float CorpsInvite = 24.f*S;
+				FVector2f MesureInvite = P.Mesure(Invite,CorpsInvite,"BoldCondensed");
+				if (MesureInvite.X > Espace)
+				{
+					CorpsInvite *= Espace / MesureInvite.X;
+					MesureInvite = P.Mesure(Invite,CorpsInvite,"BoldCondensed");
+				}
+				const float L = MesureInvite.X + 46.f*S, H = MesureInvite.Y + 18.f*S;
+				const float X = XC(800.f)-L*.5f, Y = YB(754.f)-H;
+				const FLinearColor Signal = FLinearColor::FromSRGBColor(FColor(92,238,216));
+				P.Boite(X,Y,L,H,FLinearColor(.002f,.008f,.017f,.88f),7.f*S);
+				P.Boite(X+6.f*S,Y+7.f*S,3.f*S,H-14.f*S,Signal,1.5f*S);
+				P.Texte(Invite,XC(800.f),Y+9.f*S,CorpsInvite,FLinearColor::White,"BoldCondensed",1);
 				if (E.InviteAvancee >= 0.f)
 				{
-					P.Boite(XC(800.f) - LargeurInvite * 0.5f, YB(758.f), LargeurInvite, 6.f * S, FLinearColor(0.02f, 0.02f, 0.025f, 0.72f), 3.f * S);
-					P.Boite(XC(800.f) - LargeurInvite * 0.5f, YB(758.f), LargeurInvite * FMath::Clamp(E.InviteAvancee, 0.f, 1.f), 6.f * S, FLinearColor(1.f, 0.78f, 0.1f, 1.f), 3.f * S);
+					const float Part = FMath::Clamp(E.InviteAvancee,0.f,1.f);
+					P.Boite(X,YB(758.f),L,7.f*S,FondFort,3.f*S);
+					if (Part > 0.f) P.Boite(X,YB(758.f),L*Part,7.f*S,Signal,3.f*S);
 				}
 			}
 
@@ -1773,8 +1781,9 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 							const FString NomMort = Cible.Joueur ? Cible.Joueur->GetPlayerName() : FString(TEXT("?"));
 							Etat.Invite = RV.CibleEnCours ? FString::Printf(TEXT("RÉANIMATION DE %s… (%d $)"), *NomMort, Cible.Prix)
 								: FString::Printf(TEXT("E (MAINTENIR) — RÉANIMER %s (%d $)"), *NomMort, Cible.Prix);
+							if (!RV.CibleEnCours) Etat.Invite = HotPointTouches::InviteAction(Etat.Invite);
 							Etat.InviteAvancee = RV.CibleEnCours && RV.FinA > RV.DebutA ? FMath::Clamp((H - RV.DebutA) / (RV.FinA - RV.DebutA), 0.f, 1.f) : -1.f;
-							bVeut = (PC->IsInputKeyDown(EKeys::E) || CVarReanimationToucheE.GetValueOnGameThread() != 0) && !UHotPointMenusPack::EstOuvert(GetWorld());
+							bVeut = (PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || CVarReanimationToucheE.GetValueOnGameThread() != 0) && !UHotPointMenusPack::EstOuvert(GetWorld());
 							if (bVeut && !Etat.bReanimationDemandee)
 							{
 								Canal->ServerReanimer(Cible.Joueur, true);
@@ -2382,19 +2391,19 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	if (const UHotPointATerrePack* ATerre = UHotPointATerrePack::De(Pion); ATerre && !ATerre->Invite.IsEmpty())
 	{
 		// 02.6 à 02.9 : à terre (compte à rebours, abandon), relever un allié, hors de combat : avant tout le reste
-		Etat.Invite = ATerre->Invite;
+		Etat.Invite = HotPointTouches::InviteAction(ATerre->Invite);
 		Etat.InviteAvancee = ATerre->InviteAvancee;
 	}
 	else if (const UHotPointPriseGilet* Prise = UHotPointPriseGilet::De(Pion); Prise && !Prise->Invite.IsEmpty())
 	{
 		// 02.5 : la prise du gilet de police passe avant la voiture (barre : début décidé par le serveur)
-		Etat.Invite = Prise->Invite;
+		Etat.Invite = HotPointTouches::InviteAction(Prise->Invite);
 		Etat.InviteAvancee = Prise->InviteAvancee;
 	}
 	else if (const UHotPointMains* Mains = UHotPointMains::De(Pion); Mains && !Mains->Invite.IsEmpty())
 	{
 		// 20/12 : E sur un lieu, un commerce, un distributeur, un sac, un civil ; ou sa signature
-		Etat.Invite = Mains->Invite;
+		Etat.Invite = HotPointTouches::InviteAction(Mains->Invite);
 		Etat.InviteAvancee = Mains->InviteAvancee;
 	}
 	else if (const UHotPointSortieJoueur* Sortie = UHotPointSortieJoueur::De(Pion); Sortie && !Sortie->Invite.IsEmpty())
@@ -2432,7 +2441,7 @@ void UHotPointInterfaceJeu::LireLaBase(APawn* Pion, float DeltaTime)
 	}
 	else if (const UHotPointConduitePack* Conduite = UHotPointConduitePack::De(Pion))
 	{
-		Etat.Invite = Conduite->Invite;
+		Etat.Invite = HotPointTouches::InviteAction(Conduite->Invite);
 		Etat.InviteAvancee = Conduite->InviteAvancee;
 	}
 	else

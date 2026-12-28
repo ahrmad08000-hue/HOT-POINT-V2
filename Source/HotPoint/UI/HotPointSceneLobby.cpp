@@ -1,6 +1,7 @@
 // T11 (19/12) : les personnages en 3D du lobby. Voir HotPointSceneLobby.h
 
 #include "UI/HotPointSceneLobby.h"
+#include "UI/HotPointOptionsTC4.h"
 
 #include "Animation/AnimSequence.h"
 #include "Components/SceneCaptureComponent2D.h"
@@ -254,6 +255,10 @@ bool UHotPointSceneLobby::TexturesLa() const
 
 void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>& Voulus, float Angle, float Dt)
 {
+	const float Ecart = FMath::FindDeltaAngleDegrees(AngleAffiche, Angle);
+	const bool bTourne = FMath::Abs(Ecart) > .05f;
+	AngleAffiche = !bTourne || HotPointOptionsTC4::ModeConfort() ? Angle :
+		FRotator::NormalizeAxis(AngleAffiche + Ecart * (1.f-FMath::Exp(-Dt*18.f)));
 	if (!Monde || Voulus.Num() == 0 || !Ouvrir(Monde))
 	{
 		return;
@@ -301,7 +306,7 @@ void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>&
 		{
 			// le mannequin regarde +Y, la caméra est en +Y ; les équipiers un pas derrière, tournés vers le milieu
 			const float X = DecalageX(I);
-			A->SetActorLocationAndRotation(SolSceneLobby + FVector(X, I == 0 ? 0.f : -RetraitEquipe, 0.f), FRotator(0.f, I == 0 ? Angle : X * 0.10f, 0.f));
+			A->SetActorLocationAndRotation(SolSceneLobby + FVector(X, I == 0 ? 0.f : -RetraitEquipe, 0.f), FRotator(0.f, I == 0 ? AngleAffiche : X * 0.10f, 0.f));
 		}
 	}
 	// le cadre s'ouvre pour l'équipe entière (au moins 1,98 m de haut : un homme debout remplit la page)
@@ -310,11 +315,12 @@ void UHotPointSceneLobby::Suivre(UWorld* Monde, const TArray<FHotPointFigurant>&
 	const float Voulu = FMath::Max(202.f * Largeur / Hauteur, Demi * 2.f);
 	Champ = Champ <= 0.f ? Voulu : FMath::FInterpTo(Champ, Voulu, Dt, 6.f);
 	DepuisPhoto += Dt;
-	if (DepuisPhoto < 1.f / 32.f && !bChange)
+	const float Intervalle = bTourne ? 1.f/60.f : 1.f/30.f;
+	if (DepuisPhoto < Intervalle && !bChange)
 	{
 		return;
 	}
-	DepuisPhoto = 0.f;
+	DepuisPhoto = FMath::Fmod(DepuisPhoto,Intervalle);
 	USceneCaptureComponent2D* C = Camera.Get();
 	const float Recul = ReculCameraLobby(Champ);
 	const float Haut = Champ * Hauteur / Largeur;

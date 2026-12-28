@@ -1,6 +1,7 @@
 // UI1 (26/12) : le présentoir en 3D du marché et du garage. Voir HotPointPresentoir.h
 
 #include "UI/HotPointPresentoir.h"
+#include "UI/HotPointOptionsTC4.h"
 
 #include "Components/RectLightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
@@ -157,13 +158,22 @@ void UHotPointPresentoir::Montrer(UWorld* Monde, const FHotPointArticle& Article
 	}
 	DepuisS += Dt;
 	DepuisPhoto += Dt;
-	const float Pas = Elan * FMath::Min(1.f, Dt * 10.f);
+	// Rotation inertielle indépendante de la cadence, arrêtée au repos en mode confort.
+	const bool bSobre = HotPointOptionsTC4::ModeConfort();
+	const bool bTourne = FMath::Abs(Elan) > .01f;
+	const float Pas = bSobre ? Elan : Elan * (1.f - FMath::Exp(-Dt * 12.f));
 	Elan -= Pas;
 	Tour += Pas;
-	if (DepuisPhoto >= 1.f / 40.f)
+	if (!bSobre) TempsAuto += Dt;
+	const bool bFige = bSobre && bPrete && DepuisS > 1.5f && !bTourne && !bMouvement;
+	if (bTourne) bMouvement = true;
+	// Un objet en manipulation est prioritaire. Au repos, réduire les captures de scène en double.
+	const float Periode = bMouvement ? 1.f/60.f : (bVoiture ? 1.f/32.f : 1.f/24.f);
+	if (!bFige && DepuisPhoto >= Periode)
 	{
-		DepuisPhoto = 0.f;
+		DepuisPhoto = FMath::Fmod(DepuisPhoto, Periode);
 		Photographier();
+		bMouvement = false;
 	}
 }
 
@@ -176,6 +186,8 @@ void UHotPointPresentoir::Monter(const FHotPointArticle& Article, bool bPolice)
 	bVoiture = Article.Categorie == EHotPointCategorieArticle::Voiture;
 	Tour = 0.f;
 	Elan = 0.f;
+	TempsAuto = 0.f;
+	bMouvement = false;
 	DepuisS = 0.f;
 	DepuisPhoto = 1.f;
 	FActorSpawnParameters P;
@@ -312,7 +324,7 @@ void UHotPointPresentoir::Photographier()
 		return;
 	}
 	// la voiture tourne lentement, l'avant vers nous au début ; l'arme reste de profil (canon à droite) et se balance un peu
-	const float Lacet = bVoiture ? 218.f + DepuisS * 9.f + Tour : 14.f * FMath::Sin(DepuisS * 0.55f) + Tour;
+	const float Lacet = bVoiture ? 218.f + TempsAuto * 9.f + Tour : 14.f * FMath::Sin(TempsAuto * 0.55f) + Tour;
 	const FRotator R(0.f, Lacet, 0.f);
 	// l'objet tourne autour de son propre centre, posé au milieu de la scène
 	A->SetActorLocationAndRotation(LieuPresentoir - R.RotateVector(Centre), R);

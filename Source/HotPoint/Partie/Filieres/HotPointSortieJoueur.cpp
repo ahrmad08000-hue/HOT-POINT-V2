@@ -156,7 +156,7 @@ void UHotPointSortieJoueur::LireTelephone(APlayerController* PC, float Dt)
 
 void UHotPointSortieJoueur::LireMontee(APlayerController* PC, float Dt)
 {
-	const bool bE = PC->IsInputKeyDown(EKeys::E) || PC->WasInputKeyJustPressed(EKeys::E);
+	const bool bE = PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || HotPointTouches::JustePressee(PC, TEXT("Agir"));
 	if (!bE) { bAttendRelache = false; }
 	const UHotPointConduitePack* C = UHotPointConduitePack::De(GetOwner());
 	if (C && C->EstPassager())
@@ -169,7 +169,7 @@ void UHotPointSortieJoueur::LireMontee(APlayerController* PC, float Dt)
 		}
 		else if (Telephone.Etat == 5)
 		{
-			Invite = TEXT("À bord\nE : descendre");
+			Invite = HotPointTouches::InviteAction(TEXT("À bord\nE : descendre"));
 			if (bE && !bAttendRelache)
 			{
 				bAttendRelache = true;
@@ -192,7 +192,7 @@ void UHotPointSortieJoueur::LireMontee(APlayerController* PC, float Dt)
 	if (!Telephone.bPause || !Voulu) { Montee.Avancer(Voulu != nullptr, Dt, Duree); }
 	if (V)
 	{
-		Invite = Voulu && Telephone.bPause ? TEXT("LA POLICE VOIT LE VÉHICULE : ATTENDS") : TEXT("E (maintenir) — Monter et sortir de la ville");
+		Invite = Voulu && Telephone.bPause ? TEXT("LA POLICE VOIT LE VÉHICULE : ATTENDS") : HotPointTouches::InviteAction(TEXT("E (maintenir) — Monter et sortir de la ville"));
 		InviteAvancee = Voulu ? Montee.Avancee(Duree) : -1.f;
 	}
 }

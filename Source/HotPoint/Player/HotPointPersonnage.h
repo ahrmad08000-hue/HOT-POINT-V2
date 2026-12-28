@@ -160,6 +160,11 @@ public:
 
 	//~ Begin APawn interface
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+private:
+	int32 IndexInteraction = INDEX_NONE;
+public:
+	void ActualiserToucheAction();
+
 	/** Les yeux = la caméra à la première personne (les coups de T05a et la vue de l'IA partent de là) */
 	virtual FVector GetPawnViewLocation() const override;
 	/** S5 : figé (il tombe, se relève, est tenu, a les mains occupées) ou immobilisé : le corps ne tourne plus avec la souris */

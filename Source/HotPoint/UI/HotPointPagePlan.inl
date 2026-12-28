@@ -8,9 +8,9 @@ void BoutonPlan(UHotPointEcranLobby& M) const
 {
 	const uint32 K = Cle(TEXT("plan"), -1);
 	const bool bIci = M.Categorie == CategoriePlan;
-	Panneau(48.f, 528.f, 264.f, 58.f, bIci || EstTenue(K) ? Or : Trait, 8.f, FondCase, bIci ? 2.5f : 1.5f);
-	if (bIci) { Boite(48.f, 536.f, 5.f, 42.f, Or); }
-	Texte(TEXT("Plan du coup"), 78.f, 557.f, 27.f, bIci ? Or : Blanc, Titre);
+	Panneau(48.f, 528.f, 264.f, 58.f, bIci || EstTenue(K) ? Accent : Trait, 8.f, FondCase, bIci ? 2.5f : 1.5f);
+	if (bIci) { Boite(48.f, 536.f, 5.f, 42.f, Accent); }
+	Texte(TEXT("Plan du coup"), 78.f, 557.f, 27.f, bIci ? Accent : Blanc, Titre);
 	Zone(K, 48.f, 528.f, 264.f, 58.f, [this]() { if (Maitre.IsValid()) { Maitre->Categorie = CategoriePlan; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
 }
 
@@ -45,8 +45,8 @@ void PagePlan(UHotPointEcranLobby& M) const
 		const bool bMien = Car->GetPlan() == Nom;
 		const uint32 K = Cle(TEXT("plan"), I);
 		const float X = 378.f + (I % 3) * 318.f, Y = 240.f + (I / 3) * 200.f;
-		Panneau(X, Y, 304.f, 188.f, bMien || EstTenue(K) ? Or : Trait, 10.f, bMien ? FLinearColor(0.05f, 0.045f, 0.02f, 0.95f) : FondCase, bMien ? 2.5f : 1.5f);
-		Texte(P ? P->NomAffiche : FString(TEXT("Sans plan")), X + 18.f, Y + 34.f, 29.f, bMien ? Or : Blanc, Titre, 0.f, 270.f);
+		Panneau(X, Y, 304.f, 188.f, bMien || EstTenue(K) ? Accent : Trait, 10.f, bMien ? FondActif : FondCase, bMien ? 2.5f : 1.5f);
+		Texte(P ? P->NomAffiche : FString(TEXT("Sans plan")), X + 18.f, Y + 34.f, 29.f, bMien ? Accent : Blanc, Titre, 0.f, 270.f);
 		Paragraphe(P ? ButPlan(*P) : FString(TEXT("Faire le maximum")), X + 18.f, Y + 74.f, 21.f, Doux, 268.f, 3);
 		if (P) { Texte(RecompensePlan(*P), X + 18.f, Y + 164.f, 20.f, Vert, Gras, 0.f, 262.f); }
 		const bool bVise = P && (P->Condition == TEXT("COMMANDE_LIVREE") || P->Condition == TEXT("TROPHEE_GARDE"));
@@ -73,8 +73,8 @@ void PagePlan(UHotPointEcranLobby& M) const
 			const bool bMien = Car->GetPlan() == Vu->Nom && Car->GetCible() == O.Nom;
 			const uint32 K = Cle(TEXT("cible"), I);
 			const float Y = 196.f + I++ * 46.f;
-			Panneau(1394.f, Y, 472.f, 42.f, bMien || (bPeut && EstTenue(K)) ? Or : Trait, 6.f, FondCase, bMien ? 2.5f : 1.5f);
-			Texte(O.NomAffiche, 1410.f, Y + 21.f, 22.f, bMien ? Or : (bPeut ? Blanc : Faible), Gras, 0.f, 350.f);
+			Panneau(1394.f, Y, 472.f, 42.f, bMien || (bPeut && EstTenue(K)) ? Accent : Trait, 6.f, FondCase, bMien ? 2.5f : 1.5f);
+			Texte(O.NomAffiche, 1410.f, Y + 21.f, 22.f, bMien ? Accent : (bPeut ? Blanc : Faible), Gras, 0.f, 350.f);
 			if (!bPeut) { Texte(FString::Printf(TEXT("Niveau %d"), O.NiveauMin), 1852.f, Y + 21.f, 20.f, Faible, Normal, 1.f); continue; }
 			Zone(K, 1394.f, Y, 472.f, 42.f, SurCarriere([Plan = Vu->Nom, Cible = O.Nom](UHotPointCarriere& X) { X.DemanderPlan(Plan, Cible); }));
 		}
@@ -84,7 +84,7 @@ void PagePlan(UHotPointEcranLobby& M) const
 		EnTete(TEXT("TON CHOIX"), 1394.f, 152.f, 470.f, 32.f);
 		const Tables::FPlan* Mien = nullptr;
 		for (const Tables::FPlan* P : Liste) { if (P && P->Nom == Car->GetPlan()) { Mien = P; } }
-		Texte(Mien ? Mien->NomAffiche : FString(TEXT("Sans plan")), 1394.f, 222.f, 40.f, Or, Titre, 0.f, 470.f);
+		Texte(Mien ? Mien->NomAffiche : FString(TEXT("Sans plan")), 1394.f, 222.f, 40.f, Accent, Titre, 0.f, 470.f);
 		Paragraphe(Mien ? ButPlan(*Mien) : FString(TEXT("Tu pars faire le maximum.")), 1394.f, 274.f, 24.f, Blanc, 470.f, 4);
 		Texte(FString::Printf(TEXT("Plans réussis %d · ratés %d"), Car->GetPlansReussis(), Car->GetPlansRates()), 1394.f, 440.f, 23.f, Doux, Normal, 0.f, 470.f);
 		if (Car->GetVitrine().Num() > 0) { Texte(FString::Printf(TEXT("Trophées gardés : %d"), Car->GetVitrine().Num()), 1394.f, 474.f, 23.f, Doux, Normal); }

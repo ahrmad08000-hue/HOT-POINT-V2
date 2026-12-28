@@ -1,6 +1,7 @@
 // La prise du gilet de police : voir HotPointPriseGilet.h
 
 #include "Equipement/HotPointPriseGilet.h"
+#include "Player/HotPointTouches.h"
 #include "Sac/HotPointSac.h"
 #include "Player/HotPointATerrePack.h"
 #include "HotPoint.h"
@@ -389,7 +390,7 @@ void UHotPointPriseGilet::TickLocal(float DeltaTime)
 		UE_LOG(LogHotPoint, Warning, TEXT("GILET TRICHE : demande partie vers le serveur (%s)"), *CibleTriche->GetName());
 		CibleTriche.Reset();
 	}
-	const bool bE = (PC->IsInputKeyDown(EKeys::E) || CVarPriseGiletToucheE.GetValueOnGameThread() != 0) && !UHotPointMenusPack::EstOuvert(GetWorld());
+	const bool bE = (PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || CVarPriseGiletToucheE.GetValueOnGameThread() != 0) && !UHotPointMenusPack::EstOuvert(GetWorld());
 	if (!bE)
 	{
 		if (bDemandeEnvoyee)

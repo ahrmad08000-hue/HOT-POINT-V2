@@ -20,14 +20,14 @@ void PageCarriere(UHotPointEcranLobby& M) const
 		if (bPolice && I == SousSignatures) { continue; } // la signature est une affaire de voleur
 		const uint32 K = Cle(TEXT("carriere"), I);
 		const bool bIci = Ou == I;
-		Panneau(46.f, Y, 296.f, 62.f, bIci || EstTenue(K) ? Or : Trait, 8.f, bIci ? FLinearColor(0.05f, 0.045f, 0.02f, 0.95f) : FondCase, bIci ? 2.5f : 1.5f);
-		Texte(Noms[I], 70.f, Y + 31.f, 27.f, bIci ? Or : Blanc, Gras, 0.f, 250.f);
+		Panneau(46.f, Y, 296.f, 62.f, bIci || EstTenue(K) ? Accent : Trait, 8.f, bIci ? FondActif : FondCase, bIci ? 2.5f : 1.5f);
+		Texte(Noms[I], 70.f, Y + 31.f, 27.f, bIci ? Accent : Blanc, Gras, 0.f, 250.f);
 		Zone(K, 46.f, Y, 296.f, 62.f, [this, I]() { if (Maitre.IsValid()) { Maitre->Categorie = I; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
 		Y += 74.f;
 	}
 	if (!Car->GetMessage().IsEmpty())
 	{
-		Texte(HotPointUI::Majuscules(Car->GetMessage().Left(1)) + Car->GetMessage().Mid(1), 46.f, 600.f, 22.f, Or, Gras, 0.f, 300.f);
+		Texte(HotPointUI::Majuscules(Car->GetMessage().Left(1)) + Car->GetMessage().Mid(1), 46.f, 600.f, 22.f, Accent, Gras, 0.f, 300.f);
 	}
 	switch (Ou)
 	{
@@ -60,7 +60,7 @@ TFunction<void()> SurCarriere(TFunction<void(UHotPointCarriere&)> Quoi) const
 /** L'insigne du rang, en traits : un galon de plus à chaque rang, une étoile pour la Légende */
 void Insigne(float X, float Y, float R, int32 Rang, int32 Legende) const
 {
-	Ligne2({ { X, Y - R }, { X + R * 0.86f, Y - R * 0.5f }, { X + R * 0.86f, Y + R * 0.5f }, { X, Y + R }, { X - R * 0.86f, Y + R * 0.5f }, { X - R * 0.86f, Y - R * 0.5f }, { X, Y - R } }, Or, 3.f);
+	Ligne2({ { X, Y - R }, { X + R * 0.86f, Y - R * 0.5f }, { X + R * 0.86f, Y + R * 0.5f }, { X, Y + R }, { X - R * 0.86f, Y + R * 0.5f }, { X - R * 0.86f, Y - R * 0.5f }, { X, Y - R } }, Accent, 3.f);
 	if (Legende > 0)
 	{
 		TArray<FVector2f> Etoile;
@@ -69,7 +69,7 @@ void Insigne(float X, float Y, float R, int32 Rang, int32 Legende) const
 			const float A = -UE_HALF_PI + I * UE_PI / 5.f, L = R * (I % 2 ? 0.28f : 0.64f);
 			Etoile.Add(FVector2f(X + FMath::Cos(A) * L, Y + FMath::Sin(A) * L));
 		}
-		Ligne2(Etoile, Or, 4.f);
+		Ligne2(Etoile, Accent, 4.f);
 		return;
 	}
 	const int32 N = FMath::Clamp(Rang, 1, 7);
@@ -109,21 +109,21 @@ void CarriereParcours(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPoli
 		{
 			TArray<FVector2f> Bande;
 			for (const FVector2f& A : Forme) { Bande.Add(O + (A - O) * (I / 22.f)); }
-			Ligne2(Bande, FLinearColor(Or.R, Or.G, Or.B, 0.16f), 5.f);
+			Ligne2(Bande, FLinearColor(Accent.R, Accent.G, Accent.B, 0.16f), 5.f);
 		}
-		Ligne2(Forme, Or, 4.f);
+		Ligne2(Forme, Accent, 4.f);
 		Texte(TEXT("FORTUNE"), O.X, O.Y - R - 62.f, 30.f, Blanc, Titre, 0.5f);
-		Texte(Dollars(Car.Richesse()), O.X, O.Y - R - 30.f, 24.f, Or, Gras, 0.5f);
+		Texte(Dollars(Car.Richesse()), O.X, O.Y - R - 30.f, 24.f, Accent, Gras, 0.5f);
 		Texte(TEXT("RÉPUTATION"), O.X + 216.f, O.Y + R * 0.5f + 36.f, 30.f, Blanc, Titre, 0.5f);
-		Texte(Car.NomRang(false), O.X + 216.f, O.Y + R * 0.5f + 68.f, 24.f, Or, Gras, 0.5f, 260.f);
+		Texte(Car.NomRang(false), O.X + 216.f, O.Y + R * 0.5f + 68.f, 24.f, Accent, Gras, 0.5f, 260.f);
 		Texte(TEXT("POUVOIR"), O.X - 216.f, O.Y + R * 0.5f + 36.f, 30.f, Blanc, Titre, 0.5f);
-		Texte(FString::Printf(TEXT("%d / 100"), FMath::RoundToInt(Car.JaugePouvoir() * 100.f)), O.X - 216.f, O.Y + R * 0.5f + 68.f, 24.f, Or, Gras, 0.5f);
+		Texte(FString::Printf(TEXT("%d / 100"), FMath::RoundToInt(Car.JaugePouvoir() * 100.f)), O.X - 216.f, O.Y + R * 0.5f + 68.f, 24.f, Accent, Gras, 0.5f);
 		Texte(FString::Printf(TEXT("Plans réussis %d · ratés %d"), Car.GetPlansReussis(), Car.GetPlansRates()), O.X, CarY + CarH - 46.f, 23.f, Doux, Normal, 0.5f);
 	}
 	else
 	{
 		EnTete(TEXT("TON MÉRITE"), CarX + 30.f, CarY + 40.f, 640.f, 34.f);
-		Texte(Milliers(FMath::RoundToInt64(Car.GetMerite())), CarX + 360.f, CarY + 210.f, 130.f, Or, Titre, 0.5f);
+		Texte(Milliers(FMath::RoundToInt64(Car.GetMerite())), CarX + 360.f, CarY + 210.f, 130.f, Accent, Titre, 0.5f);
 		Texte(TEXT("points de mérite"), CarX + 360.f, CarY + 300.f, 28.f, Doux, Normal, 0.5f);
 		const float Pas = FMath::Max(1.f, Tables::Reglage(TEXT("medaille_merite"), 1000.f));
 		Jauge(TEXT("Prochaine médaille (après le niveau 30)"), CarX + 110.f, CarY + 390.f, 500.f, FMath::Fmod(Car.GetMerite(), Pas) / Pas);
@@ -141,13 +141,13 @@ void CarriereParcours(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPoli
 		if (!Tables::PourCamp(R.Camp, bPolice)) { continue; }
 		if (Niveau >= R.NiveauMin) { ++NumeroRang; } else if (!Suivant) { Suivant = &R; }
 	}
-	Panneau(X, CarY, L, 250.f, Or);
+	Panneau(X, CarY, L, 250.f, Accent);
 	Insigne(X + 88.f, CarY + 96.f, 62.f, NumeroRang, FMath::Max(Legende, bPolice ? 0 : Car.GetLegendesGardees()));
 	const float LargeRang = Texte(Haut(Car.NomRang(bPolice)), X + 178.f, CarY + 52.f, 46.f, Blanc, Titre, 0.f, L - 360.f);
 	if (bPolice) { Barrettes(X + 200.f + LargeRang, CarY + 52.f, 38.f, HotPointCarriereTables::NumeroGrade(Niveau)); }
-	Texte(FString::Printf(TEXT("NIVEAU %d"), Niveau), X + L - 28.f, CarY + 52.f, 34.f, Or, Titre, 1.f);
+	Texte(FString::Printf(TEXT("NIVEAU %d"), Niveau), X + L - 28.f, CarY + 52.f, 34.f, Accent, Titre, 1.f);
 	const FString Porte = Car.TitrePorte();
-	Texte(Porte.IsEmpty() ? FString(TEXT("Aucun titre porté")) : TEXT("« ") + Porte + TEXT(" »"), X + 178.f, CarY + 96.f, 25.f, Porte.IsEmpty() ? Faible : Or, Gras, 0.f, L - 220.f);
+	Texte(Porte.IsEmpty() ? FString(TEXT("Aucun titre porté")) : TEXT("« ") + Porte + TEXT(" »"), X + 178.f, CarY + 96.f, 25.f, Porte.IsEmpty() ? Faible : Accent, Gras, 0.f, L - 220.f);
 	const int32 Max = FMath::RoundToInt(HotPointProgression::Reglage(TEXT("niveau_max"), 30.f));
 	float Avance = PartNiveau(bPolice);
 	FString Vers = Suivant ? FString::Printf(TEXT("Ensuite : %s, niveau %d"), *Suivant->NomAffiche, Suivant->NiveauMin) : FString(TEXT("Ensuite : Légende"));
@@ -159,7 +159,7 @@ void CarriereParcours(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPoli
 	}
 	else if (Niveau >= Max) { Vers = TEXT("Ensuite : une médaille d'honneur"); Avance = 1.f; }
 	Boite(X + 178.f, CarY + 134.f, L - 206.f, 12.f, FLinearColor(1.f, 1.f, 1.f, 0.14f));
-	Boite(X + 178.f, CarY + 134.f, (L - 206.f) * Avance, 12.f, Or);
+	Boite(X + 178.f, CarY + 134.f, (L - 206.f) * Avance, 12.f, Accent);
 	Texte(Vers, X + 178.f, CarY + 170.f, 23.f, Doux, Normal, 0.f, L - 206.f);
 	const bool bAutreFerme = !bPolice && Salon->GetNiveau(false) < 12 && !Car.PoliceGardee();
 	Texte(bAutreFerme ? FString(TEXT("Policier : s'ouvre au niveau 12 de voleur")) : FString::Printf(TEXT("%s : %s, niveau %d"), bPolice ? TEXT("Voleur") : TEXT("Policier"), *Car.NomRang(!bPolice), Salon->GetNiveau(!bPolice)),
@@ -172,9 +172,9 @@ void CarriereParcours(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPoli
 		Panneau(X, Y, L, 130.f);
 		const Tables::FPalierNotoriete* P = Tables::PalierNotoriete(Car.GetNotoriete());
 		Texte(TEXT("NOTORIÉTÉ"), X + 28.f, Y + 34.f, 28.f, Blanc, Titre);
-		Texte(FString::Printf(TEXT("%s · %d %%"), P ? *P->NomAffiche : TEXT(""), FMath::RoundToInt(Car.GetNotoriete())), X + L - 28.f, Y + 34.f, 28.f, Or, Titre, 1.f);
+		Texte(FString::Printf(TEXT("%s · %d %%"), P ? *P->NomAffiche : TEXT(""), FMath::RoundToInt(Car.GetNotoriete())), X + L - 28.f, Y + 34.f, 28.f, Accent, Titre, 1.f);
 		Boite(X + 28.f, Y + 62.f, L - 56.f, 12.f, FLinearColor(1.f, 1.f, 1.f, 0.14f));
-		Boite(X + 28.f, Y + 62.f, (L - 56.f) * FMath::Clamp(Car.GetNotoriete() / 100.f, 0.f, 1.f), 12.f, Or);
+		Boite(X + 28.f, Y + 62.f, (L - 56.f) * FMath::Clamp(Car.GetNotoriete() / 100.f, 0.f, 1.f), 12.f, Accent);
 		for (const Tables::FPalierNotoriete& Q : Tables::PaliersNotoriete())
 		{
 			if (Q.SeuilMin > 0.f) { Boite(X + 28.f + (L - 56.f) * Q.SeuilMin / 100.f - 1.f, Y + 56.f, 3.f, 24.f, Blanc); }
@@ -237,10 +237,10 @@ void CarriereMobile(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPolice
 		const FName Nom = Mo.Nom;
 		const bool bSur = Mien.Mobile.IsNone() || M.Article == Nom;
 		Case(Cle(TEXT("mobile"), Nom), X, Y, 490.f, 138.f, bIci, bIci ? TFunction<void()>([]() {}) : EnDeuxClics(Nom, bSur, SurCarriere([Nom](UHotPointCarriere& C2) { C2.DemanderMobile(Nom); })));
-		Texte(Haut(Mo.NomAffiche), X + 24.f, Y + 36.f, 32.f, bIci ? Or : Blanc, Titre, 0.f, 320.f);
+		Texte(Haut(Mo.NomAffiche), X + 24.f, Y + 36.f, 32.f, bIci ? Accent : Blanc, Titre, 0.f, 320.f);
 		Texte(FString::Printf(TEXT("%d / 4"), Mien.PalierDe(Nom)), X + 466.f, Y + 36.f, 26.f, Doux, Gras, 1.f);
 		Texte(Mo.Histoire, X + 24.f, Y + 82.f, 21.f, Doux, Normal, 0.f, 442.f);
-		Texte(bIci ? TEXT("Ton mobile") : (M.Article == Nom ? TEXT("Clique encore pour changer") : TEXT("Choisir")), X + 24.f, Y + 114.f, 19.f, bIci ? Or : (M.Article == Nom ? Rouge : Faible), Gras);
+		Texte(bIci ? TEXT("Ton mobile") : (M.Article == Nom ? TEXT("Clique encore pour changer") : TEXT("Choisir")), X + 24.f, Y + 114.f, 19.f, bIci ? Accent : (M.Article == Nom ? Rouge : Faible), Gras);
 		++I;
 	}
 	const float Y0 = CarY + 318.f;
@@ -265,11 +265,11 @@ void CarriereMobile(UHotPointEcranLobby& M, UHotPointCarriere& Car, bool bPolice
 		const bool bFait = Mien.PalierDe(Mo->Nom) >= P, bEnCours = Mien.PalierDe(Mo->Nom) == P - 1;
 		const double V = FMath::Min(O->Seuil, Mien.ValeurDe(O->Mesure));
 		const TMap<FString, FString>* Me = Ligne(TEXT("Data/Mesures.csv"), TEXT("Name"), O->Mesure);
-		Panneau(CarX + 30.f, Y, Large, 70.f, bEnCours ? Or : Trait, 8.f, FondCase);
+		Panneau(CarX + 30.f, Y, Large, 70.f, bEnCours ? Accent : Trait, 8.f, FondCase);
 		Texte(FString::Printf(TEXT("« %s »"), *O->Titre), CarX + 52.f, Y + 24.f, 25.f, bFait ? Vert : (bEnCours ? Blanc : Faible), Gras, 0.f, 360.f);
 		Texte(Me ? HotPointUI::Chaine(*Me, TEXT("affichage")) : FString(), CarX + 52.f, Y + 51.f, 18.f, Faible, Normal, 0.f, Large * 0.55f);
 		Texte(bFait ? FString(TEXT("Fait")) : FString::Printf(TEXT("%s / %s"), *Milliers(bEnCours ? FMath::FloorToInt64(V) : 0), *Milliers(FMath::RoundToInt64(O->Seuil))), CarX + Large - 140.f, Y + 35.f, 25.f, bFait ? Vert : Blanc, Gras, 1.f);
-		Texte(O->Recompense == TEXT("XP") ? FString::Printf(TEXT("+%d XP"), O->RecompenseValeur) : FString(TEXT("+1 point")), CarX + Large + 10.f, Y + 35.f, 24.f, Or, Gras, 1.f);
+		Texte(O->Recompense == TEXT("XP") ? FString::Printf(TEXT("+%d XP"), O->RecompenseValeur) : FString(TEXT("+1 point")), CarX + Large + 10.f, Y + 35.f, 24.f, Accent, Gras, 1.f);
 	}
 	if (bDette)
 	{
@@ -326,7 +326,7 @@ void CarriereJournal(UHotPointEcranLobby& M, UHotPointCarriere& Car) const
 		Texte(DateCourte(A.Date), CarX + 52.f, Y + 24.f, 21.f, Doux, Gras);
 		Texte(A.bPolice ? TEXT("Policier") : TEXT("Voleur"), CarX + 52.f, Y + 49.f, 18.f, Faible);
 		const Tables::FBilan* B = Tables::Bilans().FindByPredicate([&A](const Tables::FBilan& Q) { return Q.Nom == A.Bilan; });
-		Texte(B ? B->Titre : FString(), CarX + 230.f, Y + 24.f, 26.f, B && B->bPartieGagnee ? Or : Blanc, Gras, 0.f, 300.f);
+		Texte(B ? B->Titre : FString(), CarX + 230.f, Y + 24.f, 26.f, B && B->bPartieGagnee ? Accent : Blanc, Gras, 0.f, 300.f);
 		const Tables::FPlan* P = Tables::Plans().FindByPredicate([&A](const Tables::FPlan& Q) { return Q.Nom == A.Plan; });
 		Texte(P ? TEXT("Plan : ") + P->NomAffiche : FString(TEXT("Sans plan")), CarX + 230.f, Y + 49.f, 18.f, Faible, Normal, 0.f, 300.f);
 		FString Faits;
@@ -339,7 +339,7 @@ void CarriereJournal(UHotPointEcranLobby& M, UHotPointCarriere& Car) const
 		Texte(Dollars(A.Dollars), CarX + 1140.f, Y + 35.f, 25.f, Blanc, Gras, 1.f);
 		Texte(FString::Printf(TEXT("+%s XP"), *Milliers(A.Xp)), CarX + 1290.f, Y + 35.f, 23.f, Doux, Gras, 1.f);
 		const FString Renom = A.bPolice ? FString::Printf(TEXT("%+.0f mérite"), A.Renom) : FString::Printf(TEXT("%+.0f %%"), A.Renom);
-		Texte(Renom, CarX + CarL - 52.f, Y + 35.f, 23.f, A.Renom < 0.f ? Rouge : Or, Gras, 1.f, 140.f);
+		Texte(Renom, CarX + CarL - 52.f, Y + 35.f, 23.f, A.Renom < 0.f ? Rouge : Accent, Gras, 1.f, 140.f);
 	}
 }
 
@@ -355,12 +355,12 @@ void CarriereSignatures(UHotPointEcranLobby& M, UHotPointCarriere& Car) const
 		const bool bNiveau = Salon->GetNiveau(false) >= A.NiveauMin;
 		const FName Nom = A.Nom;
 		Case(Cle(TEXT("signature"), Nom), X, Y, 490.f, 326.f, bIci, EnDeuxClics(Nom, bMoi || !bNiveau || M.Article == Nom, SurCarriere([Nom](UHotPointCarriere& C2) { C2.DemanderSignature(Nom); })));
-		DessinSignature(I, X + 245.f, Y + 104.f, bMoi || bNiveau ? (bIci ? Or : Blanc) : Faible);
+		DessinSignature(I, X + 245.f, Y + 104.f, bMoi || bNiveau ? (bIci ? Accent : Blanc) : Faible);
 		Texte(A.NomAffiche, X + 245.f, Y + 212.f, 32.f, Blanc, Titre, 0.5f, 440.f);
 		Texte(A.Description, X + 245.f, Y + 248.f, 20.f, Doux, Normal, 0.5f, 440.f);
 		const FString Dit = bIci ? FString(TEXT("Portée")) : (bMoi ? FString(TEXT("Porter")) : (bNiveau ? Dollars(A.Cout) + (A.bSale ? TEXT(" sales") : TEXT(" propres")) : FString::Printf(TEXT("Niveau %d"), A.NiveauMin)));
 		const bool bDemande = M.Article == Nom && !bMoi;
-		Texte(bDemande ? TEXT("Clique encore : ") + Dollars(A.Cout) : Dit, X + 245.f, Y + 290.f, 25.f, bDemande ? Rouge : bIci || bMoi ? Or : (bNiveau ? Blanc : Faible), Gras, 0.5f);
+		Texte(bDemande ? TEXT("Clique encore : ") + Dollars(A.Cout) : Dit, X + 245.f, Y + 290.f, 25.f, bDemande ? Rouge : bIci || bMoi ? Accent : (bNiveau ? Blanc : Faible), Gras, 0.5f);
 		++I;
 	}
 }
@@ -431,7 +431,7 @@ void CarriereTitres(UHotPointEcranLobby& M, UHotPointCarriere& Car) const
 		const bool bIci = A.Value == Porte;
 		const FName Nom = bIci ? FName() : A.Key;
 		Case(Cle(TEXT("titre"), A.Key), X, Y, 394.f, 66.f, bIci, SurCarriere([Nom](UHotPointCarriere& C2) { C2.DemanderTitre(Nom); }));
-		Texte(A.Value, X + 24.f, Y + 33.f, 26.f, bIci ? Or : Blanc, Gras, 0.f, 270.f);
+		Texte(A.Value, X + 24.f, Y + 33.f, 26.f, bIci ? Accent : Blanc, Gras, 0.f, 270.f);
 		Texte(bIci ? TEXT("Retirer") : TEXT("Porter"), X + 374.f, Y + 33.f, 20.f, Faible, Gras, 1.f);
 	}
 
@@ -470,6 +470,6 @@ void CarriereArticles(bool bPolice) const
 		Panneau(X, Y, 716.f, 68.f, Trait, 8.f, FondCase);
 		DessinArticle(*Suite[J], X + 16.f, Y + 6.f, 100.f, 56.f, Doux);
 		Texte(NomCourt(*Suite[J]), X + 142.f, Y + 34.f, 25.f, Blanc, Gras, 0.f, 400.f);
-		Texte(HotPointCarriereTables::LibelleNiveau(bPolice, Suite[J]->NiveauPour(bPolice)), X + 696.f, Y + 34.f, 24.f, Or, Gras, 1.f);
+		Texte(HotPointCarriereTables::LibelleNiveau(bPolice, Suite[J]->NiveauPour(bPolice)), X + 696.f, Y + 34.f, 24.f, Accent, Gras, 1.f);
 	}
 }

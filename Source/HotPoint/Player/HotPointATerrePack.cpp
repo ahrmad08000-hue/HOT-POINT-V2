@@ -1,6 +1,7 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Player/HotPointTouches.h"
 #include "Competences/HotPointCompetences.h"
 #include "Acces/HotPointSerrures.h"
 #include "Sac/HotPointSac.h"
@@ -1320,7 +1321,7 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 	}
 
 	const bool bMenu = UHotPointMenusPack::EstOuvert(GetWorld());
-	const bool bE = (PC->IsInputKeyDown(EKeys::E) || CVarATerreToucheE.GetValueOnGameThread() != 0) && !bMenu;
+	const bool bE = (PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || CVarATerreToucheE.GetValueOnGameThread() != 0) && !bMenu;
 	if (!bE)
 	{
 		if (bReleveEnvoyee)

@@ -1,5 +1,7 @@
 #include "Player/HotPointTouches.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Player/HotPointPersonnage.h"
+#include "Vehicles/Voiture/HotPointVoiture.h"
 
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -185,6 +187,11 @@ void HotPointTouches::Enregistrer()
 void HotPointTouches::AppliquerAuJoueur(const UWorld* Monde)
 {
 	const APlayerController* PC = Monde ? Monde->GetFirstPlayerController() : nullptr;
+	if (PC)
+	{
+		if (auto* A = Cast<AHotPointPersonnage>(PC->GetPawn())) A->ActualiserToucheAction();
+		if (auto* V = Cast<AHotPointVoiture>(PC->GetPawn())) V->ActualiserToucheAction();
+	}
 	UEnhancedInputLocalPlayerSubsystem* Entrees = (PC && PC->GetLocalPlayer()) ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()) : nullptr;
 	const bool bFPS = PC && Cast<AHotPointJoueurFPS>(PC->GetPawn());
 	UInputMappingContext* Contexte = LoadObject<UInputMappingContext>(nullptr, bFPS ? TEXT("/Game/MultiplayerFPSKIT/Input/IMC_Player.IMC_Player") : CheminEntrees);
@@ -252,9 +259,23 @@ bool HotPointTouches::JustePressee(const APlayerController* PC, FName Fonction)
 	return T == F->Defaut && F->Secours.IsValid() && PC->WasInputKeyJustPressed(F->Secours);
 }
 
+// La disposition ne change que si Windows bascule le clavier. Éviter de refaire la table à chaque invite.
+static const TMap<FKey, FKey>& TableLocale()
+{
+	const uint64 Active = FHotPointClavier::DispositionActive();
+	static uint64 Derniere = Active;
+	static TMap<FKey, FKey> Table = FHotPointClavier::ConstruireTable(Active);
+	if (Active != Derniere)
+	{
+		Derniere = Active;
+		Table = FHotPointClavier::ConstruireTable(Active);
+	}
+	return Table;
+}
+
 FKey HotPointTouches::ParPlace(const FKey& Recue)
 {
-	const TMap<FKey, FKey> Table = FHotPointClavier::ConstruireTable(FHotPointClavier::DispositionActive());
+	const TMap<FKey, FKey>& Table = TableLocale();
 	const FKey* Place = Table.Find(Recue);
 	return Place ? *Place : Recue;
 }
@@ -278,7 +299,7 @@ FString HotPointTouches::Etiquette(const FKey& Touche)
 	};
 	// la lettre que porte cette place sur le clavier du joueur (W rangé = « Z » écrit sur un AZERTY)
 	FKey Ecrite = Touche;
-	const TMap<FKey, FKey> Table = FHotPointClavier::ConstruireTable(FHotPointClavier::DispositionActive());
+	const TMap<FKey, FKey>& Table = TableLocale();
 	for (const TPair<FKey, FKey>& T : Table)
 	{
 		if (T.Value == Touche)
@@ -292,4 +313,35 @@ FString HotPointTouches::Etiquette(const FKey& Touche)
 		return *Nom;
 	}
 	return Ecrite.GetDisplayName().ToUpper().ToString();
+}
+
+FString HotPointTouches::InviteAction(const FString& Texte)
+{
+	if (Texte.IsEmpty()) return FString();
+	const FKey Agir = Touche(TEXT("Agir"));
+	const FKey Courir = Touche(TEXT("Courir"));
+	if (Agir == EKeys::E && Courir == EKeys::LeftShift) return Texte;
+	FString Resultat;
+	Resultat.Reserve(Texte.Len()+32);
+	int32 Debut = 0;
+	while (Debut < Texte.Len())
+	{
+		const int32 Saut = Texte.Find(TEXT("\n"),ESearchCase::CaseSensitive,ESearchDir::FromStart,Debut);
+		const int32 Fin = Saut == INDEX_NONE ? Texte.Len() : Saut+1;
+		const FStringView Ligne(*Texte+Debut,Fin-Debut);
+		const bool bDouble = Ligne.StartsWith(TEXT("Maj + E "),ESearchCase::IgnoreCase);
+		if (bDouble || Ligne.StartsWith(TEXT("E — ")) || Ligne.StartsWith(TEXT("E (")) || Ligne.StartsWith(TEXT("E : ")))
+		{
+			if (bDouble)
+			{
+				Resultat += Courir == EKeys::LeftShift ? FString(TEXT("Maj")) : Etiquette(Courir);
+				Resultat += TEXT(" + ");
+			}
+			Resultat += Etiquette(Agir);
+			Debut += bDouble ? 7 : 1;
+		}
+		Resultat.AppendChars(*Texte+Debut,Fin-Debut);
+		Debut = Fin;
+	}
+	return Resultat;
 }

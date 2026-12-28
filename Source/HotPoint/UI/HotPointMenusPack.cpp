@@ -516,7 +516,7 @@ namespace
 			}
 		};
 		UWidgetTree* Arbre = Page->WidgetTree;
-		const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(255, 195, 43));
+		const FLinearColor Or = FLinearColor::FromSRGBColor(FColor(92, 238, 216));
 		Titrer(Arbre, TEXT("TextBlock_102"), TEXT("EN PAUSE"), 65);
 		Titrer(Arbre, TEXT("TextBlock_2"), TEXT("POINT CHAUD"), 22);
 		if (auto* T = Cast<UTextBlock>(Arbre->FindWidget(TEXT("TextBlock_2")))) T->SetColorAndOpacity(FSlateColor(Or));
@@ -528,7 +528,7 @@ namespace
 			UWidgetTree* Sous = Entree->WidgetTree;
 			Titrer(Sous, TEXT("Label"), nullptr, 26);
 			Titrer(Sous, TEXT("LabelHover"), nullptr, 26);
-			Entree->SetRenderShear(FVector2D(-7., 0.));
+			Entree->SetRenderShear(FVector2D::ZeroVector);
 			if (auto* B = Cast<UButton>(Sous->FindWidget(TEXT("ButtonArea")))) B->SetBackgroundColor(Or);
 			for (const TCHAR* Cle : {TEXT("ButtonHoverBG"), TEXT("Border_0")})
 			{

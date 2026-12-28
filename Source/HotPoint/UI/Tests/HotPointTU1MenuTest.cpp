@@ -53,6 +53,13 @@ bool FHotPointTU1MenuPauseTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("étiquette française d'une touche nommée"), HotPointTouches::Etiquette(EKeys::SpaceBar), FString(TEXT("ESPACE")));
 	TestEqual(TEXT("étiquette du clic gauche"), HotPointTouches::Etiquette(EKeys::LeftMouseButton), FString(TEXT("CLIC GAUCHE")));
+	HotPointTouches::Changer(TEXT("Agir"), EKeys::F);
+	HotPointTouches::Changer(TEXT("Courir"), EKeys::LeftAlt);
+	const FString Double = HotPointTouches::InviteAction(TEXT("E (maintenir) — Crocheter\nMaj + E — Casser la vitre"));
+	TestEqual(TEXT("Les deux commandes de la voiture suivent les touches"), Double,
+		FString(TEXT("F (maintenir) — Crocheter\nALT GAUCHE + F — Casser la vitre")));
+	TestEqual(TEXT("Sortie du fourgon"), HotPointTouches::InviteAction(TEXT("À bord\nE : descendre")), FString(TEXT("À bord\nF : descendre")));
+	TestEqual(TEXT("Conserver les lettres dans les noms"), HotPointTouches::InviteAction(TEXT("E — Aider MAXIME (12 m)")), FString(TEXT("F — Aider MAXIME (12 m)")));
 	HotPointTouches::Remettre(Avant);
 
 	// ---- les réglages et leurs bornes

@@ -63,6 +63,8 @@ private:
 	/** Le tour donné par le joueur, et ce qu'il en reste à parcourir */
 	float Tour = 0.f;
 	float Elan = 0.f;
+	float TempsAuto = 0.f;
+	bool bMouvement = false;
 	float DepuisS = 0.f;
 	float DepuisPhoto = 1.f;
 };
