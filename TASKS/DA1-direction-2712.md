@@ -74,6 +74,8 @@ Chaque lot : photos avant et après aux mêmes vues, critique par un agent neuf,
 
 **Lot 1, état au 28/12, 18 h** : les trois versions sont photographiées (travail de `TC4`, Codex : `Tools/graphismes/tc4_carrefour.py`, commande `HotPoint.TC4.Palette 0|A|B|C`, images `Saved/Claude/TC4/carrefour`). Planches comparatives : `Saved/Claude/DA1/carrefour/1_boulevard.jpg` et `2_rue.jpg`. Seules les couleurs changent, pas les formes (lot 2). Conseil donné au créateur : **B**. Attend sa note.
 
+**28/12, soir : le créateur choisit B** et demande de travailler par secteur. La ville se poursuit dans `DA2-ville-par-secteurs.md` : les lots 2 à 5 ci-dessus s'y font quartier par quartier.
+
 ## 5. Risques
 
 - **Perdre du travail** : garder chaque ancienne palette dans un fichier (retour en une commande) ; un commit par lot.

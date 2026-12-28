@@ -12,7 +12,7 @@
 ## Attendu du créateur
 
 - **Économie** : une dizaine de vraies parties avec son profil neuf (remis à zéro à sa demande le 27/12), puis `python -I -B Tools/economie/simuler.py --mesure` pour régler les gains.
-- **Direction du 27/12** : note sur 20 et choix entre les trois versions du carrefour (lot 1 de `DA1`, prêtes le 28/12).
+- **DA2** : oui au plan, version de croquis des Halles (1, 2 ou 3), « City Sample Buildings » ajouté à sa bibliothèque Fab.
 - **Poursuite et vol de voiture** (27/12) : deux notes sur 20 après essai.
 - **Notes sur 20** : boulevard, banque, herbe, lumière, menus, Porte 1.
 - **Modèles 3D** : batte, matraque, machette, hache, poing américain, taser, spray, bâton électrique ; bruit du taser.
@@ -20,6 +20,7 @@
 
 ## Lignes
 
+- **28/12, soir (Claude) — [DA2 · La ville par secteurs](DA2-ville-par-secteurs.md)** : palette **B** choisie ; 83 % des immeubles sont du même modèle. Six quartiers, les Halles d'abord, immeubles City Sample (gratuits). Plan et croquis présentés, **attend le oui du créateur** ; rien de changé dans le jeu.
 - **28/12, 18 h (Claude) — TRI DES SESSIONS ET DA1 LOT 1.** Huit sessions finies supprimées à la demande du créateur, celle des civils archivée (reprise au lot 6 de `DA1`, fiche `TP2`) ; aucune à relancer. **Lot 1 : les trois versions A, B, C existent déjà** (Codex, `Saved/Claude/TC4/carrefour`, planches `Saved/Claude/DA1/carrefour`), rien refait. **Attend le choix du créateur** ; aucune généralisation avant.
 - **28/12, 17 h 52 (Codex) — [TC4 · Quatre voitures pilotes](TC4-sensations.md)**. `f4ec5c7e5` compilé, 29 tests réussis dont 10 avec avertissements. Piste automatisée, 120/120 pivots et 120/120 reprises. Compteur, commandes, appuis, style et menu Image et confort intégrés. Réflexions planes indisponibles. Reprendre par les essais humains avant les 71 autres profils et le choix DA1 sur les huit vues dans `Saved/Claude/TC4/carrefour`. Aucun crédit consommé.
 - **28/12, 0 h 30 (Claude) — DA1, LOT 0 FINI ; PC ÉTEINT À LA DEMANDE DU CRÉATEUR** (fiche `DA1-direction-2712.md` §7) : vitesse 70 à 83 images/s, vraie partie jouée du titre au bilan à 69-83 ; chute à 45 seulement quand WanGP calcule. Usure de la chaussée réparée (coordonnée retournée à l'import), vue en jeu. **Reprendre** : lot 1, le carrefour témoin en trois versions (pas commencé) ; y remesurer le boulevard (65 images/s au dernier relevé, 74 à 76 avant).
