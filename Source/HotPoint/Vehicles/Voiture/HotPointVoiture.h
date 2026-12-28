@@ -370,7 +370,7 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_NomVoiture)
 	bool bModeleDeRue = false;
 
-	/** 27/12 : sa couleur quand elle vient de la circulation (alpha nul : celle du modèle) ; posée par le serveur avant FinishSpawning */
+	/** 27/12 : sa couleur quand elle vient de la circulation (alpha = propreté, 0 réservé à la laque du modèle) ; posée par le serveur avant FinishSpawning */
 	UPROPERTY(ReplicatedUsing = OnRep_NomVoiture)
 	FLinearColor TeinteRue = FLinearColor(0.f, 0.f, 0.f, 0.f);
 

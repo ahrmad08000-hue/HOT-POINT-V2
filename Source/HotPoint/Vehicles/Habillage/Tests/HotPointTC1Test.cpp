@@ -18,6 +18,7 @@
 //                           avant +X, roue d'axe Y centrée, sans Nanite, 4 niveaux de détail, matières de la circulation
 
 #include "Misc/AutomationTest.h"
+#include "Circulation/HotPointCirculationDonnees.h"
 
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
@@ -406,6 +407,15 @@ bool FHotPointTC1LegeresTest::RunTest(const FString& Parameters)
 	}
 	TArray<FString> Entete;
 	Lignes[0].ParseIntoArray(Entete, TEXT(","), false);
+	FHotPointCircDonnees Circulation;
+	FString Erreur;
+	if (!TestTrue(TEXT("Palettes de la circulation"), Circulation.Charger(FPaths::ProjectDir() / TEXT("Data"), Erreur)))
+	{
+		AddError(Erreur);
+		return false;
+	}
+	TestTrue(TEXT("Les couleurs restent encodables dans un octet"), Circulation.Teintes.Num() < 256);
+	TSet<FString> Usines;
 	int32 Legeres = 0, Scooters = 0;
 	TSet<FString> Places, Noms;
 	for (int32 I = 1; I < Lignes.Num(); ++I)
@@ -429,7 +439,23 @@ bool FHotPointTC1LegeresTest::RunTest(const FString& Parameters)
 			const FString Place = Val(TEXT("type_garee"));
 			TestTrue(*FString::Printf(TEXT("TC1 : légère %s, place de voiture garée %s nouvelle"), *Nom, *Place), !Place.IsEmpty() && !Places.Contains(Place));
 			Places.Add(Place);
-			TestEqual(*FString::Printf(TEXT("TC1 : légère %s, teintes communes de la circulation"), *Nom), Val(TEXT("teintes")), FString(TEXT("COMMUNES")));
+			const auto* Auto = Circulation.Modeles.FindByPredicate([&](const auto& M) { return M.Nom == FName(*Place); });
+			const FString Palette = Val(TEXT("teintes"));
+			TestTrue(Nom + TEXT(" : même gamme en circulation"), Auto && Auto->Teintes == Palette);
+			TArray<FString> Codes;
+			Palette.ParseIntoArray(Codes, TEXT("|"));
+			TestEqual(Nom + TEXT(" : six teintes"), Codes.Num(), 6);
+			const FString Usine = Val(TEXT("usine_srgb"));
+			TestTrue(Nom + TEXT(" : laque propre au modèle"), !Usines.Contains(Usine) && Codes.Num() &&
+				Codes[0] == TEXT("LAQUE_") + Usine.Mid(1));
+			Usines.Add(Usine);
+			for (const FString& Code : Codes)
+			{
+				const auto* Peinture = Circulation.Teintes.FindByPredicate([&](const auto& T) { return T.Nom == FName(*Code); });
+				const FColor Attendu = FColor::FromHex(Code.Right(6));
+				TestTrue(Nom + TEXT(" : ") + Code, Peinture && Peinture->Couleur.ToFColorSRGB() == Attendu &&
+					!HotPointHabillage::CouleurInterditeHorsPolice(Attendu));
+			}
 		}
 		UStaticMesh* Caisse = Cast<UStaticMesh>(FSoftObjectPath(Val(TEXT("modele"))).TryLoad());
 		if (!TestNotNull(*FString::Printf(TEXT("TC1 : légère %s, caisse d'un seul tenant importée (%s)"), *Nom, *Val(TEXT("modele"))), Caisse))

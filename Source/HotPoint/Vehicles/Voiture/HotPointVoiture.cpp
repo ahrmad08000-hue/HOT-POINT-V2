@@ -641,10 +641,9 @@ void AHotPointVoiture::PoserCaisse3D()
 	{
 		Caisse3D->SetRelativeLocation(Lieu);
 		Caisse3D->SetRelativeScale3D(Echelle);
-		if (TeinteRue.A > 0.f && !C.TypeGaree.IsNone())
-		{
-			Caisse3D->SetCustomPrimitiveDataVector4(0, FVector4(TeinteRue.R, TeinteRue.G, TeinteRue.B, 1.f));
-		}
+		// Reprendre la même couleur que le trafic ou la place de rue. Ne jamais confondre opacité et poussière.
+		const FLinearColor Laque = !C.TypeGaree.IsNone() && TeinteRue.A > 0.f ? TeinteRue : C.LaqueRue;
+		Caisse3D->SetCustomPrimitiveDataVector4(0, FVector4(Laque.R, Laque.G, Laque.B, Laque.A > 0.f ? 1.f - Laque.A : 0.f));
 	}
 	if (!C.TypeGaree.IsNone() && Mesh)
 	{

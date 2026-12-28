@@ -27,6 +27,8 @@ struct FHotPointCarrosserie
 	/** Rue : type de place et roue avant gauche du modèle léger, à retourner côté droit. */
 	FName TypeGaree;
 	FSoftObjectPath MaillageRoue;
+	/** Peinture des modèles légers au stationnement et après activation. */
+	FLinearColor LaqueRue = FLinearColor::Transparent;
 };
 
 namespace HotPointCarrosserie

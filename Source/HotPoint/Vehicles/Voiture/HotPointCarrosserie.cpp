@@ -103,6 +103,8 @@ void HotPointCarrosseriePrive::Lire(const FString& Chemin, TMap<FName, FHotPoint
 			}
 			FHotPointCarrosserie C;
 			C.TypeGaree = Type;
+			const FString Usine = Case(Rang, TEXT("usine_srgb"));
+			if (Usine.Len() == 7 && Usine[0] == '#') C.LaqueRue = FLinearColor::FromSRGBColor(FColor::FromHex(Usine));
 			C.Camp = TEXT("civil");
 			C.Nom = Case(Rang, TEXT("nom"));
 			C.Maillage = FSoftObjectPath(Case(Rang, TEXT("modele")));

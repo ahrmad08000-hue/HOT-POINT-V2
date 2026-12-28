@@ -168,6 +168,15 @@ void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPoint
 		M->SetCustomPrimitiveDataFloat(5, P.RugositeVernis);
 		M->SetCustomPrimitiveDataFloat(6, P.Paillettes);
 	};
+	// Certaines jantes utilisent le même matériau teintable que la tôle. Sur ces pièces seulement,
+	// contraster la laque par un alliage clair ou du graphite. Les autres matériaux gardent leur texture.
+	FHotPointPeinture Jante;
+	Jante.Couleur = FLinearColor::FromSRGBColor(Caisse.Couleur.GetLuminance() < 0.22f
+		? FColor(177, 182, 188) : FColor(82, 88, 98));
+	Jante.Metal = 0.86f;
+	Jante.Rugosite = 0.32f;
+	Jante.RugositeVernis = 0.13f;
+	Jante.Paillettes = 0.f;
 	for (const TPair<FName, TObjectPtr<UStaticMeshComponent>>& Paire : Morceaux)
 	{
 		if (!Paire.Value)
@@ -176,7 +185,8 @@ void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPoint
 		}
 		const FString Nom = Paire.Key.ToString();
 		const bool bPorte = Nom == TEXT("PORTE_G") || Nom == TEXT("PORTE_D");
-		const auto& P = bPorte && Portes ? *Portes : Caisse;
+		const bool bRoue = Nom.StartsWith(TEXT("ROUE_")) || Nom.StartsWith(TEXT("KIT_ROUE_"));
+		const auto& P = bRoue ? Jante : (bPorte && Portes ? *Portes : Caisse);
 		Poser(Paire.Value, P);
 		Finition.Add(Paire.Key, FVector(P.Rugosite, P.RugositeVernis, P.Paillettes));
 	}

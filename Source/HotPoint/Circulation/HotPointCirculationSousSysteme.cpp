@@ -578,6 +578,7 @@ AHotPointVoiture* UHotPointCirculationSousSysteme::ServeurVider(AHotPointVoiture
 	const FVector Sol = V->GetActorLocation() - V->GetActorUpVector() * V->GetDemiCaisse().Z;
 	const FTransform Pose(FRotator(V->GetActorRotation().Pitch, V->GetActorRotation().Yaw, 0.f), Sol + V->GetActorUpVector() * 58.0);
 	const uint8 Teinte = V->GetApparence().Teinte;
+	const float Proprete = 1.f - V->GetApparence().Salete / 255.f;
 	Retirer(Agent);
 	AHotPointVoiture* N = W->SpawnActorDeferred<AHotPointVoiture>(AHotPointVoiture::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!N)
@@ -590,7 +591,7 @@ AHotPointVoiture* UHotPointCirculationSousSysteme::ServeurVider(AHotPointVoiture
 	if (Donnees.Teintes.IsValidIndex(Teinte))
 	{
 		N->TeinteRue = Donnees.Teintes[Teinte].Couleur;
-		N->TeinteRue.A = 1.f;
+		N->TeinteRue.A = Proprete;
 	}
 	N->PreparerModele(Ligne);
 	N->FinishSpawning(Pose);

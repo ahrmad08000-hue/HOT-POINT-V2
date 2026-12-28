@@ -96,6 +96,12 @@ void AHotPointPlacesDeRue::Recenser()
 			// Les maillages sans collision peuvent être absents du serveur dédié.
 			Caisse = Roues = nullptr;
 		}
+		// Une écriture par groupe d’instances, y compris les places de décor. Le matériau lit la poussière en canal 3.
+		if (Caisse && Modele.LaqueRue.A > 0.f && GetNetMode() != NM_DedicatedServer)
+		{
+			const auto& L = Modele.LaqueRue;
+			Caisse->SetCustomPrimitiveDataVector4(0, FVector4(L.R, L.G, L.B, 0.f));
+		}
 		++Types;
 		for (int32 I = 0; I < N; ++I)
 		{
