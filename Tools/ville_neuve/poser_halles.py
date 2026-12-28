@@ -162,6 +162,11 @@ def neufs(acteurs):
         if nom not in deja:
             C["poser"](sm, nom, True)
         noter(f"maillage {nom} posé")
+    facades()
+
+
+def facades():
+    """Les seules pièces des immeubles modernes (HALLES_PIECES=1 : après un changement de moderne.py, sans rien d'autre)."""
     genres = {}
     for piece, pos, lacet, ech, mur, accent, salissure in FK.modernes():
         g = genres.setdefault(piece, dict(maillage=FK.PIECES + piece, collision=piece not in FK.SANS_COLLISION, ombre=piece in FK.OMBRE, poses=[]))
@@ -177,6 +182,11 @@ def main():
     if not ESSAI:
         C["verifier_ecriture"]()
     assert u.get_editor_subsystem(u.LevelEditorSubsystem).load_level(C["CARTE"])
+    if os.environ.get("HALLES_PIECES") == "1":
+        facades()
+        assert u.EditorAssetLibrary.save_directory(C["DOSSIER"], True, True), "façades non enregistrées"
+        noter("FACADES POSEES")
+        return
     acteurs = u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()
     for (nom, m), n in sorted(instances_a_oter(acteurs).items()):
         noter(f"ôté {nom} | {m} : {n}")

@@ -143,7 +143,17 @@ def vues(plan):
                ("91_halles_avenue",) + vise(sol(-132.0, 8.0, 1.7), sol(-158.0, 130.0, 8.0)),
                ("92_halles_ruelle",) + vise(sol(-190.0, 34.0, 1.7), sol(-280.0, 48.0, 8.0)),
                ("93_halles_ensemble",) + vise(sol(-390.0, -130.0, 120.0), sol(-190.0, 50.0, 0.0)),
-               ("94_halles_carrefour",) + vise(sol(-226.0, -66.0, 1.7), sol(-206.0, 20.0, 8.0))]
+               ("94_halles_carrefour",) + vise(sol(-226.0, -66.0, 1.7), sol(-206.0, 20.0, 8.0)),
+               ("95_halles_dessus",) + vise(sol(-171.0, 39.0, 330.0), sol(-170.0, 40.0, 0.0)),
+               ("96_halles_marche_pignon",) + vise(sol(-189.0, 117.0, 1.7), sol(-183.8, 71.5, 5.0)),
+               ("97_halles_marche_cote",) + vise(sol(-147.0, 58.0, 2.2), sol(-184.0, 72.0, 4.0)),
+               ("98_halles_place_nord",) + vise(sol(-196.0, 122.0, 1.7), sol(-182.0, 66.0, 5.0)),
+               ("99_halles_nord_air",) + vise(sol(20.0, 330.0, 130.0), sol(-200.0, 80.0, 0.0)),
+               ("80_damier_air",) + vise(sol(-370.0, 120.0, 45.0), sol(-430.0, 175.0, 5.0)),
+               ("81_dalle_air",) + vise(sol(-20.0, 0.0, 90.0), sol(250.0, 80.0, 20.0)),
+               ("82_marche_dedans",) + vise(sol(-178.7, 48.0, 1.7), sol(-188.6, 80.7, 2.5)),
+               ("84_boutiques",) + vise(sol(-137.1, -7.7, 1.7), sol(-143.5, -20.4, 3.2)),
+               ("83_cour",) + vise(sol(-255.0, 1.0, 2.4), sol(-244.45263157894738, 12.031578947368422, 1.2))]
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}
     for r in csv.DictReader(open(os.path.join(P.DATA, "Lieux_VilleNeuve.csv"), encoding="utf-8")):

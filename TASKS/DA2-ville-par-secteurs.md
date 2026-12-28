@@ -88,8 +88,27 @@ instancié (kit), une seule matière ; générateur au hasard mais reproductible
   Halles sur les chemins (un seul non relié, au coin `ILE_OUEST` 72 ; 6), 3 départs reliés ; relevé : 0 trou, 20 défauts, **aucun à
   moins de 30 m des Halles** (ailleurs en ville, le relevé finit ROUGE). Photos en jeu regardées :
   `Saved/Claude/TM3/photos_jeu/9x_halles_*.png`.
-- **Pas fait** : vitrines sans intérieur ni étals (les anciens étals flottaient, ôtés) ; cours nues ; arrières sur cour sans
-  fenêtres ; relief ; arbres ; image de la carte (touche M) pas redessinée ; aucun essai à deux joueurs, aucune mesure d'images par
-  seconde.
+- **Pas fait** : vitrines sans intérieur (on voit un mur derrière le verre) ; relief ; arbres et buissons d'un seul modèle ou
+  deux ; image de la carte (touche M) pas redessinée ; aucun essai à deux joueurs, aucune mesure d'images par seconde.
 - **Verrous** : les fichiers de `Content/VilleNeuve` sont verrouillés (`git lfs lock`) à notre nom pour la durée de la refonte des six
   secteurs ; les libérer (`git lfs unlock`) après la fusion dans `main`.
+
+## Incohérences corrigées (28/12, nuit) — « un gros bloc vert, un bâtiment posé au milieu »
+
+Demande : corriger et chercher d'autres incohérences, se critiquer. Trouvées en photo, puis corrigées :
+
+1. **Le bloc vert** (marché provisoire sans porte ni fenêtre) → vraie halle ouverte sur quatre côtés (`VN_Marche` : fonte, zinc,
+   charpente, étals, horloges, « LES HALLES »), distributeurs adossés à deux murets.
+2. **Place et cours nues** → 8 600 m² de jardins bordés à allées inégales, arbres, buissons (`SM_NAT_Buisson_*`), massifs, bancs.
+3. **Mur gris géant au bout du lac** (bord de carte) → barrage (`VN_Barrage_Amont`).
+4. **Arrières et murs sur la place sans fenêtres** → fenêtres partout où aucun voisin ne cache le mur (`moderne.expose`).
+5. **Boutiques sans nom** → 256 enseignes de métiers, aucune marque (`VN_Enseignes`) ; auvents baissés sous l'enseigne.
+6. **Façades presque noires à l'ombre** → teintes sombres éclaircies (saturation inchangée).
+
+- Fabrication : `blender/marche.py` (pièces), `poser_marche.py` (pose, relançable) ; façades seules : `HALLES_PIECES=1` sur
+  `poser_halles.py`. Les 109 immeubles sont les mêmes (emprises comparées ; `maquette.py` doit lire les CSV d'avant `ce7842531`).
+- **Contrôles** : essais Python verts ; casse 7/7 ; chemins de la police recalculés, 3 départs reliés ; 474 points (rues et
+  marché) tous sur les chemins, 3 coupés du reste (`ILE_OUEST` 72 ; 6, déjà là, et deux recoins du marché : -180 ; 52 et -188 ; 91).
+  Photos regardées (`photos_jeu.py 82,83,84,9`).
+- **Vu et laissé** : un immeuble blanc moderne seul parmi les anciens du quartier ouest (vers -430 ; 175, secteur suivant) ; voitures
+  violette et turquoise trop vives (avec les voitures) ; intérieurs des boutiques.

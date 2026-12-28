@@ -2021,7 +2021,8 @@ def secteur_moderne(bat, plan, gardes, rng):
                 bat.plan_horizontal(pts, z, tex, couleur, haut=haut)
                 return
 
-    for parcelle, v in M.ilot(gardes, rng):
+    liste = M.ilot(gardes, rng)
+    for parcelle, v in liste:
         emprise = parcelle["poly"]
         DERNIER["moderne_emprises"].append([[round(x, 2), round(y, 2)] for x, y in emprise])
         z_min, z_max = _hauteur_sol(plan, emprise)
@@ -2038,7 +2039,7 @@ def secteur_moderne(bat, plan, gardes, rng):
             if e0 == 0:
                 dalle(noyau, z_sol + M.RDC - 0.05, "T_Pignon", _lin("#3A3C40"), haut=False)
             dalle(poly, z1, "T_Toit_Membrane", blanc)
-        inst, vitres = M.pieces(v, z_sol, rng)
+        inst, vitres = M.pieces(v, z_sol, rng, [q["poly"] for q, _ in liste if q is not parcelle])
         DERNIER["moderne"] += inst
         for x, y, z, nx, ny, la, ha in vitres:
             DERNIER["vitres"].append((x, y, z, nx, ny, la, ha, "VITRE_VITRINE"))

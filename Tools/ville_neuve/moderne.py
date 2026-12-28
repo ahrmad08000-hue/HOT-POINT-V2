@@ -19,10 +19,10 @@ CHANFREIN_M = 4.0
 
 # style : (murs, accents) ; charte DA3 : murs peu saturés, ni bleu police, ni orange détenu, ni or du butin
 TEINTES = {
-    "VERRE": (("#55595E", "#B9B7B1"), ("#59636B", "#B9B7B1"), ("#748892", "#55595E"), ("#55615D", "#B9B7B1")),
+    "VERRE": (("#747A80", "#C6C3BC"), ("#77848D", "#C6C3BC"), ("#748892", "#55595E"), ("#728079", "#C6C3BC")),
     "BETON": (("#9A9C9B", "#55595E"), ("#B9B7B1", "#3E5A48"), ("#D9BE8C", "#55595E"), ("#8F8A82", "#B9B7B1")),
-    "BRIQUE": (("#775A52", "#B9B7B1"), ("#86695D", "#C9BBA0"), ("#5F4A46", "#B9B7B1"), ("#948174", "#55595E")),
-    "METAL": (("#55595E", "#B9B7B1"), ("#737A80", "#3A3C40"), ("#626D69", "#B9B7B1"), ("#8A8378", "#55595E")),
+    "BRIQUE": (("#98746A", "#C6C3BC"), ("#A68374", "#D6CAB0"), ("#836861", "#C6C3BC"), ("#948174", "#55595E")),
+    "METAL": (("#7A8086", "#C6C3BC"), ("#8D949A", "#4A4D52"), ("#7E8B86", "#C6C3BC"), ("#8A8378", "#55595E")),
 }
 POIDS = {"VERRE": 2, "BETON": 3, "BRIQUE": 3, "METAL": 2}
 AUVENTS = ("#62393C", "#46584D", "#363D4C", "#55595E", "#77706A")
@@ -219,7 +219,26 @@ def _face(poly, i):
     return depart, ex, _dist(a, b), math.degrees(math.atan2(ex[1], ex[0])), (nx, ny)
 
 
-def pieces(v, z_sol, rng):
+def dedans(p, poly):
+    x, y, c = p[0], p[1], False
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if (a[1] > y) != (b[1] > y) and x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            c = not c
+    return c
+
+
+def expose(poly, i, voisins):
+    """Ce côté ne touche aucun autre immeuble : le mur se voit d'en bas, il lui faut des fenêtres."""
+    a, b = poly[i], poly[(i + 1) % len(poly)]
+    nx, ny = normale(poly, i)
+    for t in (0.2, 0.5, 0.8):
+        p = (a[0] + (b[0] - a[0]) * t + nx * 1.2, a[1] + (b[1] - a[1]) * t + ny * 1.2)
+        if any(dedans(p, list(q)) for q in voisins):
+            return False
+    return True
+
+
+def pieces(v, z_sol, rng, voisins=()):
     """(instances, vitres) d'un immeuble. instance : (pièce, (x, y, z) cm, lacet, (ex, ey, ez), mur, accent, salissure) ;
     vitre : (x, y, z, nx, ny, largeur, hauteur) en mètres (vitrines cassables)."""
     sortie, vitres = [], []
@@ -241,6 +260,8 @@ def pieces(v, z_sol, rng):
             if L < 0.3:
                 continue
             genre = aretes[i]
+            if genre == "cote" and voisins and expose(poly, i, voisins):
+                genre = "cour"
             n = max(1, int(round(L / TRAVEE)))
             pas = L / n
             ex = pas / TRAVEE
@@ -259,7 +280,11 @@ def pieces(v, z_sol, rng):
                             vitres.append((x + ux * pas / 2 + nx * 0.02, y + uy * pas / 2 + ny * 0.02, z_sol + (h0 + h1) / 2,
                                            nx, ny, g1 - g0, h1 - h0))
                             if rng.random() < 0.45:
-                                poser("M_Auvent", x, y, z_sol + 3.55, lacet, ex, acc=auvent)
+                                poser("M_Auvent", x, y, z_sol + 3.05, lacet, ex, acc=auvent)      # sous l'enseigne
+                    elif genre == "cour" and ouvert and k % 4 != 1:       # une porte toutes les quatre travées, des fenêtres entre
+                        poser(f"M_{nom}", x, y, z_sol, lacet, ex, ez=RDC / ETAGE)
+                    elif genre == "cote":                                 # mur mitoyen : aveugle
+                        poser("M_Mur", x, y, z_sol, lacet, ex, ez=RDC / ETAGE)
                     else:
                         poser("M_RDC_Mur", x, y, z_sol, lacet, ex)
                 for e in range(e0, e1):

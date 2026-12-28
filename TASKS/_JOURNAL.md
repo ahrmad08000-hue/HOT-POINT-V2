@@ -13,7 +13,7 @@
 
 - **Économie** : une dizaine de vraies parties avec son profil neuf (remis à zéro à sa demande le 27/12), puis `python -I -B Tools/economie/simuler.py --mesure` pour régler les gains.
 - **DA3** : dire s'il veut vraiment effacer l'atelier `HorsProjet/AtelierVille` (masqué, gardé par défaut).
-- **DA2** : dire si les nouveaux immeubles des Halles lui plaisent (tours de 9 à 15 étages : il peut revenir à 6 étages au plus).
+- **DA2** : dire si les nouveaux immeubles des Halles lui plaisent (tours de 9 à 15 étages : il peut revenir à 6 étages au plus), le nouveau marché et les enseignes.
 - **Poursuite et vol de voiture** (27/12) : deux notes sur 20 après essai.
 - **Notes sur 20** : boulevard, banque, herbe, lumière, menus, Porte 1.
 - **Modèles 3D** : batte, matraque, machette, hache, poing américain, taser, spray, bâton électrique ; bruit du taser.
@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **28/12, 21 h (Claude) — [DA2](DA2-ville-par-secteurs.md)** : secteur 1, incohérences corrigées (vraie halle à la place du bloc vert, jardins, barrage au bout du lac, fenêtres, enseignes). Reste : intérieurs des boutiques, relief ; puis secteur 2.
 - **28/12, 18 h 30 (Claude) — [DA3 · Charte Fortnite × ROB RUN](DA3-charte-fortnite-robrun.md)** : à la demande du créateur, remplace la direction GTA du 27/12 ; City Sample écarté, `DA2` (six secteurs) gardé. **Validée le 28/12.** Premier travail : ses voitures Fab (taille et couleurs), **ajoutées au projet le 28/12** ; atelier en double masqué. Images d'essai : lancement à 20 h 31.
 - **28/12, soir (Claude) — [DA2 · La ville par secteurs](DA2-ville-par-secteurs.md)** : palette **B** choisie ; 83 % des immeubles sont du même modèle. Six quartiers, les Halles d'abord, immeubles City Sample (gratuits). Version 2 retenue (le créateur a demandé de faire la carte) ; **les Halles posées dans le jeu** : 109 immeubles tous différents (`moderne.py`, `kit_moderne.py`). **Ne pas lancer `tout_construire.ps1`** (il effacerait les retouches de la carte) : un secteur se remplace seul (fiche).
 - **28/12, 18 h (Claude) — TRI DES SESSIONS ET DA1 LOT 1.** Huit sessions finies supprimées à la demande du créateur, celle des civils archivée (reprise au lot 6 de `DA1`, fiche `TP2`) ; aucune à relancer. **Lot 1 : les trois versions A, B, C existent déjà** (Codex, `Saved/Claude/TC4/carrefour`, planches `Saved/Claude/DA1/carrefour`), rien refait. **Attend le choix du créateur** ; aucune généralisation avant.
