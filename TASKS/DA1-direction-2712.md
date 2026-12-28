@@ -72,6 +72,8 @@ Chaque lot : photos avant et après aux mêmes vues, critique par un agent neuf,
 - [ ] **Lot 8. Images promotionnelles.** Écrans de chargement et affiche, contours et grain, faits d'après de vraies photos du jeu. Compter les crédits ElevenLabs avant chaque série, aucun dépassement.
 - [ ] **Lot 9. Contrôle final.** Tour complet jour et nuit, partie jouée, vitesse, critique neuve : viser 15/20 (TG7 a reçu 10,5 avant sa deuxième passe).
 
+**Lot 1, état au 28/12, 18 h** : les trois versions sont photographiées (travail de `TC4`, Codex : `Tools/graphismes/tc4_carrefour.py`, commande `HotPoint.TC4.Palette 0|A|B|C`, images `Saved/Claude/TC4/carrefour`). Planches comparatives : `Saved/Claude/DA1/carrefour/1_boulevard.jpg` et `2_rue.jpg`. Seules les couleurs changent, pas les formes (lot 2). Conseil donné au créateur : **B**. Attend sa note.
+
 ## 5. Risques
 
 - **Perdre du travail** : garder chaque ancienne palette dans un fichier (retour en une commande) ; un commit par lot.
