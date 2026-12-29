@@ -146,6 +146,10 @@ private:
 	double ProchainSol = 0.0;
 	FVector DernierSolXY = FVector::ZeroVector;
 	float TourRoues = 0.f;
+	float EmpattementCm = 0.f;
+	float BraquageDeg = 0.f;
+	float DernierCap = 0.f;
+	bool bCapConnu = false;
 	double PeriodeSol = 0.2;
 	float FrequenceReseau = 10.f;
 	bool bReseauDifferent = false;

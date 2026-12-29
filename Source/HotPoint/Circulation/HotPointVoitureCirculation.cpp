@@ -178,7 +178,8 @@ void AHotPointVoitureCirculation::AppliquerApparence()
 	}
 	if (Roue)
 	{
-		const float DemiEmpattement = M.EmpattementM * 50.f, DemiVoie = M.VoieM * 50.f;
+		EmpattementCm = M.EmpattementM * 100.f;
+		const float DemiEmpattement = EmpattementCm * .5f, DemiVoie = M.VoieM * 50.f;
 		for (int32 K = 0; K < 4; ++K)
 		{
 			UStaticMeshComponent* R = NewObject<UStaticMeshComponent>(this);
@@ -556,12 +557,21 @@ void AHotPointVoitureCirculation::MettreAJourVisuel(float DeltaSeconds)
 	if (Roues.Num() > 0 && RayonRoue > 1.f)
 	{
 		const float Vitesse = Etat.Mode == 0 ? Etat.V : FVector::DotProduct(Etat.Vitesse, GetActorForwardVector());
+		// Courbure du trajet rendu, sans nouvel état réseau. Ignorer les corrections brusques.
+		const float Cap = GetActorRotation().Yaw;
+		const float Virage = FMath::FindDeltaAngleDegrees(DernierCap, Cap);
+		DernierCap = Cap;
+		const bool bRoule = Etat.Mode == 0 && !bPhysiqueLocale && Vitesse > 60.f && DeltaSeconds > 0.f;
+		const float Angle = bCapConnu && bRoule && FMath::Abs(Virage) < 25.f
+			? FMath::RadiansToDegrees(FMath::Atan2(EmpattementCm * FMath::DegreesToRadians(Virage), Vitesse * DeltaSeconds)) : 0.f;
+		bCapConnu = bRoule;
+		BraquageDeg = FMath::FInterpTo(BraquageDeg, FMath::Clamp(Angle, -34.f, 34.f), DeltaSeconds, 9.f);
 		TourRoues = FMath::Fmod(TourRoues + FMath::RadiansToDegrees(Vitesse * DeltaSeconds / RayonRoue), 360.f);
 		for (int32 K = 0; K < Roues.Num(); ++K)
 		{
 			if (Roues[K])
 			{
-				Roues[K]->SetRelativeRotation(FRotator((K % 2 == 0) ? -TourRoues : TourRoues, (K % 2 == 0) ? 0.f : 180.f, 0.f));
+				Roues[K]->SetRelativeRotation(FRotator((K % 2 == 0) ? -TourRoues : TourRoues, ((K % 2 == 0) ? 0.f : 180.f) + (K < 2 ? BraquageDeg : 0.f), 0.f));
 			}
 		}
 	}

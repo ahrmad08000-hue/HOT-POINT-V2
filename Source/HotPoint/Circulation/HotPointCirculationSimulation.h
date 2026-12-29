@@ -96,6 +96,7 @@ struct FHotPointCircObstacle
 	bool bVoitureJoueur = false;
 	/** Index d'un agent (voiture de la circulation en physique) ; INDEX_NONE sinon */
 	int32 Agent = INDEX_NONE;
+	bool bPieton = false;
 };
 
 /** Les réglages de conduite (CirculationReglages.csv), en cm et s */

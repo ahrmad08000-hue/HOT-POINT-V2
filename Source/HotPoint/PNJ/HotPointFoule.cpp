@@ -1,6 +1,7 @@
 // La foule des civils : voir HotPointFoule.h
 
 #include "PNJ/HotPointFoule.h"
+#include "Ambiance/HotPointAmbianceDonnees.h"
 #include "Player/HotPointActeur.h"
 #include "PNJ/HotPointCivilIA.h"
 #include "PNJ/HotPointPnjTables.h"
@@ -260,6 +261,20 @@ void UHotPointFoule::Charger()
 	if (FFileHelper::LoadFileToString(Texte, *(FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Graphe_VilleNeuve.json"))) && Texte.Contains(FString::Printf(TEXT("\"%s\""), *Carte)))
 	{
 		Voies = LireTrottoirs(Texte);
+		Quartiers = MakeShared<HotPointAmbiance::FCarte>();
+		FString Erreur;
+		if (!HotPointAmbiance::LireQuartiers(FPaths::ProjectDir() / TEXT("Data/VilleNeuve"), *Quartiers, Erreur))
+		{
+			UE_LOG(LogHotPoint, Warning, TEXT("Foule : %s, répartition générale"), *Erreur);
+			Quartiers.Reset();
+		}
+		for (const auto& Entree : HotPointPnjTables::Civils())
+		{
+			TArray<FString> Noms;
+			Entree.Value.quartiers.ParseIntoArray(Noms, TEXT("|"), true);
+			auto& Secteurs = SecteursParType.FindOrAdd(Entree.Key);
+			for (const FString& Nom : Noms) { Secteurs.Add(FName(*Nom.TrimStartAndEnd())); }
+		}
 	}
 
 	// bancs, abribus, terrasses (Mobilier_VilleNeuve.csv : Name,type,x_m,y_m,z_m,lacet_deg ; +x du modèle vers la route : mobilier.py)
@@ -517,27 +532,50 @@ bool UHotPointFoule::PointApparition(const FVector& Joueur, float MinCm, float M
 	return false;
 }
 
-bool UHotPointFoule::ChoisirType(EHotPointRoleCivil Role, FName& Type)
+bool UHotPointFoule::ChoisirType(const FVector& Ou, FName& Type)
 {
-	if (Role == EHotPointRoleCivil::Commerce)
+	// Une seule passe par apparition. Priorité aux silhouettes absentes dans les 14 m.
+	TSet<FName> Voisins;
+	for (const auto& Ref : Liste)
 	{
-		Type = TEXT("CIVIL_14");
-		return true;
-	}
-	float Total = 0.f;
-	for (const TPair<FName, FHotPointLigneCivilPnj>& P : HotPointPnjTables::Civils())
-	{
-		Total += HotPointPnjTables::ARole(P.Value, TEXT("PASSANT")) ? FMath::Max(0.f, P.Value.poids_foule) : 0.f;
-	}
-	float R = Tirage.FRandRange(0.f, Total);
-	for (const TPair<FName, FHotPointLigneCivilPnj>& P : HotPointPnjTables::Civils())
-	{
-		const float Poids = HotPointPnjTables::ARole(P.Value, TEXT("PASSANT")) ? FMath::Max(0.f, P.Value.poids_foule) : 0.f;
-		if (Poids > 0.f && (R -= Poids) <= 0.f)
+		const AHotPointCivil* C = Ref.Get();
+		if (C && FVector::DistSquared(C->GetActorLocation(), Ou) < FMath::Square(1400.0))
 		{
-			Type = P.Key;
-			return true;
+			Voisins.Add(C->GetTypeCivil());
 		}
+	}
+	TMap<FName, float> Zones;
+	if (Quartiers) { HotPointAmbiance::PoidsZones(*Quartiers, FVector2D(Ou), 1500.f, Zones); }
+	struct FCandidat { FName Nom; float Cumul; };
+	TArray<FCandidat, TInlineAllocator<24>> Choix;
+	float Total = 0.f;
+	bool bSansDouble = false;
+	for (const auto& P : HotPointPnjTables::Civils())
+	{
+		if (P.Value.poids_foule <= 0.f || !HotPointPnjTables::ARole(P.Value, TEXT("PASSANT"))) { continue; }
+		if (Voisins.Contains(P.Key))
+		{
+			if (bSansDouble) { continue; }
+		}
+		else if (!bSansDouble)
+		{
+			bSansDouble = true;
+			Choix.Reset();
+			Total = 0.f;
+		}
+		float Affinite = 0.f;
+		if (const auto* Secteurs = SecteursParType.Find(P.Key))
+		{
+			for (FName Zone : *Secteurs) { Affinite = FMath::Max(Affinite, Zones.FindRef(Zone)); }
+		}
+		// Les autres habitants peuvent aussi traverser le quartier.
+		Total += P.Value.poids_foule * (1.f + 1.5f * Affinite);
+		Choix.Add(FCandidat{P.Key, Total});
+	}
+	const float R = Tirage.FRandRange(0.f, Total);
+	for (const auto& C : Choix)
+	{
+		if (R <= C.Cumul) { Type = C.Nom; return true; }
 	}
 	return false;
 }
@@ -545,7 +583,7 @@ bool UHotPointFoule::ChoisirType(EHotPointRoleCivil Role, FName& Type)
 AHotPointCivil* UHotPointFoule::FaireDescendre(const FVector& Ou, float LacetDeg)
 {
 	FName Type;
-	return ChoisirType(EHotPointRoleCivil::Passant, Type) ? FaireApparaitre(Type, EHotPointRoleCivil::Passant, Ou, LacetDeg) : nullptr;
+	return ChoisirType(Ou, Type) ? FaireApparaitre(Type, EHotPointRoleCivil::Passant, Ou, LacetDeg) : nullptr;
 }
 
 AHotPointCivil* UHotPointFoule::FaireApparaitre(FName Type, EHotPointRoleCivil Role, const FVector& Ou, float LacetDeg, FName Lieu)
@@ -715,7 +753,7 @@ void UHotPointFoule::Peupler(float DeltaS)
 		float Lacet = 0.f;
 		const float Min = (bDebut ? F.apparition_hors_vue_min_m : F.apparition_min_m) * 100.f;
 		FName Type;
-		if (!PointApparition(Choisi->GetActorLocation(), Min, F.rayon_joueur_m * 100.f, Ou, Lacet) || !ChoisirType(EHotPointRoleCivil::Passant, Type))
+		if (!PointApparition(Choisi->GetActorLocation(), Min, F.rayon_joueur_m * 100.f, Ou, Lacet) || !ChoisirType(Ou, Type))
 		{
 			SansPlace.Add(Choisi);
 			continue;
@@ -728,7 +766,7 @@ void UHotPointFoule::Peupler(float DeltaS)
 			continue;
 		}
 		const float Tire = Tirage.FRand();
-		if (Tire < F.part_groupe && NombrePassants() < Plafond() && ChoisirType(EHotPointRoleCivil::Passant, Type))
+		if (Tire < F.part_groupe && NombrePassants() < Plafond() && ChoisirType(Ou, Type))
 		{
 			// deux connaissances qui discutent, face à face
 			const FVector Droite = FRotator(0.f, Lacet + 90.f, 0.f).Vector();
@@ -744,7 +782,7 @@ void UHotPointFoule::Peupler(float DeltaS)
 		else if (Tire < F.part_groupe + F.part_activite)
 		{
 			static const FName Activites[] = { TEXT("TELEPHONE"), TEXT("PAUSE"), TEXT("FLANER"), TEXT("ATTENTE") };
-			IA->CommencerActivite(Activites[Tirage.RandRange(0, 3)], Tirage.FRandRange(F.activite_min_s, F.activite_max_s));
+			IA->CommencerActivite(Activites[Tirage.RandRange(A->PeutAppeler() ? 0 : 1, 3)], Tirage.FRandRange(F.activite_min_s, F.activite_max_s));
 		}
 	}
 }
@@ -828,7 +866,7 @@ void UHotPointFoule::Clients()
 			continue;
 		}
 		FName Type;
-		if (!ChoisirType(EHotPointRoleCivil::Passant, Type))
+		if (!ChoisirType(Ou, Type))
 		{
 			continue;
 		}

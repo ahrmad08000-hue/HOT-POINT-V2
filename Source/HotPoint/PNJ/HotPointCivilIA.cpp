@@ -960,13 +960,15 @@ void AHotPointCivilIA::Tick(float DeltaTime)
 			FVector Vitrine;
 			const bool bVitrine = Foule && Foule->CommerceProche(C->GetActorLocation(), F.vitrine_rayon_m * 100.f, Vitrine);
 			const FName Choix[] = { TEXT("TELEPHONE"), TEXT("PAUSE"), TEXT("FLANER"), TEXT("LACETS"), TEXT("ATTENTE"), TEXT("PHOTO"), TEXT("VITRINE") };
-			const float Poids[] = { F.poids_telephone, F.poids_pause, F.poids_flaner, F.poids_lacets, F.poids_attente,
-				bTouriste ? F.poids_photo_touriste : F.poids_photo, bVitrine ? F.poids_vitrine : 0.f };
+			const bool bTelephone = C->PeutAppeler();
+			const bool bPhoto = bTelephone || Ligne.objets_portes.Contains(TEXT("appareil_photo"));
+			const float Poids[] = { bTelephone ? F.poids_telephone : 0.f, F.poids_pause, F.poids_flaner, F.poids_lacets, F.poids_attente,
+				bPhoto ? (bTouriste ? F.poids_photo_touriste : F.poids_photo) : 0.f, bVitrine ? F.poids_vitrine : 0.f };
 			float Total = 0.f;
 			for (const float P : Poids) { Total += FMath::Max(0.f, P); }
 			float R = Tirage.FRandRange(0.f, Total);
 			int32 Indice = 0;
-			for (; Indice < static_cast<int32>(UE_ARRAY_COUNT(Choix)) - 1 && (R -= FMath::Max(0.f, Poids[Indice])) > 0.f; ++Indice) {}
+			for (; Indice < static_cast<int32>(UE_ARRAY_COUNT(Choix)) - 1 && (Poids[Indice] <= 0.f || (R -= Poids[Indice]) > 0.f); ++Indice) {}
 			if (Choix[Indice] == TEXT("VITRINE"))
 			{
 				const FVector Vers = (Vitrine - C->GetActorLocation()).GetSafeNormal2D();
@@ -1213,7 +1215,7 @@ void AHotPointCivilIA::VerifierVoitures()
 		const FVector V = Voiture->GetVelocity();
 		const float Vitesse = V.Size2D();
 		const FVector Rel = C->GetActorLocation() - Voiture->GetActorLocation();
-		if (Vitesse < F.voiture_vitesse_cms || Rel.Size2D() > F.voiture_ecart_m * 100.f)
+		if (FMath::Abs(Rel.Z) > 250.f || Vitesse < F.voiture_vitesse_cms || Rel.Size2D() > F.voiture_ecart_m * 100.f)
 		{
 			continue;
 		}

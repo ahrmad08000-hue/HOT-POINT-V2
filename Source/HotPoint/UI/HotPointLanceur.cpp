@@ -316,8 +316,8 @@ namespace HotPointLanceurEcran
 					const float H = Case.GetSize().Y;
 					const float Lg = Case.GetSize().X;
 					const FLinearColor Lettre = bTenu ? Accent : Blanc;
-					const FLinearColor Fond = FMath::Lerp(FLinearColor(.002f,.008f,.016f,.47f), FLinearColor(.006f,.065f,.083f,.90f), A);
-					Boite(Sortie,Geo,Couche+4,X0,Y0,Lg,H,Fond,6.f*S);
+					const FLinearColor FondEntree = FMath::Lerp(FLinearColor(.002f,.008f,.016f,.47f), FLinearColor(.006f,.065f,.083f,.90f), A);
+					Boite(Sortie,Geo,Couche+4,X0,Y0,Lg,H,FondEntree,6.f*S);
 					Boite(Sortie,Geo,Couche+4,X0,Y0+S*9.f,(2.f+4.f*A)*S,H-18.f*S,Lettre.CopyWithNewOpacity(bTenu?1.f:.25f),3.f*S);
 					Texte(Sortie,Geo,Couche+5,FString::Printf(TEXT("0%d"),I+1),20.f*S,TEXT("Bold"),Lettre,X0+26.f*S,Y0+31.f*S,false);
 					const float XTexte = X0+(76.f+9.f*A)*S;

@@ -7,6 +7,8 @@
 #include "Weapons/HotPointViseur.h"
 #include "Data/HotPointTablesJeu.h"
 #include "Player/HotPointPersonnage.h"
+#include "Prison/HotPointBlessure.h"
+#include "GameFramework/PlayerState.h"
 #include "HotPoint.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Animation/BlendSpace.h"
@@ -429,7 +431,12 @@ void UHotPointArmesVisuel::MettreAJourEmplacements()
 	{
 		return;
 	}
-	const FName EnMain = A->GetArmeAffichee();
+	// Les clients ont l’état du bot et le geste répliqué, mais pas son contrôleur IA.
+	// Laisser les mains libres durant le secours sans modifier son inventaire ni sa sélection.
+	const AHotPointPersonnage* Agent = Cast<AHotPointPersonnage>(GetOwner());
+	const bool bSecours = Agent && Agent->GetBlessure() && Agent->GetBlessure()->GetGesteMains() == EHotPointGesteMains::Relever
+		&& Agent->GetPlayerState() && Agent->GetPlayerState()->IsABot();
+	const FName EnMain = bSecours ? NAME_None : A->GetArmeAffichee();
 	for (int32 I = 0; I < 2; ++I)
 	{
 		const FName Nom = A->GetEmplacement(I);

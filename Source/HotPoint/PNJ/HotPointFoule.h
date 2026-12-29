@@ -25,6 +25,7 @@
 #include "PNJ/HotPointCivil.h"
 #include "HotPointFoule.generated.h"
 
+namespace HotPointAmbiance { struct FCarte; }
 struct FHotPointCrime;
 struct FStreamableHandle;
 
@@ -161,7 +162,9 @@ private:
 	void Clients();
 	void Serveurs();
 	void SurCrime(const FHotPointCrime& Crime);
-	bool ChoisirType(EHotPointRoleCivil Role, FName& Type);
+	TSharedPtr<HotPointAmbiance::FCarte> Quartiers;
+	TMap<FName, TArray<FName>> SecteursParType;
+	bool ChoisirType(const FVector& Ou, FName& Type);
 	bool PointApparition(const FVector& Joueur, float MinCm, float MaxCm, FVector& Sortie, float& LacetDeg);
 	FVector AuSol(const FVector& Point) const;
 	double Heure() const;

@@ -279,9 +279,9 @@ namespace HotPointAmbiance
 		return FFileHelper::LoadFileToString(Sortie, *Chemin);
 	}
 
-	bool LireCarte(const FString& Dossier, FCarte& Carte, FString& Erreur)
+	bool LireQuartiers(const FString& Dossier, FCarte& Carte, FString& Erreur)
 	{
-		Carte = FCarte();
+		Carte.Quartiers.Reset();
 		FString T;
 		if (!Lire(Dossier / TEXT("Quartiers.csv"), T))
 		{
@@ -300,6 +300,14 @@ namespace HotPointAmbiance
 				Carte.Quartiers.Add(MoveTemp(Q));
 			}
 		}
+		return true;
+	}
+
+	bool LireCarte(const FString& Dossier, FCarte& Carte, FString& Erreur)
+	{
+		Carte = FCarte();
+		if (!LireQuartiers(Dossier, Carte, Erreur)) { return false; }
+		FString T;
 		if (Lire(Dossier / TEXT("Relief.csv"), T))
 		{
 			for (const TMap<FString, FString>& L : LireCsv(T))

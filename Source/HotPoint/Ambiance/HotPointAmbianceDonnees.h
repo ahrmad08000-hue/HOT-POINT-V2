@@ -175,6 +175,8 @@ namespace HotPointAmbiance
 	FReglages LireReglages(const FString& Texte);
 	/** Data/Ambiances_Sons.csv : nom -> (dossier, sonie) */
 	void LireSons(const FString& Texte, TMap<FName, FString>& Dossiers, TMap<FName, float>& Sonies);
+	/** Seulement les limites des quartiers, y compris sur serveur sans audio. */
+	bool LireQuartiers(const FString& Dossier, FCarte& Carte, FString& Erreur);
 	/** Lit Data/VilleNeuve (Quartiers, Relief, Fleuve, Graphe, Batiments, Reperes, Marine) ; false si les quartiers manquent */
 	bool LireCarte(const FString& DossierVilleNeuve, FCarte& Carte, FString& Erreur);
 

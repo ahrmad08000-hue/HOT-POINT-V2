@@ -702,7 +702,7 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 		}
 		const FVector Rel = O.Lieu - Ici;
 		const float Dist2D = FVector(Rel.X, Rel.Y, 0.f).Size();
-		if (Dist2D > Regard + 2000.f || FMath::Abs(Rel.Z) > 500.f)
+		if (Dist2D > Regard + 2000.f || FMath::Abs(Rel.Z) > (O.bPieton ? 250.f : 500.f))
 		{
 			continue;
 		}
@@ -790,11 +790,20 @@ void FHotPointCirculationSimulation::ConduireUn(int32 Index, float Dt, double Te
 		const float Sn = FMath::Sqrt(FMath::Max(0.f, 1.f - C * C));
 		const float EtendueLong = C * O.DemiLongueur + Sn * O.DemiLargeur;
 		const float EtendueLat = Sn * O.DemiLongueur + C * O.DemiLargeur;
-		if (FMath::Abs(MeilleurLat - G.Decalage) > G.DemiLargeur + EtendueLat + 40.f)
-		{
-			continue;
-		}
 		const float EcartO = Long - G.DemiLongueur - EtendueLong;
+		const float Largeur = G.DemiLargeur + EtendueLat + 40.f;
+		const float Lateral = MeilleurLat - G.Decalage;
+		if (FMath::Abs(Lateral) > Largeur)
+		{
+			// Anticiper un piéton qui va traverser devant le capot. Ne pas s’arrêter
+			// pour un passant longeant le trottoir, déjà sorti ou sur un pont.
+			if (!O.bPieton || EcartO <= 0.f || G.V < 100.f) { continue; }
+			const float Transversal = FVector::DotProduct(O.Vitesse, FVector(-Tangente.Y, Tangente.X, 0.0));
+			const float Fermeture = G.V - FVector::DotProduct(O.Vitesse, Tangente);
+			if (Fermeture <= 0.f || Lateral * Transversal >= 0.f || FMath::Abs(Transversal) < 35.f) { continue; }
+			const float Delai = EcartO / Fermeture;
+			if (Delai > 1.8f || FMath::Abs(Lateral + Transversal * Delai) > Largeur) { continue; }
+		}
 		const float VO = FVector::DotProduct(O.Vitesse, Tangente);
 		// une voiture de la circulation (hors de sa voie, ou dans un carrefour) est une voiture : on la suit, on ne la contourne pas
 		const bool bAgent = O.Agent != INDEX_NONE;

@@ -243,6 +243,9 @@ private:
 	FVector BruitLieu = FVector::ZeroVector;
 	double BruitJusqua = 0.0;
 	bool bCherche = false;
+	// Début de l'inspection sur place. Réinitialisé à chaque nouvelle piste.
+	double InspectionDepuis = -1.0;
+	float CapInspection = 0.f;
 	TWeakObjectPtr<class AHotPointCivil> Victime;
 	float SecoursS = 0.f;
 	float ChercheVictimeS = 0.f;

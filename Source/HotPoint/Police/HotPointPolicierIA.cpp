@@ -85,7 +85,7 @@ void AHotPointPolicierIA::OnPossess(APawn* Pion)
 	// 08.15 : changer de corps (monter, descendre) a effacé son regard ; il ne revenait qu'au prochain changement d'état
 	if (Cible.IsValid() && (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu))
 	{
-		SetFocus(Cible.Get(), EAIFocusPriority::Gameplay);
+		SetFocalPoint(DernierLieu, EAIFocusPriority::Gameplay);
 	}
 }
 
@@ -119,8 +119,25 @@ void AHotPointPolicierIA::AppliquerForce()
 	bVitesseAppliquee = false; // la marche est reprise à l'image suivante
 }
 
+namespace
+{
+	// Le geste de relevage existe déjà sur le personnage et se réplique avec la blessure.
+	void GesteSecoursPolice(APawn* Pion, bool bCommencer)
+	{
+		AHotPointPersonnage* Agent = Cast<AHotPointPersonnage>(Pion);
+		UHotPointBlessure* Geste = Agent ? Agent->GetBlessure() : nullptr;
+		if (Geste && Geste->GetGesteMains() == (bCommencer ? EHotPointGesteMains::Aucun : EHotPointGesteMains::Relever))
+		{
+			Geste->ServeurDefinirGesteMains(bCommencer ? EHotPointGesteMains::Relever : EHotPointGesteMains::Aucun);
+		}
+	}
+}
+
 void AHotPointPolicierIA::OnUnPossess()
 {
+	if (SecoursS > 0.f) { GesteSecoursPolice(GetPawn(), false); }
+	SecoursS = 0.f;
+	Victime.Reset();
 	ClearFocus(EAIFocusPriority::Gameplay);
 	Super::OnUnPossess();
 }
@@ -257,16 +274,16 @@ void AHotPointPolicierIA::Avancer(float DeltaS)
 	{
 		Marcher(DeltaS);
 	}
-	else if (Etat == EHotPointEtatPolicier::Vu && CombatPermis())
+	else if (Etat == EHotPointEtatPolicier::Vu && bCibleVisible && CombatPermis())
 	{
 		Combattre(DeltaS);
 	}
 	else if (APawn* Pion = GetPawn())
 	{
 		// arrêté face au bandit : le corps se tourne vers lui (le regard, lui, est déjà fixé dessus)
-		if (const AActor* C = Cible.Get())
+		if (Cible.IsValid())
 		{
-			const FVector Vers = C->GetActorLocation() - Pion->GetActorLocation();
+			const FVector Vers = DernierLieu - Pion->GetActorLocation();
 			if (!Vers.IsNearlyZero())
 			{
 				Pion->SetActorRotation(FRotator(0.f, Vers.Rotation().Yaw, 0.f));
@@ -289,10 +306,7 @@ void AHotPointPolicierIA::ChangerEtat(EHotPointEtatPolicier Nouveau)
 	if (bRegarde && !bRegardait)
 	{
 		StopMovement();
-		if (AActor* C = Cible.Get())
-		{
-			SetFocus(C, EAIFocusPriority::Gameplay);
-		}
+		SetFocalPoint(DernierLieu, EAIFocusPriority::Gameplay);
 	}
 	else if (!bRegarde && bRegardait)
 	{
@@ -460,11 +474,23 @@ void AHotPointPolicierIA::Voir(float DeltaS)
 		VoitureQuittee.Reset();
 	}
 	// 08.15 : où il l'a vue, et comment elle allait (la piste, quand il la perd)
+	// Ne pas garder un MoveToActor ni un regard attaché à un suspect derrière un mur.
+	if (bCibleVisible && !bVisible && !GetVoiture() && Etat == EHotPointEtatPolicier::Vu && CombatPermis())
+	{
+		StopMovement();
+		QuitterCombat();
+		DecisionS = SuivreS = 0.f;
+		if (EstUneCible(Cast<APawn>(Cible.Get())) && FVector::DistSquared2D(GetPawn()->GetActorLocation(), DernierLieu) > FMath::Square(180.0))
+		{
+			MoveToLocation(DernierLieu, 100.f, true, true, true, false);
+		}
+	}
 	bCibleVisible = bVisible;
 	if (bVisible)
 	{
 		const double T = GetWorld()->GetTimeSeconds();
 		DernierLieu = Cible->GetActorLocation();
+		SetFocalPoint(DernierLieu, EAIFocusPriority::Gameplay);
 		DerniereVitesse = Cible->GetVelocity();
 		VuLe = T;
 		CibleAPiedLe = Cible->IsA<AHotPointVoiture>() ? -1.0 : (CibleAPiedLe < 0.0 ? T : CibleAPiedLe);
@@ -620,6 +646,7 @@ bool AHotPointPolicierIA::AllerVoir(const FVector& Lieu, float DureeS)
 		StopMovement();
 	}
 	BruitLieu = Sol.Location;
+	InspectionDepuis = -1.0;
 	BruitJusqua = GetWorld()->GetTimeSeconds() + DureeS;
 	bCherche = true;
 	SuivreS = 0.f;
@@ -658,13 +685,24 @@ bool AHotPointPolicierIA::SuivreBruit(float DeltaS)
 	}
 	if (FVector::Dist2D(Moi->GetActorLocation(), BruitLieu) < 300.f)
 	{
-		// sur place : il regarde tout autour, un tour en trois secondes
+		// Sur place, trois secteurs successifs avec un temps d’observation entre deux pivots.
 		if (GetMoveStatus() != EPathFollowingStatus::Idle)
 		{
 			StopMovement();
 		}
-		BruitJusqua = FMath::Min(BruitJusqua, T + 3.0);
-		Moi->AddActorWorldRotation(FRotator(0.f, 120.f * DeltaS, 0.f));
+		DefinirCourse(false);
+		if (InspectionDepuis < 0.0)
+		{
+			InspectionDepuis = T;
+			CapInspection = Moi->GetActorRotation().Yaw;
+			BruitJusqua = FMath::Min(BruitJusqua, T + 3.0);
+		}
+		const float Ecoule = static_cast<float>(T - InspectionDepuis);
+		const float Sens = (GetUniqueID() & 1) ? 1.f : -1.f;
+		const float Angle = 80.f * FMath::SmoothStep(0.f, .55f, Ecoule)
+			+ 120.f * FMath::SmoothStep(.92f, 1.57f, Ecoule)
+			+ 100.f * FMath::SmoothStep(1.95f, 2.55f, Ecoule);
+		Moi->SetActorRotation(FRotator(0.f, CapInspection + Sens * Angle, 0.f));
 		return true;
 	}
 	DefinirCourse(true);
@@ -698,6 +736,7 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 			PauseRestanteS = 0.f;
 			Action = EHotPointActionPolicier::Aucune;
 		}
+		if (SecoursS > 0.f) { GesteSecoursPolice(GetPawn(), false); }
 		Victime.Reset();
 		SecoursS = 0.f;
 		return false;
@@ -744,8 +783,9 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 	}
 	Action = EHotPointActionPolicier::Secourir;
 	SuivreS -= DeltaS;
-	if (FVector::Dist2D(Moi->GetActorLocation(), C->GetActorLocation()) > 170.f)
+	if (FVector::DistSquared(Moi->GetActorLocation(), C->GetActorLocation()) > FMath::Square(170.0))
 	{
+		if (SecoursS > 0.f) { GesteSecoursPolice(Moi, false); }
 		SecoursS = 0.f;
 		DefinirCourse(true);
 		SuivreA(C, 60.f);
@@ -755,6 +795,14 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 	{
 		StopMovement();
 	}
+	DefinirCourse(false);
+	const FVector VersBlesse = C->GetActorLocation() - Moi->GetActorLocation();
+	if (VersBlesse.SizeSquared2D() > 1.0)
+	{
+		const FRotator Face(0.f, VersBlesse.Rotation().Yaw, 0.f);
+		Moi->SetActorRotation(FMath::RInterpConstantTo(Moi->GetActorRotation(), Face, DeltaS, 540.f));
+	}
+	if (SecoursS <= 0.f) { GesteSecoursPolice(Moi, true); }
 	SecoursS += DeltaS;
 	if (SecoursS >= HotPointSens::Reglage(TEXT("ia_secours_s"), 3.f))
 	{

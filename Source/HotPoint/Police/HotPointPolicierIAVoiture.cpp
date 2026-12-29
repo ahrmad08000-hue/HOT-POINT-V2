@@ -236,8 +236,6 @@ bool AHotPointPolicierIA::MonterEnVoiture(AHotPointVoiture* Voiture)
 	// ce qu'il faisait à pied s'arrête
 	QuitterCombat();
 	StopMovement();
-	Victime.Reset();
-	SecoursS = 0.f;
 	if (!Perso->MonterDans(Voiture))
 	{
 		return false;
@@ -293,13 +291,11 @@ void AHotPointPolicierIA::SuivreSujet()
 	{
 		return;
 	}
+	float Distance = 0.f;
+	if (!EstUneCible(P) || !PeutVoir(P, Distance)) { return; }
 	VoitureQuittee = Cast<AHotPointVoiture>(Cible.Get());
 	Cible = P;
 	CibleAPiedLe = P->IsA<AHotPointVoiture>() ? -1.0 : GetWorld()->GetTimeSeconds();
-	if (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu)
-	{
-		SetFocus(P, EAIFocusPriority::Gameplay);
-	}
 }
 
 // ============================================================================================================
@@ -350,8 +346,8 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 	{
 		// à pied : assez près (ou au bout de la rue la plus proche de lui), et pas en train de remonter dans sa voiture : il descend
 		const double APied = CibleAPiedLe >= 0.0 ? T - CibleAPiedLe : 0.0;
-		const bool bLoinDeLaSienne = !VoitureQuittee.IsValid() || FVector::Dist2D(C->GetActorLocation(), VoitureQuittee->GetActorLocation()) > LoinDeSaVoitureCm;
-		const bool bPres = FVector::Dist2D(Ici, C->GetActorLocation()) < Ligne.voiture_descente_m * 100.0;
+		const bool bLoinDeLaSienne = !VoitureQuittee.IsValid() || FVector::Dist2D(DernierLieu, VoitureQuittee->GetActorLocation()) > LoinDeSaVoitureCm;
+		const bool bPres = FVector::Dist2D(Ici, DernierLieu) < Ligne.voiture_descente_m * 100.0;
 		const bool bAuBout = Volant.Conduite == EHotPointConduitePolice::VersPieton && Volant.Pilote.GetEtat() == FHotPointPiloteIA::EEtat::Arret && V->GetVitesseSolKmh() < ArretKmh;
 		N = APied >= APiedS && (bLoinDeLaSienne || APied > APiedSurS) && (bPres || bAuBout) ? EHotPointConduitePolice::Descente : EHotPointConduitePolice::VersPieton;
 	}

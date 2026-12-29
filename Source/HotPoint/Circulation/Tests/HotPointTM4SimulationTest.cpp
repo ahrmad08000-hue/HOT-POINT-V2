@@ -621,6 +621,27 @@ bool FHotPointTM4SimulationReactionsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	// Même véhicule à 36 km/h. Un piéton latéral à 3 m peut atteindre la chaussée avant lui.
+	auto Anticipe = [&](double Y, double VY, double Z)
+	{
+		FHotPointCirculationSimulation Sim;
+		Sim.Initialiser(&Route, P);
+		const int32 Id = Sim.Ajouter(Unique, 10000.f, 1000.f, M, 0, 1001);
+		FHotPointCircObstacle Pieton;
+		FVector Dir;
+		Route.Position(Unique, 11400.f, 0.f, Pieton.Lieu, Dir);
+		Pieton.Lieu += FVector(0., Y, Z);
+		Pieton.bPieton = true;
+		Pieton.Vitesse = FVector(0., VY, 0.);
+		Sim.Avancer(Dt, 0., TArray<FHotPointCircObstacle>{ Pieton }, TArray<FVector>());
+		return Sim.Agents[Id].Raison == EHotPointCircRaison::Obstacle;
+	};
+	TestTrue(TEXT("Anticipe la traversée depuis la droite"), Anticipe(300., -160., 90.));
+	TestTrue(TEXT("Anticipe la traversée depuis la gauche"), Anticipe(-300., 160., 90.));
+	TestFalse(TEXT("Le passant s'éloigne"), Anticipe(300., 160., 90.));
+	TestFalse(TEXT("Le passant reste sur le trottoir"), Anticipe(300., 0., 90.));
+	TestFalse(TEXT("Le passant est sur une passerelle"), Anticipe(0., 0., 390.));
+
 	// 1) suivi : 8 voitures derrière un obstacle arrêté (voiture garée en travers) : toutes s'arrêtent, sans se toucher
 	{
 		FHotPointCirculationSimulation S;

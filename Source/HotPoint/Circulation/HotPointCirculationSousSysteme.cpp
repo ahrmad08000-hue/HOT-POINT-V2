@@ -732,6 +732,7 @@ void UHotPointCirculationSousSysteme::ListerObstacles(TArray<FHotPointCircObstac
 			continue; // assis dans une voiture
 		}
 		FHotPointCircObstacle O;
+		O.bPieton = true;
 		O.Lieu = C->GetActorLocation();
 		O.Vitesse = C->GetVelocity();
 		O.Avant = C->GetActorForwardVector();
