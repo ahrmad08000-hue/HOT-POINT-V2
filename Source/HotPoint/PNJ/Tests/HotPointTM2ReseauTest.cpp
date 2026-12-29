@@ -1665,7 +1665,9 @@ static void HotPointTM2ConstruireViolence(FHotPointTM2Essai& Essai, TArray<FHotP
 		for (int32 I = 0; I < 12; ++I)
 		{
 			const FVector Ici = FVector(1200.f, 0.f, 0.f) + FRotator(0.f, 30.f * I, 0.f).Vector() * (300.f + 40.f * (I % 3));
-			E.Attendre(E.Poser(I % 2 ? TEXT("CIVIL_02") : TEXT("CIVIL_12"), Ici, 30.f * I));
+			AHotPointCivil* Temoin = E.Poser(I % 2 ? TEXT("CIVIL_02") : TEXT("CIVIL_12"), Ici, 30.f * I);
+			E.Attendre(Temoin);
+			if (AHotPointCivilIA* IA = E.IA(Temoin)) { IA->FixerGrainePourEssai(13 + I * 7919); }
 		}
 		E.Foule()->Contagion(Source, Source->GetActorLocation(), nullptr);
 	}, [](FHotPointTM2Essai& E)
@@ -1675,11 +1677,17 @@ static void HotPointTM2ConstruireViolence(FHotPointTM2Essai& Essai, TArray<FHotP
 			return false;
 		}
 		int32 Fuient = 0;
+		TSet<double> Departs;
 		for (int32 I = 1; I < E.Civils.Num(); ++I)
 		{
 			const AHotPointCivilIA* IA = E.IA(E.Civils[I].Get());
-			Fuient += IA && IA->GetMode() == EHotPointModeCivil::Fuite ? 1 : 0;
+			if (IA && IA->GetMode() == EHotPointModeCivil::Fuite)
+			{
+				++Fuient;
+				Departs.Add(E.Civils[I]->GetGeste().DebutS);
+			}
 		}
+		E.Verifier(Departs.Num() > 1, TEXT("Les témoins ne prennent pas tous la fuite à la même image"));
 		E.Verifier(Fuient >= 1 && Fuient <= 11, FString::Printf(TEXT("%d voisins sur 12 suivent la panique (part 0,5 : jamais tous, jamais aucun)"), Fuient));
 		return true;
 	}});

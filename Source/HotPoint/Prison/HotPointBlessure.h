@@ -25,6 +25,7 @@
 #include "Engine/NetSerialization.h"
 #include "HotPointBlessure.generated.h"
 
+class ACharacter;
 class UAnimSequenceBase;
 class UAnimMontage;
 
@@ -108,7 +109,8 @@ public:
 	void ServeurRelevement(bool bDepuisLesGenoux);
 
 	/** Les mains de ce personnage commencent ou finissent un geste pour un autre */
-	void ServeurDefinirGesteMains(EHotPointGesteMains Geste);
+	void ServeurDefinirGesteMains(EHotPointGesteMains Geste, ACharacter* Secouru = nullptr);
+	ACharacter* GetCivilSecouru() const;
 
 	/** Quelqu'un maintient E sur ce personnage (relever, menotter, libérer) : il ne rampe plus */
 	void ServeurDefinirTenu(bool bOui);
@@ -185,6 +187,9 @@ private:
 
 	UPROPERTY(Replicated)
 	EHotPointGesteMains GesteMains = EHotPointGesteMains::Aucun;
+
+	UPROPERTY(Replicated)
+	TWeakObjectPtr<ACharacter> CivilSecouru;
 
 	UPROPERTY(Replicated)
 	bool bTenu = false;

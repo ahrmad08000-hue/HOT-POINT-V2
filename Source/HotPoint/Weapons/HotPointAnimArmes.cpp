@@ -1,6 +1,9 @@
 // L'animation des armes, écrite en C++ : voir HotPointAnimArmes.h
 
 #include "Weapons/HotPointAnimArmes.h"
+#include "Police/HotPointPoseSecours.h"
+#include "Player/HotPointPersonnage.h"
+#include "Prison/HotPointBlessure.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimNodeBase.h"
 #include "Animation/AnimSequenceBase.h"
@@ -61,6 +64,9 @@ struct FHotPointAnimArmesProxy : public FAnimInstanceProxy
 	float Tangage = 0.f;
 	bool bHautSeulement = true;
 	double TempsPose = 0.0;
+	FVector ContactSecours = FVector(0., 75., 29.);
+	float PoidsSecours = 0.f;
+	float TempsSecours = 0.f;
 
 	// tenus sur le fil d'animation
 	struct FPoidsCreneau
@@ -108,6 +114,23 @@ struct FHotPointAnimArmesProxy : public FAnimInstanceProxy
 		PoseSource.Reset();
 		USkeletalMeshComponent* Src = Instance->Source.Get();
 		const USkeletalMeshComponent* Anime = InAnimInstance->GetSkelMeshComponent();
+		// L’agent et le blessé sont déjà répliqués. Seul leur lien est transmis au début du soin.
+		const AHotPointPersonnage* Agent = Cast<AHotPointPersonnage>(InAnimInstance->GetOwningActor());
+		const UHotPointBlessure* Geste = Agent && Agent->GetMesh() == Anime ? Agent->GetBlessure() : nullptr;
+		const ACharacter* Blesse = Geste ? Geste->GetCivilSecouru() : nullptr;
+		const bool bSoigne = Blesse && Blesse->GetMesh() && !Geste->EstMort() && !Geste->EstATerre();
+		if (bSoigne)
+		{
+			static const FName Thorax(TEXT("spine_03"));
+			const FVector P = Anime->GetComponentTransform().InverseTransformPosition(Blesse->GetMesh()->GetSocketLocation(Thorax));
+			// Tolérer les premières images de chute ou un squelette non rafraîchi hors champ.
+			ContactSecours = FVector(FMath::Clamp(P.X, -24., 24.), FMath::Clamp(P.Y, 54., 96.), FMath::Clamp(P.Z + 8., 20., 32.));
+		}
+		if (bSoigne || PoidsSecours > 0.f)
+		{
+			PoidsSecours = FMath::FInterpConstantTo(PoidsSecours, bSoigne ? 1.f : 0.f, DeltaSeconds, bSoigne ? 2.4f : 4.f);
+			TempsSecours = PoidsSecours > 0.f ? TempsSecours + DeltaSeconds : 0.f;
+		}
 		if (Src && Anime && Src->GetSkeletalMeshAsset() && Anime->GetSkeletalMeshAsset())
 		{
 			const TArrayView<const FTransform> Vue = Src->GetBoneSpaceTransformsView();
@@ -265,6 +288,10 @@ struct FHotPointAnimArmesProxy : public FAnimInstanceProxy
 
 		// 3. les gestes des blessés (S5) par-dessus tout, sur tout le corps
 		Creneau(CreneauDefaut, Defaut, Output);
+		if (PoidsSecours > ZERO_ANIMWEIGHT_THRESH)
+		{
+			HotPointPoseSecours::Appliquer(Output.Pose, ContactSecours, FMath::SmoothStep(0.f, 1.f, PoidsSecours), TempsSecours);
+		}
 		return true;
 	}
 };

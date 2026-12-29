@@ -1,6 +1,7 @@
 // L'affichage des armes d'un personnage : voir HotPointArmesVisuel.h
 
 #include "Weapons/HotPointArmesVisuel.h"
+#include "Personnages/HotPointAssemblage.h"
 #include "Weapons/HotPointAnimArmes.h"
 #include "Weapons/HotPointArmes.h"
 #include "Weapons/HotPointSante.h"
@@ -332,6 +333,22 @@ void UHotPointArmesVisuel::DetruireArme(FArmeAffichee& A)
 	A = FArmeAffichee();
 }
 
+// La tenue et les armes peuvent arriver dans les deux ordres sur un client.
+void UHotPointArmesVisuel::ActualiserEtuis()
+{
+	for (FArmeAffichee& A : Emplacements)
+	{
+		USkeletalMeshComponent* Etui = Cast<USkeletalMeshComponent>(A.Etui.Get());
+		if (!Etui || !Etui->GetAttachParent()) { continue; }
+		const bool bSurCeinturon = Etui->GetAttachParent()->GetAttachChildren().ContainsByPredicate([Etui](const USceneComponent* Enfant)
+		{
+			const USkeletalMeshComponent* Piece = Cast<USkeletalMeshComponent>(Enfant);
+			return Piece && Piece->ComponentHasTag(HotPointAssemblage::EtiquettePiece()) && Piece->GetSkeletalMeshAsset() == Etui->GetSkeletalMeshAsset();
+		});
+		Etui->SetVisibility(!bSurCeinturon);
+	}
+}
+
 void UHotPointArmesVisuel::ConstruireArme(FArmeAffichee& A, FName Nom, int32 Index)
 {
 	DetruireArme(A);
@@ -376,6 +393,7 @@ void UHotPointArmesVisuel::ConstruireArme(FArmeAffichee& A, FName Nom, int32 Ind
 			E->RegisterComponent();
 			E->SetLeaderPoseComponent(Corps);
 			A.Etui = E;
+			ActualiserEtuis();
 		}
 		else if (UStaticMesh* EtuiStatique = Cast<UStaticMesh>(ModeleEtui))
 		{
@@ -435,7 +453,7 @@ void UHotPointArmesVisuel::MettreAJourEmplacements()
 	// Laisser les mains libres durant le secours sans modifier son inventaire ni sa sélection.
 	const AHotPointPersonnage* Agent = Cast<AHotPointPersonnage>(GetOwner());
 	const bool bSecours = Agent && Agent->GetBlessure() && Agent->GetBlessure()->GetGesteMains() == EHotPointGesteMains::Relever
-		&& Agent->GetPlayerState() && Agent->GetPlayerState()->IsABot();
+		&& (Agent->GetBlessure()->GetCivilSecouru() || (Agent->GetPlayerState() && Agent->GetPlayerState()->IsABot()));
 	const FName EnMain = bSecours ? NAME_None : A->GetArmeAffichee();
 	for (int32 I = 0; I < 2; ++I)
 	{

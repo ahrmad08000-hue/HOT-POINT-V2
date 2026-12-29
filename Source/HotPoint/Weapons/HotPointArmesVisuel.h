@@ -95,6 +95,8 @@ public:
 	bool MireDansCamera(FVector& Local) const;
 	int32 GetNbSonsJoues() const { return NbSonsJoues; }
 
+	void ActualiserEtuis();
+
 	//~ Begin UActorComponent interface
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Raison) override;

@@ -104,6 +104,7 @@ public:
 	/** Essais : force une réaction (Fuite, Cache, Couche, Appel, Curieux) de `DureeS` secondes */
 	void ReagirPourEssai(EHotPointModeCivil Reaction, const FVector& Lieu, float DureeS);
 	/** Essais : le mode en cours se termine maintenant (fin d'une scène, d'un appel) */
+	void FixerGrainePourEssai(int32 Graine) { Tirage.Initialize(Graine); }
 	void FinirModePourEssai() { FinModeS = Maintenant(); }
 	/** La source du prochain appel (CORPS_TROUVE après un corps, sinon celle du civil) */
 	FName GetSourceProchainAppel() const { return SourceCourante.IsNone() ? SourceAppel : SourceCourante; }

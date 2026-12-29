@@ -195,6 +195,7 @@ void UHotPointBlessure::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(UHotPointBlessure, DureeRelevementS);
 	DOREPLIFETIME(UHotPointBlessure, DebutGesteS);
 	DOREPLIFETIME(UHotPointBlessure, GesteMains);
+	DOREPLIFETIME(UHotPointBlessure, CivilSecouru);
 	DOREPLIFETIME(UHotPointBlessure, bTenu);
 	DOREPLIFETIME(UHotPointBlessure, bMort);
 	DOREPLIFETIME(UHotPointBlessure, ElanMort);
@@ -340,10 +341,16 @@ void UHotPointBlessure::ServeurRelevement(bool bDepuisLesGenoux)
 	bTenu = false;
 }
 
-void UHotPointBlessure::ServeurDefinirGesteMains(EHotPointGesteMains Geste)
+ACharacter* UHotPointBlessure::GetCivilSecouru() const
+{
+	return GesteMains == EHotPointGesteMains::Relever ? CivilSecouru.Get() : nullptr;
+}
+
+void UHotPointBlessure::ServeurDefinirGesteMains(EHotPointGesteMains Geste, ACharacter* Secouru)
 {
 	if (EstServeur() && GesteMains != Geste)
 	{
+		CivilSecouru = Geste == EHotPointGesteMains::Relever ? Secouru : nullptr;
 		GesteMains = Geste;
 		DebutGesteS = HeureServeur();
 	}
@@ -387,6 +394,7 @@ void UHotPointBlessure::ServeurMourir()
 	DernierImpactS = -1.;
 	bMort = true;
 	bTenu = false;
+	CivilSecouru.Reset();
 	GesteMains = EHotPointGesteMains::Aucun;
 	OnRep_Mort();
 }
@@ -483,6 +491,7 @@ void UHotPointBlessure::ServeurRessusciter()
 	bImpactHaut = false;
 	DernierImpactS = -1.;
 	bTenu = false;
+	CivilSecouru.Reset();
 	GesteMains = EHotPointGesteMains::Aucun;
 	DebutChuteS = 0.0;
 	FinRelevementS = 0.0;

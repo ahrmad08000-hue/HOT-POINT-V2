@@ -2,6 +2,7 @@
 
 #include "Police/HotPointAllure.h"
 #include "Personnages/HotPointAssemblage.h"
+#include "Weapons/HotPointArmesVisuel.h"
 #include "Personnages/HotPointPersonnagesDonnees.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -399,6 +400,10 @@ int32 HotPointAllure::Habiller(USkeletalMeshComponent* Meneur, const FHotPointAl
 	HotPointAssemblage::Ajuster(Meneur, Teintes);
 	// un policier IA est Gardien : sans barrette, on le reconnaîtrait d'un joueur
 	HotPointAssemblage::PoserBarrettes(Meneur, 1);
+	if (UHotPointArmesVisuel* Armes = Proprietaire->FindComponentByClass<UHotPointArmesVisuel>())
+	{
+		Armes->ActualiserEtuis();
+	}
 
 	if (Nombre > 0)
 	{

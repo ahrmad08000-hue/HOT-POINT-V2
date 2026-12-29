@@ -62,6 +62,9 @@
 #include "PNJ/HotPointCivil.h"
 #include "PNJ/HotPointFoule.h"
 #include "Prison/HotPointBlessure.h"
+#include "Camera/CameraActor.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Sens/HotPointSens.h"
 #include "Core/HotPointEvenements.h"
 #include "Core/HotPointTypes.h"
@@ -2306,6 +2309,24 @@ static void Renvoyer(FHotPointS10Essai& E)
 	E.Acteurs.Reset();
 }
 
+#if WITH_EDITOR
+// Caméra locale pour contrôler la réplication en -game, sans commande de triche réseau.
+static FAutoConsoleCommandWithWorld CameraTemoinPolice(TEXT("HotPoint.Police.CameraTemoin"), TEXT("Contrôle local du secours avec -TemoinSecours"),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Monde)
+	{
+		if (!Monde || !FParse::Param(FCommandLine::Get(), TEXT("TemoinSecours")) || Monde->GetNetMode() == NM_DedicatedServer) { return; }
+		APlayerController* PC = Monde->GetFirstPlayerController();
+		if (!PC || !PC->IsLocalController() || Cast<ACameraActor>(PC->GetViewTarget())) { return; }
+		FActorSpawnParameters Options;
+		Options.ObjectFlags |= RF_Transient;
+		if (ACameraActor* Camera = Monde->SpawnActor<ACameraActor>(Options))
+		{
+			Camera->SetReplicates(false);
+			PC->SetViewTarget(Camera);
+		}
+	}));
+#endif
+
 static void ConstruireLogique(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Etapes)
 {
 	Etapes.Add({ TEXT("T37 : la rue, navigation prête"), [](FHotPointS10Essai& E)
@@ -2388,10 +2409,20 @@ static void ConstruireLogique(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& E
 		const bool bATerre = C && C->GetBlessure() && C->GetBlessure()->EstATerre();
 		const TArray<AHotPointPolicierIA*> L = AgentsEssai(E);
 		if (L.Num() == 1 && L[0]->GetVictime() == C) { E.Mesures.Add(TEXT("secouru"), 1.0); }
+		if (bATerre && L.Num() == 1 && L[0]->GetPawn())
+		{
+			const APawn* P = L[0]->GetPawn();
+			const UHotPointBlessure* B = P->FindComponentByClass<UHotPointBlessure>();
+			if (B && B->GetCivilSecouru() == C && FVector::Dist(P->GetActorLocation(), C->GetActorLocation()) <= 96.)
+			{
+				E.Mesures.Add(TEXT("contact"), 1.0);
+			}
+		}
 		const UHotPointArrestation* A = E.P()->FindComponentByClass<UHotPointArrestation>();
 		if (bATerre) { E.Verifier(!A->EstPlaque() && !A->EstMenotte(), TEXT("Tant que le civil est à terre, il ne plaque personne")); }
 		else if (!E.Mesures.Contains(TEXT("debout"))) { E.Mesures.Add(TEXT("debout"), E.Depuis); }
 		if (!A->EstMenotte() && E.Depuis < 40.0) { return false; }
+		E.Verifier(E.Mesures.Contains(TEXT("contact")), TEXT("Le geste de secours cible la victime à portée de bras"));
 		E.Verifier(E.Mesures.Contains(TEXT("secouru")) && E.Mesures.FindRef(TEXT("debout")) < 15.0, FString::Printf(TEXT("Civil relevé par l'agent en %.1f s (seul : 20 s)"), E.Mesures.FindRef(TEXT("debout"))));
 		E.Verifier(A->EstMenotte(), TEXT("Puis il interpelle le voleur"));
 		E.Verifier(L.Num() == 1 && L[0]->GetNbTirs() == 0, TEXT("Aucun tir"));

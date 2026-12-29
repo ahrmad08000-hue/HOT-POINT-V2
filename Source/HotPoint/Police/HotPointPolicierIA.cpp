@@ -122,20 +122,21 @@ void AHotPointPolicierIA::AppliquerForce()
 namespace
 {
 	// Le geste de relevage existe déjà sur le personnage et se réplique avec la blessure.
-	void GesteSecoursPolice(APawn* Pion, bool bCommencer)
+	void GesteSecoursPolice(APawn* Pion, AHotPointCivil* Secouru)
 	{
+		const bool bCommencer = Secouru != nullptr;
 		AHotPointPersonnage* Agent = Cast<AHotPointPersonnage>(Pion);
 		UHotPointBlessure* Geste = Agent ? Agent->GetBlessure() : nullptr;
 		if (Geste && Geste->GetGesteMains() == (bCommencer ? EHotPointGesteMains::Aucun : EHotPointGesteMains::Relever))
 		{
-			Geste->ServeurDefinirGesteMains(bCommencer ? EHotPointGesteMains::Relever : EHotPointGesteMains::Aucun);
+			Geste->ServeurDefinirGesteMains(bCommencer ? EHotPointGesteMains::Relever : EHotPointGesteMains::Aucun, Secouru);
 		}
 	}
 }
 
 void AHotPointPolicierIA::OnUnPossess()
 {
-	if (SecoursS > 0.f) { GesteSecoursPolice(GetPawn(), false); }
+	if (SecoursS > 0.f) { GesteSecoursPolice(GetPawn(), nullptr); }
 	SecoursS = 0.f;
 	Victime.Reset();
 	ClearFocus(EAIFocusPriority::Gameplay);
@@ -736,7 +737,7 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 			PauseRestanteS = 0.f;
 			Action = EHotPointActionPolicier::Aucune;
 		}
-		if (SecoursS > 0.f) { GesteSecoursPolice(GetPawn(), false); }
+		if (SecoursS > 0.f) { GesteSecoursPolice(GetPawn(), nullptr); }
 		Victime.Reset();
 		SecoursS = 0.f;
 		return false;
@@ -783,12 +784,13 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 	}
 	Action = EHotPointActionPolicier::Secourir;
 	SuivreS -= DeltaS;
-	if (FVector::DistSquared(Moi->GetActorLocation(), C->GetActorLocation()) > FMath::Square(170.0))
+	// Deux capsules de 34 cm. L’ancien arrêt à 170 cm laissait le blessé hors de portée.
+	if (FVector::DistSquared(Moi->GetActorLocation(), C->GetActorLocation()) > FMath::Square(94.0))
 	{
-		if (SecoursS > 0.f) { GesteSecoursPolice(Moi, false); }
+		if (SecoursS > 0.f) { GesteSecoursPolice(Moi, nullptr); }
 		SecoursS = 0.f;
 		DefinirCourse(true);
-		SuivreA(C, 60.f);
+		SuivreA(C, 5.f);
 		return true;
 	}
 	if (GetMoveStatus() != EPathFollowingStatus::Idle)
@@ -802,7 +804,7 @@ bool AHotPointPolicierIA::Secourir(float DeltaS)
 		const FRotator Face(0.f, VersBlesse.Rotation().Yaw, 0.f);
 		Moi->SetActorRotation(FMath::RInterpConstantTo(Moi->GetActorRotation(), Face, DeltaS, 540.f));
 	}
-	if (SecoursS <= 0.f) { GesteSecoursPolice(Moi, true); }
+	if (SecoursS <= 0.f) { GesteSecoursPolice(Moi, C); }
 	SecoursS += DeltaS;
 	if (SecoursS >= HotPointSens::Reglage(TEXT("ia_secours_s"), 3.f))
 	{
