@@ -123,6 +123,20 @@ Dans toutes : plantes, tapis, horloge, caméras, extincteur, cartons, sac, panne
 
 **Une boutique est finie quand** : 150 m² au moins ; 4 matières au moins ; 40 objets au moins dont une pièce maîtresse ; 2 sorties ; des clients et un vendeur qui bougent ; 3 lumières dont une avec ombre ; une façade et un nom à elle ; essai réseau vert (vitres, braquage) ; photos regardées.
 
+## Étape 1 : trois images proposées (29/12, soir) — choix du créateur attendu
+
+Planche : `Saved/Claude/DA5/concepts/planche_boutique_temoin.jpg` (hors Git). Images ElevenLabs `gpt-image-2`, 552 crédits de l'abonnement (ChatGPT était à sa limite), 0 €. Faites à partir d'un texte, sans notre capture : la rue n'est pas exactement la nôtre et le rendu est plus réaliste que ne sera le jeu.
+
+| Choix | Ma note | Pour | Contre |
+| --- | --- | --- | --- |
+| A · Le Fournil des Halles (boulangerie, four à bois) | 17 | claire, chaude, une pièce maîtresse qu'on retient, pains dans nos packs, vert pétrole du marché | immeuble ancien au-dessus |
+| B · Café du Cadran (bistrot, zinc, horloge) | 14 | belle, rappelle l'horloge du marché | sombre (un personnage en noir s'y perd), moulures et chaises très fines à refaire |
+| C · Maison Braise (moderne, hotte cuivre) | 16 | la plus proche de ROB RUN, volumes simples, immeuble moderne | grise et sombre, moins « marché » |
+
+Possible aussi : la salle de A sous l'immeuble moderne de C.
+
+**Relevé pour le gabarit** : rez-de-chaussée de 4,5 m (`Tools/ville_neuve/moderne.py`, `RDC`), donc un plafond de 4 m passe. L'immeuble d'angle du café témoin (emprise 40) a des côtés de 12,2 m, 6,7 m (pan coupé) et 19,1 m et porte `HALLES_B042`, `B040` et `B039` : les réunir ; la profondeur de 12 m reste à vérifier au gabarit.
+
 ## Précautions pour la session qui construit
 
 - **Codex travaille dans le même dossier** : regarder `git status` et la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`) avant tout ; ne toucher aucun fichier non enregistré qui n'est pas à soi.
