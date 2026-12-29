@@ -104,7 +104,11 @@ def meubles(p):
         caisson(p, x - 0.325, x - 0.30, d, d + 0.07, z + 0.10, z + 0.94, POUTRE)
     caisson(p, x - 0.36, x + 0.36, d0 - 0.05, d1 + 0.05, z + 0.94, z + 0.98, MARBRE)
     caisson(p, x + 0.36, F.droite(d0) - EP, d0 - 0.05, d0 + 0.45, z, z + 0.98, CHENE)
-    caisson(p, x - 0.28, x + 0.22, d0 + 0.2, d0 + 2.4, z + 0.98, z + 1.38, PAIN)         # la vitrine à gâteaux
+    caisson(p, x - 0.30, x + 0.22, d0 + 0.15, d0 + 2.45, z + 0.98, z + 1.04, CHENE)        # la vitrine, à deux étages
+    for d in (d0 + 0.15, d0 + 1.29, d0 + 2.42):
+        for x0 in (x - 0.29, x + 0.18):
+            caisson(p, x0, x0 + 0.03, d, d + 0.03, z + 1.04, z + 1.38, NOIR)
+    caisson(p, x - 0.30, x + 0.22, d0 + 0.15, d0 + 2.45, z + 1.38, z + 1.40, MARBRE, True)
     for k in (0.0, 0.55, 1.1, 1.65):                                                      # les étagères derrière le vendeur
         xm = F.droite(5.0) - EP
         caisson(p, xm - 0.36, xm, 2.6, 7.6, z + 0.55 + k, z + 0.60 + k, CHENE, True)
@@ -116,14 +120,10 @@ def meubles(p):
         caisson(p, -1.4, 6.6, F.D_SALLE - EP / 2 - 0.42, F.D_SALLE - EP / 2, z + k, z + k + 0.05, CHENE, True)
     for x0 in (-1.4, 0.59, 2.58, 4.57, 6.55):
         caisson(p, x0, x0 + 0.05, F.D_SALLE - EP / 2 - 0.42, F.D_SALLE - EP / 2, z, z + 2.15, POUTRE)
-    # la table du milieu et ses paniers, l'étal derrière les vitrines, les sacs de farine près du four
+    # la table du milieu, l'étal derrière les vitrines
     caisson(p, 0.2, 2.6, 4.6, 5.8, z, z + 0.72, CHENE)
     caisson(p, 0.14, 2.66, 4.54, 5.86, z + 0.72, z + 0.80, POUTRE)
-    for x0 in (0.35, 1.1, 1.85):
-        caisson(p, x0, x0 + 0.55, 4.8, 5.6, z + 0.8, z + 1.02, PAIN)
     caisson(p, 0.5, 5.6, 0.35, 0.95, z, z + 0.55, CHENE)
-    for x0, d0, h in ((-6.3, 9.75, 0.75), (-5.7, 9.85, 0.55), (-6.0, 9.2, 0.45)):
-        caisson(p, x0, x0 + 0.5, d0, d0 + 0.45, z, z + h, TOILE)
     # le coffre, au fond de l'arrière-boutique : on l'aperçoit de la porte de la salle
     caisson(p, 8.4, 9.4, 11.9, 12.7, z, z + 1.3, COFFRE)
 

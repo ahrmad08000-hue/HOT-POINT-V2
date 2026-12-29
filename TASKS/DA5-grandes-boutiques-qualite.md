@@ -165,6 +165,17 @@ Skills utilisés : ue-lighting (réglages de rendu du projet lus d'abord ; ombre
 - **Vérifié** : contrôle à pied vert (8 trajets, 4 murs, vendeur visible) ; photos de jour regardées.
 - **Restent en blocs** (étape 4) : four et sa bouche, vitrine à gâteaux, pains, sacs, coffre. **Pas vérifié** : nuit, deux joueurs dans la boutique, images par seconde.
 
+## Étape 4 : les objets (29/12, nuit)
+
+Skills utilisés : ue-assets (copies, instances, pas de Nanite sur des objets légers).
+
+- **Copies repeintes** des packs dans `Content/VilleNeuve/Objets/Fournil` (originaux intacts) : baguettes, sacs de farine et de café, pots, corbeilles, assiettes, tasses, cafetière, table et chaises, plantes. 331 poses dans un seul acteur `VN_Fournil_Objets` (`Tools/ville_neuve/objets_fournil.py`).
+- **Garni** : rayons du fond, étagères du vendeur, vitrine à deux étages, comptoir, table, devanture, sacs près du four, une table de café.
+- **Écarté** : les pains emballés des packs (sachets d'usine), paniers en plastique, bacs.
+- **Pièges** : une matière posée sur des instances doit l'autoriser (`used_with_instanced_static_meshes`), sinon gris à carreaux en jeu ; `?:` sur deux valeurs à la fois ne compile pas pour les maillages Nanite ; `photos_jeu.py` place les yeux 160 cm au-dessus du joueur au lieu de 68 : **toutes ses photos sont prises vers 90 cm du sol** (corrigé pour le Fournil seulement).
+- **Vérifié** : contrôle à pied vert (8 trajets, 4 murs, vendeur visible) ; photos de jour regardées, à hauteur des yeux.
+- **Restent** : le four (encore en blocs), pains ronds et viennoiseries (absents des packs), coffre en bloc. **Pas vérifié** : clients en partie, nuit, deux joueurs dans la boutique, images par seconde.
+
 ## Précautions pour la session qui construit
 
 - **Codex travaille dans le même dossier** : regarder `git status` et la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`) avant tout ; ne toucher aucun fichier non enregistré qui n'est pas à soi.

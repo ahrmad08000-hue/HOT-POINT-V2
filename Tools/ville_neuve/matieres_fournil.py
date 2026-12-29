@@ -100,19 +100,19 @@ if (Motif < 0.5)
 else if (Motif < 1.5)
 {
     float2 f = frac(uv / Taille);
-    pente = saturate(1 - min(f, 1 - f) * Taille / bev) * (f < 0.5 ? -1.0 : 1.0);
+    pente = saturate(1 - min(f, 1 - f) * Taille / bev) * (step(0.5, f) * 2 - 1);
 }
 else if (Motif < 2.5)
 {
     float fx = frac(uv.x / Taille);
-    pente.x = saturate(1 - min(fx, 1 - fx) * Taille / bev) * (fx < 0.5 ? -1.0 : 1.0);
+    pente.x = saturate(1 - min(fx, 1 - fx) * Taille / bev) * (step(0.5, fx) * 2 - 1);
 }
 else if (Motif < 3.5)
 {
     float hr = Taille * 0.45;
     float x = uv.x / Taille + frac(floor(uv.y / hr) * 0.5);
     float2 f = float2(frac(x), frac(uv.y / hr)), s = float2(Taille, hr);
-    pente = saturate(1 - min(f, 1 - f) * s / bev) * (f < 0.5 ? -1.0 : 1.0);
+    pente = saturate(1 - min(f, 1 - f) * s / bev) * (step(0.5, f) * 2 - 1);
 }
 float loin = saturate(1.5 - max(fwidth(uv.x), fwidth(uv.y)));
 return normalize(N + (T * pente.x + B * pente.y) * Relief * loin);
@@ -137,6 +137,12 @@ REGLAGES = {
     "Pierre": (1, "#9C9A94", "#94928C", "#7C7A75", dict(Taille=50, Joint=1.0, Variation=0.08, Rugo=0.85, Relief=0.4)),
     "Petrole": (5, "#2F5A57", "#000000", "#000000", dict(Rugo=0.4)),
     "Ampoule": (5, "#FFD9A0", "#000000", "#000000", dict(Lumiere=12.0)),
+    "Croute": (0, "#C58B4A", "#8E5526", "#000000", dict(Variation=0.45, Rugo=0.6, Relief=0.6)),
+    "Farine": (0, "#DDD2BA", "#CFC2A6", "#000000", dict(Variation=0.1, Rugo=0.9, Relief=0.3)),
+    "Confiture": (5, "#8A3436", "#000000", "#000000", dict(Rugo=0.22)),
+    "Miel": (5, "#B9813A", "#000000", "#000000", dict(Rugo=0.22)),
+    "Faience": (5, "#E4DED0", "#000000", "#000000", dict(Rugo=0.3)),
+    "Feuillage": (5, "#4C6644", "#000000", "#000000", dict(Rugo=0.75)),
     "Braise": (5, "#E8621C", "#000000", "#000000", dict(Lumiere=1.6)),
 }
 
@@ -163,6 +169,7 @@ def matiere(c, lineaire):
     m = c["charger_ou_creer"](NOM, c["MATIERES"], u.Material, u.MaterialFactoryNew())
     ml.delete_all_material_expressions(m)
     m.set_editor_property("tangent_space_normal", False)
+    m.set_editor_property("used_with_instanced_static_meshes", True)    # sans quoi, en jeu : gris à carreaux
     entrees = {"Pos": _noeud(ml, m, u.MaterialExpressionWorldPosition, -1000, -600),
                "Nrm": _noeud(ml, m, u.MaterialExpressionVertexNormalWS, -1000, -500)}
     for i, nom in enumerate(SCALAIRES):

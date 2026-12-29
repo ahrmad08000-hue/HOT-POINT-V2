@@ -18,6 +18,7 @@ sys.path.insert(0, ICI)
 sys.dont_write_bytecode = True
 import fournil as F  # noqa: E402
 import matieres_fournil as M  # noqa: E402
+import objets_fournil as O  # noqa: E402
 import plan as P  # noqa: E402
 
 C = {"__name__": "construire_fournil", "__file__": ICI + "/construire.py"}
@@ -131,6 +132,8 @@ def main():
             par_nom[nom].static_mesh_component.modify()
             assert par_nom[nom].static_mesh_component.set_static_mesh(sm), nom
         a_ecrire.append(par_nom[nom].get_package())
+
+    O.poser(C, par_nom, verrouiller, a_ecrire)
 
     for nom in ("Sol", "Mur", "Plafond", "Bloc", "Fonce"):       # les gris du gabarit, qui ne servent plus
         chemin = f"{C['MATIERES']}/MI_VN_Gris_{nom}"

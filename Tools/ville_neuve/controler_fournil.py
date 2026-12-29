@@ -61,10 +61,10 @@ def main():
     # les maillages se préparent en arrière-plan : on les attend (sans quoi la capsule traverse ceux qui ne sont pas prêts)
     outils = u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
     for a in u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors():
-        if isinstance(a, u.StaticMeshActor) and a.get_actor_label().startswith(("VN_Fournil_", "VN_Salles", "VN_Fac_")):
-            sm = a.static_mesh_component.static_mesh
-            if sm:
-                outils.get_simple_collision_count(sm)
+        if a.get_actor_label().startswith(("VN_Fournil_", "VN_Salles", "VN_Fac_")):
+            for c in a.get_components_by_class(u.StaticMeshComponent):
+                if c.static_mesh:
+                    outils.get_simple_collision_count(c.static_mesh)
     for nom, pts in TRAJETS.items():
         arrets = [r for r in (balayer(monde, a, b) for a, b in zip(pts, pts[1:])) if r]
         u.log_warning(f"FOURNIL trajet {nom} : {'libre' if not arrets else 'ARRÊTÉ par ' + ' ; '.join(arrets)}")
