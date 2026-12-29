@@ -2,7 +2,7 @@
 
 **Décision du 29 décembre 2026.** La direction artistique s’applique à tout le jeu. Priorité à la construction, à la cohérence visuelle et à la lisibilité en partie. L’optimisation des images par seconde est reportée au moment où le jeu atteindra **80 à 90 % de sa construction globale**. Aucun seuil de FPS ne bloque un quartier avant ce jalon. Le pourcentage actuel reste à établir.
 
-**Reprise immédiate.** Commencer par le lot 1 sur l’avenue des Halles, dans le projet existant sous Unreal 5.9. Le lot 0 conserve les références déjà réalisées. Ce document est un plan de travail. Aucune des transformations proposées ci-dessous n’est annoncée comme réalisée.
+**Reprise en cours.** Lot 1 sur l’avenue des Halles, dans le projet existant sous Unreal 5.9. Le lot 0 conserve les références. Le journal en fin de fiche distingue les réalisations et les contrôles restants.
 
 ## 0 · Conserver la direction et les preuves
 
@@ -15,11 +15,11 @@
 
 **Premier résultat attendu.** Depuis le carrefour, le joueur repère les Halles, reconnaît un commerce accessible puis retrouve sa voiture. Il doit pouvoir le faire sans ouvrir la carte.
 
-- [ ] **1A · Entrée du marché.** Conserver l’horloge et la charpente. Encadrer la première travée de pierre claire, renforcer les arcs et distinguer un étal depuis la place. Équilibrer la lumière sous le porche. Vérifier la silhouette d’un personnage sombre et le passage du soleil à l’ombre.
-- [ ] **1B · Café et trottoir.** Sur le café témoin HALLES_B042, simplifier les sillons du tronc et les feuilles. Donner de la profondeur aux rayons, varier les bouteilles, dessiner la machine et la caisse. Distinguer une porte ouverte d’une vitrine décorative par la poignée, le seuil et la lumière.
+- [x] **1A · Entrée du marché.** Conserver l’horloge et la charpente. Encadrer la première travée de pierre claire, renforcer les arcs et distinguer un étal depuis la place. Équilibrer la lumière sous le porche. Vérifier la silhouette d’un personnage sombre et le passage du soleil à l’ombre.
+- [x] **1B · Café et trottoir.** Sur le café témoin HALLES_B042, simplifier les sillons du tronc et les feuilles. Donner de la profondeur aux rayons, varier les bouteilles, dessiner la machine et la caisse. Distinguer une porte ouverte d’une vitrine décorative par la poignée, le seuil et la lumière.
 - [ ] **1C · Rue et pluie.** Aligner les bordures, le mobilier et la signalisation. Ajouter reprises de bitume, grilles et raccords de chaussée. Concentrer les reflets dans les creux et aux caniveaux. Préserver la lecture des marquages et des roues.
 - [ ] **1D · Nuit.** Donner la priorité aux accès et à la circulation. Tempérer les fenêtres lointaines. Comparer les vitrines crème, les ombres bleutées, le freinage rouge et les gyrophares bleus. Ajouter un essai de nuit sous la pluie, absent de la série initiale.
-- [ ] **1E · Preuve.** Reprendre les vues `91_halles_avenue`, `96_halles_marche_pignon`, `82_marche_dedans`, `85_echoppe`, `86_echoppe_dedans` et `94_halles_carrefour` de `Tools/ville_neuve/photos_jeu.py`. Comparer avant et après à cadrage constant. Fournir une séquence à pied puis en voiture dans les deux sens.
+- [x] **1E · Preuve.** Reprendre les vues `91_halles_avenue`, `96_halles_marche_pignon`, `82_marche_dedans`, `85_echoppe`, `86_echoppe_dedans` et `94_halles_carrefour` de `Tools/ville_neuve/photos_jeu.py`. Comparer avant et après à cadrage constant. Fournir une séquence à pied puis en voiture dans les deux sens.
 
 **Limites du premier passage.** Travailler localement autour des points témoins. Conserver les emprises, entrées, collisions utiles, chemins de police et trajectoires du trafic. Préserver les retouches de carte en cours. Ne pas lancer une reconstruction globale de la ville pour cette rue. Voir [méthode DA2](DA2-ville-par-secteurs.md) et [carte des secteurs](../Docs/Style/da1_secteurs/plan_secteurs.jpg).
 
@@ -70,3 +70,23 @@ Tenir une ligne par ressource examinée avec son origine, son usage, son échell
 | Date | Étape | Preuve et prochaine action |
 | --- | --- | --- |
 | 29/12/2026 | Plan établi | Audit et concepts disponibles. Prochaine action, lot 1A à l’entrée du marché. Reporter ici la première comparaison et les éventuels défauts de passage. |
+| 29/12/2026 | 1A, 1B et 1E réalisés, 1C et 1D en cours | 16 comparaisons, cinq prises en jeu, accès vérifiés. Poursuivre les contrôles de pluie et de nuit. |
+
+### Premier passage du 29 décembre · Lot 1 en cours
+
+**Périmètre.** Les deux pignons de MARCHE_1, le café HALLES_B042 et huit emplacements de voirie aux cadrages 91 et 94. Trois maillages décoratifs sans collision, sept sources lumineuses locales. Aucune modification du plan viaire, des entrées, du trafic, du maillage de navigation, des deux CSV en cours de retouche ni du matériau commun des fenêtres. Pas de ressource Fab ajoutée.
+
+- **1A.** Arcs et piles en pierre, détails de fonte et de laiton, lanternes, repères sur le cadran et étal de primeurs signalé sous la nef. Charpente, horloge et bornes conservées. Les fruits blanchissaient au premier essai. Après correction, le panneau est plus lisible de jour. Par temps sec à 23 h, le fond de l’étal reste lumineux.
+- **1B.** Seuil, poignée, enseigne perpendiculaire et indication « CAFÉ • OUVERT ». Premier rang de bouteilles étiquetées, rayons éclairés, tiroir, tasses et machine à deux groupes. La machine a été décalée après comparaison pour laisser la caisse jouable visible. Sillons de l’écorce atténués, feuillage plus sobre. Le seul palmier concerné garde sa pose et sa collision. Le groupe compte toujours 130 sujets.
+- **1C et 1D.** Grilles, joints et reprises de bitume calés sur les axes du plan. Deux variantes du sol existant réagissent à l’humidité. Le caniveau proche du débouché de rue a été décalé. Les reflets restent étendus au milieu de l’avenue. Revoir la signalisation, les raccords du mobilier et la lumière des fenêtres éloignées sans changer globalement les autres quartiers. Comparer les gyrophares et le freinage dans une même poursuite.
+- **1E.** 16 paires de vues à 3 440 × 1 440, mêmes positions, orientations et commandes météo. Six de jour, quatre de nuit sèche, quatre de nuit pluvieuse, deux sous la pluie à 16 h. Piétons et voitures peuvent varier. Originaux locaux dans `Saved/Claude/DA4/avant` et `final`, avec leurs `parcours.json`. La première itération dans `apres` sert uniquement au diagnostic.
+
+**Méthode et contrôles.** Réemploi des pièces de `blender/marche.py`, des repères de `blender/salles.py` et de la pose par paquets de `instances.py`. Matières issues de `Tools/nature/importer.py` et `Tools/graphismes/sols_textures.py`. Reprise avec Blender 5.2 en mode arrière-plan sur `Tools/ville_neuve/blender/da4.py` puis, après verrouillage LFS des ressources DA4 et de VN_Alignements_Palmiers, `python -I -B Tools/ville_neuve/lancer_unreal.py poser_da4 --rendu`. Nécessite le `boutiques.json` de DA2. Ne pas lancer le constructeur global. Les commandes `photos_da4.py` et `parcours_da4.py` attendent chacune un nom de dossier neuf sous `Saved/Claude/DA4`.
+
+**Résultats.** Contrôle des immeubles vert, 16 essais du plan et 6 des vitrines réussis. Unreal 5.9, `HotPoint.TM3.Casse` 7/7, journal `Saved/Claude/DA4/controles/rapport_tests/index.json`. Le test Ville signale 14 poses d’animation à actualiser et 35 points d’apparition refusés. Aucun achat. Pas de profilage ni d’estimation de l’avancement global.
+
+**Accès et parcours.** En partie, Unreal trouve 108 chemins sur 108 entre les points de part et d’autre des portes des boutiques ouvertes et un passage entre les bornes de chaque pignon. Sur les prises en troisième personne, le personnage en tenue sombre franchit le porche dans les deux sens et entre au café. La grille longe la bordure devant le palmier. La caisse reste visible à côté de la machine. L’écriteau « Ouvert » est un repère fixe de porte accessible. Il ne suit pas le délai de fermeture après un vol.
+
+**Preuves locales.** Dans `Saved/Claude/DA4`, `porche` pour la prise d’entrée et le détail de la grille, `parcours24` pour la sortie, le café, l’aller de jour et le retour pluvieux à 23 h. Crochetage puis prise du volant confirmés dans le journal. Freinage rouge visible. Cinq prises en jeu montées à 24 images/s, départs repositionnés entre les prises. Dans les sorties Codex de cette session, `Halles-DA4.html` réunit les 16 comparaisons et `Halles-Parcours.mp4` dure 24,5 s. Les originaux et la vidéo restent hors Git.
+
+**Prochaine vérification.** Faire le parcours complet depuis le carrefour jusqu’à la voiture sans repositionnement, contrôler la lisibilité des roues sous la pluie, le contraste de la tenue sombre au seuil du café et les feux de police en réseau. Garder les lots suivants ouverts et ne pas généraliser cette palette avant la validation du secteur témoin.
