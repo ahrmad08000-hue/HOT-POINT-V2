@@ -911,6 +911,12 @@ bool FHotPointT0815Routes::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT0815Regle, "HotPoint.T0815.Regle", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FHotPointT0815Regle::RunTest(const FString&)
 {
+	TestFalse(TEXT("Le conducteur disparaît derrière un mur et change de voiture"), FHotPointVolantPolice::ReconnaitChangement(false, 80.));
+	TestTrue(TEXT("Le conducteur descend sous les yeux de l'agent"), FHotPointVolantPolice::ReconnaitChangement(true, 180.));
+	TestFalse(TEXT("Pas de transfert immédiat à l'autre bout du quartier"), FHotPointVolantPolice::ReconnaitChangement(true, 3100.));
+	TestTrue(TEXT("La piste est encore récente"), FHotPointVolantPolice::GardePiste(5.9, 6.));
+	TestFalse(TEXT("La piste expire au terme prévu"), FHotPointVolantPolice::GardePiste(6., 6.));
+
 	const auto Jouer = [](FHotPointCompteSaisie& C, float S, bool bVoleur, bool bPolice, float Kmh, double X = 0.0)
 	{
 		bool bPrise = false;

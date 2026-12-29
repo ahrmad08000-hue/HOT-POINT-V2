@@ -287,12 +287,12 @@ void AHotPointPolicierIA::SuivreSujet()
 	// sa cible est montée en voiture, ou en est descendue, sous ses yeux : c'est la même personne (avant, il fixait la voiture vide)
 	AHotPointEtatJoueur* E = CibleEtat.Get();
 	APawn* P = E ? E->GetPawn() : nullptr;
-	if (!P || Cible.IsExplicitlyNull() || P == Cible.Get() || FVector::Dist(P->GetActorLocation(), DernierLieu) > 3000.0)
+	if (!P || Cible.IsExplicitlyNull() || P == Cible.Get())
 	{
 		return;
 	}
 	float Distance = 0.f;
-	if (!EstUneCible(P) || !PeutVoir(P, Distance)) { return; }
+	if (!EstUneCible(P) || !FHotPointVolantPolice::ReconnaitChangement(PeutVoir(P, Distance), FVector::Dist(P->GetActorLocation(), DernierLieu))) { return; }
 	VoitureQuittee = Cast<AHotPointVoiture>(Cible.Get());
 	Cible = P;
 	CibleAPiedLe = P->IsA<AHotPointVoiture>() ? -1.0 : GetWorld()->GetTimeSeconds();
@@ -324,7 +324,7 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 	const AHotPointVoiture* V = GetVoiture();
 	const FVector Ici = V->GetActorLocation();
 	const APawn* C = Cast<APawn>(Cible.Get());
-	const bool bSuit = C && (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu);
+	const bool bSuit = C && (bCibleVisible || FHotPointVolantPolice::GardePiste(T - VuLe, Ligne.voiture_memoire_s)) && (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu);
 	EHotPointConduitePolice N = EHotPointConduitePolice::Attente;
 	if (Volant.Conduite == EHotPointConduitePolice::Descente)
 	{
@@ -346,12 +346,12 @@ void AHotPointPolicierIA::ChoisirConduite(double T)
 	{
 		// à pied : assez près (ou au bout de la rue la plus proche de lui), et pas en train de remonter dans sa voiture : il descend
 		const double APied = CibleAPiedLe >= 0.0 ? T - CibleAPiedLe : 0.0;
-		const bool bLoinDeLaSienne = !VoitureQuittee.IsValid() || FVector::Dist2D(DernierLieu, VoitureQuittee->GetActorLocation()) > LoinDeSaVoitureCm;
+		const bool bLoinDeLaSienne = !VoitureQuittee.IsValid() || (bCibleVisible && FVector::Dist2D(DernierLieu, VoitureQuittee->GetActorLocation()) > LoinDeSaVoitureCm);
 		const bool bPres = FVector::Dist2D(Ici, DernierLieu) < Ligne.voiture_descente_m * 100.0;
 		const bool bAuBout = Volant.Conduite == EHotPointConduitePolice::VersPieton && Volant.Pilote.GetEtat() == FHotPointPiloteIA::EEtat::Arret && V->GetVitesseSolKmh() < ArretKmh;
 		N = APied >= APiedS && (bLoinDeLaSienne || APied > APiedSurS) && (bPres || bAuBout) ? EHotPointConduitePolice::Descente : EHotPointConduitePolice::VersPieton;
 	}
-	else if (T - VuLe < Ligne.voiture_memoire_s)
+	else if (FHotPointVolantPolice::GardePiste(T - VuLe, Ligne.voiture_memoire_s))
 	{
 		N = EHotPointConduitePolice::Piste;
 	}
@@ -589,7 +589,7 @@ bool AHotPointPolicierIA::LigneVoitureLibre(const FVector2D& A, const FVector2D&
 		return false;
 	}
 	const double ZA = V->GetActorLocation().Z;
-	const double ZB = C ? C->GetActorLocation().Z : ZA;
+	const double ZB = C ? (bCibleVisible ? C->GetActorLocation().Z : DernierLieu.Z) : ZA;
 	const double Long = FVector2D::Distance(A, B);
 	// d'une rue à l'autre : toujours sur la chaussée, sinon il couperait par les trottoirs ; l'un des deux hors des rues (27/12) : là où une
 	// voiture passe
@@ -668,7 +668,7 @@ bool AHotPointPolicierIA::RejoindreVoiture(float DeltaS)
 	}
 	const APawn* C = Cast<APawn>(Cible.Get());
 	const bool bSuit = C && (Etat == EHotPointEtatPolicier::Reperage || Etat == EHotPointEtatPolicier::Vu);
-	const AHotPointVoiture* VC = Cast<AHotPointVoiture>(C);
+	const AHotPointVoiture* VC = bCibleVisible ? Cast<AHotPointVoiture>(C) : nullptr;
 	const bool bRepart = bSuit ? (VC && VC->GetVitesseSolKmh() > RepartKmh) : (T - FMath::Max(VuLe, DescenduLe) > SansVoirS && !bCherche && T > APiedJusqua);
 	if (!bRepart && !(bRejoint && VC))
 	{

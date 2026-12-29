@@ -641,6 +641,8 @@ bool FHotPointTM4SimulationReactionsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Le passant s'éloigne"), Anticipe(300., 160., 90.));
 	TestFalse(TEXT("Le passant reste sur le trottoir"), Anticipe(300., 0., 90.));
 	TestFalse(TEXT("Le passant est sur une passerelle"), Anticipe(0., 0., 390.));
+	TestFalse(TEXT("Le passant traverse sous le pont"), Anticipe(-300., 160., -350.));
+	TestFalse(TEXT("Le passant traverse sur le pont"), Anticipe(300., -160., 520.));
 
 	// 1) suivi : 8 voitures derrière un obstacle arrêté (voiture garée en travers) : toutes s'arrêtent, sans se toucher
 	{
@@ -707,6 +709,17 @@ bool FHotPointTM4SimulationReactionsTest::RunTest(const FString& Parameters)
 		O.DemiLargeur = 95.f;
 		O.bUrgence = true;
 		O.bVoitureJoueur = true;
+		for (double Ecart : { -650., 650. })
+		{
+			FHotPointCirculationSimulation Pont;
+			Pont.Initialiser(&Rue, P);
+			const int32 Id = Pont.Ajouter(Droite, 20000.f, 1389.f, M, 0, 77);
+			FHotPointCircObstacle AutreNiveau = O;
+			AutreNiveau.Lieu.Z += Ecart;
+			double Temps = 0.;
+			Avancer(Pont, 1.f, Temps, { AutreNiveau });
+			TestTrue(TEXT("Pas d'écart pour une sirène à un autre étage"), FMath::Abs(Pont.Agents[Id].Decalage) < 1.f);
+		}
 		double T = 0.0;
 		Avancer(S, 4.f, T, { O });
 		const FHotPointCircAgent& G = S.Agents[A];

@@ -68,6 +68,17 @@ struct FHotPointVolantPolice : FHotPointEvitement
 	bool bSirene = false;
 	FRandomStream Hasard;
 
+	// Changer de véhicule ne doit pas transmettre au conducteur une position invisible.
+	static bool ReconnaitChangement(bool bVisible, double DistanceDernierLieuCm)
+	{
+		return bVisible && DistanceDernierLieuCm <= 3000.;
+	}
+
+	static bool GardePiste(double DepuisVueS, double MemoireS)
+	{
+		return DepuisVueS >= 0. && DepuisVueS < MemoireS;
+	}
+
 	static const TCHAR* Nom(EHotPointConduitePolice C);
 	/** Temps de calcul de tous les policiers au volant depuis le début [s], et nombre d'images (mesure du serveur) */
 	static double CoutS;
