@@ -153,6 +153,18 @@ Skills utilisés : ue-assets (sol, murs, plafond en pièces séparées ; collisi
 - **Pas vérifié** : deux joueurs dans le Fournil, images de nuit, images par seconde.
 - **Vu aux photos, pour l'étape façade** : les baies de la façade de gauche au-delà de la boutique montrent un mur nu ; la borne ronde du trottoir masque la boutique vue d'en face.
 
+## Étape 3 : matières et lumière (29/12, soir)
+
+Skills utilisés : ue-lighting (réglages de rendu du projet lus d'abord ; ombre sur une seule lumière, la principale).
+
+- **Direction** : l'image A choisie par le créateur (carreaux terre cuite et crème, poutres et lambris de chêne, enduit crème) et la charte DA3 (une matière mère, aucune photo collée). Aucune texture fabriquée ni achetée.
+- **Matière mère** `M_VN_Peinte` (`Tools/ville_neuve/matieres_fournil.py`) : motifs calculés (enduit, damier, lames, briques, marbre, uni), relief aux joints ; copies `MI_VN_F_*`. Elle resservira aux autres boutiques.
+- **Forme** : lambris, chambranles, corniche, plafond à poutres croisées, cinq suspensions (`VN_Fournil_Boiseries`, `VN_Fournil_Suspensions`) ; pierre grise au sol du passage.
+- **Lumière** : une principale chaude avec ombre sur la table, deux spots sur le comptoir, accents à l'entrée et au four.
+- **Pièges** : réimporter par-dessus garde les anciennes matières (la pose recrée les pièces) ; dans un contrôle sans fenêtre, attendre chaque maillage avant de tester la solidité.
+- **Vérifié** : contrôle à pied vert (8 trajets, 4 murs, vendeur visible) ; photos de jour regardées.
+- **Restent en blocs** (étape 4) : four et sa bouche, vitrine à gâteaux, pains, sacs, coffre. **Pas vérifié** : nuit, deux joueurs dans la boutique, images par seconde.
+
 ## Précautions pour la session qui construit
 
 - **Codex travaille dans le même dossier** : regarder `git status` et la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`) avant tout ; ne toucher aucun fichier non enregistré qui n'est pas à soi.
