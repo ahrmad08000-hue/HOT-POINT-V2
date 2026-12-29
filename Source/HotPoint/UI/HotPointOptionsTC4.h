@@ -13,6 +13,7 @@ namespace HotPointOptionsTC4
 {
 	bool ModeConfort();
 	float VolumeMusique();
+	bool MusiqueChargement();
 	float Flou();
 	float Camera();
 	float Suivi();

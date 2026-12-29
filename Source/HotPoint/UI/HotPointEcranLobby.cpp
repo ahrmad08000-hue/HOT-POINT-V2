@@ -589,6 +589,13 @@ namespace HotPointEcranLobby
 			return true;
 		}
 
+		float SuivreJauge(float& Affiche, float But) const
+		{
+			if (bSobre || Affiche < 0.f || FMath::Abs(But - Affiche) < .001f) { Affiche = But; }
+			else { Affiche = FMath::Lerp(Affiche, But, 1.f - FMath::Exp(-16.f * Dt)); }
+			return Affiche;
+		}
+
 		void Jauge(const FString& Nom, float X, float Y, float L, float Part, const FLinearColor& Couleur = Accent) const
 		{
 			Texte(Nom, X, Y, 22.f, Doux, Gras);
@@ -1613,9 +1620,12 @@ namespace HotPointEcranLobby
 			EnTete(TEXT("ÉQUIPEMENT"), 54.f, 150.f, 250.f, 42.f);
 			Categories(M, 48.f, 206.f, 264.f, false);
 			const int32 Valeur = Salon->ValeurChoix(Q), Plafond = Salon->Plafond();
-			Jauge(TEXT("Valeur emportée"), 54.f, 620.f, 252.f, Plafond > 0 ? static_cast<float>(Valeur) / Plafond : 0.f);
+			const float Charge = Plafond > 0 ? float(Valeur) / Plafond : 0.f;
+			Jauge(TEXT("Valeur emportée"), 54.f, 620.f, 252.f, SuivreJauge(ValeurSac, Charge), Charge > 1.f ? Rouge : Accent);
 			Texte(FString::Printf(TEXT("%s / %s"), *Milliers(Valeur), *Dollars(Plafond)), 306.f, 668.f, 24.f, Accent, Gras, 1.f);
-			Texte(TEXT("La limite monte avec ton niveau."), 54.f, 704.f, 18.f, Faible, Normal, 0.f, 252.f);
+			const int32 Reste = Plafond - Valeur;
+			Texte(Reste < 0 ? TEXT("Dépassement de ") + Dollars(-Reste) : Reste == 0 ? FString(TEXT("Plafond atteint")) : TEXT("Encore ") + Dollars(Reste) + TEXT(" disponibles"),
+				54.f, 704.f, 19.f, Reste < 0 ? Rouge : Doux, Gras, 0.f, 252.f);
 			if (!Salon->EstPolicier())
 			{
 				BoutonPlan(M);
@@ -1638,6 +1648,27 @@ namespace HotPointEcranLobby
 					Aller(EHotPointOngletLobby::Marche);
 					if (Maitre.IsValid()) { Maitre->Categorie = Cat; }
 				}, 30.f);
+			}
+			// Sur un inventaire court, montrer le modèle et les données de l'objet emporté.
+			// Le présentoir existant est partagé avec le marché et le garage.
+			if (Liste.Num() > 0 && Liste.Num() <= 3)
+			{
+				const FHotPointArticle* Apercu = Liste[0];
+				for (const FHotPointArticle* Objet : Liste)
+				{
+					if (Pris(*Objet) > 0) { Apercu = Objet; break; }
+				}
+				if (Apercu->Categorie == EHotPointCategorieArticle::Arme || Apercu->Categorie == EHotPointCategorieArticle::Gilet)
+				{
+					const float Haut = 335.f + 45.f * (Liste.Num() - 1);
+					Boite(382.f, Haut + 28.f, 935.f, 1.f, Trait);
+					Texte(GrandNom(*Apercu), 396.f, Haut + 74.f, 35.f, Blanc, Titre, 0.f, 860.f);
+					if (!Presenter(M, *Apercu, 391.f, Haut + 110.f, 505.f, Blanc))
+					{
+						DessinArticle(*Apercu, 420.f, Haut + 124.f, 440.f, 216.f, Blanc);
+					}
+					FicheChiffres(*Apercu, 930.f, Haut + 125.f, 358.f);
+				}
 			}
 			for (int32 I = 0; I < Liste.Num() && I < 7; ++I)
 			{
@@ -1999,7 +2030,11 @@ namespace HotPointEcranLobby
 			const TCHAR* const Noms[] = { TEXT("Vitesse"), TEXT("Accélération"), TEXT("Puissance"), TEXT("Poids") };
 			const float Parts[] = { HotPointUI::Nombre(*V, TEXT("vmax_kmh")) / 330.f, FMath::GetMappedRangeValueClamped(FVector2f(7.5f, 2.5f), FVector2f(0.1f, 1.f), HotPointUI::Nombre(*V, TEXT("zero_cent_s"))),
 				HotPointUI::Nombre(*V, TEXT("ps")) / 930.f, HotPointUI::Nombre(*V, TEXT("masse_kg")) / 1900.f };
-			for (int32 I = 0; I < Combien; ++I) { Jauge(Noms[I], X, Y + I * Pas, L, Parts[I]); }
+			for (int32 I = 0; I < Combien; ++I)
+			{
+				const float Part = OngletVu == EHotPointOngletLobby::Garage ? SuivreJauge(JaugesGarage[I], Parts[I]) : Parts[I];
+				Jauge(Noms[I], X, Y + I * Pas, L, Part);
+			}
 		}
 
 		/** Parties à jouer avant que cette voiture soit livrée */
@@ -2055,7 +2090,7 @@ namespace HotPointEcranLobby
 				const bool bOuverte = Vue->bKit || Salon->Possede(Vue->Nom) > 0 || Salon->GetNiveau(bPolice) >= Vue->NiveauPour(bPolice);
 				const FLinearColor Teinte = bOuverte ? Blanc : FLinearColor(0.34f, 0.34f, 0.38f, 1.f);
 				OmbreSol(970.f, 706.f, 430.f, 0.15f);
-				if (!Presenter(M, *Vue, 970.f - 560.f, 196.f, 1120.f, Teinte)) { DessinArticle(*Vue, 610.f, 330.f, 720.f, 400.f, Teinte.CopyWithNewOpacity(0.35f)); }
+				if (!Presenter(M, *Vue, 970.f - 482.f, 252.f, 964.f, Teinte)) { DessinArticle(*Vue, 610.f, 330.f, 720.f, 400.f, Teinte.CopyWithNewOpacity(0.35f)); }
 			}
 			Panneau(30.f, 114.f, 480.f, 890.f);
 			EnTete(TEXT("GARAGE"), 54.f, 146.f, 400.f, 42.f);
@@ -2086,6 +2121,9 @@ namespace HotPointEcranLobby
 			JaugesVoiture(A, 1454.f, 214.f, 412.f, 66.f, 4);
 			if (V)
 			{
+				const FHotPointArticle* Actuelle = A.Nom != Prise ? HotPointBoutique::Trouver(Prise) : nullptr;
+				const auto* Reference = Actuelle ? Ligne(TEXT("Data/VoituresJouables.csv"), TEXT("id"), Actuelle->Objet) : nullptr;
+				const TCHAR* const Cles[] = { TEXT("vmax_kmh"), TEXT("zero_cent_s"), TEXT("ps") };
 				const TCHAR* const Noms[] = { TEXT("Vitesse de pointe"), TEXT("0 à 100 km/h"), TEXT("Puissance") };
 				const FString Val[] = { FString::Printf(TEXT("%.0f km/h"), HotPointUI::Nombre(*V, TEXT("vmax_kmh"))), FString::Printf(TEXT("%.1f s"), HotPointUI::Nombre(*V, TEXT("zero_cent_s"))).Replace(TEXT("."), TEXT(",")),
 					FString::Printf(TEXT("%.0f ch"), HotPointUI::Nombre(*V, TEXT("ps"))) };
@@ -2093,7 +2131,19 @@ namespace HotPointEcranLobby
 				{
 					Texte(Noms[J], 1454.f, 510.f + J * 40.f, 23.f, Doux);
 					Texte(Val[J], 1866.f, 510.f + J * 40.f, 25.f, Blanc, Gras, 1.f);
+					if (Reference)
+					{
+						const float Delta = HotPointUI::Nombre(*V, Cles[J]) - HotPointUI::Nombre(*Reference, Cles[J]);
+						const FString Ecart = FMath::Abs(Delta) < .05f ? FString(TEXT("=")) : (J == 1 ? FString::Printf(TEXT("%+.1f"), Delta) : FString::Printf(TEXT("%+.0f"), Delta)).Replace(TEXT("."), TEXT(","));
+						const bool bMieux = J == 1 ? Delta < 0.f : Delta > 0.f;
+						Texte(Ecart, 1732.f, 510.f + J * 40.f, 22.f, FMath::Abs(Delta) < .05f ? Doux : bMieux ? Vert : Rouge, Gras, 1.f);
+					}
 				}
+			}
+			if (const auto* Choisie = HotPointBoutique::Trouver(Prise))
+			{
+				Texte(A.Nom == Prise ? FString(TEXT("Modèle sélectionné pour le départ")) : TEXT("Écarts avec ") + NomCourt(*Choisie),
+					1454.f, 640.f, 20.f, Accent, Gras, 0.f, 410.f);
 			}
 			const bool bMienne = A.bKit || Salon->Possede(A.Nom) > 0;
 			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
@@ -2260,6 +2310,9 @@ namespace HotPointEcranLobby
 		mutable FString FondIci, FondAvant;
 		mutable double Maintenant = 0.0, PageDepuis = 0.0, FondDepuis = 0.0, BilanDepuis = 0.0;
 		mutable uint32 NumeroDessin = 1;
+		// Garder la valeur dessinée en cas de sélections rapides. Aucune animation en mode confort.
+		mutable float JaugesGarage[4] = { -1.f, -1.f, -1.f, -1.f };
+		mutable float ValeurSac = -1.f;
 		mutable float Dt = 0.f, Voile = 1.f, Glisse = 0.f, BandeX = 350.f, BandeL = 0.f;
 		mutable FVector2f Regard = FVector2f(0.5f, 0.5f);
 		mutable double FenetreDepuis = 0.;

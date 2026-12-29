@@ -30,7 +30,7 @@ namespace Detail
 	enum EChoix
 	{
 		Volumes, Matieres, Reflets, Air, Profondeur, Confort, Vitesse, Angle, Mouvement,
-		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Halo, Bords, Grain, Lentille, Nombre
+		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Halo, Bords, Grain, Lentille, Chargement, Nombre
 	};
 	struct FLigne
 	{
@@ -73,6 +73,7 @@ namespace Detail
 			{ TEXT("Vignette"), TEXT("Vignettage"), TEXT("Atténue ou rétablit les bords sombres de l’image."), 4, Intensites },
 			{ TEXT("Grain"), TEXT("Grain de pellicule"), TEXT("Ajoute une texture fine aux zones peu éclairées."), 0, Intensites },
 			{ TEXT("Lentille"), TEXT("Reflets d’objectif"), TEXT("Règle les éclats lumineux visibles face au soleil."), 4, Intensites },
+			{ TEXT("MusiqueChargement"), TEXT("Musique en entrée de ville"), TEXT("Prolonge le thème du QG pendant la préparation de la manche. Suit le volume musical."), 1, OuiNon },
 			{ TEXT("ActionsRendu"), TEXT("Lumière et rendu"), TEXT("Rétablir, annuler ou valider les réglages de lumière et de rendu."), -1, Actions },
 			{ TEXT("ActionsConduite"), TEXT("Caméra et conduite"), TEXT("Règle les deux sections de caméra et de conduite."), -1, Actions },
 			{ TEXT("ActionsMusique"), TEXT("Musique"), TEXT("Rétablir, annuler ou valider le volume musical."), -1, Actions }
@@ -259,7 +260,7 @@ namespace Detail
 	enum EPage { Image, Jeu, Son };
 	EPage Page(int32 I)
 	{
-		if (I == Musique) return Son;
+		if (I == Musique || I == Chargement) return Son;
 		return I <= Profondeur || I >= Rendu ? Image : Jeu;
 	}
 
@@ -303,6 +304,7 @@ namespace Detail
 	}
 }
 bool ModeConfort() { return Detail::Actifs().V[Detail::Confort] != 0; }
+bool MusiqueChargement() { return Detail::Actifs().V[Detail::Chargement] != 0; }
 float VolumeMusique() { return Detail::Actifs().V[Detail::Musique] * .25f; }
 float Flou() { return Detail::Actifs().Intensite(Detail::Mouvement); }
 float Camera() { return Detail::Actifs().Intensite(Detail::Vitesse); }
@@ -436,6 +438,7 @@ bool CompleterPanneau(UUserWidget* Panneau)
 	else
 	{
 		Ajouter(Musique);
+		Ajouter(Chargement);
 		Ajouter(Nombre + Son);
 	}
 	return bImage;
@@ -572,6 +575,7 @@ bool FHotPointTC4Options::RunTest(const FString& Parameters)
 		Noms.Add(Ligne.Cle);
 		TestTrue(FString(Ligne.Cle), Ligne.Niveaux.IsValidIndex(Choix.V[I]));
 	}
+	TestTrue(TEXT("Le thème d’entrée se règle dans Son"), Page(Chargement) == Son && Choix.V[Chargement] == 1);
 	TestEqual(TEXT("Une clé par réglage"), Noms.Num(), int32(Nombre));
 	TestEqual(TEXT("Les gestes optionnels restent inactifs au départ"), Choix.V[Frein] + Choix.V[Gaz], 0);
 	for (const EChoix I : { Vitesse, Mouvement, Vibrations, Impact })

@@ -140,7 +140,8 @@ bool UHotPointBandeSon::Tic(float Dt)
 	APlayerController* PC = Monde ? Local->GetPlayerController(Monde) : nullptr;
 	const auto* Titre = Local->GetSubsystem<UHotPointLanceur>();
 	const auto* Salon = Local->GetSubsystem<UHotPointEcranLobby>();
-	const bool bMenu = PC && ((Titre && Titre->EstALEcran()) || (Salon && Salon->GetVue() == EHotPointVueLobby::Lobby));
+	const bool bChargement = Salon && Salon->GetVue() == EHotPointVueLobby::EntreeEnVille;
+	const bool bMenu = bChargement || (PC && ((Titre && Titre->EstALEcran()) || (Salon && Salon->GetVue() == EHotPointVueLobby::Lobby)));
 	AirDuQG(PC && Salon && Salon->GetVue() == EHotPointVueLobby::Lobby);
 	const auto* V = PC && !bMenu ? Cast<AHotPointVoiture>(PC->GetPawn()) : nullptr;
 	const bool bTurbo = V && V->GetTableau().bTurbo;
@@ -173,6 +174,11 @@ bool UHotPointBandeSon::Tic(float Dt)
 	else
 	{
 		if (!bMenu && Tension > .04f) Fond(EHotPointSon::Route, 0.105f * Tension);
+		else if (bChargement)
+		{
+			// Continuité avec le QG. Le niveau baisse avant de rendre la main au joueur.
+			Fond(HotPointOptionsTC4::MusiqueChargement() ? EHotPointSon::Salon : EHotPointSon::Aucun, .15f);
+		}
 		else Fond(bMenu ? EHotPointSon::Salon : EHotPointSon::Aucun, 0.235f);
 	}
 	return true;
