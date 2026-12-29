@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **29/12, soir (Claude) — [DA5](DA5-grandes-boutiques-qualite.md)** : le créateur juge les pièces trop petites et le décor incohérent avec du recul. Liste des manques face à ROB RUN, **à construire dans une autre session** : une grande boutique témoin d'abord (16/20 avant de recopier) ; 12 grandes à la place des 108 échoppes, à confirmer. Aucun asset modifié.
 - **29/12, après-midi (Codex) — [DA4](DA4-plan-graphique.md)** — Plan graphique enregistré après audit. Les Halles en premier, puis sortie de braquage, secteurs et harmonisation générale. Décision du créateur, différer les FPS à 80–90 % de construction globale. Aucun asset modifié.
 
 - **29/12, nuit (Codex) — [UI2](UI2-QG.md)** — QG, animations et commandes enregistrés avant arrêt demandé. Compilation réussie. Rejouer les tests après les derniers correctifs, vérifier la manette et le format ultralarge. 0 € et 0 crédit ElevenLabs.

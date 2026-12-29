@@ -1,0 +1,137 @@
+# DA5 — Grandes boutiques et qualité ROB RUN : ce qui manque (29/12)
+
+**Demande du créateur (29/12, soir)** : avec du recul, les boutiques, les immeubles, les arbres et le décor autour ne vont pas ensemble. Les pièces sont trop petites. Il veut de grandes pièces détaillées, de belles matières, **moins de bâtiments et plus de qualité**, sur le modèle de ROB RUN. Cette fiche est la liste à construire **dans une autre session**. Rien du jeu n'a été modifié ici.
+
+**Références (sur le PC, hors Git)** : `Saved/Claude/Style/references_robrun/` (6 images), `Saved/Claude/DA5/comparaison.jpg` (côte à côte), `Saved/Claude/DA5/recul/` (nos boutiques à 9 m et 20 m). Style : [DA3](DA3-charte-fortnite-robrun.md). Secteurs : [DA2](DA2-ville-par-secteurs.md). Travail de Codex : [DA4](DA4-plan-graphique.md).
+
+## Verdict, face à ROB RUN (mon avis, à partir des images)
+
+| Point | Note /20 | Ce qui se voit |
+| --- | --- | --- |
+| Taille des pièces | 6 | 8,5 × 6 m, plafond 3,45 m : des vitrines profondes, pas des lieux |
+| Détail et objets | 6 | une dizaine de formes, bouteilles et boîtes en cubes, miroirs en rectangles |
+| Matières | 6 | aplats beiges et bruns ; ni bois, ni carrelage, ni marbre, ni métal |
+| Lumière | 7 | tout est éclairé pareil ; pas d'ombres, pas de coins chauds |
+| Vie | 4 | un vendeur immobile, aucun client |
+| Façade de boutique | 9 | enseigne et store posés sur un immeuble qui ne leur ressemble pas |
+| Décor autour | 10 | palmiers et platanes mêlés, arbres devant les vitrines, grande route vide |
+
+## Les bonnes questions, et mes réponses
+
+**Comment obtenir ces graphismes ?** Pas en retouchant 108 boutiques d'un coup. **Une seule boutique témoin, finie à fond**, comparée aux images ROB RUN, notée par le créateur. Ensuite on recopie la recette.
+
+**Qu'est-ce qui fait la qualité chez eux ?** De grandes salles, beaucoup d'objets placés avec une histoire (argent sur le comptoir, sacs, plantes), 3 ou 4 belles matières par pièce, une lumière chaude avec des zones d'ombre, des gens qui bougent, une pièce maîtresse qu'on retient (table de roulette, logo doré).
+
+**Comment garder la cohérence ?** Une seule matière mère et la palette DA3, les mêmes arrondis, la même densité de détail, une seule recette de lumière, et la scène témoin (tout nouvel objet photographié à côté d'un personnage, d'une voiture et d'un immeuble). Les packs installés sont réalistes à textures photo : **on repeint des copies**, jamais tels quels.
+
+**Et avec du recul ?** Une boutique se juge à 2 m, à 10 m et à 20 m. La façade, l'immeuble au-dessus et la rue se dessinent **ensemble**, pas l'un après l'autre.
+
+## Décision proposée (à confirmer par le créateur)
+
+**12 grandes boutiques aux Halles à la place des 108 échoppes** : supérette, boulangerie, café-bistrot, tabac-presse, pharmacie, boucherie, coiffeur-barbier, fleuriste, librairie, quincaillerie, restaurant, primeur-poissonnerie. Elle remplace la règle « 60 % des boutiques ouvertes » du 28/12. Les autres devantures : rideau baissé ou vitrine peu profonde, sans entrée.
+
+- **Taille** : 12 à 16 m de large, 12 m de fond (les immeubles font 14 m), plafond 4 m si le rez-de-chaussée le permet (à mesurer). Trois à quatre fois la surface d'aujourd'hui.
+- **Jeu** : deux sorties (rue et porte arrière sur cour) pour qu'un voleur ne soit pas coincé et que la police n'ait pas qu'une porte à tenir. Butin à remonter puisqu'il y a moins de cibles (`Tools/economie/simuler.py`), sans gonfler le total d'une partie.
+- **Immeubles** : là où une grande boutique s'installe, réunir 2 ou 3 immeubles étroits en un seul, mieux dessiné.
+
+## Liste des manques
+
+« Pack » = présent dans `Content/`, à repeindre sur copie. « À créer » = **3 choix notés /20 au créateur avant** (règle du projet). Aucun achat sans son « oui ».
+
+### A. La pièce
+
+| Manque | Faire | Source |
+| --- | --- | --- |
+| Surface et plafond | nouvelles pièces 12-16 × 12 m ; relever le plafond | `boutiques_plan.py` (`PROFONDEUR` = 6), `salles.py` (`H` = 3,45) |
+| Découpage | entrée, salle, comptoir, arrière-boutique avec coffre, porte arrière | à dessiner par métier |
+| Volume | poteaux, poutres ou faux plafond, niche, une marche, cloison basse | à créer |
+| Menuiseries | encadrements, plinthes, corniches, porte vitrée avec poignée | à créer |
+
+### B. Les matières
+
+| Manque | Faire | Source |
+| --- | --- | --- |
+| Matière mère peinte | une seule, avec variations (usure, arêtes claires, ombres de creux) | à créer |
+| Sols | parquet, carreaux, damier, terrazzo, marbre | à créer (textures peintes) |
+| Murs | enduit, lambris, brique peinte, faïence, papier peint | à créer |
+| Bandes de détails | une planche commune (moulures, joints, métal) | à créer |
+| Vie sur les surfaces | affiches, ardoises, étiquettes de prix, traces au sol | à créer (décalques) |
+
+### C. La lumière
+
+| Manque | Faire |
+| --- | --- |
+| Lumière modelée | par boutique : une chaude principale, 3 à 6 accents, des coins sombres ; ombre sur 1 ou 2 |
+| Pièces en un seul gros objet (`VN_Salles`) | **murs, sols et plafonds séparés**, un jeu par boutique : la lumière d'Unreal les traite mal en un seul bloc (à vérifier sur la boutique témoin) |
+| Réglages coupés | `r.Shadow.Virtual.Enable=0` (plantages depuis le 23/10) et `r.Lumen.TraceMeshSDFs=0` : les essayer sur la seule boutique témoin, les laisser coupés si ça plante ou rame |
+| Nuit | intérieurs chauds mais pas orange uni ; fenêtres des étages avec rideaux et pièces suggérées, pas jaune ou noir uni |
+
+### D. Objets par métier
+
+| Métier | Ce que nos packs donnent | Manque (pièce maîtresse en gras) |
+| --- | --- | --- |
+| Supérette | `StorePropsCollection` : rayons, frigos, congélateurs, épicerie, caisses | chariots peints, **mur de frigos** éclairé |
+| Primeur-poissonnerie | `StorePropsCollection` : fruits, légumes, poissons | **étal à glace**, balances, ardoises |
+| Boucherie | `StorePropsCollection` : viandes | **vitrine réfrigérée**, crochets, billot |
+| Boulangerie | pains | **four à bois**, vitrine à gâteaux |
+| Café-bistrot | `HQ_ResidentialHouse` : tables, chaises ; bouteilles et machine à café | **comptoir en zinc**, banquettes, percolateur |
+| Restaurant | `HQ_ResidentialHouse` : cuisine, tables | nappes, cuisine ouverte avec **passe** |
+| Tabac-presse | paquets, livres | **présentoir à journaux**, jeux à gratter inventés |
+| Pharmacie | peu | **croix verte**, tiroirs, rayons blancs |
+| Coiffeur-barbier | miroirs, lavabos (peu) | **fauteuils de barbier**, bacs, poteau tournant |
+| Fleuriste | pots (`Mega_Street_Props_Pack`) | **bouquets et seaux de fleurs** |
+| Librairie | livres, étagères | **grande bibliothèque**, échelle, fauteuil |
+| Quincaillerie | outils (`StorePropsCollection`, entrepôt) | **mur d'outils**, pots de peinture |
+| Banque, bijouterie, armurerie | `ModularBank`, `Commerces`, `Gun_Shop` | refaire au même niveau, après les boutiques |
+
+Dans toutes : plantes, tapis, horloge, caméras, extincteur, cartons, sac, panneau « sortie », argent et objets à voler visibles (dorés, DA3).
+
+### E. La vie
+
+| Manque | Faire | Source |
+| --- | --- | --- |
+| Clients | 2 à 4 par boutique ouverte, qui regardent, paient, fuient à la vue d'une arme | `Vendors_And_Customers/Animations` (Customer) |
+| Vendeurs | gestes du métier, pas un piquet | idem (Cashier, Bartender, Chef, Salesman, Server) |
+| Tenues | tablier, blouse, tenue du métier ; pas la même personne partout | à créer (3 choix) |
+| Personnages au style | rappel : 3 choix jamais tranchés (packs, à partir d'une image, retoucher les actuels) | décision du créateur |
+| Ambiance sonore | clochette de porte, four, frigo, rue ; aucune voix | `Audio`, `Sons` |
+
+### F. La façade et l'immeuble
+
+- Rez-de-chaussée haut, vitrage du sol au linteau, porte large, seuil, **un auvent ou un porche**, grande enseigne avec nom et logo inventés (pas « BOULANGERIE » tout court).
+- L'immeuble au-dessus reprend une couleur ou une matière de la boutique ; une corniche marque la jonction.
+- Moins de trames identiques : retraits, angles arrondis, loggias, toits différents. Pas deux voisins de la même famille.
+- Fenêtres avec encadrements épais et rideaux ou volets, pas des carrés noirs.
+
+### G. La rue et le décor autour
+
+- **Une seule essence d'arbre par rue** : platanes aux Halles, palmiers réservés au front de mer. Aucun arbre à moins de 6 m devant une entrée ou une enseigne. Tronc du palmier à refaire (dents de scie).
+- Terrasses avec parasols, étals débordants, vélos, scooters, caisses de livraison, jardinières, lampadaires réguliers, bancs tournés vers quelque chose (pas au milieu d'un angle).
+- Trottoirs : bordures, grilles, reprises, deux revêtements. Chaussée plus étroite à l'œil : stationnement, piste, marquages. La partie voirie de DA4 (1C) reste à finir.
+- Piétons : plus nombreux devant les boutiques.
+- Voitures : **plus tard** (demande du 28/12). Noté au passage : la petite citadine verte a des taches blanches sur le toit.
+
+## Ordre de construction (autre session)
+
+1. **Trois images** d'une grande boutique témoin (boulangerie ou café à l'angle face au marché), au créateur ; il choisit.
+2. Gabarit en blocs gris dans le jeu : taille, sorties, circulation. Vérifier à pied, à deux.
+3. Matière mère, sols, murs ; puis lumière.
+4. Objets, pièce maîtresse, clients et vendeur.
+5. Façade, immeuble au-dessus, rue devant (arbres, terrasse, trottoir).
+6. Photos à 2, 10 et 20 m, jour et nuit, à côté des images ROB RUN. **Note du créateur : 16/20 au moins** avant de recopier.
+7. Recette écrite, puis les 11 autres, une par une.
+
+**Une boutique est finie quand** : 150 m² au moins ; 4 matières au moins ; 40 objets au moins dont une pièce maîtresse ; 2 sorties ; des clients et un vendeur qui bougent ; 3 lumières dont une avec ombre ; une façade et un nom à elle ; essai réseau vert (vitres, braquage) ; photos regardées.
+
+## Précautions pour la session qui construit
+
+- **Codex travaille dans le même dossier** : regarder `git status` et la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`) avant tout ; ne toucher aucun fichier non enregistré qui n'est pas à soi.
+- Le café témoin `HALLES_B042` porte le décor de Codex (`blender/da4.py`) : le refaire avec la nouvelle pièce, ne pas l'écraser sans le reprendre.
+- Ne pas lancer `tout_construire.ps1`. Verrouiller les fichiers Unreal (LFS). Tables `DT_Lieux`, `DT_Butin`, `DT_TypesLieux` à refaire après les CSV.
+- Images par seconde : optimisation reportée (DA4), mais noter ce qui ralentit.
+
+## Sources de méthode
+
+- [Ville stylisée en kit modulaire (80.lv)](https://80.lv/articles/creating-a-stylized-barcelona-environment-using-a-modular-architecture-kit/) : modules, matières répétables, planches de détails.
+- [Kit modulaire et matière mère (80.lv)](https://80.lv/articles/see-how-to-set-up-a-space-station-modular-environment-with-maya-unreal-engine-5) : une seule planche de détails se répète trop sans matière mère.
+- [Lumen, guide de performance (Epic)](https://dev.epicgames.com/documentation/unreal-engine/lumen-performance-guide-for-unreal-engine) et [détails techniques](https://dev.epicgames.com/documentation/ja-jp/unreal-engine/lumen-technical-details-in-unreal-engine) : intérieurs en éléments séparés (citation relevée sur un forum, à confirmer sur la page).
