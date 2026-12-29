@@ -18,6 +18,8 @@ echo  La PREMIERE fois, il prepare les animations et les couleurs : 3 a 5 minute
 echo.
 echo  LE JEU S'OUVRE SUR L'ECRAN TITRE : une touche, puis JOUER (fleches et ENTREE, ou la souris).
 echo  JOUER ouvre LE LOBBY : camp, taille de l'equipe, equipement, marche, garage, puis LANCER LA PARTIE (souris, ou A et E + fleches).
+echo  A DEUX (meme box) : l'un choisit HEBERGER, son adresse s'affiche au lobby ; l'autre choisit REJOINDRE et la tape.
+echo     La premiere fois, Windows peut demander d'autoriser UnrealEditor sur le reseau prive : cliquez Autoriser.
 echo.
 echo  A PIED - nouveau joueur FPS sur la Ville Neuve
 echo     ZQSD = marcher    souris = regarder    MAJ = courir    ESPACE = sauter    CTRL = s'accroupir

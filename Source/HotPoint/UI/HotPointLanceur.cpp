@@ -1,6 +1,7 @@
 #include "UI/HotPointLanceur.h"
 #include "UI/HotPointOptionsTC4.h"
 
+#include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/Texture2D.h"
@@ -9,6 +10,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformApplicationMisc.h"
 #include "HotPoint.h"
 #include "HotPointChargement.h"
 #include "ImageUtils.h"
@@ -17,6 +19,9 @@
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Paths.h"
+#include "SocketSubsystem.h"
+#include "IPAddress.h"
+#include "UObject/UObjectGlobals.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateBrush.h"
@@ -89,11 +94,44 @@ void FHotPointLanceurEtat::Deplacer(int32 Sens)
 EHotPointChoixLanceur FHotPointLanceurEtat::Valider()
 {
 	const EHotPointChoixLanceur Choix = static_cast<EHotPointChoixLanceur>(FMath::Clamp(Selection, 0, NombreChoix - 1));
-	if (Etape == EHotPointEtapeLanceur::Menu && Choix == EHotPointChoixLanceur::Jouer)
+	if (Etape != EHotPointEtapeLanceur::Menu)
+	{
+		return Choix;
+	}
+	if (Choix == EHotPointChoixLanceur::Jouer || Choix == EHotPointChoixLanceur::Heberger)
 	{
 		Passer(EHotPointEtapeLanceur::Fini);
 	}
+	else if (Choix == EHotPointChoixLanceur::Rejoindre)
+	{
+		Message.Reset();
+		Passer(EHotPointEtapeLanceur::Adresse);
+	}
 	return Choix;
+}
+
+bool FHotPointLanceurEtat::Taper(TCHAR C)
+{
+	if (C == TEXT(',') || C == TEXT(';')) { C = TEXT('.'); }
+	const bool bPermis = (C >= TEXT('0') && C <= TEXT('9')) || (C >= TEXT('a') && C <= TEXT('z')) || (C >= TEXT('A') && C <= TEXT('Z'))
+		|| C == TEXT('.') || C == TEXT(':');
+	if (!bPermis || Adresse.Len() >= 64)
+	{
+		return false;
+	}
+	Adresse.AppendChar(C);
+	return true;
+}
+
+void FHotPointLanceurEtat::Effacer()
+{
+	Adresse.LeftChopInline(1);
+}
+
+bool FHotPointLanceurEtat::AdresseValide() const
+{
+	// rien qui puisse ajouter une option a l'adresse de voyage (ni « ? » ni « / » : Taper les refuse deja)
+	return Adresse.Len() >= 3 && !Adresse.StartsWith(TEXT(".")) && !Adresse.StartsWith(TEXT(":"));
 }
 
 // ============================================================================================================
@@ -106,9 +144,10 @@ namespace HotPointLanceurEcran
 	const FLinearColor Accent = FLinearColor::FromSRGBColor(FColor(92, 238, 216));
 	const FLinearColor Blanc = FLinearColor::White;
 	const FLinearColor Doux(1.f, 1.f, 1.f, 0.72f);
-	const TCHAR* const Choix[] = { TEXT("JOUER"), TEXT("RÉGLAGES"), TEXT("QUITTER") };
+	const TCHAR* const Choix[] = { TEXT("JOUER"), TEXT("HÉBERGER"), TEXT("REJOINDRE"), TEXT("RÉGLAGES"), TEXT("QUITTER") };
 	/** UI1 : ce que fait chaque choix, en quelques mots */
-	const TCHAR* const Suite[] = { TEXT("Entrer au QG, préparer le coup"), TEXT("Image, son, touches"), TEXT("Revenir au bureau") };
+	const TCHAR* const Suite[] = { TEXT("Entrer au QG, préparer le coup"), TEXT("Jouer à deux : l'autre vient chez vous"), TEXT("Jouer à deux : aller chez l'autre"),
+		TEXT("Image, son, touches"), TEXT("Revenir au bureau") };
 
 	FSlateFontInfo Police(float HauteurPx, const FName Graisse)
 	{
@@ -145,6 +184,25 @@ namespace HotPointLanceurEcran
 			{
 				return FReply::Handled();
 			}
+			if (L->GetEtat().Etape == EHotPointEtapeLanceur::Adresse || L->GetEtat().Etape == EHotPointEtapeLanceur::Connexion)
+			{
+				// les chiffres par la touche (sur AZERTY la rangée du haut les donne sans MAJ) ; le reste par OnKeyChar
+				static const FKey Haut[] = { EKeys::Zero, EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine };
+				static const FKey Pave[] = { EKeys::NumPadZero, EKeys::NumPadOne, EKeys::NumPadTwo, EKeys::NumPadThree, EKeys::NumPadFour, EKeys::NumPadFive,
+					EKeys::NumPadSix, EKeys::NumPadSeven, EKeys::NumPadEight, EKeys::NumPadNine };
+				if (Touche == EKeys::Escape || Touche == EKeys::Gamepad_FaceButton_Right) { L->SurRetour(); }
+				else if (Touche == EKeys::Enter || Touche == EKeys::Gamepad_FaceButton_Bottom) { L->SurValider(); }
+				else if (Touche == EKeys::BackSpace) { L->SurEffacer(); }
+				else if (Touche == EKeys::V && Evenement.IsControlDown()) { L->SurColler(); }
+				else
+				{
+					for (int32 N = 0; N < 10; ++N)
+					{
+						if (Touche == Haut[N] || Touche == Pave[N]) { L->SurTaper(static_cast<TCHAR>(TEXT('0') + N)); }
+					}
+				}
+				return FReply::Handled();
+			}
 			if (L->GetEtat().Etape == EHotPointEtapeLanceur::Menu)
 			{
 				if (Touche == EKeys::Up || Touche == EKeys::Z || Touche == EKeys::W || Touche == EKeys::Gamepad_DPad_Up || Touche == EKeys::Gamepad_LeftStick_Up)
@@ -166,6 +224,18 @@ namespace HotPointLanceurEcran
 				return FReply::Handled();
 			}
 			L->SurTouche();
+			return FReply::Handled();
+		}
+
+		virtual FReply OnKeyChar(const FGeometry&, const FCharacterEvent& Evenement) override
+		{
+			UHotPointLanceur* L = Lanceur.Get();
+			const TCHAR C = Evenement.GetCharacter();
+			if (!L || L->GetEtat().Etape != EHotPointEtapeLanceur::Adresse || (C >= TEXT('0') && C <= TEXT('9')))
+			{
+				return FReply::Unhandled();
+			}
+			L->SurTaper(C);
 			return FReply::Handled();
 		}
 
@@ -335,6 +405,20 @@ namespace HotPointLanceurEcran
 				const TCHAR* Aide = L->UtiliseManette() ? TEXT("CROIX   CHOISIR       A   VALIDER       B   RETOUR") : TEXT("↑ ↓   CHOISIR       ENTRÉE   VALIDER       ÉCHAP   RETOUR");
 				Texte(Sortie, Geo, Couche + 5, Aide, 21.f * S, TEXT("Bold"), Doux, T.X * 0.065f, T.Y - 80.f * S, false);
 			}
+			else if (E.Etape == EHotPointEtapeLanceur::Adresse || E.Etape == EHotPointEtapeLanceur::Connexion)
+			{
+				const float Cx = T.X * 0.5f, Y = T.Y * 0.56f;
+				const bool bAttend = E.Etape == EHotPointEtapeLanceur::Connexion;
+				Boite(Sortie, Geo, Couche + 3, Cx - 470.f * S, Y - 40.f * S, 940.f * S, 330.f * S, FLinearColor(0.004f, 0.012f, 0.029f, 0.92f), 10.f * S);
+				Texte(Sortie, Geo, Couche + 4, TEXT("REJOINDRE UNE PARTIE"), 42.f * S, TEXT("BoldCondensed"), Blanc, Cx, Y - 14.f * S, true);
+				Texte(Sortie, Geo, Couche + 4, TEXT("Tapez l'adresse affichée chez l'autre joueur (il a choisi HÉBERGER)"), 22.f * S, TEXT("Regular"), Doux, Cx, Y + 48.f * S, true);
+				Boite(Sortie, Geo, Couche + 4, Cx - 330.f * S, Y + 96.f * S, 660.f * S, 74.f * S, FLinearColor(0.f, 0.f, 0.f, 0.85f), 6.f * S);
+				const bool bCurseur = !bAttend && FMath::Fmod(FPlatformTime::Seconds(), 1.0) < 0.6;
+				Texte(Sortie, Geo, Couche + 5, E.Adresse + (bCurseur ? TEXT("_") : TEXT(" ")), 40.f * S, TEXT("Bold"), Accent, Cx, Y + 108.f * S, true);
+				const FString Dit = bAttend ? FString::Printf(TEXT("Connexion…  %d s"), static_cast<int32>(E.DansEtapeS)) : E.Message;
+				Texte(Sortie, Geo, Couche + 5, Dit, 22.f * S, TEXT("Bold"), FLinearColor(1.f, 0.72f, 0.36f, 1.f), Cx, Y + 192.f * S, true);
+				Texte(Sortie, Geo, Couche + 5, bAttend ? TEXT("ÉCHAP   ANNULER") : TEXT("ENTRÉE   SE CONNECTER       CTRL+V   COLLER       ÉCHAP   RETOUR"), 20.f * S, TEXT("Bold"), Doux, Cx, Y + 244.f * S, true);
+			}
 			return Couche + 6;
 		}
 
@@ -462,6 +546,17 @@ namespace
 				L->SurTouche();
 			}
 		}));
+	FAutoConsoleCommandWithWorldAndArgs CmdHeberger(TEXT("HotPoint.Lanceur.Heberger"), TEXT("Comme HÉBERGER au titre"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			if (UHotPointLanceur* L = LanceurDe(Args, Monde)) { L->Heberger(); }
+		}));
+	FAutoConsoleCommandWithWorldAndArgs CmdRejoindre(TEXT("HotPoint.Lanceur.Rejoindre"), TEXT("Comme REJOINDRE au titre : HotPoint.Lanceur.Rejoindre <adresse>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
+		{
+			UHotPointLanceur* L = LanceurDe(Args, Monde);
+			if (L && Args.Num() > 0) { L->Rejoindre(Args[0]); }
+		}));
 	FAutoConsoleCommandWithWorldAndArgs CmdEtat(TEXT("HotPoint.Lanceur.Etat"), TEXT("Écrit l'état du lanceur au journal"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
 		{
@@ -484,8 +579,14 @@ UHotPointLanceur* UHotPointLanceur::De(const UWorld* Monde)
 void UHotPointLanceur::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	// seulement dans le vrai lanceur (Tools\Jouer.bat : -Titre), jamais dans un essai automatique ni sur un serveur
-	bVoulu = FParse::Param(FCommandLine::Get(), TEXT("Titre")) && !GIsAutomationTesting && !IsRunningDedicatedServer();
+	// le lanceur (Tools\Jouer.bat : -Titre) ou le jeu fabriqué ; jamais dans un essai automatique ni sur un serveur
+	bVoulu = TitreVoulu();
+	if (GEngine)
+	{
+		EchecReseau = GEngine->OnNetworkFailure().AddWeakLambda(this, [this](UWorld* M, UNetDriver*, ENetworkFailure::Type, const FString& D) { SurEchec(M, D); });
+		EchecVoyage = GEngine->OnTravelFailure().AddWeakLambda(this, [this](UWorld* M, ETravelFailure::Type, const FString& D) { SurEchec(M, D); });
+	}
+	CarteChargee = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UHotPointLanceur::SurCarteChargee);
 	if (bVoulu)
 	{
 		Etat = FHotPointLanceurEtat();
@@ -505,8 +606,126 @@ void UHotPointLanceur::Initialize(FSubsystemCollectionBase& Collection)
 void UHotPointLanceur::Deinitialize()
 {
 	FTSTicker::GetCoreTicker().RemoveTicker(Tictac);
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().Remove(EchecReseau);
+		GEngine->OnTravelFailure().Remove(EchecVoyage);
+	}
+	FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(CarteChargee);
 	Retirer();
 	Super::Deinitialize();
+}
+
+bool UHotPointLanceur::TitreVoulu()
+{
+	if (GIsAutomationTesting || IsRunningDedicatedServer())
+	{
+		return false;
+	}
+	return FParse::Param(FCommandLine::Get(), TEXT("Titre"))
+		|| (FPlatformProperties::RequiresCookedData() && !FParse::Param(FCommandLine::Get(), TEXT("SansTitre")));
+}
+
+FString UHotPointLanceur::AdresseLocale()
+{
+	ISocketSubsystem* Prises = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
+	TArray<TSharedPtr<FInternetAddr>> Toutes;
+	if (!Prises || !Prises->GetLocalAdapterAddresses(Toutes))
+	{
+		return FString();
+	}
+	// d'abord la box de la maison (192.168), puis les autres réseaux privés
+	for (const TCHAR* Debut : { TEXT("192.168."), TEXT("10."), TEXT("172.") })
+	{
+		for (const TSharedPtr<FInternetAddr>& A : Toutes)
+		{
+			const FString Texte = A.IsValid() ? A->ToString(false) : FString();
+			if (Texte.StartsWith(Debut))
+			{
+				return Texte;
+			}
+		}
+	}
+	return FString();
+}
+
+void UHotPointLanceur::SurCarteChargee(UWorld*)
+{
+	// un changement de carte retire tous les écrans de la fenêtre : le nôtre sera reposé à la prochaine image
+	Retirer();
+}
+
+void UHotPointLanceur::SurEchec(UWorld*, const FString& Detail)
+{
+	if (!bRejoint)
+	{
+		return;
+	}
+	UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : connexion impossible ou perdue (%s)"), *Detail);
+	bRejoint = false;
+	bVoulu = true;
+	Etat.Etape = EHotPointEtapeLanceur::Adresse;
+	Etat.DansEtapeS = 0.f;
+	Etat.Message = TEXT("Connexion impossible ou perdue. Vérifiez l'adresse et que l'autre a choisi HÉBERGER.");
+}
+
+void UHotPointLanceur::Heberger()
+{
+	const ULocalPlayer* Joueur = GetLocalPlayer();
+	UWorld* Monde = Joueur ? Joueur->GetWorld() : nullptr;
+	if (!Monde)
+	{
+		return;
+	}
+	UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : HEBERGER (adresse %s)"), *AdresseLocale());
+	Retirer();
+	bVoulu = false;
+	Etat.Etape = EHotPointEtapeLanceur::Fini;
+	UGameplayStatics::OpenLevel(Monde, FName(*Monde->GetOutermost()->GetName()), true, TEXT("listen?game=/Script/HotPoint.HotPointModeFPS"));
+}
+
+void UHotPointLanceur::Rejoindre(const FString& Ou)
+{
+	const ULocalPlayer* Joueur = GetLocalPlayer();
+	UWorld* Monde = Joueur ? Joueur->GetWorld() : nullptr;
+	APlayerController* Pc = Monde ? Joueur->GetPlayerController(Monde) : nullptr;
+	FHotPointLanceurEtat Lu;
+	for (const TCHAR C : Ou) { Lu.Taper(C); }
+	Etat.Adresse = Lu.Adresse;
+	if (!Pc || !Etat.AdresseValide())
+	{
+		Etat.Message = TEXT("Adresse incomplète.");
+		return;
+	}
+	UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : REJOINDRE %s"), *Etat.Adresse);
+	GConfig->SetString(SectionLanceur, TEXT("Adresse"), *Etat.Adresse, GGameUserSettingsIni);
+	GConfig->Flush(false, GGameUserSettingsIni);
+	bVoulu = true;
+	bRejoint = true;
+	Etat.Message.Reset();
+	Etat.Etape = EHotPointEtapeLanceur::Connexion;
+	Etat.DansEtapeS = 0.f;
+	Pc->ClientTravel(Etat.Adresse, TRAVEL_Absolute);
+}
+
+void UHotPointLanceur::SurTaper(TCHAR C)
+{
+	if (Etat.Etape == EHotPointEtapeLanceur::Adresse && Etat.Taper(C))
+	{
+		Etat.Message.Reset();
+	}
+}
+
+void UHotPointLanceur::SurEffacer()
+{
+	if (Etat.Etape == EHotPointEtapeLanceur::Adresse) { Etat.Effacer(); }
+}
+
+void UHotPointLanceur::SurColler()
+{
+	FString Presse;
+	FPlatformApplicationMisc::ClipboardPaste(Presse);
+	for (const TCHAR C : Presse.TrimStartAndEnd()) { SurTaper(C); }
 }
 
 void UHotPointLanceur::Ouvrir(bool bLogos)
@@ -544,6 +763,18 @@ bool UHotPointLanceur::Tic(float Dt)
 			bReglagesOuverts = false;
 			Poser();
 		}
+		return true;
+	}
+	if (Etat.Etape == EHotPointEtapeLanceur::Connexion && Monde->GetNetMode() == NM_Client)
+	{
+		// connecté : le titre s'efface, le QG de l'hôte prend la suite
+		UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : connecte a %s"), *Etat.Adresse);
+		Retirer();
+		bVoulu = false;
+		Etat.Etape = EHotPointEtapeLanceur::Fini;
+		APlayerController* Pc = Joueur->GetPlayerController(Monde);
+		Pc->SetInputMode(FInputModeGameOnly());
+		Pc->SetShowMouseCursor(false);
 		return true;
 	}
 	const EHotPointEtapeLanceur Avant = Etat.Etape;
@@ -624,6 +855,23 @@ static void SonLanceur(ULocalPlayer* Local, EHotPointSon Son)
 
 void UHotPointLanceur::SurRetour()
 {
+	if (Etat.Etape == EHotPointEtapeLanceur::Adresse || Etat.Etape == EHotPointEtapeLanceur::Connexion)
+	{
+		const ULocalPlayer* Joueur = GetLocalPlayer();
+		if (Etat.Etape == EHotPointEtapeLanceur::Connexion && GEngine && Joueur)
+		{
+			bRejoint = false;
+			GEngine->Exec(Joueur->GetWorld(), TEXT("CANCEL"));
+			Etat.Etape = EHotPointEtapeLanceur::Adresse;
+		}
+		else
+		{
+			Etat.Etape = EHotPointEtapeLanceur::Menu;
+		}
+		Etat.DansEtapeS = 0.f;
+		SonLanceur(GetLocalPlayer(), EHotPointSon::Retour);
+		return;
+	}
 	if (Etat.Etape != EHotPointEtapeLanceur::Menu) return;
 	Etat.RetourTitre();
 	SonLanceur(GetLocalPlayer(), EHotPointSon::Retour);
@@ -656,6 +904,12 @@ void UHotPointLanceur::SurSurvol(int32 Choix)
 
 void UHotPointLanceur::SurValider()
 {
+	if (Etat.Etape == EHotPointEtapeLanceur::Adresse)
+	{
+		SonLanceur(GetLocalPlayer(), EHotPointSon::Valider);
+		Rejoindre(Etat.Adresse);
+		return;
+	}
 	if (Etat.Etape != EHotPointEtapeLanceur::Menu)
 	{
 		return;
@@ -680,6 +934,13 @@ void UHotPointLanceur::Appliquer(EHotPointChoixLanceur Choix)
 			Pc->SetInputMode(FInputModeGameOnly());
 			Pc->SetShowMouseCursor(false);
 		}
+		break;
+	case EHotPointChoixLanceur::Heberger:
+		Heberger();
+		break;
+	case EHotPointChoixLanceur::Rejoindre:
+		// la dernière adresse tapée revient, prête à valider
+		GConfig->GetString(SectionLanceur, TEXT("Adresse"), Etat.Adresse, GGameUserSettingsIni);
 		break;
 	case EHotPointChoixLanceur::Reglages:
 		UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : REGLAGES"));

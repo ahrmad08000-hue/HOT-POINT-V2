@@ -19,6 +19,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Net/UnrealNetwork.h"
+#include "UI/HotPointLanceur.h"
 #include "Partie/HotPointCompteurPartie.h"
 #include "Partie/HotPointDeconnexionPartie.h"
 #include "Partie/HotPointExtractionPartie.h"
@@ -151,7 +152,7 @@ bool UHotPointLobby::Actif(const UWorld* Monde)
 		return HotPointLobbyPrive::Force.GetValue();
 	}
 	static const bool bVoulu = !FParse::Param(FCommandLine::Get(), TEXT("SansLobby")) && !GIsAutomationTesting
-		&& (FParse::Param(FCommandLine::Get(), TEXT("Lobby")) || (FParse::Param(FCommandLine::Get(), TEXT("Titre")) && !IsRunningDedicatedServer()));
+		&& (FParse::Param(FCommandLine::Get(), TEXT("Lobby")) || UHotPointLanceur::TitreVoulu());
 	return bVoulu && HotPointPartieDonnees::ReglesActives() && HotPointLobbyPrive::CarteDeLaPartie(Monde);
 }
 

@@ -49,11 +49,29 @@ Aucune partie entière de 45 minutes jouée et notée ; aucun essai à deux sur 
 
 ## 6. Essais automatiques
 
-En cours (472 essais, environ 1 h 30).
+Passage complet sur l'ancienne version du programme, arrêté à 140 sur 472 pour compiler : 5 rouges (`T02p.Plat.30`, `.60`, `.144`, `T02q.Effets`, `T02q.SansAssets`), tous sur la conduite, antérieurs au branchement. Passage complet sur la nouvelle version : à la suite.
+
+## 7. Branché le 29/12 au soir (« Oui, branche »)
+
+Skills utilisés : `ue-gameplay-framework`, `ue-networking`.
+
+| Fait | Comment | Vu |
+| --- | --- | --- |
+| Joueur actuel sans le lanceur | `HotPointJeuGameMode::InitGame` prend le joueur du pack (`-AncienJoueur` pour revenir) | essai à deux sans `?game=` |
+| Menus sans le lanceur | `DefaultEngine.ini` : `GameInstanceClass` = celui du pack ; écran de création du personnage coupé | images |
+| **HÉBERGER** | rouvre la ville ouverte aux autres ; l'adresse à donner s'affiche au QG | essai à deux, image |
+| **REJOINDRE** | on tape l'adresse (retenue pour la fois suivante), message et retour à la case si ça échoue | essai à deux, image |
+| Essais automatiques | ils gardent l'ancien démarrage du moteur (`HotPoint.cpp`) : les menus du pack y écrivaient des erreurs qui les faisaient échouer | 12 sur 12 verts (`S13`, `TM3.Vitres`, `TU1`) |
+
+- **Règle des skills appliquée** : le serveur décide, l'hôte est serveur et joueur à la fois ; essai sur deux programmes séparés, pas dans l'éditeur (`Tools/joueur/essai_deux.py`, 8 points verts).
+- **Décision** : l'écran titre montre nos deux boutons, pas les pages `WB_HostGame` / `WB_FindGame` du pack (recherche de salons : il faudrait un service en ligne, donc un compte).
+- **Abus / perdant / identité** : l'adresse n'est donnée qu'à qui l'hôte veut (pas de liste publique) ; si l'hôte part, l'autre revient à la case de l'adresse avec un message ; à deux on prépare son équipe au même QG.
+- **À savoir** : au niveau 1 les deux joueurs sont voleurs (police au niveau 12), la police est tenue par l'ordinateur.
+- **Pas vérifié** : deux PC différents, par Internet (même box seulement ; sinon ouvrir le port UDP 7777), jeu empaqueté, pare-feu de Windows.
 
 ## Ce que je propose, dans l'ordre
 
-1. **Brancher** : mettre le joueur actuel et les menus dans les réglages du jeu (plus seulement dans le lanceur), et vérifier par les essais.
-2. **Jouer à deux** : « héberger » et « rejoindre » dans le menu, essai sur deux PC.
+1. ~~Brancher~~ : fait.
+2. **Jouer à deux** : fait sur ce PC ; reste l'essai sur vos deux PC.
 3. **Une version à partager**, puis avancer `main`.
 4. Ensuite seulement : la boutique témoin ([DA5](DA5-grandes-boutiques-qualite.md)) et le reste.

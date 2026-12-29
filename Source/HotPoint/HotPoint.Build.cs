@@ -42,6 +42,8 @@ public class HotPoint : ModuleRules
 			"Json",
 			// 02.2 bis (30/11) : notre pilote réseau (UHotPointPiloteReseau) hérite de celui du moteur (UIpNetDriver) pour fermer les portes « - Server » du pack
 			"OnlineSubsystemUtils",
+			// jeu à deux : l'adresse locale de l'hôte (HotPointLanceur)
+			"Sockets",
 			// 07.24 (07/12) : écran d'entrée en partie dessiné pendant le chargement de la carte (lecteur de chargement du moteur)
 			"MoviePlayer"
 		});
@@ -57,6 +59,8 @@ public class HotPoint : ModuleRules
 		{
 			// RHI (02/12, fiche TC1) : HotPoint.TC1.PlancheJeu mesure le temps du processeur graphique et la mémoire vidéo (RHIGetGPUFrameCycles, RHIGetMemoryStats)
 			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools", "RHI" });
+			// HotPoint.cpp : les essais automatiques gardent le GameInstance du moteur (UGameMapsSettings)
+			PrivateDependencyModuleNames.Add("EngineSettings");
 		}
 
 		PublicIncludePaths.AddRange(new string[] {

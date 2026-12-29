@@ -61,10 +61,9 @@ bool FHotPointTU1LanceurTest::RunTest(const FString&)
 		TestTrue(TEXT("au titre, une touche ouvre le menu"), E.Etape == EHotPointEtapeLanceur::Menu);
 		TestEqual(TEXT("le menu s'ouvre sur JOUER"), E.Selection, 0);
 		E.Deplacer(-1);
-		TestEqual(TEXT("flèche haut depuis JOUER : QUITTER (en boucle)"), E.Selection, 2);
-		E.Deplacer(1);
-		E.Deplacer(1);
-		TestEqual(TEXT("deux flèches bas : RÉGLAGES"), E.Selection, 1);
+		TestEqual(TEXT("flèche haut depuis JOUER : QUITTER (en boucle)"), E.Selection, 4);
+		E.Deplacer(-1);
+		TestEqual(TEXT("encore : RÉGLAGES"), E.Selection, 3);
 		TestTrue(TEXT("RÉGLAGES rendu"), E.Valider() == EHotPointChoixLanceur::Reglages);
 		TestTrue(TEXT("RÉGLAGES garde le menu"), E.Etape == EHotPointEtapeLanceur::Menu);
 		E.Deplacer(1);
@@ -74,6 +73,28 @@ bool FHotPointTU1LanceurTest::RunTest(const FString&)
 		TestTrue(TEXT("JOUER rendu"), E.Valider() == EHotPointChoixLanceur::Jouer);
 		TestTrue(TEXT("JOUER finit le lanceur"), E.Etape == EHotPointEtapeLanceur::Fini);
 		TestFalse(TEXT("après la fin, une touche n'est plus prise"), E.Touche());
+	}
+
+	// jeu à deux : HÉBERGER entre en jeu ; REJOINDRE demande une adresse
+	{
+		FHotPointLanceurEtat E;
+		E.Etape = EHotPointEtapeLanceur::Menu;
+		E.Selection = 1;
+		TestTrue(TEXT("HÉBERGER rendu"), E.Valider() == EHotPointChoixLanceur::Heberger);
+		TestTrue(TEXT("HÉBERGER finit le lanceur"), E.Etape == EHotPointEtapeLanceur::Fini);
+		E.Etape = EHotPointEtapeLanceur::Menu;
+		E.Selection = 2;
+		TestTrue(TEXT("REJOINDRE rendu"), E.Valider() == EHotPointChoixLanceur::Rejoindre);
+		TestTrue(TEXT("REJOINDRE demande l'adresse"), E.Etape == EHotPointEtapeLanceur::Adresse);
+		TestFalse(TEXT("adresse vide refusée"), E.AdresseValide());
+		for (const TCHAR C : FString(TEXT("192;168,1.25"))) { E.Taper(C); }
+		TestEqual(TEXT("« ; » et « , » valent « . »"), E.Adresse, FString(TEXT("192.168.1.25")));
+		TestTrue(TEXT("adresse complète acceptée"), E.AdresseValide());
+		TestFalse(TEXT("pas d'option cachée dans l'adresse (?)"), E.Taper(TEXT('?')));
+		TestFalse(TEXT("pas de chemin dans l'adresse (/)"), E.Taper(TEXT('/')));
+		TestFalse(TEXT("pas d'espace"), E.Taper(TEXT(' ')));
+		E.Effacer();
+		TestEqual(TEXT("effacer retire le dernier signe"), E.Adresse, FString(TEXT("192.168.1.2")));
 	}
 	return true;
 }

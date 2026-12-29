@@ -95,14 +95,24 @@ namespace
 	}
 }
 
+bool HotPointChoisirJoueurFPS(AGameModeBase& Mode, FString& Refus)
+{
+	Mode.DefaultPawnClass = LoadClass<AHotPointJoueurFPS>(nullptr, ClasseCorpsFPS);
+	const UWorld* Monde = Mode.GetWorld();
+	if (!Mode.DefaultPawnClass || (Monde && Monde->GetNetDriver() && !Cast<UHotPointPiloteReseau>(Monde->GetNetDriver())))
+	{
+		Mode.DefaultPawnClass = nullptr;
+		Refus = TEXT("Joueur FPS absent, non préparé ou pilote réseau incompatible");
+		return false;
+	}
+	return true;
+}
+
 void AHotPointModeFPS::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
-	DefaultPawnClass = LoadClass<AHotPointJoueurFPS>(nullptr, ClasseCorpsFPS);
-	if (!DefaultPawnClass || (GetWorld()->GetNetDriver() && !Cast<UHotPointPiloteReseau>(GetWorld()->GetNetDriver())))
+	if (!HotPointChoisirJoueurFPS(*this, ErrorMessage))
 	{
-		DefaultPawnClass = nullptr;
-		ErrorMessage = TEXT("Joueur FPS absent, non préparé ou pilote réseau incompatible");
 		UE_LOG(LogHotPoint, Error, TEXT("%s"), *ErrorMessage);
 	}
 }

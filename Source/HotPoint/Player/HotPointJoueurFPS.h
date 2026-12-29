@@ -222,6 +222,9 @@ private:
 	void CoupVue(float Pitch, float Roulis);
 };
 
+/** Met le joueur à pied actuel comme corps de ce mode de jeu ; faux (et la raison) s'il ne peut pas servir */
+bool HotPointChoisirJoueurFPS(AGameModeBase& Mode, FString& Refus);
+
 UCLASS()
 class AHotPointModeFPS : public AHotPointJeuGameMode
 {

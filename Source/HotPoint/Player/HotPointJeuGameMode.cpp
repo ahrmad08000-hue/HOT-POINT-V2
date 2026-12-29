@@ -2,6 +2,9 @@
 
 #include "Player/HotPointJeuGameMode.h"
 #include "Player/HotPointPersonnage.h"
+#include "Player/HotPointJoueurFPS.h"
+#include "HotPoint.h"
+#include "Misc/CommandLine.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Player/HotPointControleurJoueur.h"
 #include "Police/HotPointCommissariat.h"
@@ -15,6 +18,22 @@ AHotPointJeuGameMode::AHotPointJeuGameMode()
 	PlayerControllerClass = AHotPointControleurJoueur::StaticClass();
 	DefaultPawnClass = AHotPointPersonnage::StaticClass();
 	PlayerStateClass = AHotPointEtatJoueur::StaticClass();
+}
+
+void AHotPointJeuGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+	Super::InitGame(MapName, Options, ErrorMessage);
+	// AHotPointModeFPS fait ce choix lui-même ; ici c'est le réglage de la carte (jeu fabriqué, serveur, « jouer » de l'éditeur)
+	if (GetClass() != StaticClass() || GIsAutomationTesting || FParse::Param(FCommandLine::Get(), TEXT("AncienJoueur")))
+	{
+		return;
+	}
+	FString Refus;
+	if (!HotPointChoisirJoueurFPS(*this, Refus))
+	{
+		DefaultPawnClass = AHotPointPersonnage::StaticClass();
+		UE_LOG(LogHotPoint, Error, TEXT("%s : ancien joueur gardé"), *Refus);
+	}
 }
 
 void AHotPointJeuGameMode::RestartPlayer(AController* NouveauJoueur)

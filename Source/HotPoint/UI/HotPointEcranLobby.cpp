@@ -1308,6 +1308,14 @@ namespace HotPointEcranLobby
 
 		void PageJouer(UHotPointEcranLobby& M) const
 		{
+			// jeu à deux : chez celui qui héberge, l'adresse à donner à l'autre
+			if (const UWorld* Ici = M.GetLocalPlayer()->GetWorld(); Ici && Ici->GetNetMode() == NM_ListenServer)
+			{
+				static const FString Adresse = UHotPointLanceur::AdresseLocale();
+				Boite(560.f, 118.f, 800.f, 54.f, Encre.CopyWithNewOpacity(.9f), 8.f);
+				Texte(Adresse.IsEmpty() ? FString(TEXT("À DEUX : aucun réseau trouvé sur ce PC"))
+					: FString::Printf(TEXT("À DEUX — votre adresse à donner : %s"), *Adresse), 960.f, 145.f, 30.f, Accent, Gras, 0.5f, 780.f);
+			}
 			const bool bPolice = Moi->Camp == EHotPointEquipe::Police;
 			const bool bChef = Moi->bChef;
 			Panneau(30.f, 114.f, 460.f, 890.f);

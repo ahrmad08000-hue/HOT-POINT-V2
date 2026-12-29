@@ -16,6 +16,10 @@ class AHotPointJeuGameMode : public AGameModeBase
 public:
 	AHotPointJeuGameMode();
 
+	/** Le vrai jeu prend le joueur à pied actuel (celui du pack), même sans le lanceur ; les essais automatiques et
+	 *  l'option -AncienJoueur gardent l'ancien corps que leurs outils pilotent */
+	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
+
 	/**
 	 * S10 (fiche T08c, éléments E2, E3, E11) : où (ré)apparaît un joueur ou une IA.
 	 *   - un agent IA des forces de l'ordre (policier, SWAT) resté à terre ne réapparaît jamais au point de départ de la carte : il est

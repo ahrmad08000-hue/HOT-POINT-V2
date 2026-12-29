@@ -18,6 +18,7 @@
 #include "HotPointLanceur.generated.h"
 
 class UTexture2D;
+class UNetDriver;
 class SWidget;
 
 /** Les étapes du lanceur */
@@ -27,13 +28,18 @@ enum class EHotPointEtapeLanceur : uint8
 	LogoJeu,
 	Titre,
 	Menu,
-	Fini
+	Fini,
+	/** REJOINDRE : on tape l'adresse de l'autre joueur, puis on attend la connexion */
+	Adresse,
+	Connexion
 };
 
 /** Le choix du menu */
 enum class EHotPointChoixLanceur : uint8
 {
 	Jouer,
+	Heberger,
+	Rejoindre,
 	Reglages,
 	Quitter
 };
@@ -42,7 +48,7 @@ enum class EHotPointChoixLanceur : uint8
 struct HOTPOINT_API FHotPointLanceurEtat
 {
 	static constexpr float DureeLogoS = 2.f;
-	static constexpr int32 NombreChoix = 3;
+	static constexpr int32 NombreChoix = 5;
 
 	EHotPointEtapeLanceur Etape = EHotPointEtapeLanceur::LogoMoteur;
 	/** Temps passé dans l'étape */
@@ -50,6 +56,14 @@ struct HOTPOINT_API FHotPointLanceurEtat
 	/** 2e lancement ou plus : les logos se passent d'une touche */
 	bool bLogosPassables = false;
 	int32 Selection = 0;
+	/** L'adresse tapee (chiffres, lettres, points, deux-points) et ce qu'on dit sous la case */
+	FString Adresse;
+	FString Message;
+
+	/** Un caractere de l'adresse ; « , » et « ; » valent « . » (AZERTY sans MAJ) ; faux s'il est refuse */
+	bool Taper(TCHAR C);
+	void Effacer();
+	bool AdresseValide() const;
 
 	void Avancer(float Dt);
 	/** Une touche (ou un clic) : passe un logo si permis, ouvre le menu depuis le titre ; vrai si elle est prise */
@@ -57,7 +71,7 @@ struct HOTPOINT_API FHotPointLanceurEtat
 	/** Flèche haut (-1) ou bas (+1) dans le menu, en boucle */
 	void Deplacer(int32 Sens);
 	void RetourTitre();
-	/** Entrée sur le choix tenu ; rend le choix (Jouer : l'étape passe à Fini) */
+	/** Entrée sur le choix tenu ; rend le choix (Jouer, Heberger : Fini ; Rejoindre : Adresse) */
 	EHotPointChoixLanceur Valider();
 
 private:
@@ -71,6 +85,11 @@ class HOTPOINT_API UHotPointLanceur : public ULocalPlayerSubsystem
 
 public:
 	static UHotPointLanceur* De(const UWorld* Monde);
+
+	/** Le titre et le QG sont voulus : Tools\Jouer.bat (-Titre) ou le jeu fabrique (sauf -SansTitre) ; jamais pendant les essais */
+	static bool TitreVoulu();
+	/** L'adresse de ce PC sur le reseau local, a donner a l'autre joueur (vide si aucune) */
+	static FString AdresseLocale();
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
@@ -88,6 +107,13 @@ public:
 	void SurDeplacer(int32 Sens);
 	void SurValider();
 	void SurRetour();
+	void SurTaper(TCHAR C);
+	void SurEffacer();
+	void SurColler();
+	/** HEBERGER : la ville est rechargee ouverte aux autres joueurs, puis le QG s'affiche */
+	void Heberger();
+	/** REJOINDRE : se connecte a cette adresse */
+	void Rejoindre(const FString& Ou);
 	bool UtiliseManette() const { return bManette; }
 	void IndiquerManette(bool bActive) { bManette = bActive; }
 	void SurSurvol(int32 Choix);
@@ -101,12 +127,19 @@ private:
 	void Retirer();
 	void PrendreLaMain();
 	void Appliquer(EHotPointChoixLanceur Choix);
+	void SurEchec(UWorld* Monde, const FString& Detail);
+	void SurCarteChargee(UWorld* Monde);
 
 	bool bManette = false;
 	FHotPointLanceurEtat Etat;
 	TSharedPtr<SWidget> Ecran;
 	FTSTicker::FDelegateHandle Tictac;
 	bool bVoulu = false;
+	/** Il a choisi REJOINDRE : une coupure le ramene a la case de l'adresse */
+	bool bRejoint = false;
+	FDelegateHandle EchecReseau;
+	FDelegateHandle EchecVoyage;
+	FDelegateHandle CarteChargee;
 	/** Réglages ouverts depuis le titre : l'écran revient quand le menu du pack se ferme */
 	bool bReglagesOuverts = false;
 	float ReglagesDepuisS = 0.f;
