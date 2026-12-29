@@ -1,6 +1,7 @@
 // Le commissariat qui fonctionne : voir HotPointCommissariat.h
 
 #include "Police/HotPointCommissariat.h"
+#include "Police/HotPointPoste.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -476,6 +477,15 @@ void UHotPointCommissariat::OnWorldBeginPlay(UWorld& Monde)
 {
 	Super::OnWorldBeginPlay(Monde);
 	const int32 Pose = CVarComPoseAuDepart.GetValueOnGameThread();
+	if (Pose != 0 && !GIsAutomationTesting && Monde.GetNetMode() != NM_DedicatedServer &&
+		Monde.GetMapName().EndsWith(TEXT("L_VilleNeuve")))
+	{
+		const TMap<FName, FTransform> Reperes = ReperesVilleNeuve();
+		if (const FTransform* MurCour = Reperes.Find(TEXT("COMMISSARIAT_1_COUR_MUR_BATIMENT")))
+		{
+			HotPointPoste::Habiller(Monde, *MurCour);
+		}
+	}
 	if (Monde.GetNetMode() != NM_Client && (Pose >= 2 || (Pose == 1 && !GIsAutomationTesting)))
 	{
 		ServeurPoserDepuisCarte();
