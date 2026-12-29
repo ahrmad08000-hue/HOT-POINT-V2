@@ -32,7 +32,7 @@
 
 ## Faisabilité (Unreal 5.9 ; la demande dit 5.8, le projet est passé à 5.9 les 11-12/12)
 
-Matériau maître et instances, Nanite pour le décor fixe, pièces répétées en instances, Lumen avec un soleil. Des textures peintes pèsent moins que des photos. Cible : 60 images/s au moins en 3440 × 1440, à mesurer. Le visuel ne change rien aux décisions du serveur.
+Matériau maître et instances, Nanite pour le décor fixe, pièces répétées en instances, Lumen avec un soleil. Des textures peintes pèsent moins que des photos. La [décision du 29 décembre](DA4-plan-graphique.md) reporte la campagne de mesure et d’optimisation des FPS à 80–90 % de construction globale du jeu. La cible de 60 images/s en 3440 × 1440 sera revue à ce stade. Le visuel ne change rien aux décisions du serveur.
 
 ## Ce que ça change
 

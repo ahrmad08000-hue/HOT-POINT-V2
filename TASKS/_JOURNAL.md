@@ -7,7 +7,7 @@
 1. **À retravailler d'abord** : le coup vu par ses yeux (le bras cache la moitié de l'écran, le spray a le geste de la batte) ; l'or de la banque, caché derrière la table ; une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
 2. Ligne 3 : T39 (mods d'armes), T40, T41, T42, T45, T55, T56. 38 objets en jeu sur 212.
 3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
-4. **Graphismes : nouvelle direction du créateur (27/12)**, `DA1-direction-2712.md` : lot 0 fini, **reprendre au lot 1**. Pylône et château d'eau : `TG2`.
+4. **Graphismes** — [DA4 · Plan de production](DA4-plan-graphique.md), reprendre au lot 1A devant le marché des Halles. [DA3](DA3-charte-fortnite-robrun.md) pour le style et [DA2](DA2-ville-par-secteurs.md) pour les six secteurs. Optimisation des FPS à 80–90 % de construction du jeu. Pylône et château d’eau dans TG2.
 
 ## Attendu du créateur
 
@@ -20,6 +20,8 @@
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+
+- **29/12, après-midi (Codex) — [DA4](DA4-plan-graphique.md)** — Plan graphique enregistré après audit. Les Halles en premier, puis sortie de braquage, secteurs et harmonisation générale. Décision du créateur, différer les FPS à 80–90 % de construction globale. Aucun asset modifié.
 
 - **29/12, nuit (Codex) — [UI2](UI2-QG.md)** — QG, animations et commandes enregistrés avant arrêt demandé. Compilation réussie. Rejouer les tests après les derniers correctifs, vérifier la manette et le format ultralarge. 0 € et 0 crédit ElevenLabs.
 

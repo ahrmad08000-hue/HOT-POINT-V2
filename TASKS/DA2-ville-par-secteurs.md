@@ -42,7 +42,7 @@
 
 - deux voisins n'ont jamais la même forme, la même hauteur et la même façade (contrôle par programme) ;
 - les photos de rue, à hauteur de joueur, obtiennent **15/20** d'un agent neuf **et** du créateur ;
-- 60 images par seconde au moins (3440 × 1440), aucun autre jeu ouvert ;
+- conformément au [plan DA4 du 29 décembre](DA4-plan-graphique.md), les FPS seront optimisés à 80–90 % de construction globale du jeu. Aucun seuil de cadence ne bloque la validation visuelle des secteurs entre-temps. La cible historique reste de 60 images/s à 3440 × 1440.
 - les portes des lieux s'ouvrent, la police atteint tout, essais automatiques verts, une vraie partie jouée.
 
 ## Étapes du secteur 1
