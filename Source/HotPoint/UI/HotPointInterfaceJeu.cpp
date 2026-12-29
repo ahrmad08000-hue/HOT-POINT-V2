@@ -234,6 +234,67 @@ namespace
 			SetVisibility(EVisibility::HitTestInvisible);
 		}
 
+		// Appliquer exactement la marge et le cadre du dessin, y compris en écran large.
+		static FVector2f PositionCarte(const FGeometry& G, const FPointerEvent& E)
+		{
+			const FVector2f T = G.GetLocalSize();
+			const FVector2f Marge = T * (HotPointReglages::MargeEcran() / 100.f);
+			const FBox2f Cadre = HotPointGrandeCarte::Cadre(T - Marge * 2.f);
+			return (FVector2f(G.AbsoluteToLocal(E.GetScreenSpacePosition())) - Marge - Cadre.Min) / Cadre.GetSize();
+		}
+		static bool Dedans(FVector2f P) { return P.X >= 0 && P.X <= 1 && P.Y >= 0 && P.Y <= 1; }
+		FVector2f DepartCarte = FVector2f::ZeroVector, DernierPoint = FVector2f::ZeroVector;
+		bool bGlisseCarte = false;
+
+		virtual FReply OnMouseButtonDown(const FGeometry& G, const FPointerEvent& E) override
+		{
+			const FVector2f P = PositionCarte(G, E);
+			if (Source.IsValid() && Dedans(P))
+			{
+				if (E.GetEffectingButton() == EKeys::RightMouseButton) { Source->MarquerCarte({}); }
+				if (E.GetEffectingButton() == EKeys::LeftMouseButton)
+				{
+					DepartCarte = DernierPoint = P;
+					bGlisseCarte = false;
+					return FReply::Handled().CaptureMouse(SharedThis(this));
+				}
+			}
+			return FReply::Handled();
+		}
+		virtual FReply OnMouseMove(const FGeometry& G, const FPointerEvent& E) override
+		{
+			if (Source.IsValid()) { Source->SurvolerCarte(PositionCarte(G, E)); }
+			if (HasMouseCapture() && Source.IsValid())
+			{
+				const FVector2f P = PositionCarte(G, E);
+				bGlisseCarte |= (P - DepartCarte).SizeSquared() > .000016f;
+				if (bGlisseCarte)
+				{
+					Source->NaviguerCarte(P, 0.f, P - DernierPoint);
+					DernierPoint = P;
+				}
+			}
+			return FReply::Handled();
+		}
+		virtual FReply OnMouseButtonUp(const FGeometry& G, const FPointerEvent& E) override
+		{
+			if (HasMouseCapture() && E.GetEffectingButton() == EKeys::LeftMouseButton)
+			{
+				const FVector2f P = PositionCarte(G, E);
+				if (!bGlisseCarte && Dedans(P) && Source.IsValid()) { Source->MarquerCarte(P); }
+				return FReply::Handled().ReleaseMouseCapture();
+			}
+			// Un tir ou une visée commencés avant M doivent aussi recevoir leur relâchement.
+			return FReply::Unhandled();
+		}
+		virtual FReply OnMouseWheel(const FGeometry& G, const FPointerEvent& E) override
+		{
+			const FVector2f P = PositionCarte(G, E);
+			if (Source.IsValid() && Dedans(P)) { Source->NaviguerCarte(P, E.GetWheelDelta(), FVector2f::ZeroVector); }
+			return FReply::Handled();
+		}
+		virtual FReply OnMouseButtonDoubleClick(const FGeometry& G, const FPointerEvent& E) override { return OnMouseButtonDown(G, E); }
+
 		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1600.0, 900.0); }
 
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& GeoEcran, const FSlateRect& Rognage, FSlateWindowElementList& Sortie, int32 Couche,
@@ -989,6 +1050,17 @@ namespace
 					P.Boite(C.X - D, C.Y - D * 0.33f, 2.f * D, D * 0.66f, Teinte, 1.f * S);
 					P.Boite(C.X - D * 0.33f, C.Y - D, D * 0.66f, 2.f * D, Teinte, 1.f * S);
 				}
+				if (E.RepereCm.IsSet())
+				{
+					FVector2f O = E.RepereMini * DCarte;
+					const float Bord = DCarte * .5f - 9.f * S;
+					if (O.Size() > Bord) { O = O.GetSafeNormal() * Bord; }
+					const FVector2f C = Centre + O;
+					const FVector2f DX(6.f * S, 0.f), Droit(0.f, 7.f * S);
+					const TArray<FVector2f> Points = { C - Droit, C + DX, C + Droit, C - DX, C - Droit };
+					PCarte.Lignes(Points, Encre, 6.f * S);
+					PCarte.Lignes(Points, Couleur(255, 123, 75), 3.f * S);
+				}
 				// la touche de la grande carte, sur le bord du rond
 				PCarte.Boite(XCarte + DCarte - 20.f * S, YCarte - 6.f * S, 26.f * S, 26.f * S, Blanc, 5.f * S, Encre, 1.f);
 				PCarte.Texte(TEXT("M"), XCarte + DCarte - 7.f * S, YCarte - 4.f * S, 18.f * S, Encre, "BoldCondensed", 1);
@@ -1372,6 +1444,7 @@ void UHotPointInterfaceJeu::Poser()
 
 void UHotPointInterfaceJeu::Retirer()
 {
+	RangerCarte();
 	if (Ecran.IsValid())
 	{
 		const ULocalPlayer* Joueur = GetLocalPlayer();
@@ -1558,6 +1631,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	{
 		if (bEcranFin)
 		{
+			RangerCarte();
 			Poser();
 			Etat.bValide = true;
 			return;
@@ -2258,6 +2332,11 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	if (Etat.bCarte)
 	{
 		const float Zoom = FMath::Max(MatiereCarte->K2_GetScalarParameterValue(TEXT("Zoom")), 0.01f);
+		if (Etat.RepereCm.IsSet())
+		{
+			const FVector2D M = Etat.RepereCm.GetValue();
+			Etat.RepereMini = FVector2f((M.Y - Ici.Y) / CoteCarteCm / Zoom, (Ici.X - M.X) / CoteCarteCm / Zoom);
+		}
 		for (const FVector& M : Etat.MedecinsCarte)
 		{
 			Etat.MedecinsCarteOff.Add(FVector2f((M.Y - Ici.Y) / CoteCarteCm / Zoom, (Ici.X - M.X) / CoteCarteCm / Zoom));
@@ -2798,6 +2877,46 @@ void UHotPointInterfaceJeu::LirePiste(const FVector& Ici, const APlayerState* Mo
 	}
 }
 
+void UHotPointInterfaceJeu::NaviguerCarte(FVector2f Ancre, float Crans, FVector2f Decalage)
+{
+	if (!Etat.bGrandeCarte) { return; }
+	Etat.VueVille = HotPointGrandeCarte::Naviguer(Etat.VueVille, Ancre, Crans, Decalage);
+	PinceauVille.SetUVRegion(Etat.VueVille);
+}
+
+void UHotPointInterfaceJeu::MarquerCarte(TOptional<FVector2f> Ancre)
+{
+	if (!Etat.bGrandeCarte) { return; }
+	Etat.RepereCm.Reset();
+	if (Ancre.IsSet())
+	{
+		const FVector2f UV = Etat.VueVille.Min + Ancre.GetValue() * Etat.VueVille.GetSize();
+		Etat.RepereCm = HotPointGrandeCarte::DansVille(UV, Etat.CarteOrigineCm, Etat.CarteCoteCm);
+	}
+}
+
+void UHotPointInterfaceJeu::RangerCarte()
+{
+	if (!Etat.bGrandeCarte && !LecteurCarte.IsValid()) { return; }
+	Etat.bGrandeCarte = false;
+	if (Ecran.IsValid())
+	{
+		if (Ecran->HasMouseCapture() && FSlateApplication::IsInitialized()) { FSlateApplication::Get().ReleaseAllPointerCapture(); }
+		Ecran->SetVisibility(EVisibility::HitTestInvisible);
+	}
+	if (APlayerController* PC = LecteurCarte.Get())
+	{
+		PC->SetIgnoreLookInput(false);
+		if (!UHotPointMenusPack::EstOuvert(PC->GetWorld()))
+		{
+			PC->SetShowMouseCursor(bCurseurAvantCarte);
+			PC->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+		}
+	}
+	Etat.SurvolVille = FVector2f(-1.f);
+	LecteurCarte.Reset();
+}
+
 void UHotPointInterfaceJeu::SuivreGrandeCarte(APlayerController* PC, const FVector& Ici)
 {
 	Etat.MoiCm = FVector2D(Ici.X, Ici.Y);
@@ -2806,17 +2925,29 @@ void UHotPointInterfaceJeu::SuivreGrandeCarte(APlayerController* PC, const FVect
 	const bool bAvant = Etat.bGrandeCarte;
 	if (HotPointTouches::JustePressee(PC, TEXT("Carte"))) { Etat.bGrandeCarte = !Etat.bGrandeCarte; }
 	if (CVarGrandeCarte.GetValueOnGameThread() > 0) { Etat.bGrandeCarte = true; }
-	// jamais aveugle au mauvais moment : tirer ou viser la range, comme une carte de papier qu'on lâche
-	const bool bArme = !Etat.bAuVolant && (HotPointTouches::JustePressee(PC, TEXT("Tirer")) || HotPointTouches::JustePressee(PC, TEXT("Viser")));
-	if (bArme || Etat.bEcranFin || Etat.bRetour || Etat.Corps.EstActif() || !Etat.bValide || CoteCarteCm <= 0.f) { Etat.bGrandeCarte = false; }
+	if (Etat.bEcranFin || Etat.bRetour || Etat.Corps.EstActif() || !Etat.bValide || CoteCarteCm <= 0.f || !PC)
+	{
+		Etat.bGrandeCarte = false;
+	}
 	if (Etat.bGrandeCarte && !ImageVille)
 	{
 		ImageVille = LoadObject<UTexture2D>(nullptr, TEXT("/Game/HotPoint/Interface/T_HP_Carte_VilleNeuve.T_HP_Carte_VilleNeuve"));
 		PinceauVille.SetResourceObject(ImageVille);
 		PinceauVille.DrawAs = ESlateBrushDrawType::Image;
-		PinceauVille.SetUVRegion(HotPointGrandeCarte::Fenetre());
+		PinceauVille.SetUVRegion(Etat.VueVille);
 	}
 	Etat.ImageVille = ImageVille ? &PinceauVille : nullptr;
+	if (!ImageVille || !Ecran.IsValid()) { Etat.bGrandeCarte = false; }
+	if (Etat.bGrandeCarte && LecteurCarte.Get() != PC)
+	{
+		LecteurCarte = PC;
+		bCurseurAvantCarte = PC->bShowMouseCursor;
+		Ecran->SetVisibility(EVisibility::Visible);
+		PC->SetIgnoreLookInput(true);
+		PC->SetShowMouseCursor(true);
+		PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
+	}
+	else if (!Etat.bGrandeCarte && bAvant) { RangerCarte(); }
 	if (bAvant != Etat.bGrandeCarte)
 	{
 		Etat.ToucheCarte = HotPointUI::Majuscules(HotPointTouches::Touche(TEXT("Carte")).GetDisplayName().ToString());

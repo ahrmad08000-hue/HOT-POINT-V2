@@ -22,6 +22,23 @@
 #include "UI/HotPointGrandeCarte.h"
 #include "UI/HotPointInterfaceJeu.h"
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointNavigationCarte, "HotPoint.T89.Navigation", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointNavigationCarte::RunTest(const FString&)
+{
+	using namespace HotPointGrandeCarte;
+	const FBox2f Base = Fenetre();
+	const FVector2f Ancre(.3f, .72f);
+	const FBox2f Zoom = Naviguer(Base, Ancre, 3.f, FVector2f::ZeroVector);
+	const FVector2f UV = Base.Min + Ancre * Base.GetSize();
+	TestTrue(TEXT("Le lieu sous la souris reste fixe"), UV.Equals(Zoom.Min + Ancre * Zoom.GetSize(), .00001f));
+	const FVector2D O(-300000., -250000.);
+	TestTrue(TEXT("Le repère rejoint le même lieu sur la mini-carte"), UV.Equals(DansImage(DansVille(UV, O, 500000.), O, 500000.), .00001f));
+	const FBox2f Bord = Naviguer(Zoom, Ancre, 0.f, FVector2f(3.f, -4.f));
+	TestTrue(TEXT("Glisser reste dans la ville"), FMath::IsNearlyEqual(Bord.Min.X, Base.Min.X) && FMath::IsNearlyEqual(Bord.Max.Y, Base.Max.Y));
+	TestTrue(TEXT("Dézoomer revient au plan entier"), Naviguer(Bord, Ancre, -10.f, FVector2f::ZeroVector) == Base);
+	return true;
+}
+
 namespace HotPointT89
 {
 	const FVector2D Origine(-133250.0, -86000.0);
@@ -68,9 +85,31 @@ bool FHotPointT89Noms::RunTest(const FString&)
 	TestTrue(TEXT("nord en haut, est à droite"), Nord.Y < Est.Y && Est.X > Nord.X);
 
 	HotPointGrandeCarte::Placer(Noms, FBox2f(FVector2f::ZeroVector, Taille));
+	int32 Visibles = 0;
+	for (const FHotPointNomCarte& N : Noms) { Visibles += N.bLisible ? 1 : 0; }
+	TestTrue(TEXT("Au moins vingt lieux nommés sur la vue générale"), Visibles >= 20);
 	for (int32 I = 0; I < Noms.Num(); ++I)
 	{
-		TestTrue(FString::Printf(TEXT("%s : son nom n'est couvert par aucun autre (%.0f %%)"), *Lieux[I].Lieu.ToString(), Noms[I].Recouvert * 100.f), Noms[I].Recouvert <= 0.02f);
+		if (!Noms[I].bLisible) { continue; }
+		const FBox2f A(Noms[I].Coin, Noms[I].Coin + Noms[I].Taille);
+		for (int32 J = 0; J < I; ++J)
+		{
+			if (!Noms[J].bLisible) { continue; }
+			const FBox2f B(Noms[J].Coin, Noms[J].Coin + Noms[J].Taille);
+			TestTrue(TEXT("Deux noms affichés ne se recouvrent pas"), A.Overlap(B).GetArea() <= .02f * A.GetArea());
+		}
+	}
+	for (int32 I = 0; I < Noms.Num(); ++I)
+	{
+		if (!Noms[I].bLisible)
+		{
+			// À l'échelle de la ville les points serrés se lisent au survol. Vérifier également
+			// que ce nom peut être posé à lui seul, sans le couper, y compris au bord du plan.
+			TArray<FHotPointNomCarte> Seul{ Noms[I] };
+			HotPointGrandeCarte::Placer(Seul, FBox2f(FVector2f::ZeroVector, Taille));
+			TestTrue(TEXT("Le nom du lieu reste consultable isolément"), Seul[0].bLisible);
+		}
+		else TestTrue(FString::Printf(TEXT("%s : son nom n'est couvert par aucun autre (%.0f %%)"), *Lieux[I].Lieu.ToString(), Noms[I].Recouvert * 100.f), Noms[I].Recouvert <= 0.02f);
 		TestTrue(TEXT("… et reste dans le cadre"), Noms[I].Coin.X >= -0.1f && Noms[I].Coin.Y >= -0.1f
 			&& Noms[I].Coin.X + Noms[I].Taille.X <= Taille.X + 0.1f && Noms[I].Coin.Y + Noms[I].Taille.Y <= Taille.Y + 0.1f);
 	}
@@ -121,8 +160,15 @@ bool FHotPointT89Image::RunTest(const FString&)
 		E.PisteCentreCm = { FVector2D(-45000.0, 40000.0) };
 		E.PisteRayonCm = { 9000.f };
 		E.PisteTeinte = { FLinearColor(1.f, 0.1f, 0.05f) };
-		for (const FIntPoint Taille : { FIntPoint(1920, 1080), FIntPoint(3440, 1440), FIntPoint(1280, 1024) })
+		for (const FIntPoint Taille : { FIntPoint(1920, 1080), FIntPoint(3440, 1440), FIntPoint(1280, 1024), FIntPoint(1600, 900) })
 		{
+			if (Taille.X == 1600)
+			{
+				const FVector2f UV = HotPointGrandeCarte::DansImage(FVector2D(-25000., 0.), E.CarteOrigineCm, E.CarteCoteCm);
+				E.VueVille = HotPointGrandeCarte::Naviguer(E.VueVille, (UV - E.VueVille.Min) / E.VueVille.GetSize(), 7.f, FVector2f::ZeroVector);
+				Pinceau.SetUVRegion(E.VueVille);
+				E.RepereCm = FVector2D(-22000., 4500.);
+			}
 			FWidgetRenderer Rendu(true, true);
 			UTextureRenderTarget2D* Cible = FWidgetRenderer::CreateTargetFor(FVector2D(Taille), TF_Bilinear, true);
 			Cible->ClearColor = FLinearColor(0.2f, 0.3f, 0.2f, 1.f);

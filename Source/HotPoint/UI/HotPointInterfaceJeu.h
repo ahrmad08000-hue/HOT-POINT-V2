@@ -20,6 +20,7 @@
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "UI/HotPointEcranCorps.h"
 #include "UI/HotPointEcranRegles.h"
+#include "UI/HotPointGrandeCarte.h"
 #include "HotPointInterfaceJeu.generated.h"
 
 class SWidget;
@@ -265,6 +266,10 @@ struct FHotPointEtatInterface
 	bool bCarte = false;
 	/** T89 : la carte de la ville est ouverte (touche M, sans pause) ; les noms des lieux ne sont que là */
 	bool bGrandeCarte = false;
+	FBox2f VueVille = HotPointGrandeCarte::Fenetre();
+	TOptional<FVector2D> RepereCm;
+	FVector2f RepereMini = FVector2f::ZeroVector;
+	FVector2f SurvolVille = FVector2f(-1.f);
 	const FSlateBrush* ImageVille = nullptr;
 	FVector2D CarteOrigineCm = FVector2D::ZeroVector;
 	double CarteCoteCm = 0.0;
@@ -288,6 +293,10 @@ public:
 	void MettreAJour(float DeltaTime);
 
 	const FHotPointEtatInterface& GetEtat() const { return Etat; }
+	void NaviguerCarte(FVector2f Ancre, float Crans, FVector2f Decalage);
+	void MarquerCarte(TOptional<FVector2f> Ancre);
+	void SurvolerCarte(FVector2f Ancre) { Etat.SurvolVille = Ancre; }
+	void RangerCarte();
 	/** 07.11 / 07.12 : la piste à l'écran (cercles, fil du central, ce qui a trahi le voleur), lue dans ce que le serveur a envoyé
 	 *  à ce joueur, jamais décidée ici ; publique pour l'essai réseau TR1 */
 	void LirePiste(const FVector& Ici, const class APlayerState* Moi);
@@ -312,6 +321,8 @@ private:
 	void SuivreGrandeCarte(class APlayerController* PC, const FVector& Ici);
 	void LireQuartiers();
 
+	TWeakObjectPtr<APlayerController> LecteurCarte;
+	bool bCurseurAvantCarte = false;
 	TSharedPtr<SWidget> Ecran;
 	FHotPointEtatInterface Etat;
 	FHotPointEcranRegles Regles;

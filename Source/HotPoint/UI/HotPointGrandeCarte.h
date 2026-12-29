@@ -35,6 +35,7 @@ struct FHotPointNomCarte
 	bool bCentre = false;
 	/** Part de sa surface recouverte par d'autres noms (0 : lisible) */
 	float Recouvert = 0.f;
+	bool bLisible = true;
 };
 
 namespace HotPointGrandeCarte
@@ -44,6 +45,10 @@ namespace HotPointGrandeCarte
 	const TArray<TPair<FString, FVector2D>>& Quartiers();
 	/** La part de l'image de la ville qui est montrée (0 à 1) : la ville, sans la campagne ni la mer autour */
 	FBox2f Fenetre();
+	FBox2f Cadre(FVector2f Ecran);
+	/** L'ancre est une position normalisée dans le cadre. Décalage en fraction du cadre. */
+	FBox2f Naviguer(FBox2f Vue, FVector2f Ancre, float Crans, FVector2f Decalage);
+	FVector2D DansVille(FVector2f UV, FVector2D OrigineCm, double CoteCm);
 	/** Un point du monde dans l'image de la ville (0 à 1), le nord en haut */
 	FVector2f DansImage(const FVector2D& PlaceCm, const FVector2D& OrigineCm, double CoteCm);
 	/** Range les noms, le plus important d'abord, sans que l'un couvre l'autre ; ils restent dans le cadre */

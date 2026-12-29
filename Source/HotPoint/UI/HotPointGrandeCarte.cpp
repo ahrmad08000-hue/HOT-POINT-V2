@@ -97,6 +97,31 @@ void HotPointGrandeCarte::Recharger() { HotPointGrandeCarteInterne::bGLus = fals
 
 FBox2f HotPointGrandeCarte::Fenetre() { return FBox2f(FVector2f(0.06f, 0.18f), FVector2f(0.94f, 0.75f)); }
 
+FBox2f HotPointGrandeCarte::Cadre(FVector2f Ecran)
+{
+	const float S = FMath::Min(Ecran.Y / 900.f, Ecran.X / 1600.f);
+	const FVector2f Part = Fenetre().GetSize();
+	const FVector2f Taille(800.f * S * Part.X / Part.Y, 800.f * S);
+	const FVector2f Coin = (Ecran - Taille - FVector2f(314.f * S, 0.f)) * .5f;
+	return FBox2f(Coin, Coin + Taille);
+}
+
+FBox2f HotPointGrandeCarte::Naviguer(FBox2f Vue, FVector2f Ancre, float Crans, FVector2f Decalage)
+{
+	const FBox2f Limites = Fenetre();
+	const float Zoom = FMath::Clamp(Limites.GetSize().X / Vue.GetSize().X * FMath::Pow(1.25f, Crans), 1.f, 6.f);
+	if (Zoom <= 1.00001f) { return Limites; }
+	const FVector2f Taille = Limites.GetSize() / Zoom;
+	const FVector2f Candidat = Vue.Min + Ancre * (Vue.GetSize() - Taille) - Decalage * Taille;
+	const FVector2f Debut = Candidat.ComponentMax(Limites.Min).ComponentMin(Limites.Max - Taille);
+	return FBox2f(Debut, Debut + Taille);
+}
+
+FVector2D HotPointGrandeCarte::DansVille(FVector2f UV, FVector2D OrigineCm, double CoteCm)
+{
+	return OrigineCm + FVector2D(1. - UV.Y, UV.X) * CoteCm;
+}
+
 FVector2f HotPointGrandeCarte::DansImage(const FVector2D& PlaceCm, const FVector2D& OrigineCm, double CoteCm)
 {
 	return FVector2f((PlaceCm.Y - OrigineCm.Y) / CoteCm, (OrigineCm.X + CoteCm - PlaceCm.X) / CoteCm);
@@ -156,6 +181,8 @@ void HotPointGrandeCarte::Placer(TArray<FHotPointNomCarte>& Noms, const FBox2f& 
 		}
 		N.Coin = Choix.Min;
 		N.Recouvert = Mieux / FMath::Max(1.f, N.Taille.X * N.Taille.Y);
-		Pris.Add(Choix);
+		// En zone dense, le point reste consultable au survol. Un nom masqué ne réserve aucune place.
+		N.bLisible = N.Recouvert <= .02f;
+		if (N.bLisible) { Pris.Add(Choix); }
 	}
 }
