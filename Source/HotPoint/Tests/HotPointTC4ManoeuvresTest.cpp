@@ -11,13 +11,15 @@ namespace HotPointTC4Banc
 	// Banc plan, trois degrés de liberté : vitesse XY et lacet évoluent d'après
 	// les forces/couples du vrai pas. Les sondes imposent une charge statique.
 	// Ne simule ni Chaos, ni roulis, ni transferts dynamiques, ni réseau.
-	enum class EGeste { Pivot, Frein, Glisse, ContreOrdre, Saut, Choc };
+	enum class EGeste { Pivot, Frein, Glisse, Relance, ContreOrdre, Saut, Choc };
 	struct FResultat
 	{
 		float Cap = 0.f;
 		float Sortie = 0.f;
 		float PointeGlisse = 0.f;
 		float GlisseFinale = 0.f;
+		float GlisseDemiSeconde = 0.f;
+		bool bRelance = false;
 		float LacetFinal = 0.f;
 		bool bEngage = false;
 		bool bTurboPivot = false;
@@ -38,7 +40,7 @@ namespace HotPointTC4Banc
 		const float Dt = 1.f / Hz;
 		FResultat B;
 		const bool bFreiner = Geste == EGeste::Frein;
-		const bool bGlisser = Geste == EGeste::Glisse;
+		const bool bGlisser = Geste == EGeste::Glisse || Geste == EGeste::Relance;
 		const int32 Relache = Hz * (bGlisser ? 6 : 4) / 10;
 		const int32 Duree = bGlisser ? Relache + Hz : 2 * Hz;
 		for (int32 I = 0; I < Duree; ++I)
@@ -58,7 +60,7 @@ namespace HotPointTC4Banc
 			T.Frein = bFreiner ? 1.f : 0.f;
 			T.Gaz = bFreiner ? 0.6f : bGlisser ? 0.8f : bDebut ? 0.f : 1.f;
 			T.bFreinMain = bDebut && !bFreiner;
-			T.bNitro = !bDebut && I < Hz && Geste == EGeste::Pivot;
+			T.bNitro = !bDebut && ((I < Hz && Geste == EGeste::Pivot) || Geste == EGeste::Relance);
 			if (Geste == EGeste::ContreOrdre && !bDebut) T.Volant = -Sens;
 			if (Geste == EGeste::Choc && I == Relache) Corps.VitesseCmS *= 0.1;
 			const auto Action = Calcul.Pas(Corps, T, Sols, Dt, false);
@@ -69,6 +71,8 @@ namespace HotPointTC4Banc
 			B.bPousseeEnFreinage |= bFreiner && M.PousseeN > 0.f;
 			B.PointeGlisse = FMath::Max(B.PointeGlisse, FMath::Abs(M.GlisseDeg));
 			B.GlisseFinale = FMath::Abs(M.GlisseDeg);
+			if (I == Relache + Hz / 2) { B.GlisseDemiSeconde = B.GlisseFinale; }
+			B.bRelance |= !bDebut && M.bTurbo;
 			B.Sortie = M.VitesseAvantKmh;
 			B.LacetFinal = M.LacetDegS;
 			Corps.VitesseCmS += Action.Force * (Dt / R.masse_kg);
@@ -79,6 +83,48 @@ namespace HotPointTC4Banc
 		B.Cap *= Sens;
 		return B;
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTC4Relance, "HotPoint.TC4.Relance",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointTC4Relance::RunTest(const FString&)
+{
+	using namespace HotPointTC4Banc;
+	FHotPointLigneConduitePoursuite Base;
+	if (!TestTrue(TEXT("Réglages de conduite"), HotPointTableConduitePoursuite::Trouver(Base))) { return false; }
+	for (int32 Hz : { 30, 60, 120 })
+	{
+		int32 Nb = 0, Droites = 0, Stables = 0, Actives = 0;
+		double Cumul = 0., Vitesse = 0.;
+		float Pire = 0.f;
+		for (const auto& Paire : FHotPointProfilPoursuite::Catalogue())
+		{
+			auto R = Base;
+			Paire.Value.Appliquer(R);
+			for (float Sens : { -1.f, 1.f })
+			{
+				for (float Kmh : { 75.f, 100.f, 130.f })
+				{
+					const FResultat B = Essai(R, EGeste::Relance, Hz, Sens, Kmh, .75f);
+					++Nb;
+					Actives += B.bRelance ? 1 : 0;
+					Droites += B.GlisseDemiSeconde < 5.f ? 1 : 0;
+					Stables += B.GlisseFinale < 3.f && FMath::Abs(B.LacetFinal) < 10.f && B.Sortie > 0.f ? 1 : 0;
+					Cumul += B.GlisseDemiSeconde;
+					Pire = FMath::Max(Pire, B.GlisseDemiSeconde);
+					Vitesse += B.Sortie;
+				}
+			}
+		}
+		if (!TestTrue(TEXT("Catalogue présent"), Nb > 0)) { return false; }
+		AddInfo(FString::Printf(TEXT("Relance %d Hz : %d essais, turbo %d, sous 5 deg a 500 ms %d, stables a 1 s %d, angle moyen %.2f max %.2f, sortie moyenne %.1f km/h"),
+			Hz, Nb, Actives, Droites, Stables, Cumul / Nb, Pire, Vitesse / Nb));
+		TestTrue(TEXT("Turbo disponible dans les deux sens"), Actives == Nb);
+		TestTrue(TEXT("Sous cinq degrés une demi-seconde après le lâcher"), Droites == Nb);
+		TestTrue(TEXT("Après une seconde, glisse sous 3 degrés et lacet sous 10 degrés par seconde"), Stables == Nb);
+	}
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTC4Manoeuvres, "HotPoint.TC4.Manoeuvres",

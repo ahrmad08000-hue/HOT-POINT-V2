@@ -521,8 +521,19 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	const bool bGazDrift = GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse;
 	// 29/11 : un drift pris survit au gaz lâché (drift_leve_deg_s > 0) : son angle baisse, il finit sous drift_fin_deg
 	const bool bGazOuDriftLeve = bGazDrift || (bDrift && R.drift_leve_deg_s > 0.f && !bMarcheArriere && !bMoteurCasse);
-	const bool bDemandeGlisse = !bTC4 || (!Pivot.bEngage && (bFreinMain ||
-		(FMath::Abs(Touches.Volant) > 0.08f && R.PartMotriceAvant < 1.f && Touches.Volant * GlisseDeg <= 0.f)));
+	// turbo : Maj, assez de réserve (une fois allumé, il tient jusqu'à vide), du gaz, en avant, moteur vivant
+	const float ReserveMin = bTurboActif ? 0.f : R.turbo_minimum_pct / 100.f;
+	// Couper juste avant la pointe. Deux seuils évitent de rallumer la flamme
+	// en boucle quand la résistance de l'air ralentit légèrement la voiture.
+	const float Pointe = R.vitesse_max_kmh * (1.f + R.turbo_pointe_pct / 100.f);
+	const float SeuilKmh = Pointe * (bTurboActif ? 0.99f : 0.95f);
+	const bool bRelancePossible = !Pivot.bEngage && Touches.bNitro && !bTurboEpuise && Turbo > ReserveMin && bGazTenu && !bFreinTenu
+		&& GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse && Vf * KmhParMS < SeuilKmh;
+	// Conserver la dérive au gaz des profils historiques. La relance permet de sortir
+	// du drift au volant neutre ou en contre-braquant, sans annuler un virage tenu.
+	const bool bVirageTenu = FMath::Abs(Touches.Volant) > .08f && Touches.Volant * GlisseDeg <= 0.f;
+	const bool bDemandeGlisse = (!bTC4 && !bRelancePossible) || (!Pivot.bEngage &&
+		(bFreinMain || (bVirageTenu && (!bTC4 || R.PartMotriceAvant < 1.f))));
 	const bool bDriftPermis = bDemandeGlisse && R.drift_maintien > 0.5f && !bEntreeAncienne && bGazOuDriftLeve && RouesAuSol > 0 && Vf > 0.f && VitesseKmh >= R.drift_vitesse_min_kmh;
 	if (bDrift)
 	{
@@ -575,14 +586,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		}
 		else
 		{
-			// turbo : Maj, assez de réserve (une fois allumé, il tient jusqu'à vide), du gaz, en avant, moteur vivant
-			const float ReserveMin = bTurboActif ? 0.f : R.turbo_minimum_pct / 100.f;
-			// Couper juste avant la pointe. Deux seuils évitent de rallumer la flamme
-			// en boucle quand la résistance de l'air ralentit légèrement la voiture.
-			const float Pointe = R.vitesse_max_kmh * (1.f + R.turbo_pointe_pct / 100.f);
-			const float SeuilKmh = Pointe * (bTurboActif ? 0.99f : 0.95f);
-			bTurboActif = !Pivot.bEngage && Touches.bNitro && !bTurboEpuise && Turbo > ReserveMin && bGazTenu && !bFreinTenu
-				&& GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse && Vf * KmhParMS < SeuilKmh;
+			bTurboActif = bRelancePossible;
 			// Montée brève et progressive pour garder le contrôle en sortie de virage.
 			if (bTurboActif) PressionTurbo = FMath::Min(1.f, PressionTurbo + Dt / 0.09f);
 			// la poussée (vers l'avant, ou l'arrière en marche arrière jusqu'à marche_arriere_max_kmh) ; frein à main tiré : la part
@@ -763,6 +767,17 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 				Visee = FMath::Lerp(Visee, ViseeDrift, PartDrift);
 			}
 		}
+		// Relance : orienter progressivement le nez vers la vitesse réelle sur le plan de la route.
+		// Le couple reste borné par les pneus. Ne pas s'opposer à un nouveau virage.
+		float AideRelance = 0.f;
+		if (bTurboActif && !bEntreeAncienne && !bFreinMain && !Pivot.bEngage && RouesAuSol >= 3 && Vf > 5.f)
+		{
+			AideRelance = PressionTurbo * FMath::SmoothStep(1.f, 8.f, FMath::Abs(GlisseDeg))
+				* (1.f - FMath::SmoothStep(.08f, .55f, FMath::Abs(Touches.Volant)));
+			const float Trajectoire = (Vf * Laterale - Vl * Longitudinale) / (Masse * FMath::Square(VitessePlan));
+			const float Rappel = FMath::Clamp(Trajectoire + FMath::DegreesToRadians(6.4f * GlisseDeg), -1.55f, 1.55f);
+			Visee = FMath::Lerp(Visee, Rappel, AideRelance);
+		}
 		if (Pivot.bEngage)
 		{
 			// Commander le couple, jamais le cap. Avec environ 180°/s, le freinage commence
@@ -775,10 +790,11 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		// un couple autour du haut de la voiture amène la rotation vers la visée (il freine aussi la rotation donnée par un choc),
 		// plafonné par la prise des pneus
 		const float InertieLacet = static_cast<float>(Inertie.Z);
+		// Au lâcher, seule la reprise au nitro rétablit progressivement la limite normale.
 		// T02u : dès que le frein à main agit (tiré, ou encore en train de revenir), l'accélération de la rotation ne dépasse pas
 		// frein_main_lacet_accel_max_rad_s2 ; sans frein à main et avec l'entrée d'avant (F6) : lacet_couple_max_rad_s2 comme avant (un
 		// plafond qui monte avec la part du frein à main laissait passer le début de l'entrée : 279 °/s² à 160 km/h, essai du 03/11)
-		const float AccelLacetMax = !Pivot.bEngage && !bEntreeAncienne && (FreinMain01 > 0.f || EffetDrift > 0.f) ? FMath::Min(R.lacet_couple_max_rad_s2, R.frein_main_lacet_accel_max_rad_s2)
+		const float AccelLacetMax = !Pivot.bEngage && !bEntreeAncienne && (FreinMain01 > 0.f || EffetDrift > 0.f) ? FMath::Lerp(FMath::Min(R.lacet_couple_max_rad_s2, R.frein_main_lacet_accel_max_rad_s2), R.lacet_couple_max_rad_s2, AideRelance)
 			: R.lacet_couple_max_rad_s2;
 		const float CoupleLacetMax = AccelLacetMax * InertieLacet * FMath::Min(Prise, 1.f);
 		const float MomentLibre = Pivot.bEngage ? 0.f : 0.16f * CoupleEssieux;
