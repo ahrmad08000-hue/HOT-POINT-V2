@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 import controle_souris_ville as base
 
 def visite():
-    plan=[(3,'#titre'),(.35,'HotPoint.Lanceur.Touche'),(1.6,'#accueil'),(.4,'HotPoint.Lanceur.Touche entree'),
+    plan=[(1,'HotPoint.Lanceur.Ouvrir 0'),(2,'#titre'),(.35,'HotPoint.Lanceur.Touche'),(1.6,'#accueil'),(.4,'HotPoint.Lanceur.Touche entree'),
           (4,'HotPoint.Carriere.Exemple'),(.6,'HotPoint.Planque.Exemple')]
     pages=[('0','jouer'),('1 0','equipement'),('2','reserve'),('3 0 ARME_FUSIL_ASSAUT_V','marche'),
            ('3 2','soins'),('4 0 VOITURE_RoebuckStriker','garage'),('8','planque'),('7','competences'),
@@ -68,6 +68,7 @@ def lancer(tag,taille='1600x900'):
             '-asyncstaticmeshcompilation=0','-dpcvars=r.Shadow.Virtual.Enable=0,Editor.AsyncStaticMeshCompilation=0,r.Streaming.PoolSize=3000',
             '-ini:Engine:[/Script/EngineSettings.GameMapsSettings]:GameInstanceClass=/Game/UltimateMenu/Blueprints/Framework/UMS_GameInstance.UMS_GameInstance_C',
             f'-ExecCmds=HotPoint.Personnage.Ecran 0,HotPoint.Lobby.ArmesOuvertes 1,DisableAllScreenMessages,t.MaxFPS 0, r.VSync 0,py {sc}',f'-abslog={log}'],timeout=360,check=True)
+    assert 'LANCEUR : JOUER' in log.read_text(encoding='utf8',errors='replace'), 'QG masqué par le lanceur'
     for _,c in plan:
         if c.startswith('#'):assert any(f.stat().st_mtime_ns>=debut for f in out.glob(c[1:]+'[0-9]*.png')),c
     for nom,temps in json.loads((out/'mesures.json').read_text()).items():

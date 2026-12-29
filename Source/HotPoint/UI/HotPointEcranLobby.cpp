@@ -6,6 +6,7 @@
 #include "Carriere/HotPointCarriereTables.h"
 #include "Competences/HotPointCompetences.h"
 #include "Planque/HotPointPlanque.h"
+#include "Partie/HotPointPartieDonnees.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/Texture2D.h"
@@ -183,6 +184,28 @@ namespace HotPointEcranLobby
 	/** UI1 : une somme qui défile jusqu'à sa vraie valeur */
 	struct FCompteur { double Vue = 0.0; int32 Vraie = 0; int32 Ecart = 0; double Depuis = -100.0; bool bConnue = false; };
 
+	// Le serveur peut raccourcir une attente en cours quand le dernier joueur confirme.
+	struct FDecompteDepart
+	{
+		double Echeance = 0.0;
+		double Duree = 0.0;
+
+		float Part(double DepartA, double Reste, bool bPret, bool bConfort)
+		{
+			if (!bPret || DepartA <= 0.0 || Reste < 0.0)
+			{
+				Echeance = Duree = 0.0;
+				return -1.f;
+			}
+			if (Echeance != DepartA)
+			{
+				Echeance = DepartA;
+				Duree = FMath::Clamp(FMath::CeilToDouble(Reste), 1.0, 10.0);
+			}
+			return bConfort || Reste > Duree ? -1.f : static_cast<float>(Reste / Duree);
+		}
+	};
+
 	class SEcranLobby : public SLeafWidget
 	{
 	public:
@@ -260,6 +283,7 @@ namespace HotPointEcranLobby
 		void Appuyer(UHotPointEcranLobby& M, const FZone& Z) const
 		{
 			const bool bLancer = Z.Cle == Cle(TEXT("lancer"));
+			const bool bAnnuler = bLancer && bDepartConfirme;
 			const EHotPointOngletLobby Avant = M.Onglet;
 			const int32 CategorieAvant = M.Categorie, PageAvant = M.Feuille;
 			const bool bMenuAvant = M.bMenu;
@@ -268,7 +292,8 @@ namespace HotPointEcranLobby
 			Faire();
 			if (Avant != M.Onglet || M.Categorie != CategorieAvant || M.Feuille != PageAvant || M.bMenu != bMenuAvant || M.BilanVu != BilanAvant)
 				Zones.Reset();
-			SonInterface(bLancer ? EHotPointSon::Lancer : (M.Onglet != Avant ? EHotPointSon::Onglet : EHotPointSon::Clic));
+			SonInterface(bLancer ? (bAnnuler ? EHotPointSon::Retour : EHotPointSon::Lancer)
+				: (M.Onglet != Avant ? EHotPointSon::Onglet : EHotPointSon::Clic));
 		}
 
 		virtual FReply OnMouseWheel(const FGeometry&, const FPointerEvent& E) override
@@ -594,16 +619,29 @@ namespace HotPointEcranLobby
 		}
 
 		/** Le bouton principal reste dans sa zone de clic pendant le survol. */
-		void ActionPrincipale(float X, float Y, float L, float H, bool bActif, float Tenu, float Force = 1.f) const
+		void ActionPrincipale(float X, float Y, float L, float H, bool bActif, float Tenu, float TempsRestant = -1.f, bool bAnnuler = false) const
 		{
 			if (!bActif) { Boite(X,Y,L,H,FondCase,6.f); return; }
 			const FLinearColor Teinte = FMath::Lerp(Accent, Blanc, Tenu * .32f);
 			if (Tenu > .02f) Boite(X-4.f,Y-4.f,L+8.f,H+8.f,Accent.CopyWithNewOpacity(.19f*Tenu),9.f);
-			Boite(X,Y,L,H,Teinte * FLinearColor(Force,Force,Force,1.f),6.f);
-			Boite(X+6.f,Y+H-4.f,(L-12.f)*Tenu,3.f,Encre.CopyWithNewOpacity(.28f));
-			if (L > 490.f)
+			Boite(X,Y,L,H,Teinte,6.f);
+			if (TempsRestant >= 0.f)
 			{
-				const float Dx = X + L - 34.f + 5.f*Tenu;
+				// Les dix dernières secondes suivent le même temps serveur que les bips.
+				Boite(X+8.f, Y+H-7.f, L-16.f, 4.f, Encre.CopyWithNewOpacity(.18f));
+				if (TempsRestant > 0.f)
+					Boite(X+8.f, Y+H-7.f, (L-16.f)*TempsRestant, 4.f, Encre);
+			}
+			else Boite(X+6.f,Y+H-4.f,(L-12.f)*Tenu,3.f,Encre.CopyWithNewOpacity(.28f));
+			if (bAnnuler)
+			{
+				const float Dx = X + L - 38.f, Dy = Y + H * .5f;
+				Ligne2({{Dx-9.f,Dy-9.f},{Dx+9.f,Dy+9.f}},Encre,3.f);
+				Ligne2({{Dx+9.f,Dy-9.f},{Dx-9.f,Dy+9.f}},Encre,3.f);
+			}
+			else if (L > 490.f)
+			{
+				const float Dx = X + L - 34.f + (bSobre ? 0.f : 5.f*Tenu);
 				Ligne2({{Dx-9.f,Y+H*.5f-10.f},{Dx,Y+H*.5f},{Dx-9.f,Y+H*.5f+10.f}},Encre,3.f);
 			}
 		}
@@ -745,7 +783,7 @@ namespace HotPointEcranLobby
 
 		// ---- Le lobby ----
 
-		/** Le décor plein écran. bVivant : il dérive lentement et suit un peu la souris (jamais derrière des personnages posés au sol) */
+		/** Le décor plein écran. bVivant : il suit légèrement la souris (jamais derrière des personnages posés au sol) */
 		void Arriere(const FVector2f& T, const TCHAR* Chemin, float Sombre, bool bVivant = false) const
 		{
 			// plein écran : hors de la toile, pour les écrans larges
@@ -782,12 +820,11 @@ namespace HotPointEcranLobby
 			float Zoom = 1.f;
 			if (bVivant)
 			{
-				const float Temps = static_cast<float>(FMath::Fmod(Maintenant, 3600.0));
 				const FVector2f Souris = FVector2f(Gp->AbsoluteToLocal(FSlateApplication::Get().GetCursorPos())) / FVector2f(FMath::Max(1.f, T.X), FMath::Max(1.f, T.Y));
 				const FVector2f But(FMath::Clamp(Souris.X, 0.f, 1.f), FMath::Clamp(Souris.Y, 0.f, 1.f));
 				Regard += (But - Regard) * (1.f - FMath::Exp(-Dt * 3.f));
 				Zoom = 1.045f;
-				Vise = FVector2f(0.5f + 0.22f * FMath::Sin(Temps * 0.09f) + 0.5f * (Regard.X - 0.5f), 0.5f + 0.5f * (Regard.Y - 0.5f));
+				Vise = FVector2f(0.5f + 0.5f * (Regard.X - 0.5f), 0.5f + 0.5f * (Regard.Y - 0.5f));
 			}
 			const float K = FMath::Max(T.X / Ti.X, T.Y / Ti.Y) * Zoom;
 			const FVector2f Part(T.X / (Ti.X * K), T.Y / (Ti.Y * K));
@@ -819,11 +856,9 @@ namespace HotPointEcranLobby
 				PageDepuis = Maintenant;
 			}
 			M.Presente = NAME_None;
-			const FLinearColor Lueur = bPolice ? FLinearColor(0.45f, 0.65f, 1.f) : FLinearColor(1.f, 0.66f, 0.30f);
 			if (bFigurants)
 			{
 				Arriere(T, bPolice ? TEXT("Data/Images/LOBBY_POLICE.png") : TEXT("Data/Images/LOBBY_VOLEUR.png"), 0.06f);
-				if (!bSobre) Poussieres(T, Lueur);
 				Figurants(M);
 			}
 			else
@@ -834,7 +869,6 @@ namespace HotPointEcranLobby
 				else if (M.Onglet == EHotPointOngletLobby::Garage) { Toile = TEXT("Data/Images/FOND_GARAGE.png"); Sombre = 0.f; }
 				// une voiture est posée au sol : son décor ne bouge pas sous elle
 				Arriere(T, Toile, Sombre, M.Onglet != EHotPointOngletLobby::Garage && !bSobre);
-				if (!bSobre) Poussieres(T, Lueur);
 			}
 			BarreDuHaut(M, T);
 			if (!Canal || !Etat || !Moi || !Salon)
@@ -845,6 +879,7 @@ namespace HotPointEcranLobby
 			const FHotPointBilanLobby& B = Canal->Bilan;
 			bDialogue = !Canal->InvitePar.IsEmpty() || (B.Issue != EHotPointIssueLobby::Aucune && B.Numero != M.BilanVu);
 			const bool bFenetre = M.bMenu || bDialogue;
+			bDepartConfirme = Moi->bPret && !Moi->bAttendFin;
 			// la page arrive en un cinquième de seconde : elle monte de quelques pixels et s'éclaire
 			const float Arrivee = Doucir(DepuisPage() / DureePage);
 			Voile = .35f + .65f * Arrivee;
@@ -875,7 +910,7 @@ namespace HotPointEcranLobby
 			{
 				BoutonLancer();
 			}
-			Touches();
+			if (!bFenetre) Touches();
 			if (M.GetMessageDepuisS() < 3.5f && !Canal->Message.IsEmpty())
 			{
 				const float A = FMath::Clamp((3.5f - M.GetMessageDepuisS()) * 2.f, 0.f, 1.f);
@@ -1044,7 +1079,9 @@ namespace HotPointEcranLobby
 			X = Touche(X, bManette ? TEXT("LB") : TEXT("A"), TEXT(""));
 			X = Touche(X - 30.f, bManette ? TEXT("RB") : TEXT("E"), TEXT("Onglets"));
 			if (NombrePages > 1) Touche(X,bManette ? TEXT("LT / RT") : TEXT("PgUp / PgDn"),TEXT("Page"));
-			Touche(1690.f, bManette ? TEXT("A") : TEXT("Entrée"), TEXT("Choisir"));
+			const bool bDepart = EstTenue(Cle(TEXT("lancer")));
+			const TCHAR* Action = bDepart ? (bDepartConfirme ? TEXT("Annuler") : TEXT("Confirmer")) : TEXT("Choisir");
+			Touche(1664.f, bManette ? TEXT("A") : TEXT("Entrée"), Action);
 		}
 
 		// ---- LANCER ----
@@ -1067,15 +1104,16 @@ namespace HotPointEcranLobby
 			FString Gros = Nb > 1 ? TEXT("JE SUIS PRÊT") : TEXT("LANCER LA PARTIE");
 			bool bActif = true;
 			if (Moi->bAttendFin) { Gros = TEXT("PARTIE EN COURS"); bActif = false; }
-			else if (!Etat->bEntreeOuverte && !Moi->bPret) { Gros = TEXT("PROCHAINE PARTIE BIENTÔT"); }
-			else if (Moi->bPret && Reste >= 0.0) { Gros = FString::Printf(TEXT("DÉPART DANS %d"), FMath::CeilToInt32(Reste)); }
-			else if (Moi->bPret) { Gros = Nb > 1 && Prets < Nb ? FString::Printf(TEXT("ÉQUIPE PRÊTE %d / %d"), Prets, Nb) : TEXT("EN ATTENTE…"); }
-			const float Pulse = Moi->bPret && !bSobre ? 0.04f * FMath::Sin(static_cast<float>(FPlatformTime::Seconds()) * 6.f) : 0.f;
+			else if (!Etat->bEntreeOuverte && !Moi->bPret) { Gros = TEXT("REJOINDRE LA SUIVANTE"); }
+			else if (Moi->bPret && Reste == 0.0) { Gros = TEXT("DÉPART IMMINENT"); }
+			else if (Moi->bPret && Reste > 0.0) { Gros = FString::Printf(TEXT("DÉPART DANS %d s"), FMath::CeilToInt32(Reste)); }
+			else if (Moi->bPret) { Gros = Nb > 1 && Prets < Nb ? FString::Printf(TEXT("PRÊTS   %d / %d"), Prets, Nb) : TEXT("EN ATTENTE…"); }
+			const float Part = Decompte.Part(Etat->DepartA, Reste, bDepartConfirme, bSobre);
 			const uint32 K = Cle(TEXT("lancer"));
 			const float X = 600.f, Y = 872.f, L = 720.f, H = 98.f;
-			ActionPrincipale(X, Y, L, H, bActif, Chaud(K, bActif), 1.f + Pulse);
+			ActionPrincipale(X, Y, L, H, bActif, Chaud(K, bActif), Part, bDepartConfirme);
 			// le compte à rebours s'entend, une fois par seconde
-			const int32 Seconde = Moi->bPret && Reste >= 0.0 ? FMath::CeilToInt32(Reste) : -1;
+			const int32 Seconde = bDepartConfirme && Reste >= 0.0 && Reste <= 10.0 ? FMath::CeilToInt32(Reste) : -1;
 			if (Seconde != SecondeDite)
 			{
 				SecondeDite = Seconde;
@@ -1084,8 +1122,8 @@ namespace HotPointEcranLobby
 			Texte(Gros, 960.f, Y + H * 0.5f, 66.f, bActif ? Encre : Faible, Titre, 0.5f, L - 90.f);
 			Penchee(X + 38.f, Y + H + 6.f, L - 76.f, 42.f, FLinearColor(0.f, 0.f, 0.f, 0.88f));
 			const FString Sous = Moi->bAttendFin ? FString(TEXT("La suivante s'ouvre juste après celle-ci"))
-				: (Moi->bPret ? FString(TEXT("Valide à nouveau pour annuler"))
-				: FString::Printf(TEXT("%s   |   %s%s   |   7 contre 7   |   40 min + 5 min"), Moi->Camp == EHotPointEquipe::Police ? TEXT("Policier") : TEXT("Voleur"),
+				: (Moi->bPret ? FString(TEXT("Annuler ma participation"))
+				: FString::Printf(TEXT("%s   /   %s%s     ·     7 contre 7     ·     Ville-Neuve"), Moi->Camp == EHotPointEquipe::Police ? TEXT("Policier") : TEXT("Voleur"),
 					NomsTailles[FMath::Clamp<int32>(Moi->Taille, 1, 4) - 1], Moi->Taille > Nb && Moi->bCompleter ? TEXT(" à compléter") : TEXT("")));
 			Texte(Sous, 960.f, Y + H + 27.f, 24.f, Blanc, Normal, 0.5f, 600.f);
 			if (bActif)
@@ -1318,6 +1356,12 @@ namespace HotPointEcranLobby
 				else if (!A.bEnVille) { Autres.Add(&A); }
 			}
 			Texte(FString::Printf(TEXT("TON ÉQUIPE  %d / %d"), Groupe.Num(), Moi->Taille), 54.f, 624.f, 25.f, Blanc, Titre);
+			for (int32 I = 0; I < Moi->Taille; ++I)
+			{
+				const FHotPointLobbyMembre* A = Groupe.IsValidIndex(I) ? Groupe[I] : nullptr;
+				const FLinearColor EtatPlace = !A ? Trait : A->bEnVille ? Doux : A->bPret ? Vert : Faible;
+				Boite(464.f - (Moi->Taille-I)*31.f, 621.f, 25.f, 6.f, EtatPlace, 3.f);
+			}
 			float Y = 646.f;
 			for (int32 I = 0; I < Moi->Taille; ++I, Y += 48.f)
 			{
@@ -1432,24 +1476,26 @@ namespace HotPointEcranLobby
 		void Risques(float X, float Y) const
 		{
 			const bool bService = Salon->EstPolicier();
-			Texte(bService ? TEXT("EN SERVICE") : TEXT("CE QUE TU RISQUES"),X,Y,27.f,bService ? Accent : Rouge,Titre);
-			if (!bService) Texte(Dollars(Salon->ValeurChoix(Salon->GetChoix())),X+402.f,Y,24.f,OrButin,Gras,1.f,164.f);
-			if (Salon->EstPolicier())
+			// Les trois repères viennent de la même table que l’horloge de la partie.
+			static const FString Convoi = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Convoi)).ToString();
+			static const FString Bouclage = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bouclage)).ToString();
+			static const FString Fin = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan)).ToString();
+			Texte(bService ? TEXT("EN SERVICE") : TEXT("VALEUR EN JEU"), X,Y,27.f,Blanc,Titre);
+			Texte(bService ? FString(TEXT("Commissariat")) : Dollars(Salon->ValeurChoix(Salon->GetChoix())),
+				X+402.f,Y,25.f,bService ? Accent : OrButin,Gras,1.f,178.f);
+			const auto Repere = [this,X,Y](float Dx, const FString& Temps, const TCHAR* Nom, const FLinearColor& Couleur)
 			{
-				Texte(TEXT("Ton équipement est protégé."), X, Y + 42.f, 22.f, Blanc, Normal, 0.f, 410.f);
-				Texte(TEXT("Retrouve-le au commissariat."), X, Y + 72.f, 22.f, Doux, Normal, 0.f, 410.f);
-				Texte(TEXT("Départ au commissariat"),X,Y+127.f,22.f,Accent,Gras);
-				return;
-			}
-			const TCHAR* const Cas[] = { TEXT("Sorti à temps"), TEXT("Arrêté"), TEXT("Tué"), TEXT("Pas sorti à 45:00") };
-			const TCHAR* const Suite[] = { TEXT("tu gardes tout"), TEXT("équipement perdu"), TEXT("ton sac tombe"), TEXT("tout est perdu") };
-			for (int32 I = 0; I < 4; ++I)
-			{
-				const float Yi = Y + 38.f + I * 31.f;
-				Boite(X, Yi - 4.f, 9.f, 9.f, I == 0 ? Vert : Rouge, 4.5f);
-				const float L = Texte(Cas[I], X + 24.f, Yi, 22.f, Blanc, Gras);
-				Texte(FString(TEXT("   ·   ")) + Suite[I], X + 24.f + L, Yi, 22.f, Doux);
-			}
+				Texte(Temps,X+Dx,Y+48.f,29.f,Couleur,Gras);
+				Texte(Nom,X+Dx,Y+77.f,20.f,Doux,Normal,0.f,131.f);
+			};
+			Repere(0.f,Convoi,TEXT("Dernier convoi"),Accent);
+			Repere(151.f,Bouclage,TEXT("Bouclage"),Blanc);
+			Repere(300.f,Fin,TEXT("Fin"),Rouge);
+			Boite(X,Y+96.f,402.f,1.f,Trait);
+			Texte(bService ? TEXT("Ton équipement est protégé.") : TEXT("Arrêté ou hors délai, tu perds ton équipement."),
+				X,Y+116.f,21.f,Blanc,Gras,0.f,405.f);
+			Texte(bService ? TEXT("Retrouve-le au commissariat.") : TEXT("Tué, tu laisses ton sac. La poche sûre reste à toi."),
+				X,Y+142.f,20.f,Doux,Normal,0.f,405.f);
 		}
 
 		/** Une voiture dessinée au trait, quand sa photo manque */
@@ -2023,7 +2069,8 @@ namespace HotPointEcranLobby
 			}
 			if (!Vue) { M.Voiture = NAME_None; return; }
 			const FHotPointArticle& A = *Vue;
-			Texte(A.Nom == Prise ? TEXT("TA VOITURE") : (A.bKit || Salon->Possede(A.Nom) > 0 ? TEXT("DANS TON GARAGE") : (Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice) ? TEXT("À VENDRE") : TEXT("PAS ENCORE À TOI"))), 970.f, 140.f, 23.f, Accent, Gras, 0.5f);
+			Boite(800.f, 119.f, 340.f, 42.f, Encre.CopyWithNewOpacity(.92f), 6.f);
+			Texte(A.Nom == Prise ? TEXT("TA VOITURE") : (A.bKit || Salon->Possede(A.Nom) > 0 ? TEXT("DANS TON GARAGE") : (Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice) ? TEXT("À VENDRE") : TEXT("À DÉBLOQUER"))), 970.f, 140.f, 23.f, Accent, Gras, 0.5f);
 			Texte(GrandNom(A), 970.f, 196.f, 72.f, Blanc, Titre, 0.5f, 820.f);
 			const TMap<FString, FString>* V = Ligne(TEXT("Data/VoituresJouables.csv"), TEXT("id"), A.Objet);
 			Panneau(1430.f, 114.f, 460.f, 560.f);
@@ -2189,7 +2236,8 @@ namespace HotPointEcranLobby
 		mutable TArray<FZone> Zones;
 		uint32 AvantMenu = 0;
 		bool bManette = false;
-		mutable bool bDialogue = false, bSobre = false;
+		mutable bool bDialogue = false, bSobre = false, bDepartConfirme = false;
+		mutable FDecompteDepart Decompte;
 		mutable float Largeurs[UE_ARRAY_COUNT(OrdreOnglets)]{};
 		mutable float EchelleOnglets = -1.f;
 		mutable bool bAgentMesure = false;
@@ -2225,6 +2273,22 @@ namespace HotPointEcranLobby
 	};
 
 #if WITH_DEV_AUTOMATION_TESTS
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDecompteTest, "HotPoint.TL3.DecompteDepart", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+	bool FDecompteTest::RunTest(const FString&)
+	{
+		FDecompteDepart D;
+		TestEqual(TEXT("Attente longue"), D.Part(70.,11.,true,false), -1.f);
+		TestEqual(TEXT("Dix dernières secondes"), D.Part(70.,10.,true,false), 1.f);
+		TestEqual(TEXT("Une seconde"), D.Part(70.,1.,true,false), .1f);
+		TestEqual(TEXT("Départ avancé à cinq secondes"), D.Part(65.,5.,true,false), 1.f);
+		TestEqual(TEXT("Confort sans mouvement"), D.Part(65.,4.,true,true), -1.f);
+		TestEqual(TEXT("Annulation"), D.Part(65.,3.,false,false), -1.f);
+		TestEqual(TEXT("Entrée en cours de partie"), D.Part(65.,3.,true,false), 1.f);
+		TestEqual(TEXT("Départ imminent"), D.Part(65.,0.,true,false), 0.f);
+		TestEqual(TEXT("Le serveur a arrêté le décompte"), D.Part(0.,-1.,true,false), -1.f);
+		return true;
+	}
+
 	IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNavigationMarche, "HotPoint.TL3.NavigationMarche", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 	bool FNavigationMarche::RunTest(const FString&)
 	{
