@@ -317,7 +317,10 @@ void FHotPointConduitePoursuite::SuivrePivot(const FHotPointEntreesVoiture& Entr
 	const bool bDebut = Entree.bFreinMain && !Pivot.bFreinPrecedent;
 	Pivot.bFreinPrecedent = Entree.bFreinMain;
 	const bool bAutorise = bAppuis && !bMarcheArriere && !bMoteurCasse && !Axe.IsNearlyZero();
-	if (bDebut && !Pivot.bEngage && bAutorise && FMath::Abs(Entree.Volant) > 0.8f &&
+	// En épingle, gaz + frein à main demande une dérive. Réserver le 180° au lever de pied
+	// pendant toute l'amorce. Une fois engagé, le pilote peut réaccélérer en sortie.
+	const bool bGaz = Entree.Gaz > HotPointPoursuiteForme::SeuilTouche;
+	if (bDebut && !bGaz && !Pivot.bEngage && bAutorise && FMath::Abs(Entree.Volant) > 0.8f &&
 		Vf > 0.f && VitesseKmh >= 25.f && VitesseKmh <= 65.f)
 	{
 		Pivot.Sens = FMath::Sign(Entree.Volant);
@@ -336,7 +339,7 @@ void FHotPointConduitePoursuite::SuivrePivot(const FHotPointEntreesVoiture& Entr
 	// Un choc ou une correction de position ne doit jamais provoquer un second coup de volant.
 	const bool bChoc = (Vitesse - Pivot.VitessePrecedente).Size2D() > 2.5f + 45.f * Dt || FMath::Abs(Delta) > 5.f * Dt + 0.04f;
 	Pivot.VitessePrecedente = Vitesse;
-	const bool bInterrompu = !Pivot.bEngage && (!Entree.bFreinMain || Braquage <= 0.8f);
+	const bool bInterrompu = !Pivot.bEngage && (bGaz || !Entree.bFreinMain || Braquage <= 0.8f);
 	if (!bAutorise || bChoc || bInterrompu || Braquage < -0.15f || Pivot.Duree > 2.3f ||
 		Pivot.AngleDeg * Pivot.Sens >= 177.f)
 	{

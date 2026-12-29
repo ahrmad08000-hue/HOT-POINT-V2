@@ -209,7 +209,12 @@ bool FHotPointTC4Manoeuvres::RunTest(const FString& Parameters)
 					CapMax = FMath::Max(CapMax, Pivot.Cap);
 					VMin = FMath::Min(VMin, Pivot.Sortie);
 					if (FMath::IsWithinInclusive(Pivot.Cap, 165.f, 195.f) && Pivot.Sortie > 0.f && FMath::Abs(Pivot.LacetFinal) < 10.f) ++Pivots;
-					if (bApres) TestFalse(TEXT("Pas de nitro pendant le pivot"), Pivot.bTurboPivot);
+					if (bApres)
+					{
+						TestFalse(TEXT("Pas de nitro pendant le pivot"), Pivot.bTurboPivot);
+						const auto Epingle = Essai(R, EGeste::Glisse, Hz, Sens, Vitesse, 1.f);
+						TestFalse(TEXT("Gaz et frein à main en épingle ne commandent pas un 180°"), Epingle.bEngage);
+					}
 					for (const float Commande : {0.f, 0.35f})
 					{
 						const auto Frein = Essai(R, EGeste::Frein, Hz, Sens, Vitesse, Commande);
