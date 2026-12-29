@@ -18,6 +18,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RACINE / "Tools" / "ville_neuve"))
+import fournil as F                                                    # noqa: E402
 import moderne as M                                                    # noqa: E402
 import plan as P                                                       # noqa: E402
 
@@ -218,9 +219,17 @@ def main():
                           v[1][1] / 100 + math.sin(math.radians(v[2])) * v[3][0] / 2)
                 if math.dist(milieu, centre) < 0.3:
                     oter.add(j)
+    # DA5 : la grande boutique témoin garde son entrée dans la liste (les numéros des autres ne bougent pas) et absorbe ses voisines
+    for b in ouvertes:
+        if b["nom"] == F.NOM:
+            b["fournil"] = True
+        elif b["nom"] in F.ABSORBEES:
+            b["absorbee"] = True
+    marquees = [b for b in ouvertes if b.get("fournil") or b.get("absorbee")]
+    assert len(marquees) == 1 + len(F.ABSORBEES) and all(abs(F.local(*b["p0"])[1]) < 15 for b in marquees), "le Fournil a bougé"
     sortie = []
     for i, e in enumerate(pieces):
-        if i in oter or e[0] == "RDC_Coque":
+        if i in oter or e[0] == "RDC_Coque" or F.retiree(e):
             continue
         sortie.append([PORTE] + e[1:] if i in portes else e)
     (B / "moderne.json").write_text(json.dumps(sortie, ensure_ascii=False), encoding="utf-8")

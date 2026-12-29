@@ -76,7 +76,8 @@ bool FHotPointT03TablesTest::RunTest(const FString& Parameters)
 	// T05a : la 7e table, Sante (une ligne), est vérifiée ici avec les autres ; T07a : la 8e, Police (une ligne) ; T05b : la 9e, Tir (une ligne)
 	// T06a : Butin par type de point (19 lignes au lieu de 14, mêmes totaux par lieu) ; Lieux (le quartier : 3 lieux, 2 planques, 1 extraction), TypesLieux, Fouille
 	// DA2 (28/12) : + 108 échoppes des Halles (Lieux), leurs 2 types et leurs 2 lignes de butin
-	const TMap<FString, int32> LignesAttendues = { { TEXT("Lieux"), 136 }, { TEXT("TypesLieux"), 20 }, { TEXT("Fouille"), 1 }, { TEXT("Armes"), 8 }, { TEXT("Munitions"), 2 }, { TEXT("Butin"), 61 }, { TEXT("Chaleur"), 4 }, { TEXT("ChaleurActes"), 27 }, { TEXT("Oubli"), 1 }, { TEXT("Sante"), 1 }, { TEXT("Police"), 1 }, { TEXT("Tir"), 1 } };
+	// DA5 (29/12) : la grande boulangerie absorbe deux voisines : 106 échoppes
+	const TMap<FString, int32> LignesAttendues = { { TEXT("Lieux"), 134 }, { TEXT("TypesLieux"), 20 }, { TEXT("Fouille"), 1 }, { TEXT("Armes"), 8 }, { TEXT("Munitions"), 2 }, { TEXT("Butin"), 61 }, { TEXT("Chaleur"), 4 }, { TEXT("ChaleurActes"), 27 }, { TEXT("Oubli"), 1 }, { TEXT("Sante"), 1 }, { TEXT("Police"), 1 }, { TEXT("Tir"), 1 } };
 	for (const FDescription& Description : Toutes())
 	{
 		FHotPointTableCsv& Csv = Description.Table();

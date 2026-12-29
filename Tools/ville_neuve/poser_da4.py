@@ -110,7 +110,7 @@ def main():
     mats = {"DA4_Caniveau": variante("Caniveau", "HotPoint/Style/MI_HP_Sol_Rustine",
                                      {"Flaques": 1., "Rugosite": .53, "Relief": .42}),
             "DA4_Reprise": variante("Reprise", "HotPoint/Style/MI_HP_Sol_Rustine", {"Flaques": .32, "Rugosite": .78})}
-    for nom in ("VN_DA4_Porches", "VN_DA4_Cafe", "VN_DA4_Rue"):
+    for nom in ("VN_DA4_Porches", "VN_DA4_Rue"):      # VN_DA4_Cafe : remplacé par la grande boulangerie (DA5)
         sm = C["importer_fbx"](str(dossier/(nom+".fbx")), C["MAILLAGES"])
         for slot in sm.get_editor_property("static_materials"):
             cle = str(slot.get_editor_property("material_slot_name")).split(".")[0]

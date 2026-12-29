@@ -123,7 +123,7 @@ Dans toutes : plantes, tapis, horloge, caméras, extincteur, cartons, sac, panne
 
 **Une boutique est finie quand** : 150 m² au moins ; 4 matières au moins ; 40 objets au moins dont une pièce maîtresse ; 2 sorties ; des clients et un vendeur qui bougent ; 3 lumières dont une avec ombre ; une façade et un nom à elle ; essai réseau vert (vitres, braquage) ; photos regardées.
 
-## Étape 1 : trois images proposées (29/12, soir) — choix du créateur attendu
+## Étape 1 : trois images proposées (29/12, soir) — le créateur a choisi A, le Fournil
 
 Planche : `Saved/Claude/DA5/concepts/planche_boutique_temoin.jpg` (hors Git). Images ElevenLabs `gpt-image-2`, 552 crédits de l'abonnement (ChatGPT était à sa limite), 0 €. Faites à partir d'un texte, sans notre capture : la rue n'est pas exactement la nôtre et le rendu est plus réaliste que ne sera le jeu.
 
@@ -136,6 +136,22 @@ Planche : `Saved/Claude/DA5/concepts/planche_boutique_temoin.jpg` (hors Git). Im
 Possible aussi : la salle de A sous l'immeuble moderne de C.
 
 **Relevé pour le gabarit** : rez-de-chaussée de 4,5 m (`Tools/ville_neuve/moderne.py`, `RDC`), donc un plafond de 4 m passe. L'immeuble d'angle du café témoin (emprise 40) a des côtés de 12,2 m, 6,7 m (pan coupé) et 19,1 m et porte `HALLES_B042`, `B040` et `B039` : les réunir ; la profondeur de 12 m reste à vérifier au gabarit.
+
+## Étape 2 : le gabarit (29/12, soir)
+
+Skills utilisés : ue-assets (sol, murs, plafond en pièces séparées ; collision sur la géométrie ; pas de gros maillage fusionné à la main).
+
+- **Place** : immeuble d'angle 40, face au marché. Salle d'environ 160 m² (15 m de devant, 10,5 m de fond), arrière-boutique de 2,4 m, plafond 4 m. Plan et mesures : `Tools/ville_neuve/fournil.py` (seule source des cotes).
+- **Sorties** : les trois portes de rue des anciennes façades, plus la porte de l'arrière-boutique sur la cour.
+- **Passage vers la rue** : la cour de l'îlot était fermée de tous côtés, la porte arrière aurait été un piège. Un passage de 3,2 m est ouvert à côté de la boulangerie (une vitrine retirée, un panneau de cour retiré).
+- **Commerces** : `HALLES_B042` devient « Le Fournil des Halles » ; `HALLES_B039` et `HALLES_B040` disparaissent des tables (106 échoppes au lieu de 108). Caisse et vendeur le long du mur de droite, comme sur l'image A (lignes propres au lieu dans `Data/Commerces_Mobilier.csv`).
+- Le décor de café de DA4 à `HALLES_B042` est retiré de la carte (le script et le fichier restent).
+- Reste à faire avant livraison d'un jeu construit : refaire les tables `DT_*` d'après les CSV.
+- **Outils** : `blender/fournil_blocs.py` (blocs), `poser_fournil.py` (pose), `controler_fournil.py` (passage à pied), `photos_fournil.py` (8 photos dans `Saved/Claude/DA5/photos/`).
+- **Vérifié (29/12)** : 8 trajets libres à la taille du joueur (4 portes, comptoir, arrière-boutique, cour, passage) ; 4 murs qui doivent arrêter arrêtent ; vendeur visible depuis la place des clients ; 8 photos regardées ; `T03.Tables` et `T12.Tables` verts.
+- **À deux joueurs** (`S13.Reseau`, `S13.ServeurDedie`, `S13.Tricheur`, `TM3.Vitres.Reseau`) : aucune vérification en échec, mais les quatre essais sortent rouges à cause d'erreurs des menus (`WB_SingleSettingBar`, `WB_ColorPicker`), sans rapport avec la boutique. Ces essais se jouent sur des cartes d'essai : **aucun braquage n'a été joué dans le Fournil même**.
+- **Pas vérifié** : deux joueurs dans le Fournil, images de nuit, images par seconde.
+- **Vu aux photos, pour l'étape façade** : les baies de la façade de gauche au-delà de la boutique montrent un mur nu ; la borne ronde du trottoir masque la boutique vue d'en face.
 
 ## Précautions pour la session qui construit
 

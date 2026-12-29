@@ -556,6 +556,10 @@ def enseignes(piece, plan, rng, dedans, dur, terrasses, sol):
         SA.salle(dedans, dur, b, hasard, boule, Repere)
     nb = 0
     for b in d["boutiques"]:
+        if b.get("fournil") or b.get("absorbee"):          # DA5 : blender/fournil_blocs.py ; les tirages restent les mêmes
+            SA.salle(Piece(), Piece(), b, hasard, boule, Repere)
+            rng.choice(FONDS)
+            continue
         SA.salle(dedans, dur, b, hasard, boule, Repere)
         nom, (x0, y0), (x1, y1), (nx, ny) = b["metier"], b["p0"], b["p1"], b["n"]
         angle = math.degrees(math.atan2(ny, nx))
