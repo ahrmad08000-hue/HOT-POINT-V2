@@ -49,7 +49,16 @@ Aucune partie entière de 45 minutes jouée et notée ; aucun essai à deux sur 
 
 ## 6. Essais automatiques
 
-Passage complet sur l'ancienne version du programme, arrêté à 140 sur 472 pour compiler : 5 rouges (`T02p.Plat.30`, `.60`, `.144`, `T02q.Effets`, `T02q.SansAssets`), tous sur la conduite, antérieurs au branchement. Passage complet sur la nouvelle version : à la suite.
+Passage complet après le branchement (29/12, 22 h) : **472 essais, 10 rouges**, aucun dû au branchement. Deux des dix sont réglés depuis ; **restent 8**.
+
+| Essai rouge | Cause | Suite |
+| --- | --- | --- |
+| `T02p.Plat.30/.60/.144`, `T02q.Effets`, `T02q.SansAssets` | conduite ; déjà rouges avant le branchement | à reprendre avec les voitures |
+| `T03.Livrees` | la table des lieux livrée n'a pas suivi les 3 échoppes réunies (DA5) | demandé à la session DA5 |
+| `T08a.Tables` | l'essai attend marche 4,1 / course 5 m/s ; la table dit 3,25 / 6,6 depuis TC3 (27/12) | choisir la vitesse, puis aligner |
+| `T89.Noms` | les noms des boutiques des Halles se recouvrent sur la carte (DA2, 28/12) | à traiter avec les 12 grandes boutiques |
+| ~~`T91.Astuces`~~ | virgule non protégée dans `Astuces.csv` : l'astuce s'affichait coupée | **corrigé**, vert |
+| ~~`TS.Charge14`~~ | PC chargé pendant la mesure (2,99 ms) | **vert seul** (0,41 ms sur 0,5) |
 
 ## 7. Branché le 29/12 au soir (« Oui, branche »)
 

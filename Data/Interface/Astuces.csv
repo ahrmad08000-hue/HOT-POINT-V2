@@ -16,7 +16,7 @@ AST_14,VOLEUR,Une alarme silencieuse ne sonne pas : son boîtier passe au rouge.
 AST_15,VOLEUR,Chaque piège se voit : contourne-le ou coupe-le.,ALARME_LIEU;PIEGE_LIEU;CAMERA_LIEU
 AST_16,VOLEUR,"Ta chaleur retombe si on te perd : change de rue, de voiture, de tenue.",VU_GARDE;VU_POLICIER_IA;VU_POLICIER_HUMAIN;TRACEUR_VOITURE;CAMERA_CARREFOUR;ALERTE_PALIER;TRAQUE
 AST_17,VOLEUR,"Une planque cache, pas longtemps : 3 min recherché et le quartier est signalé.",PLANQUE_LONGUE
-AST_18,VOLEUR,Casser la vitre d'une voiture fait sonner son alarme ; la crocheter, non.,ALARME_VOITURE
+AST_18,VOLEUR,"Casser la vitre d'une voiture fait sonner son alarme ; la crocheter, non.",ALARME_VOITURE
 AST_19,VOLEUR,"Le radar montre la police 20 s, mais elle sait qu'on la brouille.",RADAR
 AST_20,VOLEUR,"Au-delà de 200 $, ton sac se voit.",
 AST_21,POLICE,"Arrête plutôt que tuer : un voleur mort te coûte 5 %, une arrestation paie.",
