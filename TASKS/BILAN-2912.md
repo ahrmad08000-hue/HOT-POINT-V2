@@ -49,12 +49,12 @@ Aucune partie entière de 45 minutes jouée et notée ; aucun essai à deux sur 
 
 ## 6. Essais automatiques
 
-Passage complet après le branchement (29/12, 22 h) : **472 essais, 10 rouges**, aucun dû au branchement. Deux des dix sont réglés depuis ; **restent 8**.
+Passage complet après le branchement (29/12, 22 h) : **472 essais, 10 rouges**, aucun dû au branchement. Trois des dix sont réglés depuis ; **restent 7**.
 
 | Essai rouge | Cause | Suite |
 | --- | --- | --- |
 | `T02p.Plat.30/.60/.144`, `T02q.Effets`, `T02q.SansAssets` | conduite ; déjà rouges avant le branchement | à reprendre avec les voitures |
-| `T03.Livrees` | la table des lieux livrée n'a pas suivi les 3 échoppes réunies (DA5) | demandé à la session DA5 |
+| ~~`T03.Livrees`~~ | la table des lieux livrée n'avait pas suivi les 3 échoppes réunies (DA5) | **corrigé par DA5** (`bfa116c40`), vert chez elle |
 | `T08a.Tables` | l'essai attend marche 4,1 / course 5 m/s ; la table dit 3,25 / 6,6 depuis TC3 (27/12) | choisir la vitesse, puis aligner |
 | `T89.Noms` | les noms des boutiques des Halles se recouvrent sur la carte (DA2, 28/12) | à traiter avec les 12 grandes boutiques |
 | ~~`T91.Astuces`~~ | virgule non protégée dans `Astuces.csv` : l'astuce s'affichait coupée | **corrigé**, vert |
