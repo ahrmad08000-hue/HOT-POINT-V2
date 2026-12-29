@@ -21,6 +21,46 @@
 #include "TextureResource.h"
 #include "UI/HotPointGrandeCarte.h"
 #include "UI/HotPointInterfaceJeu.h"
+#include "Engine/GameViewportClient.h"
+#include "Widgets/SViewport.h"
+#include "HAL/IConsoleManager.h"
+
+// À lancer en -game, après M. Passe par le chemin Slate réel, comme HotPoint.MenusPack.Clic.
+static FAutoConsoleCommandWithWorld EssaiSourisCarte(TEXT("HotPoint.Carte.EssaiSouris"), TEXT("T89 : zoom, déplacement et repère à la souris"),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Monde)
+	{
+		auto* Interface = UHotPointInterfaceJeu::De(Monde);
+		if (!Interface || !Interface->GetEtat().bGrandeCarte || !Monde->GetGameViewport()) { return; }
+		const TSharedPtr<SViewport> Vue = Monde->GetGameViewport()->GetGameViewportWidget();
+		if (!Vue || !FSlateApplication::IsInitialized()) { return; }
+		const FGeometry G = Vue->GetTickSpaceGeometry();
+		const FVector2D A = G.LocalToAbsolute(G.GetLocalSize() * FVector2D(.36, .44));
+		const FVector2D B = G.LocalToAbsolute(G.GetLocalSize() * FVector2D(.43, .52));
+		auto& App = FSlateApplication::Get();
+		const auto Souris = [](FVector2D P, FVector2D Avant, FKey Bouton, bool bAppui, float Molette = 0.f)
+		{
+			TSet<FKey> Tenues;
+			if (bAppui) { Tenues.Add(EKeys::LeftMouseButton); }
+			return FPointerEvent(0, FSlateApplication::CursorPointerIndex, P, Avant, Tenues, Bouton, Molette, FModifierKeysState());
+		};
+		const auto& E = Interface->GetEtat();
+		App.ProcessMouseMoveEvent(Souris(A, A, FKey(), false));
+		App.ProcessMouseWheelOrGestureEvent(Souris(A, A, EKeys::MouseWheelAxis, false, 5.f), nullptr);
+		const FBox2f Zoom = E.VueVille;
+		App.ProcessMouseButtonDownEvent(nullptr, Souris(A, A, EKeys::LeftMouseButton, true));
+		App.ProcessMouseMoveEvent(Souris(B, A, FKey(), true));
+		App.ProcessMouseButtonUpEvent(Souris(B, B, EKeys::LeftMouseButton, false));
+		const bool bGlisse = !E.VueVille.Min.Equals(Zoom.Min) && !E.RepereCm.IsSet();
+		App.ProcessMouseButtonDownEvent(nullptr, Souris(B, B, EKeys::LeftMouseButton, true));
+		App.ProcessMouseButtonUpEvent(Souris(B, B, EKeys::LeftMouseButton, false));
+		const bool bPose = E.RepereCm.IsSet();
+		App.ProcessMouseButtonDownEvent(nullptr, Souris(B, B, EKeys::RightMouseButton, false));
+		App.ProcessMouseButtonUpEvent(Souris(B, B, EKeys::RightMouseButton, false));
+		const bool bEfface = !E.RepereCm.IsSet();
+		App.ProcessMouseWheelOrGestureEvent(Souris(B, B, EKeys::MouseWheelAxis, false, -2.f), nullptr);
+		UE_LOG(LogHotPoint, Display, TEXT("T89 souris : zoom %d, glisser %d, poser %d, effacer %d, dézoomer %d"),
+			Zoom.GetSize().X < HotPointGrandeCarte::Fenetre().GetSize().X, bGlisse, bPose, bEfface, E.VueVille.GetSize().X > Zoom.GetSize().X);
+	}));
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointNavigationCarte, "HotPoint.T89.Navigation", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FHotPointNavigationCarte::RunTest(const FString&)
