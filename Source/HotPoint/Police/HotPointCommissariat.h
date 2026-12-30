@@ -6,8 +6,8 @@
 //       montre à tous (le voleur comprend pourquoi ses balles ne font rien).
 //   E4  l'armoire de service (QAPoliceStation) : « E — Se réarmer » remet la réserve au plafond (Data/Munitions.csv) ; un voleur peut
 //       s'y servir (choix 5.9 A), mais c'est un cambriolage : il devient recherché.
-//   E6  10 voitures de police garées dans la cour (une de chaque modèle de police, Data/Carrosseries.csv) ; un voleur peut en voler une.
-//   E7  une voiture de la cour vide, sans joueur à moins de 150 m pendant 3 min, revient intacte à sa place ; une épave aussi.
+//   E6  En ville, dix places initialement libres. La borne délivre le modèle du QG à la demande du policier.
+//   E7  Le véhicule abandonné hors de la cour libère sa place après le délai habituel, sans retour automatique.
 // En attendant l'intérieur (le bâtiment de la carte est plein : demande à S9), l'armoire et le vestiaire sont dans la cour, contre le
 // mur de la porte du vestiaire. Le serveur décide de tout ; le commissariat ne modifie aucune carte (posé au départ du serveur).
 
@@ -25,6 +25,18 @@ class AHotPointVoiture;
 class APawn;
 class UStaticMeshComponent;
 class UMaterialInterface;
+
+/** Borne dans la cour. La même action E que l'armoire, arbitrée par le serveur. */
+UCLASS(NotPlaceable)
+class AHotPointBorneParc : public AActor, public IHotPointInteractif
+{
+	GENERATED_BODY()
+public:
+	AHotPointBorneParc();
+	virtual void BeginPlay() override;
+	virtual FHotPointInfoInteraction DonnerInfoInteraction(const APawn* Pion) const override;
+	virtual void Interagir(APawn* Pion) override;
+};
 
 /** L'armoire de service : se réarmer (E4) */
 UCLASS(NotPlaceable)
@@ -154,8 +166,9 @@ public:
 	/** Les voitures de la cour en ce moment (une par place) */
 	TArray<AHotPointVoiture*> GetVoitures() const;
 	const TArray<FTransform>& GetPlaces() const { return Places; }
-	/** TL3 : la voiture garée à sa place, libre, la plus proche de ce policier devient ce modèle (son choix au lobby) ; nulle si aucune */
-	AHotPointVoiture* ServeurDonnerVoiture(const APawn* Policier, FName Modele);
+	AHotPointBorneParc* GetBorne() const { return Borne.Get(); }
+	/** Numéro visible dans la cour, 0 si le véhicule n'est plus garé. */
+	int32 NumeroPlace(const AHotPointVoiture* Voiture) const;
 
 	/** Retours de voitures faits (essais) */
 	int32 GetNbRetours() const { return NbRetours; }
@@ -164,7 +177,7 @@ public:
 	 * Serveur : pose le commissariat : le mur de la cour (sol, face à la cour), les places de la cour (sol, l'avant vers la rue).
 	 * Points de réapparition, armoire, décor et voitures. Faux sur un client, ou s'il est déjà posé (ServeurRetirer d'abord).
 	 */
-	bool ServeurPoser(const FTransform& MurCour, const TArray<FTransform>& PlacesCour, bool bAvecVoitures = true);
+	bool ServeurPoser(const FTransform& MurCour, const TArray<FTransform>& PlacesCour, bool bAvecVoitures = false);
 
 	/** Serveur : pose le commissariat d'après la carte (ville neuve : repère du mur et places) ; faux si la carte n'en a pas */
 	bool ServeurPoserDepuisCarte();
@@ -202,7 +215,11 @@ public:
 
 private:
 	bool EstServeur() const;
-	AHotPointVoiture* PoserVoiture(int32 Index);
+	friend class UHotPointSalons;
+	AHotPointVoiture* PoserVoiture(int32 Index, FName Choix = NAME_None);
+	AHotPointVoiture* Delivrer(FName Modele);
+	bool bParcPermanent = false;
+	TWeakObjectPtr<AHotPointBorneParc> Borne;
 
 	/** Une place de la cour et sa voiture */
 	struct FPlace

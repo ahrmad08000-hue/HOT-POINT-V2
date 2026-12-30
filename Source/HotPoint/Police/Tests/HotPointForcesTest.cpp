@@ -58,6 +58,8 @@
 #include "UObject/UnrealType.h"
 #include "HotPoint.h"
 #include "Core/HotPointEtatJoueur.h"
+#include "Partie/HotPointPartie.h"
+#include "Salon/HotPointSalon.h"
 #include "Engine/DamageEvents.h"
 #include "PNJ/HotPointCivil.h"
 #include "PNJ/HotPointFoule.h"
@@ -1485,6 +1487,66 @@ bool FHotPointT07sServeurDedieTest::RunTest(const FString& Parameters)
 }
 
 // ============================================================================================================
+// T08c.Borne : le mode normal sur un client de serveur dédié.
+static void ConstruireBorne(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Etapes)
+{
+	Etapes.Add({ TEXT("Borne : cour vide et accès réservé"), [](FHotPointS10Essai& E)
+	{
+		FTransform Mur;
+		TArray<FTransform> Places;
+		CommissariatEssai(FVector(2500,0,0),Mur,Places);
+		auto* C = E.Commissariat();
+		if (!E.Verifier(C->ServeurPoser(Mur,Places) && C->GetBorne(),TEXT("Borne posée"))) return;
+		C->Avancer(240.f);
+		E.Verifier(C->GetVoitures().IsEmpty(),TEXT("Aucune voiture sans demande, même après 4 minutes"));
+		auto* Partie = UHotPointPartie::Get(E.S());
+		auto* Salons = UHotPointSalons::Get(E.S());
+		if (!E.Verifier(Partie && Salons && E.P(),TEXT("Partie et invité prêts"))) return;
+		Partie->ServeurInscrire(E.PCServeur.Get());
+		Partie->ServeurDemarrer();
+		Etat(E.P())->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
+		Salons->Assurer(E.P()->GetPlayerState());
+		const FVector Devant = C->GetBorne()->GetActorLocation() + C->GetBorne()->GetActorForwardVector()*155.;
+		E.P()->SetActorLocation(Devant,false,nullptr,ETeleportType::TeleportPhysics);
+		C->GetBorne()->Interagir(E.P());
+		E.Verifier(C->GetVoitures().IsEmpty(),TEXT("Aucune livraison au bandit"));
+		Etat(E.P())->ServeurDefinirEquipe(EHotPointEquipe::Police);
+		Partie->ServeurDefinirCamp(E.P()->GetPlayerState(),EHotPointEquipe::Police);
+		E.P()->SetActorLocation(Places[0].GetLocation()+FVector(0,0,94),false,nullptr,ETeleportType::TeleportPhysics);
+		C->GetBorne()->Interagir(E.P());
+		E.Verifier(C->GetVoitures().IsEmpty(),TEXT("Demande distante refusée"));
+		E.P()->SetActorLocation(Devant,false,nullptr,ETeleportType::TeleportPhysics);
+		E.A1 = E.S()->SpawnActor<AHotPointPersonnage>(Places[0].GetLocation()+FVector(0,0,94),FRotator::ZeroRotator);
+		E.Verifier(E.A1.IsValid(),TEXT("Piéton sur la place 01"));
+		C->GetBorne()->Interagir(E.P());
+		C->GetBorne()->Interagir(E.P());
+		const auto Parc = C->GetVoitures();
+		if (!E.Verifier(Parc.Num()==1,TEXT("Une seule voiture après deux demandes"))) return;
+		E.Verifier(Parc[0]->EstPolice() && C->NumeroPlace(Parc[0])==2,TEXT("Place 01 bloquée, livraison sur 02"));
+		E.A2 = Parc[0];
+	}, [](FHotPointS10Essai& E)
+	{
+		if (E.Depuis<2.) return false;
+		bool bBorne = false, bVoiture = false;
+		for (TActorIterator<AHotPointBorneParc> It(E.C());It;++It) bBorne = true;
+		for (TActorIterator<AHotPointVoiture> It(E.C());It;++It)
+		{
+			if (auto* S = Cast<AHotPointVoiture>(E.A2.Get()))
+				bVoiture |= It->EstPolice() && It->GetNomVoiture()==S->GetNomVoiture() &&
+					FVector::Dist2D(It->GetActorLocation(),S->GetActorLocation())<100.;
+		}
+		if ((!bBorne || !bVoiture) && E.Depuis<6.) return false;
+		E.Verifier(bBorne && bVoiture,TEXT("Le client reçoit la borne et le même modèle à la même place"));
+		return true;
+	}});
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT08cBorneTest, "HotPoint.T08c.Borne", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT08cBorneTest::RunTest(const FString& Parameters)
+{
+	return HotPointS10LancerReseau(this, true, ConstruireBorne);
+}
+
 // T08c.Pose
 // ============================================================================================================
 
@@ -1496,7 +1558,7 @@ static void ConstruirePose(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Etap
 		TArray<FTransform> Places;
 		CommissariatEssai(FVector(60000.f, 0.f, 0.f), Mur, Places);
 		E.Verifier(!E.Commissariat()->ServeurPoserDepuisCarte(), TEXT("Un sol plat n'a pas de commissariat (pas la ville neuve)"));
-		E.Verifier(E.Commissariat()->ServeurPoser(Mur, Places), TEXT("Le commissariat se pose"));
+		E.Verifier(E.Commissariat()->ServeurPoser(Mur, Places, true), TEXT("Le parc permanent de référence se pose"));
 		E.Verifier(!E.Commissariat()->ServeurPoser(Mur, Places), TEXT("Un seul commissariat (le second est refusé)"));
 	}, [](FHotPointS10Essai& E)
 	{
@@ -1727,7 +1789,7 @@ static void ConstruireVoitures(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& 
 		FTransform Mur;
 		TArray<FTransform> Places;
 		CommissariatEssai(FVector(60000.f, 0.f, 0.f), Mur, Places);
-		E.Commissariat()->ServeurPoser(Mur, Places);
+		E.Commissariat()->ServeurPoser(Mur, Places, true);
 		E.Commissariat()->DefinirAbandonPourTest(2.f);
 	}, [](FHotPointS10Essai& E)
 	{

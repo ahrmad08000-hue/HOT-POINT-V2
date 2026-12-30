@@ -2,6 +2,7 @@
 
 #include "Vehicles/Habillage/HotPointVisuel3D.h"
 #include "HotPoint.h"
+#include "Vehicles/Habillage/HotPointFinitions.h"
 #include "Components/StaticMeshComponent.h"
 #include "DVKEmergencyLights.h"
 #include "Components/PointLightComponent.h"
@@ -61,6 +62,20 @@ bool UHotPointVisuel3D::Monter(UDVKCarVisualSet* NouvelEnsemble, const FHotPoint
 				{
 					Optiques.AddUnique(M);
 				}
+			}
+		}
+	}
+	// La largeur est appliquée une seule fois à la construction. Le lacet et la rotation
+	// des roues remplacent ensuite position et rotation sans accumuler de mise à l'échelle.
+	if (const auto* Serie = HotPointFinitions::Serie(Ensemble->GetFName()))
+	{
+		for (int32 I=0; I<4; ++I)
+		{
+			if (auto* R = GetMorceau(FName(*FString::Printf(TEXT("ROUE_%s"),Coins[I]))))
+			{
+				FVector Echelle = R->GetRelativeScale3D();
+				Echelle.Y *= I<2 ? Serie->LargeurAV : Serie->LargeurAR;
+				R->SetRelativeScale3D(Echelle);
 			}
 		}
 	}
@@ -177,6 +192,22 @@ void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPoint
 	Jante.Rugosite = 0.32f;
 	Jante.RugositeVernis = 0.13f;
 	Jante.Paillettes = 0.f;
+	const auto* Serie = Ensemble ? HotPointFinitions::Serie(Ensemble->GetFName()) : nullptr;
+	FHotPointPeinture Laque = Caisse;
+	FHotPointPeinture Accent;
+	if (Serie)
+	{
+		Laque.Metal = Serie->Metal;
+		Laque.Rugosite = Serie->Satin;
+		Laque.RugositeVernis = Serie->Vernis;
+		Laque.Paillettes = Serie->Grain;
+		Jante.Couleur = FLinearColor::FromSRGBColor(Serie->Alliage);
+		Accent = Laque;
+		Accent.Couleur = FLinearColor::FromSRGBColor(Serie->Accent);
+		Accent.Rugosite = .4f;
+		Accent.RugositeVernis = .22f;
+		Accent.Paillettes = .04f;
+	}
 	for (const TPair<FName, TObjectPtr<UStaticMeshComponent>>& Paire : Morceaux)
 	{
 		if (!Paire.Value)
@@ -186,7 +217,34 @@ void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPoint
 		const FString Nom = Paire.Key.ToString();
 		const bool bPorte = Nom == TEXT("PORTE_G") || Nom == TEXT("PORTE_D");
 		const bool bRoue = Nom.StartsWith(TEXT("ROUE_")) || Nom.StartsWith(TEXT("KIT_ROUE_"));
-		const auto& P = bRoue ? Jante : (bPorte && Portes ? *Portes : Caisse);
+		// Réserver les panneaux de service aux véhicules marqués (pas sur une civile ou la banalisée).
+		bool bAccent = false;
+		if (Serie)
+		{
+			using enum HotPointFinitions::EContraste;
+			const bool bCapot = Nom == TEXT("CAPOT");
+			const bool bAero = Nom.Contains(TEXT("AILERON")) || Nom.Contains(TEXT("BAS_DE_CAISSE"));
+			switch (Serie->Contraste)
+			{
+			case Capot: bAccent = bCapot || bAero; break;
+			case Aero: bAccent = bAero; break;
+			case Patrouille: bAccent = Portes && (bCapot || Nom == TEXT("COFFRE")); break;
+			case Rapide: bAccent = Portes && (Nom == TEXT("PARECHOC_AV") || Nom == TEXT("PARECHOC_AR") || bAero); break;
+			case Historique: bAccent = Portes && bCapot; break;
+			default: break;
+			}
+		}
+		// Sur certains imports, les sièges ou la planche de bord reprennent la peinture.
+		const bool bHabitacle = Serie && (Nom == TEXT("INTERIEUR") || Nom == TEXT("VOLANT"));
+		FHotPointPeinture Garniture;
+		if (bHabitacle)
+		{
+			Garniture.Couleur = FLinearColor::FromSRGBColor(FColor(46,49,54));
+			Garniture.Metal = .03f;
+			Garniture.Rugosite = .68f;
+			Garniture.RugositeVernis = .58f;
+		}
+		const auto& P = bHabitacle ? Garniture : bRoue ? Jante : bPorte && Portes ? *Portes : bAccent ? Accent : Laque;
 		Poser(Paire.Value, P);
 		Finition.Add(Paire.Key, FVector(P.Rugosite, P.RugositeVernis, P.Paillettes));
 	}
@@ -195,6 +253,20 @@ void UHotPointVisuel3D::Peindre(const FHotPointPeinture& Caisse, const FHotPoint
 void UHotPointVisuel3D::DefinirVersion(bool bNouvelle)
 {
 	bPreparee = bNouvelle;
+	// Les pare-chocs arrière ajourés laissaient voir le vide à travers le passage
+	// de roue. Ne remplacer que les panneaux complets sur ces carrosseries.
+	const FName Modele = Ensemble ? Ensemble->GetFName() : NAME_None;
+	auto KitAjuste = [Modele](const FString& Piece)
+	{
+		if (Piece == TEXT("PARECHOC_AR") && (Modele == TEXT("DA_Volute_Vrille") ||
+			Modele == TEXT("DA_Volute_Rebond") || Modele == TEXT("DA_Volute_Boucle") ||
+			Modele == TEXT("DA_Embrun_Frisson"))) return false;
+		if (Piece == TEXT("BAS_DE_CAISSE") && (Modele == TEXT("DA_Volute_Boucle") ||
+			Modele == TEXT("DA_Volute_Vrille"))) return false;
+		if (Piece == TEXT("AILERON") && (Modele == TEXT("DA_Volute_Rebond") ||
+			Modele == TEXT("DA_Kestrane_Alibi"))) return false;
+		return true;
+	};
 	// les morceaux remplacés par une pièce : X et X_VITRE quand KIT_X existe
 	TSet<FString> Remplaces;
 	for (const TPair<FName, TObjectPtr<UStaticMeshComponent>>& Paire : Morceaux)
@@ -202,7 +274,7 @@ void UHotPointVisuel3D::DefinirVersion(bool bNouvelle)
 		const FString Nom = Paire.Key.ToString();
 		if (Nom.StartsWith(TEXT("KIT_")) && !Nom.EndsWith(TEXT("_VITRE")))
 		{
-			Remplaces.Add(Nom.Mid(4));
+			if (KitAjuste(Nom.Mid(4))) Remplaces.Add(Nom.Mid(4));
 		}
 	}
 	for (const TPair<FName, TObjectPtr<UStaticMeshComponent>>& Paire : Morceaux)
@@ -215,12 +287,12 @@ void UHotPointVisuel3D::DefinirVersion(bool bNouvelle)
 		const bool bKit = Nom.StartsWith(TEXT("KIT_"));
 		FString Base = bKit ? Nom.Mid(4) : Nom;
 		Base.RemoveFromEnd(TEXT("_VITRE"));
-		bool bMontre = bKit ? bPreparee : !(bPreparee && Remplaces.Contains(Base));
+		bool bMontre = bKit ? bPreparee && Remplaces.Contains(Base) : !(bPreparee && Remplaces.Contains(Base));
 		if (Nom == TEXT("GYROPHARE") && bMagnetique)
 		{
 			bMontre = bGyrophares;   // la banalisée : le gyrophare n'est sur le toit que feux allumés
 		}
-		if (!bEnService && (Nom.StartsWith(TEXT("RAMPE")) || Nom.StartsWith(TEXT("INSCRIPTION"))))
+		if (!bEnService && (Nom.StartsWith(TEXT("RAMPE")) || Nom.StartsWith(TEXT("INSCRIPTION")) || Nom == TEXT("GYROPHARE")))
 		{
 			bMontre = false;   // ni rampe ni « POLICE » sur une voiture qui n'est pas de police en service
 		}

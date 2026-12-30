@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "HotPoint.h"
+#include "Vehicles/Habillage/HotPointFinitions.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
 #include "Salon/HotPointBoutique.h"
@@ -237,16 +238,16 @@ void UHotPointPresentoir::Monter(const FHotPointArticle& Article, bool bPolice)
 					for (const FDVKVisualNode& Noeud : Ensemble->Nodes)
 					{
 						const FString Nom = Noeud.Name.ToString();
-						UStaticMeshComponent* Vitre = Nom.EndsWith(TEXT("_VITRE")) && !Nom.Contains(TEXT("PHARE")) && !Nom.Contains(TEXT("FEU")) ? V->GetMorceau(Noeud.Name) : nullptr;
+						UStaticMeshComponent* Vitre = (Nom == TEXT("CAISSE_VITRE") || Nom == TEXT("PORTE_G_VITRE") || Nom == TEXT("PORTE_D_VITRE") || Nom == TEXT("COFFRE_VITRE") || Nom == TEXT("INTERIEUR_VITRE")) ? V->GetMorceau(Noeud.Name) : nullptr;
 						if (!Vitre) { continue; }
 						for (int32 I = 0; I < Vitre->GetNumMaterials(); ++I) { Vitre->SetMaterial(I, Laque); }
-						Vitre->SetCustomPrimitiveDataVector4(0, FVector4(0.004, 0.006, 0.009, 0.0));
-						Vitre->SetCustomPrimitiveDataVector4(4, FVector4(0.06, 1.0, 0.0, 0.0));
+						Vitre->SetCustomPrimitiveDataVector4(0, FVector4(0.009, 0.016, 0.024, 0.18));
+						Vitre->SetCustomPrimitiveDataVector4(4, FVector4(0.19, 0.17, 0.0, 0.0));
 					}
 				}
 				V->DefinirService(bService);
-				V->DefinirVersion(false);
-				V->DefinirPhares(true, false);
+				V->DefinirVersion(!bService && HotPointFinitions::PrepareeAuGarage(C.Nom));
+				V->DefinirPhares(false, false, true);
 			}
 		}
 	}

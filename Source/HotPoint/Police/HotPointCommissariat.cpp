@@ -2,6 +2,9 @@
 
 #include "Police/HotPointCommissariat.h"
 #include "Police/HotPointPoste.h"
+#include "Components/BoxComponent.h"
+#include "GameFramework/PlayerState.h"
+#include "Vehicles/Voiture/HotPointCarrosserie.h"
 #include "Carriere/HotPointCarriere.h"
 #include "Carriere/HotPointCarriereTables.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -568,6 +571,10 @@ bool UHotPointCommissariat::ServeurPoser(const FTransform& MurCour, const TArray
 		}
 	}
 
+	// Seuls les bancs de retour automatique demandent explicitement le parc plein.
+	bParcPermanent = bAvecVoitures;
+	const FTransform Emplacement(FRotator::ZeroRotator, FVector(35.,355.,94.));
+	Borne = Monde->SpawnActor<AHotPointBorneParc>(AHotPointBorneParc::StaticClass(), Emplacement * Mur);
 	// les voitures de la cour (E6)
 	Places = PlacesCour;
 	EtatPlaces.Reset();
@@ -587,7 +594,7 @@ bool UHotPointCommissariat::ServeurPoser(const FTransform& MurCour, const TArray
 	return true;
 }
 
-AHotPointVoiture* UHotPointCommissariat::PoserVoiture(int32 Index)
+AHotPointVoiture* UHotPointCommissariat::PoserVoiture(int32 Index, FName Choix)
 {
 	UWorld* Monde = GetWorld();
 	const TArray<FName> Modeles = HotPointForcesDonnees::Liste(Ligne.voitures);
@@ -605,17 +612,21 @@ AHotPointVoiture* UHotPointCommissariat::PoserVoiture(int32 Index)
 	}
 	Voiture->bGaree = true;
 	Voiture->TypeVoiture = Ligne.type_voiture.IsNone() ? FName(TEXT("POLICE")) : Ligne.type_voiture;
+	const FName Modele = Choix.IsNone() ? Modeles[Index % Modeles.Num()] : Choix;
+	Voiture->PreparerModele(Modele);
 	Voiture->FinishSpawning(Ou);
-	const FName Modele = Modeles[Index % Modeles.Num()];
-	if (!Modele.IsNone())
+	if (!Voiture->EstVoitureValide() || FName(*Voiture->GetNomVoiture()) != Modele || !Voiture->EstPolice())
 	{
-		Voiture->ChoisirVoiture(Modele.ToString());
+		Voiture->Destroy();
+		return nullptr;
 	}
 	return Voiture;
 }
 
 void UHotPointCommissariat::ServeurRetirer()
 {
+	if (Borne.IsValid()) { Borne->Destroy(); }
+	Borne.Reset();
 	for (FPlace& Place : EtatPlaces)
 	{
 		if (AHotPointVoiture* Voiture = Place.Voiture.Get())
@@ -641,31 +652,83 @@ void UHotPointCommissariat::ServeurRetirer()
 	bPose = false;
 }
 
-AHotPointVoiture* UHotPointCommissariat::ServeurDonnerVoiture(const APawn* Policier, FName Modele)
+int32 UHotPointCommissariat::NumeroPlace(const AHotPointVoiture* V) const
 {
-	if (!EstServeur() || !Policier || Modele.IsNone())
+	for (const FPlace& E : EtatPlaces)
 	{
-		return nullptr;
+		if (V && E.Voiture.Get() == V && Places.IsValidIndex(E.Index)
+			&& FVector::DistSquared2D(V->GetActorLocation(), Places[E.Index].GetLocation()) < 130.*130.)
+			return E.Index + 1;
 	}
-	AHotPointVoiture* Choisie = nullptr;
-	double Mieux = TNumericLimits<double>::Max();
-	for (const FPlace& Place : EtatPlaces)
+	return 0;
+}
+
+AHotPointVoiture* UHotPointCommissariat::Delivrer(FName Modele)
+{
+	FHotPointCarrosserie C;
+	if (!EstServeur() || !bPose || bParcPermanent || !HotPointCarrosserie::Trouver(Modele,C)
+		|| C.Camp != TEXT("police")) return nullptr;
+
+	// Un numéro par attribution. Vérifier le volume, y compris les piétons entre deux places.
+	for (FPlace& E : EtatPlaces)
 	{
-		AHotPointVoiture* V = Place.Voiture.Get();
-		// déjà donnée à un collègue (clés), prise, cassée ou partie : pas celle-là
-		if (!V || !V->bGaree || V->DepartFerme() || V->GetConducteur() || V->GetController() || V->EstMoteurCasse() || !Places.IsValidIndex(Place.Index)
-			|| FVector::Dist2D(V->GetActorLocation(), Places[Place.Index].GetLocation()) > 300.0)
+		if (E.Voiture.IsValid() || !Places.IsValidIndex(E.Index)) continue;
+		const FTransform& P = Places[E.Index];
+		FCollisionObjectQueryParams Objets(ECC_Pawn);
+		Objets.AddObjectTypesToQuery(ECC_Vehicle);
+		Objets.AddObjectTypesToQuery(ECC_PhysicsBody);
+		if (GetWorld()->OverlapAnyTestByObjectType(P.TransformPosition(FVector(0,0,95)), P.GetRotation(),
+			Objets, FCollisionShape::MakeBox(FVector(258,122,87)))) continue;
+		bool bLibre = true;
+		for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 		{
-			continue;
+			const FVector Delta = P.InverseTransformPosition(It->GetActorLocation());
+			if (FMath::Abs(Delta.Z)<210. && FMath::Abs(Delta.X)<285. && FMath::Abs(Delta.Y)<153.)
+			{
+				bLibre = false;
+				break;
+			}
 		}
-		const double D = FVector::DistSquared(V->GetActorLocation(), Policier->GetActorLocation());
-		if (D < Mieux)
-		{
-			Mieux = D;
-			Choisie = V;
-		}
+		if (!bLibre) continue;
+		E.AbandonS = 0.f;
+		E.Voiture = PoserVoiture(E.Index, Modele);
+		return E.Voiture.Get();
 	}
-	return Choisie && Choisie->ChoisirVoiture(Modele.ToString()) ? Choisie : nullptr;
+	return nullptr;
+}
+
+AHotPointBorneParc::AHotPointBorneParc()
+{
+	bReplicates = true;
+	SetReplicateMovement(false);
+	auto* Bloc = CreateDefaultSubobject<UBoxComponent>(TEXT("Borne"));
+	RootComponent = Bloc;
+	Bloc->InitBoxExtent(FVector(23,43,94));
+	Bloc->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+	Bloc->SetCanEverAffectNavigation(false);
+}
+
+void AHotPointBorneParc::BeginPlay()
+{
+	Super::BeginPlay();
+	if (GetNetMode() != NM_DedicatedServer) HotPointPoste::HabillerBorne(this);
+}
+
+FHotPointInfoInteraction AHotPointBorneParc::DonnerInfoInteraction(const APawn* Pion) const
+{
+	FHotPointInfoInteraction R;
+	if (!Pion || HotPointActeur::EnVoiture(Pion) || HotPointActeur::Neutralise(Pion)) return R;
+	const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(Pion);
+	R.bDisponible = Etat && Etat->GetEquipe() == EHotPointEquipe::Police;
+	R.DureeMaintienS = .45f;
+	R.Message = FText::FromString(R.bDisponible ? TEXT("E (maintenir) — Demander ma voiture de service") : TEXT("Parc réservé à la police"));
+	return R;
+}
+
+void AHotPointBorneParc::Interagir(APawn* Pion)
+{
+	if (!HasAuthority() || !DonnerInfoInteraction(Pion).bDisponible) return;
+	if (UHotPointSalons* Salons = UHotPointSalons::Get(this)) Salons->DemanderService(Pion);
 }
 
 TArray<AHotPointVoiture*> UHotPointCommissariat::GetVoitures() const
@@ -775,6 +838,7 @@ void UHotPointCommissariat::Avancer(float DeltaS)
 		}
 		const FVector Place = Places[Etat.Index].GetLocation();
 		AHotPointVoiture* Voiture = Etat.Voiture.Get();
+		if (!Voiture && !bParcPermanent) continue;
 		bool bGarder = false;
 		if (Voiture)
 		{
@@ -790,6 +854,13 @@ void UHotPointCommissariat::Avancer(float DeltaS)
 		Etat.AbandonS = bGarder ? 0.f : Etat.AbandonS + Pas;
 		if (Etat.AbandonS < Abandon)
 		{
+			continue;
+		}
+		if (!bParcPermanent)
+		{
+			if (Voiture) Voiture->Destroy();
+			Etat.Voiture.Reset();
+			Etat.AbandonS = 0.f;
 			continue;
 		}
 		// sa place doit être libre : personne ni aucune voiture DANS son rectangle (5,2 × 2,6 m, repère de la place) ; les voitures

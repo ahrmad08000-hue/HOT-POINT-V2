@@ -10,6 +10,7 @@
 #include "Carriere/HotPointCarriereTables.h"
 #include "Progression/HotPointProgression.h"
 #include "HotPoint.h"
+#include "Vehicles/Habillage/HotPointFinitions.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
 #include "Data/HotPointTablesJeu.h"
@@ -641,7 +642,7 @@ bool UHotPointSalon::PoserVoiture(APawn* Personnage, const FTransform& Place)
 		return false;
 	}
 	// TL3 : sa voiture a toujours la couleur de sa photo au garage (une voiture de rue, elle, est tirée au hasard)
-	if (const int32 Peinture = HotPointBoutique::PeintureVoiture(A->Objet); !bPolice && Peinture >= 0 && !Voiture->DefinirHabillage(static_cast<uint8>(Peinture), false))
+	if (const int32 Peinture = HotPointBoutique::PeintureVoiture(A->Objet); !bPolice && Peinture >= 0 && !Voiture->DefinirHabillage(static_cast<uint8>(Peinture), HotPointFinitions::PrepareeAuGarage(Voiture->GetNomCarrosserie())))
 	{
 		UE_LOG(LogHotPoint, Error, TEXT("Garage : pas de peinture %d pour %s"), Peinture, *A->Objet.ToString());
 	}
@@ -1364,6 +1365,78 @@ void UHotPointSalons::ActualiserCles()
 	}
 }
 
+void UHotPointSalons::DemanderService(APawn* Pion)
+{
+	if (!Pion || !Pion->HasAuthority() || !Pion->IsPlayerControlled() || Pion->GetWorld() != GetWorld()) return;
+	APlayerState* Etat = Pion->GetPlayerState();
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	UHotPointCommissariat* Cour = UHotPointCommissariat::Get(this);
+	AHotPointBorneParc* Borne = Cour ? Cour->GetBorne() : nullptr;
+	UHotPointSalon* Salon = Etat ? UHotPointSalon::De(Etat) : nullptr;
+	const UHotPointViesPartie* Vies = UHotPointViesPartie::Get(this);
+	if (!Borne || !Salon || !P || Etat->GetPawn() != Pion || Etat->IsOnlyASpectator() || !Salon->EstPolicier()
+		|| P->GetCamp(Etat) != EHotPointEquipe::Police || !Borne->DonnerInfoInteraction(Pion).bDisponible
+		|| (P->GetMoment() != EHotPointMomentPartie::MiseEnPlace && !P->EstJouee())
+		|| (Vies && Vies->GetEtat(Etat) != EHotPointEtatVie::EnJeu)) return;
+	const FVector Ecran = Borne->GetActorLocation() + FVector(0,0,42);
+	const FVector Oeil = Pion->GetPawnViewLocation();
+	if (FVector::DistSquared(Oeil,Ecran)>FMath::Square(290.) ||
+		FVector::DotProduct(Oeil-Ecran,Borne->GetActorForwardVector()) < 0.) return;
+	FCollisionQueryParams Vue(SCENE_QUERY_STAT(BorneParc), false, Pion);
+	Vue.AddIgnoredActor(Borne);
+	if (GetWorld()->LineTraceTestByChannel(Oeil,Ecran,ECC_Visibility,Vue)) return;
+	const FString Id = UHotPointDeconnexionPartie::Identite(Etat);
+	AHotPointPartieJoueur* Canal = P->GetCanal(Etat);
+	if (!Canal || Id.IsEmpty()) return;
+	auto Dire = [&](const FString& Texte)
+	{
+		FHotPointAnnonce A;
+		A.Cle = TEXT("PARC_SERVICE");
+		A.BandeauS = 4.f;
+		A.HeurePartieS = P->GetHeurePartieS();
+		A.Texte = Texte;
+		Canal->ServeurDire(A);
+		UE_LOG(LogHotPoint, Display, TEXT("Borne parc : %s"), *Texte);
+	};
+	if (const FDepart* D = Departs.Find(Id); D && D->Voiture.IsValid())
+	{
+		AHotPointVoiture* Ancienne = D->Voiture.Get();
+		if (Ancienne->EstMoteurCasse())
+		{
+			if (Ancienne->GetConducteur() || Ancienne->GetController())
+			{
+				Dire(TEXT("Épave occupée · Attendez la sortie du conducteur"));
+				return;
+			}
+			Salon->ServeurVoitureAbimee(EHotPointEtatGarage::Detruite);
+			if (!Ancienne->Destroy()) return;
+		}
+		else
+		{
+			const int32 Numero = Cour->NumeroPlace(Ancienne);
+			Dire(Numero ? FString::Printf(TEXT("Véhicule déjà prêt · Place %02d"), Numero)
+				: FString(TEXT("Véhicule déjà en service")));
+			return;
+		}
+	}
+	const FHotPointArticle* Article = Salon->VoiturePourPartir();
+	if (!Article || !Article->PourCamp(true)) return;
+	AHotPointVoiture* V = Cour->Delivrer(Article->Objet);
+	if (!V)
+	{
+		Dire(TEXT("Aucune place libre · Réessayez dans un instant"));
+		return;
+	}
+	V->ServeurDonnerCles({Etat});
+	Salon->VoitureDePartie = V;
+	Salon->ArticleVoitureDePartie = Article->Nom;
+	FDepart& D = Departs.FindOrAdd(Id);
+	D.Titulaire = Etat;
+	D.Voiture = V;
+	D.Article = Article->Nom;
+	Dire(FString::Printf(TEXT("%s · Place %02d dans la cour"), *V->GetNomCarrosserie().Replace(TEXT("_"),TEXT(" ")), Cour->NumeroPlace(V)));
+}
+
 void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
 {
 	UWorld* Monde = GetWorld();
@@ -1393,36 +1466,12 @@ void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
 	const UHotPointViesPartie* Vies = UHotPointViesPartie::Get(this);
 	if (Salon->EstRetourADonner() || (Vies && Vies->GetEtat(Etat) != EHotPointEtatVie::EnJeu)) return;
 
+	// La police retire son modèle à la borne. Ne pas consommer les essais automatiques.
+	if (Salon->EstPolicier()) return;
 	// Un passant peut bloquer le départ un instant. Les nouvelles tentatives restent bornées.
 	int32& Essais = Tentatives.FindOrAdd(Etat);
 	if (Essais >= 8) return;
 	++Essais;
-	if (Salon->EstPolicier())
-	{
-		// TL3 : sa voiture l'attend dans la cour du commissariat, à la place de la voiture de service la plus proche
-		UHotPointCommissariat* Cour = UHotPointCommissariat::Get(this);
-		const FHotPointArticle* A = Salon->VoiturePourPartir();
-		AHotPointVoiture* V = Cour && A ? Cour->ServeurDonnerVoiture(Pion, A->Objet) : nullptr;
-		if (!V)
-		{
-			UE_CLOG(Essais == 8, LogHotPoint, Warning, TEXT("Garage : aucune voiture de la cour pour %s"), *Etat->GetName());
-			return;
-		}
-		V->ServeurDonnerCles({ Etat });
-		const FRotator Regard = CapDegage(Monde, Pion, Pion->GetActorLocation(), (V->GetActorLocation() - Pion->GetActorLocation()).Rotation().Yaw);
-		Pion->SetActorRotation(Regard);
-		Pion->GetController()->SetControlRotation(Regard);
-		Pion->GetController()->ClientSetRotation(Regard);
-		Salon->VoitureDePartie = V;
-		Salon->ArticleVoitureDePartie = A->Nom;
-		FDepart& Service = Departs.Add(Id);
-		Service.Titulaire = Etat;
-		Service.Voiture = V;
-		Service.Article = A->Nom;
-		UE_LOG(LogHotPoint, Display, TEXT("Garage : %s a sa voiture de service %s (%s) à %.1f m dans la cour"), *Etat->GetName(),
-			*V->GetNomCarrosserie(), *A->Objet.ToString(), FVector::Dist2D(Pion->GetActorLocation(), V->GetActorLocation()) / 100.);
-		return;
-	}
 	FTransform Place;
 	bool bTrouve = false;
 	const UHotPointExtractionPartie* X = UHotPointExtractionPartie::Get(this);

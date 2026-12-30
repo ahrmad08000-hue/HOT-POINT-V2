@@ -381,6 +381,9 @@ public:
 	/** Le salon de cet état de joueur (posé et relu s'il ne l'était pas) */
 	UHotPointSalon* Assurer(APlayerState* Etat);
 
+	/** Uniquement depuis la borne du commissariat, à pied. */
+	void DemanderService(APawn* Pion);
+
 private:
 	void SurVoitureSaisie(AActor* Voiture, AActor* Conducteur);
 	/** Phase des forces (S10) : à la fin de la partie (45:00), chaque voiture de partie au moteur cassé passe « abîmée » */
