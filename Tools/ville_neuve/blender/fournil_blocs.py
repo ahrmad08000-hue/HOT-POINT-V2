@@ -1,4 +1,4 @@
-"""DA5 : la grande boutique témoin (cotes : ../fournil.py). Sol, murs, plafond, boiseries, suspensions et meubles
+"""DA5 : la grande boutique témoin (cotes : ../fournil.py). Sol, murs, plafond, boiseries et meubles
 (encore en blocs) en pièces séparées ; matières : ../matieres_fournil.py. Écrit les FBX dans Saved/Claude/DA5/fbx (poser_fournil.py les pose dans Unreal).
 
   blender.exe -b --factory-startup --python Tools/ville_neuve/blender/fournil_blocs.py
@@ -22,8 +22,6 @@ CHENE, POUTRE, MARBRE, BRIQUE = "VN_F_Chene", "VN_F_ChenePoutre", "VN_F_Marbre",
 NOIR, TOILE, COFFRE, PAIN = "VN_F_Anthracite", "VN_F_Toile", "VN_F_Coffre", "VN_F_Pain"
 PETROLE, AMPOULE, BRAISE = "VN_F_Petrole", "VN_F_Ampoule", "VN_F_Braise"
 PIERRE = "VN_F_Pierre"                       # le sol du passage, qui est à tout le monde
-# les suspensions (x, d) : la table, l'entrée du pan coupé, le four, les deux bouts du comptoir
-SUSPENSIONS = ((1.4, 5.2), (-2.0, 3.2), (-2.6, 7.2), (7.3, 3.9), (7.3, 6.9))
 
 
 def bloc(piece, pts, z0, z1, mat, dessous=False):
@@ -78,23 +76,8 @@ def coque(sol, murs, plafond):
         mur(murs, a, b, Z + 3.45, Z + H, 0.1)
 
 
-def meubles(p):
+def meubles(p):      # le four, le coffre et le décor modelé sont dans fournil_decor.py
     z = Z + 0.02
-    # le four à bois, contre le mur du fond à gauche (la porte de gauche reste libre) : socle, dôme en gradins, bouche, conduit
-    cx, cd = -3.5, 8.85
-
-    def rond(r, z0, z1, mat):
-        bloc(p, [(cx + r * math.cos(math.pi * (k + 0.5) / 6), cd + r * math.sin(math.pi * (k + 0.5) / 6)) for k in range(12)],
-             z0, z1, mat)
-
-    rond(1.5, z, z + 1.0, BRIQUE)
-    rond(1.6, z + 1.0, z + 1.12, MARBRE)
-    for r, z0, z1 in ((1.4, 1.12, 1.6), (1.2, 1.6, 2.0), (0.9, 2.0, 2.3), (0.55, 2.3, 2.5)):
-        rond(r, z + z0, z + z1, BRIQUE)
-    caisson(p, cx - 0.5, cx + 0.5, cd - 1.52, cd - 1.0, z + 1.12, z + 1.75, NOIR)       # la bouche, face à l'entrée
-    caisson(p, cx - 0.34, cx + 0.34, cd - 1.535, cd - 1.52, z + 1.14, z + 1.42, BRAISE)
-    caisson(p, cx - 0.35, cx + 0.35, cd - 0.35, cd + 0.35, z + 2.5, Z + H, NOIR)
-
     # le comptoir le long du mur de droite, son retour côté rue ; on passe derrière par le fond
     x, (d0, d1) = F.COMPTOIR_X, F.COMPTOIR_D
     caisson(p, x - 0.30, x + 0.30, d0, d1, z, z + 0.94, CHENE)
@@ -124,8 +107,6 @@ def meubles(p):
     caisson(p, 0.2, 2.6, 4.6, 5.8, z, z + 0.72, CHENE)
     caisson(p, 0.14, 2.66, 4.54, 5.86, z + 0.72, z + 0.80, POUTRE)
     caisson(p, 0.5, 5.6, 0.35, 0.95, z, z + 0.55, CHENE)
-    # le coffre, au fond de l'arrière-boutique : on l'aperçoit de la porte de la salle
-    caisson(p, 8.4, 9.4, 11.9, 12.7, z, z + 1.3, COFFRE)
 
 
 def boiserie(p, a, b, vers):
@@ -180,29 +161,14 @@ def boiseries(p):
         caisson(p, x, x + 0.14, d0, fond, Z + H - 0.16, Z + H, POUTRE, True)
 
 
-def suspensions(p):
-    def rond(cx, cd, r, z0, z1, mat):
-        bloc(p, [(cx + r * math.cos(math.pi * k / 8), cd + r * math.sin(math.pi * k / 8)) for k in range(16)],
-             Z + z0, Z + z1, mat, True)
-
-    for x, d in SUSPENSIONS:
-        rond(x, d, 0.012, 3.05, H, NOIR)
-        rond(x, d, 0.09, 2.99, 3.07, PETROLE)
-        rond(x, d, 0.18, 2.91, 2.99, PETROLE)
-        rond(x, d, 0.27, 2.85, 2.91, PETROLE)
-        rond(x, d, 0.07, 2.81, 2.85, AMPOULE)
-
-
 def main():
     C.scene_vide()
     coll = C.collection("DA5")
-    noms = ("VN_Fournil_Sol", "VN_Fournil_Murs", "VN_Fournil_Plafond", "VN_Fournil_Blocs", "VN_Fournil_Boiseries",
-            "VN_Fournil_Suspensions")
+    noms = ("VN_Fournil_Sol", "VN_Fournil_Murs", "VN_Fournil_Plafond", "VN_Fournil_Blocs", "VN_Fournil_Boiseries")
     pieces = {n: MA.Piece() for n in noms}
     coque(pieces[noms[0]], pieces[noms[1]], pieces[noms[2]])
     meubles(pieces[noms[3]])
     boiseries(pieces[noms[4]])
-    suspensions(pieces[noms[5]])
     os.makedirs(SORTIE, exist_ok=True)
     for nom, piece in pieces.items():
         for n in piece.noms:        # seuls les noms comptent : Unreal pose ses matières MI_<nom>

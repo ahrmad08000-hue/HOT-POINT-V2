@@ -176,6 +176,16 @@ Skills utilisés : ue-assets (copies, instances, pas de Nanite sur des objets l�
 - **Vérifié** : contrôle à pied vert (8 trajets, 4 murs, vendeur visible) ; photos de jour regardées, à hauteur des yeux.
 - **Restent** : le four (encore en blocs), pains ronds et viennoiseries (absents des packs), coffre en bloc. **Pas vérifié** : clients en partie, nuit, deux joueurs dans la boutique, images par seconde.
 
+## Étape 4 bis : le four et le décor modelés (30/12)
+
+Le créateur a choisi « fabrique-le, avec Blender, pour le meilleur résultat » (choix A).
+
+- **`Tools/ville_neuve/blender/fournil_decor.py`** (repère de la boutique) : four en dôme (briques une à une, bouche à claveaux, feu, niche à bois, conduit, pelle), coffre-fort à volant, ardoises « Nos pains » et « Viennoiseries », lettrage « Le Fournil des Halles », horloge, abat-jour ronds ; objets : miche, bâtard, croissant, pain au chocolat, chausson, brioche, tarte, corbeille d'osier, sac « Farine », paquet, plateau.
+- **Matières** : motif 6 (flamme qui vacille), motif 7 (taches en volume). Une projection à plat sur un objet rond y faisait des veines de bois : tout ce qui est rond passe en motif 7.
+- **Aperçus** : faces arrière masquées (`use_backface_culling`), sinon une face à l'envers passe en aperçu et disparaît en jeu. La boutique est un repère en miroir : le texte d'un mur s'oriente avec `h x r`.
+- **Pièges** : `poser_fournil` se lance avec `--rendu` (la matière mère se recompile) ; les sacs derrière le four ne se voyaient de nulle part.
+- **Restent** : clients dans la salle, photos de nuit, façade, immeuble et rue (étape 5). **Pas vérifié** : deux joueurs dans la boutique, images par seconde.
+
 ## Précautions pour la session qui construit
 
 - **Codex travaille dans le même dossier** : regarder `git status` et la file (`D:\Hot Point\HorsProjet\FILE-UNREAL.md`) avant tout ; ne toucher aucun fichier non enregistré qui n'est pas à soi.

@@ -33,6 +33,7 @@ GAUCHE = (-10.89, 14.71)
 
 COMPTOIR_X = 7.85                       # son milieu ; le vendeur est entre lui et le mur de droite
 COMPTOIR_D = (2.8, 8.0)
+SUSPENSIONS = ((1.4, 5.2), (-2.0, 3.2), (-2.6, 7.2), (7.3, 3.9), (7.3, 6.9))     # les lampes pendues (x, d)
 
 # les pièces de façade retirées (monde, m) : la vitrine du passage, et côté cour le panneau de la porte et celui du passage
 RETIRER = (("M_RDC_Vitrine", (12.75, 0.0)), ("Vitre", (12.60, 0.08)), ("M_Metal", (4.27, FOND)), ("M_Metal", (10.60, FOND)))

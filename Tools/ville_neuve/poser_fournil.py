@@ -1,7 +1,7 @@
 """DA5 : pose dans la carte le gabarit de la grande boutique témoin (cotes : fournil.py). Après boutiques_plan.py,
-blender/marche.py et blender/fournil_blocs.py :  python -I Tools/ville_neuve/lancer_unreal.py poser_fournil
+blender/marche.py, blender/fournil_blocs.py et blender/fournil_decor.py :  python -I Tools/ville_neuve/lancer_unreal.py poser_fournil
 
-  1. refait la matière mère et ses réglages, pose les six pièces VN_Fournil_* et leurs lumières ;
+  1. refait la matière mère et ses réglages, pose les huit pièces VN_Fournil_*, les objets et leurs lumières ;
   2. remplace les intérieurs, enseignes et terrasses des Halles sans les trois anciennes échoppes ;
   3. ôte la vitrine du passage, deux panneaux de façade côté cour, et cache le décor de café de DA4.
 Verrouille (git lfs lock) les fichiers qu'il réécrit et n'enregistre qu'eux. Relançable."""
@@ -30,7 +30,7 @@ DA2 = os.path.join(P.RACINE, "Saved", "Claude", "DA2", "fbx")
 # table, des accents (entrée, four), l'arrière-boutique et le passage ; les coins restent plus sombres
 CHAUD = (255, 208, 160)
 LAMPES = ((1.4, 5.2, 2.74, 55, 750, CHAUD, True), (-2.0, 3.2, 2.74, 18, 550, CHAUD, False),
-          (-3.5, 6.7, 1.3, 4, 300, (255, 138, 62), False), (7.5, 11.7, 3.2, 14, 450, CHAUD, False),
+          (-3.5, 8.0, 1.42, 6, 280, (255, 138, 62), False), (7.5, 11.7, 3.2, 14, 450, CHAUD, False),
           (11.7, 6.5, 3.4, 30, 700, (255, 232, 202), False))
 # les deux spots du comptoir, sous leurs suspensions, penchés vers les étagères : (x, d, z, candelas)
 SPOTS = ((7.3, 3.9, 2.74, 90), (7.3, 6.9, 2.74, 90))
@@ -118,7 +118,7 @@ def main():
                math.degrees(math.atan2(F.U[1], F.U[0])))
 
     for nom in ("VN_Fournil_Sol", "VN_Fournil_Murs", "VN_Fournil_Plafond", "VN_Fournil_Blocs", "VN_Fournil_Boiseries",
-                "VN_Fournil_Suspensions"):
+                "VN_Fournil_Suspensions", "VN_Fournil_Four", "VN_Fournil_Decor"):
         # toujours à neuf : réimportée par-dessus, une pièce garde ses anciennes matières et une collision périmée
         chemin = f"{C['MAILLAGES']}/SM_{nom}"
         if E.does_asset_exist(chemin):
@@ -133,7 +133,7 @@ def main():
             assert par_nom[nom].static_mesh_component.set_static_mesh(sm), nom
         a_ecrire.append(par_nom[nom].get_package())
 
-    O.poser(C, par_nom, verrouiller, a_ecrire)
+    O.poser(C, par_nom, verrouiller, a_ecrire, FBX)
 
     for nom in ("Sol", "Mur", "Plafond", "Bloc", "Fonce"):       # les gris du gabarit, qui ne servent plus
         chemin = f"{C['MATIERES']}/MI_VN_Gris_{nom}"
