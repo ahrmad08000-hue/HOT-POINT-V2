@@ -2,6 +2,44 @@
 
 **Demande du créateur (29/12, soir)** : avec du recul, les boutiques, les immeubles, les arbres et le décor autour ne vont pas ensemble. Les pièces sont trop petites. Il veut de grandes pièces détaillées, de belles matières, **moins de bâtiments et plus de qualité**, sur le modèle de ROB RUN. Cette fiche est la liste à construire **dans une autre session**. Rien du jeu n'a été modifié ici.
 
+## À LIRE D'ABORD : verdict du créateur (30/12) et reprise
+
+**Ses mots** : « il y a beaucoup d'incohérences et l'image de référence n'est pas respectée et n'est pas terminée ». La boutique n'est donc **ni finie ni validée** (aucune note ; la barre reste 16/20). J'avais annoncé l'intérieur « terminé » sans le poser à côté de l'image A : ne pas refaire cette erreur.
+
+**La référence à respecter** (image A, choisie par lui) : `Saved/Claude/DA5/concepts/A_dehors.png` et `A_dedans.png`. **L'état actuel** : `Saved/Claude/DA5/photos/*.png` (refaites par `python -I Tools/ville_neuve/photos_fournil.py`).
+
+### Écarts relevés par moi en comparant (pas une liste dictée par lui : lui demander s'il en voit d'autres)
+
+| Dehors | Image A | En jeu |
+| --- | --- | --- |
+| Immeuble | pierre claire ancienne, angle arrondi, volets verts, balcons en fer | tour grise moderne à bandeaux de verre : **le plus gros écart** |
+| Devanture | boiserie vert sombre, enseigne dorée « LE FOURNIL DES HALLES » | montants beiges, panneaux blancs vides, aucune enseigne dehors |
+| Stores | toile rayée vert et crème | dalles blanches plates |
+| Étals | cagettes de pains sur le trottoir | rien |
+| Rue | platanes, passants, lampadaires, halle en vue | palmiers, rue vide, poubelle seule, grande dalle nue |
+| À côté | façade continue | passage éclairé comme une pièce vide, porte noire |
+
+| Dedans | Image A | En jeu |
+| --- | --- | --- |
+| Volume | resserré, chaleureux | très grand, sol vide au milieu |
+| Comptoir | long, en courbe, vitrine pleine sur plusieurs niveaux | droit, court, vitrine peu remplie |
+| Murs | meubles hauts chargés des deux côtés, plantes, cadres, ardoises | grands pans nus, un seul meuble au fond |
+| Plafond | caissons serrés, bois sombre | poutres espacées sur fond clair |
+| Lumière | sombre et dorée, ombres marquées, le four ressort | claire et uniforme |
+| Sol | tomettes en losanges, motif doux | damier régulier très contrasté |
+| Four | maçonné dans l'angle, dôme à petites briques | posé seul contre un mur, grosses briques |
+| Personnes | boulangère, vendeuse, clients | un seul vendeur tiré au hasard par le jeu (tenue sans rapport), aucun client |
+| Objets du jeu | — | sachets « BREAD » rouges et pains en papier posés par le jeu, un à cheval sur le bord du comptoir |
+
+**Ordre conseillé** : (1) immeuble d'angle et devanture (sans eux rien ne ressemble à l'image) ; (2) volume, comptoir et murs de la salle ; (3) lumière et sol ; (4) vendeuse, boulangère, clients ; (5) à chaque étape, **une planche image A / photo côte à côte, même angle**, montrée au créateur avant de continuer.
+
+### Ce qui est fait et enregistré (à garder ou à refaire)
+
+- Commits `e0315e40b` (volumes), `4c4361295` (matières, lumière), `61029c8f7` (objets des packs), `f53f804a7` (four, pains, décor, lampes).
+- Chaîne : `blender/fournil_blocs.py` et `blender/fournil_decor.py` (Blender sans fenêtre, `BLENDER_USER_EXTENSIONS` d'abord), puis `python -I Tools/ville_neuve/lancer_unreal.py poser_fournil --rendu`, puis `controler_fournil` (sans `--rendu`), puis les photos. Cotes dans `fournil.py`, objets dans `objets_fournil.py`, matières dans `matieres_fournil.py`.
+- Vérifié : passage à pied vert (`CONTROLE OK`). Essais réseau verts au 29/12 sur l'état des matières, **pas relancés depuis**. Jamais vérifié : deux joueurs dans la boutique, braquage joué dedans, nuit, images par seconde.
+- `photos_jeu.py` (toute la ville) photographie vers 90 cm du sol au lieu de la hauteur des yeux : corrigé pour le Fournil seulement.
+
 **Références (sur le PC, hors Git)** : `Saved/Claude/Style/references_robrun/` (6 images), `Saved/Claude/DA5/comparaison.jpg` (côte à côte), `Saved/Claude/DA5/recul/` (nos boutiques à 9 m et 20 m). Style : [DA3](DA3-charte-fortnite-robrun.md). Secteurs : [DA2](DA2-ville-par-secteurs.md). Travail de Codex : [DA4](DA4-plan-graphique.md).
 
 ## Verdict, face à ROB RUN (mon avis, à partir des images)

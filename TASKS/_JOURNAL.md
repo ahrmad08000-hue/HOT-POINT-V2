@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **30/12 (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), boutique témoin « Le Fournil » : PAS finie.** Créateur : beaucoup d'incohérences, l'image de référence A n'est pas respectée. Reprendre par la section « À LIRE D'ABORD » de la fiche (écarts, ordre, commandes).
 - **29/12, 21 h (Claude) — [BILAN-2912](BILAN-2912.md) §7** : joueur actuel et menus branchés sans le lanceur ; **HÉBERGER / REJOINDRE** au titre, essai à deux sur ce PC vert (8 points). **Pas essayé sur deux PC ni en version empaquetée.** Suite proposée : la version à partager.
 - **29/12, soir (Claude) — [DA5](DA5-grandes-boutiques-qualite.md)** : le créateur juge les pièces trop petites et le décor incohérent avec du recul. Liste des manques face à ROB RUN, **à construire dans une autre session** : une grande boutique témoin d'abord (16/20 avant de recopier) ; 12 grandes à la place des 108 échoppes, à confirmer. Aucun asset modifié.
 - **29/12, après-midi (Codex) — [DA4](DA4-plan-graphique.md)** — Plan graphique enregistré après audit. Les Halles en premier, puis sortie de braquage, secteurs et harmonisation générale. Décision du créateur, différer les FPS à 80–90 % de construction globale. Aucun asset modifié.
