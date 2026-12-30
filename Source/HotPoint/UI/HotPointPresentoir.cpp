@@ -183,6 +183,9 @@ void UHotPointPresentoir::Monter(const FHotPointArticle& Article, bool bPolice)
 	if (AActor* Vieux = Objet.Get()) { Vieux->Destroy(); }
 	Objet.Reset();
 	Montre = Article.Nom;
+#if WITH_EDITOR
+	bInspectionFaite = false;
+#endif
 	bPrete = false;
 	bVoiture = Article.Categorie == EHotPointCategorieArticle::Voiture;
 	Tour = 0.f;
@@ -233,7 +236,7 @@ void UHotPointPresentoir::Monter(const FHotPointArticle& Article, bool bPolice)
 					V->Peindre(Caisse, bService && Police.PortesBlanches() && Peintures.Num() > 1 ? &Peintures[1] : nullptr);
 				}
 				// les vitres du jeu sont peintes pour le plein soleil (bleu clair) : au studio, des vitres teintées, laquées noir
-				if (UMaterialInterface* Laque = bMonte ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicules/Materiaux/M_PeintureVoiture.M_PeintureVoiture")) : nullptr)
+				if (UMaterialInterface* Laque = bMonte ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicules/Materiaux/M_LaqueParc.M_LaqueParc")) : nullptr)
 				{
 					for (const FDVKVisualNode& Noeud : Ensemble->Nodes)
 					{
@@ -324,6 +327,31 @@ void UHotPointPresentoir::Photographier()
 	{
 		return;
 	}
+#if WITH_EDITOR
+	// Inspection TC1 hors écran. Vues reproductibles de la silhouette, sans toucher
+	// aux photos du marché. Le mode normal ne lit jamais les pixels du GPU ici.
+	static const bool bControle = FParse::Param(FCommandLine::Get(), TEXT("InspectionTole"));
+	if (bControle && bVoiture && bPrete && DepuisS >= .65f && !bInspectionFaite)
+	{
+		bInspectionFaite = true;
+		auto* V = A->FindComponentByClass<UHotPointVisuel3D>();
+		const bool bKit = V && V->EstVersionPreparee();
+		const FString Dossier = FPaths::ProjectSavedDir() / TEXT("Claude/InspectionTole") / Montre.ToString();
+		IFileManager::Get().MakeDirectory(*Dossier, true);
+		for (int32 Version=0; Version<(bKit ? 2 : 1); ++Version)
+		{
+			if (bKit) V->DefinirVersion(Version != 0);
+			for (int32 Degres : {0, 45, 90, 135, 180, 225, 270, 315})
+			{
+				const FRotator Vue(0.f, Degres, 0.f);
+				A->SetActorLocationAndRotation(LieuPresentoir - Vue.RotateVector(Centre), Vue);
+				C->CaptureScene();
+				if (!Enregistrer(Dossier / FString::Printf(TEXT("%d_%03d.png"), Version, Degres)))
+					UE_LOG(LogHotPoint, Error, TEXT("Inspection incomplète %s"), *Dossier);
+			}
+		}
+	}
+#endif
 	// la voiture tourne lentement, l'avant vers nous au début ; l'arme reste de profil (canon à droite) et se balance un peu
 	const float Lacet = bVoiture ? 218.f + TempsAuto * 9.f + Tour : 14.f * FMath::Sin(TempsAuto * 0.55f) + Tour;
 	const FRotator R(0.f, Lacet, 0.f);

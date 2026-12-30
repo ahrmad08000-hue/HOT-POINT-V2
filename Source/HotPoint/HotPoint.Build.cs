@@ -58,7 +58,7 @@ public class HotPoint : ModuleRules
 		if (Target.bBuildEditor)
 		{
 			// RHI (02/12, fiche TC1) : HotPoint.TC1.PlancheJeu mesure le temps du processeur graphique et la mémoire vidéo (RHIGetGPUFrameCycles, RHIGetMemoryStats)
-			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools", "RHI" });
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools", "RHI", "MeshDescription" });
 			// HotPoint.cpp : les essais automatiques gardent le GameInstance du moteur (UGameMapsSettings)
 			PrivateDependencyModuleNames.Add("EngineSettings");
 		}

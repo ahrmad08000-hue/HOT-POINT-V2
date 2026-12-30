@@ -5,7 +5,7 @@ Relevé initial au commit `d54e46963`. Actualiser après une migration ou un cha
 ## Vérifications avant intervention
 
 - Lire `HotPoint.uproject` et le `Build.version` du moteur effectivement utilisé. Sur le PC du créateur, la version observée est 5.9.0, CL 61469031. Contrôler aussi le projet ouvert par MCP avant une opération dans l'éditeur.
-- Cibles Win64 `HotPoint` et `HotPointEditor` sous `Source/`, réglages V8 et ordre des inclusions Unreal5_9. Modules `HotPoint` et `HotPointChargement`. Dépendances du jeu dans `Source/HotPoint/HotPoint.Build.cs`.
+- Cibles Win64 `HotPoint` et `HotPointEditor` sous `Source/`, réglages V8 et ordre des inclusions Unreal5_9. Modules `HotPoint` et `HotPointChargement`. Dépendances du jeu dans `Source/HotPoint/HotPoint.Build.cs`. MeshDescription sert uniquement dans l’éditeur pour le recalage des supports d’optiques TC1.
 - Carte par défaut `/Game/VilleNeuve/L_VilleNeuve`, mode global `BP_ThirdPersonGameMode` dans `Config/DefaultEngine.ini`. Vérifier les substitutions du niveau testé.
 - Le serveur décide. Pilote de jeu `UHotPointPiloteReseau`. Contrôler sur le serveur et deux clients ce que chacun voit. Aucune hypothèse sur l'activation d'Iris à partir d'un exemple externe.
 

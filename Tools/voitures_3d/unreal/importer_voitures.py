@@ -96,9 +96,11 @@ def param_cpd(m, classe, nom, index, x, y, defaut):
     return e
 
 
-def matiere_peinture():
+def matiere_peinture(nom="M_PeintureVoiture"):
     """M_PeintureVoiture : vernis (ClearCoat) ; couleur [0..2], métal [3], rugosité [4], rugosité du vernis [5], paillettes [6]."""
-    m = charger_ou_creer("M_PeintureVoiture", MATIERES, unreal.Material, unreal.MaterialFactoryNew())
+    m = charger_ou_creer(nom, MATIERES, unreal.Material, unreal.MaterialFactoryNew())
+    if nom in ("M_LaqueParc", "M_GarnitureParc"):
+        m.set_editor_property("two_sided", True)
     MEL.delete_all_material_expressions(m)
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_CLEAR_COAT)
     couleur = param_cpd(m, unreal.MaterialExpressionVectorParameter, "Couleur", 0, -900, -200, unreal.LinearColor(0.55, 0.02, 0.02, 1))
@@ -110,10 +112,12 @@ def matiere_peinture():
     return finition.laque(m, couleur, metal, rug, vernis, pail)
 
 
-def matiere_detail():
+def matiere_detail(nom="M_VoitureDetail"):
     """M_VoitureDetail (voitures allégées, TC1 E22) : tout ce qui n'est ni peinture, ni vitre, ni feu ; la couleur est cuite dans les
     sommets (nœud « Vertex Color »), aucune texture ; finition par surface."""
-    m = charger_ou_creer("M_VoitureDetail", MATIERES, unreal.Material, unreal.MaterialFactoryNew())
+    m = charger_ou_creer(nom, MATIERES, unreal.Material, unreal.MaterialFactoryNew())
+    if nom in ("M_LaqueParc", "M_GarnitureParc"):
+        m.set_editor_property("two_sided", True)
     MEL.delete_all_material_expressions(m)
     autoriser(m)
     return finition.detail(m)

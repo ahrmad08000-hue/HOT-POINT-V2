@@ -2,6 +2,7 @@
 
 #include "Vehicles/Habillage/HotPointVisuel3D.h"
 #include "HotPoint.h"
+#include "Vehicles/Habillage/HotPointLivrees.h"
 #include "Vehicles/Habillage/HotPointFinitions.h"
 #include "Components/StaticMeshComponent.h"
 #include "DVKEmergencyLights.h"
@@ -37,6 +38,9 @@ UHotPointVisuel3D::UHotPointVisuel3D()
 bool UHotPointVisuel3D::Monter(UDVKCarVisualSet* NouvelEnsemble, const FHotPointEquipementPolice* Police)
 {
 	using namespace HotPointVisuel3DPrive;
+	for (auto& L : Livrees)
+		if (L.IsValid()) L->DestroyComponent();
+	Livrees.Reset();
 	Ensemble = NouvelEnsemble;
 	Morceaux.Reset();
 	Repos.Reset();
@@ -54,6 +58,10 @@ bool UHotPointVisuel3D::Monter(UDVKCarVisualSet* NouvelEnsemble, const FHotPoint
 	{
 		if (UStaticMeshComponent* M = Cast<UStaticMeshComponent>(GetNodeComponent(Noeud.Name)))
 		{
+			// Les quatre optiques de la Boucan sont importées à 21 cm du sol, sous
+			// le tablier. Corriger le repos avant de calculer les poses endommagées.
+			if (Ensemble->GetFName() == TEXT("DA_Garrick_Boucan") && Noeud.Name == TEXT("FEUX"))
+				M->AddRelativeLocation(FVector(-14., 0., 31.));
 			Morceaux.Add(Noeud.Name, M);
 			Repos.Add(Noeud.Name, M->GetRelativeTransform());
 			for (int32 Index = 0; Index < M->GetNumMaterials(); ++Index)
@@ -76,6 +84,56 @@ bool UHotPointVisuel3D::Monter(UDVKCarVisualSet* NouvelEnsemble, const FHotPoint
 				FVector Echelle = R->GetRelativeScale3D();
 				Echelle.Y *= I<2 ? Serie->LargeurAV : Serie->LargeurAR;
 				R->SetRelativeScale3D(Echelle);
+			}
+		}
+	}
+	if (HotPointFinitions::Serie(Ensemble->GetFName()) && GetOwner() && GetOwner()->GetNetMode() != NM_DedicatedServer)
+	{
+		// Les pare-chocs et les ailes importés sont parfois des feuilles ouvertes. Rendre
+		// leurs deux faces sans doubler les triangles des roues, du moteur et de l'habitacle.
+		auto* Laque = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicules/Materiaux/M_LaqueParc.M_LaqueParc"));
+		auto* Matiere = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicules/Materiaux/M_GarnitureParc.M_GarnitureParc"));
+		for (const auto& Paire : Morceaux)
+		{
+			const FString Nom = Paire.Key.ToString();
+			if (Nom != TEXT("CAISSE") && Nom != TEXT("CAPOT") && Nom != TEXT("COFFRE") &&
+				Nom != TEXT("PORTE_G") && Nom != TEXT("PORTE_D") && !Nom.Contains(TEXT("PARECHOC")) &&
+				!Nom.Contains(TEXT("BAS_DE_CAISSE")) && !Nom.Contains(TEXT("AILERON"))) continue;
+			auto* M = Paire.Value.Get();
+			for (int32 I=0; M && I<M->GetNumMaterials(); ++I)
+			{
+				auto* Base = M->GetMaterial(I);
+				if (!Base) continue;
+				if (Laque && Base->GetFName() == TEXT("M_PeintureVoiture")) M->SetMaterial(I, Laque);
+				if (Matiere && Base->GetFName() == TEXT("M_VoitureDetail")) M->SetMaterial(I, Matiere);
+			}
+		}
+		if (Matiere)
+		{
+			for (const auto& P : HotPointLivrees::Panneaux(Ensemble->GetFName()))
+			{
+				UStaticMeshComponent* Tole = GetMorceau(P.Nom);
+				if (!Tole) continue;
+				auto* L = NewObject<UProceduralMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+				L->SetupAttachment(Tole);
+				L->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				L->SetGenerateOverlapEvents(false);
+				L->SetCanEverAffectNavigation(false);
+				L->SetCastShadow(false);
+				// Le retrait de service ne doit masquer que les graphismes de police.
+				const bool bGraphisme = P.Nom == TEXT("CAPOT") || P.Nom == TEXT("COFFRE") ||
+					P.Nom == TEXT("PORTE_G") || P.Nom == TEXT("PORTE_D");
+				if (bGraphisme)
+				{
+					L->ComponentTags.Add(TEXT("GraphismeParc"));
+					L->SetCullDistance(4800.f);
+				}
+				else if (P.Nom.ToString().StartsWith(TEXT("ROUE_")))
+					L->SetCullDistance(2300.f);
+				L->SetMaterial(0, Matiere);
+				L->SetProcMeshSection(0, P.Section);
+				L->RegisterComponent();
+				Livrees.Add(L);
 			}
 		}
 	}
@@ -297,6 +355,17 @@ void UHotPointVisuel3D::DefinirVersion(bool bNouvelle)
 			bMontre = false;   // ni rampe ni « POLICE » sur une voiture qui n'est pas de police en service
 		}
 		Paire.Value->SetVisibility(bMontre && !bCache);
+	}
+	const auto* Serie = HotPointFinitions::Serie(Modele);
+	const bool bMarquee = Serie && (Serie->Contraste == HotPointFinitions::EContraste::Patrouille ||
+		Serie->Contraste == HotPointFinitions::EContraste::Rapide || Serie->Contraste == HotPointFinitions::EContraste::Historique);
+	for (const auto& L : Livrees)
+	{
+		if (L.IsValid())
+		{
+			const auto* Tole = L->GetAttachParent();
+			L->SetVisibility(Tole && Tole->IsVisible() && (!bMarquee || bEnService || !L->ComponentHasTag(TEXT("GraphismeParc"))));
+		}
 	}
 }
 

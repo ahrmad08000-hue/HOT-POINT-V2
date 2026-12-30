@@ -220,6 +220,10 @@ float2 pente = (2*g.rg-1) * proche * (0.034 + 0.19*mat*Gomme);
 Rugosite = clamp(Rug + (g.b-0.5)*proche*(0.105 + 0.12*mat),0.045,1.0);
 return normalize(float3(pente,1));
 """
+    # Vernis tendu sur le parc jouable. La forte pente du grain commun donnait
+    # un effet de peau d'orange sur les panneaux et sur les vitres du studio.
+    if m.get_name() in ("M_LaqueParc", "M_GarnitureParc"):
+        code = code.replace("0.034 + 0.19", "0.007 + 0.035").replace("0.105 + 0.12", "0.022 + 0.04")
     m.set_editor_property("tangent_space_normal", True)
     c = finition(m, "TG4 microrelief", code, dict(
         Lieu=noeud(m, u.MaterialExpressionLocalPosition, 1060),

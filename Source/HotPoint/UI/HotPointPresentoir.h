@@ -42,6 +42,9 @@ public:
 	bool Enregistrer(const FString& Fichier);
 
 private:
+#if WITH_EDITOR
+	bool bInspectionFaite = false;
+#endif
 	bool Ouvrir(UWorld* Monde);
 	void Monter(const FHotPointArticle& Article, bool bPolice);
 	void Photographier();

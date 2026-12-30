@@ -23,6 +23,7 @@
 #if WITH_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Tests/AutomationCommon.h"
+#include "Vehicles/Habillage/HotPointLivrees.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/HotPointDemarrerPIE.h"
 #include "Components/StaticMeshComponent.h"
@@ -270,6 +271,7 @@ bool FHotPointTC1VoitureTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	int32 AvecLumieres = 0;
+	int32 AvecLivree = 0;
 	TMap<FName, FHotPointCarrosserie> ToutesLesVoitures = HotPointTC1::Voitures();
 	ToutesLesVoitures.Append(HotPointTC1::Voitures(false, true));   // les 20 jouables, puis les 6 des packs
 	for (const TPair<FName, FHotPointCarrosserie>& Paire : ToutesLesVoitures)
@@ -289,6 +291,66 @@ bool FHotPointTC1VoitureTest::RunTest(const FString& Parameters)
 		TestEqual(*FString::Printf(TEXT("TC1 : %s, nom de la carrosserie en service"), *C.Nom), Voiture->GetNomCarrosserie(), C.Nom);
 		TestTrue(*FString::Printf(TEXT("TC1 : %s, au moins 12 morceaux visibles (%d)"), *C.Nom, V->NbMorceauxVisibles()), V->NbMorceauxVisibles() >= (HotPointTC1::EstDuPack(Paire.Key.ToString(), C) ? 6 : 12));
 		TestFalse(*FString::Printf(TEXT("TC1 : %s, carrosserie simple et boîte cachées"), *C.Nom), Voiture->GetCaisse3D()->IsVisible() || Voiture->GetBoite()->IsVisible());
+		if (!HotPointTC1::EstDuPack(Paire.Key.ToString(), C))
+		{
+			if (!TestNotNull(TEXT("Ensemble monté"), V->GetEnsemble())) continue;
+			auto* Support = V->GetMorceau(TEXT("CAISSE"));
+			bool bLaque = false;
+			for (int32 I=0; Support && I<Support->GetNumMaterials(); ++I)
+			{
+				const auto* Mat = Support->GetMaterial(I);
+				bLaque |= Mat && Mat->GetFName() == TEXT("M_LaqueParc") && Mat->IsTwoSided();
+			}
+			TestTrue(*FString::Printf(TEXT("%s : tôle double face"), *C.Nom), bLaque);
+			const auto& Panneaux = HotPointLivrees::Panneaux(V->GetEnsemble()->GetFName());
+			TestTrue(*FString::Printf(TEXT("%s : livrée complète"), *C.Nom), Panneaux.Num() >= 3);
+			TInlineComponentArray<UProceduralMeshComponent*> Pieces(Voiture);
+			int32 Total = 0;
+			for (auto* L : Pieces)
+			{
+				if (!L->GetAttachParent() || !L->GetAttachParent()->IsAttachedTo(V)) continue;
+				++Total;
+				if (L->GetAttachParent() == Support)
+					TestTrue(TEXT("Garnissage intérieur double face"), L->GetMaterial(0) && L->GetMaterial(0)->IsTwoSided());
+				TestTrue(TEXT("Pas de collision supplémentaire"), L->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
+				TestTrue(TEXT("Surface dessinée"), L->GetProcMeshSection(0) && L->GetProcMeshSection(0)->ProcIndexBuffer.Num() > 0);
+				TestEqual(TEXT("Visibilité identique au panneau"), L->IsVisible(), L->GetAttachParent()->IsVisible());
+			}
+			TestEqual(*FString::Printf(TEXT("%s : les panneaux ne s'accumulent pas au remontage"), *C.Nom), Total, Panneaux.Num());
+			if (C.Nom == TEXT("Garrick_Boucan"))
+			{
+				const auto* Feux = V->GetMorceau(TEXT("FEUX"));
+				TestTrue(TEXT("Boucan, feux à hauteur du panneau arrière"), Feux && Feux->GetRelativeLocation().Z == 31.);
+			}
+			V->Cacher(true);
+			for (const auto& P : Panneaux)
+			{
+				auto* M = V->GetMorceau(P.Nom);
+				if (!TestNotNull(TEXT("Tôle support"), M)) continue;
+				for (const auto& Fils : M->GetAttachChildren())
+					if (Cast<UProceduralMeshComponent>(Fils)) TestFalse(TEXT("Livrée masquée"), Fils->IsVisible());
+			}
+			V->Cacher(false);
+			if (C.Camp == TEXT("bandit"))
+			{
+				for (bool bKit : {true,false})
+				{
+					V->DefinirVersion(bKit);
+					for (auto* L : Pieces)
+						if (L->GetAttachParent() && L->GetAttachParent()->IsAttachedTo(V))
+							TestEqual(TEXT("Le garnissage suit la version de son support"), L->IsVisible(), L->GetAttachParent()->IsVisible());
+				}
+			}
+			if (C.Camp == TEXT("police"))
+			{
+				V->DefinirService(false);
+				for (auto* L : Pieces)
+					if (L->GetAttachParent() == V->GetMorceau(TEXT("PORTE_G")))
+						TestEqual(TEXT("Aucune bande de patrouille hors service"), L->IsVisible(), C.Nom == TEXT("Embrun_Masque"));
+				V->DefinirService(true);
+			}
+			++AvecLivree;
+		}
 		// E10 : phares la nuit, feux stop au freinage
 		AvecLumieres += V->NbLumieres() > 0 ? 1 : 0;
 		V->DefinirPhares(true, true);
@@ -332,6 +394,7 @@ bool FHotPointTC1VoitureTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(*FString::Printf(TEXT("TC1 : au moins 15 voitures sur 20 ont leurs phares et feux pilotés (%d)"), AvecLumieres), AvecLumieres >= 15);
 	Voiture->Destroy();
+	TestEqual(TEXT("Vingt livrées contrôlées"), AvecLivree, 20);
 	return true;
 }
 

@@ -75,6 +75,8 @@ public:
 	int32 NbOptiques() const { return Optiques.Num(); }
 
 private:
+	// Composants possédés par l'acteur, attachés aux tôles pour suivre les portes et les chocs.
+	TArray<TWeakObjectPtr<class UProceduralMeshComponent>> Livrees;
 	UPROPERTY(Transient)
 	TObjectPtr<UDVKCarVisualSet> Ensemble;
 	/** Les morceaux montés, par nom */
