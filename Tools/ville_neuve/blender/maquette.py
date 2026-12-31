@@ -35,7 +35,8 @@ def objets(morceaux, coll):
             rang = {n: k for k, n in enumerate(noms)}
             textures = any(n in C.TEXTUREES for n in noms) or nom == "VN_Eau"     # l'eau : turquoise près du bord
             ob = C.maillage(f"{nom}_{i}{j}", t["liste"], t["faces"], [rang[m] for m in t["mats"]], noms, coll, lisse=lisse,
-                            uv=t["uv"], couleurs=t["couleurs"] if textures else None)
+                            uv=t["uv"], couleurs=t["couleurs"] if textures and nom != "VN_Eau" else None,
+                            couleurs_sommets=S.EP.couleurs_tuile(t) if nom == "VN_Eau" else None)
             sortie.append(ob)
     return sortie
 

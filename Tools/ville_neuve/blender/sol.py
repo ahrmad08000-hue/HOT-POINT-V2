@@ -26,6 +26,7 @@ from mathutils.geometry import delaunay_2d_cdt  # noqa: E402
 
 import formes as F  # noqa: E402
 import plan as P  # noqa: E402
+import eau_profondeur as EP  # noqa: E402
 
 TUILE_M = P.TUILE_SOL_M
 GRILLE_M = 10.0                 # points des fonds d'eau et de la plage
@@ -778,7 +779,7 @@ class Morceau:
     def __init__(self):
         self.tuiles = {}
 
-    def face(self, pts, matiere, uv=None, couleur=None):
+    def face(self, pts, matiere, uv=None, couleur=None, mer=None):
         """pts : sommets (x, y, z) du plan, en sens direct vu du côté visible ; uv : (u, v) par sommet (sinon x, y en mètres) ;
         couleur : (r, g, b) linéaire de la face (sinon blanc), multipliée par la texture."""
         cx = sum(p[0] for p in pts) / len(pts)
@@ -800,6 +801,8 @@ class Morceau:
             idx = [idx[k] for k in garde]
             uv = [uv[k] for k in garde] if uv else None
             pts = [pts[k] for k in garde]
+            if mer is not None:
+                mer = [mer[k] for k in garde]
         if len(idx) < 3:
             return
         cle_face = tuple(sorted(idx))
@@ -810,6 +813,8 @@ class Morceau:
         t["mats"].append(matiere)
         t["uv"].append(uv if uv else [(p[0], p[1]) for p in pts])
         t["couleurs"].append(couleur or (1.0, 1.0, 1.0))
+        if mer is not None:
+            t.setdefault("mer", {}).update(zip(idx, mer, strict=True))
 
 
 def _normale_vers(a, b, c, cible):
@@ -821,25 +826,8 @@ def _normale_vers(a, b, c, cible):
     return nx * (cible[0] - mx) + ny * (cible[1] - my) > 0
 
 
-EAU_LARGE = (0.24, 0.30, 0.52)     # multiplie le turquoise de VN_Eau : bleu profond au large (tour 22 : moins indigo, « taches violettes »)
+EAU_LARGE = EP.LARGE     # multiplie le turquoise de VN_Eau : bleu profond au large (tour 22 : moins indigo, « taches violettes »)
 EAU_FLEUVE = (0.42, 0.40, 0.46)    # tour 21 : le fleuve et les canaux vert-de-gris profond (juges : « canaux moins bleu roi »)
-_COTE = {}
-
-
-def _teinte_mer(plan, pa, pb, pc):
-    """Turquoise à moins de 15 m du rivage, bleu profond au-delà de 90 m (juges du 06/11 : « dégradé turquoise près du bord »)."""
-    if id(plan) not in _COTE:
-        segs = []
-        for m, _ in plan.relief.mers:
-            for a, b in zip(m, m[1:] + m[:1]):
-                if not P.sur_bord_sol(a, b):
-                    segs.append((a, b))
-        _COTE[id(plan)] = segs
-    c = ((pa[0] + pb[0] + pc[0]) / 3, (pa[1] + pb[1] + pc[1]) / 3)
-    dc = min(P.distance_segment(c, a, b)[0] for a, b in _COTE[id(plan)]) if _COTE[id(plan)] else 1e9
-    t = min(1.0, max(0.0, (dc - 8.0) / 110.0))            # dégradé large : pas de marches sur les grands triangles
-    t = t * t * (3 - 2 * t)
-    return tuple(1.0 + (e - 1.0) * t for e in EAU_LARGE)
 
 
 def mur(morceau, a, b, za_haut, zb_haut, za_bas, zb_bas, vers, matiere):
@@ -942,7 +930,7 @@ def batir(plan, fo, aretes_barrage, tranchees):
         if g == G_FLEUVE:
             eau.face([(p[0], p[1], plan.fleuve.z_eau) for p in (pa, pb, pc)], "VN_Eau", couleur=EAU_FLEUVE)
         elif g == G_MER or (g == G_PLAGE and min(pa[2], pb[2], pc[2]) < z_mer + 0.05):
-            eau.face([(p[0], p[1], z_mer) for p in (pa, pb, pc)], "VN_Eau", couleur=_teinte_mer(plan, pa, pb, pc))
+            eau.face([(p[0], p[1], z_mer) for p in (pa, pb, pc)], "VN_Eau", mer=[EP.couleur(p[2], z_mer) for p in (pa, pb, pc)])
         elif g in (G_ETANG, G_LAC):
             z_lac = plan.relief.lacs()[0][3] if plan.relief.lacs() else -1.0
             eau.face([(p[0], p[1], z_lac) for p in (pa, pb, pc)], "VN_Eau_Lac")
@@ -1155,7 +1143,9 @@ def objets(r, coll):
                 continue
             noms = sorted(set(t["mats"]))
             rang = {n: k for k, n in enumerate(noms)}
-            ob = C.maillage(f"{nom}_{i}{j}", t["liste"], t["faces"], [rang[m] for m in t["mats"]], noms, coll, lisse=lisse, uv=t["uv"], couleurs=t["couleurs"])
+            ob = C.maillage(f"{nom}_{i}{j}", t["liste"], t["faces"], [rang[m] for m in t["mats"]], noms, coll, lisse=lisse, uv=t["uv"],
+                            couleurs=None if nom == "VN_Eau" else t["couleurs"],
+                            couleurs_sommets=EP.couleurs_tuile(t) if nom == "VN_Eau" else None)
             sortie.append(ob)
     return sortie
 

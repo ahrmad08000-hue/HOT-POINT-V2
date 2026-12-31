@@ -65,6 +65,7 @@ def main():
     parser.add_argument('--bas', action='store_true', help="Contrôle du profil sans Lumen puis du joueur à 60 m sous la pluie aux quatre niveaux")
     parser.add_argument('--ensemble', action='store_true', help="Fournil DA5 et DA7 réunis, même appareil et trois distances")
     parser.add_argument('--controle', action='store_true', help="Socles, éclairage des lettres et essayages locaux")
+    parser.add_argument('--finitions', action='store_true', help="Sol, étals et lumière, quatre qualités du témoin")
     args = parser.parse_args()
     sortie = Path(J.RACINE) / 'Saved/Claude/DA7' / args.lot
     sortie.mkdir(parents=True)
@@ -96,6 +97,13 @@ def main():
                     oeil = F.monde(*F.salle(-.5, .7))
                     but = F.monde(*F.salle(.1, 7.))
                     vues.append((f'{nom}_q3_comptoir', *oeil, F.Z+1.66, -4, J.vise(oeil+(0,), but+(0,))[2], commandes))
+    if args.finitions:
+        vues = [v for v in liste(True) if v[0].startswith(('soir_','nuit_pluie_'))]
+        for n in (0,3):
+            oeil = F.monde(*F.salle(-2.6,-3.9))
+            but = F.monde(*F.salle(-2.8,0.0))
+            vues.append((f'jour_q{n}_etal', *oeil, F.Z+1.66, -17, J.vise(oeil+(0,), but+(0,))[2],
+                         ['HotPoint.Heure 14', 'HotPoint.Meteo SOLEIL 0', f'HotPoint.MenusPack.Reglage QualiteGenerale {n}', 'HotPoint.MenusPack.Reglage ModeTSR 0']))
     if args.controle:
         vues = [v for v in liste(True) if '_rue_10m' in v[0] and (v[0].startswith('nuit') or v[0]=='soir_q3_rue_10m')]
         for v in liste(False):

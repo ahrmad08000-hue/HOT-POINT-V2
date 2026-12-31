@@ -17,6 +17,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Character.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ConfigCacheIni.h"
 #include "SceneView.h"
@@ -624,11 +625,26 @@ void SuivreOuverture(bool bOuvert)
 	M.bOuvert = bOuvert;
 }
 
+// Vue à pied seulement. La marche à 325 cm/s doit laisser les montants nets.
+// Le fondu du recul évite une bascule franche quand la caméra se rapproche d'un mur.
+static float PartFlouMarche(float Vitesse, float Recul)
+{
+	return FMath::Lerp(1.f, FMath::SmoothStep(170.f, 570.f, Vitesse),
+		FMath::SmoothStep(85.f, 150.f, Recul));
+}
+
 void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue)
 {
 	if (!Local || GIsEditor) return;
 	auto& Image = Vue.FinalPostProcessSettings;
 	Image.MotionBlurAmount *= Flou();
+	const APlayerController* PC = Local->GetPlayerController(Local->GetWorld());
+	const ACharacter* Pieton = PC && !PC->bCinematicMode ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
+	if (Pieton && PC->GetViewTarget() == Pieton && Image.MotionBlurAmount > 0.f)
+	{
+		const float Recul = FVector::Dist2D(Vue.ViewLocation, Pieton->GetActorLocation());
+		Image.MotionBlurAmount *= PartFlouMarche(Pieton->GetVelocity().Size2D(), Recul);
+	}
 	Image.ColorGain.W *= .8f + .1f * Detail::Actifs().V[Detail::Luminosite];
 	const auto& ChoixImage = Detail::Actifs();
 	Image.BloomIntensity *= ChoixImage.V[Detail::Halo] * 0.25f;
@@ -646,7 +662,6 @@ void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue)
 	}
 	const int32 Choix = Detail::Actifs().V[Detail::Profondeur];
 	if (!Choix) return;
-	const APlayerController* PC = Local->GetPlayerController(Local->GetWorld());
 	const UHotPointEcranLobby* Salon = Local->GetSubsystem<UHotPointEcranLobby>();
 	const bool bSalon = Salon && Salon->GetVue() == EHotPointVueLobby::Lobby;
 	// Le salon est une texture HDR avec son propre masque alpha, pas une vue de jeu.
@@ -696,6 +711,10 @@ bool FHotPointTC4Options::RunTest(const FString& Parameters)
 		if (Ligne.bQualite) TestEqual(TEXT("Tous les niveaux, y compris Cinéma"), Ligne.Niveaux.Num(), 5);
 	}
 	TestEqual(TEXT("Luminosité neutre"), Choix.V[Luminosite], 2);
+	TestEqual(TEXT("Arrêt à pied sans flou"), HotPointOptionsTC4::PartFlouMarche(0.f, 300.f), 0.f);
+	TestTrue(TEXT("Marche nette au seuil"), HotPointOptionsTC4::PartFlouMarche(325.f, 300.f) < .4f);
+	TestEqual(TEXT("Première personne inchangée"), HotPointOptionsTC4::PartFlouMarche(0.f, 20.f), 1.f);
+	TestEqual(TEXT("Course rapide au niveau choisi"), HotPointOptionsTC4::PartFlouMarche(600.f, 300.f), 1.f);
 	TestTrue(TEXT("Le thème d’entrée se règle dans Son"), Page(Chargement) == Son && Choix.V[Chargement] == 1);
 	TestEqual(TEXT("Une clé par réglage"), Noms.Num(), int32(Nombre));
 	TestEqual(TEXT("Les gestes optionnels restent inactifs au départ"), Choix.V[Frein] + Choix.V[Gaz], 0);

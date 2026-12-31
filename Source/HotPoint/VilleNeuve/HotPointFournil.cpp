@@ -5,6 +5,8 @@
 #include "Components/PostProcessComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/Light.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -276,15 +278,16 @@ namespace HotPointFournil
 			auto* Source = NewObject<USpotLightComponent>(&Support);
 			Source->SetupAttachment(Support.GetRootComponent());
 			Source->SetMobility(EComponentMobility::Movable);
-			Source->SetRelativeLocation(Pan.Point(Pan.Largeur, 390, 433));
-			Source->SetRelativeRotation((-Pan.Rue * 341 - FVector(0, 0, 40)).Rotation());
+			// Le haut du faisceau doit finir au balcon, le bas touche le nez des étals.
+			Source->SetRelativeLocation(Pan.Point(Pan.Largeur, 390, 255));
+			Source->SetRelativeRotation((-Pan.Rue * 341 - FVector(0, 0, 58)).Rotation());
 			Source->ComponentTags.Add(TEXT("HP_Nuit"));
 			Source->SetCastShadows(false);
 			Source->SetIntensityUnits(ELightUnits::Candelas);
 			Source->SetIntensity(32.f);
 			Source->SetLightColor(FLinearColor(1.f, .73f, .43f));
-			Source->SetInnerConeAngle(39.f);
-			Source->SetOuterConeAngle(49.f);
+			Source->SetInnerConeAngle(44.f);
+			Source->SetOuterConeAngle(50.f);
 			Source->SetAttenuationRadius(560.f);
 			Source->SetSourceRadius(16.f);
 			Source->SetVolumetricScatteringIntensity(0.f);
@@ -319,8 +322,57 @@ namespace HotPointFournil
 			// Laisser libre le passage de 3,19 m vers la cour.
 			Poser(Rue, TEXT("Bandeau"), Rue.Largeur, 0, 427, FVector(Rue.Largeur / 300., 1.28, 1.5));
 			Poser(Rue, TEXT("Lanterne_Mur"), Rue.Largeur + 10, 12, 265);
+			// Le kit est plus dense côté mur. Éviter les portes et le trottoir étroit de la petite rue.
+			Poser(Angle, TEXT("Feuilles_Mortes"), 436, 127, -1.1, FVector(.66, .53, .86), EFinition::Kit, 5);
+			Poser(Marche, TEXT("Feuilles_Mortes"), 660, 45, -1.0, FVector(.78, .69, .85), EFinition::Kit, -2);
+			Poser(Marche, TEXT("Feuilles_Mortes"), 950, 52, -1.1, FVector(.52, .48, .82), EFinition::Kit, 8);
 		}
 	};
+
+	// Uniquement les pièces originales de la boutique. Réemploi des paramètres DA5,
+	// sans altérer la matière des autres commerces ni les éléments de collision.
+	static void Finitions(UWorld& Monde)
+	{
+		int32 Sols = 0, Bois = 0;
+		for (TActorIterator<AStaticMeshActor> It(&Monde); It; ++It)
+		{
+			UStaticMeshComponent* C = It->GetStaticMeshComponent();
+			const UStaticMesh* Maillage = C ? C->GetStaticMesh() : nullptr;
+			if (!Maillage) continue;
+			const FName Nom = Maillage->GetFName();
+			const bool bSol = Nom == TEXT("SM_VN_Fournil_Sol");
+			if (!bSol && Nom != TEXT("SM_VN_Fournil_Boiseries") && Nom != TEXT("SM_VN_Fournil_Blocs")
+				&& Nom != TEXT("SM_VN_Fournil_Decor")) continue;
+			for (int32 I = 0; I < C->GetNumMaterials(); ++I)
+			{
+				UMaterialInterface* Parent = C->GetMaterial(I);
+				if (!Parent || Parent->GetFName() != (bSol ? TEXT("MI_VN_F_Tommettes") : TEXT("MI_VN_F_Chene"))) continue;
+				UMaterialInstanceDynamic* M = C->CreateDynamicMaterialInstance(I, Parent);
+				if (!M) continue;
+				if (bSol)
+				{
+					// Variante argile. Conserver l'orientation des joints et de leurs normales.
+					M->SetVectorParameterValue(TEXT("A"), FLinearColor::FromSRGBColor(FColor(145,104,84)));
+					M->SetVectorParameterValue(TEXT("B_"), FLinearColor::FromSRGBColor(FColor(173,145,119)));
+					M->SetVectorParameterValue(TEXT("J"), FLinearColor::FromSRGBColor(FColor(116,94,80)));
+					M->SetScalarParameterValue(TEXT("Taille"), 41.f);
+					M->SetScalarParameterValue(TEXT("Joint"), .78f);
+					M->SetScalarParameterValue(TEXT("Variation"), .26f);
+					M->SetScalarParameterValue(TEXT("Rugo"), .56f);
+					M->SetScalarParameterValue(TEXT("Relief"), .63f);
+					++Sols;
+				}
+				else
+				{
+					M->SetScalarParameterValue(TEXT("Variation"), .14f);
+					M->SetScalarParameterValue(TEXT("Relief"), .65f);
+					M->SetScalarParameterValue(TEXT("Rugo"), Nom == TEXT("SM_VN_Fournil_Boiseries") ? .43f : .57f);
+					++Bois;
+				}
+			}
+		}
+		UE_LOG(LogHotPoint, Display, TEXT("DA7 finitions : %d sol, %d chênes"), Sols, Bois);
+	}
 
 	// La salle est un peu assombrie, comme sur l'image A, sans toucher à la rue : la teinte s'applique après l'exposition
 	// automatique, et seulement quand la caméra est dans la boîte.
@@ -407,6 +459,7 @@ void UHotPointFournil::OnWorldBeginPlay(UWorld& Monde)
 		return;
 	}
 	for (const auto& Paire : Atelier.Series) { Paire.Value->RegisterComponent(); }
+	if (!FParse::Param(FCommandLine::Get(), TEXT("SansSalleFournil"))) HotPointFournil::Finitions(Monde);
 	if (!FParse::Param(FCommandLine::Get(), TEXT("SansAmbianceFournil")))
 	{
 		HotPointFournil::Ambiance(Monde);

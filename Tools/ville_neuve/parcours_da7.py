@@ -57,6 +57,16 @@ plan[avant_auto:avant_auto]=suite
                     u.log_warning(f"DA7 vue {nom} {etat['image']} {pc.player_camera_manager.get_camera_location()}")''')
         # Soleil tourné en DA5, face au boulevard au départ à 18 h 30.
         jeu = jeu.replace("def preparer():", 'def preparer():\n    cmd("HotPoint.Heure 18.5")')
+    if "--porte" in sys.argv:
+        # Conserver le départ à pied et la prise du Fournil, sans le trajet en voiture.
+        if "--niveaux" in sys.argv:
+            raise ValueError("Choisir --porte ou --niveaux")
+        # Comme sur le trajet entier, l'heure ne change qu'une fois au volant.
+        if parcours_da4.JEU.count('(.5, lambda: pose(-146.48,10.32,-167.5))') != 1:
+            raise ValueError("Départ DA4 à vérifier")
+        debut = jeu.index("(.5, lambda: pose(", jeu.index("plan = ["))
+        fin = jeu.index("(.4, preparer)", debut)
+        jeu = jeu[:jeu.index("(3, lambda: prise(")] + jeu[debut:fin] + jeu[jeu.index('(.5, lambda: cmd("quit"))', fin):]
     jeu = jeu.replace('@DOSSIER@', dossier.as_posix())
     compile(jeu, "trajet.py", "exec")
     with tempfile.TemporaryDirectory(prefix='da7_film_') as tmp:
@@ -70,7 +80,7 @@ plan[avant_auto:avant_auto]=suite
                         f"-ExecCmds=HotPoint.Personnage.Ecran 0,DisableAllScreenMessages,t.MaxFPS 24,r.VSync 0,py {script}",
                         f"-abslog={dossier}/parcours.log"], check=True, timeout=600)
     with (dossier/'liste.txt').open('w',encoding='utf8') as liste:
-        for i in range(1,6):
+        for i in ([3] if "--porte" in sys.argv else range(1,6)):
             frames = sorted(dossier.glob(f'0{i}_*.png'))
             assert len(frames) > 45, i
             for frame in frames:

@@ -22,6 +22,14 @@ def controle(lot):
     if lot.startswith(('reunion','controle')):
         assert 'Fournil DA7 : 7 lampes ajustées' in journal
         assert 'poses, 17 séries sans collision' in journal
+    if lot.startswith('finitions'):
+        attendues = {f'{heure}_q{q}_{vue}' for heure in ('soir', 'nuit_pluie')
+                     for q in range(4) for vue in ('rue_10m', 'salle')}
+        attendues.update(('jour_q0_etal', 'jour_q3_etal'))
+        assert len(trajet) == len(attendues) and {v[0] for v in trajet} == attendues, lot
+        assert '190 poses, 18 séries sans collision' in journal
+        assert 'Fournil DA7 : 7 lampes ajustées' in journal
+        assert re.search(r'DA7 finitions : 1 sol, [1-9]\d* chênes',journal)
     if lot.startswith('controle'):
         assert '187 poses, 17 séries sans collision' in journal
         for code in ('12','14','11','17'):
