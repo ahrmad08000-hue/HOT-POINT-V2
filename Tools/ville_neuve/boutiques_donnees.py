@@ -76,7 +76,7 @@ def mobilier():
         ligne("COMPTOIR_PLACE", "COMPTOIR", fx=-1, dx=1.0, notes="le vendeur, face à la porte")
         ligne("CAISSE_HABIT", "HABIT_CAISSE", fx=-1, dx=1.65, lacet=180, maillages="-")                      # le comptoir est dans le décor (salles.py)
         ligne("CAISSE", "CAISSE", fx=-1, dx=1.65, lacet=180, collision=0)
-        ligne("TIROIR_CAISSE", "DECOR", fx=-1, dx=1.6, dy=0.2, z=0.98, lacet=180, maillages=TIROIR, collision=0)
+        ligne("TIROIR_CAISSE", "DECOR", fx=-1, dx=1.6, dy=0.2, z=0.98, lacet=90, maillages=TIROIR, collision=0)
         ligne("CLIENT_1", "CLIENT", fx=-1, dx=2.45, lacet=180, notes="client au comptoir (S11)")
         ligne("CLIENT_2", "CLIENT", fx=-1, dx=2.45, dy=0.95, lacet=180, notes="le suivant")
         ligne("PORTE_SERVICE", "PORTE_SERVICE", fx=1, dx=-0.3, lacet=180, notes="la fuite : par la porte d'entrée")
@@ -110,7 +110,10 @@ def fournil():
     ligne("COMPTOIR_PLACE", "COMPTOIR", vg, vs, vers=vers_salle, notes="le vendeur, derrière le comptoir")
     ligne("CAISSE_HABIT", "HABIT_CAISSE", *comptoir(vs), vers=vers_vendeur, maillages="-")
     ligne("CAISSE", "CAISSE", *comptoir(vs), vers=vers_vendeur, collision=0)
-    ligne("TIROIR_CAISSE", "DECOR", *comptoir(vs + 0.2, -0.05), z=0.98, vers=vers_vendeur, maillages=TIROIR, collision=0)
+    # le côté vendeur du modèle est son +Y : son +X suit le comptoir vers le fond, clavier et écran face au vendeur
+    cap = math.radians(F.comptoir_cap(vs + 0.2))
+    ligne("TIROIR_CAISSE", "DECOR", *comptoir(vs + 0.2, -0.05), z=0.98, vers=(math.cos(cap), math.sin(cap)), maillages=TIROIR,
+          collision=0)
     ligne("CLIENT_1", "CLIENT", cg, cs, vers=vers_vendeur, notes="client au comptoir (S11)")
     ligne("CLIENT_2", "CLIENT", *F.CLIENTS[1], vers=vers_vendeur, notes="le suivant")
     ligne("PORTE_SERVICE", "PORTE_SERVICE", *F.FUITE, vers=(0, 1), notes="la fuite : la porte de la réserve")

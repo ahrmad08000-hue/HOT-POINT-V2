@@ -109,7 +109,7 @@ def rangement():
     g, s_, cap = axe(7.40, 0.05)
     plateau(g, s_, 0.985, "PainChocolat", cap)
     g, s_, cap = axe(7.72, -0.02)
-    poser("Cafetiere", g, s_, 0.985, cap - 180)
+    poser("Cafetiere", g, s_, 0.985, cap)          # sa face utile (+Y) vers le vendeur
     for s, ecart in ((7.45, -0.22), (4.82, -0.20), (4.90, -0.24)):
         g, s_, _ = axe(s, ecart)
         poser("Tasse", g, s_, 0.985, alea.uniform(0, 360), 0.9)
@@ -158,7 +158,7 @@ def rangement():
         poser("Confiture" if k % 2 else "Cafe", face - 0.18, 5.12 + k * 0.22, 1.88, alea.uniform(0, 360), 1.2)
     corbeille(face - 0.2, 5.30, 2.12, 9)
     corbeille(face - 0.2, 6.00, 2.12, 7)
-    for g, s, e, lacet in ((2.12, 4.30, 1.75, 75), (2.22, 4.82, 1.45, 105), (2.40, 3.98, 1.25, 60)):
+    for g, s, e, lacet in ((2.12, 4.30, 1.75, 215), (2.22, 4.82, 1.45, 235), (2.40, 3.98, 1.25, 205)):   # « FARINE » vers la porte
         poser("Sac", g, s, 0.0, lacet, e)
     poser("Plante", 2.55, 3.55, 0.0, 120)
     for nom, g, s, lacet in (("Miche", 1.05, 7.30, 20), ("Miche", 1.18, 7.50, 70), ("Batard", 2.48, 7.34, 80)):

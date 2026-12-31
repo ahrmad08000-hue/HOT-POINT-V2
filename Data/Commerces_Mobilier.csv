@@ -2,7 +2,7 @@ Name,type,role,maillages,fx,fy,dx_m,dy_m,z_m,lacet_deg,taille_m,nx,ny,nz,pas_x_m
 SUPERETTE_COMPTOIR_PLACE,SUPERETTE,COMPTOIR,,1,1,-3.4,-1.3,0,0,0,1,1,1,0,0,0,1,,,"le caissier, face à l'entrée, derrière sa caisse (P1)"
 SUPERETTE_CAISSE_HABIT,SUPERETTE,HABIT_CAISSE,/Game/Vendors_And_Customers/Props/Cashier_Counter/StaticMesh_CashierCounter,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,habille l'objectif CAISSE de la fouille (comptoir de caisse du pack des commerçants : les gestes de caisse sont faits pour lui)
 SUPERETTE_CAISSE,SUPERETTE,CAISSE,,1,1,-2.6,-1.3,0,180,0,1,1,1,0,0,0,0,,,"objectif de la fouille, côté salle"
-SUPERETTE_TIROIR_CAISSE,SUPERETTE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,1,1,-2.6,-1.0,0.98,180,0,1,1,1,0,0,0,0,,,
+SUPERETTE_TIROIR_CAISSE,SUPERETTE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,1,1,-2.6,-1.0,0.98,90,0,1,1,1,0,0,0,0,,,
 SUPERETTE_ECRAN_CAISSE,SUPERETTE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_PC,1,1,-2.6,-1.65,0.98,0,0,1,1,1,0,0,0,0,,,
 SUPERETTE_PRESENTOIR,SUPERETTE,PRESENTOIR,,1,1,-2.35,-0.55,1.15,180,0,1,1,1,0,0,0,1,BARRE,,barres au bord de la caisse
 SUPERETTE_PRESENTOIR_FRIGO,SUPERETTE,DECOR,/Game/StorePropsCollection/StaticMeshes/Refrigerators/SM_Refrigerator3,1,1,-1.1,-0.45,0,-90,0,1,1,1,0,0,0,1,,,frigo à boissons près de la caisse
@@ -61,7 +61,7 @@ TABAC_PERCOLATEUR,TABAC,DECOR,/Game/StorePropsCollection/StaticMeshes/OfficeMedi
 TABAC_MEUBLE_FOND,TABAC,DECOR,/Game/StorePropsCollection/StaticMeshes/StoreShelvings1/SM_Cupboard_1,0,0,-4.1,-1.2,0,-90,0,1,1,1,0,0,0,1,,,
 TABAC_STOCK_HABIT,TABAC,HABIT_STOCK,/Game/StorePropsCollection/StaticMeshes/StoreShelvings1/SM_WoodenShelvings2,0,0,0,0,0,-90,0,1,1,1,0,0,0,1,,,présentoir mural des cartouches (sans marque)
 TABAC_STOCK_ART,TABAC,PRODUITS,/Game/StorePropsCollection/StaticMeshes/OfficePapers/SM_CigarettePackage1|/Game/StorePropsCollection/StaticMeshes/OfficePapers/SM_CigarettePackage2,0,0,-4.1,1.55,1.35,-90,0,1,9,3,0,0.14,0.42,0,,,paquets (marques effacées : règle §13)
-TABAC_CAISSE_HABIT,TABAC,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,
+TABAC_CAISSE_HABIT,TABAC,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,90,0,1,1,1,0,0,0,1,,,
 TABAC_TABLES,TABAC,DECOR,/Game/Vendors_And_Customers/Props/Furniture/StaticMesh_KitchenTable_Small,0,0,1.6,-4.2,0,0,0,2,3,1,1.7,3.0,0,1,,,
 TABAC_CHAISES,TABAC,DECOR,/Game/Vendors_And_Customers/Props/Furniture/StaticMesh_Chair,0,0,1.6,-3.5,0,180,0,2,3,1,1.7,3.0,0,0,,,
 TABAC_TASSES,TABAC,PRODUITS,/Game/StorePropsCollection/StaticMeshes/OfficeSmallProps/SM_Cup1|/Game/StorePropsCollection/StaticMeshes/OfficeSmallProps/SM_Cup2,0,0,1.5,-4.25,1.0,0,0,2,3,1,1.7,3.0,0.4,0,,,
@@ -97,7 +97,7 @@ BOULANGERIE_COMPTOIR_PLACE,BOULANGERIE,COMPTOIR,,0,0,-1.2,1.2,0,0,0,1,1,1,0,0,0,
 BOULANGERIE_VITRINE,BOULANGERIE,DECOR,/Game/StorePropsCollection/StaticMeshes/StoreFurniture/SM_CounterFreezer,0,0,-0.2,-0.6,0,0,0,1,2,1,0,2.2,0,1,,,vitrine des viennoiseries et sandwichs
 BOULANGERIE_CAISSE_HABIT,BOULANGERIE,HABIT_CAISSE,/Game/Vendors_And_Customers/Props/Cashier_Counter/StaticMesh_CashierCounter,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,
 BOULANGERIE_CAISSE,BOULANGERIE,CAISSE,,0,0,-0.2,2.4,0,180,0,1,1,1,0,0,0,0,,,
-BOULANGERIE_TIROIR_CAISSE,BOULANGERIE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,-0.2,2.4,0.98,180,0,1,1,1,0,0,0,0,,,
+BOULANGERIE_TIROIR_CAISSE,BOULANGERIE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,-0.2,2.4,0.98,90,0,1,1,1,0,0,0,0,,,
 BOULANGERIE_PRESENTOIR,BOULANGERIE,PRESENTOIR,,0,0,0.15,-1.6,1.3,0,0,1,1,1,0,0,0,1,CROISSANT,,
 BOULANGERIE_PRESENTOIR_2,BOULANGERIE,PRESENTOIR,,0,0,0.15,-0.6,1.3,0,0,1,1,1,0,0,0,1,SANDWICH,,
 BOULANGERIE_PRESENTOIR_3,BOULANGERIE,PRESENTOIR,,0,0,0.15,0.6,1.3,0,0,1,1,1,0,0,0,1,PIZZA,,
@@ -145,7 +145,7 @@ SNACK_CAMERA,SNACK,CAMERA,/Game/StorePropsCollection/StaticMeshes/MarketAssets/S
 SNACK_PANNEAU,SNACK,PANNEAU,,1,-1,0.1,1.2,1.7,0,0,1,1,1,0,0,0,1,,,
 PHARMACIE_COMPTOIR_PLACE,PHARMACIE,COMPTOIR,,-1,0,3.0,0.0,0,0,0,1,1,1,0,0,0,1,,,"le pharmacien en blouse, face à l'entrée"
 PHARMACIE_COMPTOIR,PHARMACIE,DECOR,/Game/Vendors_And_Customers/Props/Cashier_Counter/StaticMesh_CashierCounter,-1,0,3.8,-1.4,0,-90,0,1,2,1,0,2.8,0,1,,,
-PHARMACIE_CAISSE_HABIT,PHARMACIE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,
+PHARMACIE_CAISSE_HABIT,PHARMACIE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,-90,0,1,1,1,0,0,0,1,,,
 PHARMACIE_CAISSE,PHARMACIE,CAISSE,,-1,0,3.8,0.4,1.0,180,0,1,1,1,0,0,0,0,,,
 PHARMACIE_RAYON_HABIT,PHARMACIE,HABIT_RAYON,/Game/StorePropsCollection/StaticMeshes/StoreShelvings2/SM_Shelving5,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,le rayon des soins (fouille : RAYON)
 PHARMACIE_RAYON,PHARMACIE,RAYON,,0,-1,0.0,0.5,0,0,0,1,1,1,0,0,0,0,,,
@@ -166,8 +166,8 @@ PHARMACIE_PANNEAU,PHARMACIE,PANNEAU,,1,-1,0.1,1.2,1.7,0,0,1,1,1,0,0,0,1,,,
 PHARMACIE_PLANTES,PHARMACIE,DECOR,/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot1|/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot2|/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot3|/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot5|/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot7|/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot9|/Game/StorePropsCollection/StaticMeshes/Plants/SM_Pot12,1,1,-0.6,-0.6,0,0,0,1,1,1,0,0,0,0,,,
 ARMURERIE_COMPTOIR_PLACE,ARMURERIE,COMPTOIR,,1,1,-2.5,-1.4,0,0,0,1,1,1,0,0,0,1,,,
 ARMURERIE_COMPTOIR,ARMURERIE,DECOR,/Game/StorePropsCollection/StaticMeshes/StoreShelvings2/SM_Counter_4|/Game/StorePropsCollection/StaticMeshes/StoreShelvings2/SM_Counter_5,1,1,-1.8,-2.0,0,90,0,1,2,1,0,1.0,0,1,,,
-ARMURERIE_CAISSE_HABIT,ARMURERIE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,
-ARMURERIE_CAISSE,ARMURERIE,CAISSE,,1,1,-1.7,-1.4,1.0,180,0,1,1,1,0,0,0,0,,,
+ARMURERIE_CAISSE_HABIT,ARMURERIE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,90,0,1,1,1,0,0,0,1,,,
+ARMURERIE_CAISSE,ARMURERIE,CAISSE,,1,1,-1.7,-1.4,1.0,0,0,1,1,1,0,0,0,0,,,
 ARMURERIE_RATELIER_HABIT,ARMURERIE,HABIT_RATELIER,/Game/StorePropsCollection/StaticMeshes/StoreShelvings1/SM_Cupboard_1,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,râtelier mural
 ARMURERIE_COFFRE_HABIT,ARMURERIE,HABIT_COFFRE,/Game/QAPoliceStation/Meshes/Props/SM_Cabinet,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,
 ARMURERIE_RESERVE_HABIT,ARMURERIE,HABIT_RESERVE,/Game/StorePropsCollection/StaticMeshes/WarehouseAssets/SM_WarehouseShelfSingle,0,0,0,0,0,0,0,1,1,1,0,0,0,1,,,
@@ -184,7 +184,7 @@ ARMURERIE_CAMERA,ARMURERIE,CAMERA,/Game/StorePropsCollection/StaticMeshes/Market
 ARMURERIE_PANNEAU,ARMURERIE,PANNEAU,,1,-1,0.1,1.0,1.7,0,0,1,1,1,0,0,0,1,,,
 HYPERMARCHE_COMPTOIR_PLACE,HYPERMARCHE,COMPTOIR,,1,0,-7.0,-0.6,0,0,0,1,1,1,0,0,0,1,,,caissière de la caisse 1 (la plus proche de l'accueil)
 HYPERMARCHE_LIGNE_CAISSES,HYPERMARCHE,DECOR,/Game/Vendors_And_Customers/Props/Cashier_Counter/StaticMesh_CashierCounter,1,0,-7.0,-8.0,0,180,0,1,6,1,0,3.2,0,1,,,
-HYPERMARCHE_CAISSE_HABIT,HYPERMARCHE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,180,0,1,1,1,0,0,0,1,,,
+HYPERMARCHE_CAISSE_HABIT,HYPERMARCHE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0,0,0,-90,0,1,1,1,0,0,0,1,,,
 HYPERMARCHE_CAISSE,HYPERMARCHE,CAISSE,,1,0,-6.2,-0.6,1.0,180,0,1,1,1,0,0,0,0,,,
 HYPERMARCHE_CAISSE_2,HYPERMARCHE,CAISSE,,1,0,-6.2,-3.8,1.0,180,0,1,1,1,0,0,0,0,,,"caisses 2 à 4 (fiche T06a : une caisse par repère CAISSE, 4 prévues ; la caissière tient la 1re)"
 HYPERMARCHE_CAISSE_3,HYPERMARCHE,CAISSE,,1,0,-6.2,2.6,1.0,180,0,1,1,1,0,0,0,0,,,"caisses 2 à 4 (fiche T06a : une caisse par repère CAISSE, 4 prévues ; la caissière tient la 1re)"
@@ -345,7 +345,7 @@ ARMURERIE_3_CLIENT_2,ARMURERIE_3,CLIENT,,0,0,-2.500,0.600,0.16,180.0,0,1,1,1,0,0
 BIJOUTERIE_COMPTOIR_PLACE,BIJOUTERIE,COMPTOIR,,-1,0,1.40,0.00,0.00,0.0,0,1,1,1,0,0,0,1,,,"le bijoutier, derrière son comptoir, face à l'entrée ; S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
 BIJOUTERIE_COMPTOIR,BIJOUTERIE,DECOR,/Game/StorePropsCollection/StaticMeshes/StoreShelvings2/SM_Counter_4,-1,0,2.10,0.00,0.00,90.0,0,1,1,1,0,0,0,1,,,"le comptoir ; S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
 BIJOUTERIE_CAISSE,BIJOUTERIE,CAISSE,,-1,0,2.10,1.00,1.00,180.0,0,1,1,1,0,0,0,0,,,"objectif : la caisse du comptoir ; S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
-BIJOUTERIE_CAISSE_HABIT,BIJOUTERIE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0.00,0.00,0.00,180.0,0,1,1,1,0,0,0,0,,,"S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
+BIJOUTERIE_CAISSE_HABIT,BIJOUTERIE,HABIT_CAISSE,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,0.00,0.00,0.00,-90,0,1,1,1,0,0,0,0,,,"S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
 BIJOUTERIE_VITRINE_1,BIJOUTERIE,VITRINE,,0,-1,1.20,0.80,0.00,90.0,0,1,1,1,0,0,0,0,,,"objectif : vitrine le long du mur -y, côté rue ; S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
 BIJOUTERIE_VITRINE_2,BIJOUTERIE,VITRINE,,0,-1,-1.20,0.80,0.00,90.0,0,1,1,1,0,0,0,0,,,"objectif : vitrine le long du mur -y, côté fond ; S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
 BIJOUTERIE_VITRINE_3,BIJOUTERIE,VITRINE,,0,1,1.20,-0.80,0.00,-90.0,0,1,1,1,0,0,0,0,,,"objectif : vitrine le long du mur +y, côté rue ; S13 (13/11 soir) : bijouterie, Tools/commerces/bijouterie.py"
@@ -363,7 +363,7 @@ BIJOUTERIE_CLIENT_1,BIJOUTERIE,CLIENT,,0,0,0.60,0.60,0.00,180.0,0,1,1,1,0,0,0,1,
 ECHOPPE_COMPTOIR_PLACE,ECHOPPE,COMPTOIR,,-1,0,1.0,0,0,0,0,1,1,1,0,0,0,1,,,"le vendeur, face à la porte"
 ECHOPPE_CAISSE_HABIT,ECHOPPE,HABIT_CAISSE,-,-1,0,1.65,0,0,180,0,1,1,1,0,0,0,1,,,
 ECHOPPE_CAISSE,ECHOPPE,CAISSE,,-1,0,1.65,0,0,180,0,1,1,1,0,0,0,0,,,
-ECHOPPE_TIROIR_CAISSE,ECHOPPE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,-1,0,1.6,0.2,0.98,180,0,1,1,1,0,0,0,0,,,
+ECHOPPE_TIROIR_CAISSE,ECHOPPE,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,-1,0,1.6,0.2,0.98,90,0,1,1,1,0,0,0,0,,,
 ECHOPPE_CLIENT_1,ECHOPPE,CLIENT,,-1,0,2.45,0,0,180,0,1,1,1,0,0,0,1,,,client au comptoir (S11)
 ECHOPPE_CLIENT_2,ECHOPPE,CLIENT,,-1,0,2.45,0.95,0,180,0,1,1,1,0,0,0,1,,,le suivant
 ECHOPPE_PORTE_SERVICE,ECHOPPE,PORTE_SERVICE,,1,0,-0.3,0,0,180,0,1,1,1,0,0,0,1,,,la fuite : par la porte d'entrée
@@ -372,7 +372,7 @@ ECHOPPE_PANNEAU,ECHOPPE,PANNEAU,,1,0,0.12,-1.25,1.7,0,0,1,1,1,0,0,0,1,,,
 ECHOPPE_VIVRES_COMPTOIR_PLACE,ECHOPPE_VIVRES,COMPTOIR,,-1,0,1.0,0,0,0,0,1,1,1,0,0,0,1,,,"le vendeur, face à la porte"
 ECHOPPE_VIVRES_CAISSE_HABIT,ECHOPPE_VIVRES,HABIT_CAISSE,-,-1,0,1.65,0,0,180,0,1,1,1,0,0,0,1,,,
 ECHOPPE_VIVRES_CAISSE,ECHOPPE_VIVRES,CAISSE,,-1,0,1.65,0,0,180,0,1,1,1,0,0,0,0,,,
-ECHOPPE_VIVRES_TIROIR_CAISSE,ECHOPPE_VIVRES,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,-1,0,1.6,0.2,0.98,180,0,1,1,1,0,0,0,0,,,
+ECHOPPE_VIVRES_TIROIR_CAISSE,ECHOPPE_VIVRES,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,-1,0,1.6,0.2,0.98,90,0,1,1,1,0,0,0,0,,,
 ECHOPPE_VIVRES_CLIENT_1,ECHOPPE_VIVRES,CLIENT,,-1,0,2.45,0,0,180,0,1,1,1,0,0,0,1,,,client au comptoir (S11)
 ECHOPPE_VIVRES_CLIENT_2,ECHOPPE_VIVRES,CLIENT,,-1,0,2.45,0.95,0,180,0,1,1,1,0,0,0,1,,,le suivant
 ECHOPPE_VIVRES_PORTE_SERVICE,ECHOPPE_VIVRES,PORTE_SERVICE,,1,0,-0.3,0,0,180,0,1,1,1,0,0,0,1,,,la fuite : par la porte d'entrée
@@ -383,7 +383,7 @@ ECHOPPE_VIVRES_PRESENTOIR_2,ECHOPPE_VIVRES,PRESENTOIR,,-1,0,1.8,0.7,1.05,0,0,1,1
 HALLES_B042_COMPTOIR_PLACE,HALLES_B042,COMPTOIR,,0,0,3.162,-1.503,0,147.5,0,1,1,1,0,0,0,1,,,"le vendeur, derrière le comptoir"
 HALLES_B042_CAISSE_HABIT,HALLES_B042,HABIT_CAISSE,-,0,0,2.26,-0.928,0,-32.5,0,1,1,1,0,0,0,1,,,
 HALLES_B042_CAISSE,HALLES_B042,CAISSE,,0,0,2.26,-0.928,0,-32.5,0,1,1,1,0,0,0,0,,,
-HALLES_B042_TIROIR_CAISSE,HALLES_B042,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,2.119,-1.076,0.98,-32.5,0,1,1,1,0,0,0,0,,,
+HALLES_B042_TIROIR_CAISSE,HALLES_B042,DECOR,/Game/StorePropsCollection/StaticMeshes/MarketAssets/SM_CashRegister,0,0,2.119,-1.076,0.98,-146.7,0,1,1,1,0,0,0,0,,,
 HALLES_B042_CLIENT_1,HALLES_B042,CLIENT,,0,0,1.517,-0.456,0,-32.5,0,1,1,1,0,0,0,1,,,client au comptoir (S11)
 HALLES_B042_CLIENT_2,HALLES_B042,CLIENT,,0,0,2.265,0.254,0,-32.5,0,1,1,1,0,0,0,1,,,le suivant
 HALLES_B042_PORTE_SERVICE,HALLES_B042,PORTE_SERVICE,,0,0,-0.024,-4.276,0,-122.5,0,1,1,1,0,0,0,1,,,la fuite : la porte de la réserve
