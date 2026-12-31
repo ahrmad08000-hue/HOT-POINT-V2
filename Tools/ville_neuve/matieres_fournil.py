@@ -157,6 +157,8 @@ REGLAGES = {
     # 45° vus depuis la porte du pan coupé (la salle est tournée de -32,5°)
     "Tommettes": (1, "#8A5A45", "#AE9679", "#705B4B", dict(Taille=36, Joint=0.7, Tourner=12.5, Variation=0.17, Rugo=0.52, Relief=0.45)),
     "Enduit": (0, "#BBB09B", "#A99D87", "#000000", dict(Variation=0.07, Rugo=0.92, Relief=0.35)),
+    "Cagette": (2, "#B98D5A", "#8E683F", "#6B4E30", dict(Taille=11, Joint=0.3, Variation=0.16, Rugo=0.8, Relief=0.4)),
+    "PierreFacade": (0, "#CDB487", "#BCA176", "#000000", dict(Variation=0.12, Rugo=0.9, Relief=0.5)),
     "PlafondBois": (2, "#57412F", "#402F22", "#2A1F16", dict(Taille=22, Joint=0.5, Variation=0.09, Rugo=0.7, Relief=0.35)),
     "Plafond": (0, "#E4DECF", "#D6CDBB", "#000000", dict(Variation=0.04, Rugo=0.95, Relief=0.15)),
     "Chene": (2, "#7F6144", "#5B4533", "#3B2D20", dict(Taille=16, Joint=0.35, Variation=0.07, Rugo=0.48, Relief=0.5)),

@@ -119,7 +119,8 @@ def main():
                math.degrees(math.atan2(F.U[1], F.U[0])))
 
     for nom in ("VN_Fournil_Sol", "VN_Fournil_Murs", "VN_Fournil_Plafond", "VN_Fournil_Blocs", "VN_Fournil_Boiseries",
-                "VN_Fournil_Suspensions", "VN_Fournil_Four", "VN_Fournil_Decor"):
+                "VN_Fournil_Suspensions", "VN_Fournil_Four", "VN_Fournil_Decor",
+                "VN_Fournil_Etals", "VN_Fournil_Porte", "VN_Fournil_Angles"):
         # toujours à neuf : réimportée par-dessus, une pièce garde ses anciennes matières et une collision périmée
         chemin = f"{C['MAILLAGES']}/SM_{nom}"
         if E.does_asset_exist(chemin):

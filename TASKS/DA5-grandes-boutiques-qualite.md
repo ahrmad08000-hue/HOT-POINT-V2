@@ -8,6 +8,22 @@
 
 **La référence à respecter** (image A, choisie par lui) : `Saved/Claude/DA5/concepts/A_dehors.png` et `A_dedans.png`. **L'état actuel** : `Saved/Claude/DA5/photos/*.png` (refaites par `python -I Tools/ville_neuve/photos_fournil.py`).
 
+### 31/12, nuit : le dehors d'après l'image A, et les caisses à l'endroit — à juger par le créateur
+
+Skills utilisés : ue-assets (maillages neufs avec collision, passages vérifiés à la capsule).
+
+**Caisses** (« la caisse n'est pas dans le bon sens ») : le côté vendeur du modèle est son flanc (+Y). Corrigé dans toutes les boutiques (`Commerces_Mobilier.csv`, `boutiques_donnees.py`) ; machine à café tournée vers le vendeur, inscription des sacs de farine vers la porte.
+
+**Dehors** (cotes : `fournil.py` ; formes : `blender/fournil_dehors.py`) : cagettes de baguettes, miches et bâtards sous les deux vitrines ; présentoirs de pains en escalier derrière les vitres ; porte d'angle à petits carreaux (panneau fixe, passage, vantail) ; pierre chaude aux étages ; les deux angles arrondis ; enseigne dorée.
+
+**Décisions** (les miennes) : les cagettes sont solides (abri bas pour la fuite, petites, le trottoir reste passant) ; on garde les six étages (la baisser changerait toute la ville) ; lumière dorée non touchée (réglage du ciel de toute la ville, à décider avec le reste).
+
+**Planches** : `Saved/Claude/DA5/cote_a_cote/dehors_v2/`. **Vérifié** : `controler_fournil` vert ; `HotPoint.DA7`, `TM3.Vitres.Reseau`, `T03.Tables`, `T12.Tables` verts. **Pas vérifié** : à la main, de nuit, en voiture, images par seconde.
+
+**Restent visibles dehors** : lumière blanche et froide (image : dorée) ; lettres de l'enseigne sans empattements ; stores raides ; ni platane, ni passants, ni lampadaire, ni halle en face ; vitrine du côté petite rue peu garnie.
+
+**Attention** : la pierre, l'or de l'enseigne et le retrait des anciennes tables sont dans `HotPointFournil.cpp` (fichier de Codex, non enregistré) : à enregistrer avec DA7.
+
 ### 31/12, soir : salle retournée et resserrée (« adapte-le intelligemment ») — à juger par le créateur
 
 Skills utilisés : ue-assets (mêmes paquets réimportés, collision vérifiée à la capsule) ; ue-lighting (peu de lampes mobiles, une seule avec ombre, portée d'affichage bornée).

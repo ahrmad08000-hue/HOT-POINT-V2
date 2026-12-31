@@ -143,6 +143,46 @@ def local(px, py):
     return (a * U[0] + b * U[1], a * D[0] + b * D[1])
 
 
+# ---- le dehors (31/12, image A) : étals, porte, angles arrondis ------------------------------------------------------
+_MARCHE = math.hypot(GAUCHE[0] - PAN[0], GAUCHE[1] - PAN[1])
+# les trois façades : (départ, sens le long, normale vers la rue), en (x, d)
+FACADES = {"rue": ((0.0, 0.0), (1.0, 0.0), (0.0, -1.0)),
+           "pan": ((0.0, 0.0), (PAN[0] / _PAN_M, PAN[1] / _PAN_M), (-PAN[1] / _PAN_M, PAN[0] / _PAN_M)),
+           "marche": (PAN, ((GAUCHE[0] - PAN[0]) / _MARCHE, (GAUCHE[1] - PAN[1]) / _MARCHE),
+                      (-(GAUCHE[1] - PAN[1]) / _MARCHE, (GAUCHE[0] - PAN[0]) / _MARCHE))}
+
+
+def facade(nom, t, o):
+    """Le point à t m le long de la façade (depuis son départ), o m vers la rue."""
+    (x, d), (ux, ud), (nx, nd) = FACADES[nom]
+    return (x + ux * t + nx * o, d + ud * t + nd * o)
+
+
+# la porte du pan coupé : t depuis le coin ; panneau fixe à gauche, passage, vantail fermé à droite
+PORTE_AVANT = (0.25, 0.75, 2.25, 3.12)
+
+# les cagettes : (x, d, sens de la largeur en degrés, dessous au-dessus du trottoir, contenu)
+LARGE_CAGETTE, PROF_CAGETTE, HAUT_CAGETTE = 0.62, 0.40, 0.28
+
+
+def _cagettes():
+    out = []
+    for nom, ts in (("rue", (0.75, 1.45, 2.15)), ("pan", (3.95, 4.65, 5.35))):
+        cap = math.degrees(math.atan2(FACADES[nom][1][1], FACADES[nom][1][0]))
+        for i, t in enumerate(ts):
+            for o, z0, quoi in ((0.66, 0.0, ""), (0.66, HAUT_CAGETTE, "Baguette" if i != 2 else "Batard"),
+                                (1.09, 0.0, ("Miche", "Batard", "Miche")[i])):
+                out.append((*facade(nom, t, o), cap, z0, quoi))
+    return tuple(out)
+
+
+CAGETTES = _cagettes()
+
+# les présentoirs en escalier derrière les vitrines : (façade, de t0 à t1) ; marches (dessus, de o0 à o1), o < 0 = dedans
+PRESENTOIRS = (("rue", 0.40, 2.80), ("pan", 3.75, 6.35))
+MARCHES = ((0.82, -0.50, -0.26), (1.06, -0.70, -0.50), (1.30, -0.90, -0.70))
+
+
 def gauche(d):
     """x de la façade de gauche à la profondeur d."""
     if d <= PAN[1]:

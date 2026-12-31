@@ -185,6 +185,52 @@ def rangement():
         for i in range(14):
             d = 3.2 + i * 0.34
             rue("Batard" if (i // 2 + int(k * 2)) % 2 else "Miche", F.droite(d) - F.EP - 0.23, d, k, 90 + alea.uniform(-10, 10), 0.9)
+    # ---- dehors : les pains des cagettes du trottoir (cotes : fournil.CAGETTES)
+    for x, d, cap, z0, quoi in F.CAGETTES:
+        if not quoi:
+            continue
+        c, sn = math.cos(math.radians(cap)), math.sin(math.radians(cap))
+        fond = z0 + F.HAUT_CAGETTE - 0.09                       # le faux fond : les pains dépassent du bord
+        def dans(u, v, c=c, sn=sn, x=x, d=d):                   # u le long, v vers le fond de la cagette
+            return x + u * c - v * sn, d + u * sn + v * c
+        if quoi == "Baguette":
+            for k in range(14):
+                u, v = -0.24 + (k % 7) * 0.08, -0.07 + 0.14 * (k // 7)
+                rue("Baguette", *dans(u + alea.uniform(-0.015, 0.015), v), fond, cap + alea.uniform(-25, 25), 1.05,
+                    alea.uniform(70, 86))
+        elif quoi == "Miche":
+            for i, u in enumerate((-0.2, 0.0, 0.2)):
+                for v in (-0.09, 0.09):
+                    rue("Miche", *dans(u, v), fond, alea.uniform(0, 360), 0.95)
+            for u in (-0.1, 0.1):
+                rue("Miche", *dans(u, 0.0), fond + 0.08, alea.uniform(0, 360), 0.95)
+        else:
+            for u in (-0.2, -0.07, 0.07, 0.2):
+                rue("Batard", *dans(u, 0.0), fond, cap + 90 + alea.uniform(-8, 8), 1.0)
+            for u in (-0.13, 0.0, 0.13):
+                rue("Batard", *dans(u, 0.0), fond + 0.065, cap + 90 + alea.uniform(-10, 10), 0.95)
+    # ---- les vitrines : des corbeilles et des pains en escalier derrière les vitres (fournil.PRESENTOIRS)
+    for nom, t0, t1 in F.PRESENTOIRS:
+        (ux, ud) = F.FACADES[nom][1]
+        cap = math.degrees(math.atan2(ud, ux))
+        n = int((t1 - t0) / 0.40)
+        for etage, (haut, o0, o1) in enumerate(F.MARCHES):
+            o = (o0 + o1) / 2
+            for i in range(n):
+                t = t0 + (i + 0.5) * (t1 - t0) / n
+                x, d = F.facade(nom, t, o)
+                sorte = (i + etage) % 3
+                if sorte == 2 and etage:                           # des bâtards couchés, en tas
+                    for du, dz in ((-0.09, 0.0), (0.0, 0.0), (0.09, 0.0), (-0.045, 0.06), (0.045, 0.06)):
+                        rue("Batard", *F.facade(nom, t + du, o), haut + dz, cap + 90 + alea.uniform(-8, 8), 0.8)
+                    continue
+                quoi = "Croissant" if sorte == 1 else "Miche"
+                rue("Corbeille", x, d, haut, alea.uniform(0, 360), 1.05)
+                for k in range(5):
+                    a = 2 * math.pi * k / 5
+                    r = 0.075 if k else 0.0
+                    rue(quoi, x + r * math.cos(a), d + r * math.sin(a), haut + (0.02 if k else 0.09),
+                        alea.uniform(0, 360), 0.68 if quoi == "Miche" else 0.85)
     return poses
 
 
