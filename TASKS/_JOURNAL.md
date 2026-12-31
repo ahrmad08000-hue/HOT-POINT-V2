@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **31/12, 21 h (Claude) — [DA9](DA9-duree-du-jour-et-de-la-nuit.md), plan du jour et de la nuit** : aujourd'hui 29 min de nuit sur 40 ; proposé : 13 min de nuit (1 h de jeu = 12 min). **Rien de changé, attend son accord.**
 - **31/12, 20 h 30 (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), lumière dorée dans toute la ville** : soleil de l'après-midi tourné (façade du Fournil au soleil, teintes proches de l'image A), 13 essais verts. **Attend son avis.** La nuit tombe toujours après 10 min de partie.
 - **31/12, 19 h 40 (Claude) — [DA6](DA6-monuments.md), entrepôt du port refait** (halle de brique, double voûte, quai arrière), police IA recalculée, 85 essais de la ville verts. **[DA8](DA8-train.md), plan du train et de la nouvelle gare écrit : rien à construire avant l'accord du créateur.** Ajout du même soir : plan E (la boucle + un pont qui traverse la ville, trois trains), en attente ; entrepôt noté 13,5/20 par le créateur.
 - **31/12, soir (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), Le Fournil** : salle refaite comme sur l'image A, puis le dehors (cagettes de pains, porte vitrée, pierre chaude, angles arrondis) ; caisses à l'endroit dans toutes les boutiques. Essais verts. **Attend son avis** (planches `dehors_v2` et `salle_v5`). Ensuite : lumière dorée, rue et personnages. Le travail de Codex du jour (DA7) n'est pas enregistré.
