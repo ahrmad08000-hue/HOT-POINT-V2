@@ -238,10 +238,10 @@ public:
 		return nullptr;
 	}
 
-	AHotPointCommerce* CommerceS() const
+	AHotPointCommerce* CommerceS(FName NomLieu = HotPointS13Reseau::Superette) const
 	{
 		const UHotPointCommerces* Commerces = UHotPointCommerces::Get(S());
-		return Commerces ? Commerces->CommerceDe(LieuS(HotPointS13Reseau::Superette)) : nullptr;
+		return Commerces ? Commerces->CommerceDe(LieuS(NomLieu)) : nullptr;
 	}
 
 	/** La copie chez l'invité du commerce d'un lieu */
@@ -891,23 +891,35 @@ static FHotPointS13Etape S13Menace()
 }
 
 /** A6 : braquer le caissier (E 20 s, arme en main), un tir d'intimidation : la caisse remise, un seul BRAQUAGE_GERANT */
-static FHotPointS13Etape S13Braquage()
+static FHotPointS13Etape S13Braquage(FName Nom = HotPointS13Reseau::Superette)
 {
-	return { TEXT("braquage du caissier"), [](FHotPointS13Essai& E)
+	return { TEXT("braquage du caissier"), [Nom](FHotPointS13Essai& E)
 	{
-		AHotPointCommerce* CS = E.CommerceS();
+		AHotPointCommerce* CS = E.CommerceS(Nom);
 		AHotPointPersonnage* Bandit = E.Acteur();
+		if (!CS || !CS->GetEmploye() || !Bandit || !UHotPointSac::De(Bandit)) { E.Compte = -1; return; }
 		const FVector Employe = CS->GetEmploye()->GetActorLocation();
 		const FVector Devant = Employe + CS->GetEmploye()->GetActorForwardVector() * 150.f;
-		E.Placer(Bandit, FVector(Devant.X, Devant.Y, HotPointS13Reseau::Base.Z), Employe + FVector(0.f, 0.f, 40.f));
+		// le Fournil : la place du client devant le comptoir (fournil.py, CLIENTS)
+		const FVector Pied = Nom == HotPointS13Reseau::Superette ? FVector(Devant.X, Devant.Y, HotPointS13Reseau::Base.Z)
+			: CS->GetLieu()->GetPose().Repere.TransformPosition(Nom == TEXT("HALLES_B042") ? FVector(152., -46., 0.) : FVector(-500., 0., 0.));
+		// Parcours de remise reproductible. La graine par défaut du Fournil déclenche
+		// une riposte immédiate. Seule cette partie de test fixe le tirage.
+		if (Nom == TEXT("HALLES_B042")) CS->SetGrainePourTest(17);
+		E.Placer(Bandit, Pied, Employe + FVector(0.f, 0.f, 40.f));
 		E.Arme(Bandit, TEXT("PISTOLET"));
 		E.Valeur = UHotPointSac::De(Bandit)->GetArgent();
 		E.Valeur2 = CS->GetNbRipostes();
 	},
-	[](FHotPointS13Essai& E)
+	[Nom](FHotPointS13Essai& E)
 	{
-		AHotPointCommerce* CS = E.CommerceS();
+		AHotPointCommerce* CS = E.CommerceS(Nom);
 		AHotPointPersonnage* Bandit = E.Acteur();
+		if (E.Compte < 0 || !CS || !CS->GetEmploye() || !Bandit || !UHotPointSac::De(Bandit))
+		{
+			E.Test->AddError(TEXT("Commerce, joueur, sac ou vendeur absent pendant le braquage"));
+			return true;
+		}
 		E.Viser(Bandit, CS->GetEmploye()->GetActorLocation() + FVector(0.f, 0.f, 40.f));
 		if (E.Compte == 0 && E.Depuis > 0.5)
 		{
@@ -918,7 +930,7 @@ static FHotPointS13Etape S13Braquage()
 		}
 		if (CS->GetNbRipostes() > E.Valeur2)
 		{
-			E.Verifier(true, TEXT("riposte au début du braquage (tirage) : rien n'est remis"));
+			E.Verifier(Nom == HotPointS13Reseau::Superette, TEXT("riposte au début du braquage (tirage) : rien n'est remis"));
 			HotPointS13Appeler(E.bDedie ? E.InviteC.Get() : Bandit, TEXT("ServeurFinInteraction"));
 			E.Arme(Bandit, TEXT("COUTEAU"));
 			return E.Maintenant - E.T0 > 3.0;
@@ -926,7 +938,7 @@ static FHotPointS13Etape S13Braquage()
 		if (E.Compte == 1 && E.Maintenant - E.T0 > 3.0)
 		{
 			E.Verifier(CS->GetBraqueur() == Bandit, TEXT("serveur : le braquage est en cours"));
-			const AHotPointCommerce* CC = E.CommerceC();
+			const AHotPointCommerce* CC = E.CommerceC(Nom);
 			E.Verifier(CC && CC->GetEmploye() && CC->GetEmploye()->GetEtat() == EHotPointEtatEmploye::Remplit, TEXT("invité : le caissier remplit le sac"));
 			// un tir qui ne touche personne : le temps restant divisé par deux (A6, intimidation)
 			E.Mesure = CS->GetFinBraquageS();
@@ -937,7 +949,7 @@ static FHotPointS13Etape S13Braquage()
 		if (E.Compte == 2 && !CS->GetBraqueur())
 		{
 			E.Verifier(UHotPointSac::De(Bandit)->GetArgent() > E.Valeur, TEXT("la caisse est remise dans le sac du braqueur"));
-			E.Verifier(E.CrimesActe(TEXT("BRAQUAGE_GERANT"), Bandit) <= (E.bDedie ? 1 : 0), TEXT("un seul BRAQUAGE_GERANT par bandit et par visite (menace et braquage compris)"));
+			E.Verifier(E.CrimesActe(TEXT("BRAQUAGE_GERANT"), Bandit) <= ((E.bDedie || Nom != HotPointS13Reseau::Superette) ? 1 : 0), TEXT("un seul BRAQUAGE_GERANT par bandit et par visite (menace et braquage compris)"));
 			E.Verifier(E.CrimesActe(TEXT("BRAQUAGE_GERANT_REUSSI"), Bandit) >= 1, TEXT("BRAQUAGE_GERANT_REUSSI (le butin compte)"));
 			E.Arme(Bandit, TEXT("COUTEAU"));
 			HotPointS13Appeler(E.bDedie ? E.InviteC.Get() : Bandit, TEXT("ServeurFinInteraction"));
@@ -945,6 +957,46 @@ static FHotPointS13Etape S13Braquage()
 		}
 		return false;
 	} };
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointDA7Reseau, "HotPoint.DA7.BraquageFournil",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointDA7Reseau::RunTest(const FString&)
+{
+	return HotPointS13Demarrer(this, false, [](FHotPointS13Essai&, TArray<FHotPointS13Etape>& Etapes)
+	{
+		const FName Nom(TEXT("HALLES_B042"));
+		Etapes.Add({ TEXT("Fournil des Halles, hôte et invité au comptoir"), [](FHotPointS13Essai& E)
+		{
+			if (auto* Heure = UHotPointHorloge::Get(E.S())) Heure->ForcerHeurePourTest(14.f);
+			for (auto* P : { E.Hote.Get(), E.InviteS.Get() })
+			{
+				E.Remettre(P);
+				E.Arme(P, TEXT("COUTEAU"));
+			}
+		}, [Nom](FHotPointS13Essai& E)
+		{
+			const auto* Lieu = E.LieuS(Nom);
+			if (Lieu && !E.Compte)
+			{
+				const FTransform Lot = Lieu->GetPose().Repere;
+				const FVector Caisse = Lot.TransformPosition(FVector(226., -93., 105.));
+				E.Placer(E.Hote.Get(), Lot.TransformPosition(FVector(152., -46., 0.)), Caisse);
+				E.Placer(E.InviteS.Get(), Lot.TransformPosition(FVector(226., 25., 0.)), Caisse);
+				E.Compte = 1;
+			}
+			const auto* S = E.CommerceS(Nom);
+			const auto* C = E.CommerceC(Nom);
+			const bool bPret = E.Depuis > 3. && S && C && S->EstOuvert() && C->EstOuvert()
+				&& S->GetEmploye() && C->GetEmploye() && E.Hote.IsValid() && E.InviteC.IsValid()
+				&& E.Hote->GetDistanceTo(S->GetEmploye()) < 400.f && E.InviteC->GetDistanceTo(C->GetEmploye()) < 500.f;
+			if (!bPret && E.Depuis < 25.) return false;
+			E.Verifier(bPret, TEXT("HALLES_B042 ouvert, deux joueurs près du vendeur répliqué"));
+			return true;
+		} });
+		Etapes.Add(S13Braquage(Nom));
+	}, TEXT("/Game/VilleNeuve/L_VilleNeuve"));
 }
 
 /** D3 à D6, D5 : l'invité force un distributeur (Maj + E 5 s) : alarme de la grappe vue chez lui, 55 à 160 $, vidé ; le 2e de la

@@ -38,9 +38,6 @@ J.SCRIPT = J.SCRIPT.replace('''        cmd(monde, 'HighResShot''',
                             '''        unreal.log_warning("FOURNIL camera %%s %%s" %% (nom, pc.player_camera_manager.get_camera_location()))
         cmd(monde, 'HighResShot''', 1)
 assert "FOURNIL camera" in J.SCRIPT
-# les yeux du joueur sont 68 cm au-dessus de lui et non 160 (mesuré le 29/12 : les vues sortaient à 90 cm du sol)
-assert "YEUX_CM = 160.0" in J.SCRIPT
-J.SCRIPT = J.SCRIPT.replace("YEUX_CM = 160.0", "YEUX_CM = 68.0")
 J.DOSSIER = os.path.join(J.RACINE, "Saved", "Claude", "DA5", "photos")
 sys.argv = [sys.argv[0], ",".join(n[:2] for n, _, _ in VUES)]
 sys.exit(J.main())

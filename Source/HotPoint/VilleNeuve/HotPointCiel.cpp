@@ -79,13 +79,13 @@ namespace HotPointLumiere
 	static TAutoConsoleVariable<float> Saturation(TEXT("HotPoint.Lumiere.Saturation"), 1.08f, TEXT("Saturation de l'image (1 = neutre)"));
 	static TAutoConsoleVariable<float> Contraste(TEXT("HotPoint.Lumiere.Contraste"), 1.03f, TEXT("Contraste (1 = neutre)"));
 	static TAutoConsoleVariable<float> OmbresViolet(TEXT("HotPoint.Lumiere.OmbresViolet"), 0.06f, TEXT("Ombres tirées vers le violet (0 = neutre)"));
-	static TAutoConsoleVariable<float> LumieresChaud(TEXT("HotPoint.Lumiere.LumieresChaud"), 0.03f, TEXT("Lumières tirées vers l'or (0 = neutre)"));
+	static TAutoConsoleVariable<float> LumieresChaud(TEXT("HotPoint.Lumiere.LumieresChaud"), 0.046f, TEXT("Lumières tirées vers l'or (0 = neutre)"));
 	static TAutoConsoleVariable<float> Bloom(TEXT("HotPoint.Lumiere.Bloom"), 0.8f, TEXT("Flou lumineux (bloom)"));
 	static TAutoConsoleVariable<int32> Volume(TEXT("HotPoint.Lumiere.Volume"), 1, TEXT("Lumière rebondie tenue à jour après un saut (0 : non, des ruelles restent noires)"));
 	static TAutoConsoleVariable<float> Rebond(TEXT("HotPoint.Lumiere.Rebond"), 1.25f, TEXT("Lumière rebondie (Lumen, 1 = neutre)"));
-	static TAutoConsoleVariable<float> TempBas(TEXT("HotPoint.Lumiere.TempBas"), 4300.f, TEXT("Température du soleil à 5° (K)"));
+	static TAutoConsoleVariable<float> TempBas(TEXT("HotPoint.Lumiere.TempBas"), 4000.f, TEXT("Température du soleil à 5° (K)"));
 	static TAutoConsoleVariable<float> TempHaut(TEXT("HotPoint.Lumiere.TempHaut"), 6200.f, TEXT("Température du soleil à 50° et plus (K)"));
-	static TAutoConsoleVariable<float> CielViolet(TEXT("HotPoint.Lumiere.CielViolet"), 0.12f, TEXT("Lumière du ciel (ombres) tirée vers le violet, 0 à 0,5"));
+	static TAutoConsoleVariable<float> CielViolet(TEXT("HotPoint.Lumiere.CielViolet"), 0.105f, TEXT("Lumière du ciel (ombres) tirée vers le violet, 0 à 0,5"));
 	static TAutoConsoleVariable<float> CielForce(TEXT("HotPoint.Lumiere.CielForce"), 1.35f, TEXT("Force de la lumière du ciel le jour (avant : 1,25)"));
 	static TAutoConsoleVariable<float> Exposition(TEXT("HotPoint.Lumiere.Exposition"), 0.f, TEXT("Éclaircit (+) ou assombrit (-) toute l'image le jour, en diaphragmes (T10)"));
 	static TAutoConsoleVariable<float> SoleilForce(TEXT("HotPoint.Lumiere.SoleilForce"), 1.f, TEXT("Force du soleil (1 = celle de la carte ; T10)"));
@@ -101,7 +101,7 @@ namespace HotPointLumiere
 	// 26/12 (créateur : « trop coloré, pas assez naturel ») : l'air entre l'œil et le lointain, les nuages sans liseré peint, clairs la nuit
 	static TAutoConsoleVariable<float> Air(TEXT("HotPoint.Lumiere.Air"), 1.f, TEXT("Brume de distance (1 = celle d'avant ; plus : le lointain pâlit)"));
 	static TAutoConsoleVariable<float> NuagesNaturel(TEXT("HotPoint.Lumiere.NuagesNaturel"), 1.f, TEXT("Nuages : 0 = peints (rose, liseré), 1 = naturels"));
-	static TAutoConsoleVariable<float> NuagesNuit(TEXT("HotPoint.Lumiere.NuagesNuit"), 1.f, TEXT("Clarté des nuages la nuit (lune et lumières de la ville)"));
+	static TAutoConsoleVariable<float> NuagesNuit(TEXT("HotPoint.Lumiere.NuagesNuit"), 1.28f, TEXT("Clarté des nuages la nuit (lune et lumières de la ville)"));
 	static TAutoConsoleVariable<float> CielVif(TEXT("HotPoint.Lumiere.CielVif"), 1.f, TEXT("Couleur du ciel peint (1 = vive, 0 = grise)"));
 	static TAutoConsoleVariable<int32> NuagesMin(TEXT("HotPoint.Lumiere.NuagesMin"), 2, TEXT("Cran de nuages minimum de Good SKY"));
 	// TG3 (26/12) : le ciel que l'on voit éclaire la ville et se reflète (image HDR capturée en direct) ; dosages de l'image finale
@@ -790,6 +790,8 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 	const float Clair = 1.f - FMath::Clamp(M.Gris, 0.f, 1.f);
 	const float SoleilBas = Jour * Clair * (1.f - FMath::SmoothStep(7.f, 35.f, Elevation));
 	const float Relief = bRelief ? Jour : 0.f;
+	static const auto* Diffus = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
+	const bool bSansLumen = CVarLumiere.GetValueOnGameThread() == 1 && Diffus && !Diffus->GetInt();
 	if (Soleil)
 	{
 		if (UDirectionalLightComponent* L = Soleil->FindComponentByClass<UDirectionalLightComponent>())
@@ -819,7 +821,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 				// lumière dorée : TempBas près de l'horizon, TempHaut haut dans le ciel (HotPoint.Lumiere.*)
 				L->SetLightColor(FLinearColor::White);
 				L->SetTemperature(bDoree ? FMath::Lerp(HotPointLumiere::TempBas.GetValueOnGameThread(), HotPointLumiere::TempHaut.GetValueOnGameThread(),
-						FMath::Clamp((Elevation - 5.f) / 45.f, 0.f, 1.f))
+						FMath::SmoothStep(8.f, 54.f, Elevation))
 					: FMath::Lerp(5200.f, 6500.f, FMath::Clamp(Elevation / 35.f, 0.f, 1.f)));   // l'atmosphère rougit déjà
 			}
 			else
@@ -850,14 +852,18 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 			}
 			const float NuitImage = bImage ? FMath::Clamp(HotPointLumiere::CielImageNuit.GetValueOnGameThread(), 0.f, 30.f) : 1.f;
 			const float Couvert = bImage ? 1.f + 0.4f * FMath::Clamp(M.Gris, 0.f, 1.f) : 1.f;     // sans soleil, les nuages éclairent seuls
-			S->SetIntensity(FMath::Lerp(CielNuit * NuitImage * (bDoree ? FMath::Clamp(HotPointLumiere::NuitClarte.GetValueOnGameThread(), 0.f, 4.f) : 1.f), bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * Couvert * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
+			// Sans les occultations de Lumen, le ciel éclaire aussi les pièces fermées
+			// et les rues à l'ombre. Réduire uniquement cet apport, jamais les feux.
+			const float PartCiel = bSansLumen ? FMath::Lerp(.21f - .09f * M.Gris, .58f, Jour) : 1.f;
+			S->SetIntensity(PartCiel * FMath::Lerp(CielNuit * NuitImage * (bDoree ? FMath::Clamp(HotPointLumiere::NuitClarte.GetValueOnGameThread(), 0.f, 4.f) : 1.f), bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * Couvert * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
 			// ombres colorées (8 images) : la lumière du ciel, seule à éclairer les ombres, tire vers le violet
 			// (couleur en FColor, 0 à 1 : LightComponentBase.h l.44 ; l'intensité plus forte compense le bleu-violet sous 1)
 			const float V = FMath::Clamp(HotPointLumiere::CielViolet.GetValueOnGameThread(), 0.f, 0.5f);
 			const FLinearColor Base = bDoree ? FLinearColor(1.f - V, 1.f - 1.4f * V, 1.f) : FLinearColor::White;
 			// Le ciel débouche les façades à contre-jour sans blanchir le soleil.
 			const FLinearColor Teinte = FMath::Lerp(Base, FLinearColor(1.f - V * 0.65f, 1.f - V * 0.35f, 1.f), Relief);
-			const FLinearColor TeinteNuit = FMath::Lerp(Teinte, FLinearColor(0.70f, 0.48f, 1.f), bDoree ? (1.f - Jour) * FMath::Clamp(HotPointLumiere::NuitViolet.GetValueOnGameThread(), 0.f, 1.f) : 0.f);
+			const FLinearColor Ombre = bSansLumen ? FMath::Lerp(Teinte, FLinearColor(1.f,.87f,.71f), Jour * .7f) : Teinte;
+			const FLinearColor TeinteNuit = FMath::Lerp(Ombre, FLinearColor(0.70f, 0.48f, 1.f), bDoree ? (1.f - Jour) * FMath::Clamp(HotPointLumiere::NuitViolet.GetValueOnGameThread(), 0.f, 1.f) : 0.f);
 			if (!S->GetLightColor().Equals(TeinteNuit, 0.02f))
 			{
 				S->SetLightColor(TeinteNuit);
@@ -917,6 +923,11 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		// TG4 : volume commun aux vues de la ville.
 		const bool bFilm = CVarLumiere.GetValueOnGameThread() == 1;
 		HotPointImage::Appliquer(Image, Initial, bFilm, Jour, M.Gris, M.Humidite);
+		// Réchauffer la pierre au soleil rasant, sans colorer le noir ni les nuits.
+		const double Dore = HotPointLumiere::LumieresChaud.GetValueOnGameThread()
+			+ .095 * Jour * Clair * (1.f - FMath::SmoothStep(8.f, 43.f, Elevation));
+		Image.bOverride_ColorGainHighlights = bFilm || Initial.bOverride_ColorGainHighlights;
+		Image.ColorGainHighlights = bFilm ? FVector4(1.0 + Dore, 1.0, 1.0 - 1.5 * Dore, 1.0) : Initial.ColorGainHighlights;
 		Image.bOverride_FilmSlope = bFilm || Initial.bOverride_FilmSlope;
 		Image.FilmSlope = bFilm ? HotPointLumiere::FilmPente.GetValueOnGameThread() : Initial.FilmSlope;
 		Image.bOverride_FilmToe = bFilm || Initial.bOverride_FilmToe;
@@ -927,7 +938,9 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		Image.MotionBlurAmount = bFilm ? FMath::Clamp(HotPointLumiere::Flou.GetValueOnGameThread(), 0.f, 1.f) : Initial.MotionBlurAmount;
 		// la nuit et le ciel couvert assombrissent l'image (sinon l'œil de la caméra s'habitue et tout reste clair)
 		Etalonnage->Settings.bOverride_AutoExposureBias = true;
-		Etalonnage->Settings.AutoExposureBias = BiaisDeBase + FMath::Lerp(ExpositionNuit, 0.f, Jour) + M.Exposition + (bRelief ? 0.55f * M.Gris * (1.f - Jour) : 0.f) + Flash * 2.f
+		// Compensation du supplément de lumière ambiante mesuré sur les vues DA7.
+		const float Compensation = bSansLumen ? FMath::Lerp(.66f, .32f, Jour) : 0.f;
+		Etalonnage->Settings.AutoExposureBias = BiaisDeBase - Compensation + FMath::Lerp(ExpositionNuit, 0.f, Jour) + M.Exposition + (bRelief ? 0.55f * M.Gris * (1.f - Jour) : 0.f) + Flash * 2.f
 			+ (CVarLumiere.GetValueOnGameThread() == 1 ? Jour * FMath::Clamp(HotPointLumiere::Exposition.GetValueOnGameThread(), -2.f, 2.f) : 0.f);
 	}
 	if (GoodSky)
@@ -1481,7 +1494,8 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	// la nuit, un vrai nuage est plus clair que le ciel : la lune et la ville l'éclairent
 	const FLinearColor NuitClaire = FLinearColor(0.036f, 0.043f, 0.068f) * HotPointLumiere::NuagesNuit.GetValueOnGameThread();
 	C = FMath::Lerp(FMath::Lerp(Nuit, NuitClaire, Naturel), C * HotPointLumiere::NuagesEclat.GetValueOnGameThread(), Jour);
-	C = FMath::Lerp(C, Pluie * FMath::Max(Jour, 0.05f), FMath::Clamp(M.Gris, 0.f, 1.f));
+	// DA7 : garder la lumière froide de la ville sous le plafond nuageux de nuit.
+	C = FMath::Lerp(C, FMath::Lerp(NuitClaire, Pluie, Jour), FMath::Clamp(M.Gris, 0.f, 1.f));
 	Couleur(TEXT("Teinte"), C);
 	Nombre(TEXT("Presence"), Presence * (1.f - 0.6f * M.Gris) * (1.f - 0.12f * Jour * (1.f - FMath::SmoothStep(5.f, 45.f, Elevation))));
 	// le ciel peint à toute heure (un seul style de ciel) : bleu le jour, orange et violet au ras de l'horizon, bleu profond la nuit, gris
@@ -1491,7 +1505,7 @@ void AHotPointCiel::PiloterNuagesPeints(const FHotPointMeteo& M, float Elevation
 	const FTeintes Ras = { FLinearColor(1.42f, 0.65f, 0.54f), FLinearColor(0.24f, 0.12f, 0.57f) };
 	const FTeintes Noir = { FLinearColor(0.0125f, 0.0185f, 0.041f), FLinearColor(0.0021f, 0.0028f, 0.0112f) };   // indigo (cible_6, TG1 B)
 	const FTeintes Couvert = { FLinearColor(0.40f, 0.44f, 0.50f), FLinearColor(0.20f, 0.23f, 0.29f) };
-	const float Haut = FMath::SmoothStep(2.f, 30.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
+	const float Haut = FMath::SmoothStep(4.f, 42.f, Elevation), E = HotPointLumiere::CielBleuEclat.GetValueOnGameThread();
 	const float Gris = FMath::Clamp(M.Gris, 0.f, 1.f);
 	if (CielEclairage)
 	{

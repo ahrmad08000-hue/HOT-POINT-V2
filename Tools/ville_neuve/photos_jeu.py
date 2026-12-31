@@ -30,7 +30,7 @@ HEURE = float(os.environ.get("TM3_HEURE", "14.0"))   # 14/11 (chef) : preuves de
 PAR_DEFAUT = "02,40,42,47,48,49,53,62,28,29,30,31,32,45,46,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87"
 SCRIPT = """import unreal
 VUES = %(vues)r
-YEUX_CM = 160.0
+YEUX_CM = 68.0
 DOSSIER = r"%(dossier)s"
 etat = {"i": 0, "pas": "attendre", "attente": %(depart)s, "erreurs": 0}
 def cmd(monde, c):
@@ -55,8 +55,7 @@ def tic(dt):
         if etat["erreurs"] > 5:
             fin(monde)
 def pas(monde):
-    # Python ne fait pas apparaître d'acteur en jeu (BeginDeferredActorSpawnFromClass n'est pas exposé) : le joueur lui-même, caché
-    # et en vol, est posé sur la vue (caméra à la première personne : ses yeux), le regard par la rotation du contrôleur
+    # Le pion suit le chargement du quartier. Une caméra dédiée tient la position de la photo.
     pc = unreal.GameplayStatics.get_player_controller(monde, 0)
     pion = pc.get_controlled_pawn() if pc else None
     if etat["pas"] == "attendre":
@@ -77,11 +76,23 @@ def pas(monde):
     if etat["pas"] == "poser":
         pion.set_actor_location(unreal.Vector(x * 100, y * 100, z * 100 - YEUX_CM), False, True)
         pc.set_control_rotation(unreal.Rotator(roll=0, pitch=tangage, yaw=lacet))
+        if "camera" not in etat:
+            avant = unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.CameraActor)
+            cmd(monde, "summon /Script/Engine.CameraActor")
+            etat["camera"] = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.CameraActor) if a not in avant)
+            etat["camera"].get_component_by_class(unreal.CameraComponent).set_constraint_aspect_ratio(False)
+        camera = etat["camera"]
+        camera.set_actor_location(unreal.Vector(x*100, y*100, z*100), False, True)
+        camera.set_actor_rotation(unreal.Rotator(roll=0, pitch=tangage, yaw=lacet), True)
+        pc.set_view_target_with_blend(camera)
         for c in cmds:
             cmd(monde, c)
         meme = etat["i"] > 0 and VUES[etat["i"] - 1][1:6] == VUES[etat["i"]][1:6]     # autre version de la même vue : déjà chargée
         etat["pas"], etat["attente"] = "photo", 3.0 if meme else %(pose)s
     elif etat["pas"] == "photo":
+        delta = unreal.Vector(x*100, y*100, z*100) - pc.player_camera_manager.get_camera_location()
+        if delta.length() > 1.0:
+            raise RuntimeError("position caméra impossible " + nom + str(delta))
         cmd(monde, 'HighResShot 1920x1080 filename="%%s/%%s.png"' %% (DOSSIER, nom))
         etat["i"] += 1
         etat["pas"], etat["attente"] = "poser", 3.0
@@ -196,6 +207,7 @@ def main():
     journal = os.path.join(temp, "jeu.log")
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointJeuGameMode", "-game", "-windowed", "-RenderOffScreen",   # 13/11 soir (chef) : le créateur travaille sur ce PC : aucune fenêtre ne lui prend clavier et souris
+             "-ProfilPersonnage=essai_visuel", "-GameUserSettingsINI=" + os.path.join(temp, "Photo.ini"),
              "-ResX=1920", "-ResY=1080", "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0",
              "-dpcvars=r.Shadow.Virtual.Enable=" + os.environ.get("TM3_OMBRES", "0") + ",Editor.AsyncStaticMeshCompilation=0",
              f"-ExecCmds=HotPoint.Personnage.Ecran 0, t.MaxFPS {os.environ.get('TM3_FPS_MAX', '40')}, py {script}", f"-abslog={journal}"]
