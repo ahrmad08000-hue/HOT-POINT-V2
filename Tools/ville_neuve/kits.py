@@ -29,6 +29,7 @@ TABLE = os.path.join(RACINE, "Data", "VilleNeuve", "Kits.csv")
 KITS_DE_LIEU = {"MAISON": "MAISON", "VILLA": "MAISON", "ARMURERIE": "ARMURERIE", "ENTREPOT": "ENTREPOT", "BANQUE": "BANQUE"}
 ARMURERIE_BP = "/Game/Gun_Shop/Blueprints/BP_Building"
 ARMURERIE_COQUE_S19 = True          # 13/11 soir (S13, verdict du créateur) : coque de S19 posée par facades_kit, plus de Blueprint
+ENTREPOT_COQUE_DA6 = True           # 31/12 (DA6) : le hangar du pack est remplacé par poser_entrepot.py ; ici, le grillage seul
 BANQUE_COQUE_S19 = True             # 13/11, 20 h (banque presque noire sur la photo du chef) : coque de banque de S19 au lieu de
                                     # ModularBank ; accord de S13 (20 h 05 : son intérieur s'y recale, sol à 0,16 m)
 ARMURERIE_DECALAGE_CM = -45.0       # le bâtiment va de -1 150 à +1 240 cm sur son x (auvent compris) : centré sur le lot
@@ -141,7 +142,7 @@ def cloture(longueur_m, largeur_m, module, ouverture_m=3.0, marge_m=0.15, cotes=
 def elements(type_lieu, longueur_m, largeur_m, table=None):
     kit = KITS_DE_LIEU.get(type_lieu)
     if kit == "ENTREPOT":
-        sortie = entrepot(longueur_m, largeur_m)
+        sortie = [] if ENTREPOT_COQUE_DA6 else entrepot(longueur_m, largeur_m)
     elif kit == "ARMURERIE":
         if ARMURERIE_COQUE_S19:
             return []                                       # la coque de S19 (facades_kit.coques_monde, étape « facades »)

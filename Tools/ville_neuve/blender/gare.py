@@ -147,7 +147,7 @@ def materiau(nom):
     if lumiere:
         b.inputs["Emission Color"].default_value = (*C.lineaire(couleur), 1.0)
         b.inputs["Emission Strength"].default_value = lumiere
-    if nom == "VN_Gare_Verre":
+    if nom.endswith("_Verre"):
         b.inputs["Alpha"].default_value = 0.28
         m.surface_render_method = "BLENDED"
     return m
@@ -818,4 +818,5 @@ def main():
         C.note("fbx écrits")
 
 
-main()
+if __name__ == "__main__":      # entrepot.py reprend l'atelier et les éléments d'architecture de la gare
+    main()

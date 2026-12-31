@@ -48,3 +48,28 @@ Skills utilisés : `ue-assets` (§ Import : pivot et unités vérifiés sur les 
 
 **Aucune règle de jeu changée** : même emprise, pas d'intérieur praticable, distributeurs et point de réapparition au même endroit. Seul ajout visible hors bâtiment : parvis de pierre, un palmier et sa fosse ôtés devant l'entrée.
 
+
+## Entrepôt du port (31/12)
+
+Demande du créateur : « fait l'entrepot » (le hangar gris du pack, noté 4/20).
+
+Skills utilisés : `ue-assets` (unités vérifiées sur les bornes ; collision = coque sans Nanite donnée en « collision complexe », défaut trouvé à la gare).
+
+**Trois propositions** (jugées d'après la charte DA3, sans maquettes comparées) : A halle de brique à double voûte de zinc, **17/20, retenue** ; B toit en dents de scie, 15/20 (joli, moins lisible de la rue) ; C hangar de tôle à deux pentes, 11/20 (trop proche de la boîte d'avant).
+
+**Construit et posé** : `Tools/ville_neuve/blender/entrepot.py` puis `Tools/ville_neuve/poser_entrepot.py` (relançable). `VN_Entrepot` (100 826 triangles, Nanite), `VN_Entrepot_Verre`, coque de collision (28 916 triangles), 4 lampes sans ombre. Hangar du pack ôté (murs, toit, porte, fenêtres) ; grillage de la cour gardé, un module de 4 m ôté derrière le rideau levé. `kits.py` : `ENTREPOT_COQUE_DA6` empêche une reconstruction de remettre l'ancien hangar ; après une reconstruction complète de la ville, relancer le script de pose puis recalculer les chemins.
+
+**Règles de jeu** (abus, vécu du perdant, identité) :
+- Quatre accès (grand portail, porte de façade, porte de côté, quai arrière) : impossible de tenir une seule porte ; celui qui est coincé a une autre sortie ; c'est le lieu d'un « grand coup » au port.
+- Fenêtres à barreaux : on voit et on tire au travers, on ne passe pas ; le tireur posté derrière est touchable par le même trou.
+- Mezzanine à 3,3 m avec deux escaliers : on ne la tient pas d'un seul point ; caisses à hauteur d'homme près de chaque entrée pour ne pas tomber sur le pas de la porte.
+- Passage dans le grillage : on fuit par l'arrière sans repasser par la rue (et ce sera la halte du train si [DA8](DA8-train.md) est approuvé).
+
+**Vérifié (31/12)**, journaux dans `Saved/Claude/DA6/` :
+- Personnage poussé contre les quatre faces : on n'entre que par les portes (façade u [-2,8 ; -2,0] et [5,7 ; 7,2], arrière [-11,6 ; -10,8] et [3,2 ; 5,5], côté [0,6 ; 1,3]) ; rien côté fenêtres. Trajets portail → quai → hors du grillage et porte de façade → porte arrière libres. Escaliers : marches de 22 cm, tête jamais coincée.
+- Chemins de la police recalculés et enregistrés : mezzanine désormais atteinte (26 m), quai → derrière le grillage 7 m ; depuis les départs, 1 605 m en deux étapes (un seul calcul s'arrête à sa limite de longueur). Couverture de la ville inchangée.
+- 85 essais de la ville verts, 0 échec (`tests_entrepot/`). Images avant / après : `entrepot_avant_apres.jpg` et `TM3/photos_jeu/E0` à `E5`.
+
+**Note après (mon jugement) : 15/20** (avant 4/20). Ce qui empêche mieux : caisses et cartons unis, sol trop propre, peu de marchandises différentes, portes fixes.
+
+**Non vérifié** : pas joué à la main ; essai réseau non refait (aucun code ni règle touché, seulement le décor) ; vitesse d'image non mesurée.
