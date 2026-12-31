@@ -129,13 +129,15 @@ void AHotPointArticle::MontrerStock()
 	// deux rangées, au pas de la taille de l'article (échelle d'origine : les packs sont à l'échelle réelle) ; chaque article est posé
 	// sur la surface qui est dessous (présentoir, comptoir, frigo : rayon tracé sur la géométrie exacte), sinon il n'est pas montré
 	const FBox BoiteArticle = Maillage->GetBoundingBox();
-	const float Pas = FMath::Clamp(FMath::Max(BoiteArticle.GetSize().X, BoiteArticle.GetSize().Y) + 2.f, 6.f, 40.f);
+	// un pas par côté : un article long (le sandwich) tient en trois rangs serrés au lieu de déborder du comptoir
+	const float PasX = FMath::Clamp(BoiteArticle.GetSize().X + 2.f, 6.f, 40.f);
+	const float PasY = FMath::Clamp(BoiteArticle.GetSize().Y + 2.f, 6.f, 40.f);
 	const int32 Montres = FMath::Min(Stock, 6);
 	int32 Poses = 0;
 	UWorld* Monde = GetWorld();
 	for (int32 I = 0; I < Montres && Monde; ++I)
 	{
-		const FVector Local((I / 3) * Pas - Pas * 0.5f, (I % 3) * Pas - Pas, 0.f);
+		const FVector Local((I / 3) * PasX - PasX * 0.5f, (I % 3) * PasY - PasY, 0.f);
 		const FVector Haut = GetActorTransform().TransformPosition(Local + FVector(0.f, 0.f, 4.f));
 		FCollisionQueryParams Requete(SCENE_QUERY_STAT(HotPointArticle), true, this);
 		FHitResult Touche;

@@ -26,14 +26,15 @@ exec(compile(open(ICI + "/construire.py", encoding="utf-8").read().split("\ntry:
 
 FBX = os.path.join(P.RACINE, "Saved", "Claude", "DA5", "fbx")
 DA2 = os.path.join(P.RACINE, "Saved", "Claude", "DA2", "fbx")
-# (x, d, z au-dessus du sol, candelas, rayon en cm, couleur, ombre) : une principale chaude avec ombre au-dessus de la
-# table, des accents (entrée, four), l'arrière-boutique et le passage ; les coins restent plus sombres
-CHAUD = (255, 208, 160)
-LAMPES = ((1.4, 5.2, 2.74, 55, 750, CHAUD, True), (-2.0, 3.2, 2.74, 18, 550, CHAUD, False),
-          (-3.5, 8.0, 1.42, 6, 280, (255, 138, 62), False), (7.5, 11.7, 3.2, 14, 450, CHAUD, False),
-          (11.7, 6.5, 3.4, 30, 700, (255, 232, 202), False))
-# les deux spots du comptoir, sous leurs suspensions, penchés vers les étagères : (x, d, z, candelas)
-SPOTS = ((7.3, 3.9, 2.74, 90), (7.3, 6.9, 2.74, 90))
+# (x, d, z au-dessus du sol, candelas, rayon en cm, couleur, ombre). Image A : une lumière chaude et basse, la suspension du
+# milieu (avec ombre), le comptoir, la lueur du four ; puis la réserve et l'atelier. HotPointFournil.cpp reprend les mêmes
+# places et les mêmes forces.
+CHAUD = (255, 208, 168)
+LAMPES = ((*F.salle(0.1, 5.4), 2.74, 12, 800, CHAUD, True), (*F.salle(-2.4, 2.8), 2.74, 5, 550, CHAUD, False),
+          (*F.salle(1.75, 6.85), 1.30, 5, 320, (255, 128, 52), False), (*F.salle(-1.6, 11.0), 3.2, 6, 450, CHAUD, False),
+          (6.4, 3.6, 3.2, 10, 650, CHAUD, False))
+# les deux spots sur les étagères du mur de droite, derrière le vendeur : (x, d, z, candelas)
+SPOTS = ((*F.salle(-2.9, 3.3), 2.9, 18), (*F.salle(-2.5, 6.3), 2.9, 18))
 E = u.EditorAssetLibrary
 ACTEURS = u.get_editor_subsystem(u.EditorActorSubsystem)
 a_ecrire = []                                  # les paquets à verrouiller puis enregistrer
@@ -145,7 +146,8 @@ def main():
         lumiere(par_nom, f"VN_Fournil_Lampe_{i + 1}", u.PointLight, (x, d, z), intensite, rayon, couleur, ombre)
     for i, (x, d, z, intensite) in enumerate(SPOTS):
         a = lumiere(par_nom, f"VN_Fournil_Spot_{i + 1}", u.SpotLight, (x, d, z), intensite, 600, CHAUD, False)
-        a.set_actor_rotation(u.Rotator(roll=0, pitch=-68, yaw=math.degrees(math.atan2(F.U[1], F.U[0]))), False)
+        vers_droite = math.degrees(math.atan2(F.U[1], F.U[0])) + F.ANGLE_SALLE + 180   # vers le mur de droite de la salle
+        a.set_actor_rotation(u.Rotator(roll=0, pitch=-55, yaw=vers_droite), False)
         lampe = a.get_component_by_class(u.SpotLightComponent)
         lampe.set_editor_property("inner_cone_angle", 32.0)
         lampe.set_editor_property("outer_cone_angle", 58.0)

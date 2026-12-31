@@ -8,6 +8,20 @@
 
 **La référence à respecter** (image A, choisie par lui) : `Saved/Claude/DA5/concepts/A_dehors.png` et `A_dedans.png`. **L'état actuel** : `Saved/Claude/DA5/photos/*.png` (refaites par `python -I Tools/ville_neuve/photos_fournil.py`).
 
+### 31/12, soir : salle retournée et resserrée (« adapte-le intelligemment ») — à juger par le créateur
+
+Skills utilisés : ue-assets (mêmes paquets réimportés, collision vérifiée à la capsule) ; ue-lighting (peu de lampes mobiles, une seule avec ombre, portée d'affichage bornée).
+
+**Décisions** (les miennes, d'après les deux images) : on entre par la porte d'angle et on voit le four au fond à gauche ; comptoir courbe à droite ; salle visible d'environ 7 à 9 m sur 9,5 m (repère de salle dans `fournil.py`, `salle(g, s)`). Le surplus passe derrière des murs : **atelier** (porte de la petite rue) et **réserve** (porte de la cour, porte de gauche, coffre), reliés entre eux ; la boutique garde sa surface totale et ses sorties. Les sandwichs restent en vente (soin du jeu) : étalage resserré dans le sens du comptoir (`HotPointCommerceObjets.cpp`, un pas par côté).
+
+**Planches** : `Saved/Claude/DA5/cote_a_cote/salle_v5/`. **Sauvegarde d'avant** : `HorsProjet/avant_DA5_3112/`.
+
+**Vérifié** : `controler_fournil` vert (10 trajets, 6 murs, vendeur visible des clients) ; `HotPoint.DA7` (braquage à deux sur le Fournil compris), `TM3.Vitres.Reseau`, `T03.Tables`, `T12.Tables` verts. **Pas vérifié** : en jouant à la main, de nuit, images par seconde.
+
+**Restent visibles dedans** : vendeur d'une tenue sans rapport (image : boulangère et client) ; vitrine et murs moins garnis que l'image ; plafond à caissons moins serré ; sol en damier plus régulier ; sachets de sandwichs un peu plats. **Dehors : rien changé** (immeuble, étals, porte, rue) : c'est la suite.
+
+**À enregistrer avec DA7** (fichiers de Codex, non suivis ou modifiés par lui, où j'ai adapté ses places) : `HotPointFournil.cpp/.h` (habillage, lampes, pénombre de la salle), `HotPointS13ReseauTest.cpp` (places du braquage d'essai). `comparer_fournil.py` s'appuie sur la caméra ajoutée par DA7 à `photos_jeu.py`.
+
 ### 31/12 : planches au même angle (remplacent le tableau du 30/12 ci-dessous, en partie périmé)
 
 Skills utilisés : aucun (photos et comparaison seulement). `python -I Tools/ville_neuve/comparer_fournil.py <lot>` (s'appuie sur la caméra à part ajoutée par DA7 à `photos_jeu.py`). Résultat : `Saved/Claude/DA5/cote_a_cote/etat_3112/` (`planche_dehors_1.jpg`, `planche_dedans_1.jpg`, et une 2e vue de chaque). Aucun paquet Unreal écrit.

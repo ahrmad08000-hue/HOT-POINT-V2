@@ -33,137 +33,158 @@ MODELES = {"Miche": False, "Batard": False, "Croissant": False, "PainChocolat": 
 
 
 def rangement():
-    """La liste des poses : (copie, x, d, z, lacet, échelle (ex, ey, ez), tangage). (x, d) est le milieu de l'objet, z son dessous."""
+    """La liste des poses : (copie, x, d, z, lacet, échelle (ex, ey, ez), tangage). (x, d) est le milieu de l'objet, z son dessous.
+    La plupart sont dites dans le repère de la salle (g, s) : `salle` les tourne ; `rue` les dit en (x, d)."""
     alea = random.Random(29)
     poses = []
 
-    def poser(nom, x, d, z, lacet=0.0, e=1.0, tangage=0.0):
+    def rue(nom, x, d, z, lacet=0.0, e=1.0, tangage=0.0):
         poses.append((nom, x, d, z, lacet, e if isinstance(e, tuple) else (e, e, e), tangage))
 
-    def pile(x, d, z, lacet):
-        """Cinq baguettes couchées : trois dessous, deux dessus."""
-        a = math.radians(lacet)
-        for ecart, haut in ((-0.11, 0), (0.0, 0), (0.11, 0), (-0.055, 0.055), (0.055, 0.055)):
-            poser("Baguette", x - math.sin(a) * ecart + alea.uniform(-0.02, 0.02), d + math.cos(a) * ecart, z + haut,
-                  lacet + alea.uniform(-3, 3))
+    def poser(nom, g, s, z, lacet=0.0, e=1.0, tangage=0.0):
+        x, d = F.salle(g, s)
+        rue(nom, x, d, z, lacet + F.ANGLE_SALLE, e, tangage)
 
-    def corbeille(x, d, z, n):
+    def corbeille(g, s, z, n, ou=poser):
         """Une corbeille et ses baguettes debout, un peu en éventail."""
-        poser("Corbeille", x, d, z, alea.uniform(0, 360), (1.0, 1.0, 1.7))
+        ou("Corbeille", g, s, z, alea.uniform(0, 360), (1.0, 1.0, 1.7))
         for k in range(n):
             a = 2 * math.pi * k / n
             r = 0.09 if k else 0.0
-            poser("Baguette", x + r * math.cos(a), d + r * math.sin(a), z + 0.07, math.degrees(a), 1.0, alea.uniform(74, 86))
+            ou("Baguette", g + r * math.cos(a), s + r * math.sin(a), z + 0.07, math.degrees(a), 1.0, alea.uniform(74, 86))
 
-    def panier(x, d, z, quoi):
+    def panier(g, s, z, quoi, ou=poser, e=1.0):
         """Une corbeille garnie de miches ou de croissants."""
-        poser("Corbeille", x, d, z, alea.uniform(0, 360))
+        ou("Corbeille", g, s, z, alea.uniform(0, 360), e)
         if quoi == "Miche":
             for k in range(3):
                 a = 2 * math.pi * k / 3 + 0.4
-                poser("Miche", x + 0.068 * math.cos(a), d + 0.068 * math.sin(a), z + 0.015, alea.uniform(0, 360), 0.68)
-            poser("Miche", x, d, z + 0.085, alea.uniform(0, 360), 0.68)
+                ou("Miche", g + 0.068 * e * math.cos(a), s + 0.068 * e * math.sin(a), z + 0.015, alea.uniform(0, 360), 0.68 * e)
+            ou("Miche", g, s, z + 0.085 * e, alea.uniform(0, 360), 0.68 * e)
         else:
             for n, r, h in ((6, 0.085, 0.015), (3, 0.045, 0.06), (1, 0.0, 0.10)):
                 for k in range(n):
                     a = 2 * math.pi * k / n + h * 20
-                    poser(quoi, x + r * math.cos(a), d + r * math.sin(a), z + h, math.degrees(a) + 90, 0.85)
+                    ou(quoi, g + r * e * math.cos(a), s + r * e * math.sin(a), z + h * e, math.degrees(a) + 90, 0.85 * e)
 
-    def plateau(x, d, z, quoi):
+    def plateau(g, s, z, quoi, lacet=0.0):
         """Un plateau bordé de laiton et ses viennoiseries en rangs."""
-        poser("Plateau", x, d, z, 0)
+        poser("Plateau", g, s, z, lacet, 0.86)
         if quoi == "Tarte":
-            poser(quoi, x, d, z + 0.012, alea.uniform(0, 360))
+            poser(quoi, g, s, z + 0.012, alea.uniform(0, 360), 0.95)
             return
-        colonnes = (-0.10, 0.10) if quoi == "Chausson" else (-0.14, 0.0, 0.14)
-        for dx in colonnes:
-            for dd in (-0.066, 0.066):
-                poser(quoi, x + dx, d + dd, z + 0.012, alea.uniform(-12, 12), 0.88)
+        c, sn = math.cos(math.radians(lacet)), math.sin(math.radians(lacet))
+        colonnes = (-0.085, 0.085) if quoi == "Chausson" else (-0.12, 0.0, 0.12)
+        for du in colonnes:
+            for dv in (-0.056, 0.056):
+                poser(quoi, g + du * c - dv * sn, s + du * sn + dv * c, z + 0.012, lacet + alea.uniform(-12, 12), 0.80)
 
-    def rang(noms, x0, x1, d, z, pas, lacet=90.0, e=1.0):
-        n = int((x1 - x0) / pas + 1e-6) + 1
-        for k in range(n):
-            poser(noms[(k // 3) % len(noms)], x0 + k * pas, d + alea.uniform(-0.02, 0.02), z, lacet + alea.uniform(-8, 8), e)
+    # ---- le comptoir : des plateaux sur le marbre côté salle, un étage de tartes et de brioches, la place de la caisse (posée
+    # par le jeu) laissée libre, puis les corbeilles, la cafetière et ses tasses
+    def axe(s, ecart=0.0):
+        """(g, s) sur le comptoir à la profondeur s, écarté vers la salle ; et le lacet de ses plateaux (grand côté le long)."""
+        cap = F.comptoir_cap(s)
+        a = math.radians(cap - 90)                  # la normale vers la salle
+        return F.comptoir_g(s) + ecart * math.cos(a), s + ecart * math.sin(a), cap
 
-    # les rayons du fond, quatre travées : sacs et pots en bas, miches et bâtards, paniers et baguettes, confitures en haut
-    d = F.D_SALLE - F.EP / 2 - 0.21
-    for i, x0 in enumerate((-1.4, 0.59, 2.58, 4.57)):
-        rang(("Farine", "Cafe"), x0 + 0.2, x0 + 1.85, d, 0.62, 0.27, 0.0)
-        if i % 2:
-            rang(("Batard",), x0 + 0.27, x0 + 1.75, d, 1.07, 0.365, 15.0)
-            pile(x0 + 0.55, d, 1.52, 0)
-            pile(x0 + 1.45, d, 1.52, 0)
+    fournees = ("Croissant", "PainChocolat", "Chausson", "Brioche")
+    # les deux places que le jeu garnit (boutiques_donnees : PRESENTOIR et PRESENTOIR_2) restent libres
+    g, s_, cap = axe(F.VENDEUR[1] - 1.6, 0.10)
+    poser("Plateau", g, s_, 0.985, cap, 0.86)                                   # sous les sandwichs
+    for k, s in enumerate((2.68, 3.05, 3.42, 3.79, 4.16, 4.53, 5.87, 6.24)):
+        if abs(s - (F.VENDEUR[1] - 1.6)) < 0.45 or abs(s - (F.VENDEUR[1] + 1.0)) < 0.3:
+            continue
+        g, s_, cap = axe(s, 0.10)
+        plateau(g, s_, 0.985, fournees[k % 4] if k % 5 != 4 else "Tarte", cap)
+    for k, s in enumerate((2.72, 3.08, 3.44, 3.80, 4.16, 4.50, 5.90, 6.24)):
+        g, s_, _ = axe(s, -0.07)
+        quoi = ("Tarte", "Brioche", "Croissant")[k % 3]
+        if quoi == "Croissant":
+            panier(g, s_, 1.265, quoi, e=0.72)
         else:
-            rang(("Miche",), x0 + 0.23, x0 + 1.80, d, 1.07, 0.31, 0.0)
-            panier(x0 + 0.55, d, 1.52, "Miche")
-            panier(x0 + 1.45, d, 1.52, "Croissant")
-        rang(("Confiture", "Miel"), x0 + 0.2, x0 + 1.85, d, 1.97, 0.2)
-
-    # les étagères derrière le vendeur (elles suivent le mur de droite)
-    def mur(d_):
-        return F.droite(d_) - F.EP - 0.18
-
-    for k in range(16):
-        d_ = 2.85 + k * 0.30
-        poser("Farine", mur(d_), d_, 0.62, 90 + alea.uniform(-8, 8))
-        poser("Confiture" if (k // 3) % 2 else "Cafe", mur(d_), d_, 2.27, alea.uniform(-8, 8), 1.1)
-    for k in range(13):
-        d_ = 2.95 + k * 0.37
-        poser("Batard" if (k // 3) % 2 else "Miche", mur(d_), d_, 1.17, 90 + alea.uniform(-10, 10))
-    for k, d_ in enumerate((3.1, 3.85, 4.6, 5.35, 6.1, 6.85, 7.4)):
-        panier(mur(d_), d_, 1.72, "Croissant" if k % 2 else "Miche")
-
-    # le comptoir : la vitrine à deux étages (plateaux en bas, tartes et brioches sur le marbre), puis des corbeilles, la
-    # caisse (posée par le jeu), la cafetière et ses tasses
-    x = F.COMPTOIR_X
-    for k, quoi in enumerate(("Croissant", "PainChocolat", "Chausson", "Brioche", "Croissant", "PainChocolat", "Chausson")):
-        plateau(x - 0.04, 3.14 + k * 0.32, 1.04, quoi)
-    for d_, quoi in ((3.12, "Tarte"), (3.43, "Brioche"), (4.27, "Tarte"), (4.57, "Brioche"), (4.87, "Tarte"), (5.12, "Brioche")):
-        poser(quoi, x - 0.05, d_, 1.40, alea.uniform(0, 360), 0.9 if quoi == "Tarte" else 1.0)
-    panier(x - 0.1, 5.62, 0.98, "Croissant")
-    panier(x - 0.1, 6.10, 0.98, "Miche")
-    corbeille(x - 0.1, 7.0, 0.98, 7)
-    poser("Cafetiere", x + 0.05, 7.6, 0.98, 90)
-    for dx, d_ in ((-0.24, 7.45), (-0.24, 7.6), (-0.24, 7.92)):
-        poser("Tasse", x + dx, d_, 0.98, alea.uniform(0, 360), 0.9)
+            poser(quoi, g, s_, 1.265, alea.uniform(0, 360), 0.78 if quoi == "Tarte" else 1.0)
+    panier(*axe(2.34, 0.0)[:2], 0.985, "Brioche")
+    for s, quoi in ((6.68, "Croissant"), (7.05, "Miche")):
+        panier(*axe(s, 0.02)[:2], 0.985, quoi)
+    g, s_, cap = axe(7.40, 0.05)
+    plateau(g, s_, 0.985, "PainChocolat", cap)
+    g, s_, cap = axe(7.72, -0.02)
+    poser("Cafetiere", g, s_, 0.985, cap - 180)
+    for s, ecart in ((7.45, -0.22), (4.82, -0.20), (4.90, -0.24)):
+        g, s_, _ = axe(s, ecart)
+        poser("Tasse", g, s_, 0.985, alea.uniform(0, 360), 0.9)
     for k in range(5):
-        poser("Assiette", x - 0.08, 6.6, 0.98 + 0.018 * k)
+        g, s_, _ = axe(6.55, -0.22)
+        poser("Assiette", g, s_, 0.985 + 0.018 * k)
 
-    # la table du milieu : trois corbeilles de baguettes, des miches, des bâtards et deux tartes
-    for x0 in (0.65, 1.4, 2.15):
-        corbeille(x0, 5.2, 0.80, 8)
-    for x0 in (0.95, 1.25, 1.55, 1.85):
-        poser("Miche", x0, 4.76, 0.80, alea.uniform(0, 360), 0.9)
-    for x0 in (1.0, 1.4, 1.8):
-        poser("Batard", x0, 5.64, 0.80, alea.uniform(-12, 12))
-    plateau(0.45, 4.76, 0.80, "Tarte")
-    plateau(2.33, 4.76, 0.80, "Croissant")
-    # la devanture, derrière les vitres
-    for x0 in (1.0, 3.0, 5.0):
-        corbeille(x0, 0.65, 0.55, 7)
-    for x0, quoi in ((2.0, "Croissant"), (4.0, "Tarte")):
-        plateau(x0, 0.65, 0.55, quoi)
-    for x0 in (1.48, 2.52, 3.48, 4.52):
-        poser("Miche", x0, 0.62, 0.55, alea.uniform(0, 360))
+    # ---- le mur de droite, derrière le vendeur
+    def droit(s, e):
+        """g à e mètres de la face du mur de droite."""
+        return F.mur_droit(s) + F.EP / 2 + e
 
-    # quelques pains qui refroidissent sur la pierre du four
-    for nom, x0, d0, lacet in (("Miche", -2.45, 7.80, 20), ("Miche", -2.32, 8.12, 70), ("Batard", -4.62, 7.82, 50)):
-        poser(nom, x0, d0, 1.075, lacet)
+    cap_droit = math.degrees(math.atan2(F.SALLE_S, F.DROIT_FOND - F.mur_droit(0.0)))
+    for k in range(7):                              # le meuble bas : pots et paquets
+        s = 2.15 + k * 0.30
+        poser(("Confiture", "Miel", "Cafe")[k % 3], droit(s, 0.17), s, 0.90, alea.uniform(0, 360), 1.15)
+    for s, quoi in ((3.0, "Farine"), (3.2, "Cafe"), (3.38, "Cafe"), (4.1, "Farine")):     # la haute étagère, entre les caisses
+        poser(quoi, droit(s, 0.13), s, 2.38, alea.uniform(-15, 15), 1.1)
+    for i, (s0, s1) in enumerate(((6.64, 7.37), (7.41, 8.14), (8.18, 8.91))):        # le grand casier, trois travées
+        m = (s0 + s1) / 2
+        for k in range(3):                                                           # miches en bas
+            poser("Miche", droit(m, 0.23), s0 + 0.13 + k * 0.235, 0.90, alea.uniform(0, 360), 0.9)
+        for k in range(4):                                                           # bâtards au-dessus
+            poser("Batard", droit(m, 0.22), s0 + 0.11 + k * 0.175, 1.32, cap_droit - 90 + alea.uniform(-8, 8), 0.92)
+        if i < 2:                                                                    # les baguettes debout
+            corbeille(droit(m - 0.2, 0.22), m - 0.2, 1.74, 9)
+            corbeille(droit(m + 0.2, 0.22), m + 0.2, 1.74, 9)
+        else:
+            panier(droit(m - 0.19, 0.22), m - 0.19, 1.74, "Croissant")
+            panier(droit(m + 0.19, 0.22), m + 0.19, 1.74, "Miche")
+        for k in range(3):                                                           # pots en haut
+            poser("Confiture" if (i + k) % 2 else "Miel", droit(m, 0.20), s0 + 0.13 + k * 0.235, 2.16, 0, 1.25)
+    for s in (6.85, 7.75, 8.65):                                                     # des paniers sur la corniche
+        panier(droit(s, 0.24), s, 2.66, "Miche")
+    poser("Plante", droit(4.88, 0.14), 4.88, 2.62, 40, 0.6)
 
-    # les sacs de farine près du four
-    for x0, d0, e, lacet in ((-5.35, 7.95, 1.75, 15), (-5.8, 8.35, 1.5, -20), (-5.3, 8.5, 1.3, 40)):
-        poser("Sac", x0, d0, 0.0, lacet, e)
+    # ---- le mur de gauche : le petit meuble, le meuble à pain, les sacs, les pains au bord du four
+    face = F.SALLE_G - F.EP / 2
+    poser("Plante", face - 0.27, 4.28, 0.92, 0, 0.5)
+    poser("Farine", face - 0.25, 4.65, 0.92, 100, 1.1)
+    for s in (5.27, 5.65, 6.04):
+        panier(face - 0.27, s, 0.92, "Miche")
+    for k in range(5):
+        poser("Batard", face - 0.21, 5.14 + k * 0.265, 1.40, alea.uniform(-10, 10), 0.95)
+    for k in range(6):
+        poser("Confiture" if k % 2 else "Cafe", face - 0.18, 5.12 + k * 0.22, 1.88, alea.uniform(0, 360), 1.2)
+    corbeille(face - 0.2, 5.30, 2.12, 9)
+    corbeille(face - 0.2, 6.00, 2.12, 7)
+    for g, s, e, lacet in ((2.12, 4.30, 1.75, 75), (2.22, 4.82, 1.45, 105), (2.40, 3.98, 1.25, 60)):
+        poser("Sac", g, s, 0.0, lacet, e)
+    poser("Plante", 2.55, 3.55, 0.0, 120)
+    for nom, g, s, lacet in (("Miche", 1.05, 7.30, 20), ("Miche", 1.18, 7.50, 70), ("Batard", 2.48, 7.34, 80)):
+        poser(nom, g, s, 1.075, lacet)
 
-    # la table des clients, au milieu du tour qu'on fait côté four (controler_fournil.py le vérifie), et deux plantes
-    tx, td = -2.4, 4.9
-    poser("Table", tx, td, 0.0, 0, 0.9)
-    poser("Chaise", tx + 0.445, td - 0.431, 0.0, 46)
-    poser("Chaise", tx - 0.445, td + 0.431, 0.0, 226)
-    poser("Assiette", tx + 0.1, td - 0.05, 0.71, 0, 0.8)
-    poser("Croissant", tx + 0.1, td - 0.05, 0.725, 30, 0.85)
-    poser("Tasse", tx - 0.15, td + 0.1, 0.71, 30, 0.9)
-    poser("Plante", 8.95, 0.75, 0.0, 0)
-    poser("Plante", -4.6, 3.6, 0.0, 120)
+    # ---- derrière les vitres : le coin à gauche de la porte (en (x, d)), la vitrine à droite (dans la salle)
+    for x in (0.85, 1.75, 2.65):
+        corbeille(x, 0.57, 0.58, 8, rue)
+    for x in (1.3, 2.2):
+        panier(x, 0.55, 0.58, "Miche", rue)
+    for g in (-4.25, -3.3, -2.35):
+        panier(g, 0.53, 0.58, "Miche" if g == -3.3 else "Croissant")
+    for g in (-3.77, -2.82):
+        corbeille(g, 0.56, 0.58, 8)
+
+    # ---- l'atelier : sur le pétrin, des pâtons et de la farine ; des sacs ; les échelles chargées
+    for k in range(5):
+        rue("Miche", 5.8 + 0.27 * k, 3.95, 0.92, alea.uniform(0, 360), 0.8)
+        rue("Batard", 5.82 + 0.27 * k, 4.35, 0.92, 90 + alea.uniform(-8, 8), 0.9)
+    rue("Farine", 6.95, 3.75, 0.92, 30)
+    for x, d, e, lacet in ((8.85, 1.7, 1.75, 15), (8.95, 2.25, 1.5, -20), (8.45, 1.95, 1.3, 40), (5.2, 0.7, 1.6, 200)):
+        rue("Sac", x, d, 0.0, lacet, e)
+    for k in (0.55, 1.05, 1.55, 2.05):
+        for i in range(14):
+            d = 3.2 + i * 0.34
+            rue("Batard" if (i // 2 + int(k * 2)) % 2 else "Miche", F.droite(d) - F.EP - 0.23, d, k, 90 + alea.uniform(-10, 10), 0.9)
     return poses
 
 

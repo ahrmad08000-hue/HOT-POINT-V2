@@ -19,11 +19,11 @@ CONCEPTS = RACINE / "Saved" / "Claude" / "DA5" / "concepts"
 LARGEUR, HAUTEUR = 1920, 1080
 
 # nom, image, caméra (x, d, hauteur au-dessus du sol), visée (x, d, hauteur), champ horizontal en degrés ; repère de fournil.py.
-# La salle est en miroir de l'image A (four à droite, comptoir à gauche) : les vues du dedans partent de l'entrée vers le fond.
+# Dedans : la caméra de l'image est juste après la porte du pan coupé, à hauteur d'homme levé, et regarde le fond.
 VUES = (("dehors_1", "A_dehors", (-15.9, -7.3, 1.66), (-3.6, 1.3, 3.6), 65),
         ("dehors_2", "A_dehors", (-12.8, -10.6, 1.66), (-3.0, 1.6, 3.6), 65),
-        ("dedans_1", "A_dedans", (1.0, 0.7, 2.1), (2.0, 7.6, 1.1), 90),
-        ("dedans_2", "A_dedans", (-2.5, 2.4, 2.1), (-0.6, 9.2, 1.1), 90))
+        ("dedans_1", "A_dedans", (*F.salle(-0.5, 0.7), 2.1), (*F.salle(0.1, 7.0), 1.05), 82),
+        ("dedans_2", "A_dedans", (*F.salle(0.7, 1.7), 1.9), (*F.salle(-1.4, 7.5), 1.0), 90))
 
 
 def monde(x, d, z):

@@ -93,24 +93,33 @@ def fournil():
     """Le plan propre à la grande boutique (DA5) : ses lignes remplacent celles du type pour ce seul lieu."""
     out = []
 
-    def ligne(nom, role, x, d, z=0, lacet=180, maillages="", collision=1, aliment="", notes=""):
-        dx, dy = F.lieu(x, d)
+    def ligne(nom, role, g, s, z=0, vers=(-1, 0), maillages="", collision=1, aliment="", notes=""):
+        """Une place dite dans le repère de la salle : (g, s), et le sens (g, s) vers lequel elle regarde."""
+        dx, dy = F.lieu(*F.salle(g, s))
+        vx, vd = F.direction(*vers)
+        lacet = round(math.degrees(math.atan2(-vd, -vx)), 1)          # le repère du lieu : +x = -x de la boutique
         out.append(dict(Name=f"{F.NOM}_{nom}", type=F.NOM, role=role, maillages=maillages, fx=0, fy=0, dx_m=dx, dy_m=dy, z_m=z,
                         lacet_deg=lacet, taille_m=0, nx=1, ny=1, nz=1, pas_x_m=0, pas_y_m=0, pas_z_m=0, collision=collision,
                         aliment=aliment, notes=notes))
 
-    x = F.COMPTOIR_X
-    ligne("COMPTOIR_PLACE", "COMPTOIR", x + 0.75, F.CENTRE_D, lacet=0, notes="le vendeur, derrière le comptoir")
-    ligne("CAISSE_HABIT", "HABIT_CAISSE", x, F.CENTRE_D, maillages="-")
-    ligne("CAISSE", "CAISSE", x, F.CENTRE_D, collision=0)
-    ligne("TIROIR_CAISSE", "DECOR", x + 0.05, F.CENTRE_D + 0.2, z=0.98, maillages=TIROIR, collision=0)
-    ligne("CLIENT_1", "CLIENT", x - 0.85, F.CENTRE_D, notes="client au comptoir (S11)")
-    ligne("CLIENT_2", "CLIENT", x - 0.85, F.CENTRE_D - 0.95, notes="le suivant")
-    ligne("PORTE_SERVICE", "PORTE_SERVICE", 7.9, 0.5, notes="la fuite : la porte de la petite rue")
-    ligne("BOUTON_ALARME", "BOUTON_ALARME", x + 0.3, F.CENTRE_D + 0.55, z=0.8)
-    ligne("PANNEAU", "PANNEAU", 6.5, 0.3, z=1.7, lacet=90)
-    ligne("PRESENTOIR", "PRESENTOIR", x - 0.1, F.CENTRE_D + 0.9, z=1.05, lacet=0, aliment="CROISSANT")
-    ligne("PRESENTOIR_2", "PRESENTOIR", x - 0.1, F.CENTRE_D - 1.6, z=1.4, lacet=0, aliment="SANDWICH")
+    def comptoir(s, ecart=0.0):
+        return F.comptoir_g(s) + ecart, s
+
+    (vg, vs), (cg, cs) = F.VENDEUR, F.CLIENTS[0]
+    vers_salle, vers_vendeur = (1, 0), (-1, 0)
+    ligne("COMPTOIR_PLACE", "COMPTOIR", vg, vs, vers=vers_salle, notes="le vendeur, derrière le comptoir")
+    ligne("CAISSE_HABIT", "HABIT_CAISSE", *comptoir(vs), vers=vers_vendeur, maillages="-")
+    ligne("CAISSE", "CAISSE", *comptoir(vs), vers=vers_vendeur, collision=0)
+    ligne("TIROIR_CAISSE", "DECOR", *comptoir(vs + 0.2, -0.05), z=0.98, vers=vers_vendeur, maillages=TIROIR, collision=0)
+    ligne("CLIENT_1", "CLIENT", cg, cs, vers=vers_vendeur, notes="client au comptoir (S11)")
+    ligne("CLIENT_2", "CLIENT", *F.CLIENTS[1], vers=vers_vendeur, notes="le suivant")
+    ligne("PORTE_SERVICE", "PORTE_SERVICE", *F.FUITE, vers=(0, 1), notes="la fuite : la porte de la réserve")
+    ligne("BOUTON_ALARME", "BOUTON_ALARME", *comptoir(vs + 0.55, -0.33), z=0.8, vers=vers_vendeur)
+    ligne("PANNEAU", "PANNEAU", 1.3, 0.5, z=1.7, vers=(0, -1))
+    ligne("PRESENTOIR", "PRESENTOIR", *comptoir(vs + 1.0, 0.1), z=1.05, vers=vers_salle, aliment="CROISSANT")
+    s2 = vs - 1.6                                   # les sandwichs sont longs : couchés dans le sens du comptoir
+    le_long = (F.comptoir_g(s2 + 0.1) - F.comptoir_g(s2 - 0.1), 0.2)
+    ligne("PRESENTOIR_2", "PRESENTOIR", *comptoir(s2, 0.1), z=1.05, vers=le_long, aliment="SANDWICH")
     return out
 
 

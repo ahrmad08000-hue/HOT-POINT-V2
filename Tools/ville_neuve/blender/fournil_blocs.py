@@ -22,6 +22,7 @@ CHENE, POUTRE, MARBRE, BRIQUE = "VN_F_Chene", "VN_F_ChenePoutre", "VN_F_Marbre",
 NOIR, TOILE, COFFRE, PAIN = "VN_F_Anthracite", "VN_F_Toile", "VN_F_Coffre", "VN_F_Pain"
 PETROLE, AMPOULE, BRAISE = "VN_F_Petrole", "VN_F_Ampoule", "VN_F_Braise"
 PIERRE = "VN_F_Pierre"                       # le sol du passage, qui est à tout le monde
+VOLIGE = "VN_F_PlafondBois"
 
 
 def bloc(piece, pts, z0, z1, mat, dessous=False):
@@ -62,8 +63,18 @@ def coque(sol, murs, plafond):
     # le mur de droite (son autre face borde le passage) et l'autre mur du passage
     mur(murs, (F.droite(0) - EP / 2, 0.0), (F.droite(F.FOND) - EP / 2, F.FOND), Z, Z + H)
     mur(murs, (F.PASSAGE[0][1] + EP / 2, 0.0), (F.PASSAGE[1][1] + EP / 2, F.FOND), Z, Z + H)
-    # salle -> arrière-boutique, puis le mur de la cour, monté jusqu'à l'étage (un panneau de façade y a été ôté)
-    mur_a_porte(murs, F.D_SALLE, F.gauche(F.D_SALLE), F.droite(F.D_SALLE) - EP, F.PORTE_ARRIERE, Z + H)
+    # la salle (repère tourné sur la porte du pan coupé) : retour de façade et porte de l'atelier, mur de gauche prolongé
+    # jusqu'au mur d = D_SALLE (porte vers la réserve), mur du fond et sa porte, mur de droite
+    s0, s1 = F.s_retour(), F.s_separation()
+    bas = F.salle(F.SALLE_G, s0)
+    mur_ouvert(murs, (F.RETOUR_X, F.FACADE_D), bas, _part((F.RETOUR_X, F.FACADE_D), bas, F.PORTE_ATELIER, 1))
+    a, b = bas, F.salle(F.SALLE_G, s1)
+    mur_ouvert(murs, a, b, tuple((s - s0) for s in F.PORTE_ATELIER_RESERVE))
+    fg, fd = F.salle(F.SALLE_G, F.SALLE_S), F.salle(F.DROIT_FOND, F.SALLE_S)
+    mur_ouvert(murs, fg, fd, tuple(F.SALLE_G - g for g in (F.PORTE_RESERVE[1], F.PORTE_RESERVE[0])))
+    mur(murs, F.salle(F.mur_droit(0.2), 0.2), fd, Z, Z + H)
+    mur(murs, F.salle(F.SALLE_G, s1), (F.droite(F.D_SALLE) - EP, F.D_SALLE), Z, Z + H)
+    # le mur de la cour, monté jusqu'à l'étage (un panneau de façade y a été ôté)
     mur_a_porte(murs, F.FOND - EP / 2, F.gauche(F.FOND), F.droite(F.FOND), F.PORTE_COUR, Z + 4.5)
     # les linteaux du passage, côté rue et côté cour
     mur(murs, (F.PASSAGE[0][0], EP / 2), (F.PASSAGE[0][1], EP / 2), Z + H, Z + 4.5)
@@ -74,91 +85,186 @@ def coque(sol, murs, plafond):
     for a, b in (((F.droite(0), 0.14), (0.0, 0.14)), ((0.08, 0.14), (F.PAN[0] + 0.1, F.PAN[1] + 0.1)),
                  ((F.PAN[0] + 0.14, F.PAN[1]), (F.gauche(F.FOND) + 0.14, F.FOND))):
         mur(murs, a, b, Z + 3.45, Z + H, 0.1)
+    # le plafond de bois de la salle, sous le plafond clair du reste
+    for contour in ([(0.0, F.FACADE_D), (F.RETOUR_X, F.FACADE_D), bas, F.PAN], [bas, fg, fd, F.PAN]):   # deux convexes
+        bloc(plafond, contour, Z + H - 0.03, Z + H, VOLIGE, True)
+
+
+def _part(a, b, ds, axe):
+    """Les distances depuis a, le long de a-b, des points dont la coordonnée `axe` vaut ds[0] puis ds[1]."""
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    return tuple(L * (v - a[axe]) / (b[axe] - a[axe]) for v in ds)
+
+
+def mur_ouvert(piece, a, b, porte, z1=None):
+    """Un mur de a à b (x, d) percé d'une porte entre porte[0] et porte[1] mètres de a."""
+    z1 = Z + H if z1 is None else z1
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    p = [(a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L) for t in porte]
+    mur(piece, a, p[0], Z, z1)
+    mur(piece, p[1], b, Z, z1)
+    mur(piece, p[0], p[1], Z + F.H_PORTE, z1)
+
+
+def bs(piece, pts, z0, z1, mat, dessous=False):
+    """Un prisme dont le plan est donné en (g, s) de la salle."""
+    bloc(piece, [F.salle(g, s) for g, s in pts], z0, z1, mat, dessous)
+
+
+def boite_s(piece, g0, g1, s0, s1, z0, z1, mat, dessous=False):
+    bs(piece, [(g0, s0), (g1, s0), (g1, s1), (g0, s1)], z0, z1, mat, dessous)
+
+
+def droit(piece, s0, s1, e0, e1, z0, z1, mat, dessous=False):
+    """Contre le mur de droite, de s0 à s1, entre e0 et e1 mètres de sa face."""
+    bs(piece, [(F.mur_droit(s) + EP / 2 + e, s) for s, e in ((s0, e0), (s0, e1), (s1, e1), (s1, e0))], z0, z1, mat, dessous)
+
+
+def gauche_(piece, s0, s1, e0, e1, z0, z1, mat, dessous=False):
+    """Contre le mur de gauche, de s0 à s1, entre e0 et e1 mètres de sa face."""
+    face = F.SALLE_G - EP / 2
+    boite_s(piece, face - e1, face - e0, s0, s1, z0, z1, mat, dessous)
+
+
+def bande(piece, e0, e1, z0, z1, mat, s0=None, s1=None, dessous=False):
+    """Un morceau du comptoir : entre les écarts e0 et e1 de son axe (+ : côté salle)."""
+    a, b = F.comptoir_decale(e0, s0, s1), F.comptoir_decale(e1, s0, s1)
+    for i in range(len(a) - 1):
+        bs(piece, [a[i], a[i + 1], b[i + 1], b[i]], z0, z1, mat, dessous)
+
+
+def comptoir(p, z):
+    bande(p, -0.34, 0.34, z, z + 0.10, POUTRE)                                  # la plinthe
+    bande(p, -0.30, 0.30, z + 0.10, z + 0.94, CHENE)
+    bande(p, -0.36, 0.37, z + 0.94, z + 0.985, MARBRE, dessous=True)
+    # les panneaux moulurés de sa face : des montants et deux traverses
+    face = F.comptoir_decale(0.30)
+    for (g0, s0), (g1, s1) in zip(face, face[1:]):
+        L = math.hypot(g1 - g0, s1 - s0)
+        t, n = ((g1 - g0) / L, (s1 - s0) / L), ((s1 - s0) / L, -(g1 - g0) / L)
+
+        def plaque(a, b, ep, z0, z1, mat):
+            bs(p, [(g0 + t[0] * u + n[0] * e, s0 + t[1] * u + n[1] * e) for u, e in ((a, 0.0), (a, ep), (b, ep), (b, 0.0))],
+               z0, z1, mat, True)
+
+        nb = max(1, round(L / 0.75))
+        for k in range(nb + 1):
+            u0 = min(max(k * L / nb - 0.045, 0.0), L - 0.09)
+            plaque(u0, u0 + 0.09, 0.028, z + 0.10, z + 0.94, POUTRE)
+        plaque(0.0, L, 0.022, z + 0.80, z + 0.86, POUTRE)
+        plaque(0.0, L, 0.022, z + 0.18, z + 0.24, POUTRE)
+    # la vitrine à deux étages, sur sa partie médiane
+    bande(p, -0.20, 0.06, z + 1.24, z + 1.265, MARBRE, 2.55, 4.7, True)
+    bande(p, -0.20, 0.06, z + 1.24, z + 1.265, MARBRE, 5.75, 6.4, True)
+    for s in (2.58, 4.67, 5.78, 6.37):
+        for e in (-0.19, 0.05):
+            g = F.comptoir_g(s) + e
+            boite_s(p, g - 0.012, g + 0.012, s - 0.012, s + 0.012, z + 0.985, z + 1.24, NOIR)
 
 
 def meubles(p):      # le four, le coffre et le décor modelé sont dans fournil_decor.py
     z = Z + 0.02
-    # le comptoir le long du mur de droite, son retour côté rue ; on passe derrière par le fond
-    x, (d0, d1) = F.COMPTOIR_X, F.COMPTOIR_D
-    caisson(p, x - 0.30, x + 0.30, d0, d1, z, z + 0.94, CHENE)
-    caisson(p, x - 0.33, x - 0.30, d0, d1, z, z + 0.10, POUTRE)                          # sa plinthe et ses cadres
-    for k in range(int((d1 - d0) / 0.8) + 1):
-        d = d0 + k * (d1 - d0 - 0.07) / int((d1 - d0) / 0.8)
-        caisson(p, x - 0.325, x - 0.30, d, d + 0.07, z + 0.10, z + 0.94, POUTRE)
-    caisson(p, x - 0.36, x + 0.36, d0 - 0.05, d1 + 0.05, z + 0.94, z + 0.98, MARBRE)
-    caisson(p, x + 0.36, F.droite(d0) - EP, d0 - 0.05, d0 + 0.45, z, z + 0.98, CHENE)
-    caisson(p, x - 0.30, x + 0.22, d0 + 0.15, d0 + 2.45, z + 0.98, z + 1.04, CHENE)        # la vitrine, à deux étages
-    for d in (d0 + 0.15, d0 + 1.29, d0 + 2.42):
-        for x0 in (x - 0.29, x + 0.18):
-            caisson(p, x0, x0 + 0.03, d, d + 0.03, z + 1.04, z + 1.38, NOIR)
-    caisson(p, x - 0.30, x + 0.22, d0 + 0.15, d0 + 2.45, z + 1.38, z + 1.40, MARBRE, True)
-    for k in (0.0, 0.55, 1.1, 1.65):                                                      # les étagères derrière le vendeur
-        xm = F.droite(5.0) - EP
-        caisson(p, xm - 0.36, xm, 2.6, 7.6, z + 0.55 + k, z + 0.60 + k, CHENE, True)
-    for d in (2.6, 4.25, 5.9, 7.55):
-        caisson(p, F.droite(d) - EP - 0.05, F.droite(d) - EP, d, d + 0.05, z, z + 2.3, POUTRE)
+    comptoir(p, z)
+    # ---- le mur de droite : poteaux, meuble bas, haute étagère, grand casier à pain
+    for s in (1.6, 4.3, 6.34, 9.2):
+        droit(p, s, s + 0.16, 0.0, 0.11, z, z + H - 0.02, POUTRE)
+    droit(p, 1.95, 4.2, 0.0, 0.34, z, z + 0.86, CHENE)
+    droit(p, 1.92, 4.23, 0.0, 0.38, z + 0.86, z + 0.90, POUTRE, True)
+    for s in (2.0, 2.73, 3.46, 4.12):
+        droit(p, s, s + 0.04, 0.34, 0.36, z, z + 0.86, POUTRE)
+    droit(p, 1.95, 4.2, 0.0, 0.30, z + 2.34, z + 2.38, CHENE, True)
+    for s in (2.05, 3.05, 4.08):
+        droit(p, s, s + 0.05, 0.0, 0.26, z + 2.14, z + 2.34, POUTRE, True)
+    for s, l, h in ((2.1, 0.42, 0.24), (2.62, 0.30, 0.17), (3.55, 0.50, 0.27)):      # des caisses de rangement
+        droit(p, s, s + l, 0.02, 0.27, z + 2.38, z + 2.38 + h, CHENE, True)
+    droit(p, 4.62, 5.14, 0.0, 0.05, z + 1.55, z + 2.15, POUTRE, True)                # un petit cadre
+    droit(p, 4.68, 5.08, 0.05, 0.055, z + 1.62, z + 2.08, "VN_F_Toile", True)
+    for s0, s1, h0, h1 in ((4.76, 5.00, 1.70, 1.84), (4.81, 4.95, 1.84, 1.91), (4.86, 4.90, 1.91, 1.97)):   # un dessin : une maison
+        droit(p, s0, s1, 0.055, 0.057, z + h0, z + h1, CHENE, True)
+    droit(p, 4.55, 5.20, 0.0, 0.24, z + 2.58, z + 2.62, CHENE, True)                 # la tablette de la plante
+    droit(p, 6.6, 8.95, 0.0, 0.44, z, z + 0.86, CHENE)
+    droit(p, 6.6, 8.95, 0.0, 0.03, z + 0.86, z + 2.55, POUTRE)                       # le fond du grand casier
+    for k in (0.90, 1.32, 1.74, 2.16):
+        droit(p, 6.6, 8.95, 0.0, 0.42, z + k - 0.04, z + k, CHENE, True)
+    for s in (6.6, 7.37, 8.14, 8.91):
+        droit(p, s, s + 0.04, 0.0, 0.44, z + 0.86, z + 2.55, POUTRE)
+    droit(p, 6.53, 9.02, 0.0, 0.50, z + 2.55, z + 2.66, POUTRE, True)
+    # ---- le mur de gauche : le petit meuble, le meuble à pain, le tabouret près du four
+    gauche_(p, 4.08, 4.86, 0.0, 0.48, z, z + 0.88, CHENE)
+    gauche_(p, 4.05, 4.89, 0.0, 0.51, z + 0.88, z + 0.92, POUTRE, True)
+    gauche_(p, 4.95, 6.35, 0.0, 0.50, z, z + 0.88, CHENE)
+    gauche_(p, 4.92, 6.38, 0.0, 0.53, z + 0.88, z + 0.92, POUTRE, True)
+    for s in (4.98, 5.63, 6.28):
+        gauche_(p, s, s + 0.04, 0.48, 0.52, z + 0.04, z + 0.84, POUTRE)
+    for s in (5.0, 6.29):
+        gauche_(p, s, s + 0.05, 0.0, 0.40, z + 0.92, z + 2.12, POUTRE)
+    gauche_(p, 4.97, 6.37, 0.0, 0.40, z + 1.36, z + 1.40, CHENE, True)
+    gauche_(p, 4.97, 6.37, 0.0, 0.34, z + 1.84, z + 1.88, CHENE, True)
+    gauche_(p, 6.55, 6.69, 0.0, 0.10, z, z + H - 0.02, POUTRE)                        # un poteau avant le four
+    for g, s in ((2.35, 6.45), (2.65, 6.45), (2.35, 6.75), (2.65, 6.75)):
+        boite_s(p, g - 0.02, g + 0.02, s - 0.02, s + 0.02, z, z + 0.46, POUTRE)
+    boite_s(p, 2.30, 2.70, 6.40, 6.80, z + 0.46, z + 0.50, CHENE, True)
+    # ---- les présentoirs derrière les vitres : le coin à gauche de la porte, la vitrine à droite
+    caisson(p, 0.55, 3.0, 0.34, 0.80, z, z + 0.55, CHENE)
+    caisson(p, 0.50, 3.05, 0.30, 0.84, z + 0.55, z + 0.58, POUTRE, True)
+    boite_s(p, -4.55, -2.05, 0.30, 0.76, z, z + 0.55, CHENE)
+    boite_s(p, -4.60, -2.00, 0.26, 0.80, z + 0.55, z + 0.58, POUTRE, True)
+    # ---- l'atelier : le pétrin (table), les échelles à pain contre le mur du passage
+    caisson(p, 5.5, 7.1, 3.6, 4.7, z, z + 0.82, CHENE)
+    caisson(p, 5.42, 7.18, 3.52, 4.78, z + 0.82, z + 0.90, PIERRE, True)
+    for k in (0.5, 1.0, 1.5, 2.0):
+        bloc(p, [(F.droite(3.0) - EP - 0.45, 3.0), (F.droite(3.0) - EP, 3.0), (F.droite(8.0) - EP, 8.0),
+                 (F.droite(8.0) - EP - 0.45, 8.0)], z + k, z + k + 0.05, CHENE, True)
+    for d in (3.0, 4.65, 6.3, 7.95):
+        caisson(p, F.droite(d) - EP - 0.45, F.droite(d) - EP, d, d + 0.05, z, z + 2.2, POUTRE)
 
-    # les rayons à pain contre le mur du fond
-    for k in (0.55, 1.0, 1.45, 1.9):
-        caisson(p, -1.4, 6.6, F.D_SALLE - EP / 2 - 0.42, F.D_SALLE - EP / 2, z + k, z + k + 0.05, CHENE, True)
-    for x0 in (-1.4, 0.59, 2.58, 4.57, 6.55):
-        caisson(p, x0, x0 + 0.05, F.D_SALLE - EP / 2 - 0.42, F.D_SALLE - EP / 2, z, z + 2.15, POUTRE)
-    # la table du milieu, l'étal derrière les vitrines
-    caisson(p, 0.2, 2.6, 4.6, 5.8, z, z + 0.72, CHENE)
-    caisson(p, 0.14, 2.66, 4.54, 5.86, z + 0.72, z + 0.80, POUTRE)
-    caisson(p, 0.5, 5.6, 0.35, 0.95, z, z + 0.55, CHENE)
 
-
-def boiserie(p, a, b, vers):
-    """Un lambris de chêne sur un mur, de a à b (x, d) ; vers : le sens qui entre dans la pièce (x, d)."""
-    z = Z + 0.02
+def chambranle(p, a, b, porte):
+    """Le cadre de chêne d'une porte d'un mur de a à b (x, d), entre porte[0] et porte[1] mètres de a, sur ses deux faces."""
     L = math.hypot(b[0] - a[0], b[1] - a[1])
-    if L < 0.2:
-        return
-    t = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    t, n = ((b[0] - a[0]) / L, (b[1] - a[1]) / L), (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
 
-    def bande(s0, s1, ep, z0, z1, mat):
-        pts = [(a[0] + t[0] * s, a[1] + t[1] * s) for s in (s0, s1)]
-        bloc(p, [pts[0], pts[1], (pts[1][0] + vers[0] * ep, pts[1][1] + vers[1] * ep),
-                 (pts[0][0] + vers[0] * ep, pts[0][1] + vers[1] * ep)], z0, z1, mat, True)
+    def piece(u0, u1, e0, e1, z0, z1):
+        bloc(p, [(a[0] + t[0] * u + n[0] * e, a[1] + t[1] * u + n[1] * e) for u, e in ((u0, e0), (u1, e0), (u1, e1), (u0, e1))],
+             z0, z1, POUTRE, True)
 
-    bande(0, L, 0.03, z, z + 1.05, CHENE)
-    bande(0, L, 0.055, z, z + 0.13, POUTRE)                       # la plinthe
-    bande(0, L, 0.065, z + 1.05, z + 1.12, POUTRE)                # la cimaise
-    n = max(1, round(L / 0.9))
-    for k in range(n + 1):
-        s = min(max(k * L / n - 0.045, 0), L - 0.09)
-        bande(s, s + 0.09, 0.05, z + 0.13, z + 1.05, POUTRE)
-
-
-def chambranle(p, porte, d, vers):
-    """Le cadre de chêne d'une porte d'un mur à la profondeur d (vers : +1 ou -1)."""
-    d0, d1 = sorted((d, d + 0.05 * vers))
-    for x0, x1 in ((porte[0] - 0.11, porte[0]), (porte[1], porte[1] + 0.11)):
-        caisson(p, x0, x1, d0, d1, Z, Z + F.H_PORTE, POUTRE, True)
-    caisson(p, porte[0] - 0.11, porte[1] + 0.11, d0, d1, Z + F.H_PORTE, Z + F.H_PORTE + 0.14, POUTRE, True)
+    for e0, e1 in ((EP / 2, EP / 2 + 0.05), (-EP / 2 - 0.05, -EP / 2)):
+        piece(porte[0] - 0.11, porte[0], e0, e1, Z, Z + F.H_PORTE)
+        piece(porte[1], porte[1] + 0.11, e0, e1, Z, Z + F.H_PORTE)
+        piece(porte[0] - 0.11, porte[1] + 0.11, e0, e1, Z + F.H_PORTE, Z + F.H_PORTE + 0.14)
 
 
 def boiseries(p):
-    fond = F.D_SALLE - EP / 2
-    droite = lambda d: (F.droite(d) - EP, d)
-    boiserie(p, droite(0.25), droite(fond), (-1, 0))
-    boiserie(p, (F.gauche(fond) + 0.05, fond), (F.PORTE_ARRIERE[0] - 0.11, fond), (0, -1))
-    boiserie(p, (F.PORTE_ARRIERE[1] + 0.11, fond), (F.droite(fond) - EP, fond), (0, -1))
-    chambranle(p, F.PORTE_ARRIERE, fond, -1)
-    chambranle(p, F.PORTE_ARRIERE, F.D_SALLE + EP / 2, 1)
-    chambranle(p, F.PORTE_COUR, F.FOND - EP, -1)
-    # la corniche, sur les deux murs pleins de la salle
-    for z0, z1, ep in ((H - 0.16, H - 0.08, 0.05), (H - 0.08, H, 0.10)):
-        bloc(p, [(F.droite(0.25) - EP - ep, 0.25), (F.droite(0.25) - EP, 0.25), (F.droite(fond) - EP, fond),
-                 (F.droite(fond) - EP - ep, fond)], Z + z0, Z + z1, PLAFOND, True)
-        caisson(p, F.gauche(fond) + 0.05, F.droite(fond) - EP, fond - ep, fond, Z + z0, Z + z1, PLAFOND, True)
-    # le plafond à poutres : quatre maîtresses le long de la façade, quatre solives en travers
-    for d in (2.0, 4.0, 6.0, 8.0):
-        caisson(p, F.gauche(d) + 0.1, F.droite(d) - EP, d, d + 0.22, Z + H - 0.24, Z + H, POUTRE, True)
-    for x in (-4.0, -0.6, 2.8, 6.2):
-        d0 = next(k / 20 for k in range(4, 200) if F.gauche(k / 20) + 0.15 < x)
-        caisson(p, x, x + 0.14, d0, fond, Z + H - 0.16, Z + H, POUTRE, True)
+    z = Z + 0.02
+    s0, s1 = F.s_retour(), F.s_separation()
+    bas = F.salle(F.SALLE_G, s0)
+    chambranle(p, (F.RETOUR_X, F.FACADE_D), bas, _part((F.RETOUR_X, F.FACADE_D), bas, F.PORTE_ATELIER, 1))
+    chambranle(p, bas, F.salle(F.SALLE_G, s1), tuple(s - s0 for s in F.PORTE_ATELIER_RESERVE))
+    chambranle(p, F.salle(F.SALLE_G, F.SALLE_S), F.salle(F.DROIT_FOND, F.SALLE_S),
+               tuple(F.SALLE_G - g for g in (F.PORTE_RESERVE[1], F.PORTE_RESERVE[0])))
+    chambranle(p, (F.gauche(F.FOND), F.FOND - EP / 2), (F.droite(F.FOND), F.FOND - EP / 2),
+               _part((F.gauche(F.FOND), F.FOND), (F.droite(F.FOND), F.FOND), F.PORTE_COUR, 0))
+    # une plinthe sombre au pied des murs de la salle
+    face, fond = F.SALLE_G - EP / 2, F.SALLE_S - EP / 2
+    boite_s(p, face - 0.02, face, 6.69, fond, z, z + 0.12, POUTRE)
+    boite_s(p, F.DROIT_FOND, F.PORTE_RESERVE[0] - 0.11, fond - 0.02, fond, z, z + 0.12, POUTRE)
+    boite_s(p, F.PORTE_RESERVE[1] + 0.11, face, fond - 0.02, fond, z, z + 0.12, POUTRE)
+    droit(p, 0.3, fond, 0.0, 0.02, z, z + 0.12, POUTRE)
+    # le plafond à caissons : des maîtresses en travers, des solives vers le fond
+    for s in (1.0, 2.65, 4.3, 5.95, 7.6, 9.2):
+        boite_s(p, F.mur_droit(s) + 0.05, bords(s)[1] - 0.05, s, s + 0.20, Z + H - 0.26, Z + H - 0.03, POUTRE, True)
+    for g in (-2.75, -1.0, 0.75, 2.3):
+        deb = next(k / 20 for k in range(2, 190) if bords(k / 20)[0] < g < bords(k / 20)[1] - 0.14)
+        boite_s(p, g, g + 0.14, deb, F.SALLE_S - EP / 2, Z + H - 0.17, Z + H - 0.03, POUTRE, True)
+
+
+def bords(s):
+    """De quel g à quel g va la salle à la profondeur s (mur de droite ; mur de gauche, retour, façade)."""
+    (ox, od), (gx, gd), (fx, fd) = F.PORTE_SALLE, F.VERS_GAUCHE, F.VERS_FOND
+    haut = min(F.SALLE_G - EP / 2, (F.FACADE_D - od - fd * s) / gd)
+    if s < F.s_retour():
+        haut = min(haut, (F.RETOUR_X - ox - fx * s) / gx - EP / 2)
+    return F.mur_droit(s), haut
 
 
 def main():

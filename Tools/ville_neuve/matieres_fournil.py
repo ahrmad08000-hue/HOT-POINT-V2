@@ -154,11 +154,13 @@ VECTEURS = ("A", "B_", "J", "Origine")
 
 # nom : motif, couleurs A, B et joint (sRGB), puis les réglages
 REGLAGES = {
-    "Tommettes": (1, "#A97763", "#D6C8AE", "#BCAE97", dict(Taille=40, Joint=0.7, Tourner=45, Variation=0.07, Rugo=0.42, Relief=0.35)),
-    "Enduit": (0, "#DCD3C0", "#D3C8B2", "#000000", dict(Variation=0.04, Rugo=0.92, Relief=0.2)),
+    # 45° vus depuis la porte du pan coupé (la salle est tournée de -32,5°)
+    "Tommettes": (1, "#8A5A45", "#AE9679", "#705B4B", dict(Taille=36, Joint=0.7, Tourner=12.5, Variation=0.17, Rugo=0.52, Relief=0.45)),
+    "Enduit": (0, "#BBB09B", "#A99D87", "#000000", dict(Variation=0.07, Rugo=0.92, Relief=0.35)),
+    "PlafondBois": (2, "#57412F", "#402F22", "#2A1F16", dict(Taille=22, Joint=0.5, Variation=0.09, Rugo=0.7, Relief=0.35)),
     "Plafond": (0, "#E4DECF", "#D6CDBB", "#000000", dict(Variation=0.04, Rugo=0.95, Relief=0.15)),
-    "Chene": (2, "#9A744F", "#6E5036", "#4A3524", dict(Taille=16, Joint=0.35, Variation=0.07, Rugo=0.48, Relief=0.5)),
-    "ChenePoutre": (2, "#7F5C3E", "#553C29", "#3A291C", dict(Taille=60, Joint=0.2, Couche=1, Variation=0.05, Rugo=0.6, Relief=0.4)),
+    "Chene": (2, "#7F6144", "#5B4533", "#3B2D20", dict(Taille=16, Joint=0.35, Variation=0.07, Rugo=0.48, Relief=0.5)),
+    "ChenePoutre": (2, "#634B36", "#433224", "#2D2118", dict(Taille=60, Joint=0.2, Couche=1, Variation=0.05, Rugo=0.6, Relief=0.4)),
     "Marbre": (4, "#E8E4DC", "#A8A297", "#000000", dict(Rugo=0.16)),
     "Brique": (3, "#8E6456", "#74493E", "#C2B49C", dict(Taille=22, Joint=0.9, Variation=0.08, Rugo=0.85, Relief=0.7)),
     "Anthracite": (5, "#3B3D40", "#000000", "#000000", dict(Rugo=0.55)),
@@ -174,9 +176,9 @@ REGLAGES = {
     "Miel": (5, "#B9813A", "#000000", "#000000", dict(Rugo=0.22)),
     "Faience": (5, "#E4DED0", "#000000", "#000000", dict(Rugo=0.3)),
     "Feuillage": (5, "#4C6644", "#000000", "#000000", dict(Rugo=0.75)),
-    "BriqueA": (7, "#A2604A", "#8C4E3C", "#000000", dict(Variation=0.25, Rugo=0.85, Relief=0.7)),
-    "BriqueB": (7, "#8A4A3A", "#73402F", "#000000", dict(Variation=0.25, Rugo=0.85, Relief=0.7)),
-    "BriqueC": (7, "#B07456", "#99603F", "#000000", dict(Variation=0.25, Rugo=0.85, Relief=0.7)),
+    "BriqueA": (7, "#94705A", "#7E5C48", "#000000", dict(Variation=0.25, Rugo=0.85, Relief=0.7)),
+    "BriqueB": (7, "#7C5A46", "#664837", "#000000", dict(Variation=0.25, Rugo=0.85, Relief=0.7)),
+    "BriqueC": (7, "#A68468", "#8F6E55", "#000000", dict(Variation=0.25, Rugo=0.85, Relief=0.7)),
     "Mortier": (7, "#8F8173", "#776B5F", "#000000", dict(Variation=0.2, Rugo=0.95, Relief=0.5)),
     "PierreFour": (7, "#ADA598", "#8D867B", "#000000", dict(Variation=0.22, Rugo=0.8, Relief=0.8)),
     "Suie": (5, "#17120F", "#000000", "#000000", dict(Rugo=0.95)),

@@ -23,7 +23,6 @@ D_SALLE = 10.5                          # le mur entre la salle et l'arrière-bo
 FOND = 13.0                             # le mur de la cour
 EP = 0.20
 
-PORTE_ARRIERE = (7.9, 9.3)              # salle -> arrière-boutique (derrière le comptoir)
 PORTE_COUR = (5.2, 6.6)                 # arrière-boutique -> cour
 H_PORTE = 2.5
 
@@ -31,9 +30,104 @@ H_PORTE = 2.5
 PAN = (-5.69, 3.62)
 GAUCHE = (-10.89, 14.71)
 
-COMPTOIR_X = 7.85                       # son milieu ; le vendeur est entre lui et le mur de droite
-COMPTOIR_D = (2.8, 8.0)
-SUSPENSIONS = ((1.4, 5.2), (-2.0, 3.2), (-2.6, 7.2), (7.3, 3.9), (7.3, 6.9))     # les lampes pendues (x, d)
+# ---- la salle (31/12, image A) ------------------------------------------------------------------------------------
+# On entre par la porte du pan coupé : le four est au fond à gauche, le comptoir courbe à droite. La salle a son repère,
+# tourné sur cette porte : g vers la gauche, s vers le fond (mêmes sens que x et d). Derrière le mur de gauche : l'atelier
+# (porte de la petite rue) ; derrière le mur du fond : la réserve (cour, porte de gauche).
+_PAN_M = math.hypot(*PAN)
+VERS_GAUCHE = (-PAN[0] / _PAN_M, -PAN[1] / _PAN_M)      # (x, d)
+VERS_FOND = (PAN[1] / _PAN_M, -PAN[0] / _PAN_M)
+PORTE_SALLE = (0.25 * PAN[0], 0.25 * PAN[1])            # le milieu de la porte, sur la façade
+ANGLE_SALLE = math.degrees(math.atan2(VERS_GAUCHE[1], VERS_GAUCHE[0]))     # à ajouter au lacet d'un objet aligné sur x
+
+
+def salle(g, s):
+    """(x, d) d'un point de la salle."""
+    return (PORTE_SALLE[0] + VERS_GAUCHE[0] * g + VERS_FOND[0] * s,
+            PORTE_SALLE[1] + VERS_GAUCHE[1] * g + VERS_FOND[1] * s)
+
+
+def en_salle(x, d):
+    """(g, s) d'un point de la boutique."""
+    a, b = x - PORTE_SALLE[0], d - PORTE_SALLE[1]
+    return (a * VERS_GAUCHE[0] + b * VERS_GAUCHE[1], a * VERS_FOND[0] + b * VERS_FOND[1])
+
+
+def direction(g, s):
+    """Un sens de la salle, dit en (x, d)."""
+    return (VERS_GAUCHE[0] * g + VERS_FOND[0] * s, VERS_GAUCHE[1] * g + VERS_FOND[1] * s)
+
+
+SALLE_G = 3.0                           # le mur de gauche (g)
+SALLE_S = 9.5                           # le mur du fond (s)
+DROIT_FOND = -3.8                       # le mur de droite va du coin du pan coupé à ce g, au fond
+RETOUR_X = 3.19                         # en façade le mur de gauche part droit entre deux vitrines, puis biaise
+FACADE_D = 0.14                         # la face intérieure de la façade de la petite rue
+
+
+def mur_droit(s):
+    """g du mur de droite à la profondeur s."""
+    g0 = en_salle(*PAN)[0]
+    return g0 + (DROIT_FOND - g0) * s / SALLE_S
+
+
+def s_retour():
+    """s où le mur de gauche rejoint le retour de façade (x = RETOUR_X)."""
+    return (RETOUR_X - PORTE_SALLE[0] - VERS_GAUCHE[0] * SALLE_G) / VERS_FOND[0]
+
+
+def s_separation():
+    """s où le mur de gauche prolongé rejoint le mur d = D_SALLE (atelier / réserve)."""
+    return (D_SALLE - PORTE_SALLE[1] - VERS_GAUCHE[1] * SALLE_G) / VERS_FOND[1]
+
+
+PORTE_ATELIER = (0.9, 2.2)              # dans le retour de façade (d)
+PORTE_RESERVE = (-2.5, -1.15)           # dans le mur du fond (g)
+PORTE_ATELIER_RESERVE = (10.4, 11.8)    # dans le mur de gauche prolongé (s)
+
+# le comptoir : son axe (g, s), de l'avant droit vers le fond ; le vendeur est entre lui et le mur de droite
+COMPTOIR = ((-2.55, 2.1), (-2.2, 4.6), (-1.3, 6.6), (-0.2, 8.0))
+# les places du jeu (g, s)
+VENDEUR = (-3.0, 5.2)
+CLIENTS = ((-1.05, 5.2), (-1.3, 4.2))
+FUITE = (-1.8, 9.25)
+
+
+def comptoir_g(s):
+    """g de l'axe du comptoir à la profondeur s."""
+    for (g0, s0), (g1, s1) in zip(COMPTOIR, COMPTOIR[1:]):
+        if s <= s1 or (g1, s1) == COMPTOIR[-1]:
+            return g0 + (g1 - g0) * (s - s0) / (s1 - s0)
+
+
+def comptoir_cap(s):
+    """Le lacet (degrés, repère de la salle : 0 = vers g) de l'axe à la profondeur s."""
+    for (g0, s0), (g1, s1) in zip(COMPTOIR, COMPTOIR[1:]):
+        if s <= s1 or (g1, s1) == COMPTOIR[-1]:
+            return math.degrees(math.atan2(s1 - s0, g1 - g0))
+
+
+def comptoir_decale(ecart, s0=None, s1=None):
+    """L'axe (ou son morceau de s0 à s1), écarté de `ecart` m vers la salle : points (g, s), raccords d'onglet."""
+    pts = list(COMPTOIR)
+    if s0 is not None:
+        pts = [(comptoir_g(s0), s0)] + [p for p in COMPTOIR if s0 < p[1] < s1] + [(comptoir_g(s1), s1)]
+    normales = []
+    for (g0, a), (g1, b) in zip(pts, pts[1:]):
+        L = math.hypot(g1 - g0, b - a)
+        normales.append(((b - a) / L, -(g1 - g0) / L))
+    out = []
+    for i, (g, s) in enumerate(pts):
+        n1, n2 = normales[max(i - 1, 0)], normales[min(i, len(normales) - 1)]
+        k = ecart / (1.0 + n1[0] * n2[0] + n1[1] * n2[1])
+        out.append((g + (n1[0] + n2[0]) * k, s + (n1[1] + n2[1]) * k))
+    return out
+
+
+FOUR = salle(1.75, 8.25)                # le milieu du dôme ; sa bouche regarde la porte
+FOUR_ECHELLE = 0.82                     # en plan (l'image A : un four d'environ 2 m)
+# les lampes pendues (x, d) : la salle, l'avant du comptoir, l'atelier
+SUSPENSIONS = (salle(0.1, 5.4), salle(-2.4, 2.8), (6.2, 3.5))
 
 # les pièces de façade retirées (monde, m) : la vitrine du passage, et côté cour le panneau de la porte et celui du passage
 RETIRER = (("M_RDC_Vitrine", (12.75, 0.0)), ("Vitre", (12.60, 0.08)), ("M_Metal", (4.27, FOND)), ("M_Metal", (10.60, FOND)))

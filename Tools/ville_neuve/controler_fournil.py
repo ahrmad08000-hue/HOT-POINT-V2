@@ -13,23 +13,28 @@ import fournil as F  # noqa: E402
 
 RAYON, DEMI, BAS = 34.0, 75.0, 25.0        # la capsule ; 25 cm sous elle : les bordures qu'on enjambe
 
+S = F.salle                                  # (g, s) de la salle -> (x, d)
 # les trajets, en (x, d) de la boutique
 TRAJETS = {
     "porte de la petite rue": [(7.97, -1.5), (7.97, 1.4)],
     "porte du pan coupé": [(-2.07, -0.1), (-0.77, 1.9)],
     "porte de gauche": [(-8.73, 7.27), (-6.55, 8.28)],
-    "salle jusqu'à l'arrière-boutique": [(7.97, 1.4), (6.6, 3.0), (6.6, 9.4), (8.6, 9.5), (8.6, 11.4)],
-    "derrière le comptoir": [(8.6, 9.5), (8.75, 3.9)],
-    "arrière-boutique vers la cour": [(8.6, 11.4), (5.9, 11.6), (5.9, 14.5)],
+    "de la porte au fond de la salle": [S(0.0, 0.6), S(0.6, 3.0), S(0.3, 6.5)],
+    "derrière le comptoir, jusqu'à la réserve": [S(0.3, 1.55), S(-3.6, 1.55), S(-3.3, 4.2), S(-2.6, 7.6), S(-1.8, 9.0), S(-1.8, 10.3)],
+    "salle -> atelier -> petite rue": [S(0.0, 0.6), (2.6, 1.55), (3.9, 1.55), (7.97, 1.4)],
+    "atelier -> réserve": [(7.97, 1.4), (8.2, 5.0), S(3.9, 11.1), S(2.0, 11.1)],
+    "réserve vers la cour": [S(2.0, 11.1), (5.9, 11.9), (5.9, 14.5)],
+    "porte de gauche -> réserve": [(-6.55, 8.28), (-2.0, 11.8), (1.2, 12.0), S(-1.8, 10.3)],
     "cour, passage, rue": [(5.9, 14.5), (12.2, 14.3), (12.2, 12.9), (11.2, 0.1), (11.2, -1.8)],
-    "tour de la salle": [(-0.77, 1.9), (3.5, 3.0), (3.6, 7.0), (-1.0, 6.8), (-5.0, 6.0), (-0.77, 1.9)],
 }
 # des murs qui DOIVENT arrêter
 MURS = {
-    "mur de droite": [(8.75, 3.2), (11.0, 3.2)],
-    "mur du fond de la salle": [(3.0, 8.8), (3.0, 11.8)],
+    "mur de gauche de la salle": [S(2.3, 5.5), S(3.8, 5.5)],
+    "mur de droite de la salle": [S(-3.4, 3.0), S(-5.3, 3.0)],
+    "mur du fond de la salle": [S(-0.4, 8.8), S(-0.4, 10.4)],
     "mur de la cour": [(1.0, 11.6), (1.0, 14.6)],
-    "comptoir": [(6.6, 4.0), (8.75, 4.0)],
+    "mur du passage": [(8.75, 3.2), (11.0, 3.2)],
+    "comptoir": [S(-0.9, 3.4), S(-3.3, 3.4)],
 }
 
 
@@ -78,7 +83,7 @@ def main():
         wx, wy = F.monde(x, d)
         return u.Vector(100 * wx, 100 * wy, 100 * (F.Z + z))
 
-    h = u.SystemLibrary.line_trace_single(monde, oeil(7.0, 5.4, 1.65), oeil(8.6, 5.4, 1.35), u.TraceTypeQuery.TRACE_TYPE_QUERY1,
+    h = u.SystemLibrary.line_trace_single(monde, oeil(*F.salle(*F.CLIENTS[0]), 1.65), oeil(*F.salle(*F.VENDEUR), 1.35), u.TraceTypeQuery.TRACE_TYPE_QUERY1,
                                           False, [], u.DrawDebugTrace.NONE, True)
     masque = h is not None and h.to_tuple()[0]
     u.log_warning(f"FOURNIL vue du vendeur depuis la place des clients : {'MASQUÉE' if masque else 'libre'}")

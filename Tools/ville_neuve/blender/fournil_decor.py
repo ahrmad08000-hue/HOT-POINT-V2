@@ -219,7 +219,7 @@ def repere_boutique():
 
 # ------------------------------------------------------------------ le four
 
-FOUR = (-3.5, 8.95)        # le milieu du dôme (x, d) ; la bouche regarde l'entrée (-d)
+FOUR = F.FOUR              # le milieu du dôme (x, d) ; la bouche regarde la porte du pan coupé
 R, HD, ZD = 1.22, 1.12, 1.08       # rayon du dôme, sa hauteur, son départ au-dessus du sol
 BOUCHE, NAISSANCE = 0.42, 0.24     # demi-largeur de la bouche, hauteur des piédroits
 
@@ -230,10 +230,20 @@ def dans_bouche(x, y, z, marge):
     return y < 0 and abs(x) < w and z < NAISSANCE + math.sqrt(max(w * w - x * x, 0.0))
 
 
+def aligne(point, z=SOL, echelle=1.0):
+    """Le repère d'un objet de la salle posé en (x, d) : son -y regarde la porte, son +x va vers la gauche."""
+    return (repere_boutique() @ Matrix.Translation((point[0], point[1], z))
+            @ Matrix.Rotation(math.radians(F.ANGLE_SALLE), 4, "Z") @ Matrix.Diagonal((echelle, echelle, 1.0, 1.0)))
+
+
+def face(point, sortie, z=0.0):
+    """Le repère d'un objet accroché à un mur en (x, d) : son -y sort du mur selon `sortie` (x, d)."""
+    return (repere_boutique() @ Matrix.Translation((point[0], point[1], z))
+            @ Matrix.Rotation(math.atan2(sortie[0], -sortie[1]), 4, "Z"))
+
+
 def four(forme):
-    B = repere_boutique()
-    cx, cd = FOUR
-    M = B @ Matrix.Translation((cx, cd, SOL))
+    M = aligne(FOUR, SOL, F.FOUR_ECHELLE)
     devant = -1.30
 
     # le socle de pierre : deux joues, un fond, et entre elles la niche à bois
@@ -276,7 +286,7 @@ def four(forme):
     boite(forme, (0, 0.02, 1.01), (2.86, 2.86, 0.13), "PierreFour", 0.035, repere=M, segments=2)
 
     # le dôme : une âme de mortier, puis les briques une à une
-    D = B @ Matrix.Translation((cx, cd, SOL + ZD))
+    D = aligne(FOUR, SOL + ZD, F.FOUR_ECHELLE)
     n_a, n_b = 48, 14
     s, faces = [], []
     for j in range(n_b + 1):
@@ -386,7 +396,7 @@ def four(forme):
         cylindre(forme, (0, 0, z - 0.025), (0, 0, z + 0.025), 0.185, "Anthracite", n=20, repere=D)
 
     # la pelle à pain, appuyée contre la joue de droite
-    a, b = Vector((1.47, -1.05, 0.02)), Vector((1.40, -0.55, 1.72))
+    a, b = Vector((-1.47, -1.05, 0.02)), Vector((-1.40, -0.55, 1.72))
     cylindre(forme, a, b, 0.017, "Chene", n=8, repere=M)
     axe = (b - a).normalized()
     rot = axe.to_track_quat("Z", "Y").to_matrix().to_4x4()
@@ -397,8 +407,8 @@ def four(forme):
 
 def decor(forme):
     B = repere_boutique()
-    # le coffre-fort de l'arrière-boutique, sa porte vers la salle
-    M = B @ Matrix.Translation((8.9, 12.3, SOL))
+    # le coffre-fort de la réserve, sa porte vers la salle : on le voit par la porte du fond
+    M = aligne(F.salle(-2.2, 11.6))
     boite(forme, (0, 0, 0.71), (1.0, 0.8, 1.22), "Coffre", 0.05, repere=M, segments=3)
     for x in (-0.38, 0.38):
         for y in (-0.28, 0.28):
@@ -418,9 +428,7 @@ def decor(forme):
     cylindre(forme, (0.02, -0.49, 1.02), (0.02, -0.497, 1.02), 0.066, "Cadran", n=24, repere=M)
     boite(forme, (0.02, -0.499, 1.045), (0.008, 0.004, 0.05), "Anthracite", repere=M)
 
-    # les ardoises : « NOS PAINS » au fond, près du four ; « VIENNOISERIES » sur le mur de droite, à l'entrée
-    fond = F.D_SALLE - F.EP / 2
-
+    # les ardoises : « NOS PAINS » sur le mur de gauche ; « VIENNOISERIES » sur le mur de droite, derrière le vendeur
     def ardoise(o, droite, sortie, larg, haut_, titre, lignes):
         o, r, n, h = Vector(o), Vector(droite), Vector(sortie), Vector((0, 0, 1))
 
@@ -439,31 +447,41 @@ def decor(forme):
         plaque(0, haut_ * 0.23, larg * 0.6, 0.008, 0.003, 0.023, "Craie", 0.0)
         texte(forme, "\n".join(lignes), larg * 0.095, base - h * (haut_ * 0.12), r, h, "Craie", B)
 
-    ardoise((-1.83, fond, 1.85), (-1, 0, 0), (0, -1, 0), 0.72, 1.05, "NOS PAINS",
-            ("Campagne", "Seigle", "Noix", "Complet", "Baguette"))
-    d = 1.35
-    biais = Vector((F.droite(d + 1) - F.droite(d), 1, 0)).normalized()      # le mur de droite est un peu de biais
-    ardoise((F.droite(d) - F.EP, d, 1.85), biais, (-biais.y, biais.x, 0), 0.95, 1.05, "VIENNOISERIES",
+    ep = F.EP / 2
+    ardoise((*F.salle(F.SALLE_G - ep, 4.45), 1.85), (*F.direction(0, 1), 0), (*F.direction(-1, 0), 0), 0.72, 1.05,
+            "NOS PAINS", ("Campagne", "Seigle", "Noix", "Complet", "Baguette"))
+    ug, us = F.mur_droit(1.0) - F.mur_droit(0.0), 1.0                        # le mur de droite est un peu de biais
+    ug, us = ug / math.hypot(ug, us), us / math.hypot(ug, us)
+    s = 5.75
+    ardoise((*F.salle(F.mur_droit(s) + us * ep, s - ug * ep), 1.95), (*F.direction(-ug, -us), 0),
+            (*F.direction(us, -ug), 0), 0.82, 1.05, "VIENNOISERIES",
             ("Croissant", "Pain au chocolat", "Chausson", "Brioche", "Tarte"))
 
-    # l'enseigne peinte sur le mur du fond, au-dessus des rayons : visible depuis l'entrée
-    base = Vector((2.6, fond - 0.012, SOL + 2.82))
-    texte(forme, "LE FOURNIL\nDES HALLES", 0.36, base, (-1, 0, 0), (0, 0, 1), "ChenePoutre", B, 0.004)
-    for dz in (-0.46, 0.46):
-        boite(forme, (2.6, fond - 0.008, SOL + 2.82 + dz), (2.0, 0.012, 0.025), "ChenePoutre", repere=B)
+    # la petite ardoise posée sur le comptoir, tournée vers la porte
+    s = 2.55
+    k = math.sqrt(0.5)
+    ardoise((*F.salle(F.comptoir_g(s) + 0.16, s), 1.135), (*F.direction(-k, -k), 0), (*F.direction(k, -k), 0), 0.34, 0.26,
+            "DU JOUR", ("Campagne", "Tarte Tatin"))
 
-    # l'horloge au-dessus de la porte de l'arrière-boutique
-    x = (F.PORTE_ARRIERE[0] + F.PORTE_ARRIERE[1]) / 2
-    z = SOL + 3.05
-    cylindre(forme, (x, fond, z), (x, fond - 0.06, z), 0.27, "ChenePoutre", n=36, repere=B)
-    cylindre(forme, (x, fond - 0.06, z), (x, fond - 0.066, z), 0.225, "Cadran", n=36, repere=B)
+    # l'enseigne peinte sur le mur du fond, à droite du four : visible depuis la porte
+    milieu = F.salle(-0.2, F.SALLE_S - ep - 0.012)
+    texte(forme, "LE FOURNIL\nDES HALLES", 0.30, Vector((*milieu, SOL + 2.82)), (*F.direction(-1, 0), 0), (0, 0, 1),
+          "ChenePoutre", B, 0.0035)
+    for dz in (-0.40, 0.40):
+        boite(forme, (0, 0, 2.82 + dz), (1.7, 0.012, 0.022), "ChenePoutre", repere=aligne(milieu))
+
+    # l'horloge, haut sur le mur de gauche
+    H = face(F.salle(F.SALLE_G - ep, 5.65), F.direction(-1, 0))
+    z = SOL + 2.82
+    cylindre(forme, (0, 0, z), (0, -0.06, z), 0.27, "ChenePoutre", n=36, repere=H)
+    cylindre(forme, (0, -0.06, z), (0, -0.066, z), 0.225, "Cadran", n=36, repere=H)
     for k in range(12):
         a = math.pi * k / 6
-        boite(forme, (x + 0.19 * math.sin(a), fond - 0.069, z + 0.19 * math.cos(a)), (0.016, 0.004, 0.05 if k % 3 == 0 else 0.028),
-              "Anthracite", rot=Matrix.Rotation(-a, 4, "Y"), repere=B)
+        boite(forme, (0.19 * math.sin(a), -0.069, z + 0.19 * math.cos(a)), (0.016, 0.004, 0.05 if k % 3 == 0 else 0.028),
+              "Anthracite", rot=Matrix.Rotation(-a, 4, "Y"), repere=H)
     for a, long_, larg in ((math.radians(58), 0.17, 0.014), (math.radians(-55), 0.12, 0.022)):
-        boite(forme, (x - long_ / 2 * math.sin(a), fond - 0.072, z + long_ / 2 * math.cos(a)), (larg, 0.004, long_),
-              "Anthracite", rot=Matrix.Rotation(a, 4, "Y"), repere=B)
+        boite(forme, (-long_ / 2 * math.sin(a), -0.072, z + long_ / 2 * math.cos(a)), (larg, 0.004, long_),
+              "Anthracite", rot=Matrix.Rotation(a, 4, "Y"), repere=H)
 
 
 def suspensions(forme):
@@ -733,11 +751,10 @@ def apercus(dossier, pieces, objets):
     sc.collection.objects.link(cam)
     sc.camera = cam
     B = repere_boutique()
-    rendre(dossier, "four", [pieces["VN_Fournil_Four"]], B @ Vector((-2.3, 4.7, 1.75)), B @ Vector((-3.5, 8.6, 1.45)), 45)
-    rendre(dossier, "bouche", [pieces["VN_Fournil_Four"]], B @ Vector((-3.45, 6.3, 1.65)), B @ Vector((-3.5, 8.0, 1.25)), 55)
-    rendre(dossier, "lampe", [pieces["VN_Fournil_Suspensions"]], B @ Vector((0.5, 4.1, F.Z + 2.55)), B @ Vector((1.4, 5.2, F.Z + 2.95)), 50)
-    rendre(dossier, "decor", [pieces["VN_Fournil_Decor"]], B @ Vector((2.0, 3.0, 2.0)), B @ Vector((2.0, 10.4, 1.9)), 24)
-    rendre(dossier, "coffre", [pieces["VN_Fournil_Decor"]], B @ Vector((8.3, 10.6, 1.5)), B @ Vector((8.9, 12.3, 0.75)), 40)
+    vue = lambda g, s, z: B @ Vector((*F.salle(g, s), z))
+    rendre(dossier, "four", [pieces["VN_Fournil_Four"]], vue(0.2, 4.0, 1.75), vue(1.75, 8.2, 1.45), 45)
+    rendre(dossier, "bouche", [pieces["VN_Fournil_Four"]], vue(1.75, 5.6, 1.65), vue(1.75, 7.6, 1.25), 55)
+    rendre(dossier, "decor", [pieces["VN_Fournil_Decor"]], vue(-0.4, 1.0, 2.1), vue(0.0, 9.0, 1.7), 20)
     for k, o in enumerate(objets.values()):
         o.location = ((k % 4) * 0.42, -(k // 4) * 0.40, 0)
     rendre(dossier, "objets", list(objets.values()), (0.63, -2.05, 1.5), (0.63, -0.38, 0.05), 55)
