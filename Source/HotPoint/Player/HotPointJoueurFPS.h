@@ -37,6 +37,8 @@ public:
 	/** L'arme en main se tient comme une arme de poing (Data/Armes_Mains.csv) */
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	bool PoingFPS() const;
+	/** À mains nues, le corps joue le schéma « libre » (ABP_Unarmed) et non celui du pack (accroupi : le pack) */
+	bool CorpsLibreFPS() const;
 	/** Il regarde dans la lunette de son arme (Data/Armes_Tir.csv, lunette) : l'écran la dessine, son corps et son arme sont cachés */
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	bool LunetteFPS() const { return bLunetteFPS; }

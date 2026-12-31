@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Animation/AnimSequence.h"
 #include "Components/BoxComponent.h"
 #include "Editor.h"
 #include "Engine/Engine.h"
@@ -162,9 +163,11 @@ namespace HotPointT38
 				Passer();
 				return false;
 			case 10:
-				if (!VC->EstEtourdi() && Depuis < 2.5) { return false; }
+				// le message et l'état voyagent à part : avec 1 % de pertes, l'un peut arriver un instant après l'autre
+				if ((!VC->EstEtourdi() || VC->Invite != TEXT("ÉTOURDI")) && Depuis < 2.5) { return false; }
 				Voir(CV->EstEtourdi() && VC->EstEtourdi(), TEXT("taser à 4,5 m : le voleur est paralysé, il le sait chez lui"));
-				Voir(!FVC->PeutUtiliserFPS() && VC->Invite == TEXT("ÉTOURDI"), TEXT("il ne peut plus rien faire"));
+				Voir(!FVC->PeutUtiliserFPS(), TEXT("il ne peut plus rien faire"));
+				Voir(VC->Invite == TEXT("ÉTOURDI"), TEXT("il le lit à l'écran : ") + VC->Invite);
 				Voir(!CV->ServeurUtiliser(false), TEXT("triche : paralysé, il frappe quand même : refusé"));
 				Voir(Corps(VoleurS.Get()) == Vie, TEXT("le taser ne blesse pas"));
 				Voir(UHotPointProcedure::De(PolicierS.Get())->NbBavures() == Bavures, TEXT("taser sur un recherché sans sommation : pas une bavure"));
@@ -301,6 +304,14 @@ bool FHotPointT38Regles::RunTest(const FString&)
 		TestTrue(L.Nom.ToString() + TEXT(" : fait quelque chose"), L.Degats > 0.f || L.EtourdiS > 0.f || L.AveugleS > 0.f);
 		TestTrue(L.Nom.ToString() + TEXT(" : personne ne reste sans défense plus de 4 s"), L.EtourdiS <= 4.f && L.AveugleS <= 4.f);
 		TestTrue(L.Nom.ToString() + TEXT(" : un objet non létal ne blesse pas"), !L.bNonLetal || L.Degats <= 0.f);
+		TestTrue(L.Nom.ToString() + TEXT(" : son geste finit avant le coup suivant"), L.GesteS < L.CadenceS);
+	}
+	// la pose vue par les yeux et les gestes que voient les autres (chargés par leur chemin : une faute de frappe les rendrait muets)
+	for (const TCHAR* Anim : { TEXT("/Game/Characters/Mannequins/Anims/Pistol/MF_Pistol_Idle_ADS.MF_Pistol_Idle_ADS"),
+		TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01.MM_Attack_01"),
+		TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_02.MM_Attack_02") })
+	{
+		TestNotNull(Anim, LoadObject<UAnimSequence>(nullptr, Anim));
 	}
 	// les chiffres du catalogue (GDD 03) et ceux du jeu sont les mêmes
 	TArray<TMap<FString, FString>> Chiffres;

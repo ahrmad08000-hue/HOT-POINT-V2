@@ -4,7 +4,7 @@
 
 ## Reprendre (ordre du créateur : `REPRISE-2612.md`)
 
-1. **À retravailler d'abord** : le coup vu par ses yeux (le bras cache la moitié de l'écran, le spray a le geste de la batte) ; l'or de la banque, caché derrière la table ; une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
+1. **À retravailler d'abord** : une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
 2. Ligne 3 : T39 (mods d'armes), T40, T41, T42, T45, T55, T56. 38 objets en jeu sur 212.
 3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
 4. **Graphismes** — [DA4 · Plan de production](DA4-plan-graphique.md), reprendre au lot 1A devant le marché des Halles. [DA3](DA3-charte-fortnite-robrun.md) pour le style et [DA2](DA2-ville-par-secteurs.md) pour les six secteurs. Optimisation des FPS à 80–90 % de construction du jeu. Pylône et château d’eau dans TG2.
@@ -20,6 +20,8 @@
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+
+- **31/12, 22 h (Claude) — [T38](T38-melee-non-letal.md), coups vus par ses yeux refaits** (un geste par objet, le milieu reste libre ; le coup à mains nues était devenu invisible) et **[TG6](TG6-boulevard-banque-vitesse.md), or de la banque visible sur la table du coffre**. Essais verts, images regardées, **pas noté**.
 
 - **31/12, 21 h 12 (Codex avec Claude) — [DA7](DA7-graphismes.md)**. Fournil DA5 et DA7 réunis, enseigne de nuit, appuis des étals, réglages Image, 14 tests verts dont le braquage à deux. Photos et films dans `Saved/Claude/DA7/index.html`. Avis indépendant 11,5/20, façade 16. Clients absents et silhouette trop sombre en Bas. Aucune généralisation avant la note du créateur.
 - **31/12, 21 h (Claude) — [DA9](DA9-duree-du-jour-et-de-la-nuit.md), plan du jour et de la nuit** : aujourd'hui 29 min de nuit sur 40 ; proposé : 13 min de nuit (1 h de jeu = 12 min). **Rien de changé, attend son accord.**

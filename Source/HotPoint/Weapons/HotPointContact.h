@@ -26,6 +26,8 @@ namespace HotPointContact
 		/** 0 : sans charge. Avec une recharge : pleines après ce temps sans servir ; sans recharge : l'objet est usé à la dernière */
 		int32 Charges = 0;
 		float RechargeS = 0.f;
+		/** Le temps que son geste est à l'écran : toujours plus court que la cadence */
+		float GesteS = 0.5f;
 		FName Bruit, Acte;
 		FString Affiche;
 	};
@@ -75,6 +77,8 @@ public:
 	static bool EstEtourdi(const AActor* Acteur) { const UHotPointContact* C = De(Acteur); return C && C->bEtourdi; }
 	/** La part de sa marche qui lui reste (1 : rien ne le gêne) */
 	static float PartVitesse(const AActor* Acteur) { const UHotPointContact* C = De(Acteur); return C && C->bEtourdi ? C->Vitesse : 1.f; }
+	/** Essais : montrer le geste d'un objet, sans coup */
+	void EssayerGeste(FName Objet) { JouerGeste(Objet); }
 	/** Une ligne à l'écran de ce joueur */
 	FString Invite;
 	int32 GetNbTouches() const { return NbTouches; }
@@ -88,6 +92,12 @@ private:
 	void ClientDire(const FString& Texte, float DureeS);
 
 	void JouerGeste(FName Objet);
+	/** À mains nues et à la première personne : des bras devant ses yeux le temps du coup (HotPointBrasMelee) */
+	void MontrerBras(class AHotPointJoueurFPS& P, const HotPointContact::FLigne& L);
+	UPROPERTY(Transient)
+	TObjectPtr<class UHotPointBrasMelee> Bras;
+	/** Les coups de poing alternent : droite, gauche */
+	bool bGaucheAuProchain = false;
 	void ReprendreGeste();
 	TWeakObjectPtr<class UAnimMontage> MontageContact;
 	TWeakObjectPtr<class UAnimInstance> InstanceContact;

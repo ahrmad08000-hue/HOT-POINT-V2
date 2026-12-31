@@ -486,6 +486,11 @@ FName AHotPointJoueurFPS::LigneFPS() const
 	return EmplacementFPS == 0 ? ArmePrincipaleFPS : EmplacementFPS == 1 ? PistoletFPS : NAME_None;
 }
 
+bool AHotPointJoueurFPS::CorpsLibreFPS() const
+{
+	return AnimationLibreFPS && GetMesh()->GetAnimClass() == AnimationLibreFPS.Get();
+}
+
 bool AHotPointJoueurFPS::PoingFPS() const
 {
 	const FHotPointArmeMains* A = HotPointArmesMains::Trouver(LigneFPS());
