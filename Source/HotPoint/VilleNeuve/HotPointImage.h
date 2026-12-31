@@ -1,11 +1,21 @@
 #pragma once
 
 #include "Engine/Scene.h"
+#include "HAL/IConsoleManager.h"
 
 // TG4. Volume global de la ville, avant les réglages propres à l'arme et à la voiture.
 // Ne pas forcer une méthode d'éclairage sur les petites configurations.
 namespace HotPointImage
 {
+	// DA5 (31/12) : la lumière dorée de fin d'après-midi de l'image A, dans toute la ville, vient de la direction du soleil.
+	/** Degrés ajoutés à la direction du soleil le jour : il éclaire les façades témoins au lieu de les laisser à l'ombre. */
+	inline float SoleilTour()
+	{
+		static TAutoConsoleVariable<float> Reglage(TEXT("HotPoint.Lumiere.SoleilTour"), 0.f,
+			TEXT("Degrés ajoutés à la direction du soleil le jour (0 : il se couche sur la mer)"));
+		return Reglage.GetValueOnGameThread();
+	}
+
 	inline void Appliquer(FPostProcessSettings& Image, const FPostProcessSettings& Origine,
 		bool bActif, float Jour, float Gris, float Humidite)
 	{

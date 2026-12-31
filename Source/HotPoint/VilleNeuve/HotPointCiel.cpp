@@ -807,11 +807,12 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 			{
 				// le soleil : la lumière part de sa position vers la ville
 				// par pas de 0,25° (S15, 13/11) : sinon chaque image change le soleil et aucune ombre ne peut être gardée d'une image à l'autre
-				if (FMath::Abs(Elevation - SoleilElevation) >= 0.25f || FMath::Abs(FMath::FindDeltaAngleDegrees(Azimut, SoleilAzimut)) >= 0.25f)
+				const float Cap = Azimut + HotPointImage::SoleilTour();
+				if (FMath::Abs(Elevation - SoleilElevation) >= 0.25f || FMath::Abs(FMath::FindDeltaAngleDegrees(Cap, SoleilAzimut)) >= 0.25f)
 				{
 					SoleilElevation = Elevation;
-					SoleilAzimut = Azimut;
-					L->SetWorldRotation(FRotator(-FMath::Max(Elevation, 1.f), Azimut + 180.f, 0.f));
+					SoleilAzimut = Cap;
+					L->SetWorldRotation(FRotator(-FMath::Max(Elevation, 1.f), Cap + 180.f, 0.f));
 				}
 				const bool bDoree = CVarLumiere.GetValueOnGameThread() == 1;
 				L->SetIntensity(LuxSoleil * Jour * M.Soleil * (bDoree ? FMath::Clamp(HotPointLumiere::SoleilForce.GetValueOnGameThread(), 0.2f, 4.f) : 1.f) + Flash * 20.f);

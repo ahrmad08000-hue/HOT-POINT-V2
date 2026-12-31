@@ -8,6 +8,20 @@
 
 **La référence à respecter** (image A, choisie par lui) : `Saved/Claude/DA5/concepts/A_dehors.png` et `A_dedans.png`. **L'état actuel** : `Saved/Claude/DA5/photos/*.png` (refaites par `python -I Tools/ville_neuve/photos_fournil.py`).
 
+### 31/12, 20 h : lumière dorée de fin d'après-midi dans toute la ville (demande : « oui, la lumière »)
+
+Skills utilisés : ue-lighting (« corriger la scène avant les réglages » : direction du soleil avant l'étalonnage ; nom vérifié dans le moteur : `FPostProcessSettings::WhiteTemp`, `Engine/Classes/Engine/Scene.h` l.1512).
+
+**Constat** : les planches précédentes étaient prises à 15 h 30 ; la partie commence à 18 h 30, mais l'image y change à peine. Les trois façades du Fournil regardent au nord-est (12°, 45°, 77°) et le soleil de l'après-midi est à 200-240° : **jamais au soleil**, éclairées par le seul ciel bleu. Image A, moyenne de l'image : R/V 1,13, B/V 0,80 ; jeu : 1,05 et 0,93.
+
+**Méthode** (une mise en œuvre, mesure) : deux réglages dans `HotPointImage.h`, `HotPoint.Lumiere.SoleilTour` (direction du soleil le jour) et `HotPoint.Lumiere.Balance` (blanc de la caméra par beau temps ; nuit et pluie inchangées) ; plusieurs valeurs comparées dans un seul lancement ; la retenue va dans `Config/DefaultEngine.ini`. Cible : B/V 0,84 environ, sans virer à l'orange (26/12 : « plus naturel »).
+
+**Résultat** (essais `Saved/Claude/DA5/lumiere/essai3`) : le soleil tourné de −150° suffit ; devant le Fournil R/V 1,14 et B/V 0,81 (image A : 1,13 et 0,80 ; avant : 1,06 et 0,93). La balance des blancs poussait à l'orange : retirée, pas de second réglage. **Retenu** : `HotPoint.Lumiere.SoleilTour=-150`. Le soleil se couche désormais côté campagne, plus sur la mer. Heure de départ inchangée (18 h 30).
+
+**Planches** : `Saved/Claude/DA5/cote_a_cote/lumiere_doree/` et `Saved/Claude/DA5/lumiere/planche_ville_avant_apres.jpg`. **Vérifié** : 13 essais sans image verts (`TM3.Ciel`, `TG4.Image`, `DA7`, `TM3.Vitres.Reseau`). **À savoir** : la nuit tombe après 10 min de partie (journée de jeu de 2 h) ; face au soleil, la route encore mouillée au départ brille fort (elle sèche en 5 min). **Pas vérifié** : en jouant, en voiture face au soleil, images par seconde.
+
+La ligne qui tourne le soleil est dans `HotPointCiel.cpp`, enregistrée seule : les changements de Codex dans ce fichier restent à lui.
+
 ### 31/12, nuit : le dehors d'après l'image A, et les caisses à l'endroit — à juger par le créateur
 
 Skills utilisés : ue-assets (maillages neufs avec collision, passages vérifiés à la capsule).
