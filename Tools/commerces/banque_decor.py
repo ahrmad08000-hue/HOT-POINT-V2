@@ -54,6 +54,12 @@ poser("DIRECTEUR_TAPIS", P + "SM_Carpet", -2.6, 12.0, 0.17, 90, 4.2, bloque=0)
 poser("OR_CHARIOT", P + "SM_Gold_Cart", -10.60, -2.35, 0.16, 90)
 poser("OR_CAISSES", P + "SM_Gold_Box1", -15.35, -0.24, 0.16, 0, nx=2, ny=3, px=0.50, py=0.24)
 poser("OR_LINGOTS", P + "SM_Gold_Bar", -15.43, -0.22, 0.345, 90, 0.34, nx=3, ny=4, nz=4, px=0.36, py=0.15, pz=0.056, bloque=0)
+# 31/12 : la palette du fond (haute de 57 cm) disparaissait derrière la table (1,04 m) vue de la porte. Deux petites pyramides aux
+# bouts de la table, là où les liasses du braquage (BANQUE_LIASSES, au milieu) ne vont pas : trois rangs de lingots de 4,25 cm
+for cote, y0 in (("G", -0.96), ("D", 0.68)):
+    for rang, lingots in enumerate((3, 2, 1)):
+        poser(f"OR_TABLE_{cote}{rang + 1}", P + "SM_Gold_Bar", -12.92, y0 + 0.07 * rang, 1.20 + 0.0425 * rang, 90, 0.34,
+              nx=2, ny=lingots, px=0.36, py=0.14, bloque=0)
 
 with open(CHEMIN, newline="", encoding="utf-8") as f:
     lecteur = csv.DictReader(f)

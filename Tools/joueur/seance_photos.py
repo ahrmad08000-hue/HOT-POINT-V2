@@ -94,6 +94,8 @@ def main():
     ligne = [os.path.join(lancer_unreal.MOTEUR, "UnrealEditor.exe"), os.path.join(RACINE, "HotPoint.uproject"),
              "/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointModeFPS", "-game", "-windowed", "-RenderOffScreen",
              "-ResX=1920", "-ResY=1080", "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0",
+             # profil et réglages à part : sans eux les photos écrivent dans le profil du créateur (20, 26 et 27/12, HotPointSalon.cpp)
+             "-ProfilPersonnage=essai_seance", f"-GameUserSettingsINI={dossier.replace(os.sep, '/')}/Photo.ini",
              "-dpcvars=r.Shadow.Virtual.Enable=0,Editor.AsyncStaticMeshCompilation=0",
              f"-ExecCmds=HotPoint.Personnage.Ecran 0, t.MaxFPS 40, py {script}", f"-abslog={journal}"]
     debut = time.time()

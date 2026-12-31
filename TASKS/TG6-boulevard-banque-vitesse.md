@@ -15,7 +15,7 @@ Skills utilisés : aucun nouveau (`ue-performance`, déjà lu : mesurer, trouver
 
 - Grande salle nue : salle des coffres fermée, marbre, bureau du directeur, tableaux, lustres, lingots, plus de billets vert fluo. Uniquement des pièces du pack ModularBank. `Tools/commerces/banque_decor.py`, lignes `BANQUE_D27_*`.
 - **Erreur réparée le jour même** : la porte du bureau du directeur bouchait le chemin du tiroir du code, donc le braquage ; un écran et un vase plus anciens bouchaient le passage privé du hall. Après tout changement : `Tools/commerces/verifier_passages.py` (19 trajets, tous libres).
-- À reprendre : les lingots sont cachés derrière la table quand on entre.
+- **31/12, corrigé** : les lingots du fond (57 cm) disparaissaient derrière la table (1,04 m). Deux petites pyramides ajoutées aux bouts de la table, là où les liasses ne vont pas (`banque_decor.py`, lignes `BANQUE_D27_OR_TABLE_*`, sans collision). Photo `Saved/Claude/seances/coffres_3112/coffres_entree.png`. La table livrée `DT_BanqueMobilier` sera refaite avec les autres avant de construire un jeu à partager (en attendant, le jeu lancé par le lanceur lit le CSV).
 - Pas vérifié : un braquage complet joué à la main dans la nouvelle disposition (essais S13 verts).
 - **Objets de valeur en 3D** : bijoux et montres déjà faits, or et tableaux pris au pack. Restent buste, couronne, vase : à faire avec les lieux qui les montrent (musée, villa ; T21).
 

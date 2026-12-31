@@ -52,7 +52,8 @@ def enregistrer(message, chemins):
             print("Rien de neuf à enregistrer pour ces chemins.")
             return False
         with tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8", suffix=".txt") as f:
-            f.write(message.rstrip() + "\n\n" + SIGNATURE + "\n")
+            # une signature déjà dans le message (le modèle de la session) reste seule
+            f.write(message.rstrip() + ("" if "Co-Authored-By:" in message else "\n\n" + SIGNATURE) + "\n")
             fichier = f.name
         commit = git("commit-tree", arbre, "-p", parent, "-F", fichier)
         os.remove(fichier)
