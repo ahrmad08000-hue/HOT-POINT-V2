@@ -10,6 +10,7 @@
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "FileHelpers.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -95,11 +96,16 @@ namespace HotPointT38
 				const UHotPointArmure* G = P->FindComponentByClass<UHotPointArmure>();
 				return P->FindComponentByClass<UHotPointSante>()->GetSante() + (G ? G->GetArmure() : 0.f);
 			};
+			// la copie du voleur que voit le policier : sur elle, les mains doivent bouger quand le voleur frappe
+			const ACharacter* Vu = Cast<ACharacter>(Chez(PolicierC->GetWorld(), VoleurC.Get()));
+			USkeletalMeshComponent* Copie = Vu ? Vu->GetMesh() : nullptr;
+			const auto Main = [Copie](const TCHAR* Os) { return Copie ? Copie->GetSocketTransform(Os, RTS_Component).GetLocation() : FVector::ZeroVector; };
 			switch (Etape)
 			{
 			case 1:
 				if (Depuis < 2.0) { return false; }
 				Etat->ServeurDefinirPosture(true);
+				if (Copie) { Copie->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }	// sans écran, un corps ne s'anime pas tout seul
 				Voir(!CV->ServeurUtiliser(false) && !CP->ServeurUtiliser(true), TEXT("rien dans le sac : aucun coup"));
 				Voir(SacV->RecevoirObjet(TEXT("MATRAQUE")) == 0 && SacP->RecevoirObjet(TEXT("TASER")) == 0 && SacP->RecevoirObjet(TEXT("BATTE")) == 0, TEXT("les objets tiennent dans le sac"));
 				Placer(PolicierS.Get(), 300.f);
@@ -117,12 +123,16 @@ namespace HotPointT38
 				return false;
 			case 3:
 				if (Depuis < 1.5) { return false; }
+				MainsRepos[0] = Main(TEXT("hand_r"));
+				MainsRepos[1] = Main(TEXT("hand_l"));
 				// triche : dix demandes d'un coup, sans attendre la cadence
 				for (int32 I = 0; I < 10; ++I) { VC->Demander(false); }
 				Passer();
 				return false;
 			case 4:
+				GesteVu = FMath::Max3(GesteVu, static_cast<float>(FVector::Dist(Main(TEXT("hand_r")), MainsRepos[0])), static_cast<float>(FVector::Dist(Main(TEXT("hand_l")), MainsRepos[1])));
 				if (Depuis < 1.0) { return false; }
+				Voir(GesteVu > 15.f, FString::Printf(TEXT("le policier voit le voleur frapper : sa main bouge de %.0f cm"), GesteVu));
 				Voir(FMath::IsNearlyEqual(Vie - Corps(PolicierS.Get()), 18.f, 0.5f), FString::Printf(TEXT("dix demandes d'un coup : un seul coup de matraque, 18 points (%.1f)"), Vie - Corps(PolicierS.Get())));
 				Voir(!CP->EstEtourdi(), TEXT("un coup n'étourdit pas"));
 				VC->Demander(false);
@@ -285,6 +295,8 @@ namespace HotPointT38
 		int32 Etape = 0;
 		float Vie = 0.f;
 		int32 Bavures = 0;
+		float GesteVu = 0.f;
+		FVector MainsRepos[2];
 		double Debut = FPlatformTime::Seconds();
 		double DebutEtape = 0.0;
 		TWeakObjectPtr<UWorld> Serveur;

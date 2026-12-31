@@ -131,6 +131,14 @@ namespace HotPointContact
 			UHotPointContact* C = PC && PC->GetPawn() ? UHotPointContact::De(PC->GetPawn()) : nullptr;
 			if (C && Args.Num() > 0) { C->EssayerGeste(FName(*Args[0])); }
 		}));
+	/** HotPoint.Contact.Subir OBJET : le joueur local subit ce que fait cet objet (étourdi, aveuglé), pour regarder son écran */
+	static FAutoConsoleCommandWithWorldAndArgs CmdSubir(TEXT("HotPoint.Contact.Subir"), TEXT("Essais (partie seul) : subir l'effet de cet objet (TASER, SPRAY_POIVRE...)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W)
+		{
+			const APlayerController* PC = W ? W->GetFirstPlayerController() : nullptr;
+			const FLigne* L = Args.Num() > 0 ? HotPointContact::Trouver(FName(*Args[0])) : nullptr;
+			if (PC && PC->GetPawn() && L) { UHotPointContact::ServeurNeutraliser(PC->GetPawn(), L->EtourdiS, L->VitesseEtourdi, L->AveugleS); }
+		}));
 #endif
 }
 
@@ -529,7 +537,7 @@ void UHotPointContact::TickComponent(float Delta, ELevelTick Type, FActorCompone
 	if (!PC || !PC->IsLocalController()) { return; }
 	if (!Invite.IsEmpty() && T >= InviteFin) { Invite.Reset(); }
 	// aveuglé : presque noir tout de suite, puis la vue revient en une demi-seconde
-	const float But = bAveugle ? 0.97f : 0.f;
+	const float But = bAveugle ? 0.995f : 0.f;	// à 0,97 on reconnaissait encore rues et silhouettes (photos du 31/12)
 	if (Noir != But)
 	{
 		Noir = bAveugle ? But : FMath::Max(0.f, Noir - 2.f * Delta);

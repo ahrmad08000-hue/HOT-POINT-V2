@@ -21,7 +21,8 @@
 
 ## Lignes
 
-- **31/12, 22 h (Claude) — [T38](T38-melee-non-letal.md), coups vus par ses yeux refaits** (un geste par objet, le milieu reste libre ; le coup à mains nues était devenu invisible) et **[TG6](TG6-boulevard-banque-vitesse.md), or de la banque visible sur la table du coffre**. Essais verts, images regardées, **pas noté**.
+- **31/12, 22 h 45 (Claude) — [DA8](DA8-train.md), le train roule** (étapes 1 et 2 du plan E) : boucle de 4,8 km et pont de 1,4 km, trois trains, gare centrale à verrière, haltes du port et ouest ; 9 immeubles de décor ôtés. Essais verts (train 3 sur 3, ville 85 sur 85), police à pied jusqu'aux quais, photos regardées (`Saved/Claude/DA8/planche_train.jpg`). **On ne monte pas encore à bord**, ni wagon d'argent, ni son. **Attend son avis.**
+- **31/12, 22 h (Claude) — [T38](T38-melee-non-letal.md), coups vus par ses yeux refaits** (un geste par objet, le milieu reste libre ; le coup à mains nues était devenu invisible), dessins du magasin, spray plus sombre ; et **[TG6](TG6-boulevard-banque-vitesse.md), or de la banque visible sur la table du coffre**. Essais verts, images regardées, **pas noté**.
 
 - **31/12, 21 h 12 (Codex avec Claude) — [DA7](DA7-graphismes.md)**. Fournil DA5 et DA7 réunis, enseigne de nuit, appuis des étals, réglages Image, 14 tests verts dont le braquage à deux. Photos et films dans `Saved/Claude/DA7/index.html`. Avis indépendant 11,5/20, façade 16. Clients absents et silhouette trop sombre en Bas. Aucune généralisation avant la note du créateur.
 - **31/12, 21 h (Claude) — [DA9](DA9-duree-du-jour-et-de-la-nuit.md), plan du jour et de la nuit** : aujourd'hui 29 min de nuit sur 40 ; proposé : 13 min de nuit (1 h de jeu = 12 min). **Rien de changé, attend son accord.**

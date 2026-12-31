@@ -38,6 +38,7 @@
 #include "Styling/CoreStyle.h"
 #include "UI/HotPointLanceur.h"
 #include "UI/HotPointOptionsTC4.h"
+#include "Weapons/HotPointContact.h"
 #include "Ambiance/HotPointBandeSon.h"
 #include "UI/HotPointMenusPack.h"
 #include "UI/HotPointTextes.h"
@@ -169,7 +170,16 @@ namespace HotPointEcranLobby
 		case EHotPointCategorieArticle::Gilet: return TEXT("Encaisse les balles avant ta vie");
 		case EHotPointCategorieArticle::Plaque: return A.Nom == TEXT("PLAQUE_RENFORCEE") ? TEXT("Renforce ton gilet toute la partie") : TEXT("Répare ton gilet en ville");
 		case EHotPointCategorieArticle::Soin: return A.Objet == TEXT("DOSE_RELEVAGE") ? TEXT("Relève un équipier à terre") : TEXT("Rend de la vie");
-		case EHotPointCategorieArticle::Outil: return A.Objet.ToString().StartsWith(TEXT("CROCHETS")) ? TEXT("Ouvre les serrures sans bruit") : TEXT("Ouvre les portes en force");
+		case EHotPointCategorieArticle::Outil:
+			// T38 : mêlée et non létal sont rangés avec les outils : leur phrase vient de Data/Contact.csv
+			if (const HotPointContact::FLigne* C = HotPointContact::Trouver(A.Objet))
+			{
+				if (C->AveugleS > 0.f) { return TEXT("Aveugle sans blesser"); }
+				if (C->bNonLetal) { return TEXT("Paralyse sans blesser"); }
+				if (C->EtourdiS > 0.f) { return TEXT("Assomme au bout de quelques coups"); }
+				return A.Objet == TEXT("HACHE_POMPIER") ? TEXT("Frappe fort et force les portes blindées") : TEXT("Frappe de près, sans coup de feu");
+			}
+			return A.Objet.ToString().StartsWith(TEXT("CROCHETS")) ? TEXT("Ouvre les serrures sans bruit") : TEXT("Ouvre les portes en force");
 		default: return FString();
 		}
 	}
@@ -1545,7 +1555,70 @@ namespace HotPointEcranLobby
 			const float K = FMath::Min(L, H) / 100.f;
 			const float X0 = X + (L - 100.f * K) * 0.5f, Y0 = Y + (H - 100.f * K) * 0.5f;
 			auto Q = [&](float a, float b) { return FVector2f(X0 + a * K, Y0 + b * K); };
-			if (A.Objet == TEXT("PIED_DE_BICHE"))
+			// T38 (31/12) : mêlée et non létal n'ont pas d'image ; sans ces traits, tous les huit montraient la meuleuse
+			auto RondObjet = [&](float cx, float cy, float r, float e)
+			{
+				TArray<FVector2f> R;
+				for (int32 I = 0; I <= 20; ++I) { R.Add(Q(cx + r * FMath::Cos(I * UE_TWO_PI / 20.f), cy + r * FMath::Sin(I * UE_TWO_PI / 20.f))); }
+				Ligne2(R, Teinte, e * K);
+			};
+			auto TraitObjet = [&](std::initializer_list<FVector2D> Points, float e)
+			{
+				TArray<FVector2f> R;
+				for (const FVector2D& V : Points) { R.Add(Q(V.X, V.Y)); }
+				Ligne2(R, Teinte, e * K);
+			};
+			if (A.Objet == TEXT("MATRAQUE"))
+			{
+				TraitObjet({ { 30, 72 }, { 84, 14 } }, 9.f);
+				TraitObjet({ { 14, 89 }, { 32, 70 } }, 14.f);
+				RondObjet(12.f, 91.f, 5.f, 4.f);
+			}
+			else if (A.Objet == TEXT("BATTE"))
+			{
+				TraitObjet({ { 16, 86 }, { 42, 61 } }, 6.f);
+				TraitObjet({ { 40, 63 }, { 62, 41 } }, 11.f);
+				TraitObjet({ { 60, 43 }, { 84, 18 } }, 18.f);
+				TraitObjet({ { 10, 84 }, { 18, 92 } }, 7.f);
+			}
+			else if (A.Objet == TEXT("MACHETTE"))
+			{
+				TraitObjet({ { 30, 66 }, { 70, 18 }, { 88, 10 }, { 86, 32 }, { 42, 76 }, { 30, 66 } }, 6.f);
+				TraitObjet({ { 34, 72 }, { 13, 92 } }, 13.f);
+			}
+			else if (A.Objet == TEXT("POING_AMERICAIN"))
+			{
+				for (const FVector2D& C0 : { FVector2D(21, 40), FVector2D(40, 34), FVector2D(60, 34), FVector2D(79, 40) }) { RondObjet(C0.X, C0.Y, 9.f, 6.f); }
+				TraitObjet({ { 14, 52 }, { 24, 70 }, { 50, 76 }, { 76, 70 }, { 86, 52 } }, 9.f);
+			}
+			else if (A.Objet == TEXT("HACHE_POMPIER"))
+			{
+				TraitObjet({ { 16, 92 }, { 68, 28 } }, 8.f);
+				TraitObjet({ { 58, 18 }, { 82, 8 }, { 94, 36 }, { 80, 46 }, { 68, 28 }, { 58, 18 } }, 6.f);
+				TraitObjet({ { 60, 22 }, { 42, 12 } }, 5.f);
+			}
+			else if (A.Objet == TEXT("TASER"))
+			{
+				TraitObjet({ { 10, 30 }, { 76, 30 }, { 76, 52 }, { 50, 52 }, { 42, 82 }, { 22, 82 }, { 30, 52 }, { 10, 52 }, { 10, 30 } }, 6.f);
+				TraitObjet({ { 76, 36 }, { 92, 36 } }, 4.f);
+				TraitObjet({ { 76, 46 }, { 92, 46 } }, 4.f);
+			}
+			else if (A.Objet == TEXT("SPRAY_POIVRE"))
+			{
+				TraitObjet({ { 28, 38 }, { 58, 38 }, { 58, 92 }, { 28, 92 }, { 28, 38 } }, 6.f);
+				TraitObjet({ { 35, 38 }, { 35, 24 }, { 54, 24 }, { 54, 38 } }, 5.f);
+				TraitObjet({ { 66, 20 }, { 82, 12 } }, 4.f);
+				TraitObjet({ { 68, 28 }, { 90, 28 } }, 4.f);
+				TraitObjet({ { 66, 36 }, { 82, 44 } }, 4.f);
+			}
+			else if (A.Objet == TEXT("BATON_ELECTRIQUE"))
+			{
+				TraitObjet({ { 12, 92 }, { 30, 72 } }, 14.f);
+				TraitObjet({ { 30, 72 }, { 66, 34 } }, 7.f);
+				RondObjet(70.f, 30.f, 6.f, 5.f);
+				TraitObjet({ { 76, 28 }, { 86, 24 }, { 80, 16 }, { 94, 8 } }, 4.f);
+			}
+			else if (A.Objet == TEXT("PIED_DE_BICHE"))
 			{
 				Ligne2({ Q(14, 92), Q(70, 22), Q(82, 12), Q(93, 20), Q(90, 34) }, Teinte, 9.f * K);
 				Ligne2({ Q(14, 92), Q(6, 90) }, Teinte, 9.f * K);
@@ -2764,7 +2837,7 @@ void UHotPointEcranLobby::OuvrirReglages()
 }
 
 // ============================================================================================================
-// Essais : HotPoint.Lobby.Onglet <0 à 6> [catégorie] [article]
+// Essais : HotPoint.Lobby.Onglet <0 à 6> [catégorie] [article] [page]
 // ============================================================================================================
 
 namespace
@@ -2811,5 +2884,6 @@ namespace
 			E->Categorie = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : (E->Onglet == EHotPointOngletLobby::Equipement ? 0 : -1);
 			E->Article = Args.Num() > 2 ? FName(*Args[2]) : NAME_None;
 			E->Voiture = E->Article;
+			if (Args.Num() > 3) { E->Feuille = FCString::Atoi(*Args[3]); }	// la page de la liste (0 : la première)
 		}));
 }

@@ -38,12 +38,15 @@ Cause (mesurée, `Tools/joueur/mesurer_gestes_melee.py`) : depuis le joueur « l
 - Essai : `HotPoint.Contact.Geste OBJET`. Preuves : `Saved/Claude/seances/gestes_reels_3112.jpg`, `poings_3112.jpg` ; `Saved/Claude/T38/gestes_3112c` (T38.Regles, T38.Reseau) et `gestes_3112` (S13.Tables), verts.
 - Le contrôle réseau « ÉTOURDI » échouait une fois : le message peut arriver après l'état (1 % de pertes) ; il attend les deux.
 - Limite : la main vient d'une pose de tir, elle reste à moitié ouverte (pas un poing fermé) ; une pose faite exprès la remplacerait (animation à proposer au créateur, 3 choix).
-- **Pas vérifié** : note du créateur ; accroupi ; le geste vu par un second joueur sur un vrai réseau (seulement en vue de côté).
+- **Vu par les autres** : T38.Reseau le contrôle (chez le policier, la main du voleur bouge de 129 cm) ; la panne du 27/12 aurait été vue.
+- **Magasin** : les huit objets montraient la meuleuse et « Ouvre les portes en force ». Un dessin et une phrase par objet (`HotPointEcranLobby.cpp`) ; `Saved/Claude/seances/marche3_3112.jpg`.
+- **Spray** : écran assombri à 99,5 % (à 97 % on reconnaissait rues et silhouettes) ; `subir2_3112.jpg`. Essai : `HotPoint.Contact.Subir SPRAY_POIVRE`.
+- **Pas vérifié** : note du créateur ; accroupi.
 
 ## Reprendre
 
-1. Pas regardés : écran noir du spray, images des objets au marché, porte ouverte à la hache, geste vu par un autre joueur en réseau.
-2. Relancer `Tools/economie/rarete.py` avec T109 (huit objets de plus en jeu).
+1. Porte à la hache : la règle existe (portes blindées, `Data/Acces/TypesSerrure.csv`), mais la ville actuelle n'a aucune porte fermée à clé : rien à voir en jeu tant qu'il n'y en a pas.
+2. Relancer `Tools/economie/rarete.py` quand T109 sera construit (huit objets de plus en jeu).
 3. Pas faits : bouclier et fusil à bean-bag (modèle 3D), lacrymogène (T43).
 
 ## Attendu du créateur
