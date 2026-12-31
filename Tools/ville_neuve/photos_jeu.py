@@ -158,6 +158,15 @@ def vues(plan):
                ("86_echoppe_dedans",) + vise(sol(-150.6, 9.4, 1.65), sol(-155.0, 8.4, 1.2)),
                ("87_vitrine",) + vise(sol(-144.9, 7.6, 1.65), sol(-149.8, 6.5, 1.5)),
                ("83_cour",) + vise(sol(-255.0, 1.0, 2.4), sol(-244.45263157894738, 12.031578947368422, 1.2))]
+    # 30/12 (DA6) : la gare centrale, dans son repère (u le long de la façade, v vers la rue ; centre et lacet de GARE_1)
+    def gare(u, v, dessus):
+        c, s = math.cos(math.radians(9.0)), math.sin(math.radians(9.0))
+        return sol(47.9 + v * c - u * s, 594.1 + v * s + u * c, dessus)
+    sortie += [("G0_gare_face",) + vise(gare(0.0, 75.0, 8.0), gare(0.0, 20.0, 12.0)),
+               ("G1_gare_entree",) + vise(gare(8.0, 37.0, 1.7), gare(-1.0, 20.0, 9.0)),
+               ("G2_gare_biais",) + vise(gare(64.0, 62.0, 17.0), gare(8.0, 18.0, 7.0)),
+               ("G3_gare_aile",) + vise(gare(27.0, 31.0, 1.7), gare(40.0, 19.0, 3.6)),
+               ("G4_gare_air",) + vise(gare(-75.0, 70.0, 48.0), gare(0.0, 0.0, 6.0))]
     kits = {"MAISON_1": "28_maison", "VILLA_1": "29_villa", "ARMURERIE_1": "30_armurerie", "ENTREPOT_2": "31_entrepot",
             "BANQUE_1": "32_banque", "GARE_1": "45_gare", "MARCHE_1": "46_marche"}
     for r in csv.DictReader(open(os.path.join(P.DATA, "Lieux_VilleNeuve.csv"), encoding="utf-8")):
