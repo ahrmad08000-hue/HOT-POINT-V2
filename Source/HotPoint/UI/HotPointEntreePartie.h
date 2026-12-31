@@ -12,6 +12,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Containers/Ticker.h"
+#include "UI/HotPointPreparationGraphique.h"
 #include "HotPointEntreePartie.generated.h"
 
 class SWidget;
@@ -54,6 +55,7 @@ namespace HotPointEntree
 		/** T91 : débutant (voleur) : cette seule astuce pendant tout le chargement */
 		int32 AstuceFixe = INDEX_NONE;
 		float Opacite = 1.f;
+		FHotPointPreparationGraphique Preparation;
 		FRandomStream Hasard;
 		TArray<TSharedPtr<struct FSlateDynamicImageBrush>> ImagesVoleur, ImagesPolice;
 		TSharedPtr<struct FSlateDynamicImageBrush> ImageTitre;

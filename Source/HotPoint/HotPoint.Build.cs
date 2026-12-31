@@ -54,11 +54,13 @@ public class HotPoint : ModuleRules
 		RuntimeDependencies.Add("$(ProjectDir)/Plugins/DriftVehicleKit/DVK_CarPresets.csv", StagedFileType.UFS);
 		RuntimeDependencies.Add("$(ProjectDir)/Plugins/DriftVehicleKit/DVK_CarGeometry.csv", StagedFileType.UFS);
 
+		// DA7 : budget vidéo du joueur et progression de la préparation des PSO.
+		PrivateDependencyModuleNames.AddRange(new string[] { "RHI", "RenderCore" });
+
 		// Tests automatiques (Source/HotPoint/Tests) : lancer et arrêter une partie dans l'éditeur
 		if (Target.bBuildEditor)
 		{
-			// RHI (02/12, fiche TC1) : HotPoint.TC1.PlancheJeu mesure le temps du processeur graphique et la mémoire vidéo (RHIGetGPUFrameCycles, RHIGetMemoryStats)
-			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools", "RHI", "MeshDescription" });
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools", "MeshDescription" });
 			// HotPoint.cpp : les essais automatiques gardent le GameInstance du moteur (UGameMapsSettings)
 			PrivateDependencyModuleNames.Add("EngineSettings");
 		}

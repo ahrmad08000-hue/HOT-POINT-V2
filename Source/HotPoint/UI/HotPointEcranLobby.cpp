@@ -1,4 +1,5 @@
 #include "UI/HotPointEcranLobby.h"
+#include "ShaderPipelineCache.h"
 
 #include "Brushes/SlateImageBrush.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
@@ -2278,9 +2279,12 @@ namespace HotPointEcranLobby
 				TEXT("Dès 5 min, une navette passe toutes les 3 min. À 40 min, l’assaut commence."),
 				X,940.f,27.f,Doux,Normal,0.f,1190.f);
 			const float A = bSobre ? .5f : .5f-.5f*FMath::Cos(M.GetVueDepuisS()*3.2f);
-			Texte(TEXT("ENTRÉE EN VILLE"),1830.f,930.f,25.f,Blanc,Gras,1.f);
+			const auto& File = M.Preparation;
+			const FString Libelle = File.Restants ? FString::Printf(TEXT("PRÉPARATION GRAPHIQUE  ·  %u"), File.Restants) : TEXT("ENTRÉE EN VILLE");
+			Texte(Libelle,1830.f,930.f,25.f,Blanc,Gras,1.f);
 			Boite(1550.f,964.f,280.f,4.f,Trait);
-			Boite(1550.f+194.f*A,964.f,86.f,4.f,Accent);
+			if (File.Pic) Boite(1550.f,964.f,280.f*File.Progression(),4.f,Accent);
+			else Boite(1550.f+194.f*A,964.f,86.f,4.f,Accent);
 		}
 
 		void PeindreRetour() const
@@ -2488,7 +2492,8 @@ bool UHotPointEcranLobby::Tic(float Dt)
 	{
 		// son personnage est né et la ville a eu le temps d'arriver autour de lui ; 20 s au plus
 		PionDepuisS = Pc->GetPawn() ? PionDepuisS + FMath::Min(Dt, 0.1f) : 0.f;
-		if (PionDepuisS > 2.f || VueDepuisS > 20.f) { Passer(EHotPointVueLobby::Cachee); }
+		Preparation.Relever(FShaderPipelineCache::NumPrecompilesRemaining());
+		if ((PionDepuisS > 2.f && !Preparation.Attendre(FPlatformTime::Seconds())) || VueDepuisS > 20.f) { Passer(EHotPointVueLobby::Cachee); }
 	}
 	else if (Canal->bPeutRevenir != (Vue == EHotPointVueLobby::RetourPropose))
 	{
@@ -2643,6 +2648,7 @@ void UHotPointEcranLobby::Passer(EHotPointVueLobby Nouvelle)
 	if (Nouvelle != EHotPointVueLobby::Lobby && Presentoir) { Presentoir->Fermer(); Presentoir = nullptr; }
 	if (Nouvelle == EHotPointVueLobby::EntreeEnVille)
 	{
+		Preparation = {};
 		++NumeroEntree;
 		if (UHotPointBandeSon* Bande = GetLocalPlayer()->GetSubsystem<UHotPointBandeSon>()) { Bande->Interface(EHotPointSon::Depart); }
 	}

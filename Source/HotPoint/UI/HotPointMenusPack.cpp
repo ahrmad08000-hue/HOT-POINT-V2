@@ -27,6 +27,7 @@
 #include "UI/HotPointMenuPause.h"
 #include "UI/HotPointHabillageMenu.h"
 #include "UI/HotPointOptionsTC4.h"
+#include "UI/HotPointAgrandissement.h"
 
 namespace
 {
@@ -154,17 +155,50 @@ namespace
 		UGameUserSettings* G = Affichage();
 		if (G && !GIsEditor)
 		{
+			HotPointAgrandissement::ActualiserBudget(*G);
 			G->ApplyNonResolutionSettings();
 		}
 	}
 
-	void AppliquerFenetre()
+	// La prévisualisation ne touche pas à la configuration enregistrée, même si une autre page la sauvegarde.
+	struct FApercuFenetre
+	{
+		double Fin = 0.;
+		FIntPoint Taille = FIntPoint::ZeroValue;
+		EWindowMode::Type Mode = EWindowMode::Windowed;
+	};
+	FApercuFenetre ApercuFenetre;
+
+	void EssayerFenetre(FIntPoint Taille, EWindowMode::Type Mode)
 	{
 		UGameUserSettings* G = Affichage();
-		if (G && !GIsEditor)
+		if (!G || GIsEditor || IsRunningDedicatedServer()) return;
+		if (Taille == G->GetScreenResolution() && Mode == G->GetFullscreenMode() && !ApercuFenetre.Fin) return;
+		ApercuFenetre = { FPlatformTime::Seconds() + 15., Taille, Mode };
+		if (!HotPointAgrandissement::HorsEcran())
 		{
-			G->ApplyResolutionSettings(false);
+			UGameUserSettings::RequestResolutionChange(Taille.X, Taille.Y, Mode, false, G->GetClosestMonitorIndex());
+			IConsoleManager::Get().CallAllConsoleVariableSinks();
 		}
+	}
+
+	void FinirApercu(bool bGarder)
+	{
+		UGameUserSettings* G = Affichage();
+		if (!ApercuFenetre.Fin || !G) return;
+		const FApercuFenetre Essai = ApercuFenetre;
+		ApercuFenetre = {};
+		if (HotPointAgrandissement::HorsEcran()) return;
+		if (bGarder && FPlatformTime::Seconds() < Essai.Fin)
+		{
+			G->SetFullscreenMode(Essai.Mode);
+			G->SetScreenResolution(Essai.Taille);
+			G->ConfirmVideoMode();
+			HotPointReglages::SetFenetreChoisie(true);
+			HotPointReglages::Enregistrer();
+			G->SaveSettings();
+		}
+		G->ApplyResolutionSettings(false);
 	}
 
 	/** Les résolutions que l'écran sait afficher, de la plus grande à la plus petite ; la résolution en cours y est toujours */
@@ -181,9 +215,14 @@ namespace
 		return Liste;
 	}
 
-	const float LimitesImages[] = { 30.f, 60.f, 120.f, 0.f };      // 0 : sans limite
+	FReglage Reconstruction(const TCHAR* Cle)
+	{
+		return { Cle, EGenre::Choix,
+			[Cle](const UWorld*) { return double(HotPointAgrandissement::Lire(Cle)); },
+			[Cle](UWorld*, double V) { if (auto* G = Affichage()) HotPointAgrandissement::Regler(*G, Cle, FMath::RoundToInt32(V)); },
+			nullptr };
+	}
 
-	/** Un niveau de qualité du moteur (0 basse, 1 moyenne, 2 haute, 3 épique ; 4 « cinéma », hors de nos boutons) lu et écrit par deux fonctions de UGameUserSettings */
 	FReglage Qualite(const TCHAR* Cle, int32 (UGameUserSettings::*Lire)() const, void (UGameUserSettings::*Ecrire)(int32))
 	{
 		return { Cle, EGenre::Choix,
@@ -221,28 +260,31 @@ namespace
 				[](UWorld* M, double V) { HotPointReglages::SetVolumeGeneral(static_cast<float>(V / 100.0)); HotPointReglages::AppliquerVolume(M); }, nullptr },
 			// ---- image : les réglages d'affichage du moteur (GameFramework/GameUserSettings.h), la seule source pour l'image
 			{ TEXT("ModeFenetre"), EGenre::Choix,      // 0 plein écran, 1 fenêtre sans bord, 2 fenêtre
-				[](const UWorld*) { const UGameUserSettings* G = Affichage(); return G ? static_cast<double>(FMath::Clamp(static_cast<int32>(G->GetFullscreenMode()), 0, 2)) : 2.0; },
-				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { G->SetFullscreenMode(EWindowMode::ConvertIntToWindowMode(FMath::Clamp(FMath::RoundToInt32(V), 0, 2))); AppliquerFenetre(); } },
+				[](const UWorld*) { const UGameUserSettings* G = Affichage(); return G ? static_cast<double>(FMath::Clamp(static_cast<int32>(ApercuFenetre.Fin ? ApercuFenetre.Mode : G->GetFullscreenMode()), 0, 2)) : 2.0; },
+				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { EssayerFenetre(ApercuFenetre.Fin ? ApercuFenetre.Taille : G->GetScreenResolution(), EWindowMode::ConvertIntToWindowMode(FMath::Clamp(FMath::RoundToInt32(V), 0, 2))); } },
 				nullptr },
 			{ TEXT("Resolution"), EGenre::Liste,
-				[](const UWorld*) { const UGameUserSettings* G = Affichage(); return G ? static_cast<double>(FMath::Max(0, Resolutions().IndexOfByKey(G->GetScreenResolution()))) : 0.0; },
+				[](const UWorld*) { const UGameUserSettings* G = Affichage(); return G ? static_cast<double>(FMath::Max(0, Resolutions().IndexOfByKey(ApercuFenetre.Fin ? ApercuFenetre.Taille : G->GetScreenResolution()))) : 0.0; },
 				[](UWorld*, double V) { const TArray<FIntPoint> L = Resolutions(); UGameUserSettings* G = Affichage(); const int32 i = FMath::RoundToInt32(V);
-					if (G && L.IsValidIndex(i)) { G->SetScreenResolution(L[i]); AppliquerFenetre(); } },
+					if (G && L.IsValidIndex(i)) { EssayerFenetre(L[i], ApercuFenetre.Fin ? ApercuFenetre.Mode : G->GetFullscreenMode()); } },
 				[](const UWorld*) { TArray<FString> Textes; for (const FIntPoint& R : Resolutions()) { Textes.Add(FString::Printf(TEXT("%d x %d"), R.X, R.Y)); } return Textes; } },
 			{ TEXT("EchelleResolution"), EGenre::Glissiere,      // pour cent de la résolution
 				[](const UWorld*) { float N = 1.f, Valeur = 100.f, Min = 0.f, Max = 100.f; if (const UGameUserSettings* G = Affichage()) { G->GetResolutionScaleInformationEx(N, Valeur, Min, Max); }
-					return static_cast<double>(Valeur); },
-				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { G->SetResolutionScaleValueEx(static_cast<float>(FMath::Clamp(V, 50.0, 100.0))); AppliquerImage(); } }, nullptr },
-			{ TEXT("LimiteImages"), EGenre::Choix,      // 0 : 30 ; 1 : 60 ; 2 : 120 ; 3 : sans limite
-				[](const UWorld*) { const UGameUserSettings* G = Affichage(); const float L = G ? G->GetFrameRateLimit() : 0.f;
-					return L <= 0.f ? 3.0 : (L <= 45.f ? 0.0 : (L <= 90.f ? 1.0 : 2.0)); },
-				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { G->SetFrameRateLimit(LimitesImages[FMath::Clamp(FMath::RoundToInt32(V), 0, 3)]); AppliquerImage(); } }, nullptr },
+					return Valeur > 0.f ? static_cast<double>(Valeur) : 100.; },
+				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { HotPointAgrandissement::EchelleManuelle(*G, static_cast<float>(FMath::Clamp(V, 50.0, 100.0))); AppliquerImage(); } }, nullptr },
+			{ TEXT("LimiteImages"), EGenre::Choix,
+				[](const UWorld*) { const auto* G = Affichage(); return double(HotPointAgrandissement::IndiceLimite(G ? G->GetFrameRateLimit() : 0.f)); },
+				[](UWorld*, double V) { if (auto* G = Affichage()) { G->SetFrameRateLimit(HotPointAgrandissement::ImagesLimite(FMath::RoundToInt32(V))); AppliquerImage(); } }, nullptr },
+			{ TEXT("ActionsFenetre"), EGenre::Choix, [](const UWorld*) { return -1.; },
+				[](UWorld*, double V) { FinirApercu(V == 1.); }, nullptr },
+			Reconstruction(TEXT("ModeTSR")),
+			Reconstruction(TEXT("ResolutionDynamique")),
 			{ TEXT("SynchroVerticale"), EGenre::Choix,
 				[](const UWorld*) { const UGameUserSettings* G = Affichage(); return (G && G->IsVSyncEnabled()) ? 1.0 : 0.0; },
 				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { G->SetVSyncEnabled(V > 0.5); AppliquerImage(); } }, nullptr },
 			{ TEXT("QualiteGenerale"), EGenre::Choix,      // -1 quand les qualités ne sont pas toutes au même niveau : aucun bouton allumé
 				[](const UWorld*) { const UGameUserSettings* G = Affichage(); return G ? static_cast<double>(G->GetOverallScalabilityLevel()) : 3.0; },
-				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { if (V >= 0.0) { G->SetOverallScalabilityLevel(FMath::Clamp(FMath::RoundToInt32(V), 0, 4)); AppliquerImage(); } } }, nullptr },
+				[](UWorld*, double V) { if (UGameUserSettings* G = Affichage()) { if (V >= 0.0) { HotPointAgrandissement::ChoisirQualite(*G, FMath::Clamp(FMath::RoundToInt32(V), 0, 4)); AppliquerImage(); } } }, nullptr },
 			Qualite(TEXT("QualiteTextures"), &UGameUserSettings::GetTextureQuality, &UGameUserSettings::SetTextureQuality),
 			Qualite(TEXT("QualiteOmbres"), &UGameUserSettings::GetShadowQuality, &UGameUserSettings::SetShadowQuality),
 			Qualite(TEXT("QualiteEffets"), &UGameUserSettings::GetVisualEffectQuality, &UGameUserSettings::SetVisualEffectQuality),
@@ -251,7 +293,6 @@ namespace
 			Qualite(TEXT("QualiteFeuillage"), &UGameUserSettings::GetFoliageQuality, &UGameUserSettings::SetFoliageQuality),
 			Qualite(TEXT("DistanceAffichage"), &UGameUserSettings::GetViewDistanceQuality, &UGameUserSettings::SetViewDistanceQuality),
 			Qualite(TEXT("QualiteMatieres"), &UGameUserSettings::GetShadingQuality, &UGameUserSettings::SetShadingQuality),
-			// sans barre dans le menu (la qualité générale les règle) : présentes ici pour que la remise en état d'un essai n'en oublie aucune
 			Qualite(TEXT("QualiteEclairage"), &UGameUserSettings::GetGlobalIlluminationQuality, &UGameUserSettings::SetGlobalIlluminationQuality),
 			Qualite(TEXT("QualiteReflets"), &UGameUserSettings::GetReflectionQuality, &UGameUserSettings::SetReflectionQuality),
 			Qualite(TEXT("QualiteTerrain"), &UGameUserSettings::GetLandscapeQuality, &UGameUserSettings::SetLandscapeQuality),
@@ -334,9 +375,13 @@ namespace
 		return Etat ? Etat->FonctionCapturee : NAME_None;
 	}
 
+	bool bSynchronisationBarres = false;
+
 	/** Pose la valeur de notre réglage dans la barre du pack */
 	void Afficher(UWidget* Barre, const FReglage& R, const UWorld* Monde)
 	{
+		TGuardValue<bool> Garde(bSynchronisationBarres, true);
+		if (FName(R.Cle) == TEXT("ActionsFenetre")) Barre->SetIsEnabled(ApercuFenetre.Fin != 0.);
 		if (R.Genre == EGenre::Bouton)
 		{
 			return;
@@ -407,8 +452,8 @@ namespace
 			UWidget* W = E ? E->Barre.Get() : nullptr;
 			const FReglage* R = W ? Trouver(E->Cle) : nullptr;
 			// Le minuteur du pack lit encore le choix initial des actions pendant la construction.
-			if (R && R->IndiceTC4 != INDEX_NONE && E->AffichagesRestants >= 2 && R->Lire(Monde) < 0) continue;
-			if (R && R->Genre != EGenre::Glissiere && R->Genre != EGenre::Bouton)      // une glissière en cours de mouvement n'est pas reposée
+			if (R && R->Genre == EGenre::Choix && E->AffichagesRestants >= 2 && R->Lire(Monde) < 0) continue;
+			if (R && (R->Genre != EGenre::Glissiere || E->Cle == TEXT("EchelleResolution")) && R->Genre != EGenre::Bouton)      // une glissière en cours de mouvement n'est pas reposée
 			{
 				Afficher(W, *R, Monde);
 			}
@@ -861,7 +906,8 @@ void UHotPointBarreReglage::ProcessEvent(UFunction* Function, void* Parms)
 		return;
 	}
 	// Les boutons d’action émettent aussi une sélection à leur construction.
-	if (AffichagesRestants > 0 && Cle.ToString().StartsWith(TEXT("Actions"))) return;
+	if (bSynchronisationBarres || (AffichagesRestants > 0 && (Cle.ToString().StartsWith(TEXT("Actions")) ||
+		HotPointOptionsTC4::BarreVideoAjoutee(Cle) || Cle == TEXT("EchelleResolution")))) return;
 	FString Texte;
 	for (TFieldIterator<FProperty> It(S); It && It->HasAnyPropertyFlags(CPF_Parm); ++It)
 	{
@@ -1084,18 +1130,19 @@ void UHotPointMenusPack::EcrireDepuisLaBarre(UWorld* Monde, FName Cle, const FSt
 			return;
 		}
 	}
-	if (Cle == TEXT("ModeFenetre") || Cle == TEXT("Resolution"))
-	{
-		// le joueur a choisi sa fenêtre : le lanceur ne lui impose plus la fenêtre d'essai de 1600 x 900 (Tools\Jouer.bat le lit)
-		HotPointReglages::SetFenetreChoisie(true);
-	}
+	if (R->Genre == EGenre::Choix && !Texte.IsNumeric()) return;
+	// Le pack peut renvoyer en différé la position du curseur, borné à 50 %.
+	// Ne pas transformer le préréglage Ultra performance en mode Performance.
+	if (Cle == TEXT("EchelleResolution") && FMath::IsNearlyEqual(
+		FMath::Clamp(R->Lire(Monde), 50., 100.), FMath::Clamp(Valeur, 50., 100.), .001)) return;
+	if (R->Genre != EGenre::Glissiere && FMath::IsNearlyEqual(R->Lire(Monde), Valeur, .001)) return;
 	Ecrire(Monde, Cle, Valeur);
 }
 
 bool UHotPointMenusPack::Ecrire(UWorld* Monde, FName Cle, double Valeur)
 {
 	const FReglage* R = Trouver(Cle);
-	if (!R || !Monde)
+	if (!R || !Monde || !FMath::IsFinite(Valeur))
 	{
 		return false;
 	}
@@ -1107,6 +1154,7 @@ bool UHotPointMenusPack::Ecrire(UWorld* Monde, FName Cle, double Valeur)
 	}
 	R->Ecrire(Monde, Valeur);
 	RafraichirLesBarres(Monde);
+	if (HotPointAgrandissement::HorsEcran() || Cle == TEXT("ModeFenetre") || Cle == TEXT("Resolution") || Cle == TEXT("ActionsFenetre")) return true;
 	// enregistré peu après le dernier changement (une glissière en envoie beaucoup)
 	if (UGameInstance* Instance = Monde->GetGameInstance())
 	{
@@ -1146,7 +1194,8 @@ namespace
 				if (!W) continue;
 				const FString Nom = W->GetName();
 				const auto* R = Nom.StartsWith(TEXT("HP_")) ? Trouver(*Nom.RightChop(3)) : nullptr;
-				if (!Nom.StartsWith(TEXT("TitreTC4_")) && (!R || R->IndiceTC4 == INDEX_NONE)) continue;
+				if (!Nom.StartsWith(TEXT("TitreTC4_")) && (!R || (R->IndiceTC4 == INDEX_NONE &&
+					!HotPointOptionsTC4::BarreVideoAjoutee(R->Cle)))) continue;
 				Appeler(W, TEXT("On_WidgetConstructed"));
 				W->SetRenderOpacity(1.f);
 				if (UUserWidget* B = Cast<UUserWidget>(W))
@@ -1219,6 +1268,20 @@ void UHotPointMenusPack::BrancherPanneau(UUserWidget* Panneau)
 	UE_LOG(LogHotPoint, Log, TEXT("Menus du pack : écran %s, %d barres reliées à nos réglages"), *Panneau->GetClass()->GetName(), Reliees);
 }
 
+int32 UHotPointMenusPack::SecondesFenetre()
+{
+	return ApercuFenetre.Fin ? FMath::Clamp(FMath::CeilToInt32(ApercuFenetre.Fin - FPlatformTime::Seconds()), 0, 15) : 0;
+}
+
+void UHotPointMenusPack::SuivreFenetre(UWorld* Monde)
+{
+	if (ApercuFenetre.Fin && (FPlatformTime::Seconds() >= ApercuFenetre.Fin || !EstOuvert(Monde)))
+	{
+		FinirApercu(false);
+		RafraichirLesBarres(Monde);
+	}
+}
+
 void UHotPointMenusPack::Suivre(UWorld* Monde, float DeltaTime)
 {
 	UGameInstance* Instance = Monde ? Monde->GetGameInstance() : nullptr;
@@ -1277,7 +1340,7 @@ void UHotPointMenusPack::Suivre(UWorld* Monde, float DeltaTime)
 		const FReglage* R = (W && E->AffichagesRestants > 0) ? Trouver(E->Cle) : nullptr;
 		if (R)
 		{
-			if (R->IndiceTC4 != INDEX_NONE && R->Lire(Monde) < 0 && E->AffichagesRestants == 3)
+			if (R->Genre == EGenre::Choix && R->Lire(Monde) < 0 && E->AffichagesRestants == 3)
 			{
 				--E->AffichagesRestants;
 				continue;

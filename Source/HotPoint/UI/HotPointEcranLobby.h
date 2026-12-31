@@ -11,6 +11,7 @@
 #include "Containers/Ticker.h"
 #include "Personnages/HotPointPersonnagesDonnees.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
+#include "UI/HotPointPreparationGraphique.h"
 #include "HotPointEcranLobby.generated.h"
 
 class SWidget;
@@ -62,6 +63,7 @@ public:
 	UTexture2D* Image(const FString& Chemin);
 
 	EHotPointVueLobby GetVue() const { return Vue; }
+	FHotPointPreparationGraphique Preparation;
 	float GetVueDepuisS() const { return VueDepuisS; }
 	/** Depuis la dernière réponse du serveur (secondes) */
 	float GetMessageDepuisS() const { return MessageDepuisS; }

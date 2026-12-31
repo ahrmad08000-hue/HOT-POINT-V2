@@ -28,6 +28,7 @@ namespace HotPointOptionsTC4
 	void SuivreOuverture(bool bOuvert);
 	bool RenduPersonnalise();
 	bool Expliquer(FName Classe, const FString& Cle, FString& Titre, FString& Aide, FString& Valeur);
+	bool BarreVideoAjoutee(FName Cle);
 	bool CompleterPanneau(UUserWidget* Panneau);
 	int32 NombreBarres();
 	const TCHAR* CleBarre(int32 I);

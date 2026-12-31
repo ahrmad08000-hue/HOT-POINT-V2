@@ -92,6 +92,8 @@ public:
 
 	/** À chaque image : tant que le menu est ouvert, relie les barres de la page affichée (onglets compris) et y pose nos valeurs */
 	static void Suivre(UWorld* Monde, float DeltaTime);
+	static int32 SecondesFenetre();
+	static void SuivreFenetre(UWorld* Monde);
 
 	/** Page Touches : on attend la nouvelle touche d'une fonction (la prochaine touche ou le prochain bouton de souris est pour nous) */
 	static bool CaptureEnCours(const UWorld* Monde);

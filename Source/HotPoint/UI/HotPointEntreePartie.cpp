@@ -16,6 +16,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "MoviePlayer.h"
+#include "ShaderPipelineCache.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "UObject/UObjectGlobals.h"
@@ -145,6 +146,7 @@ namespace HotPointEntree
 			}
 			const double Ici = FPlatformTime::Seconds();
 			int32 Etape;
+			FHotPointPreparationGraphique File;
 			ECamp Camp;
 			FString Astuce;
 			float A;
@@ -168,6 +170,7 @@ namespace HotPointEntree
 					}
 				}
 				Etape = Etat->Etape;
+				File = Etat->Preparation;
 				Camp = Etat->Camp;
 				Astuce = Etat->Astuces.IsValidIndex(Etat->Astuce) ? Etat->Astuces[Etat->Astuce].Texte : FString();
 				A = Etat->Opacite;
@@ -225,7 +228,14 @@ namespace HotPointEntree
 				const FLinearColor Ct = I <= Etape ? Blanc : FLinearColor(1.f, 1.f, 1.f, 0.45f * A);
 				Texte(Sortie, Geo, Couche + 4, Noms[I], 20.f * S, TEXT("Bold"), Ct, X, Yc + 18.f * S);
 			}
-			return Couche + 5;
+			if (File.Pic && Etape < 3)
+			{
+				const FString Libelle = FString::Printf(TEXT("PRÉPARATION GRAPHIQUE  ·  %u EN ATTENTE"), File.Restants);
+				Texte(Sortie, Geo, Couche + 4, Libelle, 20.f*S, TEXT("Bold"), Blanc, X0, Yb-57.f*S);
+				Boite(Sortie, Geo, Couche + 4, X0, Yb-24.f*S, T.X-2*X0, 5.f*S, FLinearColor(1.f,1.f,1.f,.22f*A));
+				Boite(Sortie, Geo, Couche + 5, X0, Yb-24.f*S, (T.X-2*X0)*File.Progression(), 5.f*S, Or.CopyWithNewOpacity(A));
+			}
+			return Couche + 6;
 		}
 
 	private:
@@ -426,6 +436,12 @@ bool UHotPointEntreePartie::Tic(float Dt)
 	const double Ici = FPlatformTime::Seconds();
 	UGameInstance* GI = GetGameInstance();
 	APlayerController* PC = GI ? GI->GetFirstLocalPlayerController() : nullptr;
+	if (Etat->Etape < 3)
+	{
+		const uint32 Restants = FShaderPipelineCache::NumPrecompilesRemaining();
+		FScopeLock L(&Etat->Verrou);
+		Etat->Preparation.Relever(Restants);
+	}
 	// le camp : seulement celui que le serveur a envoyé dans l'état du joueur
 	if (AHotPointEtatJoueur* E = PC ? Cast<AHotPointEtatJoueur>(PC->PlayerState) : nullptr)
 	{
@@ -463,6 +479,10 @@ bool UHotPointEntreePartie::Tic(float Dt)
 	const AHotPointLobbyJoueur* Lobby = PC && !PC->GetPawn() ? AHotPointLobbyJoueur::Local(PC->GetWorld()) : nullptr;
 	if (Etat->Etape == 2 && PC && (PC->GetPawn() || (Lobby && Lobby->bAuLobby)))
 	{
+		{
+			FScopeLock L(&Etat->Verrou);
+			if (Etat->Preparation.Attendre(Ici) && Ici - Etat->Debut < HotPointEntree::AbandonS) return true;
+		}
 		PasserEtape(3);
 		const double Duree = Ici - Etat->Debut;
 		UE_LOG(LogHotPoint, Warning, TEXT("ENTREE : EN JEU a %.1f s du debut du chargement (seuil %.0f s : %s), %.1f s du lancement"), Duree, HotPointEntree::SeuilS,

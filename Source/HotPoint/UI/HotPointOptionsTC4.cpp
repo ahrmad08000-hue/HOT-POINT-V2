@@ -1,4 +1,7 @@
 #include "UI/HotPointOptionsTC4.h"
+#include "UI/HotPointAgrandissement.h"
+#include "Engine/Engine.h"
+#include "GameFramework/GameUserSettings.h"
 
 #include "Camera/CameraActor.h"
 #include "Blueprint/UserWidget.h"
@@ -30,7 +33,7 @@ namespace Detail
 	enum EChoix
 	{
 		Volumes, Matieres, Reflets, Air, Profondeur, Confort, Vitesse, Angle, Mouvement,
-		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Halo, Bords, Grain, Lentille, Chargement, Nombre
+		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Halo, Bords, Grain, Lentille, Chargement, Luminosite, Nombre
 	};
 	struct FLigne
 	{
@@ -74,6 +77,8 @@ namespace Detail
 			{ TEXT("Grain"), TEXT("Grain de pellicule"), TEXT("Ajoute une texture fine aux zones peu éclairées."), 0, Intensites },
 			{ TEXT("Lentille"), TEXT("Reflets d’objectif"), TEXT("Règle les éclats lumineux visibles face au soleil."), 4, Intensites },
 			{ TEXT("MusiqueChargement"), TEXT("Musique en entrée de ville"), TEXT("Prolonge le thème du QG pendant la préparation de la manche. Suit le volume musical."), 1, OuiNon },
+			{ TEXT("Luminosite"), TEXT("Luminosité"), TEXT("Ajuste la clarté de la scène, sans modifier l’interface."), 2,
+			  { TEXT("80 %"), TEXT("90 %"), TEXT("100 %"), TEXT("110 %"), TEXT("120 %") } },
 			{ TEXT("ActionsRendu"), TEXT("Lumière et rendu"), TEXT("Rétablir, annuler ou valider les réglages de lumière et de rendu."), -1, Actions },
 			{ TEXT("ActionsConduite"), TEXT("Caméra et conduite"), TEXT("Règle les deux sections de caméra et de conduite."), -1, Actions },
 			{ TEXT("ActionsMusique"), TEXT("Musique"), TEXT("Rétablir, annuler ou valider le volume musical."), -1, Actions }
@@ -354,8 +359,81 @@ bool ChangerBarre(int32 I, int32 Valeur)
 		AppliquerQualite();
 		Menu().Scene.Appliquer();
 	}
-	if (I >= Nombre && Valeur == 2 && !GIsEditor && GConfig && !GGameUserSettingsIni.IsEmpty()) Menu().Avant.Sauver();
+	if (I >= Nombre && Valeur == 2 && !HotPointAgrandissement::HorsEcran() && !GIsEditor && GConfig && !GGameUserSettingsIni.IsEmpty()) Menu().Avant.Sauver();
 	return true;
+}
+
+namespace Detail
+{
+	struct FVideo
+	{
+		const TCHAR* Cle;
+		const TCHAR* Nom;
+		const TCHAR* Aide;
+		TArray<FString> Niveaux;
+		bool bQualite = false;
+	};
+
+	const TArray<FVideo>& Video()
+	{
+		using namespace HotPointAgrandissement;
+		static const TArray<FVideo> Liste = {
+			{ TEXT("ModeFenetre"), TEXT("Mode de fenêtre"), TEXT("Change la présentation de l’écran. Coût faible."), {} },
+			{ TEXT("Resolution"), TEXT("Résolution"), TEXT("Une image plus grande demande plus de calcul. Coût fort."), {} },
+			{ TEXT("EchelleResolution"), TEXT("Échelle de résolution"), TEXT("Ajuste la définition 3D et quitte le mode dynamique. Coût fort."), {} },
+			{ TEXT("SynchroVerticale"), TEXT("Synchronisation verticale"), TEXT("Évite les déchirures. Retard possible. Coût faible."), {} },
+			{ TEXT("ActionsFenetre"), TEXT("Nouvel affichage"), TEXT("Sans confirmation, le jeu revient au réglage précédent après 15 s."), {TEXT("Annuler"), TEXT("Garder")} },
+			{ TEXT("LimiteImages"), TEXT("Limite d’images/s"), TEXT("Réduit la consommation en plafonnant le débit. Coût faible."), Limites() },
+			{ TEXT("ModeTSR"), TEXT("Agrandissement · TSR"), TEXT("Natif, Qualité, Équilibré, Performance ou Ultra performance (33 %). Coût fort en natif."), Modes() },
+			{ TEXT("ResolutionDynamique"), TEXT("Cible dynamique · i/s"), TEXT("Adapte la définition 3D pour viser ce débit. Coût moyen."), Cibles() },
+			{ TEXT("QualiteGenerale"), TEXT("Qualité générale"), TEXT("Règle tous les niveaux. Cinéma privilégie les captures. Coût fort."), Niveaux(), true },
+			{ TEXT("QualiteEclairage"), TEXT("Éclairage"), TEXT("Lumière indirecte sans Lumen en Bas, allégée en Moyen. Coût fort."), Niveaux(), true },
+			{ TEXT("QualiteReflets"), TEXT("Reflets"), TEXT("Affiche davantage de détails dans les vitres et les flaques. Coût fort."), Niveaux(), true },
+			{ TEXT("QualiteTextures"), TEXT("Textures"), TEXT("Précision des surfaces selon la mémoire disponible. Coût moyen."), Niveaux(), true },
+			{ TEXT("QualiteOmbres"), TEXT("Ombres"), TEXT("Finesse et portée des ombres. Coût fort."), Niveaux(), true },
+			{ TEXT("QualiteEffets"), TEXT("Effets visuels"), TEXT("Détail des effets et particules. Coût moyen."), Niveaux(), true },
+			{ TEXT("QualitePostTraitement"), TEXT("Post-traitement"), TEXT("Qualité des effets après le rendu. Coût moyen."), Niveaux(), true },
+			{ TEXT("QualiteAntiCrenelage"), TEXT("Anticrénelage"), TEXT("Stabilise les contours en mouvement. Coût moyen."), Niveaux(), true },
+			{ TEXT("QualiteFeuillage"), TEXT("Végétation"), TEXT("Densité de l’herbe décorative. Coût moyen."), Niveaux(), true },
+			{ TEXT("DistanceAffichage"), TEXT("Détail à distance"), TEXT("Détail du décor au loin. Coût moyen."), Niveaux(), true },
+			{ TEXT("QualiteMatieres"), TEXT("Matières"), TEXT("Finesse des surfaces et de leurs nuances. Coût moyen."), Niveaux(), true },
+			{ TEXT("QualiteTerrain"), TEXT("Terrain"), TEXT("Détail des paysages du moteur. Coût moyen."), Niveaux(), true }
+		};
+		return Liste;
+	}
+
+	void AjouterVideo(UUserWidget* Panneau, UUserWidget* Modele, UPanelWidget* Liste, bool bQualite)
+	{
+		UWidgetTree* Arbre = Panneau->WidgetTree;
+		for (const auto& Ligne : Video())
+		{
+			if (Ligne.bQualite != bQualite || Ligne.Niveaux.IsEmpty()) continue;
+			if (FName(Ligne.Cle) == TEXT("ResolutionDynamique") && !HotPointAgrandissement::Disponible(Ligne.Cle)) continue;
+			const FName Nom(*(FString(TEXT("HP_")) + Ligne.Cle));
+			UWidget* Ancien = Arbre->FindWidget(Nom);
+			// Les boutons d'origine sont déjà construits. Remplacer uniquement la barre transitoire
+			// permet de conserver la clé de navigation sans modifier le Blueprint du pack.
+			UUserWidget* W = Arbre->ConstructWidget<UUserWidget>(Modele->GetClass());
+			if (!W) continue;
+			for (const TCHAR* Cle : { TEXT("SettingBar"), TEXT("SwitcherButtons"), TEXT("LabelContainerWidth"), TEXT("BarType") })
+				if (FProperty* P = W->GetClass()->FindPropertyByName(Cle)) P->CopyCompleteValue_InContainer(W, Modele);
+			double Valeur = 0.;
+			UHotPointMenusPack::Lire(Panneau->GetWorld(), Ligne.Cle, Valeur);
+			const FLigne Barre{Ligne.Cle, Ligne.Nom, Ligne.Aide, 0, Ligne.Niveaux};
+			if (!Remplir(W, Barre, FMath::Max(0, FMath::RoundToInt32(Valeur)))) continue;
+			const ERenameFlags Options = REN_DontCreateRedirectors | REN_NonTransactional | REN_DoNotDirty;
+			if (Ancien && !Ancien->Rename(*(FString(TEXT("Original_")) + Ligne.Cle), nullptr, Options)) continue;
+			if (!W->Rename(*Nom.ToString(), nullptr, Options)) continue;
+			if (Ancien) Ancien->SetVisibility(ESlateVisibility::Collapsed);
+			W->SetIsFocusable(true);
+			Liste->AddChild(W);
+		}
+	}
+}
+
+bool BarreVideoAjoutee(FName Cle)
+{
+	return Detail::Video().ContainsByPredicate([Cle](const auto& L) { return !L.Niveaux.IsEmpty() && Cle == L.Cle; });
 }
 
 bool CompleterPanneau(UUserWidget* Panneau)
@@ -363,6 +441,13 @@ bool CompleterPanneau(UUserWidget* Panneau)
 	using namespace Detail;
 	const FName Type = Panneau->GetClass()->GetFName();
 	const bool bImage = Type == TEXT("WB_Video_VideoSettings_C");
+	if (Type == TEXT("WB_Video_GraphicSettings_C"))
+	{
+		auto* Modele = Cast<UUserWidget>(Panneau->WidgetTree->FindWidget(TEXT("HP_QualiteGenerale")));
+		if (!Modele || !Modele->GetParent() || Panneau->WidgetTree->FindWidget(TEXT("HP_QualiteEclairage"))) return false;
+		AjouterVideo(Panneau, Modele, Modele->GetParent(), true);
+		return true;
+	}
 	const bool bJeu = Type == TEXT("WB_PausedGameplaySettings_C");
 	const bool bSon = Type == TEXT("WB_PausedAudioSettings_C");
 	if (!bImage && !bJeu && !bSon) return false;
@@ -401,8 +486,9 @@ bool CompleterPanneau(UUserWidget* Panneau)
 	};
 	if (bImage)
 	{
+		AjouterVideo(Panneau, Modele, Liste, false);
 		Ajouter(Volumes, TEXT("Lumière et rendu"));
-		for (int32 I : { Volumes, Matieres, Reflets, Air, Profondeur, Rendu }) Ajouter(I);
+		for (int32 I : { Luminosite, Volumes, Matieres, Reflets, Air, Profondeur, Rendu }) Ajouter(I);
 		Ajouter(Halo, TEXT("Effets de caméra"));
 		for (int32 I : { Halo, Bords, Grain, Lentille }) Ajouter(I);
 		Ajouter(Nombre + Image);
@@ -464,12 +550,37 @@ bool Expliquer(FName Classe, const FString& Cle, FString& Titre, FString& Aide, 
 		bApercu |= Actifs().V[I] != Menu().Avant.V[I];
 		if (Cle == Lignes()[I].Cle) Selection = I;
 	}
+	if (P == Image)
+	{
+		const int32 Secondes = UHotPointMenusPack::SecondesFenetre();
+		Valeur = HotPointAgrandissement::Memoire();
+		if (Secondes > 0)
+		{
+			Titre = FString::Printf(TEXT("Retour dans %d s"), Secondes);
+			Aide = TEXT("Choisis Garder sur la ligne Nouvel affichage pour confirmer la fenêtre et la résolution.");
+			return bApercu;
+		}
+		for (const auto& L : Video())
+		{
+			if (Cle != L.Cle) continue;
+			Titre = L.Nom;
+			Aide = L.Aide;
+			return bApercu;
+		}
+	}
 	if (Selection != INDEX_NONE)
 	{
 		const auto& L = Lignes()[Selection];
 		Titre = L.Nom;
 		Aide = Menu().Aide(Selection).ToString();
 		Valeur = Menu().Disponible(Selection) ? L.Niveaux[Actifs().V[Selection]] : TEXT("Indisponible");
+		if (P == Image)
+		{
+			Valeur += TEXT("   ·   ") + HotPointAgrandissement::Memoire();
+			if (Menu().Disponible(Selection) && !Aide.Contains(TEXT("Coût")))
+				Aide += Selection == Volumes ? TEXT(" Coût fort.") :
+					(Selection == Matieres || Selection == Profondeur ? TEXT(" Coût moyen.") : TEXT(" Coût faible."));
+		}
 	}
 	return bApercu;
 }
@@ -487,6 +598,8 @@ void SuivreMenu(UGameViewportClient& Fenetre, float DeltaTime)
 	if (GIsEditor || IsRunningDedicatedServer()) return;
 	UWorld* Monde = Fenetre.GetWorld();
 	if (!Monde || !Monde->IsGameWorld()) return;
+	if (auto* Jeu = GEngine ? GEngine->GetGameUserSettings() : nullptr) HotPointAgrandissement::Suivre(*Jeu, DeltaTime);
+	UHotPointMenusPack::SuivreFenetre(Monde);
 	Detail::FMenu& M = Detail::Menu();
 	const bool bChangement = M.Scene.Monde.Get() != Monde;
 	M.ProchaineScene -= DeltaTime;
@@ -516,6 +629,7 @@ void FinaliserVue(ULocalPlayer* Local, FSceneView& Vue)
 	if (!Local || GIsEditor) return;
 	auto& Image = Vue.FinalPostProcessSettings;
 	Image.MotionBlurAmount *= Flou();
+	Image.ColorGain.W *= .8f + .1f * Detail::Actifs().V[Detail::Luminosite];
 	const auto& ChoixImage = Detail::Actifs();
 	Image.BloomIntensity *= ChoixImage.V[Detail::Halo] * 0.25f;
 	Image.VignetteIntensity *= ChoixImage.V[Detail::Bords] * 0.25f;
@@ -575,6 +689,13 @@ bool FHotPointTC4Options::RunTest(const FString& Parameters)
 		Noms.Add(Ligne.Cle);
 		TestTrue(FString(Ligne.Cle), Ligne.Niveaux.IsValidIndex(Choix.V[I]));
 	}
+	for (const auto& Ligne : Video())
+	{
+		double Lu = 0.;
+		TestTrue(FString(Ligne.Cle), UHotPointMenusPack::Lire(nullptr, Ligne.Cle, Lu));
+		if (Ligne.bQualite) TestEqual(TEXT("Tous les niveaux, y compris Cinéma"), Ligne.Niveaux.Num(), 5);
+	}
+	TestEqual(TEXT("Luminosité neutre"), Choix.V[Luminosite], 2);
 	TestTrue(TEXT("Le thème d’entrée se règle dans Son"), Page(Chargement) == Son && Choix.V[Chargement] == 1);
 	TestEqual(TEXT("Une clé par réglage"), Noms.Num(), int32(Nombre));
 	TestEqual(TEXT("Les gestes optionnels restent inactifs au départ"), Choix.V[Frein] + Choix.V[Gaz], 0);

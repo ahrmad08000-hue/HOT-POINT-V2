@@ -15,7 +15,7 @@
 | Serveur Unreal MCP | Port **18765** (le 8000 est pris par un autre programme), démarrage automatique, « All Toolsets » activé, outils limités à l'éditeur. À l'ouverture, si Unreal demande d'ajouter « GameFeatureData » : répondre Oui |
 | Plugins Unreal activés | ChaosVehiclesPlugin (voitures), GameFeatures, StateTree si pertinent pour l'IA, ModelContextProtocol et toolsets MCP (éditeur seulement) |
 | Plugins de Claude Code | Unreal Engine Skills for Claude Code (Epic, prioritaire), superpowers, planning-with-files : règles d'usage dans `AGENTS.md` §9 |
-| Rendu | **Ray tracing désactivé** (`r.RayTracing=False`). Éclairage : **Lumen Lite** (nouveau en 5.8, bêta, environ 2 fois plus rapide que Lumen) : `sg.GlobalIlluminationQuality 1`, `sg.ReflectionQuality 1`, `r.Lumen.FinalGatherMethod 0`. Limite : plus de reflets Lumen (reflets « écran » seulement) |
+| Rendu | **Ray tracing désactivé** (`r.RayTracing=False`). Éclairage et reflets selon la qualité du joueur. Sur la RTX 4080 le 31/12, relevé avant DA7 dans Ville-Neuve en jeu hors écran avec Unreal 5.9, **Épique** (`sg.GlobalIlluminationQuality=3`, `sg.ReflectionQuality=3`, `r.Lumen.FinalGatherMethod=1`, `r.Lumen.Reflections.Allow=1`). En Moyen (1/1), Lumen Lite et reflets écran. En Bas (0/0), sans Lumen. Voir [DA7](TASKS/DA7-graphismes.md). |
 | Variantes du modèle | `Variant_Combat`, `Variant_Platforming`, `Variant_SideScrolling` : inutiles, mais **rien n'est supprimé** sans accord |
 | Serveur dédié | Cible « Server » Linux, moteur compilé depuis le code source et environnement de production dès le socle multijoueur |
 
@@ -86,7 +86,7 @@ Convention : pas d'appel direct entre deux modules du bas (par exemple Police qu
 | Policiers IA | IA de patrouille, recherche, repérage et poursuite ; C++ ou StateTree selon le besoin, navigation et validation serveur |
 | Commandes | Enhanced Input ; clavier et souris en priorité |
 | Données | Data Tables importées depuis CSV |
-| Éclairage et matériaux | **Lumen Lite** par défaut (voir §1) ; un seul matériau maître stylisé `M_HP_Stylise` et ses instances (`STYLE.md` §10) ; **Substrate Toon Shading** (5.8, expérimental) seulement en comparaison pendant le test de style. MegaLights (prêt pour la production en 5.8) : phares et gyrophares, version 1 |
+| Éclairage et matériaux | Selon le niveau choisi (voir §1) ; un seul matériau maître stylisé `M_HP_Stylise` et ses instances (`STYLE.md` §10) ; **Substrate Toon Shading** (5.8, expérimental) seulement en comparaison pendant le test de style. MegaLights (prêt pour la production en 5.8) : phares et gyrophares, version 1 |
 | Effets de vitesse | Légers, façon GTA V : caméra qui suit, son du moteur, fumée et traces (Niagara, décalques, MetaSound) — **à l'écran seulement**, jamais sur la physique |
 | Jeu entre amis | Online Subsystem Steam (identifiant de test 480) |
 | Serveur dédié | Cible « Server », Linux, moteur compilé depuis le code source ; architecture utilisée dès le développement multijoueur |
