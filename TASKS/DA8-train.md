@@ -2,7 +2,7 @@
 
 **Demande du créateur (31/12) :** « place la gare à sa place, dans les bâtiments qui ne servent à rien enlève-les et crée une gare spécialement conçue pour ça ; les rails font le tour de la map, pourquoi pas il passe sous un tunnel où les joueurs ne peuvent pas aller ? créer un plan solide avant ; les rails peuvent même être construits en l'air ; trouve la meilleure façon en comparant avec les jeux célèbres. »
 
-**État : plan écrit, rien construit.** Skill appliqué : `ue-networking` (le serveur décide ; on réplique un état, pas des messages ; essai serveur dédié avec faux retard `net.PktLag 120`).
+**État : plan écrit, rien construit ; le plan conseillé est devenu E (la boucle C + un pont qui traverse la ville, voir ci-dessous).** Skill appliqué : `ue-networking` (le serveur décide ; on réplique un état, pas des messages ; essai serveur dédié avec faux retard `net.PktLag 120`).
 
 ## Ce que font les jeux
 
@@ -25,7 +25,29 @@ Ce qui marche : une boucle qu'on voit, peu de gares, du butin à bord, et une fu
 
 « En l'air au-dessus des immeubles » (idée du créateur) : jugé à part, 8/20 : ils montent à 16 m (jusqu'à 48 m), il faudrait une voie à 25-50 m, gares à huit étages d'escaliers, ciel barré. **En l'air oui, mais à 6-9 m**, au bord de mer et dans le quartier de la gare.
 
-## Le plan conseillé (C)
+## Ajout du 31/12 au soir : un pont qui traverse la ville (plan E)
+
+Demande du créateur : « ça serait bien qu'il y ait un pont qui passe par-dessus la map avec le train aussi, peut-être mettre 2 trains ? »
+
+**Verdict : bonne idée**, à condition de le poser au-dessus des grandes avenues, à 9 m, et non par-dessus les toits (écarté plus haut). Deux tracés mesurés sur la carte, aucun n'enlève d'immeuble ni ne touche un lieu utile :
+
+| Pont | Long. | Virage le plus serré | Ce qu'il apporte | Note |
+|---|---|---|---|---|
+| **E : du bord ouest à la gare centrale** (avenue du Centre Nord, île, chemin de la Gare) | 1,38 km | 80 m | les deux lignes se rejoignent à la gare ; grand pont sur le fleuve et l'île | **16/20, conseillé** |
+| F : d'un bord à l'autre (rue du Pont Sud, avenue de l'Arc) | 1,61 km | 97 m | traverse toute la ville ; mais cache l'Arc au bout de son avenue (voie à 9 m du monument) et ne passe pas à la gare | 13/20 |
+
+Croquis : `Saved/Claude/DA8/trace_E.jpg` et `trace_F.jpg`.
+
+- **Le pont** : voie unique en hauteur (9 m) sur portiques dont les pieds sont sur les trottoirs (ces avenues n'ont pas de terre-plein : aucun pilier sur la chaussée) ; au-dessus du fleuve, un grand ouvrage à arches, repère de la ville. Quelques arbres au pied des piliers seront à déplacer (pas encore comptés).
+- **Trains : trois, pas deux.** Deux sur la boucle (un tour de 7 min avec trois arrêts, donc un passage toutes les 3 min 30) et une navette aller-retour sur le pont (un départ de chaque bout toutes les 4 min 20 environ). Avec deux trains en tout, on attendrait 7 minutes sur la boucle : trop pour une partie de 40 minutes.
+- **Arrêts** : gare centrale (correspondance), halte du port, halte ouest (nouvelle, correspondance).
+
+| Règle | Un joueur malin en abuse | Ce que vit le perdant | Identité |
+|---|---|---|---|
+| On ne marche pas sur la voie ni sur le pont : on n'y est que dans le train ou sur un quai | s'en faire un perchoir de tir imprenable → pas d'échelle, garde-corps, voie inaccessible | personne n'est tiré d'en haut sans pouvoir répondre : le quai a ses escaliers | un moyen de fuite, pas une forteresse |
+| Deux correspondances (gare, halte ouest) | changer de train pour semer → la police voit les deux trains et choisit la correspondance | le policier semé peut couper à pied : le pont suit les avenues | jeu de piste |
+
+## Le plan conseillé avant le pont (C, toujours la base)
 
 - **Voie** : 3,2 km en hauteur (plage, embouchure, quartier de la gare : aucun passage à niveau), 0,55 km au sol le long du bord est (clôturé), 1,1 km en tunnel au nord, derrière les murs de la zone de jeu.
 - **Tunnel** : deux bouches seulement, rien n'est construit dedans ; le train disparaît et revient (environ 80 s).
@@ -57,9 +79,10 @@ Ce qui marche : une boucle qu'on voit, peu de gares, du butin à bord, et une fu
 
 ## Étapes
 
-1. Voie, viaduc, bouches du tunnel, quais et verrière, trains qui roulent (on ne monte pas encore). Preuves : même place du train chez le serveur et deux clients, aucune rue bouchée, photos, images par seconde.
-2. Monter aux gares (assis), police comprise.
-3. Wagon d'argent.
+1. La boucle : voie, viaduc, bouches du tunnel, quais et verrière, deux trains qui roulent (on ne monte pas encore). Preuves : même place du train chez le serveur et deux clients, aucune rue bouchée, photos, images par seconde.
+2. Le pont, sa halte et sa navette, mêmes preuves.
+3. Monter aux gares (assis), police comprise.
+4. Wagon d'argent.
 
 **Le train lui-même** (à créer, sauf s'il en fournit un) : modélisé dans Blender au style du jeu 16/20 ; un pack de sa bibliothèque Fab 15/20 ; objet généré 9/20. Sons : klaxon et roulement, sans voix.
 

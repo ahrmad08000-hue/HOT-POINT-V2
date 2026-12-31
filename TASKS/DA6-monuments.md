@@ -72,4 +72,6 @@ Skills utilisés : `ue-assets` (unités vérifiées sur les bornes ; collision =
 
 **Note après (mon jugement) : 15/20** (avant 4/20). Ce qui empêche mieux : caisses et cartons unis, sol trop propre, peu de marchandises différentes, portes fixes.
 
+**Note du créateur (31/12) : 13,5/20**, sans remarque détaillée ; mon 15 était trop haut. Pistes pour monter : marchandises variées (sacs, bâches, filets, étiquettes), traces au sol, matériel de port sur le quai, portes qui ferment, silhouette plus marquée.
+
 **Non vérifié** : pas joué à la main ; essai réseau non refait (aucun code ni règle touché, seulement le décor) ; vitesse d'image non mesurée.

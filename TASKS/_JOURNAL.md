@@ -21,7 +21,7 @@
 
 ## Lignes
 
-- **31/12, 19 h 40 (Claude) — [DA6](DA6-monuments.md), entrepôt du port refait** (halle de brique, double voûte, quai arrière), police IA recalculée, 85 essais de la ville verts. **[DA8](DA8-train.md), plan du train et de la nouvelle gare écrit : rien à construire avant l'accord du créateur.**
+- **31/12, 19 h 40 (Claude) — [DA6](DA6-monuments.md), entrepôt du port refait** (halle de brique, double voûte, quai arrière), police IA recalculée, 85 essais de la ville verts. **[DA8](DA8-train.md), plan du train et de la nouvelle gare écrit : rien à construire avant l'accord du créateur.** Ajout du même soir : plan E (la boucle + un pont qui traverse la ville, trois trains), en attente ; entrepôt noté 13,5/20 par le créateur.
 - **31/12, soir (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), Le Fournil** : salle refaite comme sur l'image A, puis le dehors (cagettes de pains, porte vitrée, pierre chaude, angles arrondis) ; caisses à l'endroit dans toutes les boutiques. Essais verts. **Attend son avis** (planches `dehors_v2` et `salle_v5`). Ensuite : lumière dorée, rue et personnages. Le travail de Codex du jour (DA7) n'est pas enregistré.
 - **31/12 (Claude) — [DA6](DA6-monuments.md), gare centrale refaite** (brique, grande verrière, horloge), posée dans la ville, murs pleins, 85 essais de la ville verts. Attendu : l'avis du créateur. Suite proposée : entrepôt du port (4/20), puis banque.
 - **30/12 (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), boutique témoin « Le Fournil » : PAS finie.** Créateur : beaucoup d'incohérences, l'image de référence A n'est pas respectée. Reprendre par la section « À LIRE D'ABORD » de la fiche (écarts, ordre, commandes).
