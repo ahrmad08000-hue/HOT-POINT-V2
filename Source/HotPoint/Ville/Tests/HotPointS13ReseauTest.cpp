@@ -42,6 +42,7 @@
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include "EngineUtils.h"
+#include "PNJ/HotPointFoule.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/GameStateBase.h"
@@ -957,6 +958,84 @@ static FHotPointS13Etape S13Braquage(FName Nom = HotPointS13Reseau::Superette)
 		}
 		return false;
 	} };
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointDA7Clients, "HotPoint.DA7.ClientsFournil",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointDA7Clients::RunTest(const FString&)
+{
+	return HotPointS13Demarrer(this, false, [](FHotPointS13Essai&, TArray<FHotPointS13Etape>& Etapes)
+	{
+		Etapes.Add({ TEXT("Clients du Fournil hors champ, puis vus chez l'invité"), [](FHotPointS13Essai& E)
+		{
+			if (auto* Heure = UHotPointHorloge::Get(E.S())) Heure->ForcerHeurePourTest(14.f);
+			for (auto* P : { E.Hote.Get(), E.InviteS.Get() }) E.Remettre(P);
+		}, [](FHotPointS13Essai& E)
+		{
+			const FName Nom(TEXT("HALLES_B042"));
+			auto* Foule = UHotPointFoule::Get(E.S());
+			const auto* Lieu = E.LieuS(Nom);
+			const auto* Commerce = E.CommerceS(Nom);
+			if (!Lieu || !Foule || !Commerce || !Foule->NombreComptoirs())
+			{
+				if (E.Depuis < 15.) return false;
+				E.Verifier(false, TEXT("Fournil et comptoirs chargés"));
+				return true;
+			}
+			auto Clients = [Nom](UWorld* Monde)
+			{
+				TArray<FName> Types;
+				for (TActorIterator<AHotPointCivil> It(Monde); It; ++It)
+				{
+					if (It->GetLieu() == Nom && It->GetRole() == EHotPointRoleCivil::Client)
+						Types.Add(It->GetTypeCivil());
+				}
+				Types.Sort(FNameLexicalLess());
+				return Types;
+			};
+			if (!E.Compte)
+			{
+				const FTransform Lot = Lieu->GetPose().Repere;
+				const FVector Caisse = Lot.TransformPosition(FVector(226., -93., 105.));
+				E.Placer(E.Hote.Get(), Lot.TransformPosition(FVector(152., -46., 0.)), Caisse);
+				E.Placer(E.InviteS.Get(), Lot.TransformPosition(FVector(226., 25., 0.)), Caisse);
+				// Le vendeur est chargé par proximité, puis l'ouverture est contrôlée par le commerce.
+				E.Compte = 1;
+				return false;
+			}
+			if (E.Compte == 1)
+			{
+				if (!Commerce->EstOuvert() || !Commerce->GetEmploye())
+				{
+					if (E.Depuis < 20.) return false;
+					E.Verifier(false, TEXT("Vendeur présent et Fournil ouvert à 14 h"));
+					return true;
+				}
+				E.Verifier(Foule->AvancerClientsPourEssai(Nom) == 2, TEXT("Deux places du vrai comptoir, sans doublon"));
+				E.Compte = 2;
+				E.T0 = E.Maintenant;
+				return false;
+			}
+			if (E.Compte == 2)
+			{
+				if (E.Maintenant - E.T0 < 3.) return false;
+				E.Verifier(Clients(E.S()).IsEmpty(), TEXT("Aucun client ne surgit près des joueurs"));
+				const FVector Rue(-13380., 330., 14.);
+				E.Placer(E.Hote.Get(), Rue, Rue + FVector(1000., 0., 165.));
+				E.Placer(E.InviteS.Get(), Rue + FVector(0., 180., 0.), Rue + FVector(1000., 180., 165.));
+				E.Compte = 3;
+				E.T0 = E.Maintenant;
+				return false;
+			}
+			const auto Serveur = Clients(E.S());
+			const auto Invite = Clients(E.C());
+			const bool bVus = Serveur.Num() == 2 && !Serveur.Contains(NAME_None) && Serveur == Invite;
+			if (!bVus && E.Maintenant - E.T0 < 12.) return false;
+			E.Verifier(bVus, FString::Printf(TEXT("Même paire de clients au Fournil, serveur %d, invité %d"), Serveur.Num(), Invite.Num()));
+			return true;
+		} });
+	}, TEXT("/Game/VilleNeuve/L_VilleNeuve"));
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointDA7Reseau, "HotPoint.DA7.BraquageFournil",

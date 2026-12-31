@@ -66,6 +66,7 @@ def main():
     parser.add_argument('--ensemble', action='store_true', help="Fournil DA5 et DA7 réunis, même appareil et trois distances")
     parser.add_argument('--controle', action='store_true', help="Socles, éclairage des lettres et essayages locaux")
     parser.add_argument('--finitions', action='store_true', help="Sol, étals et lumière, quatre qualités du témoin")
+    parser.add_argument('--clients', action='store_true', help="Attendre un client naturel hors champ avant de voir la salle")
     args = parser.parse_args()
     sortie = Path(J.RACINE) / 'Saved/Claude/DA7' / args.lot
     sortie.mkdir(parents=True)
@@ -115,6 +116,14 @@ def main():
         for modele in ('12', '14', '11', '17'):
             vues.append((f'essai_q3_{modele}', *oeil, F.Z+1.66, -6, J.vise(oeil+(0,), but+(0,))[2],
                          ['HotPoint.Heure 18.5', 'HotPoint.Meteo SOLEIL 0', 'HotPoint.MenusPack.Reglage QualiteGenerale 3', 'HotPoint.MenusPack.Reglage ModeTSR 0']))
+    if args.clients:
+        vues = [v for v in liste(True) if v[0] in ('jour_q3_salle', 'jour_q0_salle')]
+        vues.reverse()
+        oeil = F.monde(*F.salle(1.0, 3.4))
+        sujet = F.monde(*F.salle(-1.6, 5.1))
+        vues.insert(1, ('jour_q3_service', *oeil, F.Z+1.66, -8, J.vise(oeil+(0,), sujet+(0,))[2], vues[0][-1]))
+        vues.append(next(v for v in liste(True) if v[0] == 'jour_q3_rue_10m'))
+        places = [F.monde(*F.salle(*p)) for p in F.CLIENTS]
     if args.etape:
         vues = [v for v in vues if v[0] in ('soir_salle', 'soir_rue_10m')]
     (sortie / 'parcours.json').write_text(json.dumps(vues, indent=2))
@@ -126,6 +135,40 @@ def main():
         for cle in """ + repr(VARIABLES) + """:
             cmd(monde, cle)
         cmd(monde, 'Shot""").replace('"poser", 3.0', '"poser", 0.45')
+    if args.clients:
+        # Le jeu conserve ses délais, ses contrôles de visibilité et le choix des silhouettes.
+        script = script.replace('        etat["pas"], etat["attente"] = "poser", 0.45', '''
+        pion.set_actor_location(unreal.Vector(-13380,330,115), False, True)
+        pc.set_control_rotation(unreal.Rotator(yaw=0, pitch=0, roll=0))
+        etat["pas"], etat["attente"] = "clients", 1.0
+        etat["debut"] = unreal.GameplayStatics.get_time_seconds(monde)
+        return
+    places = ''' + repr(places) + '''
+    def au_comptoir():
+        proches = []
+        for a in unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.Character):
+            if a.get_class().get_name() != 'HotPointCivil':
+                continue
+            p = a.get_actor_location()
+            ecart = min(((p.x-100*x)**2 + (p.y-100*y)**2)**.5 for x,y in places)
+            if ecart < 70 and abs(p.z-108)<55:
+                proches.append((a.get_name(), round(ecart,1)))
+        return proches
+    if etat["pas"] == "clients":
+        temps = unreal.GameplayStatics.get_time_seconds(monde)-etat["debut"]
+        civils = au_comptoir()
+        if not civils and temps < 100:
+            etat["attente"] = .5
+            return
+        unreal.log_warning(f'DA7 attente clients {temps:.2f} s {civils}')
+        if not civils:
+            unreal.log_error("DA7 aucun civil au comptoir en 100 s")
+            fin(monde)
+            return
+        etat["pas"], etat["attente"] = "poser", .1''', 1)
+        assert 'def au_comptoir()' in script
+        script = script.replace("        cam = pc.player_camera_manager", """        unreal.log_warning(f'DA7 présence {nom} {au_comptoir()}')
+        cam = pc.player_camera_manager""")
     if args.bas:
         script = script.replace("        pc.set_view_target_with_blend(camera)", """        pc.set_view_target_with_blend(camera)
         if nom.startswith('visibilite_'):

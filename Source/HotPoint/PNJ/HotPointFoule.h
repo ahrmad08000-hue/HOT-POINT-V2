@@ -85,6 +85,10 @@ public:
 
 	/** Essais : un comptoir à clients posé à la main (le quartier gris n'a pas de repère CLIENT_1) */
 	void AjouterComptoirPourEssai(FName Lieu, const FTransform& Place);
+#if WITH_AUTOMATION_TESTS
+	/** Avance seulement l'échéance des places du lieu. Tous les contrôles d'apparition restent actifs. */
+	int32 AvancerClientsPourEssai(FName Lieu);
+#endif
 	int32 NombreComptoirs() const { return Comptoirs.Num(); }
 	int32 NombreTerrasses() const { return Terrasses.Num(); }
 

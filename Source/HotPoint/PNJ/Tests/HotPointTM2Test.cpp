@@ -19,6 +19,8 @@
 #include "Engine/SkeletalMesh.h"
 #include "Factories/DataTableFactory.h"
 #include "Misc/FileHelper.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "Data/HotPointTableCsv.h"
@@ -304,6 +306,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTM2OutilTables, "Atelier.CreerTablesPn
 
 bool FHotPointTM2OutilTables::RunTest(const FString& Parameters)
 {
+	// -TablePnj=DT_PnjFoule pour actualiser seulement le fichier verrouillé par cet atelier.
+	FString Cible;
+	const bool bFiltrer = FParse::Value(FCommandLine::Get(), TEXT("TablePnj="), Cible);
+	bool bTrouvee = false;
 	struct FTable { FHotPointTableCsv* Csv; UScriptStruct* Structure; };
 	for (const FTable& T : { FTable{&HotPointPnjTables::TableGestes(), FHotPointLigneGestePnj::StaticStruct()},
 		FTable{&HotPointPnjTables::TableFoule(), FHotPointLigneFoule::StaticStruct()},
@@ -311,6 +317,8 @@ bool FHotPointTM2OutilTables::RunTest(const FString& Parameters)
 	{
 		const FString Chemin = T.Csv->CheminTable();
 		const FString NomAsset = FPackageName::ObjectPathToObjectName(Chemin);
+		if (bFiltrer && NomAsset != Cible) continue;
+		bTrouvee = true;
 		const FString Dossier = FPackageName::GetLongPackagePath(FPackageName::ObjectPathToPackageName(Chemin));
 		UDataTable* Table = LoadObject<UDataTable>(nullptr, *Chemin, nullptr, LOAD_NoWarn);
 		if (!Table)
@@ -331,7 +339,7 @@ bool FHotPointTM2OutilTables::RunTest(const FString& Parameters)
 		}
 		AddInfo(FString::Printf(TEXT("%s : %d ligne(s)"), *NomAsset, Table->GetRowNames().Num()));
 	}
-	return true;
+	return TestTrue(TEXT("Au moins une table PNJ sélectionnée"), bTrouvee);
 }
 
 #endif

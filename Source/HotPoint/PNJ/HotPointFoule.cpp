@@ -317,10 +317,20 @@ void UHotPointFoule::Charger()
 		}
 	}
 
-	// comptoirs : la place du client (repères CLIENT_1, CLIENT_2 des intérieurs) des lieux de la carte qui reçoivent des clients
+	// Un lieu nommé peut recevoir des clients sans ouvrir toute sa catégorie.
+	// Une seule visite des repères, même si le lieu et son type sont tous deux inscrits.
+	TArray<FString> Inscriptions;
+	F.commerces_clients.ParseIntoArray(Inscriptions, TEXT("|"), true);
+	TSet<FName> TypesClients, LieuxClients;
+	for (FString& Entree : Inscriptions)
+	{
+		Entree.TrimStartAndEndInline();
+		const bool bLieu = Entree.RemoveFromStart(TEXT("LIEU:"), ESearchCase::IgnoreCase);
+		if (!Entree.IsEmpty()) (bLieu ? LieuxClients : TypesClients).Add(FName(*Entree));
+	}
 	for (const HotPointLieuxGeometrie::FHotPointLieuPose& Pose : HotPointLieuxGeometrie::LieuxDeLaCarte(Carte))
 	{
-		if (!FoDansListe(F.commerces_clients, Pose.Ligne.type.ToString()))
+		if (!TypesClients.Contains(Pose.Ligne.type) && !LieuxClients.Contains(Pose.Nom))
 		{
 			continue;
 		}
@@ -1188,6 +1198,20 @@ void UHotPointFoule::Contagion(AHotPointCivil* Source, const FVector& Lieu, AAct
 		}
 	}
 }
+
+#if WITH_AUTOMATION_TESTS
+int32 UHotPointFoule::AvancerClientsPourEssai(FName Lieu)
+{
+	int32 Nombre = 0;
+	for (FComptoir& C : Comptoirs)
+	{
+		if (C.Lieu != Lieu) continue;
+		C.ProchainS = 0.;
+		++Nombre;
+	}
+	return Nombre;
+}
+#endif
 
 void UHotPointFoule::AjouterComptoirPourEssai(FName Lieu, const FTransform& Place)
 {

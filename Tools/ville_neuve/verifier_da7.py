@@ -22,6 +22,11 @@ def controle(lot):
     if lot.startswith(('reunion','controle')):
         assert 'Fournil DA7 : 7 lampes ajustées' in journal
         assert 'poses, 17 séries sans collision' in journal
+    if lot.startswith('clients'):
+        assert [v[0] for v in trajet] == ['jour_q3_salle', 'jour_q3_service', 'jour_q0_salle', 'jour_q3_rue_10m']
+        assert re.search(r'DA7 attente clients [\d.]+ s \[\(', journal), "Aucun civil observé"
+        for nom in ('jour_q3_salle', 'jour_q3_service'):
+            assert 'DA7 présence ' + nom + ' [(' in journal, "Civil déjà parti à la prise " + nom
     if lot.startswith('finitions'):
         attendues = {f'{heure}_q{q}_{vue}' for heure in ('soir', 'nuit_pluie')
                      for q in range(4) for vue in ('rue_10m', 'salle')}

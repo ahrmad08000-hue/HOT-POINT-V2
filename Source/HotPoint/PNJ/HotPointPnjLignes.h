@@ -128,7 +128,7 @@ struct FHotPointLigneFoule : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Foule") float voiture_vitesse_cms = 300.f;
 
 	// ---- Clients des commerces (l'employé du comptoir est à S13 : Ville/Commerces) et serveurs de terrasse ----
-	/** Types de lieux où des clients viennent au comptoir (repères CLIENT_1, CLIENT_2 ; séparés par « | ») */
+	/** Types de commerces ou lieux précis préfixés par LIEU: qui reçoivent des clients. Séparer par « | ». */
 	UPROPERTY(EditAnywhere, Category = "Foule") FString commerces_clients;
 	UPROPERTY(EditAnywhere, Category = "Foule") float client_intervalle_min_s = 30.f;
 	UPROPERTY(EditAnywhere, Category = "Foule") float client_intervalle_max_s = 90.f;
