@@ -42,6 +42,8 @@ Skills utilisés : `ue-assets` (§ Import : pivot et unités vérifiés sur les 
 
 **31/12 — vérifié.** Sonde rejouée : 652 poussées (devant, derrière, côtés), aucune ne passe ; les vitres n'ont plus de collision propre (la coque les porte). 85 essais de la ville verts (`TM2.Ville`, `TM3.Casse.Ville`, `TM4.*Ville`, `TC1.*Ville`, `TSA.VilleNeuve`, `TR1`), `Saved/Claude/DA6/tests/`. Emplacement : le lieu `GARE_1` (47,9 ; 594,1 ; 9° ; 120 × 45 m), aucune voie ferrée dans la ville. Tuiles de la ville sans Nanite : pas le même défaut ailleurs.
 
+**Murs mesurés dans le jeu (31/12), depuis le centre du lieu :** côtés à 59,4 m (emprise ±60), arrière à 22,8 (ornements dépassant de 0,3 m), façade de 20,9 (ailes en retrait, voulu) à 22,9 : la gare est bien à la place de l'ancien bâtiment.
+
 **Note de la gare après (mon jugement) : 14/20** (avant 3/20). Ce qui empêche mieux : intérieurs derrière les vitres sommaires (marchandises en blocs de couleur, murs unis), brique très régulière, rez-de-chaussée sombre de loin, arrière plus simple que la façade. Pas vérifié : par le créateur en jeu, ni les images par seconde (mesures reportées, plan DA4).
 
 **Aucune règle de jeu changée** : même emprise, pas d'intérieur praticable, distributeurs et point de réapparition au même endroit. Seul ajout visible hors bâtiment : parvis de pierre, un palmier et sa fosse ôtés devant l'entrée.
