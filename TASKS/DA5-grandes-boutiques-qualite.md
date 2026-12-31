@@ -8,6 +8,24 @@
 
 **La référence à respecter** (image A, choisie par lui) : `Saved/Claude/DA5/concepts/A_dehors.png` et `A_dedans.png`. **L'état actuel** : `Saved/Claude/DA5/photos/*.png` (refaites par `python -I Tools/ville_neuve/photos_fournil.py`).
 
+### 31/12 : planches au même angle (remplacent le tableau du 30/12 ci-dessous, en partie périmé)
+
+Skills utilisés : aucun (photos et comparaison seulement). `python -I Tools/ville_neuve/comparer_fournil.py <lot>` (s'appuie sur la caméra à part ajoutée par DA7 à `photos_jeu.py`). Résultat : `Saved/Claude/DA5/cote_a_cote/etat_3112/` (`planche_dehors_1.jpg`, `planche_dedans_1.jpg`, et une 2e vue de chaque). Aucun paquet Unreal écrit.
+
+**Codex travaille sur le même sujet** ([DA7](DA7-graphismes.md), 31/12, non enregistré) : façade, enseignes, stores, poutres, comptoir ajoutés par le jeu au chargement (`HotPointFournil.cpp`). Partir de là, sans le refaire.
+
+| Où | Écart vu sur les planches |
+| --- | --- |
+| Dedans | salle **en miroir** (four à droite, comptoir à gauche) |
+| Dedans | environ deux fois trop large (15 m), grand sol vide, table au milieu |
+| Dedans | comptoir court, droit, vitrine presque vide ; murs hauts nus |
+| Dedans | lumière claire et uniforme ; damier dur ; four orange à grosses briques ; ni boulangère ni client visibles |
+| Dehors | immeuble de six étages, blanc et froid, à pans plats (image : pierre chaude, angle arrondi, plus bas) |
+| Dehors | pas de cagettes de pains, porte sans menuiserie, four invisible depuis la porte |
+| Dehors | rue sans platanes, passants ni lampadaires ; halle absente sous cet angle |
+
+**Ordre proposé, en attente de son accord** : 1. retourner la salle et la resserrer à environ 8 m (le reste derrière une cloison : fournil ou réserve, les deux sorties gardées), caisse et vendeur suivis dans `Data/Commerces_Mobilier.csv` ; 2. comptoir long en courbe et meubles muraux ; 3. lumière et sol ; 4. étals et porte, puis immeuble ; 5. personnages et rue. Une planche à chaque étape.
+
 ### Écarts relevés par moi en comparant (pas une liste dictée par lui : lui demander s'il en voit d'autres)
 
 | Dehors | Image A | En jeu |

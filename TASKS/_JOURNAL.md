@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **31/12, 17 h 30 (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), Le Fournil** : planches image A / jeu au même angle montrées (salle en miroir et trop large, immeuble trop haut et froid, pas d'étals). **Attend son accord** pour retourner et resserrer la salle. Le travail de Codex du jour (DA7) n'est pas enregistré.
 - **31/12 (Claude) — [DA6](DA6-monuments.md), gare centrale refaite** (brique, grande verrière, horloge), posée dans la ville, murs pleins, 85 essais de la ville verts. Attendu : l'avis du créateur. Suite proposée : entrepôt du port (4/20), puis banque.
 - **30/12 (Claude) — [DA5](DA5-grandes-boutiques-qualite.md), boutique témoin « Le Fournil » : PAS finie.** Créateur : beaucoup d'incohérences, l'image de référence A n'est pas respectée. Reprendre par la section « À LIRE D'ABORD » de la fiche (écarts, ordre, commandes).
 - **29/12, 21 h (Claude) — [BILAN-2912](BILAN-2912.md) §7** : joueur actuel et menus branchés sans le lanceur ; **HÉBERGER / REJOINDRE** au titre, essai à deux sur ce PC vert (8 points). **Pas essayé sur deux PC ni en version empaquetée.** Suite proposée : la version à partager.
