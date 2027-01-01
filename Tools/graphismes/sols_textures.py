@@ -86,7 +86,8 @@ if (Traces > 0.5)
     }
     c *= lerp(1.0, 0.66, fis);
     float w = 1.0 - Route.y, d = abs(Route.x);          // Unreal retourne la 2e coordonnee a l'import (1 - v) : lu dans SM_VN_Sol_11 le 28/12
-    if (w <= 1.0) { float gomme = smoothstep(0.42, 0.74, B.n(m / 3.1 + 29.0) * 0.6 + B.n(m / 8.7 + 51.0) * 0.4); poliRoue = 0.55 * gomme; c *= lerp(1.0, 0.80, gomme); }
+    // DA10 (01/01) : 0.93 et un fond poli, la moyenne d'une voie ; sans eux le carrefour se lisait comme un grand rectangle plus clair
+    if (w <= 1.0) { float gomme = smoothstep(0.42, 0.74, B.n(m / 3.1 + 29.0) * 0.6 + B.n(m / 8.7 + 51.0) * 0.4); poliRoue = max(0.55 * gomme, 0.22); c *= 0.93 * lerp(1.0, 0.80, gomme); }
     if (w > 1.0)
     {
         float milieu = w > 15.5 ? w - 12.0 : 0.0;                                                       // terre-plein

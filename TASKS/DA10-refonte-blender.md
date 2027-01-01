@@ -50,3 +50,46 @@ charte DA3 (murs et sols calmes, bleu police et or butin réservés).
 quartier passés en blanc cerné (`HotPointPageCarte.inl`). Regardé en jeu : grande carte et mini-carte (`Saved/Claude/DA10/avant_apres_carte.jpg`).
 Essais `HotPoint.T86` et `HotPoint.T89` : 6 sur 6 verts. **Pas vérifié** : zooms ×2 à ×6 de la grande carte ; **note du créateur attendue**.
 Défauts restants : cathédrale petite et terne, Halles grisâtres, mer unie.
+
+Note du créateur (01/01, soir) : « les cartes sont bien mais pas parfaites ; avant de créer quelque chose, analyser les jeux célèbres et
+prendre ses choix en fonction de ces jeux, puis fais les routes ». **Règle pour la suite de DA10 : observer les jeux d'abord, puis
+trois versions notées, puis construire.**
+
+## 2 · Routes et trottoirs (01-02/01)
+
+**Skills utilisés** : `ue-assets` (décor : aucune collision, pas d'ombre, effacement au loin ; échelle et pivot en cm), `ue-mcp`
+(asset sauvé aussitôt, verrou LFS avant de toucher `M_HP_Sol`).
+
+**Ce que montrent les jeux** (images regardées le 01/01) :
+- *GTA V* : bordures peintes en rouge aux angles, dalles à picots et grilles aux passages, ligne d'arrêt, flèches, réparations, goudron.
+- *Fortnite* (Pleasant Park) : asphalte sombre et calme, peinture blanche franche et douce, grandes dalles claires, bordure épaisse.
+- *Watch Dogs 2* : voies bus et vélo de couleur, texte peint, lignes jaunes.
+- Technique : bordures instanciées le long du tracé, plaques tous les 35 à 65 m hors carrefours, grilles au pied du trottoir, usure des
+  roues qui s'efface aux carrefours ([80.lv](https://80.lv/articles/making-a-street-scene-in-ue4-modularity-and-attention-to-details),
+  [voirie de sedan-drive](https://github.com/gcojocaru/sedan-drive/pull/167), [Ultimate Road Tool](https://www.unrealtools.com/ultimate-road-tool/)).
+
+**Trois versions d'une même rue** (`Saved/Claude/DA10/voirie/trois_versions.jpg`) : A « usée façon GTA » 11/20 (chargée, rustines en
+carrelage), B « propre façon Fortnite » 12/20 (vide, gris uni, notre défaut), **C « ce que montre GTA, fabriqué comme Fortnite » 15/20,
+retenue**.
+
+**Construit** : quatre pièces dans Blender (`Tools/ville_neuve/blender/voirie_details.py`), positions calculées d'après les sols réels
+du jeu (`calculer_voirie_details.py`), posées sur l'acteur `VN_Voirie_Details` (`poser_voirie_details.py`) : 2 813 morceaux de bordure
+rouge, 1 728 bandes à picots, 225 lignes d'arrêt, 1 597 grilles, 338 plaques de plus (la ville avait déjà 435 plaques, 321 réparations,
+128 flèches). `M_HP_Sol` : le carrefour prend la teinte moyenne d'une voie (il se lisait en grand rectangle clair). Décor seul : la
+conduite n'a pas de nouvelle collision.
+
+**Blender piloté par MCP** (demande du créateur) : le module intégré à Claude avait été retiré à 22 h 32 ; il a donné le dépôt
+`github.com/ahujasid/mcp-for-blender` (2.7.1). Serveur ajouté à `.mcp.json` de ce PC (fichier non suivi par Git ; `blender-depot`, collecte de données coupée), envoi par
+`Tools/mcp_blender.py`, module chargé dans la fenêtre par `Tools/mcp_blender_demarrer.py` (copie du module :
+`D:\Hot Point\HorsProjet\mcp-for-blender`, rien d'installé dans ses préférences). Les quatre pièces ont été refabriquées par là.
+
+**Officiel ou dépôt ?** Il a ensuite demandé de comparer avec `blender.org/lab/mcp-server`. Avis : **l'officiel** (fait par Blender,
+Blender 5.1+, aucun service extérieur ni collecte trouvée, connecteur en un clic dans Claude). Celui du dépôt est fait par un particulier ;
+il ajoute des services en ligne (dont certains payants ou à compte : interdits sans son « oui ») et un relevé d'usage, coupé ici. Les deux
+prennent le port 9876 : un seul à la fois. Sources : [guide comparatif](https://www.curatedai.net/guides/blender-mcp-setup-official-vs-community.html)
+(la page de blender.org bloque la lecture automatique : non lue directement). **Choix du créateur attendu.**
+
+**Mesuré et regardé** : temps d'image avec / sans les pièces, même séance, un passage du centre, 1920 × 1080 : 7,22 · 6,99 · 6,99 ms contre
+7,32 · 6,91 · 6,99 ms (aucune différence). Avant / après : `Saved/Claude/DA10/voirie/avant_apres_routes.jpg`. **Ma note : routes et
+trottoirs 2,5 sur 5 (avant 1,5)** : les passages vivent ; entre deux passages la chaussée reste lisse et unie. **Pas vérifié** : la nuit,
+la conduite sur place, les autres carrefours un à un. 14 bouts de passage sur 634 n'ont pas de bordure relevée.
