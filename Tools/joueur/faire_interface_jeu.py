@@ -30,6 +30,12 @@ try:
     import dessiner_carte_ville as D
     png = os.path.join(PROJET, "Saved", "Claude", "TJ1", "carte", "carte_ville_nord.png")
     cadre = D.dessiner(png, 2048, nord_en_haut=True, sombre=True)     # fond sombre et routes grises du dessin officiel
+    # 01/01 (DA10) : la carte en relief rendue par Blender (Tools/ville_neuve/carte_3d_blender.py) a le meme cadre et remplace le dessin
+    relief = os.path.join(PROJET, "Saved", "Claude", "DA10", "carte", "carte_ville_3d.png")
+    if os.path.isfile(relief):
+        png = relief
+    else:
+        log("carte en relief absente (carte_3d_blender.py) : le dessin plat est importe")
     os.makedirs(os.path.join(PROJET, "Data", "Interface"), exist_ok=True)
     io.open(os.path.join(PROJET, "Data", "Interface", "CarteVille.csv"), "w", encoding="utf-8", newline=NL).write(
         "Name,origine_x_cm,origine_y_cm,cote_cm,notes" + NL

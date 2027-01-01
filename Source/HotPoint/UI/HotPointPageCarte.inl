@@ -89,7 +89,8 @@ int32 PeindreGrandeCarte(const FHotPointEtatInterface& E, FSlateWindowElementLis
 	}
 	for (const TPair<FString, FVector2D>& Q : HotPointGrandeCarte::Quartiers())
 	{
-		Ajouter(Q.Key, Q.Value, 21.f, Couleur(0xC9, 0xD1, 0xE0, 0.42f), 0.f);
+		// 01/01 (DA10) : la carte est en relief et en couleurs : les noms de quartier en blanc franc, cernés comme les lieux
+		Ajouter(Q.Key, Q.Value, 21.f, Couleur(0xFF, 0xFF, 0xFF, 0.88f), 0.f);
 	}
 	HotPointGrandeCarte::Placer(Noms, FBox2f(Cadre.Min + FVector2f(6.f * S), Cadre.Max - FVector2f(6.f * S)));
 	for (int32 I = 0; I < Noms.Num(); ++I)
@@ -98,7 +99,7 @@ int32 PeindreGrandeCarte(const FHotPointEtatInterface& E, FSlateWindowElementLis
 		const float R = M.Rond * S;
 		if (R > 0.f) { P.Boite(Noms[I].Point.X - R, Noms[I].Point.Y - R, 2.f * R, 2.f * R, M.Teinte, R, Encre, 1.5f * S); }
 		if (!Noms[I].bLisible) { continue; }
-		P.Texte(M.Texte, Noms[I].Coin.X, Noms[I].Coin.Y, M.Haut * S, M.Teinte, "BoldCondensed", 0, R > 0.f);
+		P.Texte(M.Texte, Noms[I].Coin.X, Noms[I].Coin.Y, M.Haut * S, M.Teinte, "BoldCondensed", 0, true);
 	}
 	// les médecins clandestins (voleurs) : mêmes croix que la mini-carte
 	const auto Croix = [&P, S](const FVector2f& C, const FLinearColor& Teinte)
