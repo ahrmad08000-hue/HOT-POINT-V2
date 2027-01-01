@@ -14,6 +14,8 @@
 #include "Materials/Material.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "HAL/IConsoleManager.h"
+#include "PNJ/HotPointPnjTables.h"
 #include "VilleNeuve/HotPointCiel.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielSoleil, "HotPoint.TM3.Ciel.Soleil",
@@ -55,6 +57,48 @@ bool FHotPointCielHeure::RunTest(const FString& Parameters)
 	TestTrue(TEXT("2 minutes réelles = 1 heure"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(18.5f, 100.0, 220.0, 48.f), 19.5f, 1e-3f));
 	TestTrue(TEXT("passe minuit"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(23.f, 0.0, 240.0, 48.f), 1.f, 1e-3f));
 	TestTrue(TEXT("une journée en 48 minutes"), FMath::IsNearlyEqual(AHotPointCiel::HeureA(7.f, 0.0, 48.0 * 60.0, 48.f), 7.f, 1e-3f));
+	return true;
+}
+
+// DA9 (01/01/2027) : une partie commence en fin d'après-midi et seules ses 13 dernières minutes (sur 40) sont dans la nuit.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielPartie, "HotPoint.TM3.Ciel.Partie",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielPartie::RunTest(const FString& Parameters)
+{
+	const IConsoleVariable* Depart = IConsoleManager::Get().FindConsoleVariable(TEXT("HotPoint.Ciel.HeureDepart"));
+	const IConsoleVariable* Journee = IConsoleManager::Get().FindConsoleVariable(TEXT("HotPoint.Ciel.MinutesParJour"));
+	const float H0 = Depart ? Depart->GetFloat() : 18.5f;
+	const float Minutes = Journee && Journee->GetFloat() > 0.f ? Journee->GetFloat() : 120.f;   // 120 : la journée posée sur la carte
+	float Nuit = -1.f;
+	for (int32 s = 0; s <= 45 * 60 && Nuit < 0.f; ++s)
+	{
+		float E = 0.f, A = 0.f;
+		AHotPointCiel::PositionSoleil(AHotPointCiel::HeureA(H0, 0.0, s, Minutes), E, A);
+		if (E < -2.f) { Nuit = s / 60.f; }          // le même seuil que la nuit à l'écran (Appliquer, bNuit)
+	}
+	TestTrue(FString::Printf(TEXT("la nuit tombe à la minute %.1f (attendu 26 à 28 : 13 min de nuit sur 40)"), Nuit), Nuit >= 26.f && Nuit <= 28.f);
+
+	const float NuitFoule = (HotPointPnjTables::Foule().nuit_debut_h - H0) * Minutes / 24.f;
+	TestTrue(FString::Printf(TEXT("passants et badge de nuit à la minute %.1f (après la nuit, avant la 32e)"), NuitFoule),
+		NuitFoule >= Nuit && NuitFoule <= 32.f);
+
+	// la météo garde son rythme en vraies minutes, et la table de repli suit le fichier
+	FString Csv;
+	FFileHelper::LoadFileToString(Csv, *(FPaths::ProjectDir() / TEXT("Data/VilleNeuve/Meteo.csv")));
+	const TArray<FHotPointMeteo> Lues = AHotPointCiel::LireMeteos(Csv);
+	const TArray<FHotPointMeteo> Repli = AHotPointCiel::MeteosParDefaut();
+	if (TestTrue(TEXT("Meteo.csv lu"), Lues.Num() > 0))
+	{
+		TestTrue(FString::Printf(TEXT("soleil : %.1f min au moins (attendu 20)"), Lues[0].DureeMinH * Minutes / 24.f),
+			FMath::IsNearlyEqual(Lues[0].DureeMinH * Minutes / 24.f, 20.f, 0.5f));
+		TestTrue(FString::Printf(TEXT("soleil : %.1f min au plus (attendu 50)"), Lues[0].DureeMaxH * Minutes / 24.f),
+			FMath::IsNearlyEqual(Lues[0].DureeMaxH * Minutes / 24.f, 50.f, 0.5f));
+	}
+	for (int32 i = 0; i < FMath::Min(Lues.Num(), Repli.Num()); ++i)
+	{
+		TestTrue(TEXT("même durée minimale que le repli"), FMath::IsNearlyEqual(Lues[i].DureeMinH, Repli[i].DureeMinH, 0.001f));
+		TestTrue(TEXT("même durée maximale que le repli"), FMath::IsNearlyEqual(Lues[i].DureeMaxH, Repli[i].DureeMaxH, 0.001f));
+	}
 	return true;
 }
 

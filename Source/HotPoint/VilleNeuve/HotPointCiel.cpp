@@ -68,6 +68,9 @@ static TAutoConsoleVariable<int32> CVarLumiere(TEXT("HotPoint.Rendu.Lumiere"), 1
 // l'heure de départ de la partie (serveur) : 19 h = soleil à 20°, ombres longues (PositionSoleil) ; < 0 : celle posée sur la carte
 static TAutoConsoleVariable<float> CVarHeureDepart(TEXT("HotPoint.Ciel.HeureDepart"), 19.f,
 	TEXT("Heure de départ de la partie (serveur), 0-24 ; < 0 : celle posée sur la carte (HeureDeDepart)"));
+// DA9 (01/01/2027) : 13 minutes de nuit dans une partie de 40 (décision du créateur) ; 0 : la durée posée sur la carte
+static TAutoConsoleVariable<float> CVarMinutesParJour(TEXT("HotPoint.Ciel.MinutesParJour"), 0.f,
+	TEXT("Durée d'une journée de jeu en minutes réelles (serveur) ; 0 : celle posée sur la carte (MinutesParJour)"));
 // dosages de la lumière dorée, réglables en pleine partie (S15, 13/11, 19 h 40 : 1er essai trop poussé, ciel magenta et image
 // orangée ; on règle en jeu, plusieurs versions dans un même lancement, sans recompiler)
 namespace HotPointLumiere
@@ -340,11 +343,11 @@ TArray<FHotPointMeteo> AHotPointCiel::MeteosParDefaut()
 		return M;
 	};
 	return {
-		Une(TEXT("SOLEIL"), 5.f, -0.15f, 1.0f, 0.0026f, 1.0f, 1.0f, 0.f, 0.f, 0.f, 4.f, 10.f, 0.f, 0.f),   // moins laiteux (juges du 06/11)
-		Une(TEXT("NUAGEUX"), 3.f, 0.35f, 1.2f, 0.008f, 0.5f, 0.75f, 0.f, 0.f, 0.f, 2.f, 5.f, -0.5f, 0.55f),
-		Une(TEXT("PLUIE"), 2.f, 0.6f, 1.5f, 0.018f, 0.05f, 0.62f, 0.7f, 1.f, 0.f, 1.5f, 4.f, -1.1f, 0.9f),
-		Une(TEXT("ORAGE"), 1.f, 0.8f, 1.8f, 0.025f, 0.03f, 0.42f, 1.f, 1.f, 1.f, 1.f, 2.5f, -1.7f, 1.f),
-		Une(TEXT("BROUILLARD"), 1.f, 0.25f, 1.0f, 0.09f, 0.4f, 0.7f, 0.f, 0.3f, 0.f, 1.f, 3.f, -0.3f, 0.6f),
+		Une(TEXT("SOLEIL"), 5.f, -0.15f, 1.0f, 0.0026f, 1.0f, 1.0f, 0.f, 0.f, 0.f, 1.667f, 4.167f, 0.f, 0.f),   // moins laiteux (juges du 06/11)
+		Une(TEXT("NUAGEUX"), 3.f, 0.35f, 1.2f, 0.008f, 0.5f, 0.75f, 0.f, 0.f, 0.f, 0.833f, 2.083f, -0.5f, 0.55f),
+		Une(TEXT("PLUIE"), 2.f, 0.6f, 1.5f, 0.018f, 0.05f, 0.62f, 0.7f, 1.f, 0.f, 0.625f, 1.667f, -1.1f, 0.9f),
+		Une(TEXT("ORAGE"), 1.f, 0.8f, 1.8f, 0.025f, 0.03f, 0.42f, 1.f, 1.f, 1.f, 0.417f, 1.042f, -1.7f, 1.f),
+		Une(TEXT("BROUILLARD"), 1.f, 0.25f, 1.0f, 0.09f, 0.4f, 0.7f, 0.f, 0.3f, 0.f, 0.417f, 1.25f, -0.3f, 0.6f),
 	};
 }
 
@@ -395,6 +398,7 @@ TArray<FHotPointMeteo> AHotPointCiel::LireMeteos(const FString& Csv)
 void AHotPointCiel::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AHotPointCiel, MinutesParJour);
 	DOREPLIFETIME(AHotPointCiel, HeureReference);
 	DOREPLIFETIME(AHotPointCiel, TempsReference);
 	DOREPLIFETIME(AHotPointCiel, MeteoAvant);
@@ -545,6 +549,10 @@ void AHotPointCiel::BeginPlay()
 	if (HasAuthority())
 	{
 		EauDepart = FMath::Clamp(HotPointLumiere::ApresPluie.GetValueOnGameThread(), 0.f, 1.f);
+		if (CVarMinutesParJour.GetValueOnGameThread() > 0.f)
+		{
+			MinutesParJour = CVarMinutesParJour.GetValueOnGameThread();
+		}
 		const float HeureVoulue = CVarHeureDepart.GetValueOnGameThread();
 		HeureReference = HeureVoulue >= 0.f ? FMath::Fmod(HeureVoulue, 24.f) : HeureDeDepart;
 		TempsReference = Maintenant();

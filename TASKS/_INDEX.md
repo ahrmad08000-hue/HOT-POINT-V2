@@ -6,7 +6,7 @@
 
 | Fiche | Système | État |
 |---|---|---|
-| `DA9-duree-du-jour-et-de-la-nuit.md` | durée du jour et de la nuit dans une partie | plan à approuver (31/12) |
+| `DA9-duree-du-jour-et-de-la-nuit.md` | durée du jour et de la nuit dans une partie | appliqué le 01/01 ; essai du créateur attendu |
 | `DA1-direction-2712.md` | **nouvelle direction artistique** : ville grise et vitrée, désert ocre ; vingt points et neuf lots | plan prêt, à lancer à la prochaine session |
 | `TG7-ville-credible.md` | arbres, façades, routes, Arc, enseignes, nuit et pluie | fait le 27/12 ; restes listés dans la fiche (lot 0 de `DA1`) |
 | `CODEX-mission-nouveau-joueur.md` | remplacer le joueur à pied (pack RPG_Engine) par le nouveau système du créateur | mission de Codex, attend le pack |

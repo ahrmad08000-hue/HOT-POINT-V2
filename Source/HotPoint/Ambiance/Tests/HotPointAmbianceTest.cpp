@@ -620,6 +620,13 @@ static void HotPointTSAReseau(FAutomationTestBase* Test, HotPointTSA::FBanc& Ban
 			T->TestEqual(TEXT("hôte et invité : même heure"), AS->GetEtat().Heure, AC->GetEtat().Heure, 0.05f);
 		}
 		T->TestTrue(TEXT("invité : pluie (ciel répliqué)"), AC->GetEtat().Pluie > 0.6f && AC->EstEnTrainDeJouer(FName(TEXT("LIT_PLUIE"))));
+		// DA9 : le serveur décide de la durée de la journée, l'invité la reçoit
+		int32 Ciels = 0;
+		for (TActorIterator<AHotPointCiel> It(Cl); It; ++It, ++Ciels)
+		{
+			T->TestEqual(TEXT("invité : journée de 288 minutes (répliquée)"), It->MinutesParJour, 288.f);
+		}
+		T->TestTrue(TEXT("invité : un ciel"), Ciels > 0);
 		T->TestEqual(TEXT("invité : 13 h"), AC->GetEtat().Heure, 13.f, 0.2f);
 	} });
 	Etapes.Add({ TEXT("tricheur : l'invité force son ciel"), 2.f, [Cl]()

@@ -1,14 +1,14 @@
 # DA9 : combien de temps durent le jour et la nuit
 
-**Plan à approuver** (31/12). Rien n'est changé dans le jeu.
+**Appliqué le 01/01/2027** (« Oui, applique »), façon A.
 Skills utilisés : superpowers:brainstorming (les choix présentés avant de construire), ue-lighting (soleil et obscurité calculés depuis l'heure du jeu).
 
 ## Demande
 
 31/12, après la lumière dorée : « oui 59 minute la nuit et elle dure 13 min ? faire un plan, voir ce que les plus grands disent ».
-Lecture retenue : environ 59 min de jour, puis 13 min de nuit. **À confirmer.**
+Lecture retenue : 13 min de nuit par partie (approuvée).
 
-## Aujourd'hui (lu dans le code et les données)
+## Avant (lu dans le code et les données)
 
 - Journée de 2 h (décision du créateur, 06/11), 1 h de jeu = 5 min, départ à 18 h 30. La carte est rechargée à chaque partie : toujours le même départ.
 - Nuit à 20 h 43 (`HotPointCiel`, soleil sous −2°), soit à la **minute 11**. Sur 40 minutes : **29 de nuit** ; avec le bonus : 34 sur 45.
@@ -47,13 +47,24 @@ Sources : [GTA V](https://sportskeeda.com/gta/how-long-day-gta-online-a-deep-div
 - **Perdant** : le policier voit moins bien la nuit : lampadaires et fenêtres allumés, jamais de noir total.
 - **Identité** : un coup qui commence en fin d'après-midi et se termine dans la nuit.
 
-## Travaux après le oui
+## Travaux
 
-1. Journée à 288 min : `MINUTES_PAR_JOUR` (`Tools/ville_neuve/construire.py`) et l'acteur ciel de la carte.
+1. Journée à 288 min : `HotPoint.Ciel.MinutesParJour=288` (`Config/DefaultEngine.ini`), décidée par le serveur et répliquée ; la carte n'a pas été touchée (`construire.py` mis d'accord).
 2. Météo : ses durées sont en heures de jeu (`Data/VilleNeuve/Meteo.csv`) ; les multiplier par 5/12 pour garder le rythme actuel, sinon le temps ne change presque plus.
 3. Badge de nuit et passants de nuit : `nuit_debut_h` de 22 h à 21 h (`Data/PNJ/Foule.csv`), sinon ils n'arrivent qu'au bonus.
 4. Commerces : rien à changer. Ceux qui ferment à 19 h ferment à la minute 6, à 20 h à la minute 18 ; ceux ouverts jusqu'à minuit ou 1 h restent ouverts toute la partie.
 5. `GAME_DESIGN.md`, « L'heure tourne » : remplacer la règle du 06/11.
 6. Essais : `TM3.Ciel`, essai réseau, images aux minutes 0, 19, 27 et 40.
 
-Pas vérifié : la lisibilité de la nuit en jouant.
+## Fait et vérifié (01/01)
+
+- Essai neuf `HotPoint.TM3.Ciel.Partie` : échouait (nuit à la minute 11,1), passe maintenant.
+- `HotPoint.TSA.Reseau` : l'invité reçoit la journée de 288 min (il avait 48 avant).
+- Table des passants mise à jour (`Atelier.CreerTablesPnj -TablePnj=DT_PnjFoule`), égale au CSV.
+- Verts : `TM3.Ciel` (9), `TG4.Image`, `DA7` (5), `TM3.Vitres.Reseau`, `TM2` (15).
+- Rouge : `TSA.Reseau`, « hôte : pluie » (son de la pluie), déjà rouge avant le changement. Pas cherché.
+- Les gérants « armés la nuit » le sont à 20 h (règle écrite), donc à la minute 18, avant la nuit noire.
+
+## Pas vérifié
+
+La lisibilité de la nuit en jouant, une partie entière, les images par seconde.

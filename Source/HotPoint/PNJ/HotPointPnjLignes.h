@@ -221,7 +221,7 @@ struct FHotPointLigneFoule : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Foule") float distributeur_apres_s = 600.f;
 
 	// ---- Heure du jeu (horloge commune Data/HotPointHorloge) ----
-	UPROPERTY(EditAnywhere, Category = "Foule") float nuit_debut_h = 22.f;
+	UPROPERTY(EditAnywhere, Category = "Foule") float nuit_debut_h = 21.f;
 	UPROPERTY(EditAnywhere, Category = "Foule") float nuit_fin_h = 6.f;
 	/** La nuit, la densité et le plafond sont multipliés par ce nombre */
 	UPROPERTY(EditAnywhere, Category = "Foule") float densite_nuit = 0.5f;

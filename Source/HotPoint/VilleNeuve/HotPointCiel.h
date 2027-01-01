@@ -95,7 +95,7 @@ public:
 
 	// ---- réglages de l'heure
 	UPROPERTY(EditAnywhere, Category = "Ciel") float HeureDeDepart = 19.5f;        // l'heure dorée (soleil à 14°)
-	UPROPERTY(EditAnywhere, Category = "Ciel") float MinutesParJour = 48.f;     // une journée de jeu en minutes réelles
+	UPROPERTY(EditAnywhere, Replicated, Category = "Ciel") float MinutesParJour = 48.f;     // une journée de jeu en minutes réelles
 	UPROPERTY(EditAnywhere, Category = "Ciel") float LuxSoleil = 7.f;
 	UPROPERTY(EditAnywhere, Category = "Ciel") float DureeTransitionS = 90.f;
 

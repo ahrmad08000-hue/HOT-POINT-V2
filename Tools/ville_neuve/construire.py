@@ -71,7 +71,8 @@ HEURE_DE_DEPART = 14.0          # TM3g : l'heure tourne et la météo change ; 1
 #                                 soleil rasant, troncs orange et mer olive sur les captures)
 # 06/11 (essai du créateur : « le temps dans le jeu doit être de 2 heures sur 24 heures ») : une journée de jeu = 2 h réelles
 # (48 min avant, comme GTA V)
-MINUTES_PAR_JOUR = 120.0
+# 01/01/2027 (DA9) : 13 min de nuit sur une partie de 40 ; 1 h de jeu = 12 min (Config/DefaultEngine.ini fait foi)
+MINUTES_PAR_JOUR = 288.0
 # 06/11 (essai du créateur : « la ville pendant la nuit trop sombre on ne voit rien ») : photo de nuit du tour 27 à 12/255 de
 # luminosité médiane, 46 % de noir. Méthode (fiche TM3, « Nuit lisible ») : les jeux trichent avec une lune douce et un
 # remplissage du ciel, les zones les plus sombres juste au-dessus du noir, une lune bleutée (effet Purkinje) ; la nuit reste plus

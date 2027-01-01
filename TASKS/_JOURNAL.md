@@ -21,6 +21,7 @@
 
 ## Lignes
 
+- **01/01, 15 h (Claude) — [DA9](DA9-duree-du-jour-et-de-la-nuit.md), 13 minutes de nuit par partie, appliqué** : 1 h de jeu = 12 min, météo au même rythme, passants de nuit à 21 h ; essais verts sauf le son de la pluie (`TSA.Reseau`, rouge avant). **Attend sa partie d'essai** (nuit lisible ?).
 - **31/12, 22 h 45 (Claude) — [DA8](DA8-train.md), le train roule** (étapes 1 et 2 du plan E) : boucle de 4,8 km et pont de 1,4 km, trois trains, gare centrale à verrière, haltes du port et ouest ; 9 immeubles de décor ôtés. Essais verts (train 3 sur 3, ville 85 sur 85), police à pied jusqu'aux quais, photos regardées (`Saved/Claude/DA8/planche_train.jpg`). **On ne monte pas encore à bord**, ni wagon d'argent, ni son. **Attend son avis.**
 - **31/12, 22 h (Claude) — [T38](T38-melee-non-letal.md), coups vus par ses yeux refaits** (un geste par objet, le milieu reste libre ; le coup à mains nues était devenu invisible), dessins du magasin, spray plus sombre ; et **[TG6](TG6-boulevard-banque-vitesse.md), or de la banque visible sur la table du coffre**. Essais verts, images regardées, **pas noté**.
 
