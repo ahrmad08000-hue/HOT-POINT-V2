@@ -86,7 +86,7 @@ public:
 private:
 	UFUNCTION(Server, Reliable)
 	void ServeurDemande(bool bNonLetal);
-	UFUNCTION(NetMulticast, Unreliable)
+	UFUNCTION(NetMulticast, Reliable)
 	void VoirCoup(bool bTouche, FName Objet);
 	UFUNCTION(Client, Reliable)
 	void ClientDire(const FString& Texte, float DureeS);

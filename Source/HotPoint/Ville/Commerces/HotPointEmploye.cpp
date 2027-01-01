@@ -1,6 +1,7 @@
 // Un employé de la ville : voir HotPointEmploye.h
 
 #include "Ville/Commerces/HotPointEmploye.h"
+#include "Mecaniques/HotPointAnnonce.h"
 
 #include "Player/HotPointActeur.h"
 #include "Animation/AnimSequence.h"
@@ -24,10 +25,11 @@ namespace
 	/** Hauteur des yeux au-dessus du sol (cm) et demi-hauteur de la capsule (Manny) */
 	constexpr float HauteurYeuxCm = 160.f;
 	constexpr float DemiHauteurCm = 90.f;
-	/** La frappe : aller (s), coup, retour */
-	constexpr float FrappeAllerS = 0.6f;
-	constexpr float FrappeCoupS = 0.75f;
-	constexpr float FrappeFinS = 1.6f;
+	float FinFrappeEmploye()
+	{
+		const auto* L = UHotPointAnnonceAttaque::Regle(TEXT("MELEE"));
+		return L ? (L->PreparationMs + L->FrappeMs + L->ReposMs) / 1000.f : 0.f;
+	}
 	/** La fuite : durée du trajet du poste à la porte de service */
 	constexpr float FuiteS = 4.f;
 
@@ -96,6 +98,7 @@ void AHotPointEmploye::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AHotPointEmploye, RondeS);
 	DOREPLIFETIME(AHotPointEmploye, Cible);
 	DOREPLIFETIME(AHotPointEmploye, LieuMort);
+	DOREPLIFETIME(AHotPointEmploye, AvanceFrappe);
 }
 
 void AHotPointEmploye::BeginPlay()
@@ -170,9 +173,15 @@ void AHotPointEmploye::ServeurChangerEtat(EHotPointEtatEmploye Nouveau, AActor* 
 		return;
 	}
 	FlushNetDormancy();
+	if (Nouveau == EHotPointEtatEmploye::Riposte || Etat == EHotPointEtatEmploye::Riposte)
+	{
+		UHotPointAnnonceAttaque::Annuler(this);
+		bOuvertureTir = true;
+	}
 	if (Nouveau == EHotPointEtatEmploye::Frappe)
 	{
-		DepartFrappe = GetActorLocation();
+		const FVector Vers = InCible ? InCible->GetActorLocation() - Poste.GetLocation() : FVector::ZeroVector;
+		AvanceFrappe = Vers.GetSafeNormal2D() * FMath::Max(0., Vers.Size2D() - 85.);
 	}
 	Etat = Nouveau;
 	Cible = InCible;
@@ -293,28 +302,14 @@ FVector AHotPointEmploye::PositionVoulue(float& LacetOut) const
 	}
 	case EHotPointEtatEmploye::Frappe:
 	{
-		if (!Vise)
-		{
-			return Base;
-		}
-		const FVector But = Vise->GetActorLocation();
-		const FVector Vers = (But - Base).GetSafeNormal2D();
-		const float Distance = FMath::Max(0.f, FVector::Dist2D(Base, But) - 85.f);
-		float Alpha = 0.f;
-		if (Ecoule < FrappeAllerS)
-		{
-			Alpha = Ecoule / FrappeAllerS;
-		}
-		else if (Ecoule < FrappeCoupS + 0.3f)
-		{
-			Alpha = 1.f;
-		}
-		else
-		{
-			Alpha = 1.f - FMath::Clamp((Ecoule - FrappeCoupS - 0.3f) / (FrappeFinS - FrappeCoupS - 0.3f), 0.f, 1.f);
-		}
-		FaceA(Base, But);
-		return Base + Vers * Distance * Alpha;
+		const FVector Avance(AvanceFrappe);
+		const auto* L = UHotPointAnnonceAttaque::Regle(TEXT("MELEE"));
+		if (!L) return Base;
+		const float AgeMs = Ecoule * 1000.f;
+		const float Alpha = AgeMs < L->PreparationMs ? FMath::Max(0.f, AgeMs / L->PreparationMs)
+			: 1.f - FMath::Clamp((AgeMs - L->PreparationMs - L->FrappeMs) / L->ReposMs, 0.f, 1.f);
+		FaceA(Base, Base + Avance);
+		return Base + Avance * Alpha;
 	}
 	default:
 		// au poste : il regarde sa cible s'il en a une (menace, braquage, riposte)
@@ -410,7 +405,7 @@ void AHotPointEmploye::Tick(float DeltaS)
 		// arrivé dehors : il n'est plus là (le rôle décide de son retour)
 		ServeurChangerEtat(EHotPointEtatEmploye::Absent);
 	}
-	else if (Etat == EHotPointEtatEmploye::Frappe && Ecoule >= FrappeFinS)
+	else if (Etat == EHotPointEtatEmploye::Frappe && Ecoule >= FinFrappeEmploye())
 	{
 		ServeurChangerEtat(EHotPointEtatEmploye::AuPoste);
 	}
@@ -448,6 +443,23 @@ bool AHotPointEmploye::Voit(const FVector& Point, float ConeDeg, float PorteeM, 
 }
 
 bool AHotPointEmploye::ServeurTirer(AActor* InCible, float PrecisionPct, float Degats)
+{
+	if (!HasAuthority() || !IsValid(InCible) || InCible != Cible || Etat != EHotPointEtatEmploye::Riposte
+		|| UHotPointAnnonceAttaque::Phase(this) != EHotPointPhaseAttaque::Libre) return false;
+	if (!bOuvertureTir) return TirApresAnnonce(InCible, PrecisionPct, Degats);
+	UHotPointAnnonceAttaque::Preparer(this, TEXT("TIR_IA"),
+		[Agent = MakeWeakObjectPtr(this), Vise = MakeWeakObjectPtr(InCible), PrecisionPct, Degats]()
+		{
+			if (!Agent.IsValid() || !Vise.IsValid() || Agent->Cible != Vise.Get() || Agent->Etat != EHotPointEtatEmploye::Riposte
+				|| !Agent->Voit(Vise->GetActorLocation() + FVector(0.f, 0.f, 40.f), 160.f, 40.f, Vise.Get())) return;
+			const APawn* P = Cast<APawn>(Vise.Get());
+			if (P && !HotPointVille::EstPolicier(P) && !HotPointActeur::Neutralise(P) && Agent->TirApresAnnonce(Vise.Get(), PrecisionPct, Degats))
+				Agent->bOuvertureTir = false;
+		});
+	return false;
+}
+
+bool AHotPointEmploye::TirApresAnnonce(AActor* InCible, float PrecisionPct, float Degats)
 {
 	if (!HasAuthority() || !InCible || !EstPresent())
 	{
@@ -524,7 +536,8 @@ bool AHotPointEmploye::ServeurFrapper(AActor* InCible, float Degats, float Porte
 	{
 		return false;
 	}
-	if (FVector::Dist2D(GetActorLocation(), InCible->GetActorLocation()) > PorteeM * 100.f)
+	if (FVector::Dist(GetActorLocation(), InCible->GetActorLocation()) > PorteeM * 100.f
+		|| !HotPointVille::LigneDeVue(GetWorld(), Oeil(), InCible->GetActorLocation(), { this, InCible }))
 	{
 		return false;
 	}

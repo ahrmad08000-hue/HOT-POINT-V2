@@ -1,6 +1,7 @@
 // Le joueur de la base à terre (ramper, relever, abandonner) : voir HotPointATerrePack.h
 
 #include "Player/HotPointATerrePack.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Player/HotPointTouches.h"
 #include "Competences/HotPointCompetences.h"
 #include "Acces/HotPointSerrures.h"
@@ -694,7 +695,23 @@ void UHotPointATerrePack::ServeurCommencerMenottes_Implementation(AActor* Cible)
 
 void UHotPointATerrePack::ServeurDemanderPlaquage_Implementation(AActor* Cible, double HeureVue)
 {
-	ServeurPlaquerCible(Cible, HeureVue);
+	// Le client ne réserve pas un contact ancien. Le serveur juge à nouveau à la frappe.
+	AActor* Moi = GetOwner();
+	const FHotPointLigneMenottes LM = LigneMenottesDe(Moi);
+	if (!IsValid(Cible) || !VerifierPlaquage(LireCasCorps(Moi, Cible), LM, LM.PlaquageMargeCm).IsEmpty())
+	{
+		++NbPlaquagesRefuses;
+		return;
+	}
+	if (!UHotPointAnnonceAttaque::Preparer(Moi, TEXT("PLAQUAGE"),
+		[Composant = MakeWeakObjectPtr(this), Vise = MakeWeakObjectPtr(Cible)]()
+		{
+			if (Composant.IsValid() && Vise.IsValid())
+				Composant->ServeurPlaquerCible(Vise.Get(), Composant->GetWorld()->GetTimeSeconds());
+		}))
+	{
+		++NbPlaquagesRefuses;
+	}
 }
 
 bool UHotPointATerrePack::ServeurPlaquerCible(AActor* Cible, double HeureVue, FString* Raison)

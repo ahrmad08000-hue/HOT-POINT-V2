@@ -1,4 +1,5 @@
 #include "Weapons/HotPointContact.h"
+#include "Mecaniques/HotPointAnnonce.h"
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
@@ -202,18 +203,33 @@ void UHotPointContact::Demander(bool bNonLetal)
 		Dire(bNonLetal ? TEXT("Aucun objet non létal dans ton sac") : TEXT("Aucune arme de mêlée dans ton sac"), 1.5f);
 		return;
 	}
-	if (T < ProchainGeste) { return; }
+	if (T < ProchainGeste || UHotPointAnnonceAttaque::Phase(GetOwner()) != EHotPointPhaseAttaque::Libre) { return; }
 	if (L->Charges > 0 && Charges(L->Nom) <= 0)
 	{
 		Dire(L->Affiche + TEXT(" : vide, il se recharge"), 1.5f);
 		return;
 	}
+	// Un appui pendant le repos ne repousse pas le prochain coup possible.
 	ProchainGeste = T + L->CadenceS;
-	JouerGeste(L->Nom);
 	ServeurDemande(bNonLetal);
 }
 
-void UHotPointContact::ServeurDemande_Implementation(bool bNonLetal) { ServeurUtiliser(bNonLetal); }
+void UHotPointContact::ServeurDemande_Implementation(bool bNonLetal)
+{
+	const HotPointContact::FLigne* L = Porte(bNonLetal);
+	if (!L || bEtourdi
+		|| (L->Charges > 0 && Charges(L->Nom) <= 0)) return;
+	const FName Geste = UHotPointAnnonceAttaque::Regle(L->Nom) ? L->Nom : FName(TEXT("MELEE"));
+	const auto* Temps = UHotPointAnnonceAttaque::Regle(Geste);
+	if (!Temps || GetWorld()->GetTimeSeconds() + Temps->PreparationMs / 1000. < ProchainCoup) return;
+	UHotPointAnnonceAttaque::Preparer(GetOwner(), Geste,
+		[Contact = MakeWeakObjectPtr(this), Objet = L->Nom, bNonLetal]()
+		{
+			if (!Contact.IsValid()) return;
+			const auto* PorteMaintenant = Contact->Porte(bNonLetal);
+			if (PorteMaintenant && PorteMaintenant->Nom == Objet) Contact->ServeurUtiliser(bNonLetal);
+		});
+}
 
 ACharacter* UHotPointContact::ServeurUtiliser(bool bNonLetal)
 {
@@ -259,6 +275,9 @@ ACharacter* UHotPointContact::ServeurUtiliser(bool bNonLetal)
 		const AHotPointCivil* Civil = Cast<AHotPointCivil>(Lui);
 		if ((!S && !Civil) || (S && (S->EstATerre() || S->EstMort() || S->EstIntouchable())) || (Civil && Civil->EstMort())) { continue; }
 		if (!Civil && HotPointContact::EstPolicier(Lui) == bPolicier) { continue; } // jamais son propre camp
+		// Une esquive déjà arrivée au serveur prime sur la compensation du retard.
+		if (!HotPointContact::Devant(Oeil, Regard, Lui->GetActorLocation(), Corps->GetScaledCapsuleRadius(),
+			Corps->GetScaledCapsuleHalfHeight(), L->PorteeCm, L->AngleDeg)) { continue; }
 		const UHotPointTirPack* Passe = UHotPointTirPack::De(Lui);
 		double Ecart = 0.0;
 		if (!HotPointContact::Devant(Oeil, Regard, Passe ? Passe->PositionA(Instant) : Lui->GetActorLocation(), Corps->GetScaledCapsuleRadius(), Corps->GetScaledCapsuleHalfHeight(), L->PorteeCm, L->AngleDeg, &Ecart)
@@ -341,7 +360,7 @@ void UHotPointContact::VoirCoup_Implementation(bool bTouche, FName Objet)
 {
 	const APawn* P = Cast<APawn>(GetOwner());
 	if (GetNetMode() == NM_DedicatedServer || !P) { return; }
-	if (!P->IsLocallyControlled()) { JouerGeste(Objet); }
+	JouerGeste(Objet);
 	const HotPointContact::FLigne* L = HotPointContact::Trouver(Objet);
 	if (bTouche && L && Objet != TEXT("SPRAY_POIVRE") && Objet != TEXT("TASER"))
 	{

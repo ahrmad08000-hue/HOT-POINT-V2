@@ -201,8 +201,13 @@ private:
 	UPROPERTY(Replicated)
 	FVector_NetQuantize LieuMort;
 
-	/** Serveur : la position de départ d'une frappe (pour revenir) */
-	FVector DepartFrappe = FVector::ZeroVector;
+	/** Trajet du coup depuis le poste, figé au départ pour laisser la cible esquiver. */
+	UPROPERTY(Replicated)
+	FVector_NetQuantize AvanceFrappe = FVector::ZeroVector;
+
+	/** Serveur uniquement. */
+	bool bOuvertureTir = true;
+	bool TirApresAnnonce(AActor* InCible, float PrecisionPct, float Degats);
 	FName GesteJoue;
 	float EclairRestantS = 0.f;
 	FRandomStream Hasard;

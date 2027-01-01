@@ -18,7 +18,8 @@ bool FHotPointT91Table::RunTest(const FString&)
 	TArray<FString> Erreurs;
 	HotPointRevelation::Verifier(Erreurs);
 	for (const FString& E : Erreurs) { AddError(E); }
-	TestEqual(TEXT("24 lignes"), HotPointRevelation::Lignes().Num(), 24);
+	TestEqual(TEXT("24 lignes et 7 introductions du document 22"), HotPointRevelation::Lignes().Num(), 31);
+	TestTrue(TEXT("Les attaques sont annoncées dès le premier niveau"), HotPointRevelation::Ouvert(TEXT("DANGER_ANNONCE"), 1));
 	for (const TCHAR* Cle : { TEXT("VIE"), TEXT("MUNITIONS"), TEXT("CHALEUR"), TEXT("BOUSSOLE"), TEXT("MINI_CARTE"), TEXT("CROCHETER") })
 	{
 		TestTrue(FString::Printf(TEXT("%s dès le niveau 1"), Cle), HotPointRevelation::Ouvert(FName(Cle), 1));

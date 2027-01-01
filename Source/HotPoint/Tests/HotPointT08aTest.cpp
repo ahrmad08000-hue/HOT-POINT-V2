@@ -2410,7 +2410,7 @@ bool FHotPointT08aArrestationReseauTest::RunTest(const FString& Parameters)
 // 6. Lot 2 : plaquer (A3, A6), menotter (A5), arrêter (A7), réapparaître (A12), partir (A15), versions (A16)
 // ============================================================================================================
 
-/** Appuie sur E (joueur local) et le relâche à l'image suivante : une action instantanée (plaquer) */
+/** Appuie sur E (joueur local) et le relâche à l'image suivante : début du plaquage annoncé, sans maintien */
 static bool HotPointT08aAppuiBref(FHotPointT08aEssai& E)
 {
 	if (E.Compteur == 0)
@@ -2445,6 +2445,12 @@ static void HotPointT08aConstruirePlaquage(FHotPointT08aEssai& Essai, TArray<FHo
 			{
 				return false;
 			}
+			if (E.Depuis < 0.6)
+			{
+				E.Verifier(!E.AB()->EstPlaque() && E.EvPlaque == E.EvAvant, TEXT("T119 avant la frappe, le bandit peut esquiver"));
+				return false;
+			}
+			if (!E.AB()->EstPlaque() && E.Depuis < 0.8) return false;
 			E.Verifier(E.AB()->EstPlaque() && E.EvPlaque == E.EvAvant + 1, TEXT("Le bandit est plaqué, « plaqué » diffusé une fois"));
 			E.Verifier(E.B()->GetCharacterMovement()->MovementMode == MOVE_None, TEXT("Plaqué : déplacement coupé"));
 			E.Verifier(E.B()->EstNeutralise(), TEXT("Plaqué : neutralisé (actions maintenues arrêtées)"));

@@ -1,6 +1,7 @@
 // Les grenades, décidées par le serveur : voir HotPointGrenades.h
 
 #include "Weapons/HotPointGrenades.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Weapons/HotPointArmes.h"
 #include "Weapons/HotPointArmesDonnees.h"
 #include "Weapons/HotPointSante.h"
@@ -212,19 +213,27 @@ void UHotPointGrenades::Lancer(FName Sorte)
 	{
 		GetOwner()->GetActorEyesViewPoint(Oeil, Regard);
 	}
-	if (GetOwner() && GetOwner()->HasAuthority())
-	{
-		ServeurLancer(Sorte, Oeil, Regard.Vector());
-	}
-	else
-	{
-		ServeurDemandeLancer(Sorte, Oeil, Regard.Vector());
-	}
+	ServeurDemandeLancer(Sorte, Oeil, Regard.Vector());
 }
 
 void UHotPointGrenades::ServeurDemandeLancer_Implementation(FName Sorte, FVector_NetQuantize Oeil, FVector_NetQuantizeNormal Direction)
 {
-	ServeurLancer(Sorte, Oeil, Direction);
+	FHotPointLigneGrenade L;
+	if (!HotPointGrenadesDonnees::Trouver(Sorte, L) || !GetStock(Sorte)
+		|| (EstUnJoueur(Cast<APawn>(GetOwner())) && L.joueurs == 0)
+		|| GetWorld()->GetTimeSeconds() - DernierLancerS < L.cadence_s)
+	{
+		++NbRefus;
+		return;
+	}
+	if (!UHotPointAnnonceAttaque::Preparer(GetOwner(), TEXT("GRENADE"), [Composant = MakeWeakObjectPtr(this), Sorte, Direction]()
+	{
+		if (!Composant.IsValid()) return;
+		FVector Yeux;
+		FRotator Vue;
+		Composant->GetOwner()->GetActorEyesViewPoint(Yeux, Vue);
+		Composant->ServeurLancer(Sorte, Yeux, Direction);
+	})) ++NbRefus;
 }
 
 void UHotPointGrenades::ServeurEtourdir(float DureeS, float LenteurPct)

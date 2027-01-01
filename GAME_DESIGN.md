@@ -553,9 +553,11 @@ Un voleur n'a **pas de vies** : l'arrêté qui n'est pas libéré succombe et de
 
 ### Plaquage (arrêter sans arme)
 
-Réel : la police interpelle au corps, sans tirer. Simplifié comme dans *Jailbreak* (Roblox) : le contact suffit.
+**Danger annoncé (T119)**. À pied, le policier se baisse et ses semelles frottent le sol. Le voleur peut encore s’écarter. Le serveur vérifie la portée et l’état des deux personnages au moment de la frappe. Sortir de portée pendant la préparation fait rater le plaquage. Une feinte coûte aussi la récupération.
 
-- Un policier (humain ou IA) à pied plaque un **recherché à pied** qui est à moins de **1,5 m** : touche E pour un humain.
+La préparation dure 0,6 s, la frappe 0,1 s et le repos 0,8 s, à régler dans `Data/Mecaniques/Annonces.csv`. Une frappe ne peut toucher qu’une fois. Pendant le repos, l’attaquant peut être touché et ne peut pas enchaîner un autre geste annoncé. Les tirs des joueurs restent immédiats. Un signal dans le monde ne révèle ni cible ni position sur la carte.
+
+- Un policier (humain ou IA) à pied tente de plaquer un **recherché à pied** qui est à moins de **1,5 m** : touche E pour un humain.
 - Le bandit plaqué reste au sol **5 s**. Le policier peut le **menotter** pendant ce temps (**4 s**, E maintenu). S'il n'y arrive pas, le bandit se relève et ne peut plus être plaqué pendant **5 s**.
 - Le plaquage ne fait aucun dégât et ne marche pas sur un bandit en voiture.
 - La mise à terre par une arme reste possible (section 6).

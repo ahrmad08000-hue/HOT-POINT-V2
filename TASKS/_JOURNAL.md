@@ -2,7 +2,9 @@
 
 > Une ligne datée par événement, les plus récents en haut. Les lignes plus anciennes (avant le 26/12, midi) : `git show 26b0c9873:TASKS/_JOURNAL.md`. Le grand journal jusqu'au 16/11 : `Archives/archives-2911/TASKS/_JOURNAL.md`.
 
-## Reprendre (ordre du créateur : `REPRISE-2612.md`)
+## Reprendre
+
+**Priorité du créateur** · [Les 20 mécaniques](GDD-COMPLET-VAGUES.md), T119 en premier. La suite de REPRISE-2612 attend.
 
 1. **À retravailler d'abord** : une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
 2. Ligne 3 : T39 (mods d'armes), T40, T41, T42, T45, T55, T56. 38 objets en jeu sur 212.
@@ -20,6 +22,8 @@
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+
+- **01/01 (Codex)** · [Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md) intégré, T111 à T130 réparties en quatre vagues. [T119](T119-mecanique.md) en cours, sept gestes raccordés. Chien, bélier, entrée en force, bouclier et note du plaquage restent ouverts.
 
 - **01/01, 15 h (Claude) — [DA9](DA9-duree-du-jour-et-de-la-nuit.md), 13 minutes de nuit par partie, appliqué** : 1 h de jeu = 12 min, météo au même rythme, passants de nuit à 21 h ; essais verts sauf le son de la pluie (`TSA.Reseau`, rouge avant). **Attend sa partie d'essai** (nuit lisible ?).
 - **31/12, 22 h 45 (Claude) — [DA8](DA8-train.md), le train roule** (étapes 1 et 2 du plan E) : boucle de 4,8 km et pont de 1,4 km, trois trains, gare centrale à verrière, haltes du port et ouest ; 9 immeubles de décor ôtés. Essais verts (train 3 sur 3, ville 85 sur 85), police à pied jusqu'aux quais, photos regardées (`Saved/Claude/DA8/planche_train.jpg`). **On ne monte pas encore à bord**, ni wagon d'argent, ni son. **Attend son avis.**

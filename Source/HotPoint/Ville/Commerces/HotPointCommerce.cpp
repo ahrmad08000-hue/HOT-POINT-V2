@@ -1,6 +1,7 @@
 // Un commerce ouvert : voir HotPointCommerce.h. Les numéros (A1…A9, O1…O12, P1, S1…S9) renvoient à TASKS/T06c-commerces.md.
 
 #include "Ville/Commerces/HotPointCommerce.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Piste/HotPointPisteDonnees.h"
 #include "Pieges/HotPointSuperette.h"
 #include "Acces/HotPointCles.h"
@@ -934,21 +935,24 @@ void AHotPointCommerce::LancerRiposte(AActor* Cible, double Maintenant)
 	{
 		++NbFrappes;
 		Employe->ServeurChangerEtat(EHotPointEtatEmploye::Frappe, Cible);
-		// le coup tombe au bout de l'aller (HotPointEmploye : 0,75 s) ; puis le bouton, s'il ne l'a pas encore fait
+		// Le coup tombe au bout du trajet annoncé. Contrôler à nouveau la victime à cet instant.
 		TWeakObjectPtr<AHotPointCommerce> Moi(this);
 		TWeakObjectPtr<AActor> Vise(Cible);
 		const float Degats = Ligne.coup_degats;
 		const float Portee = Ligne.coup_portee_m;
-		FTimerHandle Poignee;
-		GetWorldTimerManager().SetTimer(Poignee, FTimerDelegate::CreateLambda([Moi, Vise, Degats, Portee]()
+		const TWeakObjectPtr<AHotPointEmploye> Auteur(Employe);
+		if (!UHotPointAnnonceAttaque::Preparer(Employe, TEXT("MELEE"), [Moi, Vise, Auteur, Degats, Portee]()
 		{
 			AHotPointCommerce* C = Moi.Get();
-			if (C && C->Employe && C->Employe->GetEtat() == EHotPointEtatEmploye::Frappe && Vise.IsValid())
+			if (C && Auteur.IsValid() && C->Employe == Auteur.Get() && Auteur->GetEtat() == EHotPointEtatEmploye::Frappe && Vise.IsValid() && Auteur->GetCible() == Vise.Get())
 			{
 				C->Employe->ServeurFrapper(Vise.Get(), Degats, Portee);
 				C->ServeurBouton(Vise.Get(), NAME_None);
 			}
-		}), 0.75f, false);
+		}))
+		{
+			ServeurBouton(Cible, NAME_None);
+		}
 		return;
 	}
 	// sans arme et hors de portée de main : il ne peut rien, il appuie tout de suite (A9)

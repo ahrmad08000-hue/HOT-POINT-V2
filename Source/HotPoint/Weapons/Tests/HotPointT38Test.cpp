@@ -34,6 +34,7 @@
 #include "Sac/HotPointSacTables.h"
 #include "UI/HotPointTextes.h"
 #include "Weapons/HotPointContact.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Weapons/HotPointSante.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "Salon/HotPointSalon.h"
@@ -130,8 +131,10 @@ namespace HotPointT38
 				Passer();
 				return false;
 			case 4:
+				if (UHotPointAnnonceAttaque::Phase(Vu) == EHotPointPhaseAttaque::Preparation && Corps(PolicierS.Get()) == Vie) bAverti = true;
 				GesteVu = FMath::Max3(GesteVu, static_cast<float>(FVector::Dist(Main(TEXT("hand_r")), MainsRepos[0])), static_cast<float>(FVector::Dist(Main(TEXT("hand_l")), MainsRepos[1])));
-				if (Depuis < 1.0) { return false; }
+				if (Depuis < 1.7) { return false; }
+				Voir(bAverti, TEXT("T119 le policier reçoit la préparation avant les dégâts"));
 				Voir(GesteVu > 15.f, FString::Printf(TEXT("le policier voit le voleur frapper : sa main bouge de %.0f cm"), GesteVu));
 				Voir(FMath::IsNearlyEqual(Vie - Corps(PolicierS.Get()), 18.f, 0.5f), FString::Printf(TEXT("dix demandes d'un coup : un seul coup de matraque, 18 points (%.1f)"), Vie - Corps(PolicierS.Get())));
 				Voir(!CP->EstEtourdi(), TEXT("un coup n'étourdit pas"));
@@ -139,7 +142,7 @@ namespace HotPointT38
 				Passer();
 				return false;
 			case 5:
-				if (Depuis < 1.0) { return false; }
+				if (Depuis < 1.7) { return false; }
 				VC->Demander(false);
 				Passer();
 				return false;
@@ -222,6 +225,58 @@ namespace HotPointT38
 			case 16:
 				if (Depuis < 1.5) { return false; }
 				Voir(!CP->ServeurUtiliser(false), TEXT("on ne frappe jamais son propre camp"));
+				Camp(UHotPointPartie::Get(Serveur.Get()), VoleurS.Get(), EHotPointEquipe::Bandit);
+				Etat->ServeurDefinirRecherche(true);
+				Passer();
+				return false;
+			case 17:
+				if (Depuis < 1.7) return false;
+				PolicierC->FindComponentByClass<UHotPointATerrePack>()->ServeurDemanderPlaquage(Chez(PolicierC->GetWorld(), VoleurS.Get()), 0.);
+				Passer();
+				return false;
+			case 18:
+				if (UHotPointAnnonceAttaque::Phase(Chez(VoleurC->GetWorld(), PolicierS.Get())) == EHotPointPhaseAttaque::Preparation)
+				{
+					bVuPlaquage = true;
+					Voir(!VoleurS->FindComponentByClass<UHotPointArrestation>()->EstPlaque(), TEXT("T119 le voleur est libre pendant le signal"));
+					Placer(VoleurS.Get(), -500.f);
+					Passer();
+				}
+				else if (Depuis > 3.) { Test->AddError(TEXT("T119 plaquage non annoncé")); return true; }
+				return false;
+			case 19:
+				if (Depuis < .8) return false;
+				Voir(bVuPlaquage && !VoleurS->FindComponentByClass<UHotPointArrestation>()->EstPlaque(), TEXT("T119 hors de portée à la frappe, le voleur échappe au plaquage"));
+				Voir(UHotPointAnnonceAttaque::Phase(PolicierS.Get()) == EHotPointPhaseAttaque::Repos, TEXT("T119 policier en récupération"));
+				Voir(!UHotPointAnnonceAttaque::Preparer(PolicierS.Get(), TEXT("PLAQUAGE"), []{}), TEXT("T119 impossible de feinter pendant le repos"));
+				Placer(VoleurS.Get(), 0.f);
+				Passer();
+				return false;
+			case 20:
+				if (Depuis < 1.) return false;
+				Voir(UHotPointAnnonceAttaque::Preparer(PolicierS.Get(), TEXT("PLAQUAGE"),
+					[Essai = Test]() { Essai->AddError(TEXT("T119 un coup annulé a porté")); }), TEXT("T119 nouvelle préparation après le repos"));
+				UHotPointAnnonceAttaque::Annuler(PolicierS.Get());
+				Passer();
+				return false;
+			case 21:
+				if (Depuis < .85) return false;
+				Voir(UHotPointAnnonceAttaque::Phase(PolicierS.Get()) == EHotPointPhaseAttaque::Repos
+					&& !UHotPointAnnonceAttaque::Preparer(PolicierS.Get(), TEXT("MATRAQUE"), []{}), TEXT("T119 annuler impose le repos même en changeant de geste"));
+				Vie = Corps(PolicierS.Get());
+				PolicierS->FindComponentByClass<UHotPointSante>()->RecevoirDegats(2.f, VoleurS.Get());
+				Voir(Corps(PolicierS.Get()) < Vie, TEXT("T119 le policier reste vulnérable pendant la récupération"));
+				Passer();
+				return false;
+			case 22:
+				if (Depuis < 1.) return false;
+				PolicierC->FindComponentByClass<UHotPointATerrePack>()->ServeurDemanderPlaquage(Chez(PolicierC->GetWorld(), VoleurS.Get()), 0.);
+				Passer();
+				return false;
+			case 23:
+				if (Depuis < 1.5) return false;
+				Voir(VoleurS->FindComponentByClass<UHotPointArrestation>()->EstPlaque()
+					&& VoleurC->FindComponentByClass<UHotPointArrestation>()->EstPlaque(), TEXT("T119 resté à portée, plaqué sur serveur et client"));
 				return true;
 			default:
 				return true;
@@ -295,6 +350,7 @@ namespace HotPointT38
 		int32 Etape = 0;
 		float Vie = 0.f;
 		int32 Bavures = 0;
+		bool bAverti = false, bVuPlaquage = false;
 		float GesteVu = 0.f;
 		FVector MainsRepos[2];
 		double Debut = FPlatformTime::Seconds();

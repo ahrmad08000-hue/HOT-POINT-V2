@@ -211,7 +211,8 @@ private:
 	void Combattre(float DeltaS);
 	void Interpeller(APawn* C, class UHotPointArrestation* Arrestation, float DeltaS);
 	void Menotter(APawn* C, class UHotPointArrestation* Arrestation, float DeltaS);
-	void TirerSur(APawn* C);
+	void TirerSur(APawn* C, bool bPremierAnnonce = false);
+	TWeakObjectPtr<APawn> CibleAnnoncee;
 	/** Le meilleur point à couvert (bas caché de la cible, haut dégagé pour tirer), à portée de tir, sur le maillage ; faux sinon */
 	bool ChercherCouverture(const APawn* C, FVector& Out) const;
 	/** Rien entre ses yeux et la cible (ni décor, ni un autre personnage) */

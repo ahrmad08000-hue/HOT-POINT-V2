@@ -89,6 +89,7 @@ Sources vérifiées le 19/12 : Wikipédia et wikis de chaque jeu, blog PlayStati
 | `14-SORTIR-A-TOUT-MOMENT.md` | **Sortir à tout moment** : Fourgon du passeur (route vivante), Navette (3 quais), Trappe (secrète) ; l'appel est une émission |
 | `15-ECRAN-PROPRE.md` | **L'écran propre** : l'information est dans le monde ou dans la main (poignet, téléphone, carte papier) ; couverture d'écran mesurée |
 | `16-VERDICT-ET-ORDRE-DE-CONSTRUCTION.md` | **Autocritique** (10 défauts corrigés), **validation**, **révélation par le niveau**, **ordre en 3 couches** avec « portes », Q20 à Q22 décidées |
+| `22-20-MECANIQUES.md` | **30/12 : les 20 mécaniques décidées par Ahrmad** (tâches T111 à T130, ordre en 4 vagues, prompt pour Claude Code). Les détails et les chiffres sont des hypothèses |
 
 ## 6. État du jeu au 19/12 (lu dans le dépôt, branche `agent/claude/TM3-ville-neuve`, commit `92ccf7f`)
 

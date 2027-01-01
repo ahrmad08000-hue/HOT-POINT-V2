@@ -1,0 +1,40 @@
+#include "Mecaniques/HotPointAnnonce.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/PackageName.h"
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT119Temps, "HotPoint.T119.Annonces",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointT119Temps::RunTest(const FString& Parameters)
+{
+	TSet<FString> Paires, Ressources;
+	for (const TCHAR* Nom : {TEXT("PLAQUAGE"), TEXT("MATRAQUE"), TEXT("TASER"), TEXT("CHIEN"), TEXT("TIR_IA"),
+		 TEXT("GRENADE"), TEXT("BELIER"), TEXT("ENTREE_FORCE"), TEXT("BOUCLIER"), TEXT("MELEE"), TEXT("SPRAY_POIVRE")})
+	{
+		const auto* L = UHotPointAnnonceAttaque::Regle(Nom);
+		if (!TestNotNull(Nom, L)) return false;
+		const FString Paire = L->Pose + TEXT("/") + L->Son;
+		TestTrue(Nom, !L->Pose.IsEmpty() && !L->Son.IsEmpty() && !Paires.Contains(Paire));
+		Paires.Add(Paire);
+		const bool bReserve = FCString::Strcmp(Nom, TEXT("CHIEN")) == 0 || FCString::Strcmp(Nom, TEXT("BELIER")) == 0
+			|| FCString::Strcmp(Nom, TEXT("ENTREE_FORCE")) == 0 || FCString::Strcmp(Nom, TEXT("BOUCLIER")) == 0;
+		if (!bReserve)
+		{
+			const FString Assets = L->Animation + TEXT("|") + L->Bruit;
+			TestFalse(Nom, Ressources.Contains(Assets));
+			Ressources.Add(Assets);
+			for (const FString& Source : {L->Animation, L->Bruit})
+			{
+				TestTrue(Nom, !Source.IsEmpty() && FPackageName::DoesPackageExist(Source));
+			}
+			TestTrue(Nom, L->Volume > 0.f && L->Hauteur > 0.f);
+		}
+		using Phase = EHotPointPhaseAttaque;
+		TestTrue(Nom, L->Phase(0)==Phase::Preparation && L->Phase(599)==Phase::Preparation
+			&& L->Phase(600)==Phase::Frappe && L->Phase(699)==Phase::Frappe
+			&& L->Phase(700)==Phase::Repos && L->Phase(1499)==Phase::Repos && L->Phase(1500)==Phase::Libre);
+	}
+	TestNull(TEXT("Tir de joueur immédiat"), UHotPointAnnonceAttaque::Regle(TEXT("TIR_JOUEUR")));
+	return true;
+}
+#endif

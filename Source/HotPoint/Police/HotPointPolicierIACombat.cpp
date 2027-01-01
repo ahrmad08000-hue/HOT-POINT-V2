@@ -9,6 +9,7 @@
 // dégâts), et sa grille de couvertures exige son maillage de navigation (ANarrativeRecastNavMesh) : T07s, « Comparaison du 13/11 ».
 
 #include "Police/HotPointPolicierIA.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Police/HotPointPolice.h"
 #include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointTableArrestation.h"
@@ -107,6 +108,8 @@ void AHotPointPolicierIA::SuivreA(AActor* But, float AcceptationCm)
 
 void AHotPointPolicierIA::QuitterCombat()
 {
+	CibleAnnoncee.Reset();
+	UHotPointAnnonceAttaque::Annuler(GetPawn());
 	if (UHotPointPolice* Police = Central())
 	{
 		Police->RendreJeton(this);
@@ -283,11 +286,14 @@ void AHotPointPolicierIA::Interpeller(APawn* C, UHotPointArrestation* Arrestatio
 	if (Arrestation && Monde && Arrestation->PeutEtrePlaquePar(Moi, true))
 	{
 		StopMovement();
-		if (Arrestation->ServeurPlaquer(Moi, Monde->GetTimeSeconds()))
-		{
-			++NbPlaquages;
-			UE_LOG(LogHotPoint, Display, TEXT("Policier IA '%s' : plaque %s"), *GetName(), *C->GetName());
-		}
+		UHotPointAnnonceAttaque::Preparer(Moi, TEXT("PLAQUAGE"),
+			[IA = MakeWeakObjectPtr(this), Agent = MakeWeakObjectPtr(Moi), Vise = MakeWeakObjectPtr(C), Arr = MakeWeakObjectPtr(Arrestation)]()
+			{
+				if (!IA.IsValid() || !Agent.IsValid() || !Vise.IsValid() || !Arr.IsValid()
+					|| IA->GetPawn() != Agent.Get() || IA->GetCible() != Vise.Get() || IA->Action != EHotPointActionPolicier::Interpeller
+					|| !IA->EstUneCible(Vise.Get()) || !Arr->PeutEtrePlaquePar(Agent.Get(), true)) return;
+				if (Arr->ServeurPlaquer(Agent.Get(), Agent->GetWorld()->GetTimeSeconds())) ++IA->NbPlaquages;
+			});
 		return;
 	}
 	SuivreA(C, 60.f);
@@ -350,7 +356,7 @@ bool AHotPointPolicierIA::TirLibre(const APawn* C, const FVector& Oeil, const FV
 	return Touchee && (Touchee == C || Touchee->GetOwner() == C || Touchee->GetAttachParentActor() == C);
 }
 
-void AHotPointPolicierIA::TirerSur(APawn* C)
+void AHotPointPolicierIA::TirerSur(APawn* C, bool bPremierAnnonce)
 {
 	APawn* Moi = GetPawn();
 	UWorld* Monde = GetWorld();
@@ -384,11 +390,26 @@ void AHotPointPolicierIA::TirerSur(APawn* C)
 		ProchainTir = Maintenant + CombatDecisionS;
 		return;
 	}
+	// Un avertissement à l'ouverture du feu. La rafale suit la cadence existante.
+	if (!bPremierAnnonce && CibleAnnoncee.Get() != C)
+	{
+		UHotPointAnnonceAttaque::Preparer(Moi, TEXT("TIR_IA"),
+			[IA = MakeWeakObjectPtr(this), Agent = MakeWeakObjectPtr(Moi), VisePion = MakeWeakObjectPtr(C)]()
+			{
+				if (!IA.IsValid() || !Agent.IsValid() || !VisePion.IsValid() || IA->GetPawn() != Agent.Get()
+					|| IA->GetCible() != VisePion.Get() || IA->Action != EHotPointActionPolicier::Tirer
+					|| !IA->EstUneCible(VisePion.Get()) || !IA->Central() || !IA->Central()->AJeton(IA.Get())) return;
+				IA->TirerSur(VisePion.Get(), true);
+			});
+		return;
+	}
+	if (!bPremierAnnonce && UHotPointAnnonceAttaque::Phase(Moi) != EHotPointPhaseAttaque::Libre) return;
 	// l'erreur de l'agent (un cône), plus grande sur une cible qui court, en plus de la dispersion de l'arme (S8)
 	const float ErreurDeg = FMath::Max(0.f, L.combat_erreur_deg + L.combat_erreur_vitesse_deg * static_cast<float>(C->GetVelocity().Size()) / 100.f);
 	const FVector Direction = FMath::VRandCone((Vise - Oeil).GetSafeNormal(), FMath::DegreesToRadians(ErreurDeg));
 	if (Armes->ServeurTirer(Oeil, Direction, Maintenant))
 	{
+		CibleAnnoncee = C;
 		++NbTirs;
 		--RafaleRestante;
 	}

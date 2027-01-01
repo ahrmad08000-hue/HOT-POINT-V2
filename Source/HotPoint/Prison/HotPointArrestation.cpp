@@ -1,6 +1,7 @@
 // Le composant d'arrestation d'un personnage : voir HotPointArrestation.h
 
 #include "Prison/HotPointArrestation.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Player/HotPointJoueurPack.h"
 #include "Prison/HotPointBlessure.h"
 // S4 scène de crime : son code n'est pas encore enregistré sur la branche (11/11) : le branchement n'existe que s'il est là
@@ -397,7 +398,13 @@ bool UHotPointArrestation::ServeurInteragir(AActor* Policier, double TempsVue)
 	{
 		return ServeurMenotter(Policier);
 	}
-	return ServeurPlaquer(Policier, TempsVue);
+	if (!PeutEtrePlaquePar(Policier, true)) return false;
+	return UHotPointAnnonceAttaque::Preparer(Policier, TEXT("PLAQUAGE"),
+		[Cible = MakeWeakObjectPtr(this), Agent = MakeWeakObjectPtr(Policier)]()
+		{
+			if (Cible.IsValid() && Agent.IsValid() && Cible->PeutEtrePlaquePar(Agent.Get(), true))
+				Cible->ServeurPlaquer(Agent.Get(), Agent->GetWorld()->GetTimeSeconds());
+		});
 }
 
 bool UHotPointArrestation::ServeurPlaquer(AActor* Policier, double TempsVue)

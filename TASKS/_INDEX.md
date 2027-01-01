@@ -1,5 +1,18 @@
 # Index des fiches (29/11)
 
+## Priorité du créateur · les 20 mécaniques
+
+[Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md). Commencer par T119. Un essai et une preuve par tâche. Partie de 45 minutes et note sur 20 par vague.
+
+**Vague 1** · [T119 Tu vois le coup venir (danger annoncé)](T119-mecanique.md) → [T114 Le Geste net (timing parfait)](T114-mecanique.md) → [T111 La bonne porte (risque et récompense)](T111-mecanique.md) → [T112 La Mise (quitte ou double)](T112-mecanique.md) → [T122 Le Bouclage (zone qui se referme)](T122-mecanique.md) → [T123 Le dernier mètre (« si près »)](T123-mecanique.md)
+
+**Vague 2** · [T130 Les lois de la ville (systèmes qui se percutent)](T130-mecanique.md) → [T115 Les Atouts du coup (un choix sur trois)](T115-mecanique.md) → [T116 Les mélanges (synergie)](T116-mecanique.md) → [T118 Le Sang-froid (une jauge, deux usages)](T118-mecanique.md) → [T117 Léger, Tireur, Colosse (contres)](T117-mecanique.md)
+
+**Vague 3** · [T113 L'Enchaînement (combo)](T113-mecanique.md) → [T128 Le souffle (tension et relâche)](T128-mecanique.md) → [T120 La Valise noire (montée en puissance)](T120-mecanique.md) → [T121 Le coup de pouce (remontée)](T121-mecanique.md) → [T125 Le clac du coffre (surprise)](T125-mecanique.md)
+
+**Vague 4** · [T127 Les passages (raccourcis cachés)](T127-mecanique.md) → [T129 Le grappin (un outil qui ouvre le monde)](T129-mecanique.md) → [T124 Encore ! (reprise instantanée)](T124-mecanique.md) → [T126 Ton fantôme](T126-mecanique.md)
+
+
 État du projet et attentes : `TASKS/_JOURNAL.md`. Plan complet du jeu : `TASKS/PRODUCTION-AAA/` (lire `LISEZMOI.md`, puis `90_ORDRE-DE-CONSTRUCTION.md`). Fiches anciennes : `TASKS/_ARCHIVES.md` (ne pas lire d'office).
 
 ## Fiches vivantes

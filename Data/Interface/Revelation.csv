@@ -6,6 +6,13 @@ BOUSSOLE,1,ECRAN,,1,,Boussole
 MINI_CARTE,1,ECRAN,,1,,Mini-carte
 ECOUTE,1,ACTION,,0,T62,Écoute attentive
 CROCHETER,1,ACTION,,1,,Crocheter et forcer
+BONNE_PORTE,1,ACTION,,0,T111,La bonne porte
+MISE,1,ACTION,,0,T112,La Mise
+DANGER_ANNONCE,1,ACTION,,1,T119,Reconnaître les attaques
+GESTE_NET,3,ACTION,,0,T114,Le Geste net
+SANG_FROID,3,ACTION,,0,T118,Le Sang-froid
+ATOUTS_COUP,5,ACTION,,0,T115,Les atouts du coup
+MELANGES,5,ACTION,,0,T116,Les mélanges
 FOURGON,1,SORTIE,,0,T80,Fourgon (téléphone)
 NAVETTE,1,SORTIE,,0,T83,Navette
 CABINE,1,SORTIE,,0,T84,Cabines
