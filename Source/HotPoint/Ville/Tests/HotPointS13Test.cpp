@@ -306,10 +306,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointOutilTablesS13, "Atelier.CreerTablesS1
 
 bool FHotPointOutilTablesS13::RunTest(const FString& Parametres)
 {
+	// Comme Atelier.CreerTablesPnj, ne modifier que la table verrouillée par cette session.
+	FString Cible;
+	const bool bFiltrer = FParse::Value(FCommandLine::Get(), TEXT("TableS13="), Cible);
+	bool bTrouvee = false;
 	for (const HotPointVilleTables::FTableLivree& T : HotPointVilleTables::TablesLivrees())
 	{
 		const FString Chemin = T.Asset;
 		const FString NomAsset = FPackageName::ObjectPathToObjectName(Chemin);
+		if (bFiltrer && NomAsset != Cible) continue;
+		bTrouvee = true;
 		const FString Dossier = FPackageName::GetLongPackagePath(FPackageName::ObjectPathToPackageName(Chemin));
 		UDataTable* Table = LoadObject<UDataTable>(nullptr, *Chemin);
 		if (!Table)
@@ -332,7 +338,7 @@ bool FHotPointOutilTablesS13::RunTest(const FString& Parametres)
 		}
 		HotPointS13Essais::Ecrire(FString::Printf(TEXT("%s : %d ligne(s)"), *NomAsset, Table->GetRowNames().Num()));
 	}
-	return true;
+	return TestTrue(TEXT("Au moins une table commerce sélectionnée"), bTrouvee);
 }
 
 #endif

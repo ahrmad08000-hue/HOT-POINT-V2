@@ -171,15 +171,19 @@ void UHotPointAnnonceAttaque::Frapper()
 
 void UHotPointAnnonceAttaque::Montrer()
 {
-	ACharacter* P = Cast<ACharacter>(GetOwner());
-	const auto* L = Regle(Signal.Geste);
-	if (!P || !L || Phase(P) != EHotPointPhaseAttaque::Preparation || GetNetMode() == NM_DedicatedServer) return;
-	const float Age = FMath::Max(0.f, float(HeureAnnonce(GetWorld()) - Signal.Debut));
+	if (Phase(GetOwner()) != EHotPointPhaseAttaque::Preparation) return;
+	JouerSignal(Cast<ACharacter>(GetOwner()), Signal.Geste, FMath::Max(0.f, float(HeureAnnonce(GetWorld()) - Signal.Debut)));
+}
+
+void UHotPointAnnonceAttaque::JouerSignal(ACharacter* P, FName Geste, float Age)
+{
+	const auto* L = Regle(Geste);
+	if (!P || !L || L->Animation.IsEmpty() || L->Bruit.IsEmpty() || P->GetNetMode() == NM_DedicatedServer) return;
 	const float Reste = L->PreparationMs / 1000.f - Age;
 	if (Reste <= 0.f) return;
 	USoundBase* Son = LoadObject<USoundBase>(nullptr, *CheminAnnonce(L->Bruit));
 	USoundAttenuation* Portee = LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/AttenuationPresets/ATT_Foley.ATT_Foley"));
-	if (Son && Portee) UGameplayStatics::PlaySoundAtLocation(this, Son, P->GetActorLocation(), L->Volume, L->Hauteur, 0.f, Portee);
+	if (Son && Portee) UGameplayStatics::PlaySoundAtLocation(P, Son, P->GetActorLocation(), L->Volume, L->Hauteur, 0.f, Portee);
 	// Les commerçants et vigiles jouent déjà un geste d'état sur leur squelette.
 	if (P->GetMesh() && P->GetMesh()->GetAnimationMode() == EAnimationMode::AnimationSingleNode) return;
 	UAnimInstance* Instance = P->GetMesh() ? P->GetMesh()->GetAnimInstance() : nullptr;
@@ -197,10 +201,10 @@ void UHotPointAnnonceAttaque::Montrer()
 	if (FPS) FPS->RelierGestesFPS(FPS->CaseFPS() >= 0);
 	UAnimMontage* M = bBrasSeuls ? nullptr : Instance->PlaySlotAnimationAsDynamicMontage(Pose, Couche, Reste * .15f,
 		L->ReposMs / 5000.f, Allure, 1, -1.f, Age * Allure);
-	if (Contact) Contact->SuivreAnnonce(Signal.Geste, Pose, M, Age, Duree);
+	if (Contact) Contact->SuivreAnnonce(Geste, Pose, M, Age, Duree);
 	if (M)
 	{
 		if (auto* Anim = Instance->GetActiveInstanceForMontage(M)) Anim->PushDisableRootMotion();
 	}
-	UE_LOG(LogHotPoint, Display, TEXT("T119 %s sur %s, geste=%d bruit=%d"), *Signal.Geste.ToString(), *P->GetName(), M != nullptr || bBrasSeuls, Son && Portee);
+	UE_LOG(LogHotPoint, Display, TEXT("T119 %s sur %s, geste=%d bruit=%d"), *Geste.ToString(), *P->GetName(), M != nullptr || bBrasSeuls, Son && Portee);
 }

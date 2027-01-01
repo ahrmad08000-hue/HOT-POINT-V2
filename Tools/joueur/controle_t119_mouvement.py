@@ -8,6 +8,7 @@ import unreal as u
 GS = u.GameplayStatics
 etat = dict(attente=12., camera=None, index=0, signal=False)
 film = '-FilmT119' in u.SystemLibrary.get_command_line()
+apercu_contact = '-ApercuContact' in u.SystemLibrary.get_command_line()
 gestes = ['PLAQUAGE','MATRAQUE','TASER','TIR_IA','GRENADE','MELEE','SPRAY_POIVRE']
 
 
@@ -55,7 +56,11 @@ def tic(dt):
         nom = gestes[etat['index']]
         if not etat['signal']:
             etat.update(signal=True,start=GS.get_time_seconds(w),prochain=0)
-            cmd(w,'HotPoint.T119.Geste '+nom)
+            if apercu_contact and nom in ('MATRAQUE','MELEE','TASER','SPRAY_POIVRE'):
+                objet = 'POING_AMERICAIN' if nom == 'MELEE' else nom
+                cmd(w,'HotPoint.Contact.Geste '+objet)
+            else:
+                cmd(w,'HotPoint.T119.Geste '+nom)
             if film:
                 u.log_warning('T119 VUE %s %s 0.000' % ('FPS' if etat['fp'] else 'EXT',nom))
                 cmd(w,'shot showui')

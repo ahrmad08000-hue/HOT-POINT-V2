@@ -2,6 +2,16 @@
 
 Vague 1 · [Règle et risques, page 9](../Docs/GDD-COMPLET/22-20-MECANIQUES.md) · En cours.
 
+## 1er janvier · Mouvements retenus provisoirement
+
+Le créateur accepte cette base pour le moment. Aucune note de ressenti attribuée. Voir aussi [les priorités du jeu entier](URGENCES-POINT-CHAUD-0101.md).
+
+- Le coup de poing du civil volé et la frappe par défaut des commerces utilisent maintenant la mêlée Blender. La riposte civile cale le son du contact et les dégâts sur la même règle de 600 ms. L’ancien délai de 350 ms de la foule sert seulement en l’absence de cette règle.
+- L’aperçu des objets et le jeu appellent la même lecture des gestes. Crochet pour le poing américain, gestes distincts du taser et du spray, frappe descendante pour la matraque, la batte, le bâton électrique, la hache et la machette. Cette frappe partagée reste temporaire. Les poses de tir et de dégainé au pistolet des civils sont conservées.
+- Les tables `DT_PnjGestes` et `DT_CommercesGestes` ont été reconstruites avec les filtres `-TablePnj=DT_PnjGestes` et `-TableS13=DT_CommercesGestes`. Conserver les verrous LFS jusqu’à l’intégration. Les tests de commerce, de mêlée et de riposte réseau sont passés dans `Saved/Claude/T119/tests8.log`. Le serveur garde la santé initiale avant le contact et la réduit avant le tir suivant.
+- Contrôle par `Tools/Jouer.bat` en ville, 70 images du déclenchement habituel dans `Saved/Claude/TJ1/t119_11`, puis 70 dans `t119_12` avec `-ApercuContact` pour matraque, poing américain, taser et spray. Les deux vues montrent les sept mouvements sur place. Une voiture masque la fin du plaquage au premier passage et la fin du spray au second. Les instants de contact sont visibles. Extrait du journal réseau TM2 — « T119 aucun dégât avant le contact de la riposte civile » puis « T119 le coup de poing atteint le joueur avant le tir ».
+- Reste à juger les prises avec accessoires, la vue avec arme équipée, la course et les transitions sur les deux clients. Pour la suite du projet, suivre le [plan d’ensemble](URGENCES-POINT-CHAUD-0101.md).
+
 ## Reprise des mouvements dans Blender
 
 Retour d’Ahrmad du 01/01 sur les premières propositions · mouvements rejetés. Une pose photographiée ne permet pas de juger l’action. Refaire le geste dans un logiciel d’animation et contrôler la séquence complète en jeu dans les deux vues avant de demander une note. Le choix précédent à 18/20 concernait la direction de quatre annonces à venir.

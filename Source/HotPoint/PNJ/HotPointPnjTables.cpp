@@ -1,6 +1,7 @@
 // Accès aux tables des civils : voir HotPointPnjTables.h
 
 #include "PNJ/HotPointPnjTables.h"
+#include "Mecaniques/HotPointAnnonce.h"
 #include "Engine/DataTable.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationAsset.h"
@@ -72,6 +73,10 @@ const FHotPointLigneFoule& HotPointPnjTables::Foule()
 		FHotPointLigneFoule Lue;
 		if (TableFoule().TrouverLigne(TEXT("FOULE"), &Lue))
 		{
+			// Son et dégâts de la riposte civile utilisent le même contact que la séquence Blender.
+			// L'ancienne colonne de Foule reste un repli si la table des annonces manque.
+			if (const auto* Coup = UHotPointAnnonceAttaque::Regle(TEXT("MELEE")))
+				Lue.riposte_frappe_instant_s = Coup->PreparationMs / 1000.f;
 			GPnjFoule = Lue;
 		}
 	}

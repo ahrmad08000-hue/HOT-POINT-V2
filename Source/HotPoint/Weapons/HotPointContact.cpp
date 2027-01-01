@@ -84,6 +84,14 @@ namespace HotPointContact
 		return Lignes().FindByPredicate([Nom](const FLigne& L) { return L.Nom == Nom; });
 	}
 
+	// Les outils avec un manche utilisent la frappe descendante. Le crochet reste réservé au poing.
+	static FName AnnonceObjet(FName Objet)
+	{
+		if (Objet == TEXT("POING_AMERICAIN")) return TEXT("MELEE");
+		if (Objet == TEXT("TASER") || Objet == TEXT("SPRAY_POIVRE")) return Objet;
+		return TEXT("MATRAQUE");
+	}
+
 	bool Devant(const FVector& Oeil, const FVector& Regard, const FVector& Centre, float Rayon, float DemiHauteur, float PorteeCm, float AngleDeg, double* Ecart)
 	{
 		// le point de son axe à hauteur du regard : on vise un corps debout, pas son nombril
@@ -219,7 +227,7 @@ void UHotPointContact::ServeurDemande_Implementation(bool bNonLetal)
 	const HotPointContact::FLigne* L = Porte(bNonLetal);
 	if (!L || bEtourdi
 		|| (L->Charges > 0 && Charges(L->Nom) <= 0)) return;
-	const FName Geste = UHotPointAnnonceAttaque::Regle(L->Nom) ? L->Nom : FName(TEXT("MELEE"));
+	const FName Geste = HotPointContact::AnnonceObjet(L->Nom);
 	const auto* Temps = UHotPointAnnonceAttaque::Regle(Geste);
 	if (!Temps || GetWorld()->GetTimeSeconds() + Temps->PreparationMs / 1000. < ProchainCoup) return;
 	UHotPointAnnonceAttaque::Preparer(GetOwner(), Geste,
@@ -383,7 +391,7 @@ void UHotPointContact::VoirCoup_Implementation(bool bTouche, FName Objet)
 	const APawn* P = Cast<APawn>(GetOwner());
 	if (GetNetMode() == NM_DedicatedServer || !P) { return; }
 	// Le mouvement qui a commencé à l'annonce traverse déjà le contact. Ne pas le redémarrer.
-	const FName Geste = UHotPointAnnonceAttaque::Regle(Objet) ? Objet : FName(TEXT("MELEE"));
+	const FName Geste = HotPointContact::AnnonceObjet(Objet);
 	const HotPointContact::FLigne* L = HotPointContact::Trouver(Objet);
 	if (bTouche && L && Objet != TEXT("SPRAY_POIVRE") && Objet != TEXT("TASER"))
 	{
@@ -409,116 +417,10 @@ void UHotPointContact::ReprendreGeste()
 	PauseVoulue = 0.f;
 }
 
-namespace
+void UHotPointContact::EssayerGeste(FName Objet)
 {
-	// T38 (31/12) : les gestes, choisis sur mesures et images en jeu. Spray et taser : on tend un bras et on vise ; batte et hache :
-	// grand revers à deux mains ; poing américain : directs droite, gauche ; le reste (matraque, machette, bâton) : revers d'une main.
-
-	/** Ce que voient les autres : le corps joue cette fenêtre [s] de cette animation */
-	struct FGesteCorps { const TCHAR* Anim; float Debut, Fin; };
-
-	FGesteCorps GesteCorps(FName Objet)
-	{
-		static const TCHAR* const PoseVisee = TEXT("/Game/Characters/Mannequins/Anims/Pistol/MF_Pistol_Idle_ADS.MF_Pistol_Idle_ADS");
-		static const TCHAR* const CoupLarge = TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_02.MM_Attack_02");
-		static const TCHAR* const CoupCourt = TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01.MM_Attack_01");
-		if (Objet == TEXT("TASER") || Objet == TEXT("SPRAY_POIVRE")) { return { PoseVisee, 0.f, 0.f }; }
-		if (Objet == TEXT("BATTE") || Objet == TEXT("HACHE_POMPIER")) { return { CoupLarge, 0.36f, 0.9f }; }
-		if (Objet == TEXT("POING_AMERICAIN")) { return { CoupCourt, 0.09f, 0.45f }; }
-		return { CoupCourt, 0.45f, 0.82f };
-	}
-
-	/** Ce que voit celui qui frappe : angles (tangage, lacet, roulis) autour des épaules et pas (avant, droite, haut) */
-	FHotPointGesteBras GesteBras(FName Objet, bool bGauche)
-	{
-		if (Objet == TEXT("TASER") || Objet == TEXT("SPRAY_POIVRE"))
-		{
-			return { TEXT("clavicle_l"), { FRotator::ZeroRotator, FRotator::ZeroRotator, FRotator::ZeroRotator },
-				{ FVector(0, 0, -3), FVector(4, 0, 0), FVector(4, 0, 0) } };
-		}
-		if (Objet == TEXT("BATTE") || Objet == TEXT("HACHE_POMPIER"))
-		{
-			return { NAME_None, { FRotator(10, 22, 15), FRotator(2, 0, 0), FRotator(-8, -20, -15) },
-				{ FVector(-4, 3, 3), FVector(6, 0, 0), FVector(3, -3, -2) } };
-		}
-		if (Objet == TEXT("POING_AMERICAIN"))
-		{
-			const float C = bGauche ? -1.f : 1.f;
-			return { bGauche ? TEXT("clavicle_r") : TEXT("clavicle_l"), { FRotator(0, 8 * C, 0), FRotator(2, -6 * C, 0), FRotator(0, -2 * C, 0) },
-				{ FVector(-6, 4 * C, -4), FVector(10, -3 * C, 0), FVector(3, 0, -1) } };
-		}
-		return { TEXT("clavicle_l"), { FRotator(10, 22, 12), FRotator(2, 0, 0), FRotator(-8, -22, -14) },
-			{ FVector(0, 2, 3), FVector(8, 0, 1), FVector(3, -3, -1) } };
-	}
-}
-
-void UHotPointContact::JouerGeste(FName Objet)
-{
-	ReprendreGeste();
-	MontageContact.Reset();
-	ObjetContact = Objet;
-	AHotPointJoueurFPS* P = Cast<AHotPointJoueurFPS>(GetOwner());
-	UAnimInstance* Corps = P && GetNetMode() != NM_DedicatedServer ? P->GetMesh()->GetAnimInstance() : nullptr;
-	if (!Corps) { return; }
-	const HotPointContact::FLigne* L = HotPointContact::Trouver(Objet);
-	const bool bProjete = Objet == TEXT("SPRAY_POIVRE") || Objet == TEXT("TASER");
-	const bool bMains = P->CaseFPS() < 0;
-	// à mains nues et à la première personne, le corps garde les mains hors de sa vue : des bras à lui devant l'œil.
-	// Sinon le corps joue le geste (arme en main : la crosse du fusil, le poing du pistolet ; les autres joueurs : toujours le corps)
-	if (bMains && P->IsLocallyControlled() && HotPointReglages::VuePremierePersonne())
-	{
-		if (L) { MontrerBras(*P, *L); }
-	}
-	else
-	{
-		// à mains nues le schéma « libre » joue dans « DefaultSlot » ; accroupi, le schéma du pack (ABP_Manny) repose le haut du
-		// corps après elle : sa couche « UpperBody ». Arme en main, les armes à feu jouent leurs gestes dans « DefaultSlot ».
-		const FName Couche = !bMains || P->CorpsLibreFPS() ? TEXT("DefaultSlot") : TEXT("UpperBody");
-		const FGesteCorps G = GesteCorps(Objet);
-		const TCHAR* Arme = bProjete ? TEXT("Pistol/Anim_Arms_Pistol_Fire") :
-			P->PoingFPS() ? TEXT("Pistol/Anim_Arms_Pistol_Melee") : TEXT("Rifle/Anim_Arms_AmericanRifle_Melee");
-		const FString Dossier = TEXT("/Game/MultiplayerFPSKIT/Character/Animations/WeaponAnims/");
-		const FString Chemin = bMains ? FString(G.Anim) : Dossier + Arme + TEXT(".") + FPaths::GetCleanFilename(Arme);
-		if (UAnimSequenceBase* A = LoadObject<UAnimSequenceBase>(nullptr, *Chemin))
-		{
-			P->RelierGestesFPS(!bMains);
-			const float Duree = L ? L->GesteS : 0.5f;
-			UAnimMontage* Montage = nullptr;
-			if (bMains)
-			{
-				// la même fenêtre qu'aux yeux, dans le même temps ; la pose de visée est immobile : on la tient ce temps-là
-				const float Fin = G.Fin > G.Debut ? G.Fin : Duree;
-				const float Allure = (Fin - G.Debut) / Duree;
-				Montage = Corps->PlaySlotAnimationAsDynamicMontage(A, Couche, 0.08f, 0.14f, Allure, 1, A->GetPlayLength() - Fin, G.Debut);
-				// ces animations font avancer le corps : un geste ne doit jamais déplacer personne (le serveur décide de la place)
-				if (FAnimMontageInstance* Coup = Corps->GetActiveInstanceForMontage(Montage)) { Coup->PushDisableRootMotion(); }
-			}
-			else
-			{
-				Montage = Corps->PlaySlotAnimationAsDynamicMontage(A, Couche, 0.04f, 0.1f, Objet == TEXT("SPRAY_POIVRE") ? 0.6f : 1.f);
-			}
-			InstanceContact = Corps;
-			MontageContact = Montage;
-			UE_LOG(LogHotPoint, Verbose, TEXT("T38 geste : %s (%.2f s) %s"), *A->GetName(), A->GetPlayLength(), Montage ? TEXT("joué") : TEXT("REFUSÉ par le squelette"));
-		}
-	}
-	if (bProjete) return;
-	const int32 N = 1 + static_cast<int32>(GFrameCounter % 3);
-	const FString Air = FString::Printf(TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/Sounds/SFX/Lyra_MeleeWhoosh_0%d.Lyra_MeleeWhoosh_0%d"), N, N);
-	UGameplayStatics::PlaySoundAtLocation(this, HotPointContact::Son(*Air), P->GetPawnViewLocation(), 0.7f, 1.f, 0.f,
-		LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/AttenuationPresets/ATT_Foley.ATT_Foley")));
-}
-
-void UHotPointContact::MontrerBras(AHotPointJoueurFPS& P, const HotPointContact::FLigne& L)
-{
-	if (!Bras)
-	{
-		Bras = NewObject<UHotPointBrasMelee>(&P, TEXT("T38_BrasMelee"));
-		Bras->RegisterComponent();
-	}
-	Bras->Habiller(P.GetMesh());
-	Bras->Jouer(GesteBras(L.Nom, bGaucheAuProchain), L.GesteS);
-	if (L.Nom == TEXT("POING_AMERICAIN")) { bGaucheAuProchain = !bGaucheAuProchain; }
+	if (!HotPointContact::Trouver(Objet)) return;
+	UHotPointAnnonceAttaque::JouerSignal(Cast<ACharacter>(GetOwner()), HotPointContact::AnnonceObjet(Objet), 0.f);
 }
 
 void UHotPointContact::Dire(const FString& Texte, float DureeS)

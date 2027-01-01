@@ -1557,6 +1557,17 @@ static void HotPointTM2ConstruireViolence(FHotPointTM2Essai& Essai, TArray<FHotP
 			E.Compte = 1;
 			E.IA(B)->Riposter(E.InviteS.Get(), true);
 		}
+		// Isoler la frappe de la victime du vol avant le premier tir de l'autre civil.
+		if (E.Depuis >= 0.4 && E.Depuis < 0.55 && !(E.Compte & 4))
+		{
+			E.Verifier(E.InviteS->GetSante() == E.SanteDebut, TEXT("T119 aucun dégât avant le contact de la riposte civile"));
+			E.Compte |= 4;
+		}
+		if (E.Depuis >= 0.85 && E.Depuis < 1.15 && !(E.Compte & 8))
+		{
+			E.Verifier(E.InviteS->GetSante() < E.SanteDebut, TEXT("T119 le coup de poing atteint le joueur avant le tir"));
+			E.Compte |= 8;
+		}
 		E.bFait |= E.GesteC(A).StartsWith(TEXT("RIPOSTE_FRAPPE"));
 		if (const AHotPointCivil* CopieB = E.CopieC(B, 300.0))
 		{
@@ -1572,6 +1583,7 @@ static void HotPointTM2ConstruireViolence(FHotPointTM2Essai& Essai, TArray<FHotP
 			return false;
 		}
 		E.Verifier(E.InviteS->GetSante() < E.SanteDebut, FString::Printf(TEXT("le coup du volé a porté (santé %.0f → %.0f)"), E.SanteDebut, E.InviteS->GetSante()));
+		E.Verifier((E.Compte & 12) == 12, TEXT("T119 contrôle avant et après le contact"));
 		E.Verifier(E.bFait, TEXT("invité : il voit le coup (RIPOSTE_FRAPPE)"));
 		E.Verifier(E.TirsCivils >= 1, FString::Printf(TEXT("l'autre a tiré : %d coup(s) de feu entendus par la ville"), E.TirsCivils));
 		E.Verifier((E.Compte & 2) != 0, TEXT("invité : le pistolet est dans sa main pendant la riposte"));

@@ -2,6 +2,8 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
 #include "Animation/AnimSequence.h"
+#include "PNJ/HotPointPnjTables.h"
+#include "Ville/Commerces/HotPointVilleTables.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT119Temps, "HotPoint.T119.Annonces",
@@ -44,6 +46,17 @@ bool FHotPointT119Temps::RunTest(const FString& Parameters)
 			&& L->Phase(600)==Phase::Frappe && L->Phase(699)==Phase::Frappe
 			&& L->Phase(700)==Phase::Repos && L->Phase(1499)==Phase::Repos && L->Phase(1500)==Phase::Libre);
 	}
+	const auto* Coup = UHotPointAnnonceAttaque::Regle(TEXT("MELEE"));
+	const auto* Civils = HotPointPnjTables::Groupe(TEXT("RIPOSTE_FRAPPE"));
+	if (!TestNotNull(TEXT("Riposte civile"), Civils)) return false;
+	TestTrue(TEXT("Riposte civile calée sur le contact"), FMath::IsNearlyEqual(
+		HotPointPnjTables::Foule().riposte_frappe_instant_s, Coup->PreparationMs / 1000.f));
+	TestFalse(TEXT("Geste civil présent"), Civils->Debut.IsEmpty());
+	for (const auto& G : Civils->Debut)
+		TestTrue(TEXT("Le civil riposte avec la mêlée Blender"), G.Chemin == Coup->Animation && G.Cadence == 1.f);
+	FHotPointLigneGesteEmploye Employe;
+	TestTrue(TEXT("Employé et vigile utilisent la mêlée Blender"),
+		HotPointVilleTables::TrouverGeste(TEXT("DEFAUT_FRAPPE"), Employe) && Employe.animations == Coup->Animation && Employe.vitesse == 1.f);
 	TestNull(TEXT("Tir de joueur immédiat"), UHotPointAnnonceAttaque::Regle(TEXT("TIR_JOUEUR")));
 	return true;
 }

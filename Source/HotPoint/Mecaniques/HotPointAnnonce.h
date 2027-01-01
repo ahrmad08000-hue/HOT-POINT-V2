@@ -38,6 +38,8 @@ public:
 	static EHotPointPhaseAttaque Phase(const AActor* Auteur);
 	static bool Preparer(AActor* Auteur, FName Geste, TFunction<void()> Impact);
 	static void Annuler(AActor* Auteur);
+	/** Lecture visuelle seule, commune à la réplication et aux aperçus locaux. */
+	static void JouerSignal(class ACharacter* P, FName Geste, float Age);
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void EndPlay(const EEndPlayReason::Type Raison) override;
 

@@ -23,6 +23,8 @@
 
 ## Lignes
 
+- **01/01 (Codex) · [Urgences du jeu](URGENCES-POINT-CHAUD-0101.md)** · [T119](T119-mecanique.md) retenu provisoirement, gestes des objets et ripostes civiles et commerciales raccordés. Prochain essai prioritaire du titre au braquage, puis au bilan et à la manche suivante.
+
 - **01/01 (Codex) · [T119, mouvements repris dans Blender](T119-mecanique.md)** · sept actions du corps et sept vues de bras importées. Contrôle vidéo dans `Saved/Claude/TJ1/t119_10/atelier.html`. À juger avec les accessoires et en déplacement.
 
 - **01/01 (Codex)** · [Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md) intégré, T111 à T130 réparties en quatre vagues. [T119](T119-mecanique.md) en cours, sept gestes raccordés. Chien, bélier, entrée en force, bouclier et note du plaquage restent ouverts.

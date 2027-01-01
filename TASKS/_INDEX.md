@@ -1,5 +1,7 @@
 # Index des fiches (29/11)
 
+**01/01 · [Urgences pour tout le jeu](URGENCES-POINT-CHAUD-0101.md)** · Priorité proposée, du braquage au bilan et à la partie suivante avec deux profils d’essai.
+
 ## Priorité du créateur · les 20 mécaniques
 
 [Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md). Commencer par T119. Un essai et une preuve par tâche. Partie de 45 minutes et note sur 20 par vague.
