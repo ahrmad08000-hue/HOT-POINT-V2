@@ -21,7 +21,7 @@ namespace
 		return Valeur;
 	}
 
-	/** gd1_fenetres_s : « 600|1200|1800 » */
+	/** gd1_fenetres_s : « 600|960 » */
 	TArray<float> Fenetres()
 	{
 		TArray<FString> Morceaux;
@@ -122,10 +122,10 @@ void UHotPointDepartsExtraction::SurAvance(float Avant, float Apres)
 		return;
 	}
 	const float Duree = R(TEXT("gd1_fenetre_duree_s"), 120.f);
-	const float Continu = R(TEXT("gd1_continu_s"), 2100.f);
+	const float Continu = R(TEXT("gd1_continu_s"), 1200.f);
 	const float Rotation = FMath::Max(30.f, R(TEXT("gd1_rotation_s"), 180.f));
 	const float Preavis = R(TEXT("gd1_preavis_s"), 30.f);
-	const float Fermeture = R(TEXT("fermeture_s"), 2700.f);
+	const float Fermeture = R(TEXT("fermeture_s"), 1800.f);
 	auto Passe = [Avant, Apres](float T) { return Avant < T && T <= Apres; };
 
 	// 1. les départs de 10:00, 20:00, 30:00 (2 min)
@@ -136,7 +136,7 @@ void UHotPointDepartsExtraction::SurAvance(float Avant, float Apres)
 			Tirer(F + Duree, true);
 		}
 	}
-	// 2. le continu de 35:00 à 45:00 : un tirage toutes les 3 min, annoncé aux voleurs 30 s avant (le premier est dit par le moment)
+	// 2. le continu de 20:00 à 30:00 : un tirage toutes les 3 min, annoncé aux voleurs 30 s avant (le premier est dit par le moment)
 	for (float T = Continu; T < Fermeture - 1.f; T += Rotation)
 	{
 		if (Passe(T))

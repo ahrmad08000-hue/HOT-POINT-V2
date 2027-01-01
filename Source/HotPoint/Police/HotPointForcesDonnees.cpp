@@ -2,6 +2,7 @@
 
 #include "Police/HotPointForcesDonnees.h"
 #include "Data/HotPointTableCsv.h"
+#include "Partie/HotPointPartieDonnees.h"
 
 namespace
 {
@@ -101,7 +102,22 @@ EHotPointForce HotPointForcesDonnees::ForceDuNom(FName Nom)
 
 bool HotPointForcesDonnees::TrouverForce(EHotPointForce Force, FHotPointLigneForce& LigneOut)
 {
-	return LigneForcesSiPresente(Forces(), NomForce(Force), LigneOut);
+	if (!LigneForcesSiPresente(Forces(), NomForce(Force), LigneOut)) return false;
+	// La table de force décrit l'unité. Le calendrier de la partie décide de son intervention,
+	// y compris dans la version livrée où l'ancienne table binaire donne toujours 40/44/45.
+	using namespace HotPointPartieDonnees;
+	if (Force == EHotPointForce::Swat)
+	{
+		LigneOut.entree_partie_s = Debut(EHotPointMomentPartie::Swat);
+		if (const auto* A = Annonce(TEXT("SWAT_BIENTOT")))
+			LigneOut.annonce_s = FMath::Max(0.f, LigneOut.entree_partie_s - A->Instant());
+	}
+	else if (Force == EHotPointForce::Militaire)
+	{
+		LigneOut.entree_partie_s = Debut(EHotPointMomentPartie::Armee);
+		LigneOut.fin_partie_s = Debut(EHotPointMomentPartie::Bilan);
+	}
+	return true;
 }
 
 bool HotPointForcesDonnees::TrouverTenue(FName Nom, FHotPointLigneTenueForce& LigneOut)

@@ -2,6 +2,8 @@
 
 #include "Police/HotPointPolice.h"
 #include "Police/HotPointPolicierIA.h"
+#include "Weapons/HotPointSante.h"
+#include "Partie/HotPointPartieDonnees.h"
 #include "Police/HotPointMilitaireIA.h"
 #include "Police/HotPointProcedure.h"
 #include "Police/Voiture/HotPointPoliceVoitures.h"
@@ -157,6 +159,7 @@ void UHotPointPolice::RechargerTables()
 	if (!HotPointTablesJeu::TrouverPolice(Ligne))
 	{
 		Ligne = FHotPointLignePolice();
+		Ligne.places_police = FMath::Max(0, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_forces"), 4.f)));
 	}
 	bTablesChargees = true;
 }
@@ -549,6 +552,21 @@ int32 UHotPointPolice::NbPoliciers(bool bQuotaSeulement) const
 		}
 	}
 	return Nb;
+}
+
+int32 UHotPointPolice::NbAgentsDebout() const
+{
+	int32 Nombre = 0;
+	for (const TWeakObjectPtr<AHotPointPolicierIA>& P : Policiers)
+	{
+		const AHotPointPolicierIA* Agent = P.Get();
+		if (!Agent || (Agent->EstHorsQuota() && !EstPoste(Agent))) continue;
+		const APawn* Corps = Agent->GetPawn();
+		if (!IsValid(Corps)) continue;
+		const UHotPointSante* Sante = Corps->FindComponentByClass<UHotPointSante>();
+		if (!Sante || (!Sante->EstMort() && !Sante->EstATerre())) ++Nombre;
+	}
+	return Nombre;
 }
 
 int32 UHotPointPolice::NbPoliciersHumains() const

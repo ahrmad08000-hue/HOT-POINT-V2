@@ -524,7 +524,7 @@ void UHotPointLobby::Partir()
 	{
 		return;
 	}
-	const TArray<int32> Partis = Regles.FairePartir(FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 7.f)));
+	const TArray<int32> Partis = Regles.FairePartir(FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 4.f)));
 	if (Partis.Num() == 0)
 	{
 		return;

@@ -1,13 +1,13 @@
 // Le compteur des camps et la victoire (atelier B, chose 3 ; règles : TASKS/PRODUCTION-AAA/01_partie-et-horloge.md B5, B7, B8 ;
 // socle D, L16, L17, M3).
 //
-//   - Compteur des camps, envoyé à tous par AHotPointPartieEtat : « Voleurs 5/7 » = voleurs encore en jeu (au moins une vie, pas
-//     partis avec le convoi) ; « Police 6/7 » = forces de l'ordre debout sur leurs 7 places (ni à terre, ni évacuées, ni en attente
+//   - Compteur des camps, envoyé à tous par AHotPointPartieEtat : « Voleurs 3/4 » = voleurs encore en jeu (au moins une vie, pas
+//     partis avec le convoi) ; « Police 3/4 » = forces de l'ordre debout sur leurs 4 places (ni à terre, ni évacuées, ni en attente
 //     de réapparition), sans dire qui est joueur ou IA ; et les deux totaux de la victoire.
 //   - Victoire : voleurs = dollars extraits (convoi compris) ; police = dollars saisis (100 % du butin des arrêtés, 50 % du sac d'un
-//     mort ramassé, restes du bouclage et de 45:00) + 500 $ par arrestation confirmée (joueur ou IA). Le plus gros total gagne ;
-//     égalité (0 contre 0 compris) : personne. Chiffres : Data/Partie/Partie.csv.
-//   - Bilan à 45:00 (ou à la fin plus tôt) : en données (FHotPointBilanPartie) pour les écrans et l'XP du lot 06 ; chaque joueur reçoit
+//     mort ramassé, restes du bouclage et de 30:00) + 500 $ par arrestation confirmée (joueur ou IA). Le plus gros total gagne ;
+//     égalité (0 contre 0 compris) : la police gagne. Chiffres : Data/Partie/Partie.csv.
+//   - Bilan à 30:00 (ou à la fin plus tôt) : en données (FHotPointBilanPartie) pour les écrans et l'XP du lot 06 ; chaque joueur reçoit
 //     les totaux, le gagnant et sa seule ligne.
 //   - Fin plus tôt : après 15:00, plus aucun voleur en jeu → le bilan s'ouvre fin_tot_s plus tard.
 //
@@ -45,7 +45,7 @@ public:
 	bool EstATerre(const APlayerState* Joueur) const { return Joueur && ATerre.Contains(TWeakObjectPtr<APlayerState>(const_cast<APlayerState*>(Joueur))); }
 	/** Des dollars saisis par la police ; la part comptée suit la source (table) ; renvoie les dollars comptés (-1 si refusé) */
 	int32 ServeurSignalerSaisie(EHotPointSaisie Source, int32 ValeurButin, APlayerState* Policier = nullptr);
-	/** Lot 03 : places tenues par l'IA et combien sont debout ; tant qu'il ne l'appelle pas, toute place sans joueur compte debout (L12) */
+	/** Lot 03 : places tenues par l'IA et combien sont debout ; sans décompte explicite, recense les agents présents */
 	void ServeurDefinirForcesIA(int32 PlacesTenues, int32 Debout);
 
 	// ---- Lecture ----
@@ -56,7 +56,7 @@ public:
 	const FHotPointBilanPartie& GetBilan() const { return Bilan; }
 	bool ABilan() const { return bBilan; }
 
-	/** Serveur : juste avant le bilan (les restes de 45:00 se saisissent là : lot 05) */
+	/** Serveur : juste avant le bilan (les restes de 30:00 se saisissent là : lot 05) */
 	FHotPointAvantBilan OnAvantBilan;
 	/** Serveur : le bilan est fait (lot 06 : XP ; profils) */
 	FHotPointSurBilanServeur OnBilan;

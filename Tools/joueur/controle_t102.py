@@ -33,7 +33,7 @@ PLAN = [
     (0.3, c("HotPoint.Lobby.Onglet 2 0 ARME_FUSIL_ASSAUT_V")), (3.0, photo("reserve : revendre")),
     (0.3, c("HotPoint.Lobby.Onglet 8 2")), (1.5, photo("planque : logements")),
     (0.3, c("HotPoint.Lobby.Demander camp 2")), (1.5, c("HotPoint.Lobby.Onglet 4 0 VOITURE_car_048")), (4.0, photo("police : garage")),
-    (0.3, c("HotPoint.Lobby.Onglet 0")), (0.5, c("HotPoint.Lobby.Demander pret 1")), (35.0, c("HotPoint.Partie.AllerA 1500")), (3.0, c("HotPoint.Partie.AllerA 2701")),
+    (0.3, c("HotPoint.Lobby.Onglet 0")), (0.5, c("HotPoint.Lobby.Demander pret 1")), (35.0, c("HotPoint.Partie.AllerA 1500")), (3.0, c("HotPoint.Partie.AllerA 1801")),
     (6.0, c("HotPoint.Lobby.Demander retour")), (5.0, photo("bilan au lobby")),
 ]
 

@@ -1309,6 +1309,8 @@ static FHotPointS13Etape S13BanqueCode()
 		{
 			E.Verifier(B->GetPorte()->GetEtat() == EHotPointEtatPorteCoffres::Temporisation, TEXT("le code entré : temporisation (B13)"));
 			E.Verifier(B->GetNbAlarmes() == E.Valeur, TEXT("pas d'alarme pendant la temporisation"));
+			const auto Info = B->GetPorte()->DonnerInfoInteraction(Bandit);
+			E.Verifier(!Info.bDisponible && Info.Message.ToString().Contains(TEXT("Ouverture dans")), TEXT("temporisation visible sans seconde action possible"));
 			HotPointS13Appeler(Demandeur, TEXT("ServeurFinInteraction"));
 			++E.Compte;
 		}

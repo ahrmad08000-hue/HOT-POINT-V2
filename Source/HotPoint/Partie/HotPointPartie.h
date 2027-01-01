@@ -1,7 +1,7 @@
 // Le chef d'orchestre de la partie (lot 01 du dossier TASKS/PRODUCTION-AAA ; atelier B, fiche TASKS/TR1-regles-atelier-b.md).
 //
-// Une seule horloge, tenue par le serveur, de la mise en place (-0:20) à la fermeture (46:00) ; les moments (police, SWAT à 20:00,
-// armée à 30:00, extraction continue à 35:00, dernier convoi à 40:00, bouclage à 44:00, bilan à 45:00) et leurs heures sont dans
+// Une seule horloge, tenue par le serveur, de la mise en place (-0:20) à la fermeture (31:00).
+// Repérage, gros coups, ville en feu, dernière chance puis bilan. Les jalons du serveur sont dans
 // Data/Partie/PartieMoments.csv ; les annonces dites à la seconde dans Data/Interface/Annonces.csv.
 //
 // C'est un service du monde (UTickableWorldSubsystem, Subsystems/WorldSubsystem.h:80), pas un mode de jeu : il marche sous
@@ -52,7 +52,7 @@ public:
 	bool EstJouee() const { return HotPointPartie::EstJouee(GetMoment()); }
 	/** Personne ne bouge (mise en place, bilan, fermeture) : la session Joueur coupe les gestes */
 	bool EstGele() const;
-	/** L'heure de fin réelle [s] (45:00, ou plus tôt si tous les voleurs sont sortis) ; < 0 avant la fin */
+	/** L'heure de fin réelle [s] (30:00, ou plus tôt si tous les voleurs sont sortis) ; < 0 avant la fin */
 	float GetHeureFinS() const { return HeureFinS; }
 
 	/** Sur chaque machine : la partie change de moment (dans l'ordre, un appel par moment franchi ; chez un client, à l'arrivée de

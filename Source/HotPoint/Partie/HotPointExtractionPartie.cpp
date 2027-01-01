@@ -345,7 +345,7 @@ void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 		}
 	}
 	// 3. les lancements (plus aucun après la fermeture)
-	if (bJouee && Apres <= ExtrReglage(TEXT("fermeture_s"), 2700.f) + KINDA_SMALL_NUMBER)
+	if (bJouee && Apres <= ExtrReglage(TEXT("fermeture_s"), 1800.f) + KINDA_SMALL_NUMBER)
 	{
 		for (const TPair<TPair<int32, int32>, TArray<APlayerState*>>& D : Dans)
 		{
@@ -461,8 +461,8 @@ void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 int32 UHotPointExtractionPartie::Deposer(APlayerState* J, int32 Ensemble, FName Ou, float Heure, int32 SacDe)
 {
 	const FCrochets& C = Crochets();
-	const bool bBonus = Heure + KINDA_SMALL_NUMBER >= ExtrReglage(TEXT("bonus_convoi_s"), 2400.f);
-	// tout le butin sort, déposé automatiquement (rien n'est perdu pour un oubli de touche) ; +25 % après 40:00 (Sac.csv)
+	const bool bBonus = Heure + KINDA_SMALL_NUMBER >= ExtrReglage(TEXT("bonus_convoi_s"), 1200.f);
+	// tout le butin sort, déposé automatiquement (rien n'est perdu pour un oubli de touche) ; +25 % dès 20:00 (Sac.csv)
 	// T23 : avant, la commande livrée ou le trophée gardé (le client paie à part : ni bonus du convoi, ni commission)
 	int32 DuClient = 0;
 	int32 Dollars = 0;

@@ -135,7 +135,7 @@ int32 UHotPointSalon::ServeurFacturer(bool bPolice, int32 Gain, const FHotPointX
 		const int32 Minutes = Temps ? Temps->Nombre : 0, Arrestations = Ligne ? Ligne->Arrestations : 0, Saisies = Ligne ? Ligne->Dollars : 0;
 		const float Pct = Molette * (1.f + (Ligne ? Ligne->RenfortPct : 0) / 100.f) * (1.f - FMath::Clamp(Feuille.MalusPct, 0, 100) / 100.f);
 		const auto Gagner = [&](const FString& Texte, int32 Brut) { if (const int32 G = Eco::Part(Brut, Pct); G > 0) { Net += G; Facture.Add({ Texte, G }); } };
-		Gagner(FString::Printf(TEXT("Solde : %d min de service"), FMath::Clamp(Minutes, 0, 45)), Eco::Solde(Minutes, 0, 0));
+		Gagner(FString::Printf(TEXT("Solde : %d min de service"), Eco::MinutesPayees(Minutes)), Eco::Solde(Minutes, 0, 0));
 		Gagner(FString::Printf(TEXT("Primes : %d arrestation%s"), Arrestations, Arrestations > 1 ? TEXT("s") : TEXT("")), Eco::Solde(0, Arrestations, 0));
 		Gagner(FString::Printf(TEXT("Ta part des saisies (%d $)"), Saisies), Eco::Solde(0, 0, Saisies));
 		int32 Reste = Eco::Part(Net, Eco::Regle(TEXT("police_retenue_max_pct"), 30.f));

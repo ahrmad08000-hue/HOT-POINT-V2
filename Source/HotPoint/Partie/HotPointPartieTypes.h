@@ -17,19 +17,13 @@ enum class EHotPointMomentPartie : uint8
 	Attente,
 	/** Écran de départ (20 s avant 0:00) : personne ne bouge */
 	MiseEnPlace,
-	/** Acte 1 : la police (0:00) */
+	// Les valeurs suivent l'ordre de l'horloge serveur (PartieMoments.csv).
 	Police,
-	/** Acte 2 : le SWAT (20:00) */
+	GrosCoups,
 	Swat,
-	/** Acte 3 : l'armée (30:00) */
-	Armee,
-	/** Extraction ouverte jusqu'à la fin (35:00) */
-	ExtractionContinue,
-	/** Dernier convoi (40:00) */
 	Convoi,
-	/** Bouclage par l'armée (44:00) */
+	Armee,
 	Bouclage,
-	/** Fin et bilan (45:00, ou plus tôt) */
 	Bilan,
 	/** Partie close : résultats envoyés */
 	Fermee
@@ -189,7 +183,7 @@ struct FHotPointReanimationVue
 	/** Son propre prix s'il est mort (0 : vivant) */
 	UPROPERTY()
 	int32 MonPrix = 0;
-	/** Plus de réanimation possible (40:00, ou plus aucun voleur en jeu) */
+	/** Plus de réanimation possible (27:00, ou plus aucun voleur en jeu) */
 	UPROPERTY()
 	bool bFinie = false;
 	/** Sa réanimation en cours (payeur) : qui, depuis quand, jusqu'à quand [heure de partie, s] ; Cible nulle : aucune */
@@ -218,7 +212,7 @@ enum class EHotPointSaisie : uint8
 	Arrestation,
 	/** Sac d'un voleur mort ramassé par un policier (× sac_mort_saisi_police_pct ; 0 si le créateur choisit « disparaît », M2) */
 	SacMort,
-	/** Butin d'un voleur arrêté au bouclage ou encore libre à 45:00 (sans les 500 $, L16) */
+	/** Butin d'un voleur arrêté au bouclage ou encore libre à 30:00 (sans les 500 $, L16) */
 	FinDePartie,
 	/** Montant déjà calculé par l'appelant (ancienne prison) */
 	Direct
@@ -332,12 +326,12 @@ struct FHotPointCompteurCamps
 	UPROPERTY()
 	uint8 VoleursEnJeu = 0;
 	UPROPERTY()
-	uint8 VoleursPlaces = 7;
+	uint8 VoleursPlaces = 4;
 	/** Forces de l'ordre debout (ni à terre, ni évacuées, ni en attente de réapparition) sur leurs places, sans dire qui est joueur ou IA */
 	UPROPERTY()
 	uint8 PoliceDebout = 0;
 	UPROPERTY()
-	uint8 PolicePlaces = 7;
+	uint8 PolicePlaces = 4;
 	/** Dollars extraits par les voleurs (convoi compris) */
 	UPROPERTY()
 	int32 DollarsVoleurs = 0;
@@ -405,7 +399,7 @@ struct FHotPointBilanPartie
 	int32 DollarsPolice = 0;
 	UPROPERTY()
 	int32 ArrestationsConfirmees = 0;
-	/** Heure de fin réelle [s] (45:00, ou plus tôt) */
+	/** Heure de fin réelle [s] (30:00, ou plus tôt) */
 	UPROPERTY()
 	float HeureFinS = 0.f;
 	/** Serveur : tous les joueurs ; envoyé à un joueur : sa seule ligne */

@@ -55,8 +55,8 @@ bool FHotPointT102Regles::RunTest(const FString&)
 	for (int32 D = 0; D < 12000; D += 250) { TestTrue(TEXT("toujours croissant"), Eco::GrosLot(D + 250) > Eco::GrosLot(D)); }
 	TestTrue(TEXT("à quatre, le même butin rapporte plus"), 4 * Eco::GrosLot(2500) > Eco::GrosLot(10000));
 	// la police : payée pour son temps, pas seulement pour ses prises
-	TestEqual(TEXT("45 min, une arrestation, 1 000 $ saisis"), Eco::Solde(45, 1, 1000), 450 + 250 + 250);
-	TestEqual(TEXT("jamais plus de 45 min"), Eco::Solde(500, 0, 0), 450);
+	TestEqual(TEXT("30 min, une arrestation, 1 000 $ saisis"), Eco::Solde(30, 1, 1000), 300 + 250 + 250);
+	TestEqual(TEXT("jamais plus de 30 min"), Eco::Solde(500, 0, 0), 300);
 	// chaque article achetable a un prix ; aucun achat puis revente ne rapporte ; les voitures montent en prix et en niveau
 	int32 PrixAvant[2] = { 0, 0 }, NiveauAvant[2] = { 0, 0 };
 	for (const FHotPointArticle& A : HotPointBoutique::Articles())
@@ -204,11 +204,11 @@ bool FHotPointT102Facture::RunTest(const FString&)
 	L.Dollars = 1000;
 	L.Arrestations = 1;
 	C->ServeurDebutPartie();
-	TestEqual(TEXT("40 min, une arrestation, 1 000 $ saisis"), S->ServeurFacturer(true, 1000, T102Feuille(true, 40), &L, true), 400 + 250 + 250);
+	TestEqual(TEXT("40 min déclarées plafonnées à 30, une arrestation, 1 000 $ saisis"), S->ServeurFacturer(true, 1000, T102Feuille(true, 40), &L, true), 300 + 250 + 250);
 	C->ServeurNoterMerite(TEXT("BAVURE"));
-	TestEqual(TEXT("une bavure : -200"), S->ServeurFacturer(true, 1000, T102Feuille(true, 40), &L, true), 700);
+	TestEqual(TEXT("une bavure : -200"), S->ServeurFacturer(true, 1000, T102Feuille(true, 30), &L, true), 600);
 	C->ServeurNoterMerite(TEXT("BAVURE"));
-	TestEqual(TEXT("deux bavures : 30 % au plus"), S->ServeurFacturer(true, 1000, T102Feuille(true, 40), &L, true), 630);
+	TestEqual(TEXT("deux bavures : 30 % au plus"), S->ServeurFacturer(true, 1000, T102Feuille(true, 30), &L, true), 560);
 	C->ServeurDebutPartie();
 	Argent(0, 60000);
 	const FName Verdict(TEXT("VOITURE_car_039"));
@@ -216,7 +216,7 @@ bool FHotPointT102Facture::RunTest(const FString&)
 	S->ServeurEssaiSortie(Verdict);
 	S->ServeurVoitureAbimee(EHotPointEtatGarage::Detruite);
 	TestTrue(TEXT("sa voiture cassée reste à lui"), !S->EstAbimee(Verdict));
-	TestEqual(TEXT("retenue : 110 d'entretien, puis la casse jusqu'à 30 %"), S->ServeurFacturer(true, 0, T102Feuille(true, 45), nullptr, true), 315);
+	TestEqual(TEXT("retenue plafonnée à 90 sur 300 même avec entretien et casse"), S->ServeurFacturer(true, 0, T102Feuille(true, 30), nullptr, true), 210);
 	TestEqual(TEXT("le matériel de police ne se revend pas"), S->PrixRevente(TEXT("ARME_MITRAILLETTE_P")), 0);
 	UGameplayStatics::DeleteGameInSlot(S->CaseSauvegarde(), 0);
 	return true;

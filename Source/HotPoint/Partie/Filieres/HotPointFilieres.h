@@ -86,6 +86,8 @@ struct FHotPointVehiculePasseur
 	FVector DepartLieu = FVector::ZeroVector;
 	float DepartLacet = 0.f;
 	float DepartEcart = TNumericLimits<float>::Max();
+	/** Heure serveur minimale d’ouverture du fourgon. Les raccourcis ne réduisent pas le préavis. */
+	double OuvertureMin = 0.0;
 
 	struct FPassager
 	{

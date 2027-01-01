@@ -39,7 +39,7 @@ namespace
 	/** HotPoint.Partie.AllerA 19:50 : la partie saute à cette heure (essai du créateur ; remplace HotPoint.Forces.AllerA) */
 	FAutoConsoleCommandWithWorldAndArgs PartieCommandeAllerA(
 		TEXT("HotPoint.Partie.AllerA"),
-		TEXT("Met la partie à cette heure (mm:ss ou secondes), sur le serveur : 20:00 SWAT, 30:00 armée, 40:00 convoi, 44:00 bouclage, 45:00 fin"),
+		TEXT("Met la partie à cette heure (mm:ss ou secondes), sur le serveur : 08:00 gros coups, 20:00 bonus, 27:00 dernière chance, 30:00 fin"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arguments, UWorld* Monde)
 		{
 			float Heure = 0.f;
@@ -337,6 +337,9 @@ bool UHotPointPartie::ServeurFinirTot(float DelaiS)
 		return false;
 	}
 	const double A = HeureS + FMath::Max(0.f, DelaiS);
+	// La dernière arrestation peut arriver pendant les toutes dernières secondes.
+	// Ne jamais reprogrammer un bilan au-delà de la fin normale.
+	if (A >= HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan)) return false;
 	FinTotA = FinTotA < 0.0 ? A : FMath::Min(FinTotA, A);
 	UE_LOG(LogHotPoint, Display, TEXT("Partie : fin plus tôt à %s"), *HotPointPartie::EcrireHeure(FinTotA));
 	return true;
@@ -356,7 +359,7 @@ void UHotPointPartie::ServeurAvancer(float DeltaS)
 
 void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 {
-	// fin plus tôt : on s'arrête à l'heure prévue, puis le bilan commence (le chrono saute à 45:00, l'heure réelle est gardée)
+	// fin plus tôt : on s'arrête à l'heure prévue, puis le bilan commence (le chrono saute à 30:00, l'heure réelle est gardée)
 	if (FinTotA >= 0.0 && Apres >= FinTotA && EstJouee())
 	{
 		const double Fin = FinTotA;
@@ -368,7 +371,7 @@ void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 		{
 			if (A.bALHeure && A.Instant() < Bilan)
 			{
-				AnnoncesFaites.Add(A.Cle); // ce qui reste avant 45:00 n'arrivera pas : ne pas l'annoncer
+				AnnoncesFaites.Add(A.Cle); // ce qui reste avant 30:00 n'arrivera pas : ne pas l'annoncer
 			}
 		}
 		// droit au bilan, sans passer par les moments qui restaient (pas de convoi ni de bouclage annoncés aux systèmes)
@@ -381,7 +384,7 @@ void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 
 	HeureS = Apres;
 
-	// les moments franchis, dans l'ordre (un saut de 0:00 à 35:00 dit SWAT, ARMEE puis EXTRACTION_CONTINUE aux systèmes)
+	// les moments franchis, dans l'ordre (un saut de 0:00 à 27:00 dit GROS_COUPS, SWAT, CONVOI puis ARMEE aux systèmes)
 	const EHotPointMomentPartie Cible = HotPointPartieDonnees::MomentA(static_cast<float>(Apres));
 	while (Moment < Cible)
 	{

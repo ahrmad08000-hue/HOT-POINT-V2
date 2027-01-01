@@ -1146,10 +1146,11 @@ namespace HotPointEcranLobby
 			}
 			Texte(Gros, 960.f, Y + H * 0.5f, 66.f, bActif ? Encre : Faible, Titre, 0.5f, L - 90.f);
 			Penchee(X + 38.f, Y + H + 6.f, L - 76.f, 42.f, FLinearColor(0.f, 0.f, 0.f, 0.88f));
+			const int32 Places = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 4.f));
 			const FString Sous = Moi->bAttendFin ? FString(TEXT("La suivante s'ouvre juste après celle-ci"))
 				: (Moi->bPret ? FString(TEXT("Annuler ma participation"))
-				: FString::Printf(TEXT("%s   /   %s%s     ·     7 contre 7     ·     Ville-Neuve"), Moi->Camp == EHotPointEquipe::Police ? TEXT("Policier") : TEXT("Voleur"),
-					NomsTailles[FMath::Clamp<int32>(Moi->Taille, 1, 4) - 1], Moi->Taille > Nb && Moi->bCompleter ? TEXT(" à compléter") : TEXT("")));
+				: FString::Printf(TEXT("%s   /   %s%s     ·     %d contre %d     ·     Ville-Neuve"), Moi->Camp == EHotPointEquipe::Police ? TEXT("Policier") : TEXT("Voleur"),
+					NomsTailles[FMath::Clamp<int32>(Moi->Taille, 1, 4) - 1], Moi->Taille > Nb && Moi->bCompleter ? TEXT(" à compléter") : TEXT(""), Places, Places));
 			Texte(Sous, 960.f, Y + H + 27.f, 24.f, Blanc, Normal, 0.5f, 600.f);
 			if (bActif)
 			{
@@ -1510,8 +1511,8 @@ namespace HotPointEcranLobby
 		{
 			const bool bService = Salon->EstPolicier();
 			// Les trois repères viennent de la même table que l’horloge de la partie.
-			static const FString Convoi = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Convoi)).ToString();
-			static const FString Bouclage = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bouclage)).ToString();
+			static const FString Convoi = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Swat)).ToString();
+			static const FString Bouclage = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Armee)).ToString();
 			static const FString Fin = FHotPointTextes::Temps(HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan)).ToString();
 			Texte(bService ? TEXT("EN SERVICE") : TEXT("VALEUR EN JEU"), X,Y,27.f,Blanc,Titre);
 			Texte(bService ? FString(TEXT("Commissariat")) : Dollars(Salon->ValeurChoix(Salon->GetChoix())),
@@ -1521,8 +1522,8 @@ namespace HotPointEcranLobby
 				Texte(Temps,X+Dx,Y+48.f,29.f,Couleur,Gras);
 				Texte(Nom,X+Dx,Y+77.f,20.f,Doux,Normal,0.f,131.f);
 			};
-			Repere(0.f,Convoi,TEXT("Dernier convoi"),Accent);
-			Repere(151.f,Bouclage,TEXT("Bouclage"),Blanc);
+			Repere(0.f,Convoi,TEXT("Butin +25 %"),Accent);
+			Repere(151.f,Bouclage,TEXT("Militaires"),Blanc);
 			Repere(300.f,Fin,TEXT("Fin"),Rouge);
 			Boite(X,Y+96.f,402.f,1.f,Trait);
 			Texte(bService ? TEXT("Ton équipement est protégé.") : TEXT("Arrêté ou hors délai, tu perds ton équipement."),
@@ -2446,7 +2447,7 @@ namespace HotPointEcranLobby
 			Texte(bPolice ? TEXT("POLICE    /    COMMISSARIAT") : TEXT("VOLEURS    /    EXTRACTION"),X,795.f,24.f,Accent,Gras);
 			Texte(TEXT("VILLE-NEUVE"),X,864.f,88.f,Blanc,Titre);
 			Texte(bPolice ? TEXT("Repère les suspects recherchés et protège les sorties.") :
-				TEXT("Dès 5 min, une navette passe toutes les 3 min. À 40 min, l’assaut commence."),
+				TEXT("Navettes toutes les 3 min dès 5:00. Dernier départ à 29:00, fin à 30:00."),
 				X,940.f,27.f,Doux,Normal,0.f,1190.f);
 			const float A = bSobre ? .5f : .5f-.5f*FMath::Cos(M.GetVueDepuisS()*3.2f);
 			const auto& File = M.Preparation;

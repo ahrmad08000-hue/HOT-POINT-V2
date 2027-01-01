@@ -26,7 +26,7 @@ revente_equipement_pct,40,"Revendre un article de la réserve : cette part du pr
 entretien_arme_pct,2,"Arme achetée revenue de la ville : entretien (% du prix)"
 gilet_reparation_pct,20,"Gilet revenu abîmé : réparation (% du prix)"
 charges_max_pct,10,"Charges du logement : jamais plus de cette part du gain de la partie (%)"
-police_solde_minute,10,"Policier : solde par minute de service en vie ($ propres ; 45 min au plus)"
+police_solde_minute,10,"Policier : solde par minute de service en vie ($ propres ; 30 min au plus)"
 police_prime_arrestation,250,"Policier : prime par arrestation confirmée ($ propres)"
 police_part_saisie_pct,25,"Policier : sa part du butin saisi (% ; le camp compte toujours 100 %)"
 police_retenue_bavure,200,"Policier : retenue par bavure ($)"

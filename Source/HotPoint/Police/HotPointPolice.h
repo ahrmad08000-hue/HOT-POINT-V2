@@ -52,6 +52,9 @@ public:
 	TArray<AHotPointPolicierIA*> GetPoliciers() const;
 	int32 NbPoliciers(bool bQuotaSeulement = true) const;
 
+	/** Effectif affichable, gardes de poste compris et renforts spéciaux exclus. */
+	int32 NbAgentsDebout() const;
+
 	/** Policiers humains : les contrôleurs de joueur dont l'état est Police */
 	int32 NbPoliciersHumains() const;
 

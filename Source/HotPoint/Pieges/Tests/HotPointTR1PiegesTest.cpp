@@ -186,7 +186,7 @@ bool FHotPointTR1PiegesSilencieuse::RunTest(const FString&)
 	TestFalse(TEXT("banque : aucune alerte"), B.S->AlerteDonnee(TEXT("BANQUE_1")));
 
 	// pas d'alerte hors partie jouée
-	B.P->ServeurAllerA(2701.f);
+	B.P->ServeurAllerA(1801.f);
 	AHotPointPiege* B4 = B.Piege(TEXT("CONTACT_PORTE"), TEXT("MAISON_1"), TEXT("Maison"));
 	TestFalse(TEXT("pendant le bilan : refusé"), B4->ServeurDeclencher(B.Voleur, true));
 	return true;

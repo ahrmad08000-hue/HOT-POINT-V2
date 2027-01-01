@@ -11,6 +11,7 @@
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Prison/HotPointPrison.h"
+#include "Police/HotPointPolice.h"
 
 namespace
 {
@@ -274,6 +275,11 @@ void UHotPointCompteurPartie::SurMoment(EHotPointMomentPartie Ancien, EHotPointM
 
 void UHotPointCompteurPartie::SurAvance(float Avant, float Apres)
 {
+	// Une patrouille peut arriver ou repartir sans événement de vie d'un joueur.
+	if (!bIAFournie && FMath::FloorToInt(Avant * 4.f) != FMath::FloorToInt(Apres * 4.f))
+	{
+		Recompter();
+	}
 	const float Seuil = HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f);
 	if (Avant < Seuil && Apres >= Seuil)
 	{
@@ -336,8 +342,8 @@ void UHotPointCompteurPartie::Recompter()
 	{
 		return;
 	}
-	const int32 PlacesVoleurs = CompteurEntier(TEXT("places_voleurs"), 7.f);
-	const int32 PlacesForces = CompteurEntier(TEXT("places_forces"), 7.f);
+	const int32 PlacesVoleurs = CompteurEntier(TEXT("places_voleurs"), 4.f);
+	const int32 PlacesForces = CompteurEntier(TEXT("places_forces"), 4.f);
 	int32 JoueursDebout = 0;
 	int32 PlacesJoueurs = 0;
 	int32 Voleurs = 0;
@@ -363,9 +369,10 @@ void UHotPointCompteurPartie::Recompter()
 		}
 	}
 	VoleursVus = FMath::Max(VoleursVus, Voleurs);
-	// l'IA : fournie par le lot 03 ; sinon toute place sans joueur et sans remplacement en attente est tenue et debout (L12)
+	// Les postes de garde occupent une place. Les renforts hors quota n'en prennent pas.
 	const int32 Libres = FMath::Max(0, PlacesForces - PlacesJoueurs - V->NbPlacesVacantes());
-	const int32 IA = bIAFournie ? FMath::Min(IADebout, Libres) : Libres;
+	const UHotPointPolice* Police = !bIAFournie && Libres > 0 ? UHotPointPolice::Get(this) : nullptr;
+	const int32 IA = FMath::Min(Libres, bIAFournie ? IADebout : (Police ? Police->NbAgentsDebout() : 0));
 	Compteur.VoleursPlaces = static_cast<uint8>(FMath::Clamp(PlacesVoleurs, 0, 255));
 	Compteur.VoleursEnJeu = static_cast<uint8>(FMath::Clamp(V->NbEnJeu(EHotPointEquipe::Bandit), 0, 255));
 	Compteur.PolicePlaces = static_cast<uint8>(FMath::Clamp(PlacesForces, 0, 255));
@@ -402,7 +409,7 @@ void UHotPointCompteurPartie::FaireBilan()
 	{
 		return;
 	}
-	OnAvantBilan.Broadcast(); // les restes de 45:00 (lot 05) arrivent ici
+	OnAvantBilan.Broadcast(); // les restes de 30:00 (lot 05) arrivent ici
 	const UHotPointPartie* P = UHotPointPartie::Get(this);
 	const UHotPointViesPartie* V = UHotPointViesPartie::Get(this);
 	if (!P || !V)
@@ -414,8 +421,8 @@ void UHotPointCompteurPartie::FaireBilan()
 	Bilan.DollarsPolice = Compteur.DollarsPolice;
 	Bilan.ArrestationsConfirmees = Arrestations;
 	Bilan.HeureFinS = P->GetHeureFinS() >= 0.f ? P->GetHeureFinS() : P->GetHeurePartieS();
-	Bilan.Gagnant = Bilan.DollarsVoleurs > Bilan.DollarsPolice ? EHotPointEquipe::Bandit
-		: (Bilan.DollarsPolice > Bilan.DollarsVoleurs ? EHotPointEquipe::Police : EHotPointEquipe::Aucune);
+	// En cas d’égalité les voleurs n’ont pas dépassé les saisies de la police (GDD 00, A bis).
+	Bilan.Gagnant = Bilan.DollarsVoleurs > Bilan.DollarsPolice ? EHotPointEquipe::Bandit : EHotPointEquipe::Police;
 	for (APlayerState* J : P->GetJoueurs())
 	{
 		FHotPointLigneBilan& L = Bilan.Lignes.AddDefaulted_GetRef();

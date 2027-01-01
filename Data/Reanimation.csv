@@ -4,7 +4,7 @@ multiplicateur,2,"Le prix double à chaque réanimation du même voleur (750, 1 
 duree_s,15,"Tenir E sur place [s] (GD §9 bis)"
 distance_m,3,"Distance au médecin pour commencer et tenir [m]"
 fermeture_s,180,"Le lieu se ferme après usage [s] (3 min)"
-fin_s,2400,"Aucune réanimation après cette heure de partie [s] (40:00, arrivée des militaires)"
+fin_s,1620,"Aucune réanimation après cette heure de partie [s] (27:00, arrivée des militaires)"
 sante,50,"Santé du réanimé"
 medecins,3,"Médecins clandestins ouverts par partie, tirés parmi Data/VilleNeuve/Medecins_VilleNeuve.csv, un par secteur (NORD, OUEST, EST)"
 renfort_pct,30,"Bonus de renfort : +30 % d'expérience et d'argent au camp qui a le moins d'humains (à venir)"

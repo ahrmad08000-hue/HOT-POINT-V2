@@ -151,7 +151,7 @@ bool UHotPointPresencePartie::PeutArriver(EHotPointEquipe Camp, FString* Raison)
 		}
 		return false;
 	}
-	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), 7.f));
+	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), 4.f));
 	if (Camp != EHotPointEquipe::Aucune && Occupes(Camp, nullptr) >= Places)
 	{
 		if (Raison)
@@ -184,7 +184,7 @@ void UHotPointPresencePartie::Verifier(APlayerState* Joueur)
 	}
 	FString Raison;
 	const bool bHeure = P->GetHeurePartieS() <= HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f);
-	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), 7.f));
+	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), 4.f));
 	if (!bHeure)
 	{
 		Raison = TEXT("plus d'arrivée après 15:00");

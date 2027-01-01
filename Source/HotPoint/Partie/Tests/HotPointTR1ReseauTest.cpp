@@ -310,11 +310,11 @@ namespace HotPointTR1Reseau
 			E.Test->TestEqual(TEXT("voleur : liste de son camp = lui seul"), CV->GetEquipe().Num(), 1);
 			E.Test->TestEqual(TEXT("policier : 2 vies (GD §9 bis)"), (int32)CP->GetVies(), 2);
 			E.Test->TestEqual(TEXT("policier : liste de son camp = lui seul"), CP->GetEquipe().Num(), 1);
-			// le compteur des camps, envoyé à tous : 1 voleur en jeu (en attente de réapparition), 7 forces debout (1 joueur + 6 IA)
+			// le compteur des camps, envoyé à tous : 1 voleur en jeu (en attente de réapparition), 1 joueur debout, sans patrouille
 			const FHotPointCompteurCamps KV = E.PV()->GetCompteur();
 			const FHotPointCompteurCamps KP = E.PP()->GetCompteur();
 			E.Test->TestTrue(FString::Printf(TEXT("voleur : compteur Voleurs %d/%d · Police %d/%d"), KV.VoleursEnJeu, KV.VoleursPlaces, KV.PoliceDebout, KV.PolicePlaces),
-				KV.VoleursEnJeu == 1 && KV.VoleursPlaces == 7 && KV.PoliceDebout == 7 && KV.PolicePlaces == 7);
+				KV.VoleursEnJeu == 1 && KV.VoleursPlaces == 4 && KV.PoliceDebout == 1 && KV.PolicePlaces == 4);
 			E.Test->TestTrue(TEXT("policier : même compteur"), KP == KV);
 			return true;
 		}, 10.0 });

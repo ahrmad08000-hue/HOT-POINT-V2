@@ -1470,13 +1470,14 @@ bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
 	const FLinearColor Or(0.91f, 0.73f, 0.29f, 1.f);
 	if (Canal->ABilan())
 	{
-		// le bilan de 45:00 (ou de la fin plus tôt), envoyé par le serveur (UHotPointCompteurPartie) : qui gagne et pourquoi (M3)
+		// le bilan de 30:00 (ou de la fin plus tôt), envoyé par le serveur (UHotPointCompteurPartie) : qui gagne et pourquoi (M3)
 		const FHotPointBilanPartie& B = Canal->GetBilan();
 		Etat.FinTitre = B.Gagnant == EHotPointEquipe::Police ? TEXT("VICTOIRE DE LA POLICE")
 			: B.Gagnant == EHotPointEquipe::Bandit ? TEXT("VICTOIRE DES VOLEURS") : TEXT("ÉGALITÉ");
 		Etat.FinCouleur = B.Gagnant == EHotPointEquipe::Police ? FLinearColor(0.42f, 0.70f, 1.f, 1.f)
 			: B.Gagnant == EHotPointEquipe::Bandit ? FLinearColor(1.f, 0.35f, 0.30f, 1.f) : Or;
-		Etat.FinSousTitre = TEXT("FIN DE LA PARTIE");
+		Etat.FinSousTitre = B.DollarsVoleurs == B.DollarsPolice && B.Gagnant == EHotPointEquipe::Police
+			? TEXT("ÉGALITÉ EN FAVEUR DE LA POLICE") : TEXT("FIN DE LA PARTIE");
 		Etat.FinLigne = FString::Printf(TEXT("Butin des voleurs : %d $   ·   Saisi par la police : %d $   ·   %s"),
 			B.DollarsVoleurs, B.DollarsPolice, *Pluriel(B.ArrestationsConfirmees, TEXT("arrestation")));
 		Etat.FinLigne2.Reset();
@@ -1531,7 +1532,7 @@ bool UHotPointInterfaceJeu::RemplirEcranFin(APlayerController* PC)
 	}
 	if (Canal->GetEtatVie() == EHotPointEtatVie::HorsPartie)
 	{
-		// le bouclage de 44:00 (GD §19 : voleurs seulement) : hors de la partie, ce qu'il porte est saisi (M1), il attend le bilan
+		// le bouclage de 27:00 (GD §19 : voleurs seulement) : hors de la partie, ce qu'il porte est saisi (M1), il attend le bilan
 		Etat.FinTitre = TEXT("ARRÊTÉ PAR L'ARMÉE");
 		Etat.FinCouleur = Or;
 		Etat.FinSousTitre = TEXT("Le bouclage t'a pris : tu es hors de la partie");
@@ -1695,12 +1696,12 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 			struct FRepere { EHotPointMomentPartie Moment; const TCHAR* Titre; const TCHAR* Annonce; };
 			static const FRepere Reperes[] = {
 				{ EHotPointMomentPartie::MiseEnPlace, TEXT("DÉPART"), nullptr },
-				{ EHotPointMomentPartie::Police, TEXT("ACTE 1 · LA POLICE"), nullptr },
-				{ EHotPointMomentPartie::Swat, TEXT("ACTE 2 · LE SWAT"), TEXT("SWAT") },
-				{ EHotPointMomentPartie::Armee, TEXT("ACTE 3 · L'ARMÉE"), TEXT("ARMÉE") },
-				{ EHotPointMomentPartie::ExtractionContinue, TEXT("EXTRACTION OUVERTE"), TEXT("EXTRACTION") },
-				{ EHotPointMomentPartie::Convoi, TEXT("DERNIER CONVOI"), TEXT("CONVOI") },
-				{ EHotPointMomentPartie::Bouclage, TEXT("BOUCLAGE"), TEXT("BOUCLAGE") },
+				{ EHotPointMomentPartie::Police, TEXT("REPÉRAGE"), nullptr },
+				{ EHotPointMomentPartie::GrosCoups, TEXT("GROS COUPS"), TEXT("GROS COUPS") },
+				{ EHotPointMomentPartie::Swat, TEXT("VILLE EN FEU · +25 %"), TEXT("BONUS") },
+				{ EHotPointMomentPartie::Convoi, TEXT("VILLE EN FEU · +25 %"), TEXT("DERNIER APPEL") },
+				{ EHotPointMomentPartie::Armee, TEXT("DERNIÈRE CHANCE"), TEXT("DERNIÈRE CHANCE") },
+				{ EHotPointMomentPartie::Bouclage, TEXT("DERNIÈRE MINUTE"), TEXT("NAVETTE") },
 				{ EHotPointMomentPartie::Bilan, TEXT("FIN DE LA PARTIE"), TEXT("FIN") },
 			};
 			for (int32 i = 0; i < UE_ARRAY_COUNT(Reperes); ++i)
@@ -1808,7 +1809,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					Etat.bOnMeReanime = RV.bOnMeReanime;
 					Etat.ReanimationPrix = RV.MonPrix;
 					Etat.ReanimationMedecins.Reset();
-					// la mini-carte : les médecins (seul un voleur en reçoit ; rien après 40:00)
+					// la mini-carte : les médecins (seul un voleur en reçoit ; rien après 27:00)
 					Etat.MedecinsCarte.Reset();
 					Etat.MedecinsCarteEtat.Reset();
 					Etat.bComplicesAttendent = RV.Morts.Num() > 0;

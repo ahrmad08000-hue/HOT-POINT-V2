@@ -126,11 +126,12 @@ namespace HotPointT79
 		// ---- les tables
 		TestEqual(TEXT("commission à 2:00"), HotPointFilieres::CommissionPct(120.f), 20);
 		TestEqual(TEXT("commission à 15:00"), HotPointFilieres::CommissionPct(900.f), 10);
-		TestEqual(TEXT("commission à 30:00"), HotPointFilieres::CommissionPct(1800.f), 0);
+		TestEqual(TEXT("commission à 20:00"), HotPointFilieres::CommissionPct(1200.f), 0);
 		TestEqual(TEXT("première navette au premier point : 5:00"), HotPointFilieres::ProchaineNavette(0, 0.f), 300.f);
 		TestEqual(TEXT("première au troisième : 11:00"), HotPointFilieres::ProchaineNavette(2, 0.f), 660.f);
 		TestEqual(TEXT("la suivante au premier : 14:00"), HotPointFilieres::ProchaineNavette(0, 301.f), 840.f);
-		TestTrue(TEXT("aucune après la fin"), HotPointFilieres::ProchaineNavette(0, 2600.f) < 0.f);
+		TestTrue(TEXT("aucune après la fin"), HotPointFilieres::ProchaineNavette(0, 1800.f) < 0.f);
+		TestTrue(TEXT("Après 27:00 il ne reste que le troisième quai à 29:00"), HotPointFilieres::ProchaineNavette(0, 1620.f) < 0.f && HotPointFilieres::ProchaineNavette(1, 1620.f) < 0.f && HotPointFilieres::ProchaineNavette(2, 1620.f) == 1740.f);
 		const TArray<HotPointFilieres::FLieu> Aires = HotPointFilieres::LireLieux(TEXT("AiresRDV.csv"));
 		TestEqual(TEXT("24 lieux de rendez-vous"), Aires.Num(), 24);
 		TestEqual(TEXT("3 fuites"), HotPointFilieres::LireLieux(TEXT("SortiesVille.csv")).Num(), 3);
@@ -211,8 +212,8 @@ namespace HotPointT79
 		TestTrue(TEXT("personne en 60 s : il repart"), B.Dite(TEXT("PASSEUR_REPARTI")) && B.F->FourgonDe(2) == nullptr);
 
 		// ---- la fin de partie ne reprend pas un fourgon parti
-		B.P->ServeurAllerA(2635.f);
-		TestTrue(TEXT("dernier appel avant 44:00"), B.F->ServeurAppeler(V3, &R));
+		B.P->ServeurAllerA(1495.f);
+		TestTrue(TEXT("dernier appel avant 25:00"), B.F->ServeurAppeler(V3, &R));
 		B.Passer(32.f);
 		TestTrue(TEXT("il monte"), B.F->AsseoirPourEssai(V3));
 		B.Passer(28.f);
@@ -354,7 +355,7 @@ namespace HotPointT79
 				const FHotPointCirculationReseau& R = UHotPointCirculationSousSysteme::Get(W)->GetReseau();
 				const auto Rue = [&R](double X, double Y) { FVector L; float D; HotPointRoutesPolice::PlusProche(R, FVector(X, Y, 0.0) * 100.0, L, D); return L; };
 				Filieres()->DefinirLieux({ { TEXT("A"), Rue(75.0, 150.0) }, { TEXT("B"), Rue(-150.0, -75.0) } }, { { TEXT("LOIN_1"), Rue(440.0, 300.0) }, { TEXT("LOIN_2"), Rue(-440.0, -300.0) } });
-				P->ServeurAllerA(1900.f); // après 30:00 : sans commission
+				P->ServeurAllerA(1280.f); // dès 20:00 : sans commission
 				Etat->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
 				P->ServeurDefinirCamp(Etat, EHotPointEquipe::Bandit);
 				Passer();
@@ -376,11 +377,18 @@ namespace HotPointT79
 				Voir(FVector::Dist2D(F->Voiture->GetActorLocation(), Corps->GetActorLocation()) > 7500.0, FString::Printf(TEXT("il part de loin (%.0f m)"), FVector::Dist2D(F->Voiture->GetActorLocation(), Corps->GetActorLocation()) / 100.0));
 				Voir(UHotPointConduitePack::De(Corps.Get())->PeutMonter(F->Voiture.Get(), 1.0e6f) == false, TEXT("personne ne prend son volant"));
 				Passer();
+				DebutEtape = F->Depuis; // instant de départ relevé par le serveur
 				return false;
 			case 3:
 				if (!F) { Test->AddError(TEXT("le fourgon a disparu en route")); return true; }
 				if (F->Phase != EHotPointPhaseFiliere::Attente) { return false; }
-				Voir(Depuis() > 30.0 && Depuis() < 120.0, FString::Printf(TEXT("il arrive en %.0f s de route"), Depuis()));
+				{
+					// Le scénario démarre à 21:20, pendant la course rapide du passeur.
+					const float MinS = HotPointFilieres::Reglage(TEXT("route_vite_min_s"), 25.f);
+					const float MaxS = HotPointFilieres::Reglage(TEXT("route_vite_max_s"), 50.f);
+					const double Duree = F->Depuis - DebutEtape;
+					Voir(Duree >= MinS && Duree <= MaxS, FString::Printf(TEXT("trajet rapide en %.1f s (%.0f à %.0f s)"), Duree, MinS, MaxS));
+				}
 				Voir(FVector::Dist2D(F->Voiture->GetActorLocation(), F->Lieu) < 1800.0, TEXT("au rendez-vous"));
 				Corps->SetActorLocation(F->Voiture->GetActorLocation() - F->Voiture->GetActorRightVector() * 230.0 + FVector(0.0, 0.0, 60.0), false, nullptr, ETeleportType::TeleportPhysics);
 				Passer();
@@ -436,7 +444,7 @@ namespace HotPointT79
 				if (F) { if (Depuis() > 60.0) { Test->AddError(TEXT("il ne passe jamais")); return true; } return false; }
 				Voir(true, FString::Printf(TEXT("passé après %.0f s de fuite"), Depuis()));
 				Voir(UHotPointViesPartie::Get(W)->GetEtat(Etat) == EHotPointEtatVie::Parti, TEXT("il est sorti de la partie"));
-				Voir(UHotPointCompteurPartie::Get(W)->GetCompteur().DollarsVoleurs == 1000, FString::Printf(TEXT("ses 1 000 $ comptés une fois (%d)"), UHotPointCompteurPartie::Get(W)->GetCompteur().DollarsVoleurs));
+				Voir(UHotPointCompteurPartie::Get(W)->GetCompteur().DollarsVoleurs == 1250, FString::Printf(TEXT("ses 1 000 $ + prime comptés une fois (%d)"), UHotPointCompteurPartie::Get(W)->GetCompteur().DollarsVoleurs));
 				Voir(PC->GetPawn() == Corps.Get() && Corps->IsHidden(), TEXT("son personnage lui revient, caché"));
 				Voir(Van.IsValid(), TEXT("le fourgon s'éloigne encore"));
 				Voir(Chocs == 0, FString::Printf(TEXT("sans choc (%d)"), Chocs));
@@ -546,7 +554,7 @@ namespace HotPointT79
 				if (!Trouver()) { return false; }
 				UHotPointFilieres::ForcerActives(true);
 				UHotPointPartie* P = UHotPointPartie::Get(S.Get());
-				P->ServeurAllerA(1900.f);
+				P->ServeurAllerA(1280.f);
 				for (APawn* J : { AS.Get(), BS.Get() })
 				{
 					AHotPointEtatJoueur::De(J)->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
@@ -615,13 +623,13 @@ namespace HotPointT79
 			case 6:
 				// tout son groupe est à bord : il part ; sans rue ici, il reste bloqué, et sans police il passe quand même
 				if (UHotPointViesPartie::Get(S.Get())->GetEtat(AHotPointEtatJoueur::De(AS.Get())) != EHotPointEtatVie::Parti) { if (Depuis > 45.0) { Test->AddError(TEXT("A ne sort jamais")); return true; } return false; }
-				Voir(UHotPointCompteurPartie::Get(S.Get())->GetCompteur().DollarsVoleurs == 700, FString::Printf(TEXT("ses 700 $ comptés une fois (%d)"), UHotPointCompteurPartie::Get(S.Get())->GetCompteur().DollarsVoleurs));
+				Voir(UHotPointCompteurPartie::Get(S.Get())->GetCompteur().DollarsVoleurs == 875, FString::Printf(TEXT("ses 700 $ + prime comptés une fois (%d)"), UHotPointCompteurPartie::Get(S.Get())->GetCompteur().DollarsVoleurs));
 				Passer();
 				return false;
 			case 7:
 				if (Depuis < 1.5) { return false; }
 				Voir(WA->GetFirstPlayerController()->GetPawn() == AC.Get() && AC->IsHidden(), TEXT("chez lui, son personnage est revenu, caché"));
-				Voir(UHotPointCompteurPartie::Get(WB.Get())->GetCompteur().DollarsVoleurs == 700 || UHotPointPartie::Get(WB.Get())->GetCompteur().DollarsVoleurs == 700, TEXT("chez B, le compteur le dit"));
+				Voir(UHotPointCompteurPartie::Get(WB.Get())->GetCompteur().DollarsVoleurs == 875 || UHotPointPartie::Get(WB.Get())->GetCompteur().DollarsVoleurs == 875, TEXT("chez B, le compteur le dit"));
 				return true;
 			default:
 				return true;

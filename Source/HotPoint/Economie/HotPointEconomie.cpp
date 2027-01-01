@@ -1,6 +1,7 @@
 #include "Economie/HotPointEconomie.h"
 
 #include "HotPoint.h"
+#include "Partie/HotPointPartieDonnees.h"
 #include "UI/HotPointTextes.h"
 
 namespace HotPointEconomie
@@ -64,9 +65,16 @@ namespace HotPointEconomie
 		return FMath::Min(D, S1) + Part(FMath::Min(D, S2) - S1, Regle(TEXT("gros_lot_1_pct"), 50.f)) + Part(D - S2, Regle(TEXT("gros_lot_2_pct"), 25.f));
 	}
 
+	int32 MinutesPayees(int32 Minutes)
+	{
+		const float Fin = HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan);
+		const int32 Plafond = Fin > 0.f && Fin < 86400.f ? FMath::FloorToInt(Fin / 60.f) : 30;
+		return FMath::Clamp(Minutes, 0, Plafond);
+	}
+
 	int32 Solde(int32 Minutes, int32 Arrestations, int32 Saisies)
 	{
-		return FMath::RoundToInt(FMath::Clamp(Minutes, 0, 45) * Regle(TEXT("police_solde_minute"), 10.f) + FMath::Max(0, Arrestations) * Regle(TEXT("police_prime_arrestation"), 250.f))
+		return FMath::RoundToInt(MinutesPayees(Minutes) * Regle(TEXT("police_solde_minute"), 10.f) + FMath::Max(0, Arrestations) * Regle(TEXT("police_prime_arrestation"), 250.f))
 			+ Part(Saisies, Regle(TEXT("police_part_saisie_pct"), 25.f));
 	}
 

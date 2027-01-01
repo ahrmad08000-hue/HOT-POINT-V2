@@ -106,7 +106,7 @@ bool FHotPointTR1DeconnexionPlace::RunTest(const FString&)
 	{
 		return false;
 	}
-	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_voleurs"), 7.f));
+	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_voleurs"), 4.f));
 	TArray<APlayerState*> Voleurs;
 	for (int32 I = 0; I < Places; ++I)
 	{

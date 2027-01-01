@@ -53,6 +53,7 @@ namespace HotPointEconomie
 	/** Gros lot : ce que le réseau paie pour ce butin sorti par une seule personne */
 	int32 GrosLot(int32 Dollars);
 	/** Le policier : solde du temps de service, primes d'arrestation et part des saisies */
+	int32 MinutesPayees(int32 Minutes);
 	int32 Solde(int32 Minutes, int32 Arrestations, int32 Saisies);
 	bool EstDebutant(int32 Niveau);
 }

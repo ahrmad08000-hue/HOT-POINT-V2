@@ -1,6 +1,6 @@
-# 01.9 / 01.10 (18/12) : sonde d'un client sur serveur dedie : bouclage (44:00) et fin de partie (45:00) vus par ce joueur.
+# 01.9 / 01.10 (18/12) : sonde d'un client sur serveur dedie : bouclage (27:00) et fin de partie (30:00) vus par ce joueur.
 #   .\Tools\joueur\essai_serveur_dedie.ps1 -Deroule fin -Dossier fin -Retard 100 -Pertes 1 -Port 17777
-# Le serveur (deroule 55) : a t+10 le 1er joueur devient policier et la partie passe a 43:55 (bouclage a t+15, fin a t+75).
+# Le serveur (deroule 55) : a t+10 le 1er joueur devient policier et la partie passe a 26:55 (bouclage a t+15, fin a t+75).
 # Captures toutes les 5 s de +12 a +97 s apres l'apparition (decalees selon le processus), puis quitte a +110 s.
 import os
 import unreal

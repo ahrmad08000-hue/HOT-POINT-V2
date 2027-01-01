@@ -3,8 +3,8 @@
 //                                  tirages et « anti-clones », pièces sans doublon d'emplacement, matières sœurs, tables livrées identiques
 //   HotPoint.T07s.Allure         : un policier IA, un SWAT, un militaire habillés (pièces construites, teintes, mannequin caché) ; 7 policiers variés
 //   HotPoint.T07s.Swat           : 1 SWAT par recherché au palier 3, 2 au palier 4, 6 au plus ; ils repartent après la perte de la piste
-//   HotPoint.T07s.Assaut         : 35:00 alerte, 40:00 assaut (2 SWAT par voleur), 44:00 militaires : ils arrêtent au contact (3 m, 2 s), pas avant ;
-//                                  intouchables ; 45:00 : fin
+//   HotPoint.T07s.Assaut         : 19:00 alerte, 20:00 assaut (2 SWAT par voleur), 27:00 militaires : ils arrêtent au contact (3 m, 2 s), pas avant ;
+//                                  intouchables ; 30:00 : fin
 //   HotPoint.T07s.Postes         : policiers IA postés (banque) : sur les places qui restent après la poursuite, un seul lieu, retirés si besoin
 //   HotPoint.T07s.Charge         : 7 policiers + 12 SWAT + 16 militaires (35 agents habillés) : coût de l'état-major et de l'habillage
 //   HotPoint.T07s.Reseau / ServeurDedie : l'invité voit les agents habillés (même allure), la phase et l'heure ; arrêté par un militaire
@@ -565,10 +565,10 @@ bool FHotPointT07sTablesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("SWAT : 6 au plus (GD §3)"), Swat.max, 6);
 	TestEqual(TEXT("SWAT : 12 au plus pendant l'assaut (GD §1)"), Swat.max_assaut, 12);
 	TestEqual(TEXT("SWAT : partent 90 s après la perte de la piste (GD §3)"), Swat.retrait_s, 90.f);
-	TestEqual(TEXT("Assaut à 40:00 (GD §1)"), Swat.entree_partie_s, 2400.f);
-	TestEqual(TEXT("Sirène d'état d'urgence à 35:00 (GD §1)"), Swat.entree_partie_s - Swat.annonce_s, 2100.f);
-	TestEqual(TEXT("Militaires à 44:00 (GD §1)"), Militaire.entree_partie_s, 2640.f);
-	TestEqual(TEXT("Fin à 45:00 (GD §1)"), Militaire.fin_partie_s, 2700.f);
+	TestEqual(TEXT("Assaut à 20:00 (GD §1)"), Swat.entree_partie_s, 1200.f);
+	TestEqual(TEXT("Sirène d'état d'urgence à 19:00 (GD §1)"), Swat.entree_partie_s - Swat.annonce_s, 1140.f);
+	TestEqual(TEXT("Militaires à 27:00 (GD §1)"), Militaire.entree_partie_s, 1620.f);
+	TestEqual(TEXT("Fin à 30:00 (GD §1)"), Militaire.fin_partie_s, 1800.f);
 	TestEqual(TEXT("Militaires : arrêtent à moins de 3 m (GD §1)"), Militaire.arret_distance_m, 3.f);
 	TestEqual(TEXT("Militaires : pendant 2 s (GD §1)"), Militaire.arret_duree_s, 2.f);
 	TestEqual(TEXT("Militaires : n'arrêtent que les voleurs (GD §19, décision du créateur du 16/11, question 7)"), Militaire.arrete_police, 0);
@@ -1068,28 +1068,28 @@ bool FHotPointT07sPostesTest::RunTest(const FString& Parameters)
 }
 
 // ============================================================================================================
-// T07s.Assaut : 35:00, 40:00, 44:00, 45:00
+// T07s.Assaut : 19:00, 20:00, 27:00, 30:00
 // ============================================================================================================
 
 static void ConstruireAssaut(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Etapes)
 {
-	Etapes.Add({ TEXT("Assaut : 35:00 alerte"), [](FHotPointS10Essai& E)
+	Etapes.Add({ TEXT("Assaut : 19:00 alerte"), [](FHotPointS10Essai& E)
 	{
 		E.Police()->DefinirPlacesPourTest(0);
 		E.Compteur = 0;
 		E.Forces()->OnPhase.AddLambda([Compteur = &E.Compteur](EHotPointPhaseForces) { ++*Compteur; });
-		E.Forces()->ServeurCaler(2100.f);
+		E.Forces()->ServeurCaler(1140.f);
 	}, [](FHotPointS10Essai& E)
 	{
-		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Alerte, TEXT("35:00 : l'assaut est annoncé (phase Alerte)"));
+		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Alerte, TEXT("19:00 : l'assaut est annoncé (phase Alerte)"));
 		E.Verifier(E.Compteur == 1, TEXT("La phase est diffusée une fois"));
-		E.Verifier(E.Forces()->NbSwat() == 0, TEXT("Pas encore de SWAT à 35:00"));
+		E.Verifier(E.Forces()->NbSwat() == 0, TEXT("Pas encore de SWAT à 19:00"));
 		return true;
 	}});
 
-	Etapes.Add({ TEXT("Assaut : 40:00, 2 SWAT par voleur (le joueur)"), [](FHotPointS10Essai& E)
+	Etapes.Add({ TEXT("Assaut : 20:00, 2 SWAT par voleur (le joueur)"), [](FHotPointS10Essai& E)
 	{
-		E.Forces()->ServeurCaler(2400.f);
+		E.Forces()->ServeurCaler(1200.f);
 	}, [](FHotPointS10Essai& E)
 	{
 		const int32 Attendus = FMath::Min(E.Forces()->GetLigne(EHotPointForce::Swat).par_joueur, E.Forces()->GetLigne(EHotPointForce::Swat).max_assaut);
@@ -1097,15 +1097,15 @@ static void ConstruireAssaut(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Et
 		{
 			return false;
 		}
-		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Assaut, TEXT("40:00 : assaut"));
+		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Assaut, TEXT("20:00 : assaut"));
 		E.Verifier(E.Forces()->NbSwat() == Attendus, FString::Printf(TEXT("Assaut : %d SWAT pour un voleur (%d)"), Attendus, E.Forces()->NbSwat()));
 		Ecrire(FString::Printf(TEXT("Assaut : %d SWAT après %.1f s"), E.Forces()->NbSwat(), E.Depuis));
 		return true;
 	}});
 
-	Etapes.Add({ TEXT("Bouclage : 44:00, les militaires arrivent et marchent sur le joueur"), [](FHotPointS10Essai& E)
+	Etapes.Add({ TEXT("Bouclage : 27:00, les militaires arrivent et marchent sur le joueur"), [](FHotPointS10Essai& E)
 	{
-		E.Forces()->ServeurCaler(2640.f);
+		E.Forces()->ServeurCaler(1620.f);
 	}, [](FHotPointS10Essai& E)
 	{
 		const int32 Attendus = E.Forces()->GetLigne(EHotPointForce::Militaire).par_joueur;
@@ -1113,7 +1113,7 @@ static void ConstruireAssaut(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Et
 		{
 			return false;
 		}
-		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Bouclage, TEXT("44:00 : bouclage"));
+		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Bouclage, TEXT("27:00 : bouclage"));
 		E.Verifier(E.Forces()->NbMilitaires() == Attendus, FString::Printf(TEXT("%d militaires pour un joueur libre (%d)"), Attendus, E.Forces()->NbMilitaires()));
 		for (AHotPointMilitaireIA* M : E.Forces()->GetMilitaires())
 		{
@@ -1174,12 +1174,12 @@ static void ConstruireAssaut(FHotPointS10Essai& E, TArray<FHotPointS10Etape>& Et
 		return true;
 	}});
 
-	Etapes.Add({ TEXT("Fin : 45:00"), [](FHotPointS10Essai& E)
+	Etapes.Add({ TEXT("Fin : 30:00"), [](FHotPointS10Essai& E)
 	{
-		E.Forces()->ServeurCaler(2700.f);
+		E.Forces()->ServeurCaler(1800.f);
 	}, [](FHotPointS10Essai& E)
 	{
-		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Fin, TEXT("45:00 : fin de la partie"));
+		E.Verifier(E.Forces()->GetPhase() == EHotPointPhaseForces::Fin, TEXT("30:00 : fin de la partie"));
 		E.Verifier(E.Forces()->SwatVoulus() == 0 && E.Forces()->MilitairesVoulus() == 0, TEXT("Plus d'arrivée après la fin"));
 		E.Forces()->OnPhase.Clear();
 		return true;
@@ -1384,7 +1384,7 @@ static void ConstruireReseauForces(FHotPointS10Essai& E, TArray<FHotPointS10Etap
 
 	Etapes.Add({ TEXT("Réseau : la phase et l'heure de partie chez l'invité"), [](FHotPointS10Essai& E)
 	{
-		E.Forces()->ServeurCaler(2400.f);
+		E.Forces()->ServeurCaler(1200.f);
 	}, [](FHotPointS10Essai& E)
 	{
 		UHotPointForces* ForcesClient = UHotPointForces::Get(E.C());
@@ -1430,7 +1430,7 @@ static void ConstruireReseauForces(FHotPointS10Essai& E, TArray<FHotPointS10Etap
 
 	Etapes.Add({ TEXT("Réseau : un militaire arrête l'invité (décidé par le serveur)"), [](FHotPointS10Essai& E)
 	{
-		E.Forces()->ServeurCaler(2640.f);
+		E.Forces()->ServeurCaler(1620.f);
 	}, [](FHotPointS10Essai& E)
 	{
 		TArray<AHotPointMilitaireIA*> Ms = E.Forces()->GetMilitaires();

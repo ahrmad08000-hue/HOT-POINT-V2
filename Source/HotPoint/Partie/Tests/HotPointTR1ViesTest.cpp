@@ -142,9 +142,9 @@ bool FHotPointTR1ViesRegles::RunTest(const FString&)
 	TestEqual(TEXT("plus aucun voleur en jeu"), V->NbEnJeu(EHotPointEquipe::Bandit), 0);
 
 	// après la fin : plus rien ne compte ; une partie neuve rend les vies de chaque camp
-	P->ServeurAllerA(2701.f);
+	P->ServeurAllerA(1801.f);
 	TestFalse(TEXT("pas de vie perdue pendant le bilan"), V->ServeurSignalerMort(Voleur, EC::Agonie));
-	P->ServeurAllerA(2761.f);
+	P->ServeurAllerA(1861.f);
 	P->ServeurDemarrer();
 	TestEqual(TEXT("partie neuve : 1 vie au voleur éliminé"), V->GetVies(Voleur), 1);
 	TestEqual(TEXT("partie neuve : 2 vies au policier"), V->GetVies(Flic), 2);
@@ -157,7 +157,7 @@ bool FHotPointTR1ViesRegles::RunTest(const FString&)
 IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(FHotPointTR1ViesReanimationFin, FHotPointTR1Test, "HotPoint.TR1.Vies.ReanimationFin", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FHotPointTR1ViesReanimationFin::RunTest(const FString&)
 {
-	// GD §9 bis : aucune réanimation après 40:00 (arrivée des militaires) : ceux qui attendent sont éliminés, les morts suivants aussi
+	// GD §9 bis : aucune réanimation après 27:00 (arrivée des militaires) : ceux qui attendent sont éliminés, les morts suivants aussi
 	HotPointPartieDonnees::Recharger();
 	HotPointTR1::FMonde W(TEXT("TR1_Vies"), 0); // GD §9 bis : les vies de la table
 	UHotPointPartie* P = W.Partie();
@@ -171,13 +171,13 @@ bool FHotPointTR1ViesReanimationFin::RunTest(const FString&)
 	APlayerState* V2 = W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur2"));
 	APlayerState* V3 = W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur3"));
 	P->ServeurDemarrer();
-	P->ServeurAllerA(2300.f);
-	TestTrue(TEXT("V1 mort à 38:20"), V->ServeurSignalerMort(V1, EC::Agonie));
+	P->ServeurAllerA(1520.f);
+	TestTrue(TEXT("V1 mort à 25:20"), V->ServeurSignalerMort(V1, EC::Agonie));
 	TestEqual(TEXT("V1 attend"), V->GetEtat(V1), EV::AttenteReanimation);
 	W.Passer(101.f);
-	TestEqual(TEXT("40:00 passée : V1 éliminé"), V->GetEtat(V1), EV::Elimine);
+	TestEqual(TEXT("27:00 passée : V1 éliminé"), V->GetEtat(V1), EV::Elimine);
 	TestTrue(TEXT("canal : plus de réanimation"), P->GetCanal(V2) && P->GetCanal(V2)->GetReanimation().bFinie);
-	TestTrue(TEXT("V2 mort après 40:00"), V->ServeurSignalerMort(V2, EC::Agonie));
+	TestTrue(TEXT("V2 mort après 27:00"), V->ServeurSignalerMort(V2, EC::Agonie));
 	TestEqual(TEXT("V2 éliminé sans attente"), V->GetEtat(V2), EV::Elimine);
 	TestTrue(TEXT("V3 toujours en jeu"), V->EstEnJeu(V3));
 	return true;
@@ -227,15 +227,15 @@ bool FHotPointTR1ViesPolice::RunTest(const FString&)
 	TestEqual(TEXT("2e place rendue 20 s après"), Places.Num(), 2);
 	TestEqual(TEXT("NOVICES pas redite dans la minute"), Recu(P, Voleur, TEXT("NOVICES")), 1);
 
-	// après 20:00 : SWAT ; après 30:00 : militaire
+	// après 20:00 : SWAT ; après 27:00 : militaire
 	P->ServeurAllerA(1500.f);
 	Eliminer(F3);
 	W.Passer(91.f);
 	TestTrue(TEXT("au SWAT après 20:00"), Places.Num() == 3 && Places[2].Value == EHotPointRemplacant::Swat);
-	P->ServeurAllerA(1900.f);
+	P->ServeurAllerA(1630.f);
 	Eliminer(F4);
 	W.Passer(91.f);
-	TestTrue(TEXT("au militaire après 30:00"), Places.Num() == 4 && Places[3].Value == EHotPointRemplacant::Militaire);
+	TestTrue(TEXT("au militaire après 27:00"), Places.Num() == 4 && Places[3].Value == EHotPointRemplacant::Militaire);
 	TestEqual(TEXT("NOVICES jamais dite pour le SWAT ni l'armée"), Recu(P, Voleur, TEXT("NOVICES")), 1);
 
 	// un voleur éliminé : aucune place rendue (aucun voleur IA)

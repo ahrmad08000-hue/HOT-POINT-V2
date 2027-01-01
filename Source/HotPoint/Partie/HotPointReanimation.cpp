@@ -199,7 +199,7 @@ bool UHotPointReanimation::EstPossible(const APlayerState* Mort) const
 {
 	const UHotPointPartie* P = UHotPointPartie::Get(this);
 	const UHotPointViesPartie* V = UHotPointViesPartie::Get(this);
-	if (!P || !V || bFinie || Medecins.Num() == 0 || P->GetHeurePartieS() >= HotPointReanimation::Reglage(TEXT("fin_s"), 2400.f))
+	if (!P || !V || bFinie || Medecins.Num() == 0 || P->GetHeurePartieS() >= HotPointReanimation::Reglage(TEXT("fin_s"), 1620.f))
 	{
 		return false;
 	}
@@ -278,9 +278,9 @@ bool UHotPointReanimation::ServeurCommencer(APlayerState* Payeur, APlayerState* 
 		return Refus(TEXT("déjà en cours"));
 	}
 	const float Heure = P->GetHeurePartieS();
-	if (!P->EstJouee() || bFinie || Heure >= HotPointReanimation::Reglage(TEXT("fin_s"), 2400.f))
+	if (!P->EstJouee() || bFinie || Heure >= HotPointReanimation::Reglage(TEXT("fin_s"), 1620.f))
 	{
-		return Refus(TEXT("plus de réanimation (partie pas jouée ou après 40:00)"));
+		return Refus(TEXT("plus de réanimation (partie pas jouée ou après 27:00)"));
 	}
 	if (P->GetCamp(Payeur) != EHotPointEquipe::Bandit || V->GetEtat(Payeur) != EHotPointEtatVie::EnJeu)
 	{
@@ -466,7 +466,7 @@ void UHotPointReanimation::SurAvance(float /*Avant*/, float Apres)
 			Reussir(I);
 		}
 	}
-	if (!bFinie && Apres >= HotPointReanimation::Reglage(TEXT("fin_s"), 2400.f))
+	if (!bFinie && Apres >= HotPointReanimation::Reglage(TEXT("fin_s"), 1620.f))
 	{
 		const UHotPointPartie* P = UHotPointPartie::Get(this);
 		if (P && P->EstJouee())
@@ -474,11 +474,11 @@ void UHotPointReanimation::SurAvance(float /*Avant*/, float Apres)
 			bFinie = true;
 			for (int32 I = EnCours.Num() - 1; I >= 0; --I)
 			{
-				Couper(I, TEXT("40:00"));
+				Couper(I, TEXT("27:00"));
 			}
 			if (UHotPointViesPartie* V = UHotPointViesPartie::Get(this))
 			{
-				V->ServeurEliminerAttentes(TEXT("40:00, arrivée des militaires"));
+				V->ServeurEliminerAttentes(TEXT("27:00, arrivée des militaires"));
 			}
 			Publier();
 		}

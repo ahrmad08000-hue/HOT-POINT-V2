@@ -1,6 +1,6 @@
 // Essais du lobby (fiche TASKS/TL3-lobby.md), sans carte ni image. Le chemin complet (lobby → départ équipé → retour) se contrôle dans le
 // vrai jeu : Tools/joueur/essai_lobby.ps1 (serveur dédié, 2 joueurs, 100 ms, 1 % de pertes).
-//   HotPoint.TL3.Equipes    : camp, tailles, invitations, chef, prêt, départ, équipes complétées, 7 places par camp, retour ;
+//   HotPoint.TL3.Equipes    : camp, tailles, invitations, chef, prêt, départ, équipes complétées, 4 puis 7 places par camp, retour ;
 //   HotPoint.TL3.Equipement : prendre, poser, sac plein, plafond, poche sûre, un équipement par camp, reprise du dernier départ.
 
 #include "Misc/AutomationTest.h"
@@ -86,6 +86,12 @@ bool FHotPointTL3Equipes::RunTest(const FString&)
 		Equipe(5, { 6, 7, 8 });
 		TestFalse(TEXT("pas de 5e dans l'équipe"), R.Inviter(1, 9).IsEmpty());
 		for (int32 I = 1; I <= 9; ++I) { R.DefinirPret(I, true); }
+		const int32 Places = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 4.f));
+		TestEqual(TEXT("Ville-Neuve commence à quatre contre quatre"), Places, 4);
+		auto Ville = R;
+		TestEqual(TEXT("un seul quatuor part"), Ville.FairePartir(Places).Num(), 4);
+		TestTrue(TEXT("ni équipe coupée ni cinquième joueur"), !Ville.Membre(9)->bEnVille
+			&& Ville.Membre(1)->bEnVille == Ville.Membre(4)->bEnVille && Ville.Membre(5)->bEnVille == Ville.Membre(8)->bEnVille);
 		const TArray<int32> Partis = R.FairePartir(7);
 		TestEqual(TEXT("7 places : un quatuor et le solo partent, l'autre quatuor attend entier"), Partis.Num(), 5);
 		TestTrue(TEXT("jamais une moitié d'équipe"), R.Membre(5)->bEnVille == R.Membre(8)->bEnVille && R.Membre(1)->bEnVille == R.Membre(4)->bEnVille);

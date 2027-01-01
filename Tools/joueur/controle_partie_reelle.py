@@ -72,7 +72,7 @@ PLAN = [
     (0.2, touche("E tenir")), (5.5, touche("E lacher")), (1.0, photo("au volant")),
     (0.1, touche("W tenir")), (6.0, photo("conduite")), (4.0, photo("conduite 2")), (0.1, touche("W lacher")),
     (0.1, touche("S tenir")), (2.5, touche("S lacher")), (0.3, touche("E tenir")), (0.3, touche("E lacher")), (3.0, photo("descendu")),
-    (0.2, c("HotPoint.Partie.Etat")), (0.3, c("HotPoint.Partie.AllerA 2701")), (6.0, photo("fin de partie")), (0.2, c("HotPoint.Partie.Etat")),
+    (0.2, c("HotPoint.Partie.Etat")), (0.3, c("HotPoint.Partie.AllerA 1801")), (6.0, photo("fin de partie")), (0.2, c("HotPoint.Partie.Etat")),
     (0.3, c("HotPoint.Lobby.Demander retour")), (6.0, photo("bilan au lobby")),
 ]
 

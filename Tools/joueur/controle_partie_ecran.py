@@ -27,7 +27,7 @@ def programme():
     f = [(2.0, lambda m: cmd(m, "HotPoint.Interface.Chrono")), (0.5, lambda m: photo(m, "partie au depart (demarree seule sur la ville)"))]
     f += [(0.3, lambda m: cmd(m, "HotPoint.Partie.AllerA 19:50")), (1.5, lambda m: cmd(m, "HotPoint.Interface.Chrono")), (0.2, lambda m: photo(m, "19:51 : SWAT dans 0:09"))]
     f += [(10.0, lambda m: cmd(m, "HotPoint.Interface.Chrono")), (0.2, lambda m: photo(m, "20:01 : acte 2, le SWAT"))]
-    f += [(0.3, lambda m: cmd(m, "HotPoint.Partie.AllerA 43:58")), (4.0, lambda m: cmd(m, "HotPoint.Interface.Chrono")), (0.2, lambda m: photo(m, "44:02 : bouclage"))]
+    f += [(0.3, lambda m: cmd(m, "HotPoint.Partie.AllerA 28:58")), (4.0, lambda m: cmd(m, "HotPoint.Interface.Chrono")), (0.2, lambda m: photo(m, "29:02 : bouclage"))]
     f += [(1.0, fin)]
     return f
 

@@ -281,6 +281,14 @@ namespace HotPointPartieDonnees
 					*HotPointPartie::NomMoment(T.Moments[I].Moment).ToString(), *HotPointPartie::NomMoment(T.Moments[I - 1].Moment).ToString()));
 			}
 		}
+		// Une extraction après le bilan ou une prime à une autre heure que l'annonce est injuste.
+		if (ReglageExtraction(TEXT("fermeture_s"), -1.f) != Debut(EHotPointMomentPartie::Bilan)
+			|| ReglageExtraction(TEXT("bonus_convoi_s"), -1.f) != Debut(EHotPointMomentPartie::Swat)
+			|| ReglageExtraction(TEXT("dernier_appel_s"), -1.f) < Debut(EHotPointMomentPartie::Convoi)
+			|| ReglageExtraction(TEXT("dernier_appel_s"), -1.f) >= Debut(EHotPointMomentPartie::Armee))
+		{
+			Erreurs.Add(TEXT("Extraction.csv : vérifier la fermeture, la prime et le dernier appel avec PartieMoments.csv"));
+		}
 		if (T.Moments.Num() > 0 && T.Moments[0].DebutS > 0.f)
 		{
 			Erreurs.Add(TEXT("PartieMoments.csv : la mise en place doit commencer avant ou à 0:00"));
@@ -313,7 +321,7 @@ namespace HotPointPartie
 			{ EHotPointMomentPartie::Police, TEXT("POLICE") },
 			{ EHotPointMomentPartie::Swat, TEXT("SWAT") },
 			{ EHotPointMomentPartie::Armee, TEXT("ARMEE") },
-			{ EHotPointMomentPartie::ExtractionContinue, TEXT("EXTRACTION_CONTINUE") },
+			{ EHotPointMomentPartie::GrosCoups, TEXT("GROS_COUPS") },
 			{ EHotPointMomentPartie::Convoi, TEXT("CONVOI") },
 			{ EHotPointMomentPartie::Bouclage, TEXT("BOUCLAGE") },
 			{ EHotPointMomentPartie::Bilan, TEXT("BILAN") },

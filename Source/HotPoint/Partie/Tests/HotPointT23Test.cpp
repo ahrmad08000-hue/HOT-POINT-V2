@@ -154,9 +154,9 @@ bool FHotPointT23Plans::RunTest(const FString&)
 		FBancPlan B(TEXT("DEFI"));
 		B.Extraire(500);
 		TestEqual(TEXT("défi : trop tôt"), B.V(), 0);
-		B.W.Partie()->ServeurAllerA(2100.f);
+		B.W.Partie()->ServeurAllerA(1200.f);
 		B.Extraire(500);
-		TestEqual(TEXT("défi : à 35:00"), B.V(), 1);
+		TestEqual(TEXT("défi : à 20:00"), B.V(), 1);
 	}
 	return true;
 }
@@ -214,9 +214,9 @@ bool FHotPointT23Commande::RunTest(const FString&)
 	// le bilan : écrit au journal, une fois
 	{
 		FBancPlan B(TEXT("DEFI"));
-		B.W.Partie()->ServeurAllerA(2100.f);
+		B.W.Partie()->ServeurAllerA(1200.f);
 		B.Extraire(500);
-		B.W.Partie()->ServeurAllerA(2699.f);
+		B.W.Partie()->ServeurAllerA(1799.f);
 		B.W.Passer(5.f);
 		TestEqual(TEXT("bilan : plan réussi compté"), B.C->GetPlansReussis(), 1);
 		TestTrue(TEXT("bilan : journal et verdict"), B.C->GetJournal().Num() == 1 && B.C->GetJournal()[0].Plan == TEXT("DEFI") && B.C->GetDernierVerdict() == 1);
@@ -257,7 +257,7 @@ bool FHotPointT26Notoriete::RunTest(const FString&)
 		Pres(TEXT("gros coup : (2 + 2) × 1,25"), B.C->GetNotoriete(), 5.f);
 		// pas sorti à la fin : ce qui restait en jeu est perdu
 		B.C->ServeurNoterNotoriete(TEXT("POURSUITE"));
-		B.W.Partie()->ServeurAllerA(2699.f);
+		B.W.Partie()->ServeurAllerA(1799.f);
 		B.W.Passer(5.f);
 		Pres(TEXT("pas sorti : la poursuite est perdue, le reste gardé"), B.C->GetNotoriete(), 5.f);
 		TestTrue(TEXT("le journal dit +5"), B.C->GetJournal().Num() == 1 && FMath::IsNearlyEqual(B.C->GetJournal()[0].Renom, 5.f, 0.05f));

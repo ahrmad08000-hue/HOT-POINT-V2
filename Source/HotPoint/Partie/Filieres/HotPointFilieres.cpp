@@ -81,7 +81,7 @@ int32 HotPointFilieres::CommissionPour(const AActor* Voleur, float HeureS)
 int32 HotPointFilieres::CommissionPct(float HeureS)
 {
 	if (HeureS < Reglage(TEXT("commission_borne_1_s"), 900.f)) { return FMath::RoundToInt(Reglage(TEXT("commission_1_pct"), 20.f)); }
-	if (HeureS < Reglage(TEXT("commission_borne_2_s"), 1800.f)) { return FMath::RoundToInt(Reglage(TEXT("commission_2_pct"), 10.f)); }
+	if (HeureS < Reglage(TEXT("commission_borne_2_s"), 1200.f)) { return FMath::RoundToInt(Reglage(TEXT("commission_2_pct"), 10.f)); }
 	return FMath::RoundToInt(Reglage(TEXT("commission_3_pct"), 0.f));
 }
 
@@ -91,7 +91,7 @@ float HotPointFilieres::ProchaineNavette(int32 Quai, float HeureS)
 	const float Periode = FMath::Max(60.f, Reglage(TEXT("navette_periode_s"), 540.f));
 	const float N = FMath::Max(0.f, FMath::CeilToFloat((HeureS - Premiere) / Periode - 0.0001f));
 	const float Heure = Premiere + N * Periode;
-	return Heure + Reglage(TEXT("navette_arret_s"), 30.f) <= Reglage(TEXT("fermeture_s"), 2700.f) ? Heure : -1.f;
+	return Heure + Reglage(TEXT("navette_arret_s"), 30.f) <= Reglage(TEXT("fermeture_s"), 1800.f) ? Heure : -1.f;
 }
 
 TArray<HotPointFilieres::FLieu> HotPointFilieres::LireLieux(const TCHAR* Fichier)
@@ -338,7 +338,7 @@ bool UHotPointFilieres::ServeurAppeler(APlayerState* Voleur, FString* Raison)
 	if (!EstServeur() || !EstActif() || !P || !V || !X || !Voleur) { return Refuser(TEXT("Le réseau ne répond pas")); }
 	const float Heure = P->GetHeurePartieS();
 	if (P->GetCamp(Voleur) != EHotPointEquipe::Bandit || V->GetEtat(Voleur) != EHotPointEtatVie::EnJeu || UHotPointExtractionPartie::EstNeutralise(Voleur)) { return Refuser(TEXT("Tu ne peux pas appeler")); }
-	if (!P->EstJouee() || Heure > HotPointFilieres::Reglage(TEXT("dernier_appel_s"), 2640.f)) { return Refuser(TEXT("Trop tard : le passeur ne vient plus")); }
+	if (!P->EstJouee() || Heure > HotPointFilieres::Reglage(TEXT("dernier_appel_s"), 1500.f)) { return Refuser(TEXT("Trop tard : le passeur ne vient plus")); }
 	const int32 Groupe = X->GroupeDe(Voleur);
 	const TOptional<FVector> Ici = X->PositionDe(Voleur);
 	if (!Ici.IsSet() || Aires.IsEmpty()) { return Refuser(TEXT("Aucun rendez-vous possible")); }
@@ -425,7 +425,7 @@ void UHotPointFilieres::ChercherDepart(FVehicule& F)
 	}
 	// une rue hors de vue, d'où il mettra entre MinS et MaxS ; plus vite pour une navette (il ne doit pas être en retard) et au dernier convoi
 	const float Heure = UHotPointPartie::Get(this)->GetHeurePartieS();
-	const bool bVite = F.Quai != INDEX_NONE || F.Reprises > 0 || Heure >= HotPointFilieres::Reglage(TEXT("bonus_convoi_s"), 2400.f);
+	const bool bVite = F.Quai != INDEX_NONE || F.Reprises > 0 || Heure >= HotPointFilieres::Reglage(TEXT("bonus_convoi_s"), 1200.f);
 	const float MinS = HotPointFilieres::Reglage(bVite ? TEXT("route_vite_min_s") : TEXT("route_min_s"), bVite ? 25.f : 45.f);
 	const float MaxS = HotPointFilieres::Reglage(bVite ? TEXT("route_vite_max_s") : TEXT("route_max_s"), bVite ? 50.f : 90.f);
 	const float MS = HotPointFilieres::Reglage(TEXT("route_kmh"), 55.f) / 3.6f * PartAllure;
@@ -451,6 +451,10 @@ void UHotPointFilieres::ChercherDepart(FVehicule& F)
 	if (F.DepartEcart <= 0.f || (F.Essais >= EssaisDepart && F.DepartEcart < 60.f))
 	{
 		Partir(F);
+		if (F.Quai == INDEX_NONE && F.Phase == EHotPointPhaseFiliere::Route)
+		{
+			F.OuvertureMin = F.Depuis + MinS;
+		}
 	}
 	else if (F.Essais >= EssaisDepart * 4)
 	{
@@ -502,6 +506,13 @@ void UHotPointFilieres::AvancerRoute(FVehicule& F, float Dt)
 		}
 		F.Volant->Aller(F.Lieu, 5.f, HotPointFilieres::Reglage(TEXT("route_kmh"), 55.f), T, Dt);
 		bLa = FVector::Dist2D(V->GetActorLocation(), F.Lieu) < ArriveCm && V->GetVitesseSolKmh() < ArriveKmh;
+		// Le choix de la rue repose sur une durée estimée. Si la route est
+		// dégagée, attendre le créneau annoncé avant le klaxon et la montée.
+		if (bLa && T < F.OuvertureMin)
+		{
+			F.Volant->Freiner();
+			return;
+		}
 		// son téléphone vibre 20 s avant
 		if (!F.bVibre && F.Quai == INDEX_NONE && F.Volant->Chemin.LongueurCm > 0.f
 			&& F.Volant->Chemin.LongueurCm / 100.f < HotPointFilieres::Reglage(TEXT("vibre_s"), 20.f) * HotPointFilieres::Reglage(TEXT("route_kmh"), 55.f) / 3.6f * PartAllure)
@@ -817,7 +828,7 @@ void UHotPointFilieres::AvancerFuite(FVehicule& F, float Dt)
 		}
 	}
 	// parti à temps, il passe : la fin de partie ne le reprend pas
-	const bool bFin = UHotPointPartie::Get(this)->GetHeurePartieS() >= HotPointFilieres::Reglage(TEXT("fermeture_s"), 2700.f) - 1.f;
+	const bool bFin = UHotPointPartie::Get(this)->GetHeurePartieS() >= HotPointFilieres::Reglage(TEXT("fermeture_s"), 1800.f) - 1.f;
 	if (F.FaitCm >= VoulueCm || bFin) { Reussir(F); }
 }
 
@@ -1014,7 +1025,9 @@ void UHotPointFilieres::Publier()
 	{
 		const float Reste = RouteSimuleeS >= 0.f ? RouteSimuleeS - static_cast<float>(T - F.Depuis)
 			: F.Volant && F.Volant->Chemin.LongueurCm > 0.f ? F.Volant->Chemin.LongueurCm / 100.f / MS : 60.f;
-		return Heure + FMath::Max(1.f, Reste);
+		const float DelaiMin = FMath::Max(0.f, static_cast<float>(F.OuvertureMin - T));
+		const bool bSurPlace = F.Voiture.IsValid() && FVector::Dist2D(F.Voiture->GetActorLocation(), F.Lieu) < HotPointFilieresForme::ArriveCm;
+		return Heure + FMath::Max3(1.f, DelaiMin, bSurPlace ? 0.f : Reste);
 	};
 
 	// les navettes : les heures sont publiques
@@ -1030,7 +1043,8 @@ void UHotPointFilieres::Publier()
 		O.JusquAS = HotPointFilieres::ProchaineNavette(I, Heure);
 		for (const TSharedPtr<FVehicule>& F : Vehicules)
 		{
-			if (F->Quai != I || F->Phase == EHotPointPhaseFiliere::Loin) { continue; }
+			// En fuite, elle ne prend plus personne. Conserver le prochain horaire éventuel.
+			if (F->Quai != I || F->Phase == EHotPointPhaseFiliere::Loin || F->Phase == EHotPointPhaseFiliere::Fuite) { continue; }
 			O.Centre = F->Lieu;
 			const bool bLa = F->Phase == EHotPointPhaseFiliere::Attente;
 			O.Genre = bLa ? EHotPointGenreSortie::NavetteLa : EHotPointGenreSortie::NavetteAttendue;

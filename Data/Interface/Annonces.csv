@@ -1,13 +1,13 @@
 Name,moment,decalage_s,destinataires,bandeau_s,voix,intervalle_min_s,titre,texte
 DEPART,MISE_EN_PLACE,0,TOUS,3,radio,,C'EST PARTI,La partie commence
-SWAT_BIENTOT,SWAT,-60,TOUS,4,radio,,SWAT DANS 1 MIN,Le SWAT arrive dans une minute
-SWAT,SWAT,0,TOUS,6,radio,,SWAT EN VILLE,Le SWAT entre en ville
-ARMEE_BIENTOT,ARMEE,-60,TOUS,4,radio,,ARMÉE DANS 1 MIN,L'armée arrive dans une minute
-ARMEE,ARMEE,0,TOUS,6,radio,,L'ARMÉE BOUCLE,L'armée boucle la ville
-CONTINU,EXTRACTION_CONTINUE,0,TOUS,4,radio,,PLUS QUE 10 MIN,Plus que dix minutes pour sortir de la ville
-CONVOI,CONVOI,0,TOUS,6,radio,,DERNIER CONVOI,Dernier convoi : extraction +25 %
-BOUCLAGE_BIENTOT,BOUCLAGE,-60,TOUS,4,radio,,BOUCLAGE DANS 1 MIN,Bouclage dans une minute : sortez
-BOUCLAGE,BOUCLAGE,0,TOUS,6,radio_militaire,,BOUCLAGE,Bouclage : l'armée arrête tous les voleurs
+SWAT_BIENTOT,SWAT,-60,TOUS,4,radio,,RENFORTS EN ALERTE,La pression monte dans une minute
+SWAT,SWAT,0,TOUS,6,radio,,VILLE EN FEU,Les extractions rapportent 25 % de plus
+ARMEE_BIENTOT,ARMEE,-60,TOUS,4,radio,,DERNIÈRE CHANCE DANS 1 MIN,Repérez la dernière navette
+ARMEE,ARMEE,0,TOUS,6,radio,,DERNIÈRE CHANCE,Les militaires arrivent. Dernière navette à 29:00
+GROS_COUPS,GROS_COUPS,0,TOUS,5,radio,,GROS COUPS,Surveillez la banque et la bijouterie
+CONVOI,CONVOI,0,VOLEURS,6,radio,,DERNIER APPEL,Il reste 30 secondes pour appeler le passeur
+BOUCLAGE_BIENTOT,BOUCLAGE,-60,TOUS,4,radio,,PLUS QUE DEUX MINUTES,La dernière navette approche
+BOUCLAGE,BOUCLAGE,0,TOUS,6,radio_militaire,,DERNIÈRE MINUTE,À 30:00 le butin encore en ville est perdu
 FIN,BILAN,0,TOUS,0,radio,,FIN DE PARTIE,Fin de la partie
 EXTRACTION_VOLEURS,,,VOLEURS,5,radio,,EXTRACTION,"Extraction ouverte : 3 points, 2 minutes"
 EXTRACTION_POLICE,,,POLICE,5,radio,,EXTRACTION SIGNALÉE,Extraction signalée : quartiers {0}

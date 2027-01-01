@@ -145,9 +145,9 @@ bool FHotPointTR1DepartsContinu::RunTest(const FString&)
 	APlayerState* Voleur = B.W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur1"));
 	APlayerState* Flic = B.W.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
 	B.Positions.Add(TEXT("Voleur1"), FVector(0.0, 50000.0, 90.0));
-	B.P->ServeurAllerA(2095.f);
+	B.P->ServeurAllerA(1195.f);
 	B.W.Passer(6.f);
-	TestEqual(TEXT("35:00 : 3 points ouverts en continu"), B.NbOuverts(), 3);
+	TestEqual(TEXT("20:00 : 3 points ouverts en continu"), B.NbOuverts(), 3);
 	// le voleur va au port (toujours ouvert : seul point du tiers ouest)
 	B.Positions.Add(TEXT("Voleur1"), FVector(-60000.0, 300.0, 90.0));
 	B.W.Passer(2.f);
@@ -155,19 +155,19 @@ bool FHotPointTR1DepartsContinu::RunTest(const FString&)
 	const AHotPointPartieJoueur* CP = B.P->GetCanal(Flic);
 	TestTrue(TEXT("… et la zone du port passe « en cours » chez elle"), CP && CP->GetPointsOuverts().ContainsByPredicate([](const FHotPointPointOuvert& O) { return O.Nom == FName(TEXT("EXTRACTION_PORT")) && O.bEnCours; }));
 	B.W.Passer(31.f);
-	TestEqual(TEXT("30 s au port : 1 000 $ comptés pour les voleurs (avant 40:00 : sans bonus)"), B.K->GetCompteur().DollarsVoleurs, 1000);
+	TestEqual(TEXT("30 s au port : 1 250 $ avec la prime de 20:00"), B.K->GetCompteur().DollarsVoleurs, 1250);
 	B.Positions.Add(TEXT("Voleur1"), FVector(0.0, 50000.0, 90.0));
-	// 35:00 + 3 min = 38:00 : préavis à 37:30, nouveau tirage à 38:00
-	B.P->ServeurAllerA(2245.f);
+	// 20:00 + 3 min = 23:00 : préavis à 22:30, nouveau tirage à 23:00
+	B.P->ServeurAllerA(1345.f);
 	B.W.Passer(6.f);
-	TestEqual(TEXT("37:30 : « nouveaux points dans 30 s » dit aux voleurs"), B.Dites(TEXT("ROTATION_BIENTOT")), 1);
+	TestEqual(TEXT("22:30 : « nouveaux points dans 30 s » dit aux voleurs"), B.Dites(TEXT("ROTATION_BIENTOT")), 1);
 	TestEqual(TEXT("… toujours 3 ouverts"), B.NbOuverts(), 3);
 	B.W.Passer(30.f);
-	TestEqual(TEXT("38:00 : un nouveau tirage, 3 ouverts"), B.NbOuverts(), 3);
+	TestEqual(TEXT("23:00 : un nouveau tirage, 3 ouverts"), B.NbOuverts(), 3);
 	TestTrue(TEXT("… la police apprend les nouveaux quartiers"), B.Dites(TEXT("EXTRACTION_POLICE")) >= 2);
-	B.P->ServeurAllerA(2701.f);
+	B.P->ServeurAllerA(1801.f);
 	B.W.Passer(1.f);
-	TestEqual(TEXT("45:00 : tout est fermé"), B.NbOuverts(), 0);
+	TestEqual(TEXT("30:00 : tout est fermé"), B.NbOuverts(), 0);
 	const AHotPointPartieJoueur* CV = B.P->GetCanal(Voleur);
 	TestTrue(TEXT("… et plus rien chez le voleur"), CV && CV->GetPointsOuverts().Num() == 0);
 	return true;
@@ -181,9 +181,9 @@ bool FHotPointTR1DepartsTable::RunTest(const FString&)
 	UHotPointFilieres::ForcerActives(TOptional<bool>());
 	TestTrue(TEXT("la table allume le fourgon et les navettes (T79, 25/12)"), UHotPointFilieres::EstActif());
 	TestFalse(TEXT("… et une seule façon à la fois : les départs fixes sont éteints"), UHotPointDepartsExtraction::EstActive());
-	TestEqual(TEXT("départs de 10:00, 20:00, 30:00"), HotPointPartieDonnees::ReglageExtractionTexte(TEXT("gd1_fenetres_s")), FString(TEXT("600|1200|1800")));
+	TestEqual(TEXT("départs de 10:00 et 16:00"), HotPointPartieDonnees::ReglageExtractionTexte(TEXT("gd1_fenetres_s")), FString(TEXT("600|960")));
 	TestEqual(TEXT("2 min chacun (GD §1)"), HotPointPartieDonnees::ReglageExtraction(TEXT("gd1_fenetre_duree_s"), 0.f), 120.f);
-	TestEqual(TEXT("continu dès 35:00"), HotPointPartieDonnees::ReglageExtraction(TEXT("gd1_continu_s"), 0.f), 2100.f);
+	TestEqual(TEXT("continu dès 20:00"), HotPointPartieDonnees::ReglageExtraction(TEXT("gd1_continu_s"), 0.f), 1200.f);
 	TestEqual(TEXT("rotation toutes les 3 min (L31)"), HotPointPartieDonnees::ReglageExtraction(TEXT("gd1_rotation_s"), 0.f), 180.f);
 	// le défaut trouvé le 18/12 : les points de la Ville Neuve n'étaient pas inscrits dans Data/Lieux.csv, le serveur n'en posait aucun
 	int32 Points = 0;

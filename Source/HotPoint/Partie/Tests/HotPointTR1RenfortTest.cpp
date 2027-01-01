@@ -94,7 +94,7 @@ bool FHotPointTR1RenfortBilan::RunTest(const FString&)
 	P->ServeurAllerA(600.f);
 	K->ServeurAjouterExtraction(V1, 1000);
 	K->ServeurAjouterExtraction(V2, 1000);
-	P->ServeurAllerA(2700.f); // 45:00 : bilan, puis les feuilles
+	P->ServeurAllerA(1800.f); // 30:00 : bilan, puis les feuilles
 	if (!TestTrue(TEXT("bilan fait"), K->ABilan()))
 	{
 		return false;

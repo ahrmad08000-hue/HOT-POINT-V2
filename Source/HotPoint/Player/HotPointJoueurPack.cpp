@@ -2489,8 +2489,8 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 			E->ServeurDefinirReperage(0.6f, Joueurs[1]->GetActorLocation() + Joueurs[1]->GetActorRightVector() * 600.f);
 		}
 	}
-	// 01.9 / 01.10 (18/12) : déroulé 55 : à t+10 le 1er joueur devient policier et la partie est mise à 43:55 : bouclage (44:00) puis
-	// fin (45:00) vus par les deux clients (le 2e est voleur, libre)
+	// 01.9 / 01.10 (18/12) : déroulé 55 : à t+10 le 1er joueur devient policier et la partie est mise à 26:55 : bouclage (27:00) puis
+	// fin (30:00) vus par les deux clients (le 2e est voleur, libre)
 	if (Deroule == 55 && T >= 10.0 && !bJournalGilet && Joueurs.Num() >= 2)
 	{
 		bJournalGilet = true;
@@ -2500,9 +2500,9 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 		}
 		if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
 		{
-			Partie->ServeurAllerA(43.f * 60.f + 55.f);
+			Partie->ServeurAllerA(26.f * 60.f + 55.f);
 		}
-		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : FIN %s devient POLICIER, partie mise a 43:55 (t+%.1f)"), *Joueurs[0]->GetName(), T);
+		UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : FIN %s devient POLICIER, partie mise a 26:55 (t+%.1f)"), *Joueurs[0]->GetName(), T);
 	}
 	// ---------------------------------------------------------------- 01.7 à 01.16 (T01, Claude chef, 18/12)
 	// Déroulé 56 : le départ d'extraction de 10:00 dans le vrai jeu. t+10 : le 1er joueur devient policier, le voleur porte 1 500 $,
@@ -2579,25 +2579,25 @@ void UHotPointJoueurPackSysteme::JournalReseau(float DeltaTime)
 	}
 	if (Deroule == 56 && Joueurs.Num() >= 1)
 	{
-		// t+52 : la partie passe à 44:52 : fin à 45:00 (le butin de 1 500 $ fait gagner les voleurs), bilan, XP et profil écrits
+		// t+52 : la partie passe à 29:52 : fin à 30:00 (le butin de 1 500 $ fait gagner les voleurs), bilan, XP et profil écrits
 		if (T >= 52.0 && EtapeExtraction == 4)
 		{
 			EtapeExtraction = 5;
 			if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
 			{
-				Partie->ServeurAllerA(44.f * 60.f + 52.f);
+				Partie->ServeurAllerA(29.f * 60.f + 52.f);
 			}
-			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION partie mise a 44:52 : fin et bilan (t+%.1f)"), T);
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION partie mise a 29:52 : fin et bilan (t+%.1f)"), T);
 		}
-		// t+64 : la partie passe à 45:56 : fermeture à 46:00, puis la carte est rechargée pour une nouvelle partie (01.16)
+		// t+64 : la partie passe à 30:56 : fermeture à 31:00, puis la carte est rechargée pour une nouvelle partie (01.16)
 		if (T >= 64.0 && EtapeExtraction == 5)
 		{
 			EtapeExtraction = 6;
 			if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
 			{
-				Partie->ServeurAllerA(45.f * 60.f + 56.f);
+				Partie->ServeurAllerA(30.f * 60.f + 56.f);
 			}
-			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION partie mise a 45:56 : fermeture et nouvelle partie (t+%.1f)"), T);
+			UE_LOG(LogHotPoint, Warning, TEXT("TJ1 RESEAU serveur : EXTRACTION partie mise a 30:56 : fermeture et nouvelle partie (t+%.1f)"), T);
 		}
 	}
 	if (Deroule == 53 && T >= 20.0 && !bJournalGilet && Joueurs.Num() >= 2)

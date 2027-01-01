@@ -105,7 +105,7 @@ bool FHotPointTR1ExtractionCercle::RunTest(const FString&)
 	B.W.Passer(5.f);
 	TestTrue(TEXT("point fermé : rien ne se lance"), B.X->GetFait(0, 1) < 0.f && Lancees == 0);
 
-	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 2700.f);
+	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 1800.f);
 	B.W.Passer(10.f);
 	TestTrue(FString::Printf(TEXT("point ouvert : le compteur du groupe avance (%.2f s sur 10)"), B.X->GetFait(0, 1)), FMath::IsNearlyEqual(B.X->GetFait(0, 1), 10.f, 0.3f));
 	TestEqual(TEXT("… lancé une fois"), Lancees, 1);
@@ -115,7 +115,7 @@ bool FHotPointTR1ExtractionCercle::RunTest(const FString&)
 	TestTrue(TEXT("30 s : les deux membres du groupe présents déposent ensemble"), Deposes.Contains(TEXT("Voleur1")) && Deposes.Contains(TEXT("Voleur2")));
 	TestFalse(TEXT("… l'autre groupe, arrivé plus tard, n'a pas fini"), Deposes.Contains(TEXT("Voleur3")));
 	TestEqual(TEXT("… butin compté pour les voleurs (1 000 + 500 $)"), B.K->GetCompteur().DollarsVoleurs, 1500);
-	TestFalse(TEXT("… sans le +25 % (avant 40:00)"), B.Bonus.FindRef(TEXT("Voleur1")));
+	TestFalse(TEXT("… sans le +25 % (avant 20:00)"), B.Bonus.FindRef(TEXT("Voleur1")));
 	const AHotPointPartieJoueur* Canal = B.P->GetCanal(V1);
 	TestTrue(TEXT("… sa barre dit « fini, Partir possible »"), Canal && Canal->GetExtraction().bPeutPartir);
 	TestTrue(TEXT("… ils restent en jeu (déposer, c'est continuer)"), B.V->EstEnJeu(V1) && B.V->EstEnJeu(V2));
@@ -157,7 +157,7 @@ bool FHotPointTR1ExtractionPause::RunTest(const FString&)
 	B.Voleur(TEXT("Voleur1"), 1, 1000);
 	B.W.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
 	B.P->ServeurAllerA(600.f);
-	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 2700.f);
+	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 1800.f);
 	B.Positions.Add(TEXT("Voleur1"), FVector(0.0, 0.0, 90.0));
 	B.Forces = { { FVector(2000.0, 0.0, 170.0), true } };
 	B.W.Passer(5.f);
@@ -195,7 +195,7 @@ bool FHotPointTR1ExtractionPartir::RunTest(const FString&)
 	TArray<FString> Partis;
 	B.X->OnParti.AddLambda([&Partis](APlayerState* J, int32) { Partis.Add(J->GetPlayerName()); });
 	B.P->ServeurAllerA(600.f);
-	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 2700.f);
+	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 1800.f);
 	B.Positions.Add(TEXT("Tot"), FVector(0.0, 0.0, 90.0));
 	B.Positions.Add(TEXT("Apres"), FVector(100.0, 0.0, 90.0));
 	B.Positions.Add(TEXT("Tard"), FVector(0.0, 100.0, 90.0));
@@ -243,21 +243,21 @@ bool FHotPointTR1ExtractionHeures::RunTest(const FString&)
 	TestTrue(TEXT("point fermé à 10:10, compteur lancé à 10:00 : il va jusqu'au bout"), Deposes.Contains(TEXT("Ferme")));
 	TestFalse(TEXT("… et le point n'est plus ouvert"), B.X->EstOuvert(0, 1));
 
-	// +25 % après 40:00 (le pourcentage reste dans Sac.csv)
-	B.P->ServeurAllerA(2390.f);
-	B.X->ServeurOuvrir(1, FExtr::TousLesGroupes, 2700.f);
+	// +25 % après 20:00 (le pourcentage reste dans Sac.csv)
+	B.P->ServeurAllerA(1190.f);
+	B.X->ServeurOuvrir(1, FExtr::TousLesGroupes, 1800.f);
 	B.Positions.Add(TEXT("Convoi"), FVector(100000.0, 0.0, 90.0));
 	B.W.Passer(31.f);
 	TestTrue(TEXT("fini à 40:20 : avec le +25 % du convoi"), Deposes.Contains(TEXT("Convoi")) && B.Bonus.FindRef(TEXT("Convoi")));
 	TestEqual(TEXT("… 1 250 $ comptés"), B.K->GetCompteur().DollarsVoleurs, 1000 + 1250);
 
-	// à 45:00, tout s'arrête : un compteur en cours ne finit pas
-	B.P->ServeurAllerA(2690.f);
+	// à 30:00, tout s'arrête : un compteur en cours ne finit pas
+	B.P->ServeurAllerA(1790.f);
 	B.Positions.Add(TEXT("Tard"), FVector(100000.0, 300.0, 90.0));
 	B.W.Passer(5.f);
-	TestTrue(TEXT("lancé à 44:50"), B.X->GetFait(1, 3) > 0.f);
+	TestTrue(TEXT("lancé à 29:50"), B.X->GetFait(1, 3) > 0.f);
 	B.W.Passer(30.f);
-	TestFalse(TEXT("45:00 : la partie est finie, rien n'est déposé (il n'est pas sorti : M1)"), Deposes.Contains(TEXT("Tard")));
+	TestFalse(TEXT("30:00 : la partie est finie, rien n'est déposé (il n'est pas sorti : M1)"), Deposes.Contains(TEXT("Tard")));
 	return true;
 }
 
@@ -273,7 +273,7 @@ bool FHotPointTR1ExtractionVue::RunTest(const FString&)
 	B.Voleur(TEXT("Voleur1"), 1, 1000);
 	B.W.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
 	B.P->ServeurAllerA(600.f);
-	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 2700.f);
+	B.X->ServeurOuvrir(0, FExtr::TousLesGroupes, 1800.f);
 	B.Positions.Add(TEXT("Voleur1"), FVector(0.0, 0.0, 90.0));
 	B.Forces = { { FVector(2000.0, 0.0, 170.0), true } };
 	B.W.Passer(3.f);

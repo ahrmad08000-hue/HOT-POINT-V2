@@ -99,7 +99,7 @@ bool FHotPointTR1ProgReleve::RunTest(const FString&)
 	B.X->ServeurSignalerMortApresTerre(Flic, true);
 	B.X->ServeurSignalerInactif(Inactif);
 
-	B.P->ServeurAllerA(2700.f); // 45:00 : bilan, puis les feuilles
+	B.P->ServeurAllerA(1800.f); // 30:00 : bilan, puis les feuilles
 	const FHotPointXpPartie* FV = B.X->GetFeuille(Voleur);
 	const FHotPointXpPartie* FF = B.X->GetFeuille(Flic);
 	const FHotPointXpPartie* FI = B.X->GetFeuille(Inactif);
@@ -113,10 +113,10 @@ bool FHotPointTR1ProgReleve::RunTest(const FString&)
 	TestEqual(TEXT("voleur : coup sans alerte, la moitié de l'XP du coup (T23)"), B.Ligne(FV, TEXT("COUP_SANS_ALERTE")), 300);
 	TestEqual(TEXT("voleur : allié délivré +200"), B.Ligne(FV, TEXT("ALLIE_DELIVRE")), 200);
 	TestEqual(TEXT("voleur : 0 XP pour tirer"), B.Ligne(FV, TEXT("TIR")), 0);
-	TestEqual(TEXT("voleur : temps 450 au plus"), B.Ligne(FV, TEXT("TEMPS")), 450);
+	TestEqual(TEXT("voleur : 30 min à 10 XP par minute"), B.Ligne(FV, TEXT("TEMPS")), 300);
 	TestEqual(TEXT("voleur perdant : pas de bonus"), FV->BonusPct, 0);
-	TestEqual(TEXT("voleur : 1 850 XP"), FV->XpTotale, 1850);
-	TestEqual(TEXT("voleur : niveau 11 → 12 (18 925 + 1 850)"), FV->NiveauApres, 12);
+	TestEqual(TEXT("voleur : 1 700 XP"), FV->XpTotale, 1700);
+	TestEqual(TEXT("voleur : niveau 11 → 12 (18 925 + 1 700)"), FV->NiveauApres, 12);
 	TestEqual(TEXT("voleur : 3 points de compétence par niveau"), FV->PointsCompetence, 3);
 
 	TestEqual(TEXT("policier : arrestation au palier 2 = 600, une seule fois pour le même voleur"), B.Ligne(FF, TEXT("ARRESTATION")), 600);
@@ -125,7 +125,7 @@ bool FHotPointTR1ProgReleve::RunTest(const FString&)
 	// GD §9 bis : le policier est arrivé 2e, en face d'un voleur seul (0 contre 1 humain) : RENFORT +30 %, additionné à la victoire
 	TestEqual(TEXT("policier : victoire +20 % et renfort +30 %"), FF->BonusPct, 50);
 	TestEqual(TEXT("policier : malus 2 × 5 % (l'excusé ne compte pas)"), FF->MalusPct, 10);
-	TestEqual(TEXT("policier : (600 + 200 + 450) × 1,5 × 0,9 = 1 688"), FF->XpTotale, 1688);
+	TestEqual(TEXT("policier : (600 + 200 + 300) × 1,5 × 0,9 = 1 485"), FF->XpTotale, 1485);
 	TestFalse(TEXT("policier : insigne non suspendu (2 morts)"), FF->bInsigneSuspendu);
 
 	TestEqual(TEXT("inactif : pas d'XP de temps"), B.Ligne(FI, TEXT("TEMPS")), 0);
@@ -145,12 +145,12 @@ bool FHotPointTR1ProgMalus::RunTest(const FString&)
 	for (int32 I = 0; I < 3; ++I) { B.X->ServeurSignalerMortApresTerre(F1); }
 	for (int32 I = 0; I < 12; ++I) { B.X->ServeurSignalerMortApresTerre(F2); }
 	B.K->ServeurAjouterExtraction(V1, 100); // les voleurs gagnent : pas de bonus pour la police
-	B.P->ServeurAllerA(2700.f);
+	B.P->ServeurAllerA(1800.f);
 	const FHotPointXpPartie* A = B.X->GetFeuille(F1);
 	const FHotPointXpPartie* C = B.X->GetFeuille(F2);
 	TestTrue(TEXT("3 morts : −15 %, insigne suspendu"), A && A->MalusPct == 15 && A->bInsigneSuspendu);
 	TestTrue(TEXT("12 morts : plafond −50 %"), C && C->MalusPct == 50);
-	TestTrue(TEXT("temps 450 × 0,5 = 225"), C && C->XpTotale == 225);
+	TestTrue(TEXT("temps 300 × 0,5 = 150"), C && C->XpTotale == 150);
 	const FHotPointXpPartie* FV = B.X->GetFeuille(V1);
 	// GD §9 bis : le voleur arrive 3e, face à 2 policiers (0 contre 2 humains) : RENFORT +30 %, additionné à la victoire
 	TestTrue(TEXT("voleur gagnant : +20 % et renfort +30 %"), FV && FV->BonusPct == 50);

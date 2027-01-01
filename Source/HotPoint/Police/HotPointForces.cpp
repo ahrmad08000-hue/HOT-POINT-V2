@@ -32,7 +32,7 @@ namespace
 	TAutoConsoleVariable<int32> CVarForcesEtatMajor(
 		TEXT("HotPoint.Forces"),
 		1,
-		TEXT("État-major des forces IA (SWAT, assaut 40:00, militaires 44:00) : 0 jamais, 1 oui sauf pendant les essais automatiques, 2 toujours"));
+		TEXT("État-major des forces IA (SWAT, assaut 20:00, militaires 27:00) : 0 jamais, 1 oui sauf pendant les essais automatiques, 2 toujours"));
 
 	bool ForcesEtatMajorPermises()
 	{
@@ -40,10 +40,10 @@ namespace
 		return Valeur >= 2 || (Valeur == 1 && !GIsAutomationTesting);
 	}
 
-	/** HotPoint.Forces.AllerA 40:00 (ou 2400) : la partie passe à cette heure (serveur) ; pour l'essai du créateur */
+	/** HotPoint.Forces.AllerA 20:00 (ou 1200) : la partie passe à cette heure (serveur) ; pour l'essai du créateur */
 	FAutoConsoleCommandWithWorldAndArgs CommandeForcesAllerA(
 		TEXT("HotPoint.Forces.AllerA"),
-		TEXT("Met la partie à cette heure (mm:ss ou secondes), sur le serveur : 35:00 alerte, 40:00 assaut des SWAT, 44:00 militaires, 45:00 fin"),
+		TEXT("Met la partie à cette heure (mm:ss ou secondes), sur le serveur : 19:00 alerte, 20:00 renforts, 27:00 militaires, 30:00 fin"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arguments, UWorld* Monde)
 		{
 			UHotPointForces* Forces = UHotPointForces::Get(Monde);
@@ -371,7 +371,7 @@ void UHotPointForces::PasserA(EHotPointPhaseForces Nouvelle)
 	OnPhase.Broadcast(Nouvelle);
 	if (Nouvelle == EHotPointPhaseForces::Fin)
 	{
-		// 45:00 : tout joueur encore libre est arrêté, son butin et son équipement emportés sont perdus (GAME_DESIGN §1) ; aussi
+		// 30:00 : tout joueur encore libre est arrêté, son butin et son équipement emportés sont perdus (GAME_DESIGN §1) ; aussi
 		// celui qui n'a plus de personnage (il a succombé, il attend) : par les états des joueurs humains
 		TArray<APlayerState*> Humains;
 		if (const AGameStateBase* EtatJeu = GetWorld() ? GetWorld()->GetGameState() : nullptr)

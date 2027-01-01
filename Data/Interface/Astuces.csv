@@ -2,7 +2,7 @@ Name,camp,texte,erreurs
 AST_01,TOUS,Tu as 4 vies : une mort ou une arrestation en coûte une.,
 AST_02,TOUS,En haut de l'écran : voleurs encore en jeu contre policiers debout.,
 AST_03,TOUS,Un flash info en haut de l'écran annonce chaque grand moment.,
-AST_04,TOUS,"Le SWAT entre à 20:00, l'armée à 30:00 ; à 44:00, elle arrête tous les voleurs.",BOUCLAGE
+AST_04,TOUS,"Renforts en alerte à 20:00. À 27:00 les militaires entrent en ville. Fin à 30:00.",BOUCLAGE
 AST_05,TOUS,Rien ne s'achète en partie : tout se prépare au salon.,
 AST_06,VOLEUR,"À terre, tu as 2 min 30 : un allié te relève en 5 s.",
 AST_07,VOLEUR,"Menotté, tu as 90 s : un voleur peut te délivrer, et tu gardes tout.",
@@ -11,7 +11,7 @@ AST_09,VOLEUR,"Mort, tout ce que tu portais reste au sol 4 min : ton équipe peu
 AST_10,VOLEUR,"Après une vie perdue, tu reprends dans ta réserve en 20 s ; le kit de base est gratuit.",
 AST_11,VOLEUR,Rien n'est à toi avant l'extraction.,
 AST_12,VOLEUR,"Extrais-toi pour garder ton butin : avant, tout peut se perdre.",PREMIERE
-AST_13,VOLEUR,"Après 40:00, le dernier convoi paie 25 % de plus.",
+AST_13,VOLEUR,"Dès 20:00, sortir le butin rapporte 25 % de plus.",
 AST_14,VOLEUR,Une alarme silencieuse ne sonne pas : son boîtier passe au rouge.,
 AST_15,VOLEUR,Chaque piège se voit : contourne-le ou coupe-le.,ALARME_LIEU;PIEGE_LIEU;CAMERA_LIEU
 AST_16,VOLEUR,"Ta chaleur retombe si on te perd : change de rue, de voiture, de tenue.",VU_GARDE;VU_POLICIER_IA;VU_POLICIER_HUMAIN;TRACEUR_VOITURE;CAMERA_CARREFOUR;ALERTE_PALIER;TRAQUE

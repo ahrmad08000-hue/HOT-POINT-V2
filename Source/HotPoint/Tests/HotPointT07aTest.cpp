@@ -1,5 +1,5 @@
 // Tests automatiques de la tâche T07a : policier IA : arrive, cherche, repère (fiche, plan 5).
-//   HotPoint.T07a.Tables     : Data/Police.csv se lit ; les chiffres de GAME_DESIGN.md §3 (10 places) et §5 (jauge 1 à 3 s) y sont
+//   HotPoint.T07a.Tables     : Data/Police.csv se lit ; les chiffres de GAME_DESIGN.md §3 (4 places en V1) et §5 (jauge 1 à 3 s) y sont
 //   HotPoint.T07a.Apparition : nombre de policiers IA par palier, un par un ; jamais plus que les places libres (un humain qui rejoint
 //                              la police en fait partir un) ; camp Police et « bot » ; lieu d'apparition ; retrait quand plus personne n'est recherché
 //   HotPoint.T07a.Reperage   : la jauge : ≈ 1 s de près, ≈ 3 s de loin, « vu » diffusé une fois, redescend hors de vue puis « plus vu »,
@@ -515,7 +515,7 @@ bool FHotPointT07aTablesTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("7 places de police par serveur (GAME_DESIGN §3 et §12 : 7 policiers contre 7 voleurs, 08/11)"), L.places_police, 7);
+	TestEqual(TEXT("GDD maître V1 : quatre places de police, humains compris"), L.places_police, 4);
 	TestTrue(TEXT("Policiers IA par palier : croissants, de 1 au moins au palier 1, jamais plus que les places"),
 		L.ia_palier_1 >= 1 && L.ia_palier_1 <= L.ia_palier_2 && L.ia_palier_2 <= L.ia_palier_3 && L.ia_palier_3 <= L.ia_palier_4 && L.ia_palier_4 <= L.places_police);
 	TestTrue(TEXT("Aucun policier IA sans chaleur"), L.PoliciersPourPalier(0) == 0);
@@ -574,6 +574,7 @@ static void HotPointT07aConstruireApparition(FHotPointT07aEssai& Essai, TArray<F
 			}
 			const TArray<AHotPointPolicierIA*> Policiers = E.Policiers();
 			E.Ecrire(FString::Printf(TEXT("palier 1 : %d policiers IA après %.1f s (voulus %d)"), Policiers.Num(), E.Depuis, Attendu));
+			E.Verifier(E.Central()->NbAgentsDebout() == Attendu, TEXT("deux policiers annoncés, deux agents présents"));
 			E.Verifier(Policiers.Num() == Attendu, FString::Printf(TEXT("Palier 1 : %d policiers IA (CSV ia_palier_1 = %d)"), Policiers.Num(), Attendu));
 
 			FVector Centre;
@@ -612,6 +613,7 @@ static void HotPointT07aConstruireApparition(FHotPointT07aEssai& Essai, TArray<F
 			}
 			E.Ecrire(FString::Printf(TEXT("palier 3 : %d policiers IA après %.1f s (voulus %d)"), E.NbPoliciers(), E.Depuis, Attendu));
 			E.Verifier(E.Etat(E.B())->GetPalier() == 3, TEXT("30 tirs : palier 3"));
+			E.Verifier(E.Central()->NbAgentsDebout() == Attendu && Attendu == 4, TEXT("quatre places réellement tenues"));
 			E.Verifier(E.NbPoliciers() == Attendu, FString::Printf(TEXT("Palier 3 : %d policiers IA (CSV ia_palier_3 = %d)"), E.NbPoliciers(), Attendu));
 			E.Verifier(HotPointT07a::NbPersonnagesPolice(E.Monde) == Attendu, TEXT("Autant de personnages de police dans le monde"));
 			return true;
@@ -632,6 +634,7 @@ static void HotPointT07aConstruireApparition(FHotPointT07aEssai& Essai, TArray<F
 			}
 			E.Ecrire(FString::Printf(TEXT("places : %d humains, %d libres, %d policiers IA"), E.Central()->NbPoliciersHumains(), E.Central()->PlacesLibres(), E.NbPoliciers()));
 			E.Verifier(E.Central()->NbPoliciersHumains() == 1 && E.Central()->PlacesLibres() == 2, TEXT("Un policier humain sur 3 places : 2 places libres"));
+			E.Verifier(E.Central()->NbAgentsDebout() == 2, TEXT("le joueur remplace une IA au compteur"));
 			E.Verifier(E.NbPoliciers() == 2, FString::Printf(TEXT("Jamais plus de policiers IA que de places libres : %d (2)"), E.NbPoliciers()));
 			E.Verifier(HotPointT07a::NbPersonnagesPolice(E.Monde) == 2, TEXT("Les personnages des policiers partis ont disparu"));
 			return true;
@@ -668,6 +671,7 @@ static void HotPointT07aConstruireApparition(FHotPointT07aEssai& Essai, TArray<F
 				return false;
 			}
 			E.Ecrire(FString::Printf(TEXT("retrait : %d policiers IA %.0f s après la fin de la chaleur"), E.NbPoliciers(), E.Depuis));
+			E.Verifier(E.Central()->NbAgentsDebout() == 0, TEXT("aucun policier fantôme après retrait"));
 			E.Verifier(E.NbPoliciers() == 0 && HotPointT07a::NbPersonnagesPolice(E.Monde) == 0, TEXT("Plus personne de recherché : les policiers IA sont partis après `retrait_s`"));
 			E.Verifier(E.EvVu == 0, TEXT("Personne n'a été vu pendant les apparitions (ils arrivent hors de vue)"));
 			return true;
@@ -1274,6 +1278,7 @@ private:
 				}
 			}
 			Arrivee = Maintenant;
+			VuServeur = Maintenant;
 			SousEtape = 2;
 			return false;
 		case 2: // ...et chez l'invité, sans contrôleur
@@ -1342,6 +1347,7 @@ private:
 			Verifier(NbVu >= 1 && bVuInvite && bDernierVu && PoliceH->NbQuiVoient(Cs.Get()) >= 1, TEXT("« Vu par la police » diffusé sur le serveur, pour l'invité"));
 			Verifier(FMath::IsNearlyEqual(AHotPointEtatJoueur::De(Cs.Get())->GetReperage(), 1.f), TEXT("La jauge de l'invité est à 1 sur le serveur"));
 			Verifier(FMath::IsNearlyEqual(AHotPointEtatJoueur::De(Hs.Get())->GetReperage(), 0.f), TEXT("Celle de l'hôte (non recherché) reste à 0"));
+			VuServeur = Maintenant;
 			SousEtape = 2;
 			return false;
 		case 2: // ...et chez l'invité
@@ -1355,6 +1361,11 @@ private:
 				}
 				return false;
 			}
+			// Après le déplacement du policier, la jauge peut déjà être pleine
+			// alors que la nouvelle direction est encore en transit (100 ms, 1 %).
+			const AHotPointEtatJoueur* Source = AHotPointEtatJoueur::De(Cs.Get());
+			if (Source && FVector::Dist(Source->GetSourceReperage(), EtatInvite->GetSourceReperage()) >= 400.f
+				&& Maintenant - VuServeur < 1.0) return false;
 			HotPointT07a::Ecrire(FString::Printf(TEXT("réseau : la jauge de repérage est à %.2f chez l'invité après %.1f s"), EtatInvite->GetReperage(), Maintenant - DebutPhase));
 			Verifier(true, TEXT("L'invité reçoit sa jauge de repérage (1 : vu)"));
 			// 03.5 : il sait aussi d'où on le repère : sur le serveur, la place d'un policier IA (celui qui le repère le plus ; ils bougent,
@@ -1449,6 +1460,7 @@ private:
 	double DebutReel = FPlatformTime::Seconds();
 	double DebutPhase = 0.0;
 	double Arrivee = 0.0;
+	double VuServeur = 0.0;
 	double TricheA = 0.0;
 	int32 NbVu = 0;
 	bool bVuInvite = false;

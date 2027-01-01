@@ -156,7 +156,7 @@ bool FHotPointT12Profil::RunTest(const FString&)
 	W.Passer(2.f);
 	CP->ServeurNoterMerite(TEXT("ARRESTATION_VIVANTE"));
 	TestTrue(TEXT("le voleur extrait 2 000 $"), K->ServeurAjouterExtraction(Voleur, 2000));
-	P->ServeurAllerA(2701.f);
+	P->ServeurAllerA(1801.f);
 	W.Passer(1.f);
 	TestEqual(TEXT("fortune : 2 000 $ de plus"), static_cast<int32>(CV->GetDollarsExtraits() - ExtraitAvant), 2000);
 	TestEqual(TEXT("une ligne de journal chacun"), CV->GetJournal().Num() * 10 + CP->GetJournal().Num(), 11);

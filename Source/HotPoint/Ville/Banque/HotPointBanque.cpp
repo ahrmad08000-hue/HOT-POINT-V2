@@ -221,6 +221,20 @@ FHotPointInfoInteraction AHotPointPorteCoffres::DonnerInfoInteraction(const APaw
 	{
 		return Info;
 	}
+	// Temps répliqués : même compte à rebours chez le porteur et chez un complice arrivé en cours de route.
+	// L'invite reste informative. Relancer E ne peut ni redémarrer le délai ni ouvrir plus tôt.
+	if (Etat == EHotPointEtatPorteCoffres::Temporisation)
+	{
+		const int32 Reste = FMath::Max(0, FMath::CeilToInt(FinS - HotPointVille::TempsServeur(GetWorld())));
+		Info.Message = FText::FromString(FString::Printf(TEXT("Ouverture dans %d:%02d%s"), Reste / 60, Reste % 60,
+			Reste <= 10 ? TEXT("  ·  Reculez") : TEXT("")));
+		return Info;
+	}
+	if (Etat == EHotPointEtatPorteCoffres::Ouverte && HotPointVille::TempsServeur(GetWorld()) < OuvertureS + Ligne.porte_mouvement_s)
+	{
+		Info.Message = FText::FromString(TEXT("Ouverture en cours  ·  Reculez"));
+		return Info;
+	}
 	const FName Action = Occupant == Acteur ? ActionEnCours : ActionPour(Acteur);
 	if (Action.IsNone())
 	{

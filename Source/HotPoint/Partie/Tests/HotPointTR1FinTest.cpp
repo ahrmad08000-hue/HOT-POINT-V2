@@ -80,11 +80,11 @@ bool FHotPointTR1FinNonSortis::RunTest(const FString&)
 	TArray<APlayerState*> Recus;
 	int32 Appels = 0;
 	F->OnVoleursNonSortis.AddLambda([&](const TArray<APlayerState*>& L) { Recus = L; ++Appels; });
-	P->ServeurAllerA(2200.f);
+	P->ServeurAllerA(1400.f);
 	V->ServeurSignalerParti(Parti);
 	EliminerFin(V, Elimine);
-	V->ServeurSignalerMort(Mort, EHotPointCauseVie::Agonie); // en attente de réapparition à 45:00 : encore dans la partie
-	P->ServeurAllerA(2700.f);
+	V->ServeurSignalerMort(Mort, EHotPointCauseVie::Agonie); // en attente de réapparition à 30:00 : encore dans la partie
+	P->ServeurAllerA(1800.f);
 	TestEqual(TEXT("une seule liste, juste avant le bilan"), Appels, 1);
 	TestEqual(TEXT("deux voleurs pas sortis"), Recus.Num(), 2);
 	TestTrue(TEXT("le libre et celui qui attendait sa réapparition"), Recus.Contains(Libre) && Recus.Contains(Mort));
