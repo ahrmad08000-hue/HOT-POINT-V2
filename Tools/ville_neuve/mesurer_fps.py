@@ -32,7 +32,7 @@ POSITIONS = """import json, unreal
 etat = {"t": 0.0, "cache": None}
 CACHER = %(cacher)s
 VUE = %(vue)s            # 24/12 : (x, y, z en m, lacet) : mesurer ailleurs qu'au départ
-ACTEUR = %(acteur)r      # 24/12 : cet acteur est caché (mesure avec / sans)
+ACTEUR = %(acteur)r      # 24/12 : cet acteur est caché (mesure avec / sans) ; « début* » : tous ceux qui commencent ainsi
 def cacher():
     # S9 (mesure A/B) : cache ce que S9 a ajouté (décalques, maillages des packs) pour mesurer son coût, même PC, même moment
     monde = unreal.find_object(None, "/Game/VilleNeuve/L_VilleNeuve.L_VilleNeuve")
@@ -61,7 +61,8 @@ def placer():
         pion.set_actor_location(unreal.Vector(*(v * 100 for v in VUE[:3])), False, True)
         pc.set_control_rotation(unreal.Rotator(roll=0, pitch=0, yaw=VUE[3]))
     if ACTEUR:
-        l = [a for a in unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.Actor) if a.get_actor_label() == ACTEUR]
+        l = [a for a in unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.Actor)
+             if a.get_actor_label() == ACTEUR or (ACTEUR.endswith("*") and a.get_actor_label().startswith(ACTEUR[:-1]))]
         for a in l:
             a.set_actor_hidden_in_game(True)
         etat["acteurs"] = len(l)
@@ -82,6 +83,8 @@ def tic(dt):
         res["joueur_z_m"] = pion.get_actor_location().z / 100 if pion else None
         classe = unreal.load_class(None, "/Script/HotPoint.HotPointVoiture")
         res["voitures_z_m"] = [v.get_actor_location().z / 100 for v in unreal.GameplayStatics.get_all_actors_of_class(monde, classe)] if classe else []
+        res["hautes"] = [[v.get_actor_label(), *(round(c / 100, 1) for c in v.get_actor_location().to_tuple())]
+                         for v in (unreal.GameplayStatics.get_all_actors_of_class(monde, classe) if classe else []) if v.get_actor_location().z > 500]
     res["caches"] = etat["cache"] if CACHER else etat.get("acteurs")
     if monde:   # 13/11 : preuve à l'écran du lanceur du créateur (même commande que Tools/Essayer_ville_neuve.bat)
         unreal.SystemLibrary.execute_console_command(monde, "HighResShot 1")
@@ -195,6 +198,8 @@ def mesurer(jeu, avant, journal, temp, positions):
         bon = joueur is not None and joueur > Z_MIN_M and len(voitures) == VOITURES_ATTENDUES and not tombes
         lignes.append(f"après {ATTENTE_POSITIONS_S:.0f} s de jeu : joueur à z = {joueur if joueur is None else round(joueur, 2)} m, "
                       f"{len(voitures)} voiture(s) à z = {[round(z, 2) for z in voitures]} m : " + ("EN PLACE" if bon else "PROBLÈME"))
+        if pos.get("hautes"):
+            lignes.append(f"voitures à plus de 5 m de haut (nom, x, y, z en m) : {pos['hautes']}")
         if pos.get("caches") is not None:
             lignes.append(f"mesure SANS les ajouts de S9 : {pos['caches']} composantes cachées (décalques, maillages des packs)")
     else:

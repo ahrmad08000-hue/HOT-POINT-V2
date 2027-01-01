@@ -2,12 +2,16 @@
 
 #include "HotPoint.h"
 #include "CollisionQueryParams.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/TargetPoint.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Train/HotPointTrain.h"
 
 namespace HotPointPointsApparitionDetail
 {
@@ -177,6 +181,18 @@ TMap<FString, int32> UHotPointPointsApparition::Poser(const FString& CheminCsv)
 	bPoses = true;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(HotPointApparition), false);
 	const FCollisionShape Joueur = FCollisionShape::MakeCapsule(34.f, 88.f);
+	// DA8 (31/12) : le sol se cherche depuis 40 m ; le viaduc du train, au-dessus de la rue, ne doit pas la cacher. La place
+	// debout, elle, se vérifie avec le train (un pilier gêne).
+	FCollisionQueryParams ParamsSol = Params;
+	for (TActorIterator<AActor> It(Monde); It; ++It)
+	{
+		const AStaticMeshActor* Decor = Cast<AStaticMeshActor>(*It);
+		const UStaticMesh* Maillage = Decor ? Decor->GetStaticMeshComponent()->GetStaticMesh() : nullptr;
+		if (It->IsA<AHotPointTrain>() || (Maillage && Maillage->GetPathName().StartsWith(TEXT("/Game/VilleNeuve/Train/"))))
+		{
+			ParamsSol.AddIgnoredActor(*It);
+		}
+	}
 	for (int32 I = 1; I < Lignes.Num(); ++I)
 	{
 		TArray<FString> C;
@@ -195,7 +211,7 @@ TMap<FString, int32> UHotPointPointsApparition::Poser(const FString& CheminCsv)
 		// hauteur prévue, sous le plafond ; les autres depuis 40 m (dehors, au-dessus des arbres et des objets)
 		const bool bDedans = C.Num() >= 7 && C[6].EndsWith(TEXT("_SALLE"));
 		FHitResult Sol;
-		const bool bSol = Monde->LineTraceSingleByChannel(Sol, Prevu + FVector(0, 0, bDedans ? 200 : 4000), Prevu - FVector(0, 0, 2000), ECC_Visibility, Params);
+		const bool bSol = Monde->LineTraceSingleByChannel(Sol, Prevu + FVector(0, 0, bDedans ? 200 : 4000), Prevu - FVector(0, 0, 2000), ECC_Visibility, ParamsSol);
 		FString Raison;
 		if (!bSol)
 		{
@@ -206,7 +222,7 @@ TMap<FString, int32> UHotPointPointsApparition::Poser(const FString& CheminCsv)
 			// la ville a du relief : le sol du point se compare à celui de la chaussée d'à côté (trottoir : quelques cm plus haut)
 			const FVector Route(FCString::Atof(*C[7]) * 100.0, FCString::Atof(*C[8]) * 100.0, Prevu.Z);
 			FHitResult SolRoute;
-			if (!Monde->LineTraceSingleByChannel(SolRoute, Route + FVector(0, 0, 4000), Route - FVector(0, 0, 2000), ECC_Visibility, Params))
+			if (!Monde->LineTraceSingleByChannel(SolRoute, Route + FVector(0, 0, 4000), Route - FVector(0, 0, 2000), ECC_Visibility, ParamsSol))
 			{
 				Raison = TEXT("aucune chaussee sous le point de la route");
 			}

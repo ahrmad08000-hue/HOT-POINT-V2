@@ -2,7 +2,7 @@
 
 **Demande du créateur (31/12) :** « place la gare à sa place, dans les bâtiments qui ne servent à rien enlève-les et crée une gare spécialement conçue pour ça ; les rails font le tour de la map, pourquoi pas il passe sous un tunnel où les joueurs ne peuvent pas aller ? créer un plan solide avant ; les rails peuvent même être construits en l'air ; trouve la meilleure façon en comparant avec les jeux célèbres. »
 
-**État : plan écrit, rien construit ; le plan conseillé est devenu E (la boucle C + un pont qui traverse la ville, voir ci-dessous).** Skill appliqué : `ue-networking` (le serveur décide ; on réplique un état, pas des messages ; essai serveur dédié avec faux retard `net.PktLag 120`).
+**État : plan E approuvé (« oui, le plan E », 31/12) et construit pour les étapes 1 et 2 (voir « Construction » en bas). On ne monte pas encore à bord.** Skill appliqué : `ue-networking` (le serveur décide ; on réplique un état, pas des messages ; essai serveur dédié avec faux retard `net.PktLag 120`).
 
 ## Ce que font les jeux
 
@@ -90,3 +90,39 @@ Croquis : `Saved/Claude/DA8/trace_E.jpg` et `trace_F.jpg`.
 
 - Vérifié par calcul sur les tables de la carte : longueurs, immeubles et lieux dans un couloir de 12 m, rues croisées, relief. La gare actuelle ne mord sur aucune rue (façade au nord, 9 m jusqu'à la chaussée).
 - Pas encore : virages les plus serrés (44 m, viser 60 m à la construction), raccord au relief des bouches du tunnel, vue depuis le sol.
+
+## Construction (31/12, étapes 1 et 2)
+
+**Méthode.** Un seul calcul du tracé (`Tools/ville_neuve/voie_train.py` → `Data/VilleNeuve/Train_*.csv`) ; tout le reste le lit : modèles Blender (`blender/train_voie.py`, `blender/train.py`), pose dans la ville (`poser_train.py`, relançable, `TRAIN_ESSAI=1` pour compter sans rien changer), code (`Source/HotPoint/Train/`), photos (`photos_train.py`).
+
+**Ordre pour refaire** : `voie_train.py` → `train_voie.py --fbx` → `train.py --fbx` (même dossier `Saved/Claude/TM3/blender/train`) → `poser_train.py` (verrous LFS d'abord) → `navigation.py` → essais `HotPoint.DA8`.
+
+**Skills appliqués** : `ue-networking` (on ne réplique aucune position : chaque machine calcule la place du train depuis l'heure du serveur, `HotPointTrain.cpp`) ; `ue-assets` (Nanite pour le décor opaque, pas pour le verre ni les voitures ; collision par une coque à part, non Nanite, `poser_train.py`).
+
+**Décisions prises en construisant** :
+- Le côté ouest de la boucle est rentré de 18 m : la halte ouest tombait 6 m derrière le mur invisible de la zone, personne n'aurait pu l'atteindre. Toute la boucle est dans la zone, sauf le tunnel.
+- L'escalier du quai du pont à la halte ouest descend plus près de la correspondance : une rue passait à son pied.
+- Une rue en biais sous le pont est enjambée d'un trait (appuis à moins de 27 m de part et d'autre).
+- 60 km/h sur la boucle, 55 sur le pont, arrêt de 25 s.
+- Les quais sont droits : un côté de la courbe qui porte un quai reste une droite (`voie_train.py`, contrôle « QUAI TORDU »). Au bout du quai du pont à la halte ouest, le bord est 15 cm en retrait (la voiture y coupe la courbe).
+- Au port, la voie passe à côté des pieds de la grue (2,4 m de l'axe au plus près).
+- Le noir du tunnel est à 10 m de la bouche : au-delà, à l'ouest, la colline monte dans la galerie, et on ne la voit pas.
+
+**Pièges rencontrés** :
+- Réimporté par-dessus lui-même, le modèle de la Gare centrale perd sa forme (l'éditeur tourne en rond ou la gare disparaît) : `poser_train.py` efface chaque maillage avant de le refaire.
+- Les murs cuits des immeubles débordent des rectangles des tableaux : la démolition prend chaque morceau à 3,5 m au plus d'un immeuble ôté et plus près de lui que d'un voisin gardé.
+
+**Essais automatiques** (`HotPoint.DA8`) : `Horaire` (arrêts exacts, pas de saut, les deux trains jamais à moins de 200 m), `Reseau` (hôte et invité, 60 ms par sens et 1 % de pertes : même place), `Gabarit` (une voiture parcourt les deux lignes : rien ne dépasse).
+
+**Vérifié (31/12 au soir)** : `HotPoint.DA8` 3 sur 3 (écart hôte / invité : 0,23 m en moyenne, 0,80 m au pire) ; 85 essais de la ville verts ; la police IA va à pied d'un point d'apparition aux quatre quais (95 à 161 m) ; neuf vues regardées (`Saved/Claude/DA8/planche_train.jpg`, `photos_train.py`).
+
+**Points d'apparition (trouvé et corrigé le 31/12 au soir)** : le jeu cherche le sol d'un point depuis 40 m de haut ; le viaduc cachait la rue, et 17 points de réapparition des voleurs le long du pont étaient refusés depuis la première pose. `HotPointPointsApparition.cpp` ignore maintenant le train pour le sol (pas pour la place debout : un pilier gêne). `HotPoint.DA8.Reseau` le vérifie. **Tout outil qui cherche le sol depuis le ciel doit ignorer `/Game/VilleNeuve/Train/`.**
+
+**Images par seconde** (même vue sur la gare, 3440 × 1440) : 74 avec le train, 74 sans (pire 1 % : 53 et 51). Pas de coût mesurable.
+
+**Pas vérifié** : en vraie partie, sur deux PC ; dans la version empaquetée ; jamais jugé par le créateur.
+
+**Enregistré le 01/01 à 17 h** : resté non enregistré depuis le 31/12 ; `HotPoint.DA8` rejoués avant l'enregistrement, 3 sur 3 (`Saved/Claude/DA8/avant_commit`). Les 85 essais de la ville et les photos n'ont pas été refaits.
+
+**Reste à faire** : monter aux gares, police comprise (étape 3) ; wagon d'argent (étape 4) ; sons (klaxon, roulement) ; un heurt qui met à terre au bord est (aujourd'hui des murs invisibles empêchent d'aller sur la voie).
+
