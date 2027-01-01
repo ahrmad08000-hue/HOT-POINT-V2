@@ -248,6 +248,7 @@ bool UHotPointTirModele::ServeurRecevoir(const FHotPointTirAnnonce& Tir)
 
 	// ce que voit le serveur
 	const FName ArmeServeur = T->DonnerArmeEnMain();
+	const bool bEnCourse = const_cast<IHotPointTireur*>(T)->CourtMaintenant(); // d'abord : il rafraîchit l'état lu ensuite
 	const FHotPointEtatTireur EtatServeur = T->DonnerEtatTireur();
 	const FVector ViseeServeur = TirModeleExacte(T->DonnerVisee());
 	FHotPointLigneModeleArme L;
@@ -279,6 +280,12 @@ bool UHotPointTirModele::ServeurRecevoir(const FHotPointTirAnnonce& Tir)
 	if (Tir.Arme != Arme || !HotPointModeleArme::Ligne(Arme, L))
 	{
 		return RefuserApresNumero(Tir, EHotPointRefusTir::ArmeInconnue, ArmeServeur, EtatServeur, Heure, ViseeServeur);
+	}
+	// 3 bis. en pleine course on ne tire pas (GDD maître §9). La posture arrive par un appel fiable avant le tir, et le joueur attend
+	//    que son arme remonte : un tir honnête n'arrive jamais pendant la course
+	if (bEnCourse)
+	{
+		return RefuserApresNumero(Tir, EHotPointRefusTir::Sprint, ArmeServeur, EtatServeur, Heure, ViseeServeur);
 	}
 	// 4. la visée : à tolerance_visee_deg (30°) au plus de celle que le serveur connaît ; prise telle quelle (trois flottants
 	//    exacts : le joueur a tiré avec ces mêmes bits)

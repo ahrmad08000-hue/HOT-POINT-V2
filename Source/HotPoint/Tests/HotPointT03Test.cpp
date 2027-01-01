@@ -116,9 +116,9 @@ bool FHotPointT03TablesTest::RunTest(const FString& Parameters)
 		if (TestTrue(TEXT("Les 4 armes existent"), bToutes))
 		{
 			TestTrue(TEXT("Couteau : 25 dégâts, 1 coup/s, portée 1,5 m, silencieux, sans chargeur"), Egal(Couteau.degats, 25.f) && Egal(Couteau.cadence_par_s, 1.f) && Egal(Couteau.portee_m, 1.5f) && Couteau.silencieux && Couteau.chargeur == 0);
-			TestTrue(TEXT("Pistolet : 12 dégâts, 3,33 tirs/s, chargeur 12, portée 40 m, rechargement 1,5 s"), Egal(Pistolet.degats, 12.f) && Egal(Pistolet.cadence_par_s, 3.33f) && Pistolet.chargeur == 12 && Egal(Pistolet.portee_m, 40.f) && Egal(Pistolet.rechargement_s, 1.5f));
-			TestTrue(TEXT("Mitraillette : 7 dégâts, 10 tirs/s, chargeur 30, portée 25 m, dégâts en baisse après 15 m"), Egal(Mitraillette.degats, 7.f) && Egal(Mitraillette.cadence_par_s, 10.f) && Mitraillette.chargeur == 30 && Egal(Mitraillette.portee_m, 25.f) && Egal(Mitraillette.degats_baisse_apres_m, 15.f) && Mitraillette.degats_baisse_pct > 0.f);
-			TestTrue(TEXT("Mitrailleuse : 9 dégâts, 12 tirs/s, bande de 100, portée 50 m, porteur −30 % de vitesse"), Egal(Mitrailleuse.degats, 9.f) && Egal(Mitrailleuse.cadence_par_s, 12.f) && Mitrailleuse.chargeur == 100 && Egal(Mitrailleuse.portee_m, 50.f) && Egal(Mitrailleuse.vitesse_porteur_pct, 70.f));
+			TestTrue(TEXT("Pistolet : 34 dégâts (12 tenu par une IA), 3,33 tirs/s, chargeur 12, portée 40 m, rechargement 1,5 s"), Egal(Pistolet.degats, 34.f) && Egal(Pistolet.degats_ia, 12.f) && Egal(Pistolet.cadence_par_s, 3.33f) && Pistolet.chargeur == 12 && Egal(Pistolet.portee_m, 40.f) && Egal(Pistolet.rechargement_s, 1.5f));
+			TestTrue(TEXT("Mitraillette : 20 dégâts (7 pour une IA), 10 tirs/s, chargeur 30, portée 25 m, dégâts en baisse après 15 m"), Egal(Mitraillette.degats, 20.f) && Egal(Mitraillette.degats_ia, 7.f) && Egal(Mitraillette.cadence_par_s, 10.f) && Mitraillette.chargeur == 30 && Egal(Mitraillette.portee_m, 25.f) && Egal(Mitraillette.degats_baisse_apres_m, 15.f) && Mitraillette.degats_baisse_pct > 0.f);
+			TestTrue(TEXT("Mitrailleuse : 22 dégâts (9 pour une IA), 12 tirs/s, bande de 100, portée 50 m, porteur −30 % de vitesse"), Egal(Mitrailleuse.degats, 22.f) && Egal(Mitrailleuse.degats_ia, 9.f) && Egal(Mitrailleuse.cadence_par_s, 12.f) && Mitrailleuse.chargeur == 100 && Egal(Mitrailleuse.portee_m, 50.f) && Egal(Mitrailleuse.vitesse_porteur_pct, 70.f));
 			TestTrue(TEXT("Seule la mitrailleuse ralentit son porteur"), Egal(Couteau.vitesse_porteur_pct, 100.f) && Egal(Pistolet.vitesse_porteur_pct, 100.f) && Egal(Mitraillette.vitesse_porteur_pct, 100.f));
 			TestTrue(TEXT("Seul le couteau est silencieux"), !Pistolet.silencieux && !Mitraillette.silencieux && !Mitrailleuse.silencieux);
 			TestTrue(TEXT("Balles contre les véhicules : pistolet 0,5 %, mitraillette 0,3 %, mitrailleuse 0,5 %"), Egal(Pistolet.degats_vehicule_pct, 0.5f) && Egal(Mitraillette.degats_vehicule_pct, 0.3f) && Egal(Mitrailleuse.degats_vehicule_pct, 0.5f));
@@ -261,16 +261,18 @@ bool FHotPointT03CoherenceTest::RunTest(const FString& Parameters)
 {
 	using namespace HotPointTablesJeu;
 
-	// ---- temps pour mettre à terre (GAME_DESIGN §6 : environ 3 s, 1,5 s, 1 s ; 100 de santé) ----
+	// ---- temps pour mettre à terre, 100 de santé. Joueur : GDD maître §9, compté du 1er au dernier tir. IA : GAME_DESIGN §6 ----
 	{
-		const struct { FName Arme; float Attendu; } Cas[] = { { NomPistolet(), 3.f }, { NomMitraillette(), 1.5f }, { NomMitrailleuse(), 1.f } };
+		const struct { FName Arme; float Joueur; float Ia; } Cas[] = { { NomPistolet(), 0.6f, 3.f }, { NomMitraillette(), 0.4f, 1.5f }, { NomMitrailleuse(), 0.33f, 1.f } };
 		for (const auto& C : Cas)
 		{
 			FHotPointLigneArme Arme;
 			if (TrouverArme(C.Arme, Arme))
 			{
-				const float Temps = Arme.TempsMiseATerreS(100.f);
-				TestTrue(FString::Printf(TEXT("%s : mise à terre en %.2f s (document : environ %.1f s, ± 15 %%)"), *C.Arme.ToString(), Temps, C.Attendu), FMath::Abs(Temps - C.Attendu) <= C.Attendu * 0.15f);
+				const float Temps = (FMath::CeilToFloat(100.f / Arme.degats) - 1.f) / Arme.cadence_par_s;
+				const float TempsIa = FMath::CeilToFloat(100.f / Arme.degats_ia) / Arme.cadence_par_s;
+				TestTrue(FString::Printf(TEXT("%s : un joueur abat en %.2f s (GDD maître : %.2f s, ± 15 %%)"), *C.Arme.ToString(), Temps, C.Joueur), FMath::Abs(Temps - C.Joueur) <= C.Joueur * 0.15f);
+				TestTrue(FString::Printf(TEXT("%s : une IA abat en %.2f s (GAME_DESIGN : environ %.1f s, ± 15 %%)"), *C.Arme.ToString(), TempsIa, C.Ia), FMath::Abs(TempsIa - C.Ia) <= C.Ia * 0.15f);
 			}
 			else
 			{

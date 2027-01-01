@@ -1064,7 +1064,7 @@ void AHotPointBanque::ControlerZones(float DeltaS)
 void AHotPointBanque::ControlerVigiles(double Maintenant)
 {
 	FHotPointLigneArme Pistolet;
-	const float Degats = HotPointTablesJeu::TrouverArme(TEXT("PISTOLET"), Pistolet) ? Pistolet.degats : 12.f;
+	const float Degats = HotPointTablesJeu::TrouverArme(TEXT("PISTOLET"), Pistolet) ? Pistolet.DegatsDe(true) : 12.f;
 	for (int32 Rang = 0; Rang < Vigiles.Num(); ++Rang)
 	{
 		AHotPointEmploye* Vigile = Vigiles[Rang];

@@ -46,6 +46,54 @@ bool FHotPointRegistreMunitions::LireArme(FName Arme, int32& Capacite, float& Du
 	return true;
 }
 
+float FHotPointRegistreMunitions::ReglageGeste(const TCHAR* Nom, float Defaut)
+{
+	static TMap<FString, float> Valeurs;
+	static bool bLu = false;
+	if (!bLu)
+	{
+		bLu = true;
+		TArray<TMap<FString, FString>> Lignes;
+		if (!HotPointUI::LireCsv(TEXT("Data/Mecaniques/GesteNet.csv"), Lignes))
+		{
+			UE_LOG(LogHotPoint, Warning, TEXT("Data/Mecaniques/GesteNet.csv introuvable : réglages par défaut"));
+		}
+		for (const TMap<FString, FString>& L : Lignes)
+		{
+			Valeurs.Add(HotPointUI::Chaine(L, TEXT("Name")).TrimStartAndEnd(), HotPointUI::Nombre(L, TEXT("valeur")));
+		}
+	}
+	const float* V = Valeurs.Find(Nom);
+	return V ? *V : Defaut;
+}
+
+int32 FHotPointRegistreMunitions::JugerGeste(double HeureS, double ClicS)
+{
+	const double Ecart = FMath::Abs(HeureS - ClicS - ReglageGeste(TEXT("apres_clic_s"), 0.25f));
+	if (Ecart <= ReglageGeste(TEXT("parfait_s"), 0.1f) * 0.5f) { return 2; }
+	return Ecart <= ReglageGeste(TEXT("bien_s"), 0.3f) * 0.5f ? 1 : 0;
+}
+
+int32 FHotPointRegistreMunitions::GesteRecharge(double HeureS, double MaintenantS)
+{
+	const double Retour = ReglageGeste(TEXT("retour_s"), 0.15f);
+	// l'heure annoncée : ni dans le futur, ni vieille de plus que le retour permis (et 0,1 s de marge d'horloge)
+	if (ArmeEnRecharge.IsNone() || bGesteFait || !FMath::IsFinite(HeureS) || HeureS > MaintenantS + 0.1 || HeureS < MaintenantS - Retour - 0.1
+		|| HeureS < ClicRechargeS - ReglageGeste(TEXT("appui_avant_s"), 0.3f))
+	{
+		return -1;
+	}
+	bGesteFait = true; // un seul essai par recharge : marteler la touche ne sert à rien
+	const double Heure = FMath::Max(HeureS, MaintenantS - Retour);
+	const int32 Note = JugerGeste(Heure, ClicRechargeS);
+	if (Note > 0)
+	{
+		const float Facteur = Note == 2 ? ReglageGeste(TEXT("parfait_facteur"), 0.333f) : ReglageGeste(TEXT("bien_facteur"), 0.7f);
+		FinRechargeS = FMath::Max(MaintenantS, Heure + (FinRechargeS - Heure) * Facteur);
+	}
+	return Note;
+}
+
 float FHotPointRegistreMunitions::Tolerance()
 {
 	static float Valeur = -1.f;
@@ -122,6 +170,9 @@ EHotPointRefusMunitions FHotPointRegistreMunitions::DemanderRecharge(FName Arme,
 	DebutRechargeS = MaintenantS;
 	const float* Monte = FacteurRechargeArme.Find(Arme);
 	FinRechargeS = MaintenantS + Duree * FacteurRecharge * (Monte ? *Monte : 1.f) * (1.0 - Tolerance());
+	ClicRechargeS = MaintenantS + (FinRechargeS - MaintenantS) * ReglageGeste(TEXT("clic_part"), 0.4f)
+		+ FMath::FRandRange(-1.f, 1.f) * ReglageGeste(TEXT("clic_variation_s"), 0.08f);
+	bGesteFait = false;
 	return EHotPointRefusMunitions::Aucun;
 }
 
@@ -264,8 +315,9 @@ void UHotPointMunitionsJoueur::Publier()
 	}
 	Nouveau.ArmeEnRecharge = Registre.ArmeEnRecharge;
 	Nouveau.FinRechargeS = static_cast<float>(Registre.FinRechargeS);
+	Nouveau.ClicRechargeS = static_cast<float>(Registre.ClicRechargeS);
 	if (Nouveau.Chargeurs == Etat.Chargeurs && Nouveau.Reserve == Etat.Reserve && Nouveau.ArmeEnRecharge == Etat.ArmeEnRecharge
-		&& FMath::IsNearlyEqual(Nouveau.FinRechargeS, Etat.FinRechargeS))
+		&& FMath::IsNearlyEqual(Nouveau.FinRechargeS, Etat.FinRechargeS) && FMath::IsNearlyEqual(Nouveau.ClicRechargeS, Etat.ClicRechargeS))
 	{
 		return;
 	}
@@ -401,6 +453,15 @@ FHotPointMunitionsPortees UHotPointMunitionsJoueur::ServeurPerdre()
 	Publier();
 	OnPerdues.Broadcast(P);
 	return P;
+}
+
+void UHotPointMunitionsJoueur::ServerGesteRecharge_Implementation(float HeureS)
+{
+	if (EstServeur())
+	{
+		Registre.GesteRecharge(HeureS, Maintenant());
+		Publier();
+	}
 }
 
 void UHotPointMunitionsJoueur::ServerRecharger_Implementation(FName Arme)

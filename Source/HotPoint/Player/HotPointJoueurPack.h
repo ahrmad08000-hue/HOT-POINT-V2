@@ -104,6 +104,8 @@ public:
 	/** Vrai depuis que la réserve est tombée à zéro, jusqu'à ce qu'elle repasse le seuil de reprise : on ne peut que marcher */
 	bool EstEpuise() const { return bEpuise; }
 	bool PeutCourir() const { return !bEpuise && Endurance > 0.f; }
+	/** Serveur : le prix d'un franchissement (Data/Arrestation.csv, endurance_grimper) */
+	void ServeurPayerFranchissement();
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

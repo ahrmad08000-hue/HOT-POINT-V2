@@ -43,6 +43,13 @@
 
 namespace
 {
+	/** Les dégâts relevés du GDD maître §9 sont ceux des joueurs ; une arme tenue par une IA garde les anciens (T132) */
+	bool ArmeTenueParUneIA(const AActor* Tireur)
+	{
+		const APawn* Pion = Cast<APawn>(Tireur);
+		return Pion && Cast<AAIController>(Pion->GetController()) != nullptr;
+	}
+
 	/** Le nom de la matière touchée → la famille d'impact (matière physique, sinon nom du maillage ou de l'acteur) */
 	EHotPointSurfaceBalle SurfaceDe(const FHitResult& Touche)
 	{
@@ -1069,7 +1076,7 @@ bool UHotPointArmes::ServeurFrapper()
 		return false; // un mur, une voiture, ou quelqu'un déjà à terre
 	}
 
-	SanteVictime->RecevoirDegats(L.degats, Proprietaire);
+	SanteVictime->RecevoirDegats(L.DegatsDe(ArmeTenueParUneIA(Proprietaire)), Proprietaire);
 	++NbTouches;
 	MulticastCoup(true);
 	if (Cast<APawn>(Proprietaire) && Cast<APawn>(Proprietaire)->IsPlayerControlled())
@@ -1550,7 +1557,7 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 		if (Impact.Victime)
 		{
 			// la chute des dégâts avec la distance au tireur (Armes.csv, T03)
-			float DegatsPlomb = L.degats;
+			float DegatsPlomb = L.DegatsDe(ArmeTenueParUneIA(Proprietaire));
 			const double DistanceM = FVector::Dist(Tete, Impact.Point) / 100.0;
 			if (L.degats_baisse_apres_m > 0.f && DistanceM > L.degats_baisse_apres_m && L.portee_m > L.degats_baisse_apres_m)
 			{
@@ -1571,7 +1578,7 @@ bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& Dir
 			UHotPointCirculationSousSysteme* Circulation = Roule && !BalleDePoliceSansEffet(Proprietaire, Roule) ? UHotPointCirculationSousSysteme::Get(this) : nullptr;
 			if (Circulation)
 			{
-				Circulation->ServeurVider(Roule, Proprietaire, L.degats);
+				Circulation->ServeurVider(Roule, Proprietaire, L.DegatsDe(ArmeTenueParUneIA(Proprietaire)));
 			}
 			else if (Acteur && Acteur->GetClass()->ImplementsInterface(UHotPointCibleBalle::StaticClass()) && L.degats_vehicule_pct > 0.f)
 			{

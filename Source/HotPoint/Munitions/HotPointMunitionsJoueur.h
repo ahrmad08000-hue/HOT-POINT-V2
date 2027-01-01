@@ -50,6 +50,9 @@ struct FHotPointRegistreMunitions
 	FName ArmeEnRecharge;
 	double DebutRechargeS = 0.0;
 	double FinRechargeS = 0.0;
+	/** T114 « le geste net » : l'heure du « clic » du chargeur (le signal), et si l'unique essai de cette recharge est pris */
+	double ClicRechargeS = 0.0;
+	bool bGesteFait = false;
 	/** T13 : la durée d'une recharge multipliée par cela, et les balles légères qu'il porte en plus */
 	float FacteurRecharge = 1.f;
 	int32 LegeresEnPlus = 0;
@@ -83,6 +86,12 @@ struct FHotPointRegistreMunitions
 	int32 GetReserve(FName Calibre) const { const int32* N = Reserve.Find(Calibre); return N ? *N : 0; }
 	bool EstEnRecharge() const { return !ArmeEnRecharge.IsNone(); }
 
+	/** T114 : la note d'un appui à HeureS pour un clic à ClicS : 0 raté, 1 bien, 2 parfait (Data/Mecaniques/GesteNet.csv) */
+	static int32 JugerGeste(double HeureS, double ClicS);
+	static float ReglageGeste(const TCHAR* Nom, float Defaut);
+	/** Le second appui sur R : la recharge raccourcie selon la note ; -1 : rien à juger (pas de recharge, essai déjà pris, appui bien
+	 *  avant le clic, heure impossible) et l'essai reste libre sauf s'il est déjà pris */
+	int32 GesteRecharge(double HeureS, double MaintenantS);
 	/** Les données d'une arme (Armes.csv) ; faux si elle n'a pas de chargeur */
 	static bool LireArme(FName Arme, int32& Capacite, float& DureeS, FName& Calibre);
 	/** La marge de la recharge (Data/Munitions/Registre.csv, tolerance_recharge_pct) [0..0,9] */
@@ -118,6 +127,9 @@ struct FHotPointEtatMunitions
 	/** Fin de la recharge en cours, heure du serveur [s] */
 	UPROPERTY()
 	float FinRechargeS = 0.f;
+	/** Le « clic » du chargeur de cette recharge, heure du serveur [s] (T114) */
+	UPROPERTY()
+	float ClicRechargeS = 0.f;
 	/** Augmente à chaque changement (le joueur sait si son affichage est à jour) */
 	UPROPERTY()
 	uint16 Version = 0;
@@ -158,6 +170,10 @@ public:
 	/** Chez le joueur : l'intention « je recharge » (touche R ; appel fiable, dans l'ordre des tirs) */
 	UFUNCTION(Server, Reliable)
 	void ServerRecharger(FName Arme);
+
+	/** T114 : le second appui sur R, à l'heure du serveur vue par le joueur ; le serveur juge */
+	UFUNCTION(Server, Reliable)
+	void ServerGesteRecharge(float HeureS);
 
 	/** L'état reçu (chez le joueur) ou publié (chez le serveur) */
 	const FHotPointEtatMunitions& GetEtat() const { return Etat; }

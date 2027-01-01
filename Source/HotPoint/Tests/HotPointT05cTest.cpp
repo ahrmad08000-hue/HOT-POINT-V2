@@ -966,16 +966,16 @@ static void HotPointT05cConstruireTir(FHotPointT05cEssai&, TArray<FHotPointT05cE
 	Etapes.Add(HotPointT05cPrets());
 	Etapes.Add(HotPointT05cArme(TEXT("PISTOLET_LOURD"), 10.f, 2, true, [](FHotPointT05cEssai& E, float Perte, int32)
 	{
-		E.Verifier(FMath::IsNearlyEqual(Perte, 60.f, 0.5f), FString::Printf(TEXT("pistolet lourd en visée à 10 m : 2 × 30 = 60 (%.1f)"), Perte));
+		E.Verifier(E.Cible->EstATerre(), FString::Printf(TEXT("pistolet lourd en visée à 10 m : 2 × 55, la cible tombe (%.1f)"), Perte));
 	}));
 	Etapes.Add(HotPointT05cArme(TEXT("FUSIL_POMPE"), 3.f, 1, false, [](FHotPointT05cEssai& E, float Perte, int32)
 	{
-		E.Verifier(Perte >= 6 * 7.f - 0.5f && Perte <= 8 * 7.f + 0.5f, FString::Printf(TEXT("fusil à pompe à 3 m : 6 à 8 plombs sur 8 touchent (%.0f dégâts)"), Perte));
+		E.Verifier(Perte >= 6 * 14.f - 0.5f, FString::Printf(TEXT("fusil à pompe à 3 m : 6 à 8 plombs sur 8 touchent (%.0f dégâts)"), Perte));
 		E.Verifier(E.Actes(TEXT("TIR_PISTOLET"), E.Hote.Get()) == 1, TEXT("un seul crime pour les 8 plombs"));
 	}));
 	Etapes.Add(HotPointT05cArme(TEXT("FUSIL_POMPE"), 15.f, 1, false, [](FHotPointT05cEssai& E, float Perte, int32)
 	{
-		E.Verifier(Perte < 6 * 7.f, FString::Printf(TEXT("fusil à pompe à 15 m : moins de plombs et des dégâts en baisse (%.0f)"), Perte));
+		E.Verifier(Perte < 6 * 14.f, FString::Printf(TEXT("fusil à pompe à 15 m : moins de plombs et des dégâts en baisse (%.0f)"), Perte));
 	}));
 	Etapes.Add(HotPointT05cArme(TEXT("MITRAILLETTE"), 10.f, 10, true, [](FHotPointT05cEssai& E, float Perte, int32)
 	{
@@ -985,7 +985,7 @@ static void HotPointT05cConstruireTir(FHotPointT05cEssai&, TArray<FHotPointT05cE
 	}));
 	Etapes.Add(HotPointT05cArme(TEXT("MITRAILLETTE"), 22.f, 4, true, [](FHotPointT05cEssai& E, float Perte, int32)
 	{
-		E.Verifier(Perte < 4 * 7.f && Perte > 0.f, FString::Printf(TEXT("mitraillette à 22 m : les dégâts baissent au-delà de 15 m (%.1f pour 4 tirs)"), Perte));
+		E.Verifier(Perte < 4 * 20.f && Perte > 0.f, FString::Printf(TEXT("mitraillette à 22 m : les dégâts baissent au-delà de 15 m (%.1f pour 4 tirs)"), Perte));
 	}));
 	Etapes.Add(HotPointT05cArme(TEXT("FUSIL_ASSAUT"), 25.f, 6, true, [](FHotPointT05cEssai& E, float Perte, int32)
 	{
@@ -1072,7 +1072,7 @@ static void HotPointT05cConstruireTir(FHotPointT05cEssai&, TArray<FHotPointT05cE
 			HotPointT05c::Ecrire(FString::Printf(TEXT("3e personne, ligne dégagée : cible à terre %d, intouchable %d, santé %.0f/%.0f, plombs touchés %d, perte %.1f, caméra à %.0f cm de la tête"),
 				E.Cible->EstATerre() ? 1 : 0, SanteCible && SanteCible->EstIntouchable() ? 1 : 0, SanteCible ? SanteCible->GetSante() : -1.f, SanteCible ? SanteCible->GetSanteMax() : -1.f,
 				AT->GetNbPlombsTouches() - TouchesAvant, Perte, FVector::Dist(Camera, Tete)));
-			E.Verifier(FMath::IsNearlyEqual(Perte, 30.f, 0.5f) && AT->GetNbPlombsArretesTete() == Arretes, FString::Printf(TEXT("3e personne, ligne dégagée : la cible à 10 m perd 30 (%.1f)"), Perte));
+			E.Verifier(FMath::IsNearlyEqual(Perte, 55.f, 0.5f) && AT->GetNbPlombsArretesTete() == Arretes, FString::Printf(TEXT("3e personne, ligne dégagée : la cible à 10 m perd 55 (%.1f)"), Perte));
 			// le mur : un bloc de 20 × 40 × 40 cm, 60 cm devant la tête ; le rayon de la caméra passe 45 cm à sa droite
 			UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 			FActorSpawnParameters Param;

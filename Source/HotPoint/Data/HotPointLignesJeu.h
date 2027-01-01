@@ -14,9 +14,16 @@ struct FHotPointLigneArme : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	/** Dégâts d'un coup ou d'un tir, sur 100 de santé */
+	/** Dégâts d'un coup ou d'un tir, sur 100 de santé, quand c'est un joueur qui tient l'arme (GDD maître §9) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arme")
 	float degats = 0.f;
+
+	/** Les mêmes quand une IA tient l'arme (police, vigile, commerçant) : plus doux, sinon ils abattraient en trois balles (T132) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arme")
+	float degats_ia = 0.f;
+
+	/** Les dégâts d'un coup selon qui tient l'arme ; sans chiffre pour l'IA, les mêmes pour tous */
+	float DegatsDe(bool bTenueParUneIA) const { return (bTenueParUneIA && degats_ia > 0.f) ? degats_ia : degats; }
 
 	/** Coups ou tirs par seconde */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arme")

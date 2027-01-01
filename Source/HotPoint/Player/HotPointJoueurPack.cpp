@@ -709,6 +709,14 @@ void UHotPointEnduranceJoueur::GetLifetimeReplicatedProps(TArray<FLifetimeProper
 	DOREPLIFETIME_CONDITION(UHotPointEnduranceJoueur, bEpuise, COND_OwnerOnly);
 }
 
+void UHotPointEnduranceJoueur::ServeurPayerFranchissement()
+{
+	if (GetOwner()->HasAuthority() && bLigneLue)
+	{
+		HotPointEndurance::Depenser(Etat, Ligne.endurance_grimper, Reserve);
+	}
+}
+
 void UHotPointEnduranceJoueur::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -2835,7 +2843,8 @@ namespace
 		F.Arme = [](const APawn* P) { return LigneArmeDeLaBase(ComposantDeLaBase(P)); };
 		// la visée : l'état de la base, lu de la même façon par le joueur et par le serveur (comme l'état de recharge)
 		F.Visee = [](const APawn* P) { return EtatDeLaBase(ComposantDeLaBase(P), TEXT("CharacterStates.Weapons.Aim")); };
-		// pas de crochet de sprint ni de glissade (16/11) : les délais du modèle ne sont pas branchés, la base tire quand elle veut
+		// T132 : le joueur FPS dit quand il court (GDD maître §9 : on ne tire pas en pleine course). La glissade reste non branchée (16/11)
+		F.Sprint = [](const APawn* P) { const AHotPointJoueurFPS* J = Cast<AHotPointJoueurFPS>(P); return J && J->CourtFPS(); };
 	}
 
 	/**

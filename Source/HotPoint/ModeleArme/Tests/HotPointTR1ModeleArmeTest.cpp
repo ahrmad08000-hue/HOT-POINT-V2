@@ -192,7 +192,7 @@ bool FHotPointTR1ArmeDelaisRecul::RunTest(const FString&)
 	TestEqual(TEXT("en sprint : tir impossible"), M.PeutTirer(Etat(EA::Sprint), 10.0), EHotPointRefusTir::Sprint);
 	FHotPointEtatTireur Apres = Etat(EA::Course);
 	Apres.SprintFiniDepuisS = 0.1f;
-	TestEqual(TEXT("0,1 s après le sprint : trop tôt (0,21 s)"), M.PeutTirer(Apres, 10.0), EHotPointRefusTir::CourseVersTir);
+	TestEqual(TEXT("0,1 s après le sprint : trop tôt (0,15 s)"), M.PeutTirer(Apres, 10.0), EHotPointRefusTir::CourseVersTir);
 	Apres.SprintFiniDepuisS = 0.25f;
 	TestEqual(TEXT("0,25 s après le sprint : permis"), M.PeutTirer(Apres, 10.0), EHotPointRefusTir::Aucun);
 	M.Tirer(Etat(EA::Immobile), 10.0, FVector::ForwardVector, 3);

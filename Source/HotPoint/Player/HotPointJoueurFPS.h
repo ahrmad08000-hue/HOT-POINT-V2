@@ -53,12 +53,23 @@ public:
 #if !UE_BUILD_SHIPPING
 	/** Essais (images) : comme la touche de visée tenue */
 	void ViserEssaiFPS(bool bVise) { bActionViseeFPS = bVise; }
+	void CourirEssaiFPS(bool bCourt) { bActionCourseFPS = bCourt; }
 #endif
 	bool PeutUtiliserFPS() const;
 	AActor* ObjetFPS() const;
 	void DemanderCaseFPS(int32 Indice);
 	void DebutTirFPS();
 	void FinTirFPS();
+	/** La touche R : recharger, puis le geste net */
+	void RechargerFPS();
+	/** Il court pour de vrai : chez lui ce qu'il demande, sur le serveur la posture décidée */
+	bool CourtFPS() const;
+	/** En train de franchir un obstacle (GDD maître §9) */
+	bool FranchitFPS() const { return DebutFranchiFPS >= 0.; }
+	/** La touche Saut : franchir si un obstacle est devant, sauter sinon */
+	void SautFPS();
+	/** Caméra de la mort en cours (GDD maître §9) ; Origine : l'endroit d'où venait le coup, figé à cet instant */
+	bool VueMortFPS(FVector* Origine = nullptr) const;
 	/** Serveur : -1 mains vides, 0 arme principale, 1 pistolet */
 	void EquiperFPS(int32 Indice);
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
@@ -97,12 +108,32 @@ private:
 	void ServeurPostureFPS(bool Course, bool Visee);
 	UFUNCTION(NetMulticast, Unreliable)
 	void EffetCoupFPS();
+	UFUNCTION(Client, Reliable)
+	void ClientVueMortFPS(FVector_NetQuantize Origine);
+	/** Serveur : retient d'où vient chaque coup reçu, et l'envoie au joueur quand il tombe */
+	/** Franchir : un obstacle devant de grimper_hauteur_min à max (Data/Arrestation.csv). Le serveur revérifie avant d'accepter les
+	 *  positions du joueur pendant le mouvement, et le remet à l'arrivée s'il finit ailleurs */
+	bool TrouverFranchissementFPS(FVector& Arrivee, float& DureeS) const;
+	void DemarrerFranchissementFPS(const FVector& Arrivee, float DureeS);
+	void SuivreFranchissementFPS();
+	UFUNCTION(Server, Reliable)
+	void ServeurFranchirFPS();
+	FVector DepartFranchiFPS = FVector::ZeroVector;
+	FVector ArriveeFranchiFPS = FVector::ZeroVector;
+	double DebutFranchiFPS = -1.;
+	float DureeFranchiFPS = 0.f;
+	float VitesseVolAvantFPS = 0.f;
+	void SurToucheFPS(class UHotPointSante* Sante, AActor* Auteur);
+	void SuivreVueMortFPS();
+	TWeakObjectPtr<class UHotPointSante> SanteSuivieFPS;
+	FVector OrigineCoupSubiFPS = FVector::ZeroVector;
+	bool bATerreVuFPS = false;
+	FVector VueMortOrigineFPS = FVector::ZeroVector;
+	double VueMortDebutFPS = -100.;
 
 	void BougerFPS(const FInputActionValue& Valeur);
 	void RegarderFPS(const FInputActionValue& Valeur);
-	void SautFPS();
 	void AccroupirFPS();
-	void RechargerFPS();
 	void TirerFPS();
 	void RetirerEntreesFPS();
 	void AppliquerPostureFPS(bool Course, bool Visee);
@@ -193,6 +224,20 @@ private:
 	float OuvertureCourseFPS = 0.f;
 	bool bCoupParCoupFPS = false;
 	bool bActionCourseFPS = false;
+	/** GDD maître §9, course puis tir : la dernière image où il courait, l'heure avant laquelle la course ne reprend pas, et un
+	 *  appui donné pendant que l'arme remonte (le coup part, touche relâchée ou non) */
+	double FinCourseFPS = -10.;
+	double PasDeCourseFPS = 0.;
+	bool bCoupDuFPS = false;
+	/** T114 : le « clic » du chargeur et le second appui sur R (le serveur juge) */
+	void SuivreClicFPS();
+	void GesteNetFPS(class UHotPointMunitionsJoueur& Munitions);
+	void SonClicFPS(float Hauteur);
+	double HeureServeurFPS() const;
+	float ClicJoueFPS = 0.f;
+	float GesteFaitFPS = 0.f;
+	UPROPERTY(Transient)
+	TObjectPtr<class USoundBase> ClicFPS;
 	void CourirFPS() { bActionCourseFPS = true; }
 	void RelacherCourseFPS() { bActionCourseFPS = false; }
 	float MarcheViseeFPS = 0;

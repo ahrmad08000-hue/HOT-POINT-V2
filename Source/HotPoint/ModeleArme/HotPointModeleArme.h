@@ -240,4 +240,7 @@ public:
 	/** Avait-il cette arme en main il y a au plus FenetreS secondes ? Le serveur voit un changement d'arme avec du retard : le
 	 *  dernier tir honnête de l'arme d'avant reste accepté. Réponse par défaut : non. */
 	virtual bool AvaitArmeRecemment(FName /*Arme*/, double /*FenetreS*/) const { return false; }
+	/** Serveur : est-il en pleine course à cet instant, d'après sa posture du moment (pas celle de l'image d'avant) ? Il ne tire
+	 *  pas (GDD maître §9). Réponse par défaut : non. */
+	virtual bool CourtMaintenant() { return false; }
 };

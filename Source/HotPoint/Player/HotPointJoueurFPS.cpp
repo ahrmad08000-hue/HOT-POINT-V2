@@ -6,6 +6,8 @@
 #include "Partie/HotPointReapparitionPartie.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Police/HotPointProcedure.h"
+#include "Prison/HotPointTableArrestation.h"
+#include "Components/CapsuleComponent.h"
 
 #include "HotPoint.h"
 #include "Animation/AnimInstance.h"
@@ -366,7 +368,124 @@ void AHotPointJoueurFPS::SautFPS()
 	{
 		SautEnAttenteFPS = GetWorld()->GetTimeSeconds() + 0.12;
 	}
-	else { Jump(); }
+	else
+	{
+		FVector Arrivee;
+		float DureeS = 0.f;
+		if (FranchitFPS()) { return; }
+		if (!TrouverFranchissementFPS(Arrivee, DureeS)) { Jump(); return; }
+		// chez lui tout de suite ; le serveur revérifie et suit
+		if (!HasAuthority()) { DemarrerFranchissementFPS(Arrivee, DureeS); }
+		ServeurFranchirFPS();
+	}
+}
+
+bool AHotPointJoueurFPS::TrouverFranchissementFPS(FVector& Arrivee, float& DureeS) const
+{
+	const UCapsuleComponent* Capsule = GetCapsuleComponent();
+	const UWorld* Monde = GetWorld();
+	FHotPointLigneArrestation L;
+	if (!Monde || !GetCharacterMovement()->IsMovingOnGround() || bIsCrouched || !HotPointTableArrestation::Trouver(HotPointTableArrestation::VersionParDefaut(), L))
+	{
+		return false;
+	}
+	const float Rayon = Capsule->GetScaledCapsuleRadius();
+	const float Demi = Capsule->GetScaledCapsuleHalfHeight();
+	const FVector Centre = GetActorLocation();
+	const FVector Pieds = Centre - FVector(0.0, 0.0, Demi);
+	const FVector Devant = GetActorForwardVector().GetSafeNormal2D();
+	FCollisionQueryParams Requete(SCENE_QUERY_STAT(HotPointFranchir), false, this);
+	FCollisionObjectQueryParams Decor;
+	Decor.AddObjectTypesToQuery(ECC_WorldStatic);
+	Decor.AddObjectTypesToQuery(ECC_WorldDynamic);
+	// 1. un mur face à lui ; 2. son dessus, plat, à la bonne hauteur ; 3. la place pour monter puis pour s'y tenir
+	const FVector A = Pieds + FVector(0.0, 0.0, L.grimper_hauteur_min_cm * 0.5);
+	FHitResult Mur;
+	if (!Monde->LineTraceSingleByObjectType(Mur, A, A + Devant * (Rayon + L.grimper_portee_cm), Decor, Requete)
+		|| FVector::DotProduct(Mur.ImpactNormal.GetSafeNormal2D(), -Devant) < 0.5)
+	{
+		return false;
+	}
+	// le dessus, à la distance du mur où il tiendrait ; rien : le mur est mince, on passe de l'autre côté
+	FHitResult Dessus;
+	const auto ChercherDessus = [&](double Recul)
+	{
+		const FVector Bord = Mur.ImpactPoint + Devant * Recul;
+		return Monde->LineTraceSingleByObjectType(Dessus, FVector(Bord.X, Bord.Y, Pieds.Z + L.grimper_hauteur_max_cm + 5.0),
+			FVector(Bord.X, Bord.Y, Pieds.Z + L.grimper_hauteur_min_cm - 5.0), Decor, Requete) && !Dessus.bStartPenetrating && Dessus.ImpactNormal.Z >= 0.7;
+	};
+	bool bMince = false;
+	if (!ChercherDessus(Rayon + 10.0))
+	{
+		bMince = true;
+		if (!ChercherDessus(6.0)) { return false; }
+	}
+	const float Hauteur = static_cast<float>(Dessus.ImpactPoint.Z - Pieds.Z);
+	if (Hauteur < L.grimper_hauteur_min_cm || Hauteur > L.grimper_hauteur_max_cm) { return false; }
+	const FCollisionShape Forme = FCollisionShape::MakeCapsule(Rayon, Demi);
+	const FVector Sur = bMince ? Mur.ImpactPoint + Devant * (2.0 * Rayon + 40.0) : Dessus.ImpactPoint;
+	Arrivee = FVector(Sur.X, Sur.Y, Dessus.ImpactPoint.Z + Demi + 2.0);
+	const FVector Monte(Centre.X, Centre.Y, Arrivee.Z);
+	FHitResult Gene;
+	if (Monde->OverlapBlockingTestByChannel(Arrivee, FQuat::Identity, ECC_Pawn, Forme, Requete)
+		|| Monde->OverlapBlockingTestByChannel(Monte, FQuat::Identity, ECC_Pawn, Forme, Requete)
+		|| Monde->SweepSingleByChannel(Gene, Monte, Arrivee, FQuat::Identity, ECC_Pawn, Forme, Requete))
+	{
+		return false;
+	}
+	// un muret se passe vite, un grand mur plus lentement
+	DureeS = static_cast<float>(FMath::GetMappedRangeValueClamped(FVector2D(L.grimper_hauteur_min_cm, L.grimper_hauteur_max_cm), FVector2D(0.45, L.grimper_duree_s), static_cast<double>(Hauteur)));
+	return true;
+}
+
+void AHotPointJoueurFPS::ServeurFranchirFPS_Implementation()
+{
+	FVector Arrivee;
+	float DureeS = 0.f;
+	if (FranchitFPS() || !PeutUtiliserFPS() || !TrouverFranchissementFPS(Arrivee, DureeS)) { return; }
+	if (UHotPointEnduranceJoueur* E = FindComponentByClass<UHotPointEnduranceJoueur>()) { E->ServeurPayerFranchissement(); }
+	DemarrerFranchissementFPS(Arrivee, DureeS);
+}
+
+void AHotPointJoueurFPS::DemarrerFranchissementFPS(const FVector& Arrivee, float DureeS)
+{
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	DepartFranchiFPS = GetActorLocation();
+	ArriveeFranchiFPS = Arrivee;
+	DureeFranchiFPS = FMath::Max(0.1f, DureeS);
+	DebutFranchiFPS = GetWorld()->GetTimeSeconds();
+	VitesseVolAvantFPS = M->MaxFlySpeed;
+	M->MaxFlySpeed = 0.f;
+	M->StopMovementImmediately();
+	M->SetMovementMode(MOVE_Flying);
+	// le serveur accepte les positions de ce joueur le temps du mouvement, qu'il a lui-même vérifié
+	M->bIgnoreClientMovementErrorChecksAndCorrection = M->bServerAcceptClientAuthoritativePosition = HasAuthority() && !IsLocallyControlled();
+}
+
+void AHotPointJoueurFPS::SuivreFranchissementFPS()
+{
+	if (!FranchitFPS()) { return; }
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	const double Age = GetWorld()->GetTimeSeconds() - DebutFranchiFPS;
+	const bool bMene = IsLocallyControlled();
+	// mis à terre, plaqué, étourdi en plein mouvement : il s'arrête là
+	const bool bCoupe = !PeutUtiliserFPS();
+	if (bMene && !bCoupe)
+	{
+		// d'abord monter, puis passer par-dessus
+		const double T = FMath::Clamp(Age / DureeFranchiFPS, 0.0, 1.0);
+		const FVector Monte(DepartFranchiFPS.X, DepartFranchiFPS.Y, ArriveeFranchiFPS.Z);
+		SetActorLocation(T < 0.55 ? FMath::InterpEaseInOut(DepartFranchiFPS, Monte, static_cast<float>(T / 0.55), 2.f)
+			: FMath::InterpEaseInOut(Monte, ArriveeFranchiFPS, static_cast<float>((T - 0.55) / 0.45), 2.f), false, nullptr, ETeleportType::TeleportPhysics);
+		M->Velocity = FVector::ZeroVector;
+	}
+	// le serveur attend un peu plus (le trajet des messages)
+	if (!bCoupe && Age < DureeFranchiFPS + (bMene ? 0.0 : 0.25)) { return; }
+	if (!bMene && !bCoupe && FVector::Dist(GetActorLocation(), ArriveeFranchiFPS) > 150.0) { SetActorLocation(ArriveeFranchiFPS, false, nullptr, ETeleportType::TeleportPhysics); }
+	DebutFranchiFPS = -1.;
+	M->MaxFlySpeed = VitesseVolAvantFPS;
+	M->bIgnoreClientMovementErrorChecksAndCorrection = M->bServerAcceptClientAuthoritativePosition = false;
+	if (M->MovementMode == MOVE_Flying) { M->SetMovementMode(MOVE_Walking); }
 }
 
 void AHotPointJoueurFPS::AccroupirFPS()
@@ -408,6 +527,14 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 	const FHotPointEffetsMods Mods = HotPointMods::DuPersonnage(this, Ligne);
 	ZoomFPS = FMath::FInterpConstantTo(ZoomFPS, bViseeFPS ? 1.f : 0.f, DeltaTime, 1.f / FMath::Max(0.05f, DureeViseeFPS * Mods.MiseEnJoue));
 	Vue.Rotation = GetViewRotation();
+	// caméra de la mort : la vue se tourne vers l'endroit d'où venait le coup, puis rend la main
+	FVector OrigineMort;
+	if (VueMortFPS(&OrigineMort))
+	{
+		const float Depuis = float(GetWorld()->GetTimeSeconds() - VueMortDebutFPS);
+		const float Part = FMath::SmoothStep(0.f, 0.5f, Depuis) * FMath::SmoothStep(0.f, 0.4f, SensationTir(TEXT("vue_mort_s"), 3.f) - Depuis);
+		Vue.Rotation = FQuat::Slerp(Vue.Rotation.Quaternion(), (OrigineMort - GetPawnViewLocation()).Rotation().Quaternion(), Part).Rotator();
+	}
 	const float Hanche = HotPointReglages::ChampDeVision();
 	float Champ = ChampViseeFPS + Mods.ChampDeg;
 	if (Mods.Zoom > 1.f)
@@ -469,6 +596,45 @@ void AHotPointJoueurFPS::SursautFPS(const FVector& Origine, float Degats)
 	const float Cote = float(FVector::DotProduct(VersTir, GetActorRightVector()));
 	const float S = SensationTir(TEXT("sursaut_deg"), 1.4f) * FMath::Sqrt(FMath::Clamp(Degats / 40.f, 0.f, 1.5f));
 	CoupVue(S, -0.7f * Cote * S);
+}
+
+bool AHotPointJoueurFPS::VueMortFPS(FVector* Origine) const
+{
+	const UWorld* Monde = GetWorld();
+	const UHotPointSante* Sante = FindComponentByClass<UHotPointSante>();
+	const bool bEnCours = Monde && Sante && Sante->EstATerre() && Monde->GetTimeSeconds() - VueMortDebutFPS < SensationTir(TEXT("vue_mort_s"), 3.f);
+	if (bEnCours && Origine) { *Origine = VueMortOrigineFPS; }
+	return bEnCours;
+}
+
+void AHotPointJoueurFPS::ClientVueMortFPS_Implementation(FVector_NetQuantize Origine)
+{
+	VueMortOrigineFPS = Origine;
+	VueMortDebutFPS = GetWorld()->GetTimeSeconds();
+}
+
+void AHotPointJoueurFPS::SurToucheFPS(UHotPointSante*, AActor* Auteur)
+{
+	// l'endroit du coup, figé : la caméra de la mort ne suit pas celui qui a tiré
+	if (!Auteur || Auteur == this) { return; }
+	const APawn* Pion = Cast<APawn>(Auteur);
+	OrigineCoupSubiFPS = Pion ? Pion->GetPawnViewLocation() : Auteur->GetActorLocation();
+}
+
+void AHotPointJoueurFPS::SuivreVueMortFPS()
+{
+	UHotPointSante* Sante = SanteSuivieFPS.Get();
+	if (!Sante)
+	{
+		Sante = FindComponentByClass<UHotPointSante>();
+		if (!Sante) { return; }
+		SanteSuivieFPS = Sante;
+		Sante->OnTouche.AddUObject(this, &AHotPointJoueurFPS::SurToucheFPS);
+	}
+	const bool bATerre = Sante->EstATerre();
+	if (bATerre && !bATerreVuFPS && !OrigineCoupSubiFPS.IsZero()) { ClientVueMortFPS(OrigineCoupSubiFPS); }
+	if (!bATerre && bATerreVuFPS) { OrigineCoupSubiFPS = FVector::ZeroVector; }
+	bATerreVuFPS = bATerre;
 }
 
 float AHotPointJoueurFPS::SensationTir(const TCHAR* Nom, float Defaut)
@@ -549,6 +715,7 @@ AActor* AHotPointJoueurFPS::ObjetFPS() const
 void AHotPointJoueurFPS::DemanderCaseFPS(int32 Indice)
 {
 	if (!PeutUtiliserFPS() || Indice < -1 || Indice > 1 || UHotPointMenusPack::EstOuvert(GetWorld())) { return; }
+	bCoupDuFPS = false;
 	FinTirFPS();
 	ServeurCaseFPS(Indice);
 }
@@ -635,17 +802,72 @@ void AHotPointJoueurFPS::LireBallesFPS(int32& Chargeur, int32& Max, int32& Reser
 void AHotPointJoueurFPS::RechargerFPS()
 {
 	if (UHotPointMenusPack::EstOuvert(GetWorld()) || !PeutUtiliserFPS() || LigneFPS().IsNone()) { return; }
+	bCoupDuFPS = false;
 	FinTirFPS();
 	if (UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(this))
 	{
+		// un second appui pendant la recharge : le geste net
+		if (Mu->GetEtat().ArmeEnRecharge == LigneFPS() && Mu->GetEtat().ClicRechargeS > 0.f) { GesteNetFPS(*Mu); return; }
 		Mu->ServerRecharger(LigneFPS());
 	}
+}
+
+bool AHotPointJoueurFPS::CourtFPS() const
+{
+	const bool bCourse = HasAuthority() ? bCourseFPS : bCourseDemandeeFPS && !bViseeDemandeeFPS;
+	return bCourse && !bIsCrouched && GetVelocity().Size2D() > MarcheFPS * 1.05f;
+}
+
+double AHotPointJoueurFPS::HeureServeurFPS() const
+{
+	const AGameStateBase* Partie = GetWorld()->GetGameState();
+	return Partie ? Partie->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+}
+
+void AHotPointJoueurFPS::SonClicFPS(float Hauteur)
+{
+	if (!ClicFPS) { ClicFPS = LoadObject<USoundBase>(nullptr, TEXT("/Game/HotPoint/Audio/HP_Clic.HP_Clic")); }
+	if (ClicFPS) { UGameplayStatics::PlaySound2D(this, ClicFPS, 1.f, Hauteur); }
+}
+
+void AHotPointJoueurFPS::SuivreClicFPS()
+{
+	const UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(this);
+	if (!Mu) { return; }
+	const FHotPointEtatMunitions& E = Mu->GetEtat();
+	if (E.ArmeEnRecharge == LigneFPS() && E.ClicRechargeS > 0.f && E.ClicRechargeS != ClicJoueFPS && HeureServeurFPS() >= E.ClicRechargeS)
+	{
+		ClicJoueFPS = E.ClicRechargeS;
+		SonClicFPS(1.f);
+	}
+}
+
+void AHotPointJoueurFPS::GesteNetFPS(UHotPointMunitionsJoueur& Munitions)
+{
+	const float Clic = Munitions.GetEtat().ClicRechargeS;
+	const double Heure = HeureServeurFPS();
+	// trop tôt (le double appui du début) : rien, l'essai reste libre ; ensuite un seul essai
+	if (Clic == GesteFaitFPS || Heure < Clic - FHotPointRegistreMunitions::ReglageGeste(TEXT("appui_avant_s"), 0.3f)) { return; }
+	GesteFaitFPS = Clic;
+	Munitions.ServerGesteRecharge(static_cast<float>(Heure));
+	// le retour, tout de suite et chez lui : le même calcul que le serveur ; bien et parfait ont chacun leur son
+	const int32 Note = FHotPointRegistreMunitions::JugerGeste(Heure, Clic);
+	if (Note > 0) { SonClicFPS(Note == 2 ? 1.6f : 1.25f); }
+	if (Note == 2) { CoupVue(SensationTir(TEXT("vue_coup_fusil_deg"), 0.45f), 0.f); }
 }
 
 void AHotPointJoueurFPS::DebutTirFPS()
 {
 	ImageTirFPS = GFrameCounter;
 	bTirTenuFPS = true;
+	bCoupDuFPS = false;
+	// GDD maître §9 : au sortir de la course, l'arme remonte avant de tirer (ModeleArme.csv, course_vers_tir_s, 0,15 s au plus)
+	FHotPointLigneModeleArme M;
+	if (HotPointModeleArme::Ligne(LigneFPS(), M) && GetWorld()->GetTimeSeconds() < FinCourseFPS + M.CourseVersTirS)
+	{
+		ProchainCoupFPS = FMath::Max(ProchainCoupFPS, FinCourseFPS + M.CourseVersTirS);
+		bCoupDuFPS = true;
+	}
 	TirerFPS();
 }
 
@@ -658,8 +880,9 @@ void AHotPointJoueurFPS::FinTirFPS()
 void AHotPointJoueurFPS::TirerFPS()
 {
 	const APlayerController* Joueur = Cast<APlayerController>(GetController());
-	if (!bTirTenuFPS || !Joueur || Joueur->bShowMouseCursor || !IsLocallyControlled() || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld()))
+	if ((!bTirTenuFPS && !bCoupDuFPS) || FranchitFPS() || !Joueur || Joueur->bShowMouseCursor || !IsLocallyControlled() || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld()))
 	{
+		bCoupDuFPS = false;
 		FinTirFPS();
 		return;
 	}
@@ -674,6 +897,7 @@ void AHotPointJoueurFPS::TirerFPS()
 	if (!Modele || !Tireur || !UHotPointPackJoueur::TirParLeModele(this) || Chargeur <= 0 ||
 		Recharge >= 0 || !HotPointTablesJeu::TrouverArme(LigneFPS(), L) || L.cadence_par_s <= 0)
 	{
+		bCoupDuFPS = false;
 		FinTirFPS();
 		return;
 	}
@@ -686,7 +910,9 @@ void AHotPointJoueurFPS::TirerFPS()
 		CasePrevueFPS = CaseFPS();
 		BallesPrevuesFPS = Chargeur;
 	}
-	if (BallesPrevuesFPS <= 0) { FinTirFPS(); return; }
+	if (BallesPrevuesFPS <= 0) { bCoupDuFPS = false; FinTirFPS(); return; }
+	bCoupDuFPS = false;
+	PasDeCourseFPS = T + SensationTir(TEXT("course_reprise_s"), 0.35f);
 	if (Modele->TirerLocal(R))
 	{
 		UHotPointPackJoueur::JournaliserTir(this, R, GetViewRotation().Vector());
@@ -1406,6 +1632,7 @@ namespace
 void AHotPointJoueurFPS::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	SuivreFranchissementFPS();
 	const bool bLibre = PeutUtiliserFPS();
 	ChoisirAllureFPS();
 	ActualiserGlisseFPS(bLibre);
@@ -1437,6 +1664,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		TournerArmesFPS(GetWorld());
 #endif
 		SuivreArmePrincipaleFPS(bLibre);
+		SuivreVueMortFPS();
 		AppliquerPostureFPS(bCourseServeurFPS, bViseeServeurFPS);
 		const auto* Mu = UHotPointMunitionsJoueur::De(this);
 		CaseRechargeFPS = bLibre && Mu && Mu->GetEtat().ArmeEnRecharge == LigneFPS() ? EmplacementFPS : -1;
@@ -1464,7 +1692,11 @@ void AHotPointJoueurFPS::Tick(float Dt)
 			DebutTirFPS();
 			bTirDirectFPS = bTirTenuFPS;
 		}
-		const bool Course = bActif && (bActionCourseFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir"))));
+		// tirer coupe la course (GDD maître §9) ; elle reprend seule un instant après le dernier coup
+		const double Heure = GetWorld()->GetTimeSeconds();
+		if (!bActif) { bCoupDuFPS = false; }
+		else if (bTirTenuFPS || bCoupDuFPS) { PasDeCourseFPS = Heure + SensationTir(TEXT("course_reprise_s"), 0.35f); }
+		const bool Course = bActif && Heure >= PasDeCourseFPS && (bActionCourseFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Courir"))));
 		const bool Visee = bActif && (bActionViseeFPS || PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Viser"))));
 		if (Course != bCourseDemandeeFPS || Visee != bViseeDemandeeFPS)
 		{
@@ -1472,6 +1704,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 			bViseeDemandeeFPS = Visee;
 			ServeurPostureFPS(Course, Visee);
 		}
+		if (Course && !Visee && !bIsCrouched && GetVelocity().Size2D() > MarcheFPS * 1.05f) { FinCourseFPS = Heure; }
 		if (bActif)
 		{
 			if (HotPointTouches::JustePressee(PC, TEXT("Arme1"))) { DemanderCaseFPS(0); }
@@ -1480,7 +1713,8 @@ void AHotPointJoueurFPS::Tick(float Dt)
 			else if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) { DemanderCaseFPS(CaseSuivanteFPS(-1)); }
 		}
 		SuivreCameraFPS(bActif);
-		if (bTirTenuFPS) { TirerFPS(); }
+		SuivreClicFPS();
+		if (bTirTenuFPS || bCoupDuFPS) { TirerFPS(); }
 	}
 	else if (JoueurLocalFPS.IsValid()) { RetirerEntreesFPS(); }
 	if (UHotPointContact::EstEtourdi(this))

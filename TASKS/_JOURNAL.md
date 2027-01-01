@@ -4,6 +4,8 @@
 
 ## Reprendre
 
+**GDD maître, ordre du §16** (§18 validé le 01/01) · étape 1, le [tir](T132-tir.md), construite ; **à jouer et noter** (10 duels). Ensuite : la conduite.
+
 **Priorité du créateur** · [Les 20 mécaniques](GDD-COMPLET-VAGUES.md), T119 en premier. La suite de REPRISE-2612 attend.
 
 1. **À retravailler d'abord** : une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
@@ -13,6 +15,7 @@
 
 ## Attendu du créateur
 
+- **Le tir** (T132) : 10 duels et une note sur 20.
 - **Économie** : une dizaine de vraies parties avec son profil neuf (remis à zéro à sa demande le 27/12), puis `python -I -B Tools/economie/simuler.py --mesure` pour régler les gains.
 - **DA3** : dire s'il veut vraiment effacer l'atelier `HorsProjet/AtelierVille` (masqué, gardé par défaut).
 - **DA2** : dire si les nouveaux immeubles des Halles lui plaisent (tours de 9 à 15 étages : il peut revenir à 6 étages au plus), le nouveau marché et les enseignes.
@@ -22,6 +25,8 @@
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+
+- **01/01 · [T132, le tir du GDD maître](T132-tir.md)** · dégâts relevés entre joueurs, visée 0,2 s, course puis tir 0,15 s, caméra de la mort, geste net au rechargement, franchissement rendu au joueur actuel. Essais verts (réseau 100 ms / 1 %) ; pas encore joué.
 
 - **01/01 (Codex) · [Urgences du jeu](URGENCES-POINT-CHAUD-0101.md)** · [T119](T119-mecanique.md) retenu provisoirement, gestes des objets et ripostes civiles et commerciales raccordés. Prochain essai prioritaire du titre au braquage, puis au bilan et à la manche suivante.
 

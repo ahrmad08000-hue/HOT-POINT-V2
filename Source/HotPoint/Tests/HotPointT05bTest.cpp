@@ -204,6 +204,15 @@ public:
 		return Nouveau;
 	}
 
+	/** Santé pleine, debout : avec les dégâts du GDD maître, trois balles suffisent à coucher la cible (T132) */
+	void Remettre(AHotPointPersonnage* Pion) const
+	{
+		if (UHotPointSante* Sante = Pion ? Pion->GetComposantSante() : nullptr)
+		{
+			Sante->ServeurRemettreDebout(Sante->GetSanteMax(), nullptr, false);
+		}
+	}
+
 	void DefinirEquipe(const AActor* Acteur, EHotPointEquipe Equipe) const
 	{
 		if (AHotPointEtatJoueur* E = Etat(Acteur))
@@ -466,14 +475,14 @@ bool FHotPointT05bTablesTest::RunTest(const FString& Parameters)
 	FHotPointLigneArme Pistolet;
 	if (TestTrue(TEXT("Armes.csv : PISTOLET"), HotPointTablesJeu::TrouverArme(HotPointTablesJeu::NomPistolet(), Pistolet)))
 	{
-		TestTrue(TEXT("Pistolet : 12 dégâts, 3 tirs/s, chargeur 12, 40 m, rechargement 1,5 s, pas silencieux (GAME_DESIGN §6)"),
-			FMath::IsNearlyEqual(Pistolet.degats, 12.f) && FMath::IsNearlyEqual(Pistolet.cadence_par_s, 3.33f) && Pistolet.chargeur == 12
+		TestTrue(TEXT("Pistolet : 34 dégâts (12 tenu par une IA), 3 tirs/s, chargeur 12, 40 m, rechargement 1,5 s, pas silencieux (GAME_DESIGN §6)"),
+			FMath::IsNearlyEqual(Pistolet.degats, 34.f) && FMath::IsNearlyEqual(Pistolet.degats_ia, 12.f) && FMath::IsNearlyEqual(Pistolet.cadence_par_s, 3.33f) && Pistolet.chargeur == 12
 			&& FMath::IsNearlyEqual(Pistolet.portee_m, 40.f) && FMath::IsNearlyEqual(Pistolet.rechargement_s, 1.5f) && !Pistolet.silencieux);
 		TestTrue(TEXT("Pistolet : calibre LEGER, 0,5 % de la vie d'un véhicule par balle (GAME_DESIGN §6)"), Pistolet.calibre == TEXT("LEGER") && FMath::IsNearlyEqual(Pistolet.degats_vehicule_pct, 0.5f));
 		FHotPointLigneActeChaleur Acte;
 		TestTrue(TEXT("Pistolet : +2 de chaleur par tir (ChaleurActes.csv, TIR_PISTOLET)"), Pistolet.acte_chaleur == TEXT("TIR_PISTOLET") && HotPointTablesJeu::TrouverActeChaleur(Pistolet.acte_chaleur, Acte) && FMath::IsNearlyEqual(Acte.points, 2.f));
 		FHotPointLigneJoueur Joueur;
-		TestTrue(TEXT("Santé 100 : 9 tirs de pistolet mettent à terre en 2,7 s (GAME_DESIGN §6 : « environ 3 s »)"), HotPointTableJoueur::Trouver(Joueur) && FMath::IsNearlyEqual(Pistolet.TempsMiseATerreS(Joueur.sante_max), 9.f / 3.33f));
+		TestTrue(TEXT("Santé 100 : 3 balles de pistolet mettent à terre (GDD maître §9) ; tenu par une IA il en faut 9"), HotPointTableJoueur::Trouver(Joueur) && FMath::IsNearlyEqual(Pistolet.TempsMiseATerreS(Joueur.sante_max), 3.f / 3.33f) && FMath::CeilToFloat(Joueur.sante_max / Pistolet.degats_ia) == 9.f);
 
 		FHotPointLigneMunitions Legeres;
 		if (TestTrue(TEXT("Munitions.csv : le calibre du pistolet"), HotPointTablesJeu::TrouverMunitions(Pistolet.calibre, Legeres)))
@@ -786,6 +795,7 @@ static void HotPointT05bConstruirePistolet(FHotPointT05bEssai& Essai, TArray<FHo
 				return false;
 			}
 			const float Chaleur = E.Chaleur(E.P());
+			E.Remettre(E.V());
 			const float Sante = E.V()->GetSante();
 			E.Placer(E.P(), -4000.f, 0.f, 0.f);
 			E.Verifier(E.TirerDevant() && FMath::IsNearlyEqual(E.V()->GetSante(), Sante - E.Pistolet.degats), TEXT("Un policier tire sur un voleur recherché : le tir touche"));
@@ -804,6 +814,8 @@ static void HotPointT05bConstruirePistolet(FHotPointT05bEssai& Essai, TArray<FHo
 			// la victime (déjà prise par un contrôleur d'IA, comme un policier IA de T07a) passe dans le camp de la police
 			E.Verifier(E.ControleurIA.IsValid() && E.V()->GetController() == E.ControleurIA.Get(), TEXT("La victime est tenue par un contrôleur d'IA"));
 			E.DefinirEquipe(E.V(), EHotPointEquipe::Police);
+			E.Remettre(E.V());
+			E.Remettre(E.P());
 			E.Placer(E.V(), -3000.f, 0.f, 180.f);
 			// S8 (11/11) : l'arme sort ici, le tir part une fois la sortie finie (0,5 s plus tard)
 			E.V()->GetArmes()->ServeurChoisirArme(HotPointTablesJeu::NomPistolet());
@@ -824,7 +836,7 @@ static void HotPointT05bConstruirePistolet(FHotPointT05bEssai& Essai, TArray<FHo
 			E.V()->GetActorEyesViewPoint(Oeil, Regard);
 			const bool bParti = ArmesIA->ServeurTirer(Oeil, Regard.Vector(), E.Maintenant);
 			E.Ecrire(FString::Printf(TEXT("policier IA : tir parti %d, santé du joueur %.0f -> %.0f, chargeur %d, réserve %d"), bParti, SanteJoueur, E.P()->GetSante(), ArmesIA->GetChargeur(), ArmesIA->GetReserve()));
-			E.Verifier(bParti && FMath::IsNearlyEqual(E.P()->GetSante(), SanteJoueur - E.Pistolet.degats), TEXT("Le policier IA touche le joueur"));
+			E.Verifier(bParti && FMath::IsNearlyEqual(E.P()->GetSante(), SanteJoueur - E.Pistolet.degats_ia), TEXT("Le policier IA touche le joueur, avec les dégâts d'une IA"));
 			E.Verifier(ArmesIA->GetChargeur() == E.Pistolet.chargeur, TEXT("Munitions illimitées : le chargeur ne baisse pas (GAME_DESIGN §6)"));
 			E.Verifier(FMath::IsNearlyEqual(E.Chaleur(E.V()), 0.f), TEXT("...et pas de chaleur"));
 			return true;
@@ -969,13 +981,15 @@ static void HotPointT05bConstruireRembobinage(FHotPointT05bEssai& Essai, TArray<
 
 	// 5. un œil envoyé trop loin de l'œil du serveur est remplacé par celui du serveur : la direction (vers la cible) touche encore
 	Etapes.Add({ TEXT("œil trop loin"),
-		nullptr,
+		// la cible s'arrête : l'étape juge l'œil, pas le rembobinage (une image longue suffisait à manquer une cible qui court)
+		[](FHotPointT05bEssai& E) { E.V()->CesserEntreesTest(); },
 		[](FHotPointT05bEssai& E)
 		{
 			if (!E.CadencePassee())
 			{
 				return false;
 			}
+			E.Remettre(E.V());
 			const float Sante = E.V()->GetSante();
 			FVector Oeil;
 			FRotator Regard;
@@ -983,7 +997,6 @@ static void HotPointT05bConstruireRembobinage(FHotPointT05bEssai& Essai, TArray<
 			const FVector OeilMenteur = Oeil + FVector(0.f, 0.f, E.Tir.oeil_tolerance_cm * 4.f);
 			const bool bParti = E.TirerVers(E.V()->GetActorLocation(), E.Maintenant, &OeilMenteur);
 			E.Verifier(bParti && FMath::IsNearlyEqual(E.V()->GetSante(), Sante - E.Pistolet.degats), TEXT("Un œil envoyé trop loin : le serveur prend le sien, la balle part des vrais yeux"));
-			E.V()->CesserEntreesTest();
 			return true;
 		} });
 }
@@ -1409,7 +1422,8 @@ private:
 		switch (SousEtape)
 		{
 		case 0:
-			SanteAvantCourse = Hs->GetSante();
+			Hs->GetComposantSante()->ServeurRemettreDebout(Hs->GetComposantSante()->GetSanteMax(), nullptr, false);
+			SanteAvantCourse = 0.f; // ici : la santé perdue cumulée
 			TouchesAvantCourse = Cs->GetArmes()->GetNbTirsTouches();
 			TirsAvantMur = Cs->GetArmes()->GetNbTirs();
 			SensCourse = 1.f;
@@ -1431,6 +1445,9 @@ private:
 			const double VitesseHote = FVector(Hs->GetVelocity().X, Hs->GetVelocity().Y, 0.0).Size();
 			if (TirsFaits < NbTirsVoulus && Maintenant - DernierTir >= EntreDeuxTirsS && VitesseHote > 0.8 * Ligne.vitesse_course_cm_s)
 			{
+				// l'hôte est soigné avant chaque balle (trois le coucheraient) ; ce qu'il a perdu est compté au fur et à mesure
+				SanteAvantCourse += Hs->GetComposantSante()->GetSanteMax() - Hs->GetSante();
+				Hs->GetComposantSante()->ServeurRemettreDebout(Hs->GetComposantSante()->GetSanteMax(), nullptr, false);
 				InviteTireVers(Hc->GetActorLocation());
 				DernierTir = Maintenant;
 				++TirsFaits;
@@ -1453,11 +1470,11 @@ private:
 			Hs->CesserEntreesTest();
 			const int32 Partis = Cs->GetArmes()->GetNbTirs() - TirsAvantMur;
 			const int32 Touches = Cs->GetArmes()->GetNbTirsTouches() - TouchesAvantCourse;
-			const float Perdue = SanteAvantCourse - Hs->GetSante();
-			HotPointT05b::Ecrire(FString::Printf(TEXT("cible mobile : %d tirs demandés, %d partis sur le serveur, %d touchés, santé de l'hôte %.0f -> %.0f"), NbTirsVoulus, Partis, Touches, SanteAvantCourse, Hs->GetSante()));
+			const float Perdue = SanteAvantCourse + Hs->GetComposantSante()->GetSanteMax() - Hs->GetSante();
+			HotPointT05b::Ecrire(FString::Printf(TEXT("cible mobile : %d tirs demandés, %d partis sur le serveur, %d touchés, santé perdue %.0f"), NbTirsVoulus, Partis, Touches, Perdue));
 			Verifier(Partis == NbTirsVoulus, FString::Printf(TEXT("Les %d tirs sont partis sur le serveur (%d)"), NbTirsVoulus, Partis));
 			Verifier(Touches >= NbTirsVoulus - 1, FString::Printf(TEXT("Ce que l'invité touche à son écran est touché sur le serveur : %d sur %d (au moins %d)"), Touches, NbTirsVoulus, NbTirsVoulus - 1));
-			Verifier(FMath::IsNearlyEqual(Perdue, Touches * Pistolet.degats), TEXT("La santé perdue par l'hôte = les touchés × 12"));
+			Verifier(FMath::IsNearlyEqual(Perdue, Touches * Pistolet.degats), TEXT("La santé perdue par l'hôte = les touchés × les dégâts de la table"));
 			Phase = EPhase::Fin;
 			return true;
 		}

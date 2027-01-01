@@ -82,7 +82,7 @@ Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/T
 
 ## GDD maître (ordre du §16)
 
-`T132-tir.md` : étape 1, le tir (dégâts, ressenti, 10 duels) ; **en construction**. Suivent : conduite, arrestation, Dossier et escalade, partie à 2 PC.
+`T132-tir.md` : étape 1, le tir (dégâts, ressenti, 10 duels) ; **construit le 01/01, à jouer et noter**. Suivent : conduite, arrestation, Dossier et escalade, partie à 2 PC.
 
 ## Méthode
 

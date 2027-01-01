@@ -47,6 +47,7 @@ public:
 	virtual FVector DonnerOeil() const override;
 	virtual FVector DonnerVisee() const override;
 	virtual bool AvaitArmeRecemment(FName Arme, double FenetreS) const override;
+	virtual bool CourtMaintenant() override;
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 

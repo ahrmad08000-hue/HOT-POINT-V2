@@ -1951,7 +1951,7 @@ namespace HotPointEcranLobby
 				const FName Portee = Mienne ? Mienne->Objet : FName(TEXT("PISTOLET"));
 				const TMap<FString, FString>* R = Portee == A.Objet ? nullptr : Ligne(TEXT("Data/Armes.csv"), TEXT("Name"), Portee);
 				struct FMesure { const TCHAR* Nom; const TCHAR* Colonne; float Max; const TCHAR* Unite; };
-				const FMesure Mesures[] = { { TEXT("Dégâts"), TEXT("degats"), 55.f, TEXT("") }, { TEXT("Cadence"), TEXT("cadence_par_s"), 12.f, TEXT(" /s") },
+				const FMesure Mesures[] = { { TEXT("Dégâts"), TEXT("degats"), 80.f, TEXT("") }, { TEXT("Cadence"), TEXT("cadence_par_s"), 12.f, TEXT(" /s") },
 					{ TEXT("Portée"), TEXT("portee_m"), 150.f, TEXT(" m") }, { TEXT("Chargeur"), TEXT("chargeur"), 100.f, TEXT("") } };
 				for (int32 I = 0; I < 4; ++I)
 				{

@@ -1,0 +1,10 @@
+Name,valeur,description
+clic_part,0.4,"Le chargeur fait clic a cette part de la recharge (0 debut, 1 fin) : le signal"
+clic_variation_s,0.08,"Le clic arrive a un moment variable, plus ou moins [s] : on ne l'apprend pas par coeur"
+apres_clic_s,0.25,"Milieu de la bonne fenetre : ce temps apres le clic [s] (le temps de reagir)"
+parfait_s,0.1,"Largeur de la fenetre Parfait [s] (GDD doc 22, T114)"
+bien_s,0.3,"Largeur de la fenetre Bien [s]"
+parfait_facteur,0.333,"Parfait : le temps qui reste est multiplie par cela"
+bien_facteur,0.7,"Bien : le temps qui reste est multiplie par cela"
+appui_avant_s,0.3,"Un appui sur R plus de ce temps avant le clic ne compte pas (double appui du debut) ; ensuite un seul essai par recharge"
+retour_s,0.15,"Le serveur revient au plus de ce temps en arriere pour juger l'heure de l'appui [s]"

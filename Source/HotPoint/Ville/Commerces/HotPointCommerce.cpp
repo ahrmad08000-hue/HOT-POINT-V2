@@ -997,7 +997,7 @@ void AHotPointCommerce::ControlerRiposte(double Maintenant)
 		if (Employe->Voit(Cible->GetActorLocation() + FVector(0.f, 0.f, 40.f), 160.f, 40.f, Cible))
 		{
 			FHotPointLigneArme Pistolet;
-			const float Degats = HotPointTablesJeu::TrouverArme(TEXT("PISTOLET"), Pistolet) ? Pistolet.degats : 12.f;
+			const float Degats = HotPointTablesJeu::TrouverArme(TEXT("PISTOLET"), Pistolet) ? Pistolet.DegatsDe(true) : 12.f;
 			Employe->ServeurTirer(Cible, Ligne.precision_pct, Degats);
 		}
 	}

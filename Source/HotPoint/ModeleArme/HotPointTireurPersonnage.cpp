@@ -76,6 +76,14 @@ bool UHotPointTireurPersonnage::AvaitArmeRecemment(FName Arme, double FenetreS) 
 	return !Arme.IsNone() && (Arme == ArmeSuivie || (Arme == ArmeQuittee && Maintenant() - ArmeQuitteeA <= FenetreS));
 }
 
+bool UHotPointTireurPersonnage::CourtMaintenant()
+{
+	Suivre(); // la posture vient peut-être d'arriver : l'état lu juste après doit être à jour
+	const APawn* Pion = Cast<APawn>(GetOwner());
+	const FFournisseurs& F = Fournisseurs();
+	return F.Sprint && Pion && F.Sprint(Pion);
+}
+
 FName UHotPointTireurPersonnage::DonnerArmeEnMain() const
 {
 	const APawn* Pion = Cast<APawn>(GetOwner());

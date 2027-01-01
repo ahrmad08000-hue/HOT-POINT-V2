@@ -1,7 +1,7 @@
 # 02.17 (30/11, session Developpement) : BILAN de l'essai « tirs a la tete » (essai_serveur_dedie.ps1 -Deroule tete).
 #   python -I -B Tools\joueur\bilan_tete.py dedie_tete
 # Vert si, chez le serveur : les balles visees a la tete sont en majorite jugees TETE (la dispersion de l'arme peut en ecarter), chaque
-# balle TETE fait les degats de la table x 1,25 (fusil d'assaut 10 -> 12,5), aucune balle visee au torse n'est jugee TETE, et les balles
+# balle TETE fait les degats de la table x 1,25 (fusil d'assaut 25 -> 31,25), aucune balle visee au torse n'est jugee TETE, et les balles
 # du torse font 10.
 import os
 import re
@@ -41,10 +41,10 @@ def degats(r):
     return float(m.group(1)) if m else None
 t_tete = [r for _, r in tete if "TETE" in r]
 ok(len(t_tete) >= 6, "visees a la tete (en visee) : %d sur 8 jugees TETE par le serveur" % len(t_tete))
-ok(all(degats(r) == 12.5 for r in t_tete), "chaque balle TETE : 12,5 (10 x 1,25) : %s" % [degats(r) for r in t_tete])
+ok(all(degats(r) == 31.25 for r in t_tete), "chaque balle TETE : 31,25 (25 x 1,25) : %s" % [degats(r) for r in t_tete])
 ok(not any("TETE" in r for _, r in torse), "visees au torse : aucune jugee TETE")
 corps = [degats(r) for _, r in torse if r.startswith("touche")]
-ok(corps and all(d == 10.0 for d in corps), "balles au torse : 10 chacune : %s" % corps)
+ok(corps and all(d == 25.0 for d in corps), "balles au torse : 25 chacune : %s" % corps)
 for _, r in tirs[:16]:
     print("    %s" % r.strip())
 print("\nBILAN : %s" % ("VERT" if vert else "ROUGE"))
