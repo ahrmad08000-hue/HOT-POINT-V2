@@ -246,7 +246,10 @@ bool UHotPointSceneLobby::TexturesLa() const
 				// assez fine pour l'écran suffit : la toute dernière taille n'arrive parfois jamais (mémoire des textures pleine)
 				const int32 Cote = FMath::Max(T2->GetSizeX(), T2->GetSizeY());
 				const int32 Manque = FMath::Max(0, T2->GetNumMips() - T2->GetNumResidentMips());
-				if (T2->IsDefaultTexture() || (Cote >> Manque) < FMath::Min(Cote, 256)) { return false; }
+#if WITH_EDITOR
+				if (T2->IsDefaultTexture()) { return false; }
+#endif
+				if (Cote <= 0 || !T2->GetResource() || (Cote >> Manque) < FMath::Min(Cote, 256)) { return false; }
 			}
 		}
 	}
