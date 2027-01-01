@@ -26,6 +26,7 @@
 
 ## Lignes
 
+- **02/01 · [DA11](DA11-qualite-aaa.md)** · Plan « qualité AAA » : lumière d'abord, puis vie de la rue. Réglages d'aujourd'hui photographiés et mesurés ; essai ombres fines et lancer de rayons à finir (rien changé dans le jeu).
 - **02/01 · [DA10](DA10-refonte-blender.md)** · Routes : trois versions notées, la C posée (bordures rouges, bandes à picots, lignes d'arrêt, grilles, plaques). MCP Blender par le dépôt `ahujasid/mcp-for-blender` (l'officiel est conseillé : choix du créateur attendu). Suite : herbe.
 - **01/01 · [DA10](DA10-refonte-blender.md)** · Refonte visuelle dans Blender demandée. Jeu noté 13/40 (même image pour la version de Codex). Carte M et mini-carte refaites en relief ; note du créateur attendue. Suite : routes et trottoirs.
 - **01/01 · [PC30](PC30-partie.md)** · Partie de 30 min, 4 places par camp, horaires des extractions, solde, égalité pour la police, compte à rebours de banque, sprint et réception. Parcours assisté jusqu’à la seconde manche. Version Windows autonome démarrée avec titre et en ville. [Dix duels à noter](PC30-duels.md) et [ordre des travaux](URGENCES-POINT-CHAUD-0101.md).

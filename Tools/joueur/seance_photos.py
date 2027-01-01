@@ -9,6 +9,10 @@ seance.json : liste de pas, dans l'ordre :
   ["attendre_fin", "fichier", max_s]        attend qu'un script lancé par « cmd py » écrive FIN (ou ERR) à la fin de son fichier
   ["voler"]                                 joueur caché et en vol (caméra libre) ; ["marcher"] : le contraire
 Le vrai joueur de Jouer.bat (HotPointModeFPS), sans le lobby. Photos : Saved/Claude/seances/<dossier>/. Refuse de démarrer si un Unreal tourne déjà.
+Essais de rendu (DA11), sans toucher au projet, par variables d'environnement :
+  HP_SEANCE_CVARS  réglages de lancement « a=1,b=0 » à la place de « r.Shadow.Virtual.Enable=0 » (celui de Jouer.bat)
+  HP_SEANCE_ARGS   arguments en plus, séparés par « | » (par exemple un -ini:Engine:…)
+  HP_SEANCE_DELAI  durée au plus, en secondes (600)
 """
 import json
 import os
@@ -96,12 +100,13 @@ def main():
              "-ResX=1920", "-ResY=1080", "-nosplash", "-NoSound", "-asyncstaticmeshcompilation=0",
              # profil et réglages à part : sans eux les photos écrivent dans le profil du créateur (20, 26 et 27/12, HotPointSalon.cpp)
              "-ProfilPersonnage=essai_seance", f"-GameUserSettingsINI={dossier.replace(os.sep, '/')}/Photo.ini",
-             "-dpcvars=r.Shadow.Virtual.Enable=0,Editor.AsyncStaticMeshCompilation=0",
+             "-dpcvars=" + os.environ.get("HP_SEANCE_CVARS", "r.Shadow.Virtual.Enable=0") + ",Editor.AsyncStaticMeshCompilation=0",
              f"-ExecCmds=HotPoint.Personnage.Ecran 0, t.MaxFPS 40, py {script}", f"-abslog={journal}"]
+    ligne += [a for a in os.environ.get("HP_SEANCE_ARGS", "").split("|") if a]
     debut = time.time()
     jeu = subprocess.Popen(ligne)
     try:
-        jeu.wait(timeout=600)
+        jeu.wait(timeout=int(os.environ.get("HP_SEANCE_DELAI", "600")))
     except subprocess.TimeoutExpired:
         jeu.kill()
         jeu.wait()
