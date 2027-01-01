@@ -16,7 +16,7 @@ Jeu Unreal Engine 5.9 (passé de 5.8.4 les 11-12/12, `Docs/Migration-5.9/` ; C++
 - `STYLE.md` (visuel), `ARCHITECTURE.md` (technique ; §5 : une base par système), `AGENTS.md` (règles de travail ; §7 : garde-fous), `PROCEDURE.md` (étapes du créateur).
 - Plan de production : `TASKS/PRODUCTION-AAA/` (`LISEZMOI.md`, puis la fiche du système). Les chiffres de réglage vont dans les CSV de `Data/`.
 - GDD complet : `Docs/GDD-COMPLET/` (`00-LISEZMOI.md` d'abord, `16` pour l'ordre) et ses tâches T12 à T93 (`TASKS/GDD-COMPLET-VAGUES.md`). **Validé en entier par délégation du créateur le 20/12.** Il entre dans `GAME_DESIGN.md` au fil de la construction (T58) ; d'ici là, une règle validée du GDD complet l'emporte sur l'ancienne règle de `GAME_DESIGN.md` qu'elle remplace. Démarrage : `TASKS/DEMARRAGE-GDD.md` (couche 1 d'abord).
-- Priorité en cas de contradiction : `GAME_DESIGN.md`, puis `STYLE.md` et `ARCHITECTURE.md`, puis les fiches. Une fiche contraire se corrige d'abord. **Exception** : une règle validée de `Docs/GDD-COMPLET/` l'emporte sur l'ancienne règle qu'elle remplace, jusqu'à sa fusion (T58).
+- Priorité en cas de contradiction : **le GDD maître** (`Docs/GDD-COMPLET/24-GDD-MAITRE.md`, §18 validé le 01/01/2027 ; ordre de construction au §16), puis `GAME_DESIGN.md`, puis `STYLE.md` et `ARCHITECTURE.md`, puis les fiches. Ce que le GDD maître ne reprend pas reste valable ; aucune fonction retirée sans le « oui » du créateur. Une fiche contraire se corrige d'abord.
 - `TASKS/_ARCHIVES.md` : fiches anciennes, à ne pas lire d'office.
 - Code : `graphify query "<mots>"` avant de chercher (carte `graphify-out/`) ; après un changement de code : `graphify extract . --code-only --no-gitignore` (jamais `graphify update .`).
 
@@ -37,7 +37,7 @@ Jeu Unreal Engine 5.9 (passé de 5.8.4 les 11-12/12, `Docs/Migration-5.9/` ; C++
 
 - **Multijoueur d'abord** : le serveur décide de tout ; jamais d'anti-triche au niveau noyau ; essai réseau automatique à chaque changement de voiture, tir, arrestation ou police ; aucun tir honnête perdu.
 - Une voiture trop abîmée devient inutilisable (« moteur cassé »), décidé par le serveur, pour toutes les voitures.
-- Parties de 40 min + 5, 7 voleurs contre 7 policiers (places vides tenues par des policiers IA), équipes de 4 au plus. Le reste : `GAME_DESIGN.md`.
+- Parties de 30 min en 3 actes (GDD maître §3, validé le 01/01 ; le code fait encore 40 min + 5 tant que l'étape n'est pas construite), V1 à 4 contre 4 avec IA puis 7 contre 7 (places vides tenues par des policiers IA), équipes de 4 au plus. Le reste : GDD maître puis `GAME_DESIGN.md`.
 
 ## Git et machine
 

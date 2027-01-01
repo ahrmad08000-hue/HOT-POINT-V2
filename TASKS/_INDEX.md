@@ -80,6 +80,10 @@ Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/T
 
 `T131-unites-jouables.md` : Policier → SWAT → Armée (`Docs/GDD-COMPLET/23-UNITES-JOUABLES.md`) ; **proposée**, 3 choix attendus du créateur.
 
+## GDD maître (ordre du §16)
+
+`T132-tir.md` : étape 1, le tir (dégâts, ressenti, 10 duels) ; **en construction**. Suivent : conduite, arrestation, Dossier et escalade, partie à 2 PC.
+
 ## Méthode
 
 `_METHODE.md` (comment raisonner), `_CYCLE_COMPLET.md` (les 12 étapes d'un système), `_MODELE_TACHE.md` (modèle de fiche), `CONSIGNE.md` (comment on travaille).

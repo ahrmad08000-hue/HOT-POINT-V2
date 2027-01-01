@@ -1,6 +1,6 @@
 # POINT CHAUD — GDD maître
 
-**01/01/2027. Ce document remplace les anciens.** Auteur : Claude (game designer), à valider par Ahrmad.
+**01/01/2027. Ce document remplace les anciens.** Auteur : Claude (game designer). **§18 validé par Ahrmad le 01/01/2027.**
 Les chiffres sont des **hypothèses à tester**. Rien de neuf ici n'est encore codé. Le détail technique reste dans GitHub (`Docs/GDD-COMPLET/`).
 Ce qui n'est pas repris ici reste valable : rien n'est retiré du jeu sans ton accord.
 
@@ -197,7 +197,7 @@ Une étape n'est finie que jouée et notée.
 | Évasion réussie | 1 partie sur 3 |
 | Cellule « balance » | 10 à 25 % des arrêtés (sinon régler) |
 
-## 18. Ce que je change par rapport à avant (tu peux refuser)
+## 18. Ce que je change par rapport à avant (validé le 01/01/2027)
 
 | Avant | Maintenant | Pourquoi |
 |---|---|---|

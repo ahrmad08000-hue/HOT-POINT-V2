@@ -1,6 +1,6 @@
 # Démarrage de Claude Code : construire le GDD maître (01/01/2027)
 
-> Remplace le message du 20/12. Le §18 du GDD maître n'est pas encore validé : **coller ce message tel quel vaut validation**.
+> Remplace le message du 20/12. **§18 du GDD maître validé par le créateur le 01/01/2027** ; message suivi depuis ce jour (étape 1 : le tir, `TASKS/T132-tir.md`).
 
 ## Le message à donner à Claude Code (à copier tel quel)
 
