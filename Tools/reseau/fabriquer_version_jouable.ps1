@@ -1,5 +1,5 @@
 # Fabrique la version jouable Windows de POINT CHAUD (compilation, cuisson, empaquetage) à copier sur un autre PC.
-# Usage (PowerShell, Unreal FERMÉ) :  .\Tools\fabriquer_version_jouable.ps1
+# Usage (PowerShell, Unreal FERMÉ) :  .\Tools\reseau\fabriquer_version_jouable.ps1
 # Résultat : Saved\Claude\T02\PointChaud_T02\  (dossier à copier) et Saved\Claude\T02\PointChaud_T02.zip
 # Rien de tout cela n'est enregistré dans Git (le dossier Saved\ est ignoré).
 param(
@@ -45,6 +45,12 @@ if ($LASTEXITCODE -ne 0) {
 # Le dossier du jeu : <archive>\Windows (ou WindowsClient selon la version du moteur)
 $jeu = Get-ChildItem $archive -Directory | Where-Object { $_.Name -like "Windows*" } | Select-Object -First 1
 if (-not $jeu) { throw "Dossier du jeu introuvable dans $archive" }
+
+# Ne pas remplacer une livraison existante si la nouvelle est privée de ses données.
+if ($Carte -eq "/Game/VilleNeuve/L_VilleNeuve") {
+    & python -I -B "$PSScriptRoot/verifier_version_pc30.py" $jeu.FullName
+    if ($LASTEXITCODE -ne 0) { throw "Version incomplète. Contrôler le manifeste dans $($jeu.FullName)." }
+}
 
 if (Test-Path $livraison) { Remove-Item -Recurse -Force $livraison }
 Copy-Item -Recurse $jeu.FullName $livraison

@@ -25,6 +25,12 @@ def verifier(dossier):
                  for nom in ("GRENADE", "MATRAQUE", "MELEE", "PLAQUAGE", "SPRAY_POIVRE", "TASER", "TIR_IA")
                  for vue in ("", "_FP")]
     ressources = ["Content/VilleNeuve/L_VilleNeuve.umap",
+                   "Content/VilleNeuve/Modeles/SM_VN_Mob_Verre_brise.uasset",
+                   "Content/MultiplayerFPSKIT/Blueprints/BP_BaseCharacter.uasset",
+                   "Content/UltimateMenu/Blueprints/Framework/UMS_GameInstance.uasset",
+                   "Content/Joueur/DT_Joueur.uasset", "Content/Donnees/DT_Police.uasset",
+                   "Content/Donnees/DT_Armes.uasset", "Content/Armes/Donnees/DT_ArmesTir.uasset",
+                   "Content/Police/Donnees/DT_PoliceForces.uasset", "Data/Images/TITRE.png",
                    "Content/Commerces/Donnees/DT_CommercesGestes.uasset",
                    "Content/PNJ/Donnees/DT_PnjGestes.uasset",
                    "Plugins/DriftVehicleKit/DVK_CarGeometry.csv",
@@ -33,7 +39,21 @@ def verifier(dossier):
                    "Data/Partie/Extraction.csv", "Data/Interface/Annonces.csv",
                    "Data/Interface/Astuces.csv", "Data/Salon.csv", "Data/Plans.csv",
                    "Data/Reanimation.csv", "Data/Economie/Regles.csv"]
-    for nom in sequences + ressources:
+    config = (projet / "Config/DefaultEditor.ini").read_text(encoding="utf-8-sig")
+    for nom in ("Arrestation", "CamerasVoitures", "ConduitePoursuite", "Effets", "PiloteIA"):
+        ressources.append("Content/Donnees/DT_" + nom + ".uasset")
+    def paquets(section):
+        bloc = config.partition("[" + section + "]")[2].split("[", 1)[0]
+        return {"Content/" + ligne[len("+Map=/Game/"):] + ".uasset" for ligne in bloc.splitlines()
+                if ligne.startswith("+Map=/Game/")}
+    sons = paquets("SonsCasse")
+    dynamiques = paquets("RessourcesJeuPC30")
+    if not dynamiques:
+        erreurs.append("Aucun paquet de jeu chargé par chemin")
+    ressources.extend(sorted(dynamiques))
+    if len(sons) != 40:
+        erreurs.append("La sélection doit contenir 40 sons de casse")
+    for nom in sequences + ressources + sorted(sons):
         cle = ("HotPoint/" + nom).casefold()
         if cle not in fichiers:
             erreurs.append("Absent du manifeste : " + nom)
@@ -54,5 +74,5 @@ if __name__ == "__main__":
     if erreurs:
         print("\n".join(erreurs))
         raise SystemExit(1)
-    print("Manifeste PC30 conforme (carte, 14 animations, 2 tables de gestes, données et paquets).")
+    print("Manifeste PC30 conforme (carte, 14 animations, 40 sons, 2 tables de gestes, données et paquets).")
     print("Reste à tester le chargement effectif en jeu.")

@@ -1,22 +1,30 @@
-"""Vérifie, sans écran, ce que la cuisson prendra pour la casse (coordinatrice, 08/11) : les 40 Cue du type « CasseSon »
-(Config/DefaultGame.ini, PrimaryAssetTypesToScan avec SpecificAssets et CookRule=AlwaysCook) et la plaque de verre brisé.
-Lancement : python -I Tools/ville_neuve/lancer_unreal.py verifier_cuisson   (journal : Saved/Claude/TM3/verifier_cuisson.log)
-UKismetSystemLibrary::GetPrimaryAssetIdList : Engine/Source/Runtime/Engine/Classes/Kismet/KismetSystemLibrary.h l.2228."""
+"""Contrôle les 40 sons de casse et la plaque de verre avant cuisson.
+Lancement : python -I Tools/ville_neuve/lancer_unreal.py verifier_cuisson
+"""
+from pathlib import Path
 import unreal
 
 registre = unreal.AssetRegistryHelpers.get_asset_registry()
 registre.wait_for_completion()
 
-ids = unreal.SystemLibrary.get_primary_asset_id_list(unreal.PrimaryAssetType("CasseSon"))
-noms = sorted(str(unreal.SystemLibrary.get_primary_asset_id_from_object(None) if False else i) for i in ids)
-unreal.log("TM3 cuisson : CasseSon = %d assets" % len(ids))
-for n in noms[:3]:
-    unreal.log("TM3 cuisson : exemple %s" % n)
+config = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_config_dir())) / "DefaultEditor.ini"
+sections = {}
+section = ""
+for ligne in config.read_text(encoding="utf-8-sig").splitlines():
+    ligne = ligne.strip()
+    if ligne.startswith("["):
+        section = ligne
+    elif ligne.startswith("+"):
+        sections.setdefault(section, []).append(ligne)
+actif = "+Section=SonsCasse" in sections.get("[AlwaysCookMaps]", [])
+noms = {ligne[5:] for ligne in sections.get("[SonsCasse]", []) if ligne.startswith("+Map=")}
+absents = [n for n in sorted(noms) if not unreal.EditorAssetLibrary.does_asset_exist(n)]
+unreal.log(f"TM3 cuisson : {len(noms)} sons, section active = {actif}, absents = {absents}")
 
 verre = unreal.EditorAssetLibrary.does_asset_exist("/Game/VilleNeuve/Modeles/SM_VN_Mob_Verre_brise")
 unreal.log("TM3 cuisson : SM_VN_Mob_Verre_brise present = %s" % verre)
 
-if len(ids) != 40 or not verre:
-    unreal.log_error("TM3 ERREUR cuisson : attendu 40 CasseSon et la plaque de verre brisé")
+if not actif or len(noms) != 40 or absents or not verre:
+    unreal.log_error("TM3 ERREUR cuisson : attendu 40 sons de casse et la plaque de verre brisé")
 else:
     unreal.log("TM3 cuisson : VERT")
