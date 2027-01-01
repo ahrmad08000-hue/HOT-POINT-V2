@@ -51,13 +51,13 @@ Aucun code de cellule trouvé dans `Source/HotPoint/Prison` ni `Police`.
 | | Policier | SWAT | Armée |
 |---|---|---|---|
 | Gilet | 100 | 150 | 200 |
-| Vitesse | 100 % | 90 % | 80 % |
-| Armes | kit actuel | fusil d'assaut ou pompe + pistolet | mitrailleuse + pistolet |
+| Vitesse | 100 % | 90 % (malus « Corsaire » compris) | 70 % (malus existant du « Marteau », rien en plus) |
+| Armes | kit actuel | « Corsaire » ou « Bélier » + « Furet 9 » | « Marteau » + « Furet 9 » |
 | Tenues existantes | police | SWAT_LOURD, SWAT_ASSAUT | MILITAIRE_COMBAT |
 | Bruit des pas | normal | fort | très fort (30 m) |
 | Grimper | normal | lent | pas en hauteur |
 
-Pas plus de dégâts par balle (règle du document 22). La mitrailleuse fait moins par balle que le fusil d'assaut (9 contre 10).
+Pas plus de dégâts par balle (règle du document 22) : le « Marteau » fait 9, le « Corsaire » 10. Toujours 2 armes au plus.
 
 ### Policier classique : le chasseur
 - Le plus rapide, le plus discret, grimpe partout.
@@ -104,6 +104,7 @@ Rien n'est supprimé sans ton accord.
 | « SWAT et militaires jamais jouables » | contredit | remplacé par ta demande [V] |
 | « ni fourgon ni prison » | contredit « prison » | option A ou B (§4) |
 | Idée « SWAT par insigne » (15/11, jamais codée) | doublon | insigne = décor seulement |
+| Bouclier anti-émeute prévu en « version 2, rien à coder avant » | le SWAT l'utilise | l'avancer pour le SWAT |
 | Types Léger/Tireur/Colosse (document 22, page 7) | se croisent avec les unités | les types restent pour le policier classique ; à revoir à cette tâche |
 
 ## 9. Pour le code [P]
