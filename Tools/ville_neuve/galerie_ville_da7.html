@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point Chaud • Carnet de Ville-Neuve</title>
+<style>
+*{box-sizing:border-box}body{background:#0e151a;color:#f8f2e7;font:16px/1.5 system-ui,sans-serif;margin:0 auto;width:min(94%,1660px);padding-bottom:40px}
+header,section,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin:22px 0 24px;border-bottom:1px solid #354146;padding-bottom:16px}
+strong,label,small,.badge{font:bold 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px}
+strong{color:#ffca68}strong:before{content:"";display:inline-block;width:10px;height:10px;background:currentColor;margin-right:10px}
+a{color:#99e1d2;text-underline-offset:4px}small,footer,p{color:#b4c3c6}header a,section nav,footer a:first-of-type{margin-left:auto}
+h1{font-size:clamp(28px,3vw,52px);line-height:1.08;letter-spacing:-.04em;margin:4px 0 8px}label{color:#99e1d2}
+button,select{background:#1b282e;color:inherit;font:inherit;border:1px solid #44575f;border-radius:6px;padding:8px 13px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#99e1d2}button[aria-pressed=true]{background:#ffca68;color:#111}
+:focus-visible{outline:3px solid #ffca68;outline-offset:3px}
+figure{margin:16px 0 12px;position:relative;aspect-ratio:43/18;overflow:hidden;background:#05090b;--cut:50%}
+figure div,figure img{position:absolute;width:100%;height:100%;inset:0}figure img{object-fit:contain}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.zoom img{transform:scale(7);image-rendering:pixelated}
+.badge{position:absolute;top:3%;left:1.4%;padding:5px 10px;background:#0e151adc;border-radius:3px}
+#right .badge{left:auto;right:1.4%;color:#ffca68}
+#rule{position:absolute;top:0;bottom:0;left:var(--cut);border-left:2px solid #ffca68;pointer-events:none}
+#rule:before{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:#ffca68;color:#131d21;border-radius:50%;font:bold 22px/38px system-ui;width:38px;text-align:center}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:3px solid #ffca68}
+p{margin:9px 0}#note{color:#f8f2e7;max-width:90ch}footer{margin-top:22px;border-top:1px solid #354146;padding-top:16px;font-size:14px}
+@media(max-width:850px){section nav,footer a:first-of-type{margin:0}nav{width:100%;gap:6px}select{width:100%}button{padding:6px 10px}header small{display:none}.badge{font-size:10px}}
+h2{font-size:clamp(22px,2.4vw,36px);letter-spacing:-.03em;margin:40px 0 0}
+.quatre{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.quatre img{display:block;width:100%;margin-top:5px;image-rendering:pixelated}
+@media(max-width:850px){.quatre{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><header><strong>Point Chaud</strong><small>Ville-Neuve &nbsp; / &nbsp; Étude de lumière</small><a href="index.html#clients">Le Fournil ↗</a></header>
+<main>
+<section><div aria-live="polite"><label for="loc" id="counter"></label><h1 id="titre"></h1><small id="condition"></small></div>
+<nav aria-label="Parcours"><select id="loc" aria-label="Point de vue"></select><button id="prev" aria-label="Vue précédente">←</button><button id="next" aria-label="Vue suivante">→</button></nav></section>
+<figure id="cadre"><div id="right"><img id="apres" alt="Après"><span class="badge">Après</span></div>
+<div id="left"><img id="avant" alt="Avant"><span class="badge">Avant</span></div>
+<span id="rule"></span><input type="range" min="0" max="100" value="50" aria-label="Part de la photo avant"></figure>
+<section><nav aria-label="Comparaison"><button data-p="100">Avant</button><button data-p="50">Comparer</button><button data-p="0">Après</button><button id="zoom" aria-pressed="false">Centre ×7</button></nav>
+<nav aria-label="Raccourcis"><button id="mer">Littoral</button><button id="rue">Nuit sous la pluie</button><button id="loin">Joueur à 60 m</button></nav></section>
+<p id="note"></p>
+<p>Déplace le curseur sur la photo. La caméra, l’heure demandée et les réglages sont identiques. La pluie, la circulation et les travaux en cours sur la carte peuvent varier entre les prises.</p>
+<footer>Unreal 5.9 · 3 440 × 1 440 · TSR 100 % <a id="a">Original avant ↗</a><a id="b">Original après ↗</a><a href="comparaison_tablier_salle.jpg">Tenue du vendeur ↗</a></footer>
+<!--PROFILS-->
+</main><script>
+const [debut,fin,items]=DONNEES;
+const el=id=>document.getElementById(id), loc=el('loc'), range=document.querySelector('input');
+items.forEach(([id,nom,temps],i)=>loc.add(new Option(nom+' • '+temps,i)));
+function tranche(p){
+ range.value=p;
+ el('cadre').style.setProperty('--cut',p+'%');
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p==p)));
+}
+function zoom(on){
+ el('cadre').classList.toggle('zoom',on);
+ el('zoom').setAttribute('aria-pressed',String(on));
+}
+function voir(i){
+ i=(i+items.length)%items.length;
+ const [id,nom,temps,note]=items[i];
+ loc.selectedIndex=i;
+ el('titre').textContent=nom;
+ el('condition').textContent=temps;
+ el('counter').textContent='Vue '+String(i+1).padStart(2,'0')+' / '+items.length;
+ el('note').textContent=note;
+ el('a').href=el('avant').src=debut+'/'+id+'00000.png';
+ el('b').href=el('apres').src=fin+'/'+id+'00000.png';
+ const cible=id.startsWith('visibilite');
+ zoom(cible);
+ tranche(cible?0:50);
+}
+range.oninput=()=>tranche(range.value);
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>tranche(b.dataset.p));
+el('zoom').onclick=()=>zoom(el('zoom').getAttribute('aria-pressed')!='true');
+loc.onchange=()=>voir(loc.selectedIndex);
+el('prev').onclick=()=>voir(loc.selectedIndex-1);
+el('next').onclick=()=>voir(loc.selectedIndex+1);
+for(const [bouton,nom] of Object.entries({mer:'jour_q3_mer',rue:'nuit_pluie_q0_70_boulevard',loin:'visibilite_q0_joueur'}))
+ el(bouton).onclick=()=>voir(items.findIndex(v=>v[0]==nom));
+el('rue').onclick();
+</script></body></html>

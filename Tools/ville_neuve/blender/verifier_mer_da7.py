@@ -1,4 +1,6 @@
 """Blender en arrière-plan, sans écriture sur les FBX de production. Vérification du gradient sur le vrai fond."""
+import json
+from pathlib import Path
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +31,7 @@ def main():
             communs[p]=c
             compte+=1
     assert len(variantes)>20 and compte>100 and erreurs==0, (len(variantes), compte, erreurs)
+    export = {}
     for ob in couches:
         mesh=ob.data
         couleurs=mesh.color_attributes["Couleur"]
@@ -37,6 +40,14 @@ def main():
         for loop, pixel in zip(mesh.loops, couleurs.data):
             c=tuple(pixel.color)
             assert lu.setdefault(loop.vertex_index,c)==c, ob.name
+        tuile = eau.tuiles[tuple(map(int, ob.name[-2:]))]
+        if tuile.get('mer'):
+            # Repère du plan en mètres. Utiliser les couleurs réellement lues dans Blender.
+            export[ob.name] = [[*tuile['liste'][i], *lu[i][:3]] for i in sorted(tuile['mer'])]
+    if '--teintes' in sys.argv:
+        cible = Path(__file__).resolve().parents[3] / 'Saved/Claude/DA7/teintes_mer.json'
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        cible.write_text(json.dumps(export), encoding="utf-8")
     print("DA7 MER",len(couches),"tuiles",compte,"sommets mer",len(variantes),"teintes",erreurs,"raccords divergents")
 
 

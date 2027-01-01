@@ -34,6 +34,8 @@
 #include "Engine/Engine.h"
 #include "Engine/NetConnection.h"
 #include "Engine/NetDriver.h"
+#include "Engine/SkeletalMesh.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
@@ -1072,6 +1074,13 @@ bool FHotPointDA7Reseau::RunTest(const FString&)
 				&& E.Hote->GetDistanceTo(S->GetEmploye()) < 400.f && E.InviteC->GetDistanceTo(C->GetEmploye()) < 500.f;
 			if (!bPret && E.Depuis < 25.) return false;
 			E.Verifier(bPret, TEXT("HALLES_B042 ouvert, deux joueurs près du vendeur répliqué"));
+			if (bPret)
+			{
+				const USkeletalMesh* Tablier = S->GetEmploye()->GetMesh()->GetSkeletalMeshAsset();
+				E.Verifier(Tablier && Tablier->GetName() == TEXT("SKM_Civil_14")
+					&& Tablier == C->GetEmploye()->GetMesh()->GetSkeletalMeshAsset(),
+					TEXT("Vendeur en tablier identique chez les deux joueurs"));
+			}
 			return true;
 		} });
 		Etapes.Add(S13Braquage(Nom));

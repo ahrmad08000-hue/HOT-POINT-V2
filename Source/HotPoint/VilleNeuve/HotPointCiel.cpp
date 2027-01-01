@@ -798,6 +798,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 	const float Clair = 1.f - FMath::Clamp(M.Gris, 0.f, 1.f);
 	const float SoleilBas = Jour * Clair * (1.f - FMath::SmoothStep(7.f, 35.f, Elevation));
 	const float Relief = bRelief ? Jour : 0.f;
+	const float ReliefNuit = bRelief ? 1.f - Jour : 0.f;
 	static const auto* Diffus = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
 	const bool bSansLumen = CVarLumiere.GetValueOnGameThread() == 1 && Diffus && !Diffus->GetInt();
 	if (Soleil)
@@ -862,7 +863,7 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 			const float Couvert = bImage ? 1.f + 0.4f * FMath::Clamp(M.Gris, 0.f, 1.f) : 1.f;     // sans soleil, les nuages éclairent seuls
 			// Sans les occultations de Lumen, le ciel éclaire aussi les pièces fermées
 			// et les rues à l'ombre. Réduire uniquement cet apport, jamais les feux.
-			const float PartCiel = bSansLumen ? FMath::Lerp(.21f - .09f * M.Gris, .58f, Jour) : 1.f;
+			const float PartCiel = HotPointImage::PartCiel(bSansLumen, bRelief, Jour, M.Gris);
 			S->SetIntensity(PartCiel * FMath::Lerp(CielNuit * NuitImage * (bDoree ? FMath::Clamp(HotPointLumiere::NuitClarte.GetValueOnGameThread(), 0.f, 4.f) : 1.f), bDoree ? FMath::Lerp(1.6f, HotPointLumiere::CielForce.GetValueOnGameThread(), FMath::SmoothStep(0.f, 18.f, Elevation)) : 1.25f, Jour) * M.Ciel * Couvert * (1.f + Relief * (0.09f + 0.15f * SoleilBas)) + Flash * 3.f);
 			// ombres colorées (8 images) : la lumière du ciel, seule à éclairer les ombres, tire vers le violet
 			// (couleur en FColor, 0 à 1 : LightComponentBase.h l.44 ; l'intensité plus forte compense le bleu-violet sous 1)
@@ -883,12 +884,13 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		if (UExponentialHeightFogComponent* B = Brume->FindComponentByClass<UExponentialHeightFogComponent>())
 		{
 			// Profondeur des rues au soleil rasant. La météo garde la main par temps couvert.
-			B->SetFogDensity((M.Brume + (bRelief ? Clair * (0.0030f + 0.0028f * SoleilBas) : 0.f)) * FMath::Clamp(HotPointLumiere::Air.GetValueOnGameThread(), 0.f, 10.f));
+			B->SetFogDensity((M.Brume + Relief * Clair * (0.0016f + 0.0014f * SoleilBas)) * FMath::Clamp(HotPointLumiere::Air.GetValueOnGameThread(), 0.f, 10.f));
 			const FLinearColor Gris(0.32f, 0.34f, 0.37f);
 			// Le voile bleuté sépare les plans lointains sans affecter la rue devant le joueur.
 			const FLinearColor Air = FMath::Lerp(TeinteBrume, FLinearColor(0.26f, 0.38f, 0.69f), 0.80f * Relief);
-			B->SetFogInscatteringColor(FMath::Lerp(Air, Gris, M.Gris) * FMath::Lerp(BrumeNuit, 1.f, Jour));
-			B->SetDirectionalInscatteringColor(LueurBrume * (1.f - M.Gris) * Jour);
+			const FLinearColor Voile = FMath::Lerp(FMath::Lerp(Air, Gris, M.Gris), FLinearColor(.12f, .18f, .33f), ReliefNuit);
+			B->SetFogInscatteringColor(Voile * FMath::Lerp(BrumeNuit, 1.f, Jour));
+			B->SetDirectionalInscatteringColor(LueurBrume * (1.f - M.Gris) * Jour * (1.f - .30f * Relief));
 		}
 	}
 	if (Etalonnage)
@@ -897,8 +899,9 @@ void AHotPointCiel::Appliquer(float DeltaSeconds)
 		const FPostProcessSettings& Initial = ReglagesOrigine;
 		const bool bActif = Relief > 0.f;
 		// Gamma limité aux ombres : garder le noir des silhouettes et le détail des tenues.
-		Image.bOverride_ColorGammaShadows = bActif || Initial.bOverride_ColorGammaShadows;
+		Image.bOverride_ColorGammaShadows = bRelief || Initial.bOverride_ColorGammaShadows;
 		Image.ColorGammaShadows = Initial.ColorGammaShadows;
+		Image.ColorGammaShadows.W *= 1.f + ReliefNuit * (bSansLumen ? .085f + .035f * M.Gris : .035f);
 		Image.bOverride_BloomThreshold = bActif || Initial.bOverride_BloomThreshold;
 		Image.BloomThreshold = Initial.BloomThreshold;
 		Image.bOverride_VignetteIntensity = bActif || Initial.bOverride_VignetteIntensity;

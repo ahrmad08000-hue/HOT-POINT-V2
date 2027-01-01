@@ -7,6 +7,18 @@
 // Ne pas forcer une méthode d'éclairage sur les petites configurations.
 namespace HotPointImage
 {
+	// Le ciel éclaire aussi les pièces fermées en Bas. Compenser le couvert de nuit
+	// progressivement, en gardant la valeur du plein jour et la voie Lumen.
+	inline float PartCiel(bool bSansLumen, bool bRelief, float Jour, float Gris)
+	{
+		if (!bSansLumen)
+		{
+			return 1.f;
+		}
+		const float Nuit = bRelief ? .25f - .01f * Gris : .21f - .09f * Gris;
+		return FMath::Lerp(Nuit, .58f, Jour);
+	}
+
 	// DA5 (31/12) : la lumière dorée de fin d'après-midi de l'image A, dans toute la ville, vient de la direction du soleil.
 	/** Degrés ajoutés à la direction du soleil le jour : il éclaire les façades témoins au lieu de les laisser à l'ombre. */
 	inline float SoleilTour()

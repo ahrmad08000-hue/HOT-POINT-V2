@@ -1,4 +1,4 @@
-"""UE 5.9, Fournil. python -I Tools/ville_neuve/photos_da7.py avant [--niveaux]"""
+"""UE 5.9, Ville-Neuve et Fournil. python -I Tools/ville_neuve/photos_da7.py avant [--niveaux]"""
 import argparse
 import json
 import math
@@ -56,6 +56,32 @@ def liste(niveaux):
                 yield (f'{prefixe}_{vue}', *pose, [f'HotPoint.Heure {h}', f'HotPoint.Meteo {meteo} 0', *qualite])
 
 
+def parcours_ville():
+    points = {n: (*p,t,l) for n,p,t,l in J.vues(J.P.Plan())}
+    points['mer'] = (-787., 12., 46., -28., 103.)
+    points['plage'] = (-756., -15., 3.2, -6., 138.)
+    for temps, heure, meteo, niveaux, vues in (
+        ('jour', 14, 'SOLEIL', (3,), ['mer','plage','48_marina','62_montagnes']),
+        ('soir', 18.5, 'SOLEIL', (3,), ['42_fleuve_ponts','40_colline','G0_gare_face']),
+        ('pluie', 16, 'PLUIE', (3,), ['70_boulevard']),
+        ('nuit_pluie', 23, 'PLUIE', (0,3), ['70_boulevard','76_ruelle_vieille_ville','77_rue_du_port','A1_cat_parvis','32_banque']),
+        ('nuit', 23, 'SOLEIL', (0,3), ['C1_place_centre_ouest','A2_cat_nef'])):
+        for q in niveaux:
+            for vue in vues:
+                yield (f'{temps}_q{q}_{vue}', *points[vue], [f'HotPoint.Heure {heure}', f'HotPoint.Meteo {meteo} 0',
+                    f'HotPoint.MenusPack.Reglage QualiteGenerale {q}', 'HotPoint.MenusPack.Reglage ModeTSR 0'])
+    yield from silhouettes((0,3))
+
+
+def silhouettes(niveaux):
+    # Axe du boulevard du parcours DA4. Paire témoin et silhouette, à cadrage identique.
+    for n in niveaux:
+        for sujet in ('vide', 'joueur'):
+            yield (f'visibilite_q{n}_{sujet}', -133.8, 3.3, 1.66, -.73, 101.,
+                   ['HotPoint.Heure 23', 'HotPoint.Meteo PLUIE 0',
+                    f'HotPoint.MenusPack.Reglage QualiteGenerale {n}', 'HotPoint.MenusPack.Reglage ModeTSR 0'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('lot')
@@ -67,18 +93,20 @@ def main():
     parser.add_argument('--controle', action='store_true', help="Socles, éclairage des lettres et essayages locaux")
     parser.add_argument('--finitions', action='store_true', help="Sol, étals et lumière, quatre qualités du témoin")
     parser.add_argument('--clients', action='store_true', help="Attendre un client naturel hors champ avant de voir la salle")
+    parser.add_argument('--service', action='store_true', help="Vendeur et présentoirs sans substitution de personnage")
+    parser.add_argument('--silhouettes', action='store_true', help="Joueur à 60 m sous la pluie aux quatre niveaux")
+    parser.add_argument('--ville', action='store_true', help="Ville, côte et visibilité nocturne à 60 m")
     args = parser.parse_args()
     sortie = Path(J.RACINE) / 'Saved/Claude/DA7' / args.lot
     sortie.mkdir(parents=True)
     vues = list(liste(args.niveaux))
     if args.bas:
         vues = [v for v in liste(True) if '_q0_' in v[0]]
-        # Axe du boulevard du parcours DA4. Paire témoin et silhouette, à cadrage identique.
-        for n in range(4):
-            for sujet in ('vide', 'joueur'):
-                vues.append((f'visibilite_q{n}_{sujet}', -133.8, 3.3, 1.66, -.73, 101.,
-                             ['HotPoint.Heure 23', 'HotPoint.Meteo PLUIE 0',
-                              f'HotPoint.MenusPack.Reglage QualiteGenerale {n}', 'HotPoint.MenusPack.Reglage ModeTSR 0']))
+        vues.extend(silhouettes(range(4)))
+    if args.silhouettes:
+        vues = list(silhouettes(range(4)))
+    if args.ville:
+        vues = list(parcours_ville())
     if args.etalon:
         vues = [v for v in liste(True) if '_q0_' in v[0]] + [
             (*v[:-1], [*v[-1], 'HotPoint.MenusPack.Reglage QualiteGenerale 3', 'HotPoint.MenusPack.Reglage ModeTSR 0'])
@@ -116,6 +144,17 @@ def main():
         for modele in ('12', '14', '11', '17'):
             vues.append((f'essai_q3_{modele}', *oeil, F.Z+1.66, -6, J.vise(oeil+(0,), but+(0,))[2],
                          ['HotPoint.Heure 18.5', 'HotPoint.Meteo SOLEIL 0', 'HotPoint.MenusPack.Reglage QualiteGenerale 3', 'HotPoint.MenusPack.Reglage ModeTSR 0']))
+    if args.service:
+        vues = [v for v in liste(True) if v[0] in ('soir_q3_salle','soir_q0_salle')]
+        for n in (3, 0):
+            commandes = [f'HotPoint.Heure 18.5', 'HotPoint.Meteo SOLEIL 0',
+                         f'HotPoint.MenusPack.Reglage QualiteGenerale {n}', 'HotPoint.MenusPack.Reglage ModeTSR 0']
+            oeil = F.monde(*F.salle(.15, 3.65))
+            but = F.monde(*F.salle(*F.VENDEUR))
+            vues.append((f'soir_q{n}_vendeur', *oeil, F.Z+1.66, -6, J.vise(oeil+(0,), but+(0,))[2], commandes))
+            oeil = F.monde(*F.salle(-.5, .7))
+            cible = F.monde(*F.salle(.1, 7.))
+            vues.append((f'soir_q{n}_comptoir', *oeil, F.Z+1.66, -4, J.vise(oeil+(0,), cible+(0,))[2], commandes))
     if args.clients:
         vues = [v for v in liste(True) if v[0] in ('jour_q3_salle', 'jour_q0_salle')]
         vues.reverse()
@@ -169,7 +208,7 @@ def main():
         assert 'def au_comptoir()' in script
         script = script.replace("        cam = pc.player_camera_manager", """        unreal.log_warning(f'DA7 présence {nom} {au_comptoir()}')
         cam = pc.player_camera_manager""")
-    if args.bas:
+    if args.bas or args.ville or args.silhouettes:
         script = script.replace("        pc.set_view_target_with_blend(camera)", """        pc.set_view_target_with_blend(camera)
         if nom.startswith('visibilite_'):
             import math
@@ -184,6 +223,18 @@ def main():
             unreal.log_warning(f'DA7 cible {nom} distance_cm={ecart} pion={p} modele={pion.get_name()}')
             if abs(ecart-6000)>5:
                 raise RuntimeError('Silhouette déplacée ' + nom)""")
+    if args.service:
+        script = script.replace("        cam = pc.player_camera_manager", """        bx, by = """ + repr(but) + """
+        def distance_employe(a):
+            p = a.get_actor_location()
+            return ((p.x-bx*100)**2 + (p.y-by*100)**2)**.5
+        employes = [a for a in unreal.GameplayStatics.get_all_actors_of_class(monde, unreal.Character) if 'HotPointEmploye' in a.get_class().get_name()]
+        vendeur = min(employes, key=distance_employe)
+        corps = vendeur.get_component_by_class(unreal.SkeletalMeshComponent)
+        if distance_employe(vendeur) > 100:
+            raise RuntimeError('Vendeur absent du comptoir')
+        unreal.log_warning(f'DA7 service {nom} {corps.get_skeletal_mesh_asset().get_name()}')
+        cam = pc.player_camera_manager""")
     if args.controle:
         script = script.replace("        pc.set_view_target_with_blend(camera)", """        pc.set_view_target_with_blend(camera)
         if nom.startswith('essai_'):

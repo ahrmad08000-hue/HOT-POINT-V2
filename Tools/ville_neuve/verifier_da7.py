@@ -22,6 +22,20 @@ def controle(lot):
     if lot.startswith(('reunion','controle')):
         assert 'Fournil DA7 : 7 lampes ajustées' in journal
         assert 'poses, 17 séries sans collision' in journal
+    if lot.startswith(('service', 'garniture')):
+        attendues = {f'soir_q{q}_{vue}' for q in (0, 3) for vue in ('salle', 'vendeur', 'comptoir')}
+        assert len(trajet) == len(attendues) and {v[0] for v in trajet} == attendues, lot
+        for nom in attendues:
+            assert f'DA7 service {nom} SKM_Civil_14' in journal, nom
+    if lot.startswith(('ville_', 'silhouettes')):
+        ville = lot.startswith('ville_')
+        assert len(trajet) == len({v[0] for v in trajet}) == (26 if ville else 8), lot
+        for q in ((0,3) if ville else range(4)):
+            for sujet in ('vide', 'joueur'):
+                nom = f'visibilite_q{q}_{sujet}'
+                assert nom in {v[0] for v in trajet}
+                distance = re.search(fr'DA7 cible {nom} distance_cm=([\d.]+) .*modele=BP_BaseCharacter', journal)
+                assert distance and abs(float(distance[1])-6000) < 1, nom
     if lot.startswith('clients'):
         assert [v[0] for v in trajet] == ['jour_q3_salle', 'jour_q3_service', 'jour_q0_salle', 'jour_q3_rue_10m']
         assert re.search(r'DA7 attente clients [\d.]+ s \[\(', journal), "Aucun civil observé"

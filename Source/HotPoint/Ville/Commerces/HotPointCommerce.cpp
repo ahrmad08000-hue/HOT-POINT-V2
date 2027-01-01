@@ -512,6 +512,13 @@ void AHotPointCommerce::PoserActeurs()
 	PosteEmploye = Poste;
 	SortieEmploye = Sortie;
 	ModeleEmploye = Modele;
+	// Fournil, premier service. Choisir le tablier parmi les tenues autorisées par la table.
+	// L'employé réplique déjà ce choix. La relève garde son tirage normal.
+	if (Lieu->GetNomLieu() == TEXT("HALLES_B042") && Releves == 0)
+	{
+		const FString Tablier(TEXT("/Game/PNJ/Civils/Civil_14/SKM_Civil_14"));
+		if (Modeles.Contains(Tablier)) ModeleEmploye = Tablier;
+	}
 	if (Ligne.proximite_m <= 0.f)
 	{
 		CreerEmploye();
@@ -844,6 +851,8 @@ void AHotPointCommerce::ControlerDeuil(double Maintenant)
 		++Releves;
 		const TArray<FString> Modeles = HotPointVilleTables::Liste(Ligne.modeles);
 		const FString Modele = Modeles.IsEmpty() ? FString() : Modeles[HotPointVille::TirageStable(Lieu->GetNomLieu(), Releves + GetTypeHash(NomPoste.ToString()), Modeles.Num())];
+		// Réutiliser la tenue de la relève après un déchargement par distance.
+		if (Lieu->GetNomLieu() == TEXT("HALLES_B042")) ModeleEmploye = Modele;
 		const FTransform Poste = Employe->GetPoste();
 		UWorld* Monde = GetWorld();
 		FActorSpawnParameters Parametres;

@@ -17,6 +17,28 @@
 #include "HAL/IConsoleManager.h"
 #include "PNJ/HotPointPnjTables.h"
 #include "VilleNeuve/HotPointCiel.h"
+#include "VilleNeuve/HotPointImage.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielNuit, "HotPoint.TM3.Ciel.Nuit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHotPointCielNuit::RunTest(const FString& Parameters)
+{
+	for (float Gris : {0.f, .5f, 1.f})
+	{
+		const float Nuit = HotPointImage::PartCiel(true, true, 0.f, Gris);
+		TestTrue(TEXT("Nuit sans Lumen, ciel limité en intérieur"), Nuit >= .239f && Nuit <= .25f);
+		for (int32 i = 0; i <= 20; ++i)
+		{
+			const float Jour = i / 20.f;
+			TestEqual(TEXT("Avec Lumen"), HotPointImage::PartCiel(false, true, Jour, Gris), 1.f);
+			TestEqual(TEXT("Retour au réglage initial"), HotPointImage::PartCiel(true, false, Jour, Gris),
+				FMath::Lerp(.21f - .09f * Gris, .58f, Jour));
+			TestTrue(TEXT("Transition continue et même plein jour"),
+				FMath::IsNearlyEqual(HotPointImage::PartCiel(true, true, Jour, Gris), Nuit + (.58f - Nuit) * Jour, .00001f));
+		}
+	}
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointCielSoleil, "HotPoint.TM3.Ciel.Soleil",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
