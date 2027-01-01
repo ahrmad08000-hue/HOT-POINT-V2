@@ -58,6 +58,8 @@ Skills utilisés : fps-shooter (table des temps pour abattre calculée, une arme
 
 ## Les 10 duels du créateur
 
+[Fiche à remplir pendant les duels](PC30-duels.md)
+
 Contre la police IA (seul) ou contre Ibrahim (**HÉBERGER / REJOINDRE**). Pour chaque arme : on sent qu'on touche ? on meurt trop vite ? la visée et la sortie de course sont-elles nettes ? Une note sur 20.
 
 ## État
@@ -65,5 +67,5 @@ Contre la police IA (seul) ou contre Ibrahim (**HÉBERGER / REJOINDRE**). Pour c
 - 01/01 : **construit et vert en essais automatiques ; pas encore joué ni vu à l'écran.** Reste les 10 duels notés sur 20.
   - `HotPoint.T132` (dégâts, réglages, geste net, récompenses) et `HotPoint.T132.Reseau` (serveur dédié + 2 clients, 100 ms, 1 %) : 3 balles honnêtes sur 3 touchent et couchent ; caméra de la mort chez le tombé ; course puis tir accepté ; geste net accepté ; mur de 1,2 m franchi (endurance payée) et muret mince passé.
   - Série tir et joueur (140 essais) verte ; `DT_Armes` et `DT_ArmesTir` remises à jour dans l'éditeur (MCP), relues depuis le disque.
-- **Manque** : animation du franchissement (les autres voient le personnage monter sans geste) ; son dedans/dehors à juger à l'oreille ; le refus serveur d'un tir en pleine course n'a pas d'essai à lui.
+- **Manque** : animation du franchissement (les autres voient le personnage monter sans geste) ; son dedans/dehors à juger à l'oreille ; le refus serveur d’un tir en pleine course est désormais couvert dans le scénario réseau PC30.
 - Essai capricieux repéré : `T05b.Rembobinage`, étape « œil trop loin » (cible qui court) ; la cible s'arrête maintenant à cette étape.

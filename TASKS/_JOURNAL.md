@@ -8,7 +8,7 @@
 
 **Priorité du créateur** · [Les 20 mécaniques](GDD-COMPLET-VAGUES.md), T119 en premier. La suite de REPRISE-2612 attend.
 
-1. **À retravailler d'abord** : une partie complète par `Tools\Jouer.bat`, avec un braquage de la banque.
+1. **Parcours de référence** · La banque, le bilan et la relance passent en local avec assistance. Reste la poursuite et le choix sortie ou arrestation pendant une manche de 30 minutes à deux.
 2. Ligne 3 : T40, T41, T42, T45, T55, T56 (T16 et T39, mods d'armes, faits le 01/01). 53 objets en jeu sur 212.
 3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
 4. **Graphismes** — [DA4 · Plan de production](DA4-plan-graphique.md), reprendre au lot 1A devant le marché des Halles. [DA3](DA3-charte-fortnite-robrun.md) pour le style et [DA2](DA2-ville-par-secteurs.md) pour les six secteurs. Optimisation des FPS à 80–90 % de construction du jeu. Pylône et château d’eau dans TG2.
@@ -25,6 +25,8 @@
 - Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
 
 ## Lignes
+
+- **01/01 · [PC30](PC30-partie.md)** · Partie de 30 min, 4 places par camp, horaires des extractions, solde, égalité pour la police, compte à rebours de banque, sprint et réception. Parcours assisté jusqu’à la seconde manche. Version Windows autonome démarrée avec titre et en ville. [Dix duels à noter](PC30-duels.md) et [ordre des travaux](URGENCES-POINT-CHAUD-0101.md).
 
 - **01/01 · [T132, le tir du GDD maître](T132-tir.md)** · dégâts relevés entre joueurs, visée 0,2 s, course puis tir 0,15 s, caméra de la mort, geste net au rechargement, franchissement rendu au joueur actuel. Essais verts (réseau 100 ms / 1 %) ; pas encore joué.
 
