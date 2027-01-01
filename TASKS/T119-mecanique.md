@@ -2,6 +2,30 @@
 
 Vague 1 · [Règle et risques, page 9](../Docs/GDD-COMPLET/22-20-MECANIQUES.md) · En cours.
 
+## Reprise des mouvements dans Blender
+
+Retour d’Ahrmad du 01/01 sur les premières propositions · mouvements rejetés. Une pose photographiée ne permet pas de juger l’action. Refaire le geste dans un logiciel d’animation et contrôler la séquence complète en jeu dans les deux vues avant de demander une note. Le choix précédent à 18/20 concernait la direction de quatre annonces à venir.
+
+**Atelier**. Blender 5.2, mannequin du projet importé en FBX. Sept actions de corps entier et sept versions de bras pour la vue du joueur à mains nues. Les prises de main et la garde s’appuient sur les poses d’origine du jeu. Pistes de bassin, flexion du dos répartie entre les vertèbres, coudes et genoux résolus à deux os, mains dirigées vers le point de contact. Les pieds restent plantés dans les actions sur place. L’image 18 marque le contact à 30 images/s. Le mouvement revient progressivement au repos à l’image 45.
+
+**Lecture dans le jeu**. Le montage suit l’heure de début serveur, avec rattrapage du temps déjà écoulé. La confirmation d’un coup applique le son et la courte pause d’impact. Elle ne relance plus un deuxième geste. Les bras du porteur à mains nues suivent une trajectoire dédiée, calée sur les mêmes images. Le mode à la première personne avec une arme déjà équipée et les gestes propres aux vendeurs restent à vérifier séparément.
+
+### Vérification Blender et Unreal
+
+- Compilation réussie et sept essais ciblés réussis dans `Saved/Claude/T119/tests5.log`. T119 charge les quatorze séquences, contrôle leur durée et l’absence de déplacement de la racine. T38 mesure sur le second client un déplacement de main de 89 cm pour la matraque et confirme que dix demandes simultanées donnent un seul coup. Le signal est arrivé avant les dégâts.
+
+- La première passe laissait sortir les mains du champ au plaquage. Sur le lancer le coude gauche changeait de côté entre deux images. Après correction des trajectoires et de la direction des coudes, les quatorze actions ont été rouvertes depuis le fichier Blender et contrôlées. La dérive des pieds au repos est inférieure à 0,01 cm. Aucune articulation ne saute de plus de 70° en une image. L’écart maximal mesuré à l’import Unreal sur les six points suivis est de 0,094 cm.
+- Le contrôle suivant a montré les mains du corps derrière les bras du porteur. Le propriétaire à mains nues affiche maintenant les bras dédiés et les autres joueurs reçoivent le mouvement du corps. Le lot final `Saved/Claude/TJ1/t119_10` contient 644 captures de Ville-Neuve et la vidéo muette `Point-Chaud-T119.mp4` de 32,2 s. Ouvrir `atelier.html` dans le même dossier pour voir un geste en boucle.
+- À revoir avec l’objet réellement tenu, en courant, en changeant d’arme et face à un autre joueur. La mêlée emploie encore un geste générique pour plusieurs objets. En particulier, un crochet à main nue reste à distinguer d’un coup de batte ou de hache. La prise du fusil est illustrée sur le mannequin témoin. Un policier IA ne joue pas en vue subjective.
+- Guide local `ue-animation-system`, sections montages et mouvement de racine. Sources utilisées dans UE 5.9 · `Animation/AnimInstance.h`, `Animation/AnimMontage.h` et `Animation/AnimData/IAnimationDataController.h`. Transfert basé sur les outils locaux `Tools/police/gestes_police.py` et `Tools/pnj/exporter_mannequin.py`.
+
+**Reproduire**. Depuis la racine du projet, en respectant la file Unreal.
+
+1. Lancer `Tools/pnj/exporter_mannequin.py` si le FBX manque, puis `Tools/animations/t119/sources.py` dans Unreal. Le script extrait les poses d’origine.
+2. Exécuter `blender -b --factory-startup --python-exit-code 1 --python Tools/animations/t119/atelier.py`. Le fichier local `Saved/Claude/T119/Blender/T119.blend` contient les actions modifiables. Sauvegarder une copie des retouches avant de régénérer.
+3. Pour exporter les retouches de l’animateur, utiliser `blender -b chemin_du_fichier.blend --python-exit-code 1 --python Tools/animations/t119/atelier.py -- --relire`. Le contrôle vérifie les appuis et les sauts de rotation. Importer via `Tools/animations/t119/integrer.py` dans Unreal. Les seules séquences écrites sont les quatorze `AS_PC_*` de ce lot.
+4. Capturer via `Tools/joueur/controle.ps1 -Script controle_t119_mouvement -Dossier t119_film -Ecran 1280x720 -LigneEnPlus "-EssaiT119 -FilmT119 -UseFixedTimeStep -FPS=30 -unattended" -Images 30` avec un dossier libre. Puis `python -I -B Tools/animations/t119/film.py t119_film`. Les deux vues sont prises successivement à pas fixe. Le témoin sans accessoire n’exerce aucun dégât.
+
 ## Règle jouable
 
 Le joueur voit le départ du geste et peut sortir de portée. Le serveur attend 600 ms, autorise un impact unique pendant 100 ms puis impose 800 ms de repos, y compris si le coup est annulé. Le défenseur peut riposter. Les tirs du joueur restent immédiats. Voir [§8](../GAME_DESIGN.md) et [réglages](../Data/Mecaniques/Annonces.csv).
@@ -14,14 +38,14 @@ Le joueur voit le départ du geste et peut sortir de portée. Le serveur attend 
 
 Les guides locaux `ue-networking` et `game-feel` ont servi à séparer les décisions du serveur du rendu et à régler la préparation, l’impact et la récupération. Le signal répliqué contient le geste et son heure, sans cible ni coordonnées. Références moteur UE 5.9 dans `Engine/Source/Runtime/Engine` · `Classes/GameFramework/GameStateBase.h`, `Public/TimerManager.h` et `Classes/Components/ActorComponent.h`.
 
-### Résultat du 01/01
+### Essais de la première version du 01/01
 
 - Compilation de l’éditeur réussie. Quatorze essais réussis dans `Saved/Claude/T119/tests3.log`. Six d’entre eux ont été rejoués avec succès après les derniers réglages sonores dans `tests4.log`. Le serveur dédié et les deux clients tournent sur ce PC, avec 50 ms par trajet et 1 % de pertes dans T38. Le test déplace la cible une fois le signal reçu, sans simuler le temps de réaction d’une personne.
 - Le serveur et le client confirment le plaquage à portée. Le test confirme aussi l’esquive, le blocage d’une seconde attaque après annulation, et la perte de santé pendant le repos. L’essai des commerces vérifie la riposte. Un essai sur deux PC reste à faire.
 - Les erreurs de démarrage Python de NarrativeArsenal sont distinctes des résultats des essais. La carte de code Graphify n’a pas pu être actualisée, son lanceur uv ne trouve plus le script. Contrôles de références effectués dans les sources.
 - La première pose du spray ressemblait au taser. La suivante restait trop basse. Le contrôle par `Tools/Jouer.bat` a permis de retenir la main tendue depuis le lot `t119_4`.
 
-### Contrôle en image et en son
+### Ancien contrôle des poses et des sons, avant reprise Blender
 
 - Galerie locale `Saved/Claude/TJ1/t119_7/gestes.html` · huit images regardées, huit extraits du mix du jeu mesurés et écoutés. Le témoin sans accessoire aide à comparer les gestes. Il ne valide pas les attitudes de tous les modèles ni la distance d’écoute.
 - Les semelles ressortent mieux et le spray souffle. Le premier tir se distingue par la culasse. La goupille reste discrète au passage de la voiture. La hauteur du son du taser et la lisibilité de la matraque et de la mêlée restent à juger en partie. Les niveaux de crête du mix mono mesurés par `Tools/son/analyse_son.py` vont de −31,6 à −26,1 dBFS pour les sept gestes. Le trafic varie entre les prises.

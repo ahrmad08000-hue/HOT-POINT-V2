@@ -23,6 +23,8 @@
 
 ## Lignes
 
+- **01/01 (Codex) · [T119, mouvements repris dans Blender](T119-mecanique.md)** · sept actions du corps et sept vues de bras importées. Contrôle vidéo dans `Saved/Claude/TJ1/t119_10/atelier.html`. À juger avec les accessoires et en déplacement.
+
 - **01/01 (Codex)** · [Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md) intégré, T111 à T130 réparties en quatre vagues. [T119](T119-mecanique.md) en cours, sept gestes raccordés. Chien, bélier, entrée en force, bouclier et note du plaquage restent ouverts.
 
 - **01/01, 15 h (Claude) — [DA9](DA9-duree-du-jour-et-de-la-nuit.md), 13 minutes de nuit par partie, appliqué** : 1 h de jeu = 12 min, météo au même rythme, passants de nuit à 21 h ; essais verts sauf le son de la pluie (`TSA.Reseau`, rouge avant). **Attend sa partie d'essai** (nuit lisible ?).

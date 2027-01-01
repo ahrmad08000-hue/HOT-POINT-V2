@@ -31,12 +31,15 @@ public:
 	void Habiller(const USkeletalMeshComponent* Corps);
 	/** Fait ce geste en DureeS */
 	void Jouer(const FHotPointGesteBras& Geste, float DureeS);
+	void JouerSequence(class UAnimSequenceBase* Sequence, float Age, float DureeS);
 	/** L'arrêt à l'impact d'un coup qui touche (réglage du menu) : l'image du geste se fige un court instant */
 	void FigerAImpact(float DureeS) { ArretVoulu = DureeS; }
 	virtual void TickComponent(float Delta, ELevelTick Type, FActorComponentTickFunction* Fonction) override;
 
 private:
 	void Placer();
+	bool bSequence = false;
+	float LongueurSequence = 0.f;
 	FHotPointGesteBras Geste;
 	float Duree = 0.f, Temps = 0.f, Arret = 0.f, ArretVoulu = 0.f;
 };

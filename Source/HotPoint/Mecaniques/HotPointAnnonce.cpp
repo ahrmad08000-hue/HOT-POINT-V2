@@ -14,6 +14,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Player/HotPointActeur.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Player/HotPointJoueurPack.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
@@ -173,7 +174,8 @@ void UHotPointAnnonceAttaque::Montrer()
 	ACharacter* P = Cast<ACharacter>(GetOwner());
 	const auto* L = Regle(Signal.Geste);
 	if (!P || !L || Phase(P) != EHotPointPhaseAttaque::Preparation || GetNetMode() == NM_DedicatedServer) return;
-	const float Reste = L->PreparationMs / 1000.f - FMath::Max(0.f, float(HeureAnnonce(GetWorld()) - Signal.Debut));
+	const float Age = FMath::Max(0.f, float(HeureAnnonce(GetWorld()) - Signal.Debut));
+	const float Reste = L->PreparationMs / 1000.f - Age;
 	if (Reste <= 0.f) return;
 	USoundBase* Son = LoadObject<USoundBase>(nullptr, *CheminAnnonce(L->Bruit));
 	USoundAttenuation* Portee = LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/MultiplayerFPSKIT/Demo/Lyra_Content/Audio/AttenuationPresets/ATT_Foley.ATT_Foley"));
@@ -186,12 +188,19 @@ void UHotPointAnnonceAttaque::Montrer()
 	if (!Pose || Pose->GetPlayLength() <= 0.f) return;
 	const auto* FPS = Cast<AHotPointJoueurFPS>(P);
 	const FName Couche = FPS && !FPS->CorpsLibreFPS() && FPS->CaseFPS() < 0 ? TEXT("UpperBody") : TEXT("DefaultSlot");
-	const float Debut = FMath::Min(Pose->GetPlayLength(), L->PreparationMs / 1000.f);
-	const float Fondu = Reste * .2f;
-	UAnimMontage* M = Instance->PlaySlotAnimationAsDynamicMontage(Pose, Couche, Fondu, Fondu, Debut / Reste, 1, Pose->GetPlayLength() - Debut);
+	// La clé de contact est dans la séquence Blender. Sauter le temps déjà écoulé sur le serveur.
+	const float Duree = (L->PreparationMs + L->FrappeMs + L->ReposMs) / 1000.f;
+	const float Allure = Pose->GetPlayLength() / Duree;
+	UHotPointContact* Contact = UHotPointContact::De(P);
+	// Les bras de vue et le montage du corps ne doivent jamais apparaître ensemble devant l'œil.
+	const bool bBrasSeuls = Contact && FPS && FPS->IsLocallyControlled() && FPS->CaseFPS() < 0 && HotPointReglages::VuePremierePersonne();
+	if (FPS) FPS->RelierGestesFPS(FPS->CaseFPS() >= 0);
+	UAnimMontage* M = bBrasSeuls ? nullptr : Instance->PlaySlotAnimationAsDynamicMontage(Pose, Couche, Reste * .15f,
+		L->ReposMs / 5000.f, Allure, 1, -1.f, Age * Allure);
+	if (Contact) Contact->SuivreAnnonce(Signal.Geste, Pose, M, Age, Duree);
 	if (M)
 	{
 		if (auto* Anim = Instance->GetActiveInstanceForMontage(M)) Anim->PushDisableRootMotion();
 	}
-	UE_LOG(LogHotPoint, Display, TEXT("T119 %s sur %s, geste=%d bruit=%d"), *Signal.Geste.ToString(), *P->GetName(), M != nullptr, Son && Portee);
+	UE_LOG(LogHotPoint, Display, TEXT("T119 %s sur %s, geste=%d bruit=%d"), *Signal.Geste.ToString(), *P->GetName(), M != nullptr || bBrasSeuls, Son && Portee);
 }

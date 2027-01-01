@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point Chaud · Atelier du mouvement</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1180px,96%);font:16px/1.45 system-ui,sans-serif;background:#10161a;color:#f6f7fa;padding:1.6vh 0}button{background:#213038;color:#e3edf3;border:1px solid #3b505b;border-radius:6px;cursor:pointer;font:600 14px system-ui;padding:.65rem .85rem}button:hover,button:focus-visible{border-color:#fac23f}button[aria-pressed=true],#run{color:#111820;background:#fac23f;border-color:#fac23f}header,nav,footer{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}header{justify-content:space-between;margin-bottom:1.4vh}h1{font-size:clamp(17px,2.1vw,25px);margin:0;font-weight:650}small,output{font:14px ui-monospace,monospace;color:#fac23f}video{display:block;width:100%;max-height:65vh;aspect-ratio:1584/824;background:black;margin:1vh 0;cursor:pointer}footer{margin-top:12px}input{flex:1;min-width:120px;accent-color:#fac23f;cursor:pointer}p{color:#a7bac3;margin:.7rem 0;font-size:14px}a{color:#fff}strong{color:#f4f6fb}
+</style></head>
+<body><header><h1>Point Chaud · Atelier du mouvement</h1><small>BLENDER　/　UNREAL　/　30 i/s</small></header>
+<nav aria-label="Choisir le geste"></nav>
+<video id="v" src="Point-Chaud-T119.mp4" preload="auto" muted playsinline aria-label="Corps et vue subjective"></video>
+<footer><button id="run">Lecture</button><button id="back" title="Reculer d’une image">−1</button><button id="next" title="Avancer d’une image">+1</button>
+<button id="hit">Contact</button><button id="slow" aria-pressed="false">× 0,5</button>
+<input type="range" min="0" max="45" value="0" aria-label="Image du mouvement"><output>0 / 45</output></footer>
+<p id="note"></p>
+<p>Étude sans accessoires et sans son. Chaque vue a été capturée dans Ville-Neuve avec le même repère temporel. Les flèches changent d’image. La barre d’espace lance la lecture en boucle. <a href="Point-Chaud-T119.mp4">Voir la vidéo complète</a></p>
+<script>
+const names=['Plaquage','Matraque','Taser','Premier tir IA','Grenade','Mêlée','Spray au poivre']
+const notes=['Le bassin descend avant que les deux bras se referment.','Le coude monte avant la frappe en diagonale.','La seconde main rejoint la première pour stabiliser la visée.','L’épaule se place derrière la prise. La vue subjective sert ici de repère de travail.','Le bras gauche guide le lancer, les doigts droits s’ouvrent au lâcher.','La rotation du buste entraîne le crochet.','Une seule main balaie devant le joueur.']
+const v=document.querySelector('video'), seek=document.querySelector('input'), label=document.querySelector('output'), run=document.querySelector('#run'), slow=document.querySelector('#slow')
+let i=0,half=false,playing=false,frame=0
+const start=()=>138*i+(half?46:0)
+function display(f){frame=Math.max(0,Math.min(45,f));seek.value=frame;label.value=frame+' / 45 · '+(frame/30).toFixed(2).replace('.',',')+' s'}
+function jump(f){display(f);v.currentTime=(start()+frame*(half?2:1)+.1)/30}
+function play(go){playing=go;run.textContent=go?'Pause':'Lecture';if(go){if(frame===45)jump(0);v.play().catch(()=>play(false))}else v.pause()}
+function select(n){i=n;document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));document.querySelector('#note').textContent=notes[i];jump(0)}
+for(const [n,name] of names.entries()){let b=document.createElement('button');b.textContent='0'+(n+1)+'　'+name;b.onclick=()=>select(n);document.querySelector('nav').append(b)}
+function step(f){play(false);jump(f)}
+document.querySelector('#hit').onclick=()=>step(18)
+document.querySelector('#back').onclick=()=>step(frame-1)
+document.querySelector('#next').onclick=()=>step(frame+1)
+run.onclick=v.onclick=()=>play(!playing)
+slow.onclick=()=>{half=!half;slow.setAttribute('aria-pressed',half);jump(frame)}
+seek.oninput=()=>step(+seek.value)
+document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();play(!playing)}if(['ArrowRight','ArrowLeft'].includes(e.code)){e.preventDefault();step(frame+(e.code==='ArrowRight'?1:-1))}}
+function tick(){if(playing&&!v.seeking){let f=Math.floor((v.currentTime*30-start()+.01)/(half?2:1));if(f>=46||v.ended){jump(0);v.play()}else display(f)}requestAnimationFrame(tick)}
+v.addEventListener('loadedmetadata',()=>select(0),{once:true});if(v.readyState)select(0);tick()
+</script></body></html>

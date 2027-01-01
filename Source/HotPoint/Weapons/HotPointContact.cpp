@@ -356,20 +356,43 @@ bool UHotPointContact::ServeurNeutraliser(AActor* Victime, float EtourdiS, float
 	return true;
 }
 
+void UHotPointContact::SuivreAnnonce(FName Geste, UAnimSequenceBase* Sequence, UAnimMontage* Montage, float Age, float Duree)
+{
+	AHotPointJoueurFPS* P = Cast<AHotPointJoueurFPS>(GetOwner());
+	if (!P || !P->IsLocallyControlled()) return;
+	ReprendreGeste();
+	ObjetContact = Geste;
+	InstanceContact = P->GetMesh()->GetAnimInstance();
+	MontageContact = Montage;
+	if (P->CaseFPS() >= 0 || !HotPointReglages::VuePremierePersonne()) return;
+	if (!Bras)
+	{
+		Bras = NewObject<UHotPointBrasMelee>(P, TEXT("T38_BrasMelee"));
+		Bras->RegisterComponent();
+	}
+	Bras->Habiller(P->GetMesh());
+	const FString Cle = Sequence->GetName() + TEXT("_FP");
+	const FString Paquet = FPaths::GetPath(Sequence->GetOutermost()->GetName()) / Cle;
+	UAnimSequenceBase* Vue = LoadObject<UAnimSequenceBase>(nullptr, *(Paquet + TEXT(".") + Cle));
+	Bras->JouerSequence(Vue ? Vue : Sequence, Age, Duree);
+	MontageContact.Reset();
+}
+
 void UHotPointContact::VoirCoup_Implementation(bool bTouche, FName Objet)
 {
 	const APawn* P = Cast<APawn>(GetOwner());
 	if (GetNetMode() == NM_DedicatedServer || !P) { return; }
-	JouerGeste(Objet);
+	// Le mouvement qui a commencé à l'annonce traverse déjà le contact. Ne pas le redémarrer.
+	const FName Geste = UHotPointAnnonceAttaque::Regle(Objet) ? Objet : FName(TEXT("MELEE"));
 	const HotPointContact::FLigne* L = HotPointContact::Trouver(Objet);
 	if (bTouche && L && Objet != TEXT("SPRAY_POIVRE") && Objet != TEXT("TASER"))
 	{
 		const float Force = FMath::Clamp(FMath::Max(L->Degats / 40.f, L->ReculCmS / 550.f), 0.15f, 1.f);
 		// Stopper seulement le geste de mêlée confirmé. Ni horloge serveur, ni déplacement, ni visée.
 		const float Pause = HotPointOptionsTC4::ArretImpact() * FMath::Lerp(0.018f, 0.052f, Force);
-		if (P->IsLocallyControlled() && ObjetContact == Objet && MontageContact.IsValid())
+		if (P->IsLocallyControlled() && ObjetContact == Geste && MontageContact.IsValid())
 			PauseVoulue = Pause;
-		else if (P->IsLocallyControlled() && ObjetContact == Objet && Bras)
+		else if (P->IsLocallyControlled() && ObjetContact == Geste && Bras)
 			Bras->FigerAImpact(Pause);
 		static const TCHAR* Coup = TEXT("/Game/MultiplayerFPSKIT/Audio/Character/HitEffects/SoundCue_Punch.SoundCue_Punch");
 		UGameplayStatics::PlaySoundAtLocation(this, HotPointContact::Son(Coup), P->GetPawnViewLocation(), 0.5f + 0.5f * Force, FMath::FRandRange(0.96f, 1.04f) - 0.06f * Force, 0.f,

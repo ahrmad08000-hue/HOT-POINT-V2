@@ -3,6 +3,8 @@
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Pawn.h"
+#include "Player/HotPointJoueurFPS.h"
+#include "Player/HotPointJoueurPack.h"
 #include "GameFramework/PlayerController.h"
 
 namespace
@@ -49,6 +51,13 @@ void UHotPointBrasMelee::Habiller(const USkeletalMeshComponent* Corps)
 
 void UHotPointBrasMelee::Jouer(const FHotPointGesteBras& G, float DureeS)
 {
+	if (bSequence)
+	{
+		if (UAnimSequenceBase* A = LoadObject<UAnimSequenceBase>(nullptr, Pose)) PlayAnimation(A, false);
+		SetPlayRate(0.f);
+		SetPosition(0.f, false);
+		bSequence = false;
+	}
 	Geste = G;
 	Duree = FMath::Max(DureeS, MonteeS + DescenteS);
 	Temps = Arret = ArretVoulu = 0.f;
@@ -57,6 +66,23 @@ void UHotPointBrasMelee::Jouer(const FHotPointGesteBras& G, float DureeS)
 		if (G.Cache == FName(Os)) { HideBoneByName(FName(Os), PBO_None); }
 		else { UnHideBoneByName(FName(Os)); }
 	}
+	SetVisibility(true);
+	SetComponentTickEnabled(true);
+	Placer();
+}
+
+void UHotPointBrasMelee::JouerSequence(UAnimSequenceBase* Sequence, float Age, float DureeS)
+{
+	if (!Sequence || DureeS <= Age) return;
+	bSequence = true;
+	LongueurSequence = Sequence->GetPlayLength();
+	Temps = Age;
+	Duree = DureeS;
+	Arret = ArretVoulu = 0.f;
+	UnHideBoneByName(TEXT("clavicle_l"));
+	UnHideBoneByName(TEXT("clavicle_r"));
+	PlayAnimation(Sequence, false);
+	SetPlayRate(0.f);
 	SetVisibility(true);
 	SetComponentTickEnabled(true);
 	Placer();
@@ -75,7 +101,9 @@ void UHotPointBrasMelee::TickComponent(float Delta, ELevelTick Type, FActorCompo
 			ArretVoulu = 0.f;
 		}
 	}
-	if (Temps >= Duree)
+	const auto* Joueur = Cast<AHotPointJoueurFPS>(GetOwner());
+	if (Temps >= Duree || (bSequence && (!Joueur || !Joueur->IsLocallyControlled() || Joueur->CaseFPS() >= 0
+		|| !HotPointReglages::VuePremierePersonne())))
 	{
 		SetVisibility(false);
 		SetComponentTickEnabled(false);
@@ -93,6 +121,17 @@ void UHotPointBrasMelee::Placer()
 	float Cache = 0.f;
 	if (Temps < MonteeS) { Cache = FMath::Square(1.f - Temps / MonteeS); }              // arrive vite puis se pose
 	else if (Temps > Duree - DescenteS) { Cache = FMath::SmoothStep(0.f, 1.f, (Temps - Duree + DescenteS) / DescenteS); }
+	if (bSequence)
+	{
+		if (!P->IsLocallyControlled()) { SetVisibility(false); return; }
+		SetPosition(LongueurSequence * Temps / Duree, false);
+		// Suivre la base du cou pour que la flexion du buste n'envoie pas les bras sous la caméra.
+		const FVector Cou = GetSocketTransform(TEXT("spine_05"), RTS_Component).GetLocation();
+		const FQuat Axe = FRotator(0.f, -90.f, 0.f).Quaternion();
+		const FVector Reperage = FVector(-17., 0., -17. - Cache * SousEcranCm) - Axe.RotateVector(Cou);
+		SetWorldTransform(FTransform(Axe, Reperage) * FTransform(PC->PlayerCameraManager->GetCameraRotation(), PC->PlayerCameraManager->GetCameraLocation()));
+		return;
+	}
 	// de 20 % à 65 % du geste : de la préparation au contact puis à la fin du mouvement (l'arrêt à l'impact tombe dedans)
 	const float Avance = 2.f * FMath::SmoothStep(0.2f, 0.65f, Temps / Duree);
 	const int32 De = Avance < 1.f ? 0 : 1;

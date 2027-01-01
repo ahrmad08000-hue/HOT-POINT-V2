@@ -1,6 +1,7 @@
 #include "Mecaniques/HotPointAnnonce.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
+#include "Animation/AnimSequence.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT119Temps, "HotPoint.T119.Annonces",
@@ -28,6 +29,15 @@ bool FHotPointT119Temps::RunTest(const FString& Parameters)
 				TestTrue(Nom, !Source.IsEmpty() && FPackageName::DoesPackageExist(Source));
 			}
 			TestTrue(Nom, L->Volume > 0.f && L->Hauteur > 0.f);
+			for (const FString& P : {L->Animation, L->Animation + TEXT("_FP")})
+			{
+				const FString Objet = P + TEXT(".") + FPaths::GetCleanFilename(P);
+				const auto* Sequence = LoadObject<UAnimSequence>(nullptr, *Objet);
+				if (!TestNotNull(P, Sequence)) return false;
+				TestFalse(P + TEXT(" ne déplace pas le joueur"), Sequence->HasRootMotion());
+				TestTrue(P + TEXT(" inclut la récupération"), FMath::IsNearlyEqual(Sequence->GetPlayLength(),
+					(L->PreparationMs + L->FrappeMs + L->ReposMs) / 1000.f));
+			}
 		}
 		using Phase = EHotPointPhaseAttaque;
 		TestTrue(Nom, L->Phase(0)==Phase::Preparation && L->Phase(599)==Phase::Preparation

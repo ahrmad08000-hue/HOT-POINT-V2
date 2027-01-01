@@ -64,6 +64,7 @@ public:
 
 	/** Chez le joueur : il appuie */
 	void Demander(bool bNonLetal);
+	void SuivreAnnonce(FName Geste, class UAnimSequenceBase* Sequence, class UAnimMontage* Montage, float Age, float Duree);
 	/** Serveur : le coup ; rend la victime touchée, ou rien (dans le vide, refusé) */
 	ACharacter* ServeurUtiliser(bool bNonLetal);
 	/** Serveur : étourdit et aveugle cette victime, quel que soit son corps ; faux si elle en est encore protégée */
