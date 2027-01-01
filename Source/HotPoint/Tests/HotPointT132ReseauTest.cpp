@@ -18,6 +18,8 @@
 #include "GameFramework/WorldSettings.h"
 #include "HotPoint.h"
 #include "Munitions/HotPointMunitionsJoueur.h"
+#include "ModeleArme/HotPointTireurPersonnage.h"
+#include "ModeleArme/HotPointTirModele.h"
 #include "Partie/HotPointPartie.h"
 #include "PlayInEditorDataTypes.h"
 #include "Player/HotPointJoueurFPS.h"
@@ -213,6 +215,43 @@ namespace HotPointT132Reseau
 				// le muret est à 16 570 - 16 590 : de l'autre côté, au sol
 				Voir(AS->GetActorLocation().X > 16600.0 && AC->GetActorLocation().X > 16600.0 && AS->GetActorLocation().Z - 20000.0 < 120.0,
 					FString::Printf(TEXT("muret mince passé, au sol de l'autre côté (x %.0f et %.0f, hauteur %.0f)"), AS->GetActorLocation().X, AC->GetActorLocation().X, AS->GetActorLocation().Z - 20000.0));
+				Placer(AS, 2000.f);
+				Passer();
+				return false;
+			}
+			case 13:
+			{
+				// Cas inverse du 5 : la posture de course arrive du client mais ce tir
+				// est soumis directement au contrôle serveur avant la remontée de l'arme.
+				if (Depuis < 1.0) { return false; }
+				AC->GetController()->SetControlRotation(FRotator::ZeroRotator);
+				AC->CourirEssaiFPS(true);
+				AC->AddMovementInput(FVector::ForwardVector, 1.f);
+				auto* Tireur = AS->FindComponentByClass<UHotPointTireurPersonnage>();
+				auto* Modele = UHotPointTirModele::De(AS.Get());
+				if (!Modele || !Tireur || !AC->CourtFPS() || !Tireur->CourtMaintenant())
+				{
+					if (Depuis < 4.0) { return false; }
+					Test->AddError(TEXT("course non confirmée sur le client et le serveur"));
+					return true;
+				}
+				const int32 Acceptes = Modele->GetNbAcceptes();
+				const int32 Refus = Modele->GetNbRefus();
+				const int32 EnFile = Modele->GetNbEnFile();
+				Balles = Chargeur(MuS);
+				FHotPointTirAnnonce Tir;
+				Tir.Numero = Modele->GetModeleServeur().Numero + 1;
+				Tir.Arme = Tireur->DonnerArmeEnMain();
+				Tir.HeureS = Modele->HeureCommune();
+				Tir.Etat = Tireur->DonnerEtatTireur();
+				Tir.Oeil = FHotPointVecteurExact(Tireur->DonnerOeil());
+				Tir.Visee = FHotPointVecteurExact(Tireur->DonnerVisee());
+				Tir.Trait = Tir.Visee;
+				Voir(Balles > 0 && !Modele->ServeurRecevoir(Tir) && Modele->GetDernierRefus() == EHotPointRefusTir::Sprint
+					&& Modele->GetNbRefus() == Refus + 1, TEXT("tir en plein sprint refusé pour la course par le serveur"));
+				Voir(Modele->GetNbAcceptes() == Acceptes && Modele->GetNbEnFile() == EnFile && Chargeur(MuS) == Balles,
+					TEXT("aucun tir accepté ou différé, aucune balle consommée pendant le sprint"));
+				AC->CourirEssaiFPS(false);
 				return true;
 			}
 			default:
