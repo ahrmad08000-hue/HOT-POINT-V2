@@ -8,7 +8,7 @@ echo.
 ipconfig | findstr /i "IPv4"
 echo.
 echo  Si Windows demande d'autoriser le jeu sur le reseau : clique sur "Autoriser l'acces".
-echo  Quand ton ami est connecte, vous roulez dans la meme rue.
+echo  Sur le meme reseau local, ouvre le salon et attends ton ami avant de te declarer pret.
 echo.
 echo  Le jeu demarre... (laisse cette fenetre ouverte, tu peux la reduire)
-start "" "%~dp0HotPoint.exe" /Game/VilleNeuve/L_VilleNeuve?listen -windowed -ResX=1280 -ResY=720 -log
+start "" "%~dp0HotPoint.exe" "/Game/VilleNeuve/L_VilleNeuve?listen?game=/Script/HotPoint.HotPointModeFPS" -SansTitre -StableNullID -nosplash -dpcvars=r.Shadow.Virtual.Enable=0 "-ExecCmds=HotPoint.Personnage.Ecran 0,DisableAllScreenMessages"
