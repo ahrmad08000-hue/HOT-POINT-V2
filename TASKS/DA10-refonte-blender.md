@@ -93,3 +93,5 @@ prennent le port 9876 : un seul à la fois. Sources : [guide comparatif](https:/
 7,32 · 6,91 · 6,99 ms (aucune différence). Avant / après : `Saved/Claude/DA10/voirie/avant_apres_routes.jpg`. **Ma note : routes et
 trottoirs 2,5 sur 5 (avant 1,5)** : les passages vivent ; entre deux passages la chaussée reste lisse et unie. **Pas vérifié** : la nuit,
 la conduite sur place, les autres carrefours un à un. 14 bouts de passage sur 634 n'ont pas de bordure relevée.
+Photos au sec (`seances/routes_sec2`) : passages bons ; **carrefour des Halles : le rectangle se voit encore** (clarté un peu
+rapprochée seulement, 1,05 contre 1,08). Cause restante : le caniveau clair de la rue s'arrête net à son bord (géométrie, `sol.py`).
