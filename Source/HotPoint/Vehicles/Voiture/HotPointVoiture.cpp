@@ -2586,6 +2586,7 @@ void AHotPointVoiture::MettreAJourTableau()
 		Tableau.Crissement = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(M.Crissement01, 0.f, 1.f) * 255.f));
 		// 08.6 : turbo coupé (sous 10 % de vie) ou moteur cassé : le tableau montre un turbo vide (vu à l'image le 03/12 : « 100 % »)
 		Tableau.Nitro = EstTurboCoupe() ? 0 : static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(M.Turbo01, 0.f, 1.f) * 100.f));
+		Tableau.GainSautPct = bMoteur && !EstTurboCoupe() ? M.GainSautPct : 0;
 		Tableau.Derive = StyleTC4.Points;
 		Tableau.Multiplicateur = uint8(10 * FMath::Max(1, StyleTC4.Palier));
 		Tableau.DeriveTotale = StyleTC4.Total;
@@ -2621,6 +2622,7 @@ void AHotPointVoiture::MettreAJourTableau()
 		}
 	}
 	Tableau.Crissement = static_cast<uint8>(FMath::RoundToInt(Crisse * 255.f));
+	Tableau.GainSautPct = 0;
 	Tableau.Nitro = EstTurboCoupe() ? 0 : static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(T.NitroRemaining, 0.f, 1.f) * 100.f));
 	Tableau.Derive = FMath::RoundToInt(Derive->GetChainScore());
 	Tableau.Multiplicateur = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(Derive->GetMultiplier() * 10.f), 0, 255));
@@ -2736,7 +2738,10 @@ namespace HotPointInstruments
 			Inscrire(FString::FromInt(FMath::RoundToInt(Vitesse)), 212, 56, 95, Blanc, 1.f);
 			Inscrire(Rapport, 262, 41, 38, B.bTurbo ? Glace : Or, 0.5f);
 			Inscrire(TEXT("KM/H"), 262, 78, 17, Blanc, 0.5f);
-			Inscrire(B.bTurbo ? TEXT("NITRO  +") : TEXT("NITRO"), 36, 118, 17, Glace);
+			if (B.GainSautPct)
+				Inscrire(FString::Printf(TEXT("SAUT  +%d %%"), int32(B.GainSautPct)), 36, 118, 17, Or);
+			else
+				Inscrire(B.bTurbo ? TEXT("NITRO  +") : TEXT("NITRO"), 36, 118, 17, Glace);
 			Inscrire(FString::Printf(TEXT("%d %%"), int32(B.Nitro)), 290, 118, 17, Blanc, 1.f);
 			Bloc(39, 130, 252, 6, Cuve);
 			Bloc(39, 130, 252 * FMath::Clamp(B.Nitro / 100.f, 0.f, 1.f), 6, Glace);

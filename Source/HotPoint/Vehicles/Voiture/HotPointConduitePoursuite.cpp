@@ -274,6 +274,8 @@ void FHotPointConduitePoursuite::Configurer(const FHotPointLigneConduitePoursuit
 {
 	Pivot = FEtatPivot{};
 	R = Reglages;
+	Saut = {};
+	MesuresPas.GainSautPct = 0;
 }
 
 void FHotPointConduitePoursuite::AnnulerCommandesTC4()
@@ -293,6 +295,7 @@ void FHotPointConduitePoursuite::AnnulerCommandesTC4()
 void FHotPointConduitePoursuite::Reinitialiser()
 {
 	Pivot = FEtatPivot{};
+	Saut = {};
 	Volant = 0.f;
 	GazLisse = 0.f;
 	Turbo = 1.f;
@@ -307,6 +310,54 @@ void FHotPointConduitePoursuite::Reinitialiser()
 	DriftLeveDeg = 0.f;
 	TempsSurToit = 0.f;
 	MesuresPas = FHotPointMesuresPoursuite();
+}
+
+// GDD §10. Au pas physique, sans horloge du client ni modification de la suspension.
+// Un vrai décollage exige une prise d'élan. Un rebond, une chute au chargement ou une remise sur roues ne paient pas.
+void FHotPointConduitePoursuite::Reception(float Dt, int32 Roues, float AvantKmh, float VerticaleMS, float HautZ, bool bAutorise)
+{
+	Saut.AffichageS = FMath::Max(0.f, Saut.AffichageS - Dt);
+	if (Saut.AffichageS == 0.f) MesuresPas.GainSautPct = 0;
+	const bool bDroit = bAutorise && HautZ >= 0.8f && AvantKmh >= 40.f;
+	// Une roue peut toucher un instant au bord de la rampe ou à la réception.
+	if (Roues == 1)
+	{
+		Saut.UneRoueS += Dt;
+		if (Saut.UneRoueS > 0.15f)
+		{
+			Saut.AppuiS = 0.f;
+			Saut.bValide = false;
+		}
+	}
+	else if (Roues >= 2) Saut.UneRoueS = 0.f;
+	if (!Roues)
+	{
+		if (!Saut.bEnVol)
+		{
+			Saut.bValide = Saut.AppuiS >= 0.4f && VerticaleMS >= 1.5f;
+			Saut.bEnVol = true;
+		}
+		Saut.AppuiS = 0.f;
+		Saut.VolS += Dt;
+		Saut.bValide &= bDroit;
+		return;
+	}
+	if (Saut.bEnVol)
+	{
+		Saut.bValide &= bDroit && VerticaleMS > -12.f;
+		if (Roues == 1) return;
+		if (Saut.bValide && Saut.VolS >= 0.35f && Saut.VolS <= 2.f)
+		{
+			const float Avant = Turbo;
+			Turbo = FMath::Min(1.f, Turbo + FMath::Min(0.20f, Saut.VolS * 0.20f));
+			MesuresPas.GainSautPct = static_cast<uint8>(FMath::RoundToInt(100.f * (Turbo - Avant)));
+			Saut.AffichageS = 1.25f;
+		}
+		Saut.bEnVol = false;
+		Saut.VolS = 0.f;
+	}
+	// L'impulsion peut venir du turbo mais il doit être relâché avant de décoller.
+	if (Roues >= 2) Saut.AppuiS = AvantKmh >= 40.f && HautZ >= 0.8f ? FMath::Min(1.f, Saut.AppuiS + Dt) : 0.f;
 }
 
 void FHotPointConduitePoursuite::SuivrePivot(const FHotPointEntreesVoiture& Entree, const FVector& Avant,
@@ -450,6 +501,8 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 
 	if (bSuspensionSeule)
 	{
+		Saut = {};
+		MesuresPas.GainSautPct = 0;
 		Commande.Force = Force * ForceVersUnreal;
 		Commande.Couple = Couple * CoupleVersUnreal;
 		return Commande;
@@ -850,6 +903,8 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	{
 		Turbo = FMath::Clamp(Turbo + FMath::Max(R.turbo_recharge_drift_par_s, 0.f) * Dt, 0.f, 1.f);
 	}
+	Reception(Dt, RouesAuSol, MesuresPas.VitesseAvantKmh, static_cast<float>(Vitesse.Z), static_cast<float>(Haut.Z),
+		!bEntreeAncienne && !bMoteurCasse && !bMarcheArriere && !bTurboActif && !Touches.bNitro);
 	MesuresPas.bDrift = bDrift;
 	MesuresPas.DriftAngleViseDeg = DriftAngleVise;
 	MesuresPas.GlisseDeg = GlisseDeg;

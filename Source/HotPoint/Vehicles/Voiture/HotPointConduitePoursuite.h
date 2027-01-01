@@ -89,6 +89,8 @@ struct FHotPointMesuresPoursuite
 	float Crissement01 = 0.f;
 	/** Réserve de turbo, 0 à 1 */
 	float Turbo01 = 1.f;
+	/** Gain réel arrondi, pendant le bref retour de réception. */
+	uint8 GainSautPct = 0;
 	int32 RouesAuSol = 0;
 	/** Rapport virtuel (-1 marche arrière) */
 	int32 Rapport = 1;
@@ -177,6 +179,17 @@ private:
 	bool bTurboActif = false;
 	bool bTurboEpuise = false;
 	float PressionTurbo = 0.f;
+	struct FSaut
+	{
+		float AppuiS = 0.f;
+		float UneRoueS = 0.f;
+		float VolS = 0.f;
+		float AffichageS = 0.f;
+		bool bEnVol = false;
+		bool bValide = false;
+	};
+	FSaut Saut;
+	void Reception(float Dt, int32 Roues, float AvantKmh, float VerticaleMS, float HautZ, bool bAutorise);
 	bool bMarcheArriere = false;
 	/** Frein tenu presque à l'arrêt depuis cette durée [s] (passage en marche arrière) */
 	float TempsFreinArret = 0.f;

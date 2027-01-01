@@ -3187,7 +3187,8 @@ namespace HotPointT02qEffets
 	 *  près, posé sur le sol (Z = 0) à TraceSolMaxCm près */
 	constexpr double PackPointToleranceCm = 0.01;
 	/** Turbo : tenu 1 s puis lâché 1 s : l'effet plein (au moins 0,999) en turbo_montee_s, à 0 en turbo_retombee_s, à 2 images près */
-	constexpr double TurboTenuS = 1.0, TurboLacheS = 1.0, TurboPlein = 0.999;
+	// Le démarrage à froid peut prendre 0,83 s avant la poussée. Mesurer ensuite les 0,20 s sans couper la commande.
+	constexpr double TurboTenuS = 2.0, TurboLacheS = 1.0, TurboPlein = 0.999;
 	constexpr int32 ImagesTolerance = 2;
 	/** Gyrophares : la police posée 10 m devant, posée 0,5 s ; mesurés 1 s (vitesse à 5°/s près) ; halos mesurés 5 s (deux cycles,
 	 *  durées à 1,5 image près) */
@@ -3566,9 +3567,9 @@ struct FHotPointT02qEffetsEssai
 	 *   - la fumée suit exactement son seuil (glissement lissé > fumee_seuil) ;
 	 *   - relecture, tâche 6 (le fil du glissement du serveur aux effets, et son unité) : quand le crissement n'a pas changé depuis l'image
 	 *     d'avant et que le composant a été mis à jour une fois exactement depuis (l'éditeur avec rendu peut lancer l'essai deux fois entre
-	 *     deux images du monde), le glissement lissé de chaque roue = AvancerGlissementLisse(celui de l'image d'avant, Tableau.Crissement / 255, roue au
+	 *     deux images du monde), le glissement lissé de chaque roue = AvancerGlissementLisse(celui de l'image d'avant, effort TC4, roue au
 	 *     sol, sa rotation, durée de l'image) à RecalculTolerance près, et le dernier morceau posé (le dernier d'une roue à cette image) a la
-	 *     force ForceTrace(Tableau.Crissement / 255) ;
+	 *     force ForceTrace(effort TC4 par roue) ;
 	 *   - quand le moteur dessine (composants Niagara créés) : l'état demandé au système Niagara de chaque roue est Active exactement quand
 	 *     sa fumée est allumée (l'état du moteur, pas notre drapeau) ; allumée, le composant au bas de sa roue (repère de la voiture) et
 	 *     User.Taille = TailleFumee(|v| / 100) ;
@@ -3585,6 +3586,11 @@ struct FHotPointT02qEffetsEssai
 			return;
 		}
 		const uint8 Criss = V()->GetTableau().Crissement;
+		// TC4 : le transfert de masse renforce la fumée et les traces du côté chargé.
+		const auto Effort = [this, Criss](int32 Roue)
+		{
+			return FMath::Clamp(Criss / 255.f * FMath::Sqrt(V()->ChargePneuTC4(Roue)), 0.f, 1.f);
+		};
 		const int32 MisesAJour = F->GetMisesAJour();
 		const bool bUneMiseAJour = MisesAJour - MisesAJourPrecedentes == 1;
 		const bool bStable = bLisseConnu && Criss == CrissPrecedent && bUneMiseAJour;
@@ -3601,7 +3607,7 @@ struct FHotPointT02qEffetsEssai
 			M(TEXT("lisse_max")) = FMath::Max(M(TEXT("lisse_max")), static_cast<double>(Lisse));
 			if (bStable)
 			{
-				const float Recalcul = HotPointEffetsCalcul::AvancerGlissementLisse(LissePrecedent[Roue], Criss / 255.f, F->RoueAuSol(Roue), F->GetRotationRoue(Roue), Dt, L);
+				const float Recalcul = HotPointEffetsCalcul::AvancerGlissementLisse(LissePrecedent[Roue], Effort(Roue), F->RoueAuSol(Roue), F->GetRotationRoue(Roue), Dt, L);
 				M(TEXT("lisse_ecart")) = FMath::Max(M(TEXT("lisse_ecart")), static_cast<double>(FMath::Abs(Lisse - Recalcul)));
 				M(TEXT("lisse_comparaisons")) += 1.0;
 			}
@@ -3632,7 +3638,14 @@ struct FHotPointT02qEffetsEssai
 			if (bStable && Ajoutes > AjoutesPrecedent && T->GetTampon().Num() > 0)
 			{
 				const FHotPointMorceauTrace& Dernier = T->GetTampon().Morceau((T->GetTampon().ProchaineCase() - 1 + Capacite) % Capacite);
-				M(TEXT("force_ecart")) = FMath::Max(M(TEXT("force_ecart")), static_cast<double>(FMath::Abs(Dernier.ForceFin - HotPointEffetsCalcul::ForceTrace(Criss / 255.f, L))));
+				// Le dernier segment se termine à moins d'un pas du point de contact de sa roue.
+				int32 DerniereRoue = 0;
+				for (int32 R = 1; R < UHotPointEffetsVoiture::NombreRoues; ++R)
+				{
+					if (FVector::DistSquared(Dernier.Fin, F->GetPlaceFumee(R)) < FVector::DistSquared(Dernier.Fin, F->GetPlaceFumee(DerniereRoue)))
+						DerniereRoue = R;
+				}
+				M(TEXT("force_ecart")) = FMath::Max(M(TEXT("force_ecart")), static_cast<double>(FMath::Abs(Dernier.ForceFin - HotPointEffetsCalcul::ForceTrace(Effort(DerniereRoue), L))));
 				M(TEXT("force_comparaisons")) += 1.0;
 			}
 			AjoutesPrecedent = Ajoutes;
@@ -4009,13 +4022,13 @@ namespace HotPointT02qEffets
 				// relecture, tâche 6 : le fil du glissement du serveur aux effets (son unité) ; la police posée ne montre rien
 				FString Matiere;
 				const bool bMatiere = MatiereDesTraces(T, Matiere);
-				E.Ecrire(FString::Printf(TEXT("glissade (relecture, tâche 6) : glissement lissé recalculé (AvancerGlissementLisse, Crissement / 255) à %.6f au pire sur %.0f mesure(s) ; force du dernier morceau à %.6f de ForceTrace(Crissement / 255) sur %.0f ; police posée : %.0f écart(s) sur %.0f image(s) (fumée, traces, turbo) ; maillage des traces : instance de %s ; %.0f lecture(s) de l'essai sans exactement une mise à jour du composant depuis la précédente (pas comparées)"),
+				E.Ecrire(FString::Printf(TEXT("glissade (relecture, tâche 6) : glissement lissé recalculé (AvancerGlissementLisse, effort TC4) à %.6f au pire sur %.0f mesure(s) ; force du dernier morceau à %.6f de ForceTrace(effort TC4) sur %.0f ; police posée : %.0f écart(s) sur %.0f image(s) (fumée, traces, turbo) ; maillage des traces : instance de %s ; %.0f lecture(s) de l'essai sans exactement une mise à jour du composant depuis la précédente (pas comparées)"),
 					E.M(TEXT("lisse_ecart")), E.M(TEXT("lisse_comparaisons")), E.M(TEXT("force_ecart")), E.M(TEXT("force_comparaisons")), E.M(TEXT("police_ecarts")), E.M(TEXT("police_mesures")), *Matiere,
 					E.M(TEXT("suivi_sans_une_mise_a_jour"))));
 				E.Verifier(E.M(TEXT("lisse_comparaisons")) > 0.0 && E.M(TEXT("lisse_ecart")) <= RecalculTolerance,
-					FString::Printf(TEXT("glissade : le glissement lissé de chaque roue suit Tableau.Crissement / 255 (recalculé à %.0e près)"), RecalculTolerance));
+					FString::Printf(TEXT("glissade : le glissement lissé de chaque roue suit la charge TC4 et le crissement (recalculé à %.0e près)"), RecalculTolerance));
 				E.Verifier(E.M(TEXT("force_comparaisons")) > 0.0 && E.M(TEXT("force_ecart")) <= RecalculTolerance,
-					FString::Printf(TEXT("glissade : chaque nouveau dernier morceau a la force ForceTrace(Tableau.Crissement / 255) (à %.0e près)"), RecalculTolerance));
+					FString::Printf(TEXT("glissade : chaque nouveau dernier morceau a la force ForceTrace(effort TC4 par roue) (à %.0e près)"), RecalculTolerance));
 				E.Verifier(E.M(TEXT("police_mesures")) > 0.0 && E.M(TEXT("police_ecarts")) == 0.0, TEXT("glissade : la voiture de police posée n'a ni fumée, ni nouvelle trace, ni turbo"));
 				E.Verifier(bMatiere, FString::Printf(TEXT("glissade : le maillage des traces dessine avec M_TracePneu, ou sans elle avec le matériau du moteur (%s)"), *Matiere));
 				// le Niagara de chaque roue : l'état du moteur (relecture, tâche 6 ; seulement quand le moteur dessine : lancer_tests -Editeur)
