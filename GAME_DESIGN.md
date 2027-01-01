@@ -4,6 +4,7 @@
 > Tout chiffre est une **hypothèse à tester** en jeu. Style visuel : `STYLE.md`. Plan de production du jeu complet : `PRODUCTION.md`.
 > Les décisions de détail sont prises par le QG sur délégation du créateur ; le créateur peut tout changer, surtout après les tests en jeu.
 > **20/12/2026** : le **GDD complet** (`Docs/GDD-COMPLET/`, documents `00` à `16`) est **validé par délégation du créateur**. Il entre ici **section par section au fil de la construction** (T58). D'ici là, **une règle validée du GDD complet l'emporte** sur l'ancienne règle de ce document qu'elle remplace (exemple : la sortie à tout moment, `14`, remplace les départs de 10:00, 20:00, 30:00 et « dès 35:00 » dès que T83 est construite).
+> **01/01/2027** : le **GDD maître** (`Docs/GDD-COMPLET/24-GDD-MAITRE.md`) est la nouvelle référence de design (§18 à valider par Ahrmad). Démarrage : `TASKS/DEMARRAGE-GDD.md`.
 
 ## 1. Le jeu en une phrase
 
