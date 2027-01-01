@@ -26,6 +26,7 @@
 
 ## Lignes
 
+- **01/01 · [DA10](DA10-refonte-blender.md)** · Refonte visuelle dans Blender demandée. Jeu noté 13/40 (même image pour la version de Codex). Carte M et mini-carte refaites en relief ; note du créateur attendue. Suite : routes et trottoirs.
 - **01/01 · [PC30](PC30-partie.md)** · Partie de 30 min, 4 places par camp, horaires des extractions, solde, égalité pour la police, compte à rebours de banque, sprint et réception. Parcours assisté jusqu’à la seconde manche. Version Windows autonome démarrée avec titre et en ville. [Dix duels à noter](PC30-duels.md) et [ordre des travaux](URGENCES-POINT-CHAUD-0101.md).
 
 - **01/01 · [T132, le tir du GDD maître](T132-tir.md)** · dégâts relevés entre joueurs, visée 0,2 s, course puis tir 0,15 s, caméra de la mort, geste net au rechargement, franchissement rendu au joueur actuel. Essais verts (réseau 100 ms / 1 %) ; pas encore joué.

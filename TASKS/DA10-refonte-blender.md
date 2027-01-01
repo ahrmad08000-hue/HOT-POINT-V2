@@ -45,3 +45,8 @@ du soleil pour le relief. Trois palettes rendues, la meilleure installée. La mi
 
 **Source** : l'image de carte choisie par le créateur (`Saved/Claude/Style/references_createur_1311/cible_7_…`, en bas à droite) et la
 charte DA3 (murs et sols calmes, bleu police et or butin réservés).
+
+**Fait le 01/01** : palettes jugées sur 20 (jour 16, sobre 13, nuit 11) ; « jour » installée en 4096 par l'éditeur (MCP). Noms de
+quartier passés en blanc cerné (`HotPointPageCarte.inl`). Regardé en jeu : grande carte et mini-carte (`Saved/Claude/DA10/avant_apres_carte.jpg`).
+Essais `HotPoint.T86` et `HotPoint.T89` : 6 sur 6 verts. **Pas vérifié** : zooms ×2 à ×6 de la grande carte ; **note du créateur attendue**.
+Défauts restants : cathédrale petite et terne, Halles grisâtres, mer unie.
