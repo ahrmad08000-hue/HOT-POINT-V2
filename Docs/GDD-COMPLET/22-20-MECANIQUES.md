@@ -1,5 +1,7 @@
 # PROMPT POUR CLAUDE CODE — Les 20 mécaniques dans POINT CHAUD (30/12/2026)
 
+> **01/01/2027 :** en cas de désaccord, `24-GDD-MAITRE.md` gagne (partie de 30 min : le bouclage va de 20 à 27 min).
+>
 > Ahrmad : donne ce fichier entier à Claude Code.
 
 ## 0. La mission

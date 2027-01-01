@@ -166,3 +166,5 @@ Les vagues rangent les tâches par sujet ; **l'ordre de construction suit les co
 - **Couche 3 (éclat)** : T82, T84, T67 à T76, T90, T77, T92, T93 ; essais globaux T46, T57, T70.
 
 Détail : `Docs/GDD-COMPLET/00-LISEZMOI.md` §8. **T65** (données de la Signature) passe avant **T61** et **T62**.
+
+**Ajout du 01/01** : T131 (unités jouables SWAT et armée, `Docs/GDD-COMPLET/23-UNITES-JOUABLES.md`), après la porte 1. T111 à T130 sont réservés au document 22.
