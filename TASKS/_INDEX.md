@@ -61,6 +61,10 @@
 
 Atelier B (arrêté, son dossier `HotPoint_B` n'existe plus) : sa fiche `TASKS/TR1-regles-atelier-b.md`.
 
+## Unités jouables (01/01)
+
+`T131-unites-jouables.md` : Policier → SWAT → Armée (`Docs/GDD-COMPLET/23-UNITES-JOUABLES.md`) ; **proposée**, 3 choix attendus du créateur.
+
 ## Méthode
 
 `_METHODE.md` (comment raisonner), `_CYCLE_COMPLET.md` (les 12 étapes d'un système), `_MODELE_TACHE.md` (modèle de fiche), `CONSIGNE.md` (comment on travaille).
