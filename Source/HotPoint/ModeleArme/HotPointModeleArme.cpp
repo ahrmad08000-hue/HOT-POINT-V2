@@ -190,14 +190,14 @@ namespace HotPointModeleArme
 		return Erreurs.Num() == 0;
 	}
 
-	float AlphaVisee(FName Arme, const FHotPointEtatTireur& Etat)
+	float AlphaVisee(FName Arme, const FHotPointEtatTireur& Etat, float FacteurDuree)
 	{
 		if (!Etat.bVisee)
 		{
 			return 0.f;
 		}
 		FHotPointLigneArmeTir Tir;
-		const float Duree = HotPointArmesDonnees::TrouverTir(Arme, Tir) ? Tir.visee_duree_s : 0.f;
+		const float Duree = HotPointArmesDonnees::TrouverTir(Arme, Tir) ? Tir.visee_duree_s * FacteurDuree : 0.f;
 		return Duree <= 0.f ? 1.f : FMath::Clamp(Etat.ViseeDepuisS / Duree, 0.f, 1.f);
 	}
 
@@ -295,15 +295,15 @@ namespace HotPointModeleArme
 		return Rapport < 0.75f ? EHotPointAllure::Marche : EHotPointAllure::Course;
 	}
 
-	bool PlusPrecis(FName Arme, const FHotPointEtatTireur& A, const FHotPointEtatTireur& B, float MargePct)
+	bool PlusPrecis(FName Arme, const FHotPointEtatTireur& A, const FHotPointEtatTireur& B, float MargePct, float FacteurDuree)
 	{
 		FHotPointLigneModeleArme L;
 		if (!Ligne(Arme, L))
 		{
 			return false;
 		}
-		const float AlphaA = AlphaVisee(Arme, A);
-		const float AlphaB = AlphaVisee(Arme, B);
+		const float AlphaA = AlphaVisee(Arme, A, FacteurDuree);
+		const float AlphaB = AlphaVisee(Arme, B, FacteurDuree);
 		const float DA = FMath::Lerp(L.DispersionHancheDeg, L.DispersionViseeDeg, AlphaA) * MultEtat(L, A, AlphaA);
 		const float DB = FMath::Lerp(L.DispersionHancheDeg, L.DispersionViseeDeg, AlphaB) * MultEtat(L, B, AlphaB);
 		return DA < DB * (1.f - MargePct / 100.f);
@@ -343,14 +343,20 @@ float FHotPointModeleArme::Dispersion(const FHotPointEtatTireur& Etat, double He
 	{
 		return 0.f;
 	}
-	const float Alpha = HotPointModeleArme::AlphaVisee(Arme, Etat);
+	const float Alpha = HotPointModeleArme::AlphaVisee(Arme, Etat, Effets.MiseEnJoue);
 	// premier tir précis : en visée complète, immobile, sans tirer depuis premier_tir_apres_s (Fortnite, Lyra)
 	if (L.PremierTirApresS > 0.f && Alpha >= 1.f && Etat.Allure == EHotPointAllure::Immobile && HeureS - DernierTirS >= L.PremierTirApresS)
 	{
 		return 0.f;
 	}
-	const float Base = FMath::Lerp(L.DispersionHancheDeg, L.DispersionViseeDeg, Alpha);
-	return (Base + ChaleurA(L, HeureS, Alpha)) * HotPointModeleArme::MultEtat(L, Etat, Alpha);
+	// T16 : le laser resserre la hanche, le viseur la visée ; la crosse stable retire une part de la gêne de la marche en visant
+	const float Base = FMath::Lerp(L.DispersionHancheDeg * Effets.Hanche, L.DispersionViseeDeg * Effets.Visee, Alpha);
+	float Allure = HotPointModeleArme::MultEtat(L, Etat, Alpha);
+	if (Allure > 1.f && (Etat.Allure == EHotPointAllure::Marche || Etat.Allure == EHotPointAllure::Course))
+	{
+		Allure = 1.f + (Allure - 1.f) * FMath::Lerp(1.f, Effets.Marche, Alpha);
+	}
+	return (Base + ChaleurA(L, HeureS, Alpha)) * Allure * Effets.Dispersion;
 }
 
 EHotPointRefusTir FHotPointModeleArme::PeutTirer(const FHotPointEtatTireur& Etat, double HeureS) const
@@ -390,7 +396,7 @@ FHotPointResultatTir FHotPointModeleArme::Tirer(const FHotPointEtatTireur& Etat,
 	R.Numero = ++Numero;
 	R.HeureTirS = HeureS;
 	R.DispersionDeg = Dispersion(Etat, HeureS);
-	const float Alpha = HotPointModeleArme::AlphaVisee(Arme, Etat);
+	const float Alpha = HotPointModeleArme::AlphaVisee(Arme, Etat, Effets.MiseEnJoue);
 	// chaque plomb : la même graine des deux côtés ; les plombs du fusil à pompe s'écartent en plus de leur cône
 	const int32 Plombs = FMath::Clamp(Tir.plombs, 1, 20);
 	const FVector Centre = HotPointModeleArme::Disperser(Visee, R.DispersionDeg, L.Exposant, HotPointModeleArme::Graine(Sel, R.Numero, 0));
@@ -402,6 +408,8 @@ FHotPointResultatTir FHotPointModeleArme::Tirer(const FHotPointEtatTireur& Etat,
 	}
 	// le recul : motif existant, tiré sur la graine du tir
 	R.Recul = Motif.Tirer(Tir, Jeu.cadence_par_s, HeureS, Alpha, static_cast<int32>(HotPointModeleArme::Graine(Sel, R.Numero, 99)));
+	R.Recul.Pitch *= Effets.ReculV;
+	R.Recul.Yaw *= Effets.ReculH;
 	// la chaleur monte (à l'échelle de la hanche), plafonnée
 	const float Echelle = (L.ChaleurMaxHancheDeg > 0.f && L.ChaleurMaxViseeDeg > 0.f) ? L.ChaleurMaxHancheDeg / FMath::Lerp(L.ChaleurMaxHancheDeg, L.ChaleurMaxViseeDeg, Alpha) : 1.f;
 	const float Restante = L.ChaleurMaxHancheDeg > 0.f ? ChaleurA(L, HeureS, 0.f) : 0.f;

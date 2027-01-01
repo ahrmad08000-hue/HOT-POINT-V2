@@ -33,6 +33,8 @@
 #include "Progression/HotPointProgression.h"
 #include "Rendering/DrawElements.h"
 #include "Salon/HotPointBoutique.h"
+#include "Weapons/HotPointArmesDonnees.h"
+#include "Weapons/HotPointMods.h"
 #include "Salon/HotPointLobby.h"
 #include "Salon/HotPointSalon.h"
 #include "Styling/CoreStyle.h"
@@ -180,6 +182,11 @@ namespace HotPointEcranLobby
 				return A.Objet == TEXT("HACHE_POMPIER") ? TEXT("Frappe fort et force les portes blindées") : TEXT("Frappe de près, sans coup de feu");
 			}
 			return A.Objet.ToString().StartsWith(TEXT("CROCHETS")) ? TEXT("Ouvre les serrures sans bruit") : TEXT("Ouvre les portes en force");
+		case EHotPointCategorieArticle::Accessoire:
+		{
+			const HotPointMods::FMod* M = HotPointMods::Trouver(A.Objet);
+			return M ? M->Phrase : FString();
+		}
 		default: return FString();
 		}
 	}
@@ -1542,7 +1549,7 @@ namespace HotPointEcranLobby
 
 		void DessinArticle(const FHotPointArticle& A, float X, float Y, float L, float H, const FLinearColor& Teinte) const
 		{
-			if (Dessin(Icone(A), X, Y, L, H, Teinte))
+			if (A.Categorie != EHotPointCategorieArticle::Accessoire && Dessin(Icone(A), X, Y, L, H, Teinte))
 			{
 				return;
 			}
@@ -1568,7 +1575,11 @@ namespace HotPointEcranLobby
 				for (const FVector2D& V : Points) { R.Add(Q(V.X, V.Y)); }
 				Ligne2(R, Teinte, e * K);
 			};
-			if (A.Objet == TEXT("MATRAQUE"))
+			if (A.Categorie == EHotPointCategorieArticle::Accessoire)
+			{
+				DessinAccessoire(A.Objet, TraitObjet, RondObjet);
+			}
+			else if (A.Objet == TEXT("MATRAQUE"))
 			{
 				TraitObjet({ { 30, 72 }, { 84, 14 } }, 9.f);
 				TraitObjet({ { 14, 89 }, { 32, 70 } }, 14.f);
@@ -1638,6 +1649,63 @@ namespace HotPointEcranLobby
 			}
 		}
 
+		/** T16 : un dessin au trait par accessoire (les armes ont leur photo ; eux non) */
+		template<typename FTrait, typename FRond>
+		static void DessinAccessoire(FName Mod, const FTrait& T, const FRond& R)
+		{
+			const FString N = Mod.ToString();
+			if (N == TEXT("MOD_SILENCIEUX") || N == TEXT("MOD_COMPENSATEUR") || N == TEXT("MOD_FREIN_BOUCHE") || N == TEXT("MOD_CACHE_FLAMME"))
+			{
+				const float Long = N == TEXT("MOD_SILENCIEUX") ? 8.f : 40.f;
+				T({ { Long, 36 }, { 86, 36 }, { 86, 64 }, { Long, 64 }, { Long, 36 } }, 6.f);
+				T({ { 86, 50 }, { 96, 50 } }, 14.f);
+				if (N == TEXT("MOD_SILENCIEUX")) { T({ { 24, 36 }, { 24, 64 } }, 4.f); T({ { 70, 36 }, { 70, 64 } }, 4.f); }
+				else if (N == TEXT("MOD_COMPENSATEUR")) { T({ { 52, 36 }, { 52, 48 } }, 5.f); T({ { 64, 36 }, { 64, 48 } }, 5.f); T({ { 76, 36 }, { 76, 48 } }, 5.f); }
+				else if (N == TEXT("MOD_FREIN_BOUCHE")) { T({ { 54, 22 }, { 54, 78 } }, 6.f); T({ { 70, 22 }, { 70, 78 } }, 6.f); }
+				else { T({ { 40, 44 }, { 14, 44 } }, 5.f); T({ { 40, 56 }, { 14, 56 } }, 5.f); }
+			}
+			else if (N == TEXT("MOD_POINT_ROUGE") || N == TEXT("MOD_HOLOGRAPHIQUE"))
+			{
+				const bool bHolo = N == TEXT("MOD_HOLOGRAPHIQUE");
+				T({ { 14, 82 }, { 86, 82 } }, 10.f);
+				if (bHolo) { T({ { 24, 76 }, { 24, 20 }, { 76, 20 }, { 76, 76 } }, 7.f); R(50.f, 48.f, 14.f, 3.f); R(50.f, 48.f, 2.f, 5.f); }
+				else { R(50.f, 46.f, 30.f, 7.f); R(50.f, 46.f, 3.f, 7.f); }
+			}
+			else if (N == TEXT("MOD_LUNETTE_4X") || N == TEXT("MOD_LUNETTE_8X"))
+			{
+				const float Bout = N == TEXT("MOD_LUNETTE_8X") ? 4.f : 16.f;
+				T({ { Bout, 32 }, { Bout + 18, 32 }, { Bout + 26, 40 }, { 66, 40 }, { 74, 34 }, { 96, 34 }, { 96, 62 }, { 74, 62 }, { 66, 56 }, { Bout + 26, 56 }, { Bout + 18, 66 }, { Bout, 66 }, { Bout, 32 } }, 6.f);
+				T({ { 46, 40 }, { 46, 26 } }, 9.f);
+				T({ { 38, 56 }, { 38, 80 } }, 7.f);
+				T({ { 62, 56 }, { 62, 80 } }, 7.f);
+			}
+			else if (N == TEXT("MOD_LASER") || N == TEXT("MOD_LAMPE"))
+			{
+				T({ { 10, 38 }, { 56, 38 }, { 56, 64 }, { 10, 64 }, { 10, 38 } }, 7.f);
+				if (N == TEXT("MOD_LASER")) { T({ { 60, 51 }, { 88, 51 } }, 3.f); R(92.f, 51.f, 4.f, 5.f); }
+				else { T({ { 64, 40 }, { 94, 24 } }, 5.f); T({ { 66, 51 }, { 96, 51 } }, 5.f); T({ { 64, 62 }, { 94, 78 } }, 5.f); }
+			}
+			else if (N == TEXT("MOD_POIGNEE"))
+			{
+				T({ { 18, 24 }, { 82, 24 } }, 10.f);
+				T({ { 40, 28 }, { 36, 88 }, { 60, 88 }, { 60, 28 } }, 7.f);
+			}
+			else if (N == TEXT("MOD_CROSSE_STABLE") || N == TEXT("MOD_CROSSE_LEGERE"))
+			{
+				if (N == TEXT("MOD_CROSSE_STABLE")) { T({ { 88, 34 }, { 14, 30 }, { 14, 78 }, { 38, 76 }, { 88, 52 }, { 88, 34 } }, 7.f); T({ { 26, 38 }, { 26, 68 } }, 6.f); }
+				else { T({ { 88, 38 }, { 16, 34 }, { 16, 74 }, { 88, 38 } }, 6.f); T({ { 16, 34 }, { 16, 74 } }, 9.f); }
+			}
+			else
+			{
+				// les deux chargeurs : le long a des balles en plus, le rapide a deux flèches
+				const float Bas = N == TEXT("MOD_CHARGEUR_ETENDU") ? 94.f : 76.f;
+				T({ { 28, 14 }, { 58, 14 }, { 72, Bas }, { 40, Bas }, { 28, 14 } }, 7.f);
+				T({ { 34, 30 }, { 60, 30 } }, 4.f);
+				if (N == TEXT("MOD_CHARGEUR_ETENDU")) { T({ { 40, 58 }, { 64, 58 } }, 4.f); T({ { 44, 76 }, { 68, 76 } }, 4.f); }
+				else { T({ { 74, 24 }, { 90, 40 }, { 74, 56 } }, 5.f); T({ { 86, 24 }, { 98, 40 }, { 86, 56 } }, 5.f); }
+			}
+		}
+
 		// ---- Les fiches d'articles ----
 
 		static bool Tenable(const FHotPointArticle& A)
@@ -1663,25 +1731,27 @@ namespace HotPointEcranLobby
 			case 2: return A.Categorie == EHotPointCategorieArticle::Soin;
 			case 3: return A.Categorie == EHotPointCategorieArticle::Outil;
 			case 4: return A.Categorie == EHotPointCategorieArticle::Munitions;
+			case CategorieAtelier: return A.Categorie == EHotPointCategorieArticle::Accessoire;
 			default: return A.Categorie != EHotPointCategorieArticle::Voiture;
 			}
 		}
 
 		void Categories(UHotPointEcranLobby& M, float X, float Y, float L, bool bTout) const
 		{
-			static const TCHAR* const Noms[] = { TEXT("Tout"), TEXT("Armes"), TEXT("Protection"), TEXT("Soins"), TEXT("Outils"), TEXT("Munitions") };
+			static const TCHAR* const Noms[] = { TEXT("Tout"), TEXT("Armes"), TEXT("Protection"), TEXT("Soins"), TEXT("Outils"), TEXT("Munitions"), TEXT("Accessoires") };
 			int32 R = 0;
-			for (int32 I = bTout ? -1 : 0; I < 5; ++I)
+			for (int32 I = bTout ? -1 : 0; I <= CategorieAtelier; ++I)
 			{
+				if (I == CategoriePlan) { continue; } // le plan du coup a son propre bouton
 				if (I == 3 && Salon->EstPolicier()) { continue; } // pas d'outils de vol pour la police
 				const bool bIci = M.Categorie == I;
 				const uint32 K = Cle(TEXT("categorie"), I);
-				const float Yi = Y + R++ * 64.f;
+				const float Yi = Y + R++ * 56.f;
 				const float Tenu = Chaud(K);
-				Panneau(X, Yi, L, 58.f, bIci ? Accent : FMath::Lerp(Trait, FLinearColor(1.f, 1.f, 1.f, 0.8f), Tenu), 8.f, bIci ? FondActif : FondCase, bIci ? 2.5f : 1.5f + Tenu);
-				if (bIci) { Boite(X, Yi + 8.f, 5.f, 42.f, Accent); }
-				Texte(Noms[I + 1], X + 30.f, Yi + 29.f, 27.f, bIci ? Accent : Blanc, Titre);
-				Zone(K, X, Yi, L, 58.f, [this, I]() { if (Maitre.IsValid()) { Maitre->Categorie = I; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
+				Panneau(X, Yi, L, 52.f, bIci ? Accent : FMath::Lerp(Trait, FLinearColor(1.f, 1.f, 1.f, 0.8f), Tenu), 8.f, bIci ? FondActif : FondCase, bIci ? 2.5f : 1.5f + Tenu);
+				if (bIci) { Boite(X, Yi + 7.f, 5.f, 38.f, Accent); }
+				Texte(Noms[I == CategorieAtelier ? 6 : I + 1], X + 30.f, Yi + 26.f, 26.f, bIci ? Accent : Blanc, Titre);
+				Zone(K, X, Yi, L, 52.f, [this, I]() { if (Maitre.IsValid()) { Maitre->Categorie = I; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
 			}
 		}
 
@@ -1705,6 +1775,7 @@ namespace HotPointEcranLobby
 				BoutonPlan(M);
 				if (M.Categorie == CategoriePlan) { PagePlan(M); return; }
 			}
+			if (M.Categorie == CategorieAtelier) { PageAtelier(M); return; }
 
 			// ce qu'il possède dans cette catégorie
 			Panneau(350.f, 114.f, 1000.f, 740.f);
@@ -1755,6 +1826,13 @@ namespace HotPointEcranLobby
 				DessinArticle(A, 392.f, Y + 8.f, 120.f, 74.f, Blanc);
 				Texte(NomCourt(A), 540.f, Y + 32.f, 28.f, Blanc, Titre, 0.f, 420.f);
 				Texte(Effet(A, Salon->EstPolicier()), 540.f, Y + 63.f, 20.f, Doux, Normal, 0.f, 420.f);
+				// T16 : ses accessoires s'ouvrent depuis l'arme (le pistolet de base aussi)
+				if ((bUn || bToujours) && A.Categorie == EHotPointCategorieArticle::Arme && HotPointMods::Liste().ContainsByPredicate([&A](const HotPointMods::FMod& Mod) { return Mod.Armes.Contains(A.Objet); }))
+				{
+					const FName Objet = A.Objet;
+					Bouton(Cle(TEXT("atelier_vers"), A.Nom), TEXT("Accessoires"), 940.f, Y + 20.f, 160.f, 50.f, false, true,
+						[this, Objet]() { if (Maitre.IsValid()) { Maitre->ArmeAtelier = Objet; Maitre->Categorie = CategorieAtelier; Maitre->Article = NAME_None; Maitre->Feuille = 0; } }, 21.f);
+				}
 				if (bToujours)
 				{
 					Texte(TEXT("TOUJOURS SUR TOI"), 1306.f, Y + 45.f, 22.f, Vert, Gras, 1.f);
@@ -1762,6 +1840,9 @@ namespace HotPointEcranLobby
 				else if (bUn)
 				{
 					Bouton(Cle(TEXT("prendre"), A.Nom), N > 0 ? TEXT("RETIRER") : TEXT("PRENDRE"), 1120.f, Y + 18.f, 186.f, 54.f, N == 0, true, Demande(EHotPointDemandeLobby::Equiper, A.Nom, N > 0 ? -1 : 1), 25.f);
+				}
+				else if (bToujours && A.Categorie == EHotPointCategorieArticle::Arme)
+				{
 				}
 				else
 				{
@@ -1880,6 +1961,10 @@ namespace HotPointEcranLobby
 				}
 				Texte(R ? TEXT("Comparé à : ") + (Mienne ? NomCourt(*Mienne) : FString(TEXT("Pistolet"))) : FString(TEXT("C'est l'arme que tu portes")), X, Y + 214.f, 19.f, Faible, Normal, 0.f, L);
 				return 236.f;
+			}
+			if (A.Categorie == EHotPointCategorieArticle::Accessoire)
+			{
+				return FicheMod(A, X, Y, L);
 			}
 			if (A.Categorie == EHotPointCategorieArticle::Gilet)
 			{
@@ -2082,7 +2167,16 @@ namespace HotPointEcranLobby
 			if (!Presenter(M, A, 1420.f, 172.f, 440.f, Blanc)) { DessinArticle(A, 1460.f, 190.f, 360.f, 214.f, Blanc); }
 			Texte(Effet(A, bPolice), 1640.f, 446.f, 23.f, Doux, Normal, 0.5f, 460.f);
 			FicheChiffres(A, 1420.f, 488.f, 440.f);
-			if (Tenable(A) && A.Objet != TEXT("PISTOLET") && A.Nom != TEXT("GILET_SERVICE"))
+			if (A.Categorie == EHotPointCategorieArticle::Accessoire)
+			{
+				const FName Mod = A.Nom;
+				Bouton(Cle(TEXT("atelier_depuis")), TEXT("MONTER À L'ATELIER"), 1440.f, 724.f, 400.f, 62.f, true, true, [this, Mod]()
+				{
+					Aller(EHotPointOngletLobby::Equipement);
+					if (Maitre.IsValid()) { Maitre->Categorie = CategorieAtelier; Maitre->Article = Mod; }
+				}, 30.f);
+			}
+			else if (Tenable(A) && A.Objet != TEXT("PISTOLET") && A.Nom != TEXT("GILET_SERVICE"))
 			{
 				const int32 N = Pris(A);
 				const bool bUn = A.Categorie == EHotPointCategorieArticle::Arme || A.Categorie == EHotPointCategorieArticle::Gilet;
@@ -2254,6 +2348,9 @@ namespace HotPointEcranLobby
 
 		// ---- PLAN DU COUP (T23) ----
 #include "UI/HotPointPagePlan.inl"
+
+		// ---- ATELIER D'ARMES (T16) ----
+#include "UI/HotPointPageAtelier.inl"
 
 		// ---- COMPÉTENCES (T13), PLANQUE et COMMISSARIAT (T15) ----
 #include "UI/HotPointPageCompetences.inl"
@@ -2627,6 +2724,10 @@ void UHotPointEcranLobby::SonnerReponse(bool bBonne)
 	const FHotPointArticle* A = HotPointBoutique::Trouver(DernierArticle);
 	switch (static_cast<EHotPointDemandeLobby>(Quoi))
 	{
+	case EHotPointDemandeLobby::Monter:
+	case EHotPointDemandeLobby::Demonter:
+		Bande->Interface(EHotPointSon::EquiperArme);
+		break;
 	case EHotPointDemandeLobby::Acheter:
 	case EHotPointDemandeLobby::AcheterExpress:
 		Bande->Interface(EHotPointSon::Achat);

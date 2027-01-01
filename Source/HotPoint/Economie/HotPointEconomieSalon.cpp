@@ -54,6 +54,8 @@ bool UHotPointSalon::ServeurRevendre(FName Article, FString* Raison)
 		return false;
 	}
 	(A->bSale && !EstPolicier() ? ArgentSale : ArgentPropre) += Prix;
+	// T16 : plus aucune arme de ce modèle : ses accessoires reviennent dans la réserve
+	if (A->Categorie == EHotPointCategorieArticle::Arme && !PossedeArme(A->Objet)) { DemonterTout(A->Objet); }
 	ServeurEcourterChoix(); // elle n'est plus à lui : elle sort de l'équipement préparé
 	Repondre(true, FString::Printf(TEXT("revendu : %s, %d $"), *A->NomAffiche, Prix), Raison);
 	ServeurSauver();

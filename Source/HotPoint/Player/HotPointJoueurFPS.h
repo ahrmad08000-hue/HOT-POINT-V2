@@ -50,6 +50,10 @@ public:
 	bool RechargeFPS() const { return CaseRechargeFPS >= 0 && CaseRechargeFPS == EmplacementFPS; }
 	UFUNCTION(BlueprintPure, Category="POINT CHAUD")
 	bool ViseFPS() const { return bViseeFPS; }
+#if !UE_BUILD_SHIPPING
+	/** Essais (images) : comme la touche de visée tenue */
+	void ViserEssaiFPS(bool bVise) { bActionViseeFPS = bVise; }
+#endif
 	bool PeutUtiliserFPS() const;
 	AActor* ObjetFPS() const;
 	void DemanderCaseFPS(int32 Indice);
@@ -124,6 +128,14 @@ private:
 	FName ArmeEquipeeFPS;
 	TWeakObjectPtr<AActor> ObjetHabilleFPS;
 	FName LigneHabilleeFPS;
+	/** T16 : les accessoires déjà posés sur l'arme (UHotPointAccessoires::GetVersion) : un changement la rhabille */
+	int32 VersionModsFPS = -1;
+	/** T16 : la lampe et le point du laser montés sur l'arme en main (dessinés sur chaque machine) */
+	UPROPERTY(Transient)
+	TObjectPtr<class USpotLightComponent> LampeFPS;
+	UPROPERTY(Transient)
+	TObjectPtr<class UStaticMeshComponent> PointLaserFPS;
+	void SuivreLaserFPS();
 	double RehabillerFPS = 0;
 	bool bLunetteFPS = false;
 	TWeakObjectPtr<APlayerController> LunetteChezFPS;

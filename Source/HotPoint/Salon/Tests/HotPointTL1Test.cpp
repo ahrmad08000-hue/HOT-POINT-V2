@@ -40,6 +40,7 @@
 #include "Salon/HotPointBoutique.h"
 #include "Salon/HotPointSalon.h"
 #include "UI/HotPointTextes.h"
+#include "Weapons/HotPointMods.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Weapons/HotPointArmeAuSol.h"
 #include "Weapons/HotPointArmes.h"
@@ -119,6 +120,9 @@ bool FHotPointTL1DonneesTest::RunTest(const FString& Parameters)
 				++VoituresDepart[A.Camp];
 			}
 			TestFalse(FString::Printf(TEXT("%s : une voiture se paie en argent propre"), *A.Nom.ToString()), A.bSale);
+			break;
+		case EHotPointCategorieArticle::Accessoire:
+			TestTrue(FString::Printf(TEXT("%s : accessoire %s dans Data/Mods.csv"), *A.Nom.ToString(), *A.Objet.ToString()), HotPointMods::Trouver(A.Objet) != nullptr && A.Nom == A.Objet);
 			break;
 		default:
 			AddError(FString::Printf(TEXT("%s : catégorie inconnue"), *A.Nom.ToString()));

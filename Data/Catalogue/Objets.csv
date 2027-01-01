@@ -20,21 +20,21 @@ FUSIL_BEANBAG,NON_LETAL,Fusil à bean-bag,14,A_FAIRE,,,T38,0,18 m ; étourdit 2 
 BATON_ELECTRIQUE,NON_LETAL,Bâton électrique,12,JEU,SacObjets,BATON_ELECTRIQUE,,0,"Mêlée ; paralyse 1,5 s"
 GRENADE_AVEUGLANTE,NON_LETAL,Grenade aveuglante,8,JEU,Grenades,CHOC,,0,Flash 3 s ; sans dégâts (existe : CHOC )
 LACRYMO,NON_LETAL,Lacrymogène,15,A_FAIRE,,,T38,0,Nuage 8 s ; vue et sprint réduits
-MOD_SILENCIEUX,MOD,Silencieux,8,A_FAIRE,,,T16,0,bouche : Portée d'écoute ÷4 ; −10 % dégâts ; plus de flash de bouche
-MOD_COMPENSATEUR,MOD,Compensateur,6,A_FAIRE,,,T16,0,bouche : Recul −20 %
-MOD_FREIN_BOUCHE,MOD,Frein de bouche,7,A_FAIRE,,,T16,0,"bouche : Recul horizontal −30 %, plus bruyant"
-MOD_CACHE_FLAMME,MOD,Cache-flamme,5,A_FAIRE,,,T16,0,bouche : Moins de flash visible ; précision +3 %
-MOD_POINT_ROUGE,MOD,Viseur point rouge,3,A_FAIRE,,,T16,0,optique : Visée +10 %
-MOD_HOLOGRAPHIQUE,MOD,Viseur holographique,8,A_FAIRE,,,T16,0,optique : Visée +15 % ; vue plus large
-MOD_LUNETTE_4X,MOD,Lunette ×4,12,A_FAIRE,,,T16,0,optique : Zoom ×4
-MOD_LUNETTE_8X,MOD,Lunette ×8,16,A_FAIRE,,,T16,0,optique : Zoom ×8 (fusil de précision)
-MOD_LASER,MOD,Pointeur laser,5,A_FAIRE,,,T16,0,optique : Précision hanche +25 % ; visible de loin (points rouges)
-MOD_LAMPE,MOD,Lampe d'arme,4,A_FAIRE,,,T16,0,optique : Éclaire 25 m ; te rend visible
-MOD_POIGNEE,MOD,Poignée verticale,5,A_FAIRE,,,T16,0,crosse : Recul vertical −15 %
-MOD_CROSSE_STABLE,MOD,Crosse stable,7,A_FAIRE,,,T16,0,crosse : Balancement −20 % en visée
-MOD_CROSSE_LEGERE,MOD,Crosse légère,6,A_FAIRE,,,T16,0,crosse : Sortie de l'arme −25 %
-MOD_CHARGEUR_ETENDU,MOD,Chargeur étendu,9,A_FAIRE,,,T16,0,crosse : +50 % de balles ; rechargement +20 % plus long
-MOD_CHARGEUR_RAPIDE,MOD,Chargeur rapide,10,A_FAIRE,,,T16,0,crosse : Rechargement −25 %
+MOD_SILENCIEUX,MOD,Silencieux,8,JEU,Mods,MOD_SILENCIEUX,T16,0,bouche : Portée d'écoute ÷4 ; −10 % dégâts ; plus de flash de bouche
+MOD_COMPENSATEUR,MOD,Compensateur,6,JEU,Mods,MOD_COMPENSATEUR,T16,0,bouche : Recul −20 %
+MOD_FREIN_BOUCHE,MOD,Frein de bouche,7,JEU,Mods,MOD_FREIN_BOUCHE,T16,0,"bouche : Recul horizontal −30 %, plus bruyant"
+MOD_CACHE_FLAMME,MOD,Cache-flamme,5,JEU,Mods,MOD_CACHE_FLAMME,T16,0,bouche : Moins de flash visible ; précision +3 %
+MOD_POINT_ROUGE,MOD,Viseur point rouge,3,JEU,Mods,MOD_POINT_ROUGE,T16,0,optique : Visée +10 %
+MOD_HOLOGRAPHIQUE,MOD,Viseur holographique,8,JEU,Mods,MOD_HOLOGRAPHIQUE,T16,0,optique : Visée +15 % ; vue plus large
+MOD_LUNETTE_4X,MOD,Lunette ×4,12,JEU,Mods,MOD_LUNETTE_4X,T16,0,optique : Zoom ×4
+MOD_LUNETTE_8X,MOD,Lunette ×8,16,JEU,Mods,MOD_LUNETTE_8X,T16,0,optique : Zoom ×8 (fusil de précision)
+MOD_LASER,MOD,Pointeur laser,5,JEU,Mods,MOD_LASER,T16,0,optique : Précision hanche +25 % ; visible de loin (points rouges)
+MOD_LAMPE,MOD,Lampe d'arme,4,JEU,Mods,MOD_LAMPE,T16,0,optique : Éclaire 25 m ; te rend visible
+MOD_POIGNEE,MOD,Poignée verticale,5,JEU,Mods,MOD_POIGNEE,T16,0,crosse : Recul vertical −15 %
+MOD_CROSSE_STABLE,MOD,Crosse stable,7,JEU,Mods,MOD_CROSSE_STABLE,T16,0,crosse : Balancement −20 % en visée
+MOD_CROSSE_LEGERE,MOD,Crosse légère,6,JEU,Mods,MOD_CROSSE_LEGERE,T16,0,crosse : Sortie de l'arme −25 %
+MOD_CHARGEUR_ETENDU,MOD,Chargeur étendu,9,JEU,Mods,MOD_CHARGEUR_ETENDU,T16,0,crosse : +50 % de balles ; rechargement +20 % plus long
+MOD_CHARGEUR_RAPIDE,MOD,Chargeur rapide,10,JEU,Mods,MOD_CHARGEUR_RAPIDE,T16,0,crosse : Rechargement −25 %
 MOD_CROSSE_PLIANTE,MOD,Crosse pliante,11,A_FAIRE,,,T16,0,crosse : Arme tient dans le sac
 MUN_LEGER,MUNITION,Léger (36),1,JEU,Munitions,LEGER,,0,
 MUN_LOURD,MUNITION,Lourd (50),4,JEU,Munitions,LOURD,,0,

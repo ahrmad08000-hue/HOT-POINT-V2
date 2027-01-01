@@ -1,0 +1,8 @@
+Name,bouche_y,bouche_z,optique_y,optique_z,dessous_y,dessous_z,cote_x,cote_y,cote_z
+PISTOLET,10,5.9,-6,6.9,5.4,2,0,5.4,1.8
+PISTOLET_LOURD,10.2,6.4,8.1,9.2,5.5,2.5,0,5.5,2.3
+FUSIL_ASSAUT,42.8,2.1,-1,4.8,20.2,-1,-3.4,30.5,1.6
+MITRAILLETTE,32,3.8,6,8,16,-0.5,-3,20,3.5
+MITRAILLEUSE,43.8,1.4,0,10.2,22,-0.6,-4.5,28,1.4
+FUSIL_POMPE,69.6,1.9,9,4.4,42.5,-3.8,-2.3,62.6,-0.4
+FUSIL_PRECISION,89.4,9.1,6.1,12.5,30,5,-3.9,46.7,7.7

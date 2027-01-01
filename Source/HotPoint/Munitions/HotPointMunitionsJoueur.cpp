@@ -1,6 +1,7 @@
 #include "Munitions/HotPointMunitionsJoueur.h"
 #include "Competences/HotPointCompetences.h"
 #include "Player/HotPointJoueurFPS.h"
+#include "Weapons/HotPointMods.h"
 
 #include "Data/HotPointTablesJeu.h"
 #include "Engine/World.h"
@@ -89,6 +90,7 @@ bool FHotPointRegistreMunitions::DonnerArme(FName Arme, int32 Balles)
 	{
 		return false;
 	}
+	Capacite = CapaciteMontee(Arme, Capacite);
 	Chargeurs.Add(Arme, Balles < 0 ? Capacite : FMath::Min(Balles, Capacite));
 	return true;
 }
@@ -103,6 +105,7 @@ EHotPointRefusMunitions FHotPointRegistreMunitions::DemanderRecharge(FName Arme,
 	{
 		return EHotPointRefusMunitions::ArmeInconnue;
 	}
+	Capacite = CapaciteMontee(Arme, Capacite);
 	if (ArmeEnRecharge == Arme)
 	{
 		return EHotPointRefusMunitions::DejaEnCours; // demande doublée : la recharge garde son heure de début
@@ -117,7 +120,8 @@ EHotPointRefusMunitions FHotPointRegistreMunitions::DemanderRecharge(FName Arme,
 	}
 	ArmeEnRecharge = Arme; // une recharge d'une autre arme est remplacée (une seule arme en main)
 	DebutRechargeS = MaintenantS;
-	FinRechargeS = MaintenantS + Duree * FacteurRecharge * (1.0 - Tolerance());
+	const float* Monte = FacteurRechargeArme.Find(Arme);
+	FinRechargeS = MaintenantS + Duree * FacteurRecharge * (Monte ? *Monte : 1.f) * (1.0 - Tolerance());
 	return EHotPointRefusMunitions::Aucun;
 }
 
@@ -136,6 +140,7 @@ bool FHotPointRegistreMunitions::Avancer(double MaintenantS)
 	{
 		return false;
 	}
+	Capacite = CapaciteMontee(Arme, Capacite);
 	// le plus petit de « ce qui manque au chargeur » et « ce qui reste en réserve » : la recharge partielle est un cas normal
 	int32& Chargeur = Chargeurs.FindOrAdd(Arme);
 	int32& R = Reserve.FindOrAdd(Calibre);
@@ -289,6 +294,22 @@ void UHotPointMunitionsJoueur::LireBonus()
 {
 	Registre.FacteurRecharge = HotPointCompetences::Reduire(GetOwner(), TEXT("RECHARGEMENT"), 1.f);
 	Registre.LegeresEnPlus = FMath::RoundToInt(HotPointCompetences::Bonus(GetOwner(), TEXT("RESERVE_LEGERE")));
+}
+
+void UHotPointMunitionsJoueur::ServeurAccessoires(const TArray<FHotPointMontage>& Montages)
+{
+	if (!EstServeur())
+	{
+		return;
+	}
+	Registre.FacteurChargeur.Reset();
+	Registre.FacteurRechargeArme.Reset();
+	for (const FHotPointMontage& M : Montages)
+	{
+		const FHotPointEffetsMods E = HotPointMods::Cumuler(M.Mods);
+		if (E.Chargeur != 1.f) { Registre.FacteurChargeur.Add(M.Arme, E.Chargeur); }
+		if (E.Recharge != 1.f) { Registre.FacteurRechargeArme.Add(M.Arme, E.Recharge); }
+	}
 }
 
 void UHotPointMunitionsJoueur::ServeurDonnerDepart()

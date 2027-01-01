@@ -20,6 +20,7 @@
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
 #include "Weapons/HotPointArmesDonnees.h"
+#include "Weapons/HotPointMods.h"
 #include "HotPointModeleArme.generated.h"
 
 /** L'allure du tireur (le personnage la donne ; règles de passage : ModeleArme::EtatDepuisPersonnage) */
@@ -157,6 +158,8 @@ struct FHotPointModeleArme
 	double DernierTirS = -1.0e9;
 	uint32 Numero = 0;
 	FHotPointMotifRecul Motif;
+	/** T16 : les accessoires montés sur l'arme : posés avant chaque tir, les mêmes chez le joueur et chez le serveur */
+	FHotPointEffetsMods Effets;
 
 	/** Change d'arme : chaleur et motif repartent de zéro (le numéro continue : il ne doit jamais revenir en arrière) */
 	void Prendre(FName NouvelleArme);
@@ -199,7 +202,7 @@ namespace HotPointModeleArme
 	bool Verifier(TArray<FString>& Erreurs);
 
 	/** L'avancement de la mise en joue (0 hanche → 1 visée), d'après visee_duree_s d'Armes_Tir.csv */
-	float AlphaVisee(FName Arme, const FHotPointEtatTireur& Etat);
+	float AlphaVisee(FName Arme, const FHotPointEtatTireur& Etat, float FacteurDuree = 1.f);
 	/** Le multiplicateur de l'état (avec le passage progressif depuis l'allure précédente) */
 	float MultEtat(const FHotPointLigneModeleArme& L, const FHotPointEtatTireur& Etat, float AlphaVisee);
 	/** La direction d'une balle : la visée écartée d'un angle tiré dans le cône (graine fixe → toujours la même) */
@@ -211,7 +214,7 @@ namespace HotPointModeleArme
 	/** L'état d'un personnage d'Unreal (ACharacter : mouvement, accroupi, en l'air) : de quoi remplir l'interface en une ligne */
 	EHotPointAllure AllureDepuisPersonnage(const class ACharacter* Perso, bool bSprint);
 	/** Un état est-il plus précis qu'un autre pour cette arme ? (le serveur refuse qu'un client se dise plus précis que ce qu'il voit) */
-	bool PlusPrecis(FName Arme, const FHotPointEtatTireur& A, const FHotPointEtatTireur& B, float MargePct);
+	bool PlusPrecis(FName Arme, const FHotPointEtatTireur& A, const FHotPointEtatTireur& B, float MargePct, float FacteurDuree = 1.f);
 }
 
 /** Ce que n'importe quel personnage fournit au modèle d'arme (le joueur du pack, notre personnage, un banc d'essai) */

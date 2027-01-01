@@ -78,6 +78,8 @@ public:
 	/** La page du marché et de la réserve (20 articles par page) */
 	int32 Feuille = 0;
 	FName Article;
+	/** T16 : l'arme ouverte à l'atelier (Data/Armes.csv) */
+	FName ArmeAtelier;
 	/** T13 : le dernier mot du serveur en arrivant sur l'onglet : on ne montre que ce qui vient après */
 	EHotPointOngletLobby MotOnglet = EHotPointOngletLobby::Nombre;
 	FString MotAvant;

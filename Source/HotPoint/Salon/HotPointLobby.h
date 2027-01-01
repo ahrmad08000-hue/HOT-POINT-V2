@@ -143,7 +143,9 @@ enum class EHotPointDemandeLobby : uint8
 	AcheterExpress, // Article (une voiture, livrée tout de suite)
 	Revendre,       // Article
 	Assurer,        // Article, Nombre : 0 ou 1
-	RetourLobby     // en ville, quand sa partie est finie
+	RetourLobby,    // en ville, quand sa partie est finie
+	Monter,         // Article : « ARME|MOD » (T16)
+	Demonter        // Article : « ARME|MOD » (T16)
 };
 
 UCLASS()

@@ -15,6 +15,8 @@ enum class EHotPointCategorieArticle : uint8
 	Soin,
 	Outil,
 	Voiture,
+	/** T16 : un accessoire d'arme (Data/Mods.csv) : il se monte à l'atelier, il ne se met pas dans le sac */
+	Accessoire,
 	Inconnue
 };
 

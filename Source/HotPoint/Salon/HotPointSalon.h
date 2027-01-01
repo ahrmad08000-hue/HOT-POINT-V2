@@ -16,6 +16,7 @@
 #include "Components/ActorComponent.h"
 #include "Economie/HotPointEconomie.h"
 #include "NarrativeSavableComponent.h"
+#include "Weapons/HotPointMods.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "HotPointSalon.generated.h"
 
@@ -158,6 +159,17 @@ public:
 	int32 GetGainNet() const { return GainNet; }
 	bool ServeurChoisir(const FHotPointChoixSalon& NouveauChoix, FString* Raison = nullptr);
 	bool ServeurRemettreEnEtat(FName Article, FString* Raison = nullptr);
+
+	// ---- T16 : l'atelier d'armes (HotPointSalonAtelier.cpp) ----
+	const TArray<FHotPointMontage>& GetMontages() const { return Montages; }
+	/** Les accessoires montés sur cette arme (Data/Armes.csv), dans son camp */
+	TArray<FName> ModsDe(FName Arme) const;
+	/** Combien d'accessoires par arme son établi permet (0 : pas d'établi) */
+	int32 PlacesEtabli() const;
+	bool PossedeArme(FName Arme) const;
+	bool PeutMonter(FName Arme, FName Mod, FString& Pourquoi) const;
+	bool ServeurMonter(FName Arme, FName Mod, FString* Raison = nullptr);
+	bool ServeurDemonter(FName Arme, FName Mod, FString* Raison = nullptr);
 	bool ServeurLancer(FString* Raison = nullptr);
 	/** Le départ en partie : donne le choix à ce personnage, une fois, seulement si le joueur a lancé depuis le salon ; faux sinon */
 	bool ServeurAppliquer(APawn* Personnage);
@@ -259,6 +271,15 @@ private:
 
 	/** Les règles du choix (possédé, camp, abîmé, plaques, plafond) : salon et retour en jeu ; faux et la raison sinon */
 	bool Verifier(const FHotPointChoixSalon& Quoi, FString& Pourquoi) const;
+
+	/** T16 : les accessoires montés sur chaque arme */
+	UPROPERTY(Replicated, SaveGame)
+	TArray<FHotPointMontage> Montages;
+	/** Les armes montées emportées dans la partie en cours (voleur) : perdues si elles ne sortent pas */
+	TArray<FName> MontagesSortis;
+	void PoserAccessoires(APawn* Personnage, FName ArmeChoisie);
+	void PerdreMontages(const TArray<FName>& Gardees);
+	void DemonterTout(FName Arme);
 
 	void Ajouter(FName Article, int32 Quantite);
 	bool Retirer(FName Article, int32 Quantite);

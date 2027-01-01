@@ -68,6 +68,7 @@ void UHotPointSalon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME_CONDITION(UHotPointSalon, XpPolice, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Reserve, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Choix, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointSalon, Montages, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, ClesGarage, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, bDepartDemande, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(UHotPointSalon, Message, COND_OwnerOnly);
@@ -168,6 +169,17 @@ int32 UHotPointSalon::ValeurChoix(const FHotPointChoixSalon& Quoi) const
 	for (const FHotPointStock& O : Quoi.Objets)
 	{
 		Total += static_cast<int64>(Compte(O.Article)) * FMath::Max(0, O.Quantite);
+	}
+	// T16 : les accessoires montés sur les armes emportées comptent aussi : on les perd avec elles
+	const FHotPointArticle* Choisie = HotPointBoutique::Trouver(Quoi.Arme);
+	TArray<FName> Armes = { HotPointTablesJeu::NomPistolet() };
+	if (Choisie) { Armes.AddUnique(Choisie->Objet); }
+	for (const FName Arme : Armes)
+	{
+		for (const FName Mod : ModsDe(Arme))
+		{
+			Total += Compte(Mod);
+		}
 	}
 	return static_cast<int32>(FMath::Min<int64>(Total, MAX_int32));
 }
@@ -831,6 +843,7 @@ void UHotPointSalon::ServeurRepartirVoleur()
 	XpVoleur = HotPointProgression::XpPourNiveau(NiveauVoleur);
 	ArgentSale = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("argent_sale_depart"), 0.f));
 	ArgentPropre = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("argent_propre_depart"), 500.f));
+	Montages.RemoveAll([](const FHotPointMontage& M) { return !M.bPolice; });
 	// sa réserve part aussi : sinon il suffirait de tout acheter avant de repartir
 	Reserve.RemoveAll([](const FHotPointStock& R)
 	{
@@ -872,6 +885,8 @@ void UHotPointSalon::ServeurProfilNeuf()
 	XpVoleur = HotPointProgression::XpPourNiveau(NiveauVoleur);
 	XpPolice = HotPointProgression::XpPourNiveau(NiveauPolice);
 	Reserve.Reset();
+	Montages.Reset();
+	MontagesSortis.Reset();
 	Choix = FHotPointChoixSalon();
 	ChoixAutreCamp = FHotPointChoixSalon();
 	DernierDepart = FHotPointChoixSalon();
@@ -1083,6 +1098,8 @@ bool UHotPointSalon::ServeurDonnerRetour(APawn* Personnage)
 		return false;
 	}
 	AgrandirSac(Personnage); // T22 : avant tout refus
+	// T16 : mort, ses armes sont restées là-bas avec leurs accessoires (le pistolet aussi)
+	PerdreMontages({});
 	FHotPointChoixSalon Quoi;
 	const TCHAR* Source = TEXT("kit de base");
 	if (bChoixRetour)
@@ -1103,9 +1120,12 @@ bool UHotPointSalon::ServeurDonnerRetour(APawn* Personnage)
 	{
 		UE_LOG(LogHotPoint, Warning, TEXT("RETOUR RESERVE : %s : %s REFUSE au don (%s) : kit de base seul"), *CaseSauvegarde(), Source, *Pourquoi);
 		Repondre(false, FString::Printf(TEXT("retour avec le kit de base : %s"), *Pourquoi), nullptr);
+		PoserAccessoires(Personnage, NAME_None);
 		return false;
 	}
 	TArray<FString> Faits;
+	const FHotPointArticle* Reprise = HotPointBoutique::Trouver(Quoi.Arme);
+	PoserAccessoires(Personnage, Reprise && !Reprise->bKit ? Reprise->Objet : FName());
 	UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(Personnage);
 	if (const FHotPointArticle* A = HotPointBoutique::Trouver(Quoi.Arme); A && !A->bKit)
 	{

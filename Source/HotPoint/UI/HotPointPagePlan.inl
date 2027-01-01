@@ -8,10 +8,11 @@ void BoutonPlan(UHotPointEcranLobby& M) const
 {
 	const uint32 K = Cle(TEXT("plan"), -1);
 	const bool bIci = M.Categorie == CategoriePlan;
-	Panneau(48.f, 528.f, 264.f, 58.f, bIci || EstTenue(K) ? Accent : Trait, 8.f, FondCase, bIci ? 2.5f : 1.5f);
-	if (bIci) { Boite(48.f, 536.f, 5.f, 42.f, Accent); }
-	Texte(TEXT("Plan du coup"), 78.f, 557.f, 27.f, bIci ? Accent : Blanc, Titre);
-	Zone(K, 48.f, 528.f, 264.f, 58.f, [this]() { if (Maitre.IsValid()) { Maitre->Categorie = CategoriePlan; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
+	// sous les six catégories (T16 : « Accessoires » a pris une place)
+	Panneau(48.f, 548.f, 264.f, 52.f, bIci || EstTenue(K) ? Accent : Trait, 8.f, FondCase, bIci ? 2.5f : 1.5f);
+	if (bIci) { Boite(48.f, 555.f, 5.f, 38.f, Accent); }
+	Texte(TEXT("Plan du coup"), 78.f, 574.f, 26.f, bIci ? Accent : Blanc, Titre);
+	Zone(K, 48.f, 548.f, 264.f, 52.f, [this]() { if (Maitre.IsValid()) { Maitre->Categorie = CategoriePlan; Maitre->Article = NAME_None; Maitre->Feuille = 0; } });
 }
 
 static FString RecompensePlan(const HotPointCarriereTables::FPlan& P)

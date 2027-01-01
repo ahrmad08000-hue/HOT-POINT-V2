@@ -818,6 +818,14 @@ FString UHotPointLobby::ServeurDemander(APlayerState* Qui, EHotPointDemandeLobby
 		if (!A || A->Categorie != EHotPointCategorieArticle::Voiture) { Refus = TEXT("la livraison immédiate, c'est pour une voiture"); }
 		else if (!Salon->ServeurAcheter(Article, &Dit, true)) { Refus = Dit; }
 		break;
+	case EHotPointDemandeLobby::Monter:
+	case EHotPointDemandeLobby::Demonter:
+	{
+		FString Arme, Mod;
+		if (!Article.ToString().Split(TEXT("|"), &Arme, &Mod)) { Refus = TEXT("demande illisible"); }
+		else if (!(Quoi == EHotPointDemandeLobby::Monter ? Salon->ServeurMonter(FName(*Arme), FName(*Mod), &Dit) : Salon->ServeurDemonter(FName(*Arme), FName(*Mod), &Dit))) { Refus = Dit; }
+		break;
+	}
 	case EHotPointDemandeLobby::Revendre:
 		if (!Salon->ServeurRevendre(Article, &Dit)) { Refus = Dit; }
 		break;

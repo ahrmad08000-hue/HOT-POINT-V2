@@ -1929,7 +1929,7 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 					for (const FHotPointStock& S : Salon ? Salon->GetReserve() : TArray<FHotPointStock>())
 					{
 						const FHotPointArticle* A = HotPointBoutique::Trouver(S.Article);
-						if (!A || A->bKit || S.Quantite <= 0 || S.bAbimee || A->Categorie == EHotPointCategorieArticle::Voiture || !A->PourCamp(false))
+						if (!A || A->bKit || S.Quantite <= 0 || S.bAbimee || A->Categorie == EHotPointCategorieArticle::Voiture || A->Categorie == EHotPointCategorieArticle::Accessoire || !A->PourCamp(false))
 						{
 							continue;
 						}

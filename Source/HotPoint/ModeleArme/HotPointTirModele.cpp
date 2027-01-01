@@ -141,6 +141,7 @@ float UHotPointTirModele::ReticuleDeg() const
 	}
 	FHotPointModeleArme Copie = ModeleLocal;
 	Copie.Prendre(T->DonnerArmeEnMain());
+	Copie.Effets = HotPointMods::DuPersonnage(GetOwner(), Copie.Arme);
 	return Copie.Dispersion(T->DonnerEtatTireur(), HeureCommune());
 }
 
@@ -161,6 +162,7 @@ bool UHotPointTirModele::TirerLocal(FHotPointResultatTir& Sortie, EHotPointRefus
 	}
 	const FName Arme = T->DonnerArmeEnMain();
 	ModeleLocal.Prendre(Arme);
+	ModeleLocal.Effets = HotPointMods::DuPersonnage(GetOwner(), Arme);
 	const FHotPointEtatTireur Etat = T->DonnerEtatTireur();
 	const double Heure = HeureCommune();
 	// les délais du modèle (cadence, sprint, course → tir) ne refusent que s'ils sont actifs (sinon la cadence du pack reste seule)
@@ -220,6 +222,7 @@ bool UHotPointTirModele::RefuserApresNumero(const FHotPointTirAnnonce& Tir, EHot
 	// le tir a eu lieu chez le joueur (sa copie a chauffé) : la copie du serveur le compte aussi, sans balle. Brûler un numéro coûte
 	// donc un vrai tir (chaleur, précision du premier tir perdue) : on ne gagne rien à en brûler pour tomber sur une graine au centre.
 	ModeleServeur.Prendre(ArmeServeur);
+	ModeleServeur.Effets = HotPointMods::DuPersonnage(GetOwner(), ArmeServeur);
 	ModeleServeur.Numero = Tir.Numero - 1;
 	ModeleServeur.Tirer(EtatServeur, Heure, ViseeServeur, Sel);
 	DerniereHeureServeur = Heure;
@@ -289,7 +292,7 @@ bool UHotPointTirModele::ServeurRecevoir(const FHotPointTirAnnonce& Tir)
 	// 5. l'état : le joueur ne peut pas se dire plus précis que ce que voit le serveur (10 % de marge pour le retard) ; un état
 	//    illisible est remplacé aussi
 	FHotPointEtatTireur Etat = Tir.Etat;
-	if (!TirModeleEtatValide(Tir.Etat) || HotPointModeleArme::PlusPrecis(Arme, Tir.Etat, EtatServeur, 10.f)
+	if (!TirModeleEtatValide(Tir.Etat) || HotPointModeleArme::PlusPrecis(Arme, Tir.Etat, EtatServeur, 10.f, HotPointMods::DuPersonnage(Proprio, Arme).MiseEnJoue)
 		|| (Tir.Etat.Allure != EHotPointAllure::Sprint && EtatServeur.Allure == EHotPointAllure::Sprint))
 	{
 		Etat = EtatServeur;
@@ -297,6 +300,7 @@ bool UHotPointTirModele::ServeurRecevoir(const FHotPointTirAnnonce& Tir)
 	}
 	// 6. les délais (cadence, sprint, course → tir), avec la copie du serveur : seulement s'ils sont actifs
 	ModeleServeur.Prendre(Arme);
+	ModeleServeur.Effets = HotPointMods::DuPersonnage(Proprio, Arme);
 	if (bDelaisActifs)
 	{
 		const EHotPointRefusTir Refus = ModeleServeur.PeutTirer(Etat, Heure);

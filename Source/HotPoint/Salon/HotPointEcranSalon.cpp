@@ -320,6 +320,7 @@ void FHotPointEcranSalon::Reconstruire()
 					case EHotPointCategorieArticle::Arme: B.Arme = B.Arme == Nom ? NAME_None : Nom; break;
 					case EHotPointCategorieArticle::Gilet: B.Gilet = B.Gilet == Nom ? NAME_None : Nom; break;
 					case EHotPointCategorieArticle::Voiture: B.Voiture = Nom; break;
+					case EHotPointCategorieArticle::Accessoire: break; // T16 : il se monte à l'atelier, il ne se met pas dans le sac
 					default:
 						if (Nom == TEXT("PLAQUE_RENFORCEE"))
 						{

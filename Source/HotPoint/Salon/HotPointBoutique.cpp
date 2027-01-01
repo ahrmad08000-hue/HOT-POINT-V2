@@ -30,6 +30,7 @@ namespace
 		if (Texte == TEXT("SOIN")) { return EHotPointCategorieArticle::Soin; }
 		if (Texte == TEXT("OUTIL") || Texte == TEXT("MELEE") || Texte == TEXT("NON_LETAL")) { return EHotPointCategorieArticle::Outil; }
 		if (Texte == TEXT("VOITURE")) { return EHotPointCategorieArticle::Voiture; }
+		if (Texte == TEXT("MOD")) { return EHotPointCategorieArticle::Accessoire; }
 		return EHotPointCategorieArticle::Inconnue;
 	}
 
@@ -169,6 +170,7 @@ namespace HotPointBoutique
 		case EHotPointCategorieArticle::Soin: return TEXT("SOIN");
 		case EHotPointCategorieArticle::Outil: return TEXT("OUTIL");
 		case EHotPointCategorieArticle::Voiture: return TEXT("VOITURE");
+		case EHotPointCategorieArticle::Accessoire: return TEXT("MOD");
 		default: return TEXT("INCONNUE");
 		}
 	}

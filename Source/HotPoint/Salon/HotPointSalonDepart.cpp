@@ -307,6 +307,7 @@ bool UHotPointSalon::ServeurEquiperJoueur(APawn* Personnage)
 	bDernierDepart = true;
 	bDernierDepartPolice = bPolice;
 	Emportes.Reset();
+	MontagesSortis.Reset();
 
 	// les mains : seulement le pistolet du kit, puis l'arme choisie
 	Mu->ServeurPerdre();
@@ -370,6 +371,8 @@ void UHotPointSalon::ServeurReequiperPolicier(APawn* Personnage)
 	UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(Personnage);
 	if (Mu && bDernierDepart && bDernierDepartPolice && bApplique && EstPolicier())
 	{
+		const FHotPointArticle* Principale = HotPointBoutique::Trouver(DernierDepart.Arme);
+		PoserAccessoires(Personnage, Principale ? Principale->Objet : FName());
 		Mu->ServeurPerdre();
 		Mu->ServeurDonnerDepart();
 		DonnerMains(Personnage, DernierDepart);
@@ -434,6 +437,8 @@ void UHotPointSalon::DonnerMains(APawn* Personnage, const FHotPointChoixSalon& Q
 	using namespace HotPointSalonDepart;
 	UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(Personnage);
 	const FHotPointArticle* A = HotPointBoutique::Trouver(Quoi.Arme);
+	// T16 : les accessoires d'abord : un chargeur étendu agrandit le chargeur donné
+	PoserAccessoires(Personnage, A ? A->Objet : NAME_None);
 	Mu->ServeurDonnerArme(Pistolet);
 	ArmeVoulue = Pistolet;
 	FHotPointLigneArme Ligne;
@@ -549,6 +554,9 @@ void UHotPointSalon::ServeurRendreEquipement(APawn* Personnage)
 	}
 	if (const UHotPointMunitionsJoueur* Mu = UHotPointMunitionsJoueur::De(Personnage))
 	{
+		TArray<FName> Sorties;
+		Mu->GetRegistre().Chargeurs.GetKeys(Sorties);
+		PerdreMontages(Sorties);
 		for (const TPair<FName, int32>& C : Mu->GetRegistre().Chargeurs)
 		{
 			if (const FHotPointArticle* A = ArticleDe(C.Key, EHotPointCategorieArticle::Arme, bPolice))
@@ -629,6 +637,7 @@ void UHotPointSalon::ServeurPerdreEquipement(APawn* Personnage)
 	ServeurFigerVoiture();
 	RendusFin.Reset();
 	PerdusFin = Emportes;
+	if (!EstPolicier()) { PerdreMontages({}); }
 	if (!EstPolicier() && !PocheEmportee.IsNone())
 	{
 		// la poche sûre revient, sauf si son objet a servi ou a été pris (le sac est encore là pour le dire)

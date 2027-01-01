@@ -15,7 +15,9 @@ void PagePlanque(UHotPointEcranLobby& M) const
 	if (!Pl) { Texte(TEXT("Ta planque arrive…"), 960.f, 460.f, 34.f, Doux, Titre, 0.5f); return; }
 	const bool bPolice = Salon->EstPolicier();
 	const int32 Ou = bPolice ? 0 : FMath::Clamp(M.Categorie, 0, 2);
-	const FString Places = bPolice ? FString::FromInt(Pl->Installations(true)) : FString::Printf(TEXT("%d/%d"), Pl->Installations(false), FMath::Min(Pl->Logement().Installations, 8));
+	int32 Posables = 0;
+	for (const HotPointPlanque::FModule& Q : HotPointPlanque::Modules()) { Posables += Q.bPolice ? 0 : 1; }
+	const FString Places = bPolice ? FString::FromInt(Pl->Installations(true)) : FString::Printf(TEXT("%d/%d"), Pl->Installations(false), FMath::Min(Pl->Logement().Installations, Posables));
 	Rubrique(TEXT("planque"), 0, TEXT("Installations"), Places, CarY, Ou == 0);
 	float Y = CarY + 76.f;
 	if (!bPolice)
@@ -50,7 +52,8 @@ void PlanqueInstallations(UHotPointEcranLobby& M, UHotPointPlanque& Pl, bool bPo
 	for (const Pq::FModule& Q : Pq::Modules()) { if (Q.bPolice == bPolice) { Liste.Add(&Q); } }
 	const Pq::FModule* Vu = Pq::Trouver(M.Article);
 	if ((!Vu || Vu->bPolice != bPolice) && Liste.Num() > 0) { Vu = Liste[0]; }
-	const int32 Par = bPolice ? 3 : 4;
+	// toujours deux rangées : la fiche de celle qu'on regarde prend la place en dessous
+	const int32 Par = FMath::Max(bPolice ? 3 : 4, FMath::DivideAndRoundUp(Liste.Num(), 2));
 	const float L = (CarL - 12.f * (Par - 1)) / Par, H = 196.f;
 	for (int32 I = 0; I < Liste.Num(); ++I)
 	{
@@ -67,7 +70,7 @@ void PlanqueInstallations(UHotPointEcranLobby& M, UHotPointPlanque& Pl, bool bPo
 			Boite(X + 20.f + K * 67.f, Y + 56.f, 58.f, 9.f, K < Actif ? Accent : (K < N ? OrSombre : (K == N && Reste > 0 ? FLinearColor(1.f, 1.f, 1.f, 0.5f) : FLinearColor(1.f, 1.f, 1.f, 0.15f))), 3.f);
 		}
 		const float Montre = Q.Niveaux.IsEmpty() ? 0.f : Q.Niveaux[FMath::Max(0, N - 1)].Valeur;
-		Paragraphe(HotPointCompetences::Phrase(Q.Effet, Montre), X + 20.f, Y + 92.f, 21.f, N > 0 ? Blanc : Doux, L - 40.f, 2);
+		Paragraphe(HotPointCompetences::Phrase(Q.Effet, Montre), X + 20.f, Y + 92.f, 21.f, N > 0 ? Blanc : Doux, L - 40.f, 3);
 		FString Bas;
 		FLinearColor Cb = Doux;
 		if (Reste > 0) { Bas = FString::Printf(TEXT("Travaux : encore %d partie%s"), Reste, Reste > 1 ? TEXT("s") : TEXT("")); Cb = Accent; }

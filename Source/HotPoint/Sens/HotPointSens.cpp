@@ -22,6 +22,7 @@
 #include "Police/HotPointPolicierIA.h"
 #include "Salon/HotPointSalon.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
+#include "Weapons/HotPointMods.h"
 
 namespace HotPointSens
 {
@@ -380,7 +381,11 @@ void UHotPointOuie::SurCrime(const FHotPointCrime& Crime)
 		// les balles qui suivent la première d'une rafale n'ont pas d'acte : rien à chercher dans la table
 		const bool bRafale = !Crime.Acte.IsNone() && HotPointTablesJeu::TrouverActeChaleur(Crime.Acte, L) && L.signalement == TEXT("RAFALE");
 		const bool bLourd = !Arme.IsNone() && HotPointTablesJeu::TrouverArme(Arme, A) && A.chargeur > 0 && A.chargeur <= 8 && A.cadence_par_s < 2.f;
-		ServeurBruit(bRafale ? TEXT("RAFALE") : bLourd ? TEXT("TIR_LOURD") : TEXT("TIR_LEGER"), Ou, Crime.Auteur);
+		const FName NomSon(bRafale ? TEXT("RAFALE") : bLourd ? TEXT("TIR_LOURD") : TEXT("TIR_LEGER"));
+		// T16 : un silencieux raccourcit la portée du coup de feu, un frein de bouche l'allonge
+		const float Bruit = HotPointMods::DuPersonnage(Crime.Auteur, Arme).Bruit;
+		const HotPointSens::FSon* Son = HotPointSens::Son(NomSon);
+		ServeurBruit(NomSon, Ou, Crime.Auteur, Son && !FMath::IsNearlyEqual(Bruit, 1.f) ? FMath::Max(100.f, Son->PorteeCm * Bruit) : 0.f);
 	}
 	else if (Crime.Acte == TEXT("VITRE_BRISEE")) { ServeurBruit(TEXT("VITRE"), Ou, Crime.Auteur); }
 	else if (Crime.Type == EHotPointTypeCrime::Alarme)

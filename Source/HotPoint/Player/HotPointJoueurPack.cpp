@@ -50,6 +50,7 @@
 #include "Weapons/HotPointArmesDonnees.h"
 #include "Weapons/HotPointBalleVitres.h"
 #include "Weapons/HotPointCibleBalle.h"
+#include "Weapons/HotPointMods.h"
 #include "Weapons/HotPointSante.h"
 #include "Weapons/HotPointTete.h"
 #include "Equipement/HotPointArmure.h"
@@ -4800,7 +4801,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 	else if (Impact.Victime)
 	{
 		const double DistanceM = FVector::Dist(Tete, Impact.Point) / 100.0;
-		Degats = DegatsSelonDistance(L, DistanceM);
+		Degats = DegatsSelonDistance(L, DistanceM) * HotPointMods::DuPersonnage(Tireur, NomArme).Degats;
 		// 02.17 : la tête (×1,25, précision ×1,5, pompe ×1 : Data/TirTete.csv), jugée par le serveur seul sur la capsule rembobinée
 		const float MultTete = Impact.bTete ? FHotPointTete::Multiplicateur(NomArme) : 1.f;
 		Degats *= MultTete;
@@ -4848,7 +4849,7 @@ bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector&
 		UHotPointCirculationSousSysteme* Circulation = UHotPointCirculationSousSysteme::Get(this);
 		if (Circulation && !UHotPointArmes::BalleDePoliceSansEffet(Tireur, Roule))
 		{
-			Degats = DegatsSelonDistance(L, DistanceM);
+			Degats = DegatsSelonDistance(L, DistanceM) * HotPointMods::DuPersonnage(Tireur, NomArme).Degats;
 			++NbTouches;
 			Circulation->ServeurVider(Roule, Tireur, Degats);
 		}

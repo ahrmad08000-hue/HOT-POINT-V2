@@ -48,3 +48,4 @@ RECOUPEMENT,POINT,10,"Deux témoins : zone {v} points plus petite pour toute la 
 SOMMATION,M,10,"Ta sommation porte {v} m plus loin"
 RADIO,PCT,40,"Rappeler à la radio : {v} % plus tôt"
 MERITE,PCT,15,"Mérite gagné : {v} % en plus"
+MODS,NB,3,"Accessoires par arme : {v}"

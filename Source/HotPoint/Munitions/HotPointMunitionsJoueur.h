@@ -53,6 +53,16 @@ struct FHotPointRegistreMunitions
 	/** T13 : la durée d'une recharge multipliée par cela, et les balles légères qu'il porte en plus */
 	float FacteurRecharge = 1.f;
 	int32 LegeresEnPlus = 0;
+	/** T16 : par arme, ce que ses accessoires font au chargeur et à la recharge (1 : rien) */
+	TMap<FName, float> FacteurChargeur;
+	TMap<FName, float> FacteurRechargeArme;
+
+	/** Le chargeur de cette arme, accessoires compris */
+	int32 CapaciteMontee(FName Arme, int32 Base) const
+	{
+		const float* F = FacteurChargeur.Find(Arme);
+		return F && Base > 0 ? FMath::Max(1, FMath::RoundToInt(Base * *F)) : Base;
+	}
 
 	/** Ajoute des balles à la réserve d'un calibre, sans dépasser le plafond (Munitions.csv) ; rend le nombre pris */
 	int32 Donner(FName Calibre, int32 Nombre);
@@ -131,6 +141,8 @@ public:
 
 	/** L'équipement de départ (Munitions.csv : `depart` de chaque calibre ; les armes : DonnerArme) */
 	void ServeurDonnerDepart();
+	/** T16 : les accessoires des armes emportées : chargeur et recharge (à appeler avant de donner les armes) */
+	void ServeurAccessoires(const TArray<struct FHotPointMontage>& Montages);
 	int32 ServeurDonner(FName Calibre, int32 Nombre);
 	bool ServeurDonnerArme(FName Arme, int32 Balles = -1);
 	/** « Je recharge » (aussi par l'intention ServerRecharger) : refusé sans effet si ce n'est pas l'arme que le serveur voit en main */

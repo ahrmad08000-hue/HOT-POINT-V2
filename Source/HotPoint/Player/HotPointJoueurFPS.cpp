@@ -51,6 +51,11 @@
 #include "UI/HotPointTextes.h"
 #include "Weapons/HotPointArmesDonnees.h"
 #include "Weapons/HotPointArmesMains.h"
+#include "Weapons/HotPointMods.h"
+#include "Components/SpotLightComponent.h"
+#include "NiagaraComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "Weapons/HotPointReculCamera.h"
 #include "UObject/StructOnScope.h"
 #include "Weapons/HotPointSante.h"
@@ -399,10 +404,17 @@ void AHotPointJoueurFPS::CalcCamera(float DeltaTime, FMinimalViewInfo& Vue)
 		ChampViseeFPS = bTable && T.visee_fov_deg > 1.f ? T.visee_fov_deg : FovViseeFPS;
 		DureeViseeFPS = bTable && T.visee_duree_s > 0.01f ? T.visee_duree_s : 0.2f;
 	}
-	ZoomFPS = FMath::FInterpConstantTo(ZoomFPS, bViseeFPS ? 1.f : 0.f, DeltaTime, 1.f / DureeViseeFPS);
+	// T16 : le viseur monté change la durée et le champ de la mise en joue ; une lunette grossit pour de vrai (× par rapport à la hanche)
+	const FHotPointEffetsMods Mods = HotPointMods::DuPersonnage(this, Ligne);
+	ZoomFPS = FMath::FInterpConstantTo(ZoomFPS, bViseeFPS ? 1.f : 0.f, DeltaTime, 1.f / FMath::Max(0.05f, DureeViseeFPS * Mods.MiseEnJoue));
 	Vue.Rotation = GetViewRotation();
 	const float Hanche = HotPointReglages::ChampDeVision();
-	Vue.FOV = Hanche * FMath::Lerp(1.f, ChampViseeFPS / 90.f, FMath::SmoothStep(0.f, 1.f, ZoomFPS));
+	float Champ = ChampViseeFPS + Mods.ChampDeg;
+	if (Mods.Zoom > 1.f)
+	{
+		Champ = 2.f * FMath::RadiansToDegrees(FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Hanche * 0.5f)) / Mods.Zoom)) * 90.f / FMath::Max(Hanche, 1.f);
+	}
+	Vue.FOV = Hanche * FMath::Lerp(1.f, Champ / 90.f, FMath::SmoothStep(0.f, 1.f, ZoomFPS));
 	const float VitesseCourse = FMath::SmoothStep(MarcheFPS, CourseFPS, float(GetVelocity().Size2D()));
 	const float CibleCourse = VitesseCourse * (bGlisseVueFPS ? 5.f : 4.f);
 	OuvertureCourseFPS += (CibleCourse - OuvertureCourseFPS) * (1.f - FMath::Exp(-7.f * DeltaTime));
@@ -608,14 +620,15 @@ void AHotPointJoueurFPS::LireBallesFPS(int32& Chargeur, int32& Max, int32& Reser
 	const FName Ligne = LigneFPS();
 	if (!Mu || Ligne.IsNone() || !HotPointTablesJeu::TrouverArme(Ligne, L)) { return; }
 	const FHotPointEtatMunitions& E = Mu->GetEtat();
-	Max = L.chargeur;
+	const FHotPointEffetsMods Mods = HotPointMods::DuPersonnage(this, Ligne);
+	Max = HotPointMods::Chargeur(L.chargeur, Mods);
 	for (const auto& C : E.Chargeurs) { if (C.Nom == Ligne) { Chargeur = C.Balles; } }
 	for (const auto& C : E.Reserve) { if (C.Nom == L.calibre) { Reserve = C.Balles; } }
 	if (E.ArmeEnRecharge == Ligne && L.rechargement_s > 0)
 	{
 		const AGameStateBase* Partie = GetWorld()->GetGameState();
 		const double T = Partie ? Partie->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
-		Recharge = FMath::Clamp(1.0 - (E.FinRechargeS - T) / HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s), 0.0, 1.0);
+		Recharge = FMath::Clamp(1.0 - (E.FinRechargeS - T) / (HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s) * Mods.Recharge), 0.0, 1.0);
 	}
 }
 
@@ -748,7 +761,7 @@ void AHotPointJoueurFPS::JouerGesteFPS(bool Recharge)
 	}
 	if (!Anim) { return; }
 	float Vitesse = 1.f;
-	if (Recharge) { Vitesse = L.rechargement_s > 0.f ? Boucles * Anim->GetPlayLength() / HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s) : 1.f; }
+	if (Recharge) { Vitesse = L.rechargement_s > 0.f ? Boucles * Anim->GetPlayLength() / (HotPointCompetences::Reduire(this, TEXT("RECHARGEMENT"), L.rechargement_s) * HotPointMods::DuPersonnage(this, Ligne).Recharge) : 1.f; }
 	// la pompe et la culasse sont dans le geste du tir : il doit être fini quand le coup suivant est permis
 	else if (Regles.mode == TEXT("POMPE") || Regles.mode == TEXT("VERROU")) { Vitesse = FMath::Max(1.f, Anim->GetPlayLength() * L.cadence_par_s); }
 	RelierGestesFPS(Recharge);
@@ -791,13 +804,16 @@ void AHotPointJoueurFPS::SonDuCoupFPS()
 	{
 		Portee = NewObject<USoundAttenuation>(this);
 		Portee->Attenuation.AttenuationShapeExtents = FVector(400.f);
-		Portee->Attenuation.FalloffDistance = Tenue->SonPorteeM * 100.f;
 		Portee->Attenuation.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
 		Portee->Attenuation.dBAttenuationAtMax = -60.f;
 	}
 	if (Son)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, Son, ObjetFPS()->GetActorLocation(), FRotator::ZeroRotator, Tenue->SonVolume, Tenue->SonHauteur, 0.f, Portee);
+		// T16 : bruit ×0,25 au silencieux : deux fois moins fort chez soi, entendu quatre fois moins loin, un peu plus sec
+		const float Bruit = HotPointMods::DuPersonnage(this, Ligne).Bruit;
+		Portee->Attenuation.FalloffDistance = FMath::Max(500.f, Tenue->SonPorteeM * 100.f * Bruit);
+		UGameplayStatics::PlaySoundAtLocation(this, Son, ObjetFPS()->GetActorLocation(), FRotator::ZeroRotator, Tenue->SonVolume * FMath::Sqrt(FMath::Max(0.f, Bruit)),
+			Tenue->SonHauteur * (Bruit < 0.9f ? 1.18f : 1.f), 0.f, Portee);
 	}
 }
 
@@ -821,19 +837,34 @@ void AHotPointJoueurFPS::HabillerObjetFPS()
 	const FName Ligne = LigneFPS();
 	const double T = GetWorld()->GetTimeSeconds();
 	if (!IsValid(Objet)) { ObjetHabilleFPS.Reset(); return; }
-	if (ObjetHabilleFPS.Get() == Objet && LigneHabilleeFPS == Ligne && (RehabillerFPS <= 0. || T < RehabillerFPS)) { return; }
+	const UHotPointAccessoires* Accessoires = UHotPointAccessoires::De(this);
+	const int32 VersionMods = Accessoires ? Accessoires->GetVersion() : 0;
+	if (ObjetHabilleFPS.Get() == Objet && LigneHabilleeFPS == Ligne && VersionModsFPS == VersionMods && (RehabillerFPS <= 0. || T < RehabillerFPS)) { return; }
+	VersionModsFPS = VersionMods;
 	// une 2e fois un peu après : le Blueprint du pack pose ses accessoires dans les images qui suivent sa naissance
 	RehabillerFPS = ObjetHabilleFPS.Get() == Objet && LigneHabilleeFPS == Ligne ? 0. : T + 0.3;
 	ObjetHabilleFPS = Objet;
 	LigneHabilleeFPS = Ligne;
 	RetirerHabillageFPS(Objet);
+	LampeFPS = nullptr;
+	PointLaserFPS = nullptr;
 	const FHotPointArmeMains* A = HotPointArmesMains::Trouver(Ligne);
 	USkeletalMeshComponent* Base = nullptr;
 	for (USkeletalMeshComponent* M : TInlineComponentArray<USkeletalMeshComponent*>(Objet))
 	{
 		if (M->GetFName() == TEXT("SkeletalMesh")) { Base = M; }
 	}
-	if (!A || !Base || (A->Corps.IsEmpty() && A->Pieces.Num() == 0 && !A->bMire && !A->bBouche)) { return; }
+	const TArray<FName> Montes = HotPointMods::PortesPar(this, Ligne);
+	if (!A || !Base || (A->Corps.IsEmpty() && A->Pieces.Num() == 0 && !A->bMire && !A->bBouche && Montes.Num() == 0)) { return; }
+	// T16 : un viseur monté remplace les organes de visée d'origine (ils passeraient devant la lentille)
+	const HotPointMods::FMod* Viseur = nullptr;
+	for (const FName Nom : Montes)
+	{
+		const HotPointMods::FMod* M = HotPointMods::Trouver(Nom);
+		if (M && M->Emplacement == HotPointMods::EEmplacement::Optique && !M->Maillage.IsEmpty()) { Viseur = M; }
+	}
+	HotPointMods::FPlaces Places;
+	const bool bPlaces = Montes.Num() > 0 && HotPointMods::Places(Ligne, Places);
 
 	const auto Poser = [&](USceneComponent* C, USceneComponent* Parent, const FTransform& Place, FName Os, FName Etiquette)
 	{
@@ -867,7 +898,7 @@ void AHotPointJoueurFPS::HabillerObjetFPS()
 		Corps->SetSkeletalMeshAsset(Maillage);
 		Poser(Corps, Base, Modele, NAME_None, NAME_None);
 	}
-	else if (A->bMire)
+	if (A->Corps.IsEmpty() && (A->bMire || (Viseur && bPlaces)))
 	{
 		// sa propre lunette : les organes de visée d'origine dépassaient dedans
 		for (UStaticMeshComponent* P : TInlineComponentArray<UStaticMeshComponent*>(Objet))
@@ -882,6 +913,7 @@ void AHotPointJoueurFPS::HabillerObjetFPS()
 	}
 	for (const FHotPointPieceMains& Piece : A->Pieces)
 	{
+		if (Viseur && Piece.Maillage.Contains(TEXT("_Sight_"))) { continue; }
 		UStaticMesh* Maillage = LoadObject<UStaticMesh>(nullptr, *Piece.Maillage);
 		if (!Maillage) { UE_LOG(LogHotPoint, Warning, TEXT("FPS ARME : piece introuvable %s"), *Piece.Maillage); continue; }
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Objet, NAME_None, RF_Transient);
@@ -896,7 +928,15 @@ void AHotPointJoueurFPS::HabillerObjetFPS()
 		else { Poser(C, Corps, FTransform(Piece.Place), Piece.Os, NAME_None); }
 	}
 	const FTransform Repere = Corps != Base ? Modele : FTransform::Identity;
-	if (A->bMire)
+	if (Viseur && bPlaces)
+	{
+		// la ligne de mire passe par le centre de la lentille du viseur monté
+		const FVector Lentille = Places.Optique + FVector(0.f, 0.f, 2.8f * Viseur->Echelle.Z);
+		const FTransform VersBase = Corps != Base ? Modele : FTransform::Identity;
+		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base, FTransform(VersBase.TransformPosition(Lentille - FVector(0.f, 4.f, 0.f))), NAME_None, EtiquetteHausseFPS);
+		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base, FTransform(VersBase.TransformPosition(Lentille + FVector(0.f, 12.f, 0.f))), NAME_None, EtiquetteGuidonFPS);
+	}
+	else if (A->bMire)
 	{
 		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base, FTransform(Repere.TransformPosition(A->Hausse)), NAME_None, EtiquetteHausseFPS);
 		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base, FTransform(Repere.TransformPosition(A->Guidon)), NAME_None, EtiquetteGuidonFPS);
@@ -906,7 +946,95 @@ void AHotPointJoueurFPS::HabillerObjetFPS()
 		Poser(NewObject<USceneComponent>(Objet, NAME_None, RF_Transient), Base,
 			FTransform(Base->GetSocketTransform(TEXT("Muzzle"), RTS_Component).GetRotation(), Repere.TransformPosition(A->Bouche)), NAME_None, EtiquetteBoucheFPS);
 	}
-	UE_LOG(LogHotPoint, Display, TEXT("FPS ARME %s : %s habille en %s"), *GetName(), *Objet->GetName(), *Ligne.ToString());
+	// T16 : les accessoires montés, posés sur le modèle de l'arme (Data/Mods_Places.csv)
+	if (bPlaces)
+	{
+		for (const FName Nom : Montes)
+		{
+			const HotPointMods::FMod* M = HotPointMods::Trouver(Nom);
+			if (!M) { continue; }
+			const FVector Ou = M->Emplacement == HotPointMods::EEmplacement::Bouche ? Places.Bouche
+				: M->Emplacement == HotPointMods::EEmplacement::Optique ? Places.Optique
+				: (M->bLaser || M->LampeM > 0.f) ? Places.Cote : Places.Dessous;
+			if (!M->Maillage.IsEmpty())
+			{
+				if (UStaticMesh* Maillage = LoadObject<UStaticMesh>(nullptr, *M->Maillage))
+				{
+					UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Objet, NAME_None, RF_Transient);
+					C->SetStaticMesh(Maillage);
+					Poser(C, Corps, FTransform(FRotator::ZeroRotator, Ou, M->Echelle), NAME_None, NAME_None);
+				}
+				else
+				{
+					UE_LOG(LogHotPoint, Warning, TEXT("FPS ARME : accessoire introuvable %s"), *M->Maillage);
+				}
+			}
+			if (M->LampeM > 0.f)
+			{
+				USpotLightComponent* Lampe = NewObject<USpotLightComponent>(Objet, NAME_None, RF_Transient);
+				Lampe->SetIntensityUnits(ELightUnits::Candelas);
+				// à l'échelle des phares des voitures (165 cd) : de nuit, plus fort éblouit tout à deux mètres
+				Lampe->SetIntensity(220.f);
+				Lampe->SetSpecularScale(0.2f);
+				Lampe->SetAttenuationRadius(M->LampeM * 100.f);
+				Lampe->SetInnerConeAngle(10.f);
+				Lampe->SetOuterConeAngle(24.f);
+				Lampe->SetLightColor(FLinearColor(1.f, 0.96f, 0.88f));
+				Lampe->SetCastShadows(false);
+				// Y est le canon dans le repère de l'arme : le faisceau (X) est tourné vers lui. La source est devant la
+				// bouche, silencieux compris : sinon elle éblouit l'arme elle-même
+				const FVector Devant(Ou.X, FMath::Max(Places.Bouche.Y, Ou.Y) + 26.f, Ou.Z);
+				Poser(Lampe, Corps, FTransform(FRotator(0.f, 90.f, 0.f), Devant), NAME_None, NAME_None);
+				LampeFPS = Lampe;
+			}
+			if (M->bLaser)
+			{
+				// le point : une petite bille rouge qui brille, comme les halos des voitures de police (la matière
+				// à projeter du pack ne s'affiche pas, même agrandie vingt fois)
+				UStaticMesh* Bille = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+				UMaterialInterface* Brillant = LoadObject<UMaterialInterface>(nullptr,
+					TEXT("/Engine/EngineDebugMaterials/M_SimpleUnlitTranslucent.M_SimpleUnlitTranslucent"));
+				if (Bille && Brillant)
+				{
+					UStaticMeshComponent* Point = NewObject<UStaticMeshComponent>(Objet, NAME_None, RF_Transient);
+					UMaterialInstanceDynamic* Rouge = UMaterialInstanceDynamic::Create(Brillant, Point);
+					Rouge->SetVectorParameterValue(TEXT("Color"), FLinearColor(10.f, 0.f, 0.f, 1.f));
+					Point->SetStaticMesh(Bille);
+					Point->SetMaterial(0, Rouge);
+					Point->SetCastShadow(false);
+					Point->SetHiddenInGame(true);
+					Point->SetUsingAbsoluteLocation(true);
+					Point->SetUsingAbsoluteRotation(true);
+					Point->SetUsingAbsoluteScale(true);
+					Poser(Point, Corps, FTransform::Identity, NAME_None, NAME_None);
+					PointLaserFPS = Point;
+				}
+			}
+		}
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("FPS ARME %s : %s habille en %s (%d accessoires)"), *GetName(), *Objet->GetName(), *Ligne.ToString(), Montes.Num());
+}
+
+void AHotPointJoueurFPS::SuivreLaserFPS()
+{
+	UStaticMeshComponent* Point = PointLaserFPS.Get();
+	UWorld* Monde = GetWorld();
+	if (!Point || !Monde) { return; }
+	// le point est là où le porteur regarde, jusqu'à 60 m : les autres le voient sur le mur, ou sur eux
+	const FVector Depart = GetPawnViewLocation();
+	const FVector Fin = Depart + GetBaseAimRotation().Vector() * 6000.f;
+	FCollisionQueryParams Sans(SCENE_QUERY_STAT(HotPointLaser), false, this);
+	if (AActor* Objet = ObjetFPS()) { Sans.AddIgnoredActor(Objet); }
+	FHitResult Touche;
+	const bool bTouche = PeutUtiliserFPS() && Monde->LineTraceSingleByChannel(Touche, Depart, Fin, ECC_Visibility, Sans);
+	Point->SetHiddenInGame(!bTouche);
+	if (bTouche)
+	{
+		// un point de 2,4 cm de près, grossi avec la distance pour rester visible (la bille du moteur mesure 100 cm)
+		const float Large = 2.4f + FMath::Clamp(Touche.Distance / 6000.f, 0.f, 1.f) * 7.f;
+		Point->SetWorldLocation(Touche.ImpactPoint + Touche.ImpactNormal * (Large * 0.3f));
+		Point->SetWorldScale3D(FVector(Large / 100.f));
+	}
 }
 
 void AHotPointJoueurFPS::RegarderDansLaLunetteFPS()
@@ -915,7 +1043,7 @@ void AHotPointJoueurFPS::RegarderDansLaLunetteFPS()
 	const FName Ligne = LigneFPS();
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	const bool bDedans = PC && PC->IsLocalController() && PC->GetViewTarget() == this && bViseeFPS && ZoomFPS > 0.85f && PeutUtiliserFPS()
-		&& HotPointArmesDonnees::TrouverTir(Ligne, Regles) && Regles.lunette != 0;
+		&& HotPointArmesDonnees::TrouverTir(Ligne, Regles) && (Regles.lunette != 0 || HotPointMods::DuPersonnage(this, Ligne).Zoom > 1.f);
 	bLunetteFPS = bDedans;
 	// 24/12 : le dos au mur, la caméra se rapproche jusqu'à entrer dans le corps : il n'est plus dessiné tant qu'elle est trop près
 	const bool bTropPres = PC && PC->IsLocalController() && PC->GetViewTarget() == this && !HotPointReglages::VuePremierePersonne() && !bViseeFPS
@@ -1081,13 +1209,16 @@ void AHotPointJoueurFPS::EffetsVisuelsFPS()
 	const FName Ligne = LigneFPS();
 	const FHotPointArmeMains* Tenue = HotPointArmesMains::Trouver(Ligne);
 	AActor* Objet = ObjetFPS();
-	if (!IsValid(Objet) || !Tenue || Tenue->Eclair.IsEmpty()) { return; }
+	const float Flamme = HotPointMods::DuPersonnage(this, Ligne).Flash;
+	if (!IsValid(Objet) || !Tenue || Tenue->Eclair.IsEmpty() || Flamme <= 0.01f) { return; }
 	TObjectPtr<UNiagaraSystem>& Eclair = EclairsArmesFPS.FindOrAdd(Ligne);
 	if (!Eclair) { Eclair = LoadObject<UNiagaraSystem>(nullptr, *Tenue->Eclair); }
 	if (!Eclair) { return; }
+	// cache-flamme : la même flamme, réduite
+	const auto Reduire = [Flamme](UNiagaraComponent* N) { if (N && Flamme < 0.99f) { N->SetRelativeScale3D(FVector(FMath::Max(0.3f, Flamme))); } };
 	if (USceneComponent* Bouche = RepereObjetFPS(EtiquetteBoucheFPS))
 	{
-		UNiagaraFunctionLibrary::SpawnSystemAttached(Eclair, Bouche, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
+		Reduire(UNiagaraFunctionLibrary::SpawnSystemAttached(Eclair, Bouche, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true));
 		return;
 	}
 	TInlineComponentArray<USkeletalMeshComponent*> Pieces(Objet);
@@ -1095,8 +1226,8 @@ void AHotPointJoueurFPS::EffetsVisuelsFPS()
 	{
 		if (Piece && Piece->IsVisible() && Piece->DoesSocketExist(TEXT("Muzzle")))
 		{
-			UNiagaraFunctionLibrary::SpawnSystemAttached(Eclair, Piece, TEXT("Muzzle"),
-				FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
+			Reduire(UNiagaraFunctionLibrary::SpawnSystemAttached(Eclair, Piece, TEXT("Muzzle"),
+				FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true));
 			break;
 		}
 	}
@@ -1381,6 +1512,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 		HabillerObjetFPS();
 		RegarderDansLaLunetteFPS();
 		PlacerArmeFPS(Dt);
+		SuivreLaserFPS();
 	}
 	ActualiserAnimationsFPS();
 }
