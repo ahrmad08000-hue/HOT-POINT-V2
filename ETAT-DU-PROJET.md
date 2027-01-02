@@ -4,7 +4,7 @@
 
 ## 1. L'objectif
 
-- **Le jeu** (`TASKS/PRODUCTION-AAA/00_VISION.md`) : jeu de tir à extraction, police contre voleurs, 7 contre 7 (places vides tenues par des policiers IA), parties de 40 min + 5, serveur dédié qui décide de tout. Ville française stylisée de 1,5 km² où chaque bâtiment s'ouvre ; le voleur prépare son coup au salon, cambriole des lieux piégés et ne garde que ce qu'il extrait ; chaque délit laisse une piste que suit la police. Style : dessin animé stylisé et mûr (`STYLE.md`).
+- **Le jeu** (`TASKS/PRODUCTION-AAA/00_VISION.md`) : jeu de tir à extraction, police contre voleurs, 7 contre 7 (vrais joueurs seulement ; bots pour les essais, créateur 02/01), parties de 40 min + 5, serveur dédié qui décide de tout. Ville française stylisée de 1,5 km² où chaque bâtiment s'ouvre ; le voleur prépare son coup au salon, cambriole des lieux piégés et ne garde que ce qu'il extrait ; chaque délit laisse une piste que suit la police. Style : dessin animé stylisé et mûr (`STYLE.md`).
 - **La barre** : « triple A » en 10 critères mesurables (`00_VISION.md`). Chaque sensation (conduite, tir, saut…) n'est finie qu'avec la note sur 20 du créateur.
 - **Le chemin** (`TASKS/PRODUCTION-AAA/90_ORDRE-DE-CONSTRUCTION.md`) : J1 un joueur complet → **J2 première partie complète à 2 PC** (jalon en cours) → J3 partie 7 contre 7 avec IA → J4 salon habillé → J5 version montrable. Estimation : environ 830 h jusqu'à J2 compris, marge comprise ; aucune n'est mesurée.
 

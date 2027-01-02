@@ -101,7 +101,7 @@ Le **son** est une source de signalement. Chaque son a une **portée**, et le po
 |---|---|---|
 | **« Vu »** | Marque le voleur pour l'équipe 5 s ; crée un **signalement** avec ta description | 4 s |
 | **« Je poursuis »** | Les coéquipiers voient ta flèche | 6 s |
-| **« Renfort »** | Le central envoie 1 policier IA au point | 60 s |
+| **« Renfort »** | Le central appelle les policiers joueurs au point (aucune IA en vraie partie, créateur 02/01) | 60 s |
 | **« Barrage ici »** | Marque un point ; l'équipe voit | 20 s |
 | **« Zone sûre »** | Libère un point chaud vérifié (réduit le rayon d'1 palier de précision) | 30 s |
 | **« Civil en danger »** | Appelle un coéquipier ; XP « civil secouru » possible ✅ | 20 s |

@@ -1,5 +1,7 @@
 # 23 — Unités jouables : Policier → SWAT → Armée
 
+> **02/01/2027, créateur** : aucune IA en vraie partie. Les « SWAT IA » et « militaires IA » de ce document sont des **bots d'essai** ; en partie, seuls les joueurs tiennent ces unités.
+
 01/01 · Rien n'est codé. Vérifié sur `agent/claude/TM3-ville-neuve` (49a208cd).
 **[V]** = demandé par le créateur. **[P]** = proposition, à valider.
 

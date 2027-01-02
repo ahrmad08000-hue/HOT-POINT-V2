@@ -37,7 +37,7 @@ Jeu Unreal Engine 5.9 (passé de 5.8.4 les 11-12/12, `Docs/Migration-5.9/` ; C++
 
 - **Multijoueur d'abord** : le serveur décide de tout ; jamais d'anti-triche au niveau noyau ; essai réseau automatique à chaque changement de voiture, tir, arrestation ou police ; aucun tir honnête perdu.
 - Une voiture trop abîmée devient inutilisable (« moteur cassé »), décidé par le serveur, pour toutes les voitures.
-- Parties de 30 min en 3 actes (GDD maître §3, validé le 01/01 ; le code fait encore 40 min + 5 tant que l'étape n'est pas construite), V1 à 4 contre 4 avec IA puis 7 contre 7 (places vides tenues par des policiers IA), équipes de 4 au plus. Le reste : GDD maître puis `GAME_DESIGN.md`.
+- Parties de 30 min en 3 actes (GDD maître §3, validé le 01/01 ; le code fait encore 40 min + 5 tant que l'étape n'est pas construite), V1 à 4 contre 4 avec IA puis 7 contre 7, équipes de 4 au plus. **Aucune IA pour compléter les parties** (créateur, 02/01 : les bots ne simulent des joueurs que pour les essais). Le reste : GDD maître puis `GAME_DESIGN.md`.
 
 ## Git et machine
 

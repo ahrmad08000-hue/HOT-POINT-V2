@@ -40,7 +40,7 @@ Skills utilisés : ceux du lot 1 (`ue-networking`, `ue-networking-replication`, 
 ## Lots suivants
 
 - Lot 3 : caution (grosse somme, GDD maître §5), pas encore codée.
-- Convoi : suspendu (transfert automatique demandé le 02/01), à confirmer.
+- Convoi de police : **retiré** par le créateur le 02/01/2027.
 - « Balancer un complice » : **retiré** par le créateur le 02/01/2027. La caution, retirée puis **redemandée** le même jour, est de retour.
 
 ## Décisions et raisons

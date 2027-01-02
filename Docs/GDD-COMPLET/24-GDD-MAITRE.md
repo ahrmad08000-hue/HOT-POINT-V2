@@ -7,6 +7,8 @@
 **Braque, fuis, trahis. Ou traque, prouve, enferme. La ville se souvient de toi.**
 Dans Ville-Neuve, dix voleurs affrontent cinq policiers. Une ville reste ouverte pendant 59 minutes. Les arrivées et les départs se font en cours de partie.
 
+**Que des vrais joueurs** (créateur, 02/01). Seuls des joueurs poursuivent les joueurs voleurs. Aucune IA ne remplit une place vide ni ne vient en renfort : ni policier à pied ou en voiture, ni garde de police posté, ni SWAT, ni militaire, ni remplaçant d'un joueur parti. Les **bots** ne servent qu'à **simuler des joueurs pendant les essais**. Les civils, la circulation et les vigiles des commerces restent : ils font la ville, pas l'équipe adverse. Conséquence acceptée : sans policier joueur dans la ville, personne ne poursuit ; la recherche de ville envoie donc le voleur là où il y a le plus de policiers (§3).
+
 | Pilier | Niveau visé |
 |---|---|
 | Tirer | nerveux et précis comme *Call of Duty* |
@@ -30,7 +32,7 @@ Dans Ville-Neuve, dix voleurs affrontent cinq policiers. Une ville reste ouverte
 
 **Multijoueur exclusivement.** Le joueur prépare son équipement et son apparence au QG. Il choisit son camp puis cherche une ville. Le jeu ne propose ni partie solo ni hébergement par un joueur. Les serveurs restent hors ligne pendant le développement. Le titre et le QG doivent fonctionner dans cet état. La silhouette, la tenue et le visage validés au QG doivent rester les mêmes en ville.
 
-Le voleur cherche la ville qui compte le plus de policiers en service. Le policier cherche celle qui compte le plus de voleurs en jeu. Parmi les villes éligibles à égalité, préférer celle qui laisse le plus de temps. Ne compter ni les IA ni les civils parmi les adversaires en activité. Une place indisponible ou réservée ne peut être vendue comme libre. Chaque joueur de la police garde sa place après son service, même en civil. La population simultanée reste limitée à 10 voleurs et 5 participants du côté police.
+Le voleur cherche la ville qui compte le plus de policiers en service. Le policier cherche celle qui compte le plus de voleurs en jeu. Parmi les villes éligibles à égalité, préférer celle qui laisse le plus de temps. Ne compter ni les civils ni les bots d'essai parmi les adversaires en activité. Une place indisponible ou réservée ne peut être vendue comme libre. Chaque joueur de la police garde sa place après son service, même en civil. La population simultanée reste limitée à 10 voleurs et 5 participants du côté police.
 
 | Horloge de ville | Règle |
 |---|---|
@@ -39,7 +41,7 @@ Le voleur cherche la ville qui compte le plus de policiers en service. Le polici
 | 20:00 | Renforts en alerte. La prime d’extraction de 25 % reste distincte du bonus de fouille. |
 | 49:00 | Les dix dernières minutes commencent. Plus de nouvel entrant. Une reconnexion pendant les 120 secondes de réservation conserve le service et le temps de présence acquis. |
 | 52:30 puis 53:00 | Avertissement puis dernier appel du passeur. |
-| 56:00 puis 58:00 | Intervention des militaires IA puis dernière navette. Premier passage à 04:00 puis toutes les trois minutes. |
+| 56:00 puis 58:00 | Annonce « dernière chance » puis dernière navette. Premier passage à 04:00 puis toutes les trois minutes. |
 | 59:00 | Bilan. Le butin resté en ville est perdu. Égalité en faveur de la police. |
 | 60:00 | Fin de l’écran de bilan. |
 
@@ -59,7 +61,6 @@ Les horaires intermédiaires sont des réglages d’essai. La ville continue si 
 ### Arrestation
 1. Plaquer, menotter : 30 s sur place. Un complice peut libérer.
 2. Au bout de ce temps, le voleur est **téléporté automatiquement en cellule**. Prime normale.
-   - **Convoi** (le policier le conduit lui-même, prime ×1,5, attaquable) : **suspendu** depuis la règle ci-dessus (02/01), à confirmer par le créateur ; ne pas le construire.
 3. En cellule (3 minutes), il sort :
    - **en payant une grosse somme** (caution, voir ci-dessous) ;
    - **grâce à un joueur** qui force la grille (casser le commissariat est un coup à part entière) ;
@@ -107,7 +108,7 @@ Le temps de service commence à l’entrée effective en ville. Le premier servi
 | SWAT | 15 min | 3 | 15 % de dégâts absorbés |
 | Militaire | 5 min | 4 | 30 % de dégâts absorbés |
 
-Les arrestations sont individuelles. Un agent reçoit au plus un crédit par arrestation confirmée à laquelle il participe. Les crédits restants se conservent jusqu’au bilan. Pas de cumul de services. Les types d’unités des joueurs sont indépendants du calendrier des renforts IA. Les pouvoirs spécialisés, le bouclier et le matériel d’assaut restent à éprouver.
+Les arrestations sont individuelles. Un agent reçoit au plus un crédit par arrestation confirmée à laquelle il participe. Les crédits restants se conservent jusqu’au bilan. Pas de cumul de services. Les pouvoirs spécialisés, le bouclier et le matériel d’assaut restent à éprouver.
 
 ### Voleurs (la réponse)
 
@@ -117,7 +118,7 @@ Les arrestations sont individuelles. Un agent reçoit au plus un crédit par arr
 | Professionnel | 2 gros coups **sortis** | brouilleur 20 s (cache les icônes) |
 | Caïd | 4 gros coups sortis, ou la police a l'armée | grenade anti-blindage, gilet maison +70 |
 
-Règles : une arrestation compte à **l'entrée en cellule** (même si le voleur s'évade ensuite), une fois par policier présent ; compté par le serveur ; changer ne rend ni vie ni santé ; l'armée jouable n'est **pas** invincible (les militaires IA le restent) ; pas de dégâts par balle en plus ; rien à acheter avec de l'argent réel.
+Règles : une arrestation compte à **l'entrée en cellule** (même si le voleur s'évade ensuite), une fois par policier présent ; compté par le serveur ; changer ne rend ni vie ni santé ; l'armée jouable n'est **pas** invincible ; pas de dégâts par balle en plus ; rien à acheter avec de l'argent réel.
 Contres : plaquer un bouclier par derrière le fait tomber ; l'armée est lente, bruyante, et lâche des plaques à terre.
 
 ## 9. Le tir (niveau Call of Duty)
@@ -208,7 +209,7 @@ Honnêtement : GTA V, c'est des centaines de personnes et des années. On ne cop
 
 1. Tir : dégâts, ressenti, 10 duels notés.
 2. Conduite : couches, poursuite police.
-3. Arrestation : cellule, évasion, convoi, retour du voleur mort au QG.
+3. Arrestation : cellule, évasion, caution, retour du voleur mort au QG.
 4. Dossier, puis escalade miroir.
 5. Après accord pour héberger, partie complète à deux PC puis charge à quinze joueurs.
 6. Ville qui se souvient, otages, Journal du soir.
@@ -232,19 +233,20 @@ Une étape n'est finie que jouée et notée.
 |---|---|---|
 | 45 min | 30 min | moins d'attente, plus de « encore une » |
 | 14 joueurs d'abord | 8 d'abord | 14 jamais tenu |
-| menotté 90 s, ni fourgon ni prison | 30 s puis cellule ou convoi | ta demande « prison », et du jeu |
+| menotté 90 s, ni fourgon ni prison | 30 s puis cellule | ta demande « prison », et du jeu |
 | voleur mort = spectateur | retour en 90 s | personne ne regarde |
 | dégâts bas | dégâts relevés | niveau Call of Duty |
 | armée à 5 arrestations | 5 d'équipe + SWAT | 5 à soi : presque impossible |
 | annonces « SWAT » à heure fixe | « renforts en alerte » | le SWAT peut venir tôt |
 | cellule : balancer un complice | retiré | demande du créateur |
 | arrêté : le policier choisit envoi direct ou convoi | téléporté automatiquement en cellule ; sortie en payant une grosse somme ou grâce à un joueur | demande du créateur |
+| places vides et renforts tenus par des policiers IA ; militaires IA à 56:00 ; convoi de police | que de vrais joueurs ; bots pour les essais seulement ; convoi retiré | demande du créateur |
 
 ## 19. Risques
 
 1. **Trop gros pour 2 personnes** : finir V1 avant le reste.
 2. **Tir rapide** : les arrestations peuvent disparaître. Mesurer.
-3. **Cellule et convoi** : beaucoup de réseau à tester.
+3. **Cellule** : beaucoup de réseau à tester.
 4. **Rien n'a été joué à 2 PC.**
 
 ## 20. Jeux regardés
