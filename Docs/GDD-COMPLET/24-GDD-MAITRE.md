@@ -1,13 +1,11 @@
 # POINT CHAUD — GDD maître
 
-**01/01/2027. Ce document remplace les anciens.** Auteur : Claude (game designer). **§18 validé par Ahrmad le 01/01/2027.**
-Les chiffres sont des **hypothèses à tester**. Rien de neuf ici n'est encore codé. Le détail technique reste dans GitHub (`Docs/GDD-COMPLET/`).
-Ce qui n'est pas repris ici reste valable : rien n'est retiré du jeu sans ton accord.
+**Direction du 02/01/2027 donnée par Ahrmad dans la conversation de travail.** Texte initial de Claude (01/01), révision par Codex dans ce même fichier. Les instructions du 2 janvier priment sur les règles antérieures. Les seuils marqués « essai » sont des réglages proposés et restent à mesurer. Le GDD décrit la cible. Le [journal de contrôle](../../TASKS/VILLE59.md) distingue les fonctions vérifiées des travaux en cours.
 
 ## 1. La promesse
 
 **Braque, fuis, trahis. Ou traque, prouve, enferme. La ville se souvient de toi.**
-Police contre voleurs, à extraction, en 30 minutes.
+Dans Ville-Neuve, dix voleurs affrontent cinq policiers. Une ville reste ouverte pendant 59 minutes. Les arrivées et les départs se font en cours de partie.
 
 | Pilier | Niveau visé |
 |---|---|
@@ -20,24 +18,34 @@ Police contre voleurs, à extraction, en 30 minutes.
 
 | Problème | Ma réponse |
 |---|---|
-| Voleur mort = spectateur, parfois 40 min | personne n'attend plus de 90 s (§5) |
-| Tir mou : 2 à 5 s pour tuer un policier | dégâts relevés (§9) |
+| Voleur mort = spectateur, parfois 40 min | retour au QG dès la mort confirmée (§5) |
+| Tir mou face à la police | dégâts relevés (§9) |
 | Arrestation = écran d'attente | prison jouable, évasion, trahison (§5) |
 | La police attend les alarmes | le Dossier : elle enquête (§6) |
 | SWAT et armée = la police gagne de plus en plus | les voleurs montent aussi (§8) |
 | 20 mécaniques + 212 objets d'un coup | ordre en 3 vagues (§15) |
-| 14 joueurs jamais tenus | V1 à 4 contre 4 avec IA, puis 7 contre 7 |
+| 14 joueurs jamais tenus | cible de 15 joueurs humains, charge à mesurer |
 
-## 3. Une partie : 30 minutes, 3 actes
+## 3. Une ville de 59 minutes
 
-| Temps | Acte | Ce qui se passe |
-|---|---|---|
-| 0-8 | **Repérage** | petits coups, voler une voiture, observer les lieux |
-| 8-20 | **Gros coups** | banque, bijouterie, musée ; yacht ou fourgon blindé annoncé |
-| 20-27 | **Ville en feu** | SWAT IA, butin +25 %, cercles de bouclage |
-| 27-30 | **Dernière chance** | militaires IA, une seule sortie ouverte, chaos |
+**Multijoueur exclusivement.** Le joueur prépare son équipement et son apparence au QG. Il choisit son camp puis cherche une ville. Le jeu ne propose ni partie solo ni hébergement par un joueur. Les serveurs restent hors ligne pendant le développement. Le titre et le QG doivent fonctionner dans cet état. La silhouette, la tenue et le visage validés au QG doivent rester les mêmes en ville.
 
-Sortir reste possible à tout moment (fourgon, navette, trappe). À la fin, libre et pas sorti = butin perdu.
+Le voleur cherche la ville qui compte le plus de policiers en service. Le policier cherche celle qui compte le plus de voleurs en jeu. Parmi les villes éligibles à égalité, préférer celle qui laisse le plus de temps. Ne compter ni les IA ni les civils parmi les adversaires en activité. Une place indisponible ou réservée ne peut être vendue comme libre. Chaque joueur de la police garde sa place après son service, même en civil. La population simultanée reste limitée à 10 voleurs et 5 participants du côté police.
+
+| Horloge de ville | Règle |
+|---|---|
+| 00:00 à 48:59 inclus | Les nouveaux joueurs peuvent entrer dans leur camp sous réserve de place. |
+| 08:00 | Ouverture de la phase des gros coups. |
+| 20:00 | Renforts en alerte. La prime d’extraction de 25 % reste distincte du bonus de fouille. |
+| 49:00 | Les dix dernières minutes commencent. Plus de nouvel entrant. Une reconnexion pendant les 120 secondes de réservation conserve le service et le temps de présence acquis. |
+| 52:30 puis 53:00 | Avertissement puis dernier appel du passeur. |
+| 56:00 puis 58:00 | Intervention des militaires IA puis dernière navette. Premier passage à 04:00 puis toutes les trois minutes. |
+| 59:00 | Bilan. Le butin resté en ville est perdu. Égalité en faveur de la police. |
+| 60:00 | Fin de l’écran de bilan. |
+
+Les horaires intermédiaires sont des réglages d’essai. La ville continue si le dernier voleur sort et que des policiers restent. Un serveur vide sans place réservée peut recycler la ville.
+
+**Fouille.** Le bonus personnel augmente avec le temps réellement passé en ville. Essai de +1 % relatif par minute, jusqu’à +50 %. Un objet à 10 % atteint 15 %. Ce bonus vise les armes et objets à 25 % de chance de base ou moins. Une arrivée à la minute 45 démarre à zéro. Une absence ne rapporte rien. Ni les pièces, ni les munitions, ni le contenu déjà révélé ne sont relancés.
 
 ## 4. Les deux camps
 
@@ -60,9 +68,11 @@ Sortir reste possible à tout moment (fourgon, navette, trappe). À la fin, libr
    - **Balancer** : donner le quartier d'un complice et sortir tout de suite. Le complice apprend **qui** l'a balancé.
 4. Personne ne vient : il perd son sac et revient au bout de 3 minutes, « fiché » (plus vite reconnu).
 
-### Mort
-- **Voleur** : retour en 90 s, sac perdu, dette au médecin (doublée à chaque fois). Un complice qui paie le relève en 15 s, sans dette. En attendant, il est **Guetteur** : il regarde les caméras et marque des dangers.
-- **Policier** : 2 vies. Ensuite il devient le **Central** : caméras, feux rouges, barrières, renforts IA. Il donne des **zones**, jamais une position exacte.
+### Mort et neutralisation
+
+- **Voleur** — une fois la mort confirmée, retour au QG et libération de la place. Pas de mode spectateur ni de nouvelle entrée dans la même manche. Un joueur à terre peut encore être secouru avant la mort.
+- **Policier** — pas de mort. Une neutralisation interrompt l’action. Essai de relève automatique après 10 secondes. Le temps de service continue à courir.
+- **Civil** — après son service, le joueur reste en ville sans pouvoir de police. Il ne peut pas tirer. Les coups ne peuvent lui enlever plus de 90 % de sa santé maximale. Quatre secondes sans nouveau coup déclenchent la récupération. Essai de récupération complète immédiate au terme du délai.
 
 ## 6. Le Dossier (la police enquête)
 
@@ -87,13 +97,17 @@ Les joueurs « terreur » et « héros du peuple » ont chacun leur chemin.
 
 ## 8. L'escalade miroir
 
-### Police (au mérite, dès que c'est rempli)
+### Service de police
 
-| Unité | Condition | Gilet | Vitesse | Pouvoirs |
-|---|---|---|---|---|
-| Policier | départ | 100 | 100 % | le chasseur : rapide, grimpe partout |
-| SWAT | 2 arrestations à toi | 150 | 90 % | bouclier, brèche, grappin |
-| Armée | 5 arrestations d'équipe + SWAT | 200 | 70 % | barrage, fumigène lourd |
+Le temps de service commence à l’entrée effective en ville. Le premier service de patrouille est gratuit. À expiration, le joueur devient civil. Seule la borne du commissariat permet de reprendre du service, après suffisamment d’arrestations confirmées. La fin de la ville interrompt tout service en cours. Aucun temps civil ne compte pour la solde.
+
+| Fonction | Durée maximale | Arrestations consommées pour reprendre, en essai | Protection supplémentaire en essai |
+|---|---|---|---|
+| Patrouille | 30 min | 2 | Aucune |
+| SWAT | 15 min | 3 | 15 % de dégâts absorbés |
+| Militaire | 5 min | 4 | 30 % de dégâts absorbés |
+
+Les arrestations sont individuelles. Un agent reçoit au plus un crédit par arrestation confirmée à laquelle il participe. Les crédits restants se conservent jusqu’au bilan. Pas de cumul de services. Les types d’unités des joueurs sont indépendants du calendrier des renforts IA. Les pouvoirs spécialisés, le bouclier et le matériel d’assaut restent à éprouver.
 
 ### Voleurs (la réponse)
 
@@ -146,9 +160,12 @@ La base actuelle (notée 20/20) **ne change pas**. On ajoute des couches :
 **Rivalité** : qui t'a arrêté devient ton rival ; le battre rapporte un bonus. Simple compteur entre vrais joueurs (le système « Némésis » de Warner est breveté : ne pas l'imiter, à faire vérifier).
 **Le Journal du soir** : au bilan, un faux journal avec 3 photos de la partie et des titres drôles. À partager.
 **Limites** : jamais contre la personne (origine, religion, physique) ; couper la voix en 1 touche, bloquer, signaler ; dessins prédéfinis seulement.
-**Matchmaking par style** : les joueurs agressifs se retrouvent plus souvent entre eux (comme *Arc Raiders*), sans mur.
+**Hypothèse secondaire après disponibilité et densité adverse** : les joueurs agressifs se retrouvent plus souvent entre eux (comme *Arc Raiders*), sans mur.
 
 ## 13. Progression et économie
+
+**Ventes en ville.** Les véhicules de police et les armes de police hors kit de base s’achètent au commissariat, selon le grade. Les véhicules des voleurs s’achètent uniquement à la concession du Port, sur le parvis du bâtiment BAT_0993. Le QG permet de consulter les prix et de sélectionner les biens déjà possédés. Le serveur vérifie la présence au bon comptoir, le camp, le niveau et le solde avant tout débit. Le kit gratuit reste disponible. Les différences de performances entre véhicules de service et civils restent à chronométrer.
+
 
 - Un profil, deux carrières (voleur, police). Police au niveau 12, ou 5 par l'examen.
 - Compétences = **nouvelles options**, pas plus de force.
@@ -178,9 +195,9 @@ Honnêtement : GTA V, c'est des centaines de personnes et des années. On ne cop
 
 1. Tir : dégâts, ressenti, 10 duels notés.
 2. Conduite : couches, poursuite police.
-3. Arrestation : cellule, évasion, convoi, retour du mort.
+3. Arrestation : cellule, évasion, convoi, retour du voleur mort au QG.
 4. Dossier, puis escalade miroir.
-5. Partie complète à 2 PC, notée sur 20.
+5. Après accord pour héberger, partie complète à deux PC puis charge à quinze joueurs.
 6. Ville qui se souvient, otages, Journal du soir.
 7. Vagues 2 et 3.
 
@@ -197,7 +214,7 @@ Une étape n'est finie que jouée et notée.
 | Évasion réussie | 1 partie sur 3 |
 | Cellule « balance » | 10 à 25 % des arrêtés (sinon régler) |
 
-## 18. Ce que je change par rapport à avant (validé le 01/01/2027)
+## 18. Historique du 1er janvier, remplacé par les décisions du 2 janvier
 
 | Avant | Maintenant | Pourquoi |
 |---|---|---|

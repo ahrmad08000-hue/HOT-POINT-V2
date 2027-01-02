@@ -1,12 +1,12 @@
 # Index des fiches (29/11)
 
-**01/01 · [Partie de 30 minutes, banque et conduite](PC30-partie.md)** · Quatre places par camp. [GDD maître](../Docs/GDD-COMPLET/24-GDD-MAITRE.md), §16 à 18.
+**02/01 · [Ville de 59 minutes](VILLE59.md)** · 10 voleurs, 5 policiers, entrées avant 49:00. Le [GDD maître](../Docs/GDD-COMPLET/24-GDD-MAITRE.md) fait foi. [PC30](PC30-partie.md) rapporte les contrôles historiques du 1er janvier.
 
 **01/01 · [Urgences pour tout le jeu](URGENCES-POINT-CHAUD-0101.md)** · Priorité proposée, du braquage au bilan et à la partie suivante avec deux profils d’essai.
 
 ## Priorité du créateur · les 20 mécaniques
 
-[Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md). Commencer par T119. Un essai et une preuve par tâche. Partie de 30 minutes et note sur 20 par vague.
+[Document 22](../Docs/GDD-COMPLET/22-20-MECANIQUES.md). Commencer par T119. Un essai et une preuve par tâche. Partie de 59 minutes et note sur 20 par vague après ouverture du multijoueur.
 
 **Vague 1** · [T119 Tu vois le coup venir (danger annoncé)](T119-mecanique.md) → [T114 Le Geste net (timing parfait)](T114-mecanique.md) → [T111 La bonne porte (risque et récompense)](T111-mecanique.md) → [T112 La Mise (quitte ou double)](T112-mecanique.md) → [T122 Le Bouclage (zone qui se referme)](T122-mecanique.md) → [T123 Le dernier mètre (« si près »)](T123-mecanique.md)
 

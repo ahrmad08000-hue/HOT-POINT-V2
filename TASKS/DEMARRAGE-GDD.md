@@ -1,6 +1,6 @@
 # Démarrage de Claude Code : construire le GDD maître (01/01/2027)
 
-> Remplace le message du 20/12. **§18 du GDD maître validé par le créateur le 01/01/2027** ; message suivi depuis ce jour (étape 1 : le tir, `TASKS/T132-tir.md`).
+> **02/01/2027** · Appliquer les §§3, 4, 5, 8 et 13 du GDD maître mis à jour. Le §18 conserve l’historique du 1er janvier. Aucune seconde installation et aucun hébergement. [Suivi](VILLE59.md).
 
 ## Le message à donner à Claude Code (à copier tel quel)
 

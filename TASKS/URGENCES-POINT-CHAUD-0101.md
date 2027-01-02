@@ -1,17 +1,17 @@
 # Point Chaud · Ce qu’il faut absolument faire
 **1er janvier 2027 · Ville-Neuve · Priorités proposées après contrôle du projet local**
 
-**Feuille de route V1** · Le [GDD maître, §16 à 18](../Docs/GDD-COMPLET/24-GDD-MAITRE.md) validé le 1er janvier remplace les anciennes durées et capacités. Une partie dure 30 minutes pour quatre joueurs par camp, IA comprise. Les quatorze places viennent ensuite. [PC30](PC30-partie.md) décrit le parcours déjà contrôlé en local et ses limites.
+**Mise à jour du 2 janvier** · [Ville de 59 minutes](VILLE59.md). 10 voleurs et 5 policiers. Le [GDD maître](../Docs/GDD-COMPLET/24-GDD-MAITRE.md) reprend les décisions du créateur. [PC30](PC30-partie.md) reste le compte rendu du 1er janvier.
 
-**À faire maintenant** · Jouer [les dix duels](PC30-duels.md) de [T132](T132-tir.md), puis la poursuite et l’arrestation. Capturer sur les deux écrans le premier point où le joueur perd le contrôle ou ne comprend plus la conséquence de son action. Ne pas retoucher la direction de base déjà approuvée pour faire passer un ancien essai de conduite.
+**À faire maintenant** · Tester hors ligne la cohérence du personnage, les guichets et les règles de service. Après autorisation d’héberger, jouer [les dix duels](PC30-duels.md) de [T132](T132-tir.md), puis la poursuite et l’arrestation.
 
 | Étape du GDD | Avant de la valider |
 |---|---|
 | 1 · Tir | Dix duels humains en alternant les camps et les distances. Relever arme, distance, premier tir reçu, temps avant mise à terre, possibilité de se rendre, note sur 20 et cause de la défaite. Mesurer aussi la part des duels qui laissent une arrestation possible. |
 | 2 · Poursuite | Refaire le trajet avec voiture civile puis sportive. Contrôler les quatre roues, le turbo et la glisse, puis refaire le même saut avec un observateur réseau. |
-| 3 · Arrestation et retour | Menottes pendant 30 s, libération possible, choix de l’envoi ou du convoi, cellule jouable et quatre issues. Tester le retour du voleur mort en 90 s avec dette ou en 15 s par un allié. Vérifier la perte unique du sac et les rôles Guetteur et Central. |
+| 3 · Arrestation et retour | Menottes, libération possible, choix de l’envoi ou du convoi, cellule jouable et quatre issues. Une mort confirmée ramène le voleur au QG. Vérifier la libération de la place et la perte unique du sac. |
 | 4 · Enquête | Montrer les cinq preuves au voleur, tester leur effacement et le mandat. Vérifier séparément les renforts déclenchés par le score et les alertes horaires. |
-| 5 · Partie à deux PC | Deux profils isolés, deux camps, IA comptée, 30 min sans avance d’horloge. Bilan unique, nouvelle manche, note des deux joueurs. |
+| 5 · Partie à deux PC | Deux profils isolés, deux camps, IA comptée, 59 min sans avance d’horloge. Bilan unique, nouvelle manche, note des deux joueurs. |
 | 6 et 7 · Suite | Confiance des quartiers, otages et Journal du soir, puis vagues 2 et 3. |
 
 ## 1 · À faire en premier
@@ -28,7 +28,7 @@
 
 ### Parcours de référence à rejouer
 
-1. **Démarrage.** Deux identités jetables, séparées du compte du créateur. Vérifier qu’au niveau 1 le joueur sait où aller et qu’au niveau 12 le choix policier est disponible. L’invité rejoint. Tester une partie 4 contre 4 avec IA pour les places vides et relever les effectifs réels.
+1. **Démarrage.** Deux identités jetables, séparées du compte du créateur. Vérifier qu’au niveau 1 le joueur sait où aller et qu’au niveau 12 le choix policier est disponible. L’invité rejoint. Tester une ville à 10 voleurs et 5 policiers et relever les effectifs réels.
 2. **Banque.** Viser `BANQUE_1`, avec deux caisses et six coffres définis dans [les lieux](../Data/Lieux.csv). Entrer, trouver le tiroir, obtenir le code, attendre l’ouverture, prendre le butin. Relever ce que voit le policier au premier délit et vérifier s’il peut intervenir à temps. L’invité tente de prendre le même butin.
 3. **Poursuite.** Voler une voiture, franchir le boulevard, perdre le véhicule et continuer à pied. Vérifier que les deux joueurs voient le même bris de vitre. Provoquer une esquive de plaquage puis un contact valable. Contrôler une riposte de civil et une de commerçant.
 4. **Deux issues à couvrir.** A — le voleur rejoint une sortie avec son sac. B — dans une autre tentative il est arrêté, fouillé et conduit en cellule. Vérifier le sort du sac, les conditions de retour, le paiement du policier et le cas d’égalité favorable à la police.
@@ -40,7 +40,7 @@ Point de départ technique pour le test — [parcours actuel](../Tools/joueur/co
 
 **Le parcours a déjà de bonnes bases.** L’hébergement et la connexion ont été vérifiés avec deux programmes sur un seul ordinateur ([bilan du 29 décembre, §7](BILAN-2912.md)). Le [parcours de référence DA1](DA1-direction-2712.md) passait par le titre, le salon, le vol d’une voiture et le bilan. L’horloge avait été avancée, sans banque ni réseau. À 3440 × 1440, les mesures donnaient 69 à 83 images/s et au moins un arrêt de 125 ms en voiture. Ce sont des mesures antérieures à la version actuelle.
 
-**Distribution.** La [copie Windows du 1er janvier](../Saved/Claude/PC30/Livraison5/Windows/) démarre sans éditeur. Utiliser son propre `Jouer.bat`. La copie du 6 décembre et les livraisons intermédiaires sont incomplètes. Le [compte rendu](PC30-partie.md#version-windows-locale-du-1er-janvier) détaille les essais et les avertissements. Le contrôle réseau sur deux machines reste ouvert.
+**Distribution.** Le [jeu unique](../Jeu/) est lancé par le raccourci du Bureau. Les dossiers de livraison du 1er janvier ne sont plus utilisés.
 
 **Contenu visible.** [Lieux](../Data/Lieux.csv) recense 128 entrées pour Ville-Neuve et 6 pour le prototype. Une ligne ne garantit ni un intérieur ni une interaction. [Catalogue](../Data/Catalogue/Objets.csv) déclare 53 objets en jeu sur 212. [Révélation](../Data/Interface/Revelation.csv) marque 9 entrées prêtes sur 31. Ces chiffres décrivent les tables, aucun ne mesure l’avancement global. **Vérifier en priorité la banque** — le scénario réseau de S13 passe mais la ligne de révélation BANQUE est au niveau 20 avec `pret=0`. La fonction d’interface `Ouvert` renvoie faux pour cette ligne. Vérifier ce que découvrent réellement les niveaux 1 et 20 avant de modifier l’accès au bâtiment.
 
@@ -64,7 +64,7 @@ Compilation de l’éditeur réussie. Seules les tables de gestes des civils et 
 | P1 | Police et voleur | Mesurer depuis chaque camp combien de temps prend le premier objectif. Vérifier la lisibilité de l’indice, du motif de recherche, du temps restant en cellule et du lieu de sortie. Un joueur neuf doit savoir quoi tenter après son premier échec. |
 | P1 | Ville et performances | Mesurer en roulant sur le boulevard, dans les Halles, devant la banque, près de la gare et au port. Refaire le trajet de nuit sous la pluie. Examiner le chargement des quartiers et l’avertissement de navigation signalant une collision de 500 078 triangles avant de retoucher les matériaux. |
 | P1 | Progression | Après dix vraies parties sur un profil de mesure, comparer les gains nets par camp, les sorties avant la 20e minute et les achats réellement utiles. Contrôler que chaque objet vendu peut être utilisé. |
-| P2 | Élargir le contenu | Reprendre [les vingt mécaniques](GDD-COMPLET-VAGUES.md) dans l’ordre prévu. Pour la première vague, finir T119 sur les actions disponibles puis T114, T111, T112, T122 et T123. Essai par mécanique puis partie de 30 minutes et note sur 20 par vague. Reporter les gestes du chien, du véhicule bélier, du pied à la porte et du bouclier jusqu’à leurs actions jouables. |
+| P2 | Élargir le contenu | Reprendre [les vingt mécaniques](GDD-COMPLET-VAGUES.md) dans l’ordre prévu. Pour la première vague, finir T119 sur les actions disponibles puis T114, T111, T112, T122 et T123. Essai par mécanique puis partie de 59 minutes et note sur 20 par vague. Reporter les gestes du chien, du véhicule bélier, du pied à la porte et du bouclier jusqu’à leurs actions jouables. |
 
 **Fiche à remplir à chaque incident** — révision, carte, profil d’essai, rôle, heure de partie, manipulation, résultat attendu, résultat observé chez chacun, capture, extrait du journal, correction et résultat après répétition. Noter séparément les problèmes qui bloquent la partie et les améliorations de confort.
 

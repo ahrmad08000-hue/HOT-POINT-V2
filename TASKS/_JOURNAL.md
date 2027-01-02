@@ -4,11 +4,11 @@
 
 ## Reprendre
 
-**GDD maître, ordre du §16** (§18 validé le 01/01) · étape 1, le [tir](T132-tir.md), construite ; **à jouer et noter** (10 duels). Ensuite : la conduite.
+**02/01 · [Ville de 59 minutes](VILLE59.md)** · Le [GDD maître](../Docs/GDD-COMPLET/24-GDD-MAITRE.md) intègre les nouvelles consignes du créateur. Jeu unique dans `Jeu/`. Aucun hébergement. Seuls le titre et le QG sont accessibles sans serveur. Reprendre par les essais hors ligne des comptoirs et du service. Les dix duels de [T132](T132-tir.md) attendent l’ouverture des essais multijoueurs.
 
 **Priorité du créateur** · [Les 20 mécaniques](GDD-COMPLET-VAGUES.md), T119 en premier. La suite de REPRISE-2612 attend.
 
-1. **Parcours de référence** · La banque, le bilan et la relance passent en local avec assistance. Reste la poursuite et le choix sortie ou arrestation pendant une manche de 30 minutes à deux.
+1. **Parcours de référence** · Le passage assisté de la banque du 1er janvier est historique. Une partie complète de 59 minutes avec arrivée tardive, poursuite, arrestation et bilan reste à mesurer.
 2. Ligne 3 : T40, T41, T42, T45, T55, T56 (T16 et T39, mods d'armes, faits le 01/01). 53 objets en jeu sur 212.
 3. Lignes 4, 6 et 7 : T109 et T110, T94 à T100, reste du GDD. Pas commencées. Ligne 5 (économie) faite, sauf T106 (occasions).
 4. **Graphismes** — [DA4 · Plan de production](DA4-plan-graphique.md), reprendre au lot 1A devant le marché des Halles. [DA3](DA3-charte-fortnite-robrun.md) pour le style et [DA2](DA2-ville-par-secteurs.md) pour les six secteurs. Optimisation des FPS à 80–90 % de construction du jeu. Pylône et château d’eau dans TG2.
