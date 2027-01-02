@@ -1283,6 +1283,7 @@
   // Un objectif par jalon qui a un arrêt : la part du plan à avoir finie pour y arriver, c'est-à-dire « Déjà faits » et
   // tous les jalons jusqu'à lui (J3, mené en parallèle de J2, n'entre donc pas dans l'ARRÊT J2).
   function objectifsDesArrets(plan, avancement) {
+    if (plan.actuel) return [];   // les parties du plan avancent en parallèle : pas d'objectif cumulé
     const totalDe = (code) => {
       const jalon = avancement.jalons.find((j) => j.code === code);
       return jalon ? jalon.compte.total : 0;
@@ -1635,7 +1636,8 @@
     const cartes = essayer('maintenant', () => cartesDuMoment(journaux, branches), []);
     // Calculées à part des cartes : si ce calcul échoue, les cartes restent, et chaque personne garde sa place, sans ligne.
     const tachesDeChacun = essayer('maintenant', () => (plan && plan.source === 'production'
-      ? tachesEnCoursProduction(cartes, taches) : tachesEnCours(cartes, fiches, plan)), tachesEnCours([], [], null));
+      ? tachesEnCoursProduction(cartes, taches).map((p) => (plan.actuel ? { personne: p.personne, lignes: p.lignes.filter((l) => l.total) } : p))
+      : tachesEnCours(cartes, fiches, plan)), tachesEnCours([], [], null));
     const attentes = essayer('attentes', () => {
       const ouvertes = [];
       for (const j of journaux) {

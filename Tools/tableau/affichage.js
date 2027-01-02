@@ -288,7 +288,7 @@
   };
   const MOTS_ACTUEL = {
     tout: 'Jeu', du: 'du plan actuel', siennes: 'les choses du plan', parJalon: 'Par partie du plan (TASKS/AVANCEMENT.md)',
-    dates: ' (colonne « Le »)', pointilles: 'où il faut arriver pour finir les deux prochaines parties',
+    explication: 'Pourcentage du plan actuel construit, jour après jour, d\'après la colonne « Le » de TASKS/AVANCEMENT.md.',
     regle: 'Chaque ligne de TASKS/AVANCEMENT.md vaut 1 ; « à valider » (construit, pas encore essayé par toi) compte comme fait.',
     unite: 'choses', tache: 'chose', colonneTaille: 'Taille',
   };
@@ -346,7 +346,7 @@
     const avis = avisIllisible(m, ['plan', 'taches', 'avancement', 'courbe']);
     if (avis) G.oublierCourbe();
     return carte('titre-courbe', 'Avancement au fil des jours',
-      el('p', { classe: 'aide' }, 'Pourcentage ' + mots.du + ' fait ou à valider, jour après jour. Approximatif : d\'après les dates des tâches terminées dans les journaux' + mots.dates + '. Les pointillés : ' + mots.pointilles + '.'),
+      el('p', { classe: 'aide' }, mots.explication || 'Pourcentage ' + mots.du + ' fait ou à valider, jour après jour. Approximatif : d\'après les dates des tâches terminées dans les journaux' + mots.dates + '. Les pointillés : ' + mots.pointilles + '.'),
       avis || G.dessinerCourbe(m.courbe, { el, svg, repliable }));
   }
 
