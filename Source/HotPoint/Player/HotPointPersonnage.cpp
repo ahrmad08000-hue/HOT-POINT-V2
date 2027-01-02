@@ -694,6 +694,13 @@ void AHotPointPersonnage::DebutInteraction()
 		ServeurFinInteraction();
 		return;
 	}
+	// T133 : en cellule, E crochète
+	if (ComposantArrestation && ComposantArrestation->EstEnCellule())
+	{
+		const AGameStateBase* EtatJeu = GetWorld()->GetGameState();
+		ComposantArrestation->ServerCrocheter(EtatJeu ? EtatJeu->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds());
+		return;
+	}
 	// S5 : succombé, E le ramène au QG (il l'a choisi)
 	if (ComposantArrestation && ComposantArrestation->EstSuccombe())
 	{

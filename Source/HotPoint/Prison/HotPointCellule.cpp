@@ -6,6 +6,8 @@
 #include "Prison/HotPointTableArrestation.h"
 #include "Player/HotPointATerrePack.h"
 #include "Core/HotPointEtatJoueur.h"
+#include "Munitions/HotPointMunitionsJoueur.h"
+#include "UI/HotPointTextes.h"
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointDeconnexionPartie.h"
 #include "Piste/HotPointDossiers.h"
@@ -416,6 +418,7 @@ void AHotPointCellule::ServeurVider()
 	}
 	Detenus.Reset();
 	NbDetenus = 0;
+	DecouverteS = 0.0;
 	DefinirPorte(false);
 	GetWorldTimerManager().ClearTimer(Minuteur);
 	ForceNetUpdate();
@@ -429,6 +432,88 @@ void AHotPointCellule::SurMoment(EHotPointMomentPartie Ancien, EHotPointMomentPa
 	}
 }
 
+// ============================================================================================================
+// L'évasion au crochet (lot 2)
+// ============================================================================================================
+
+float AHotPointCellule::ReglageCrochet(const TCHAR* Nom, float Defaut)
+{
+	static TMap<FString, float> Valeurs;
+	static bool bLu = false;
+	if (!bLu)
+	{
+		bLu = true;
+		TArray<TMap<FString, FString>> Lignes;
+		if (!HotPointUI::LireCsv(TEXT("Data/Mecaniques/Crochet.csv"), Lignes))
+		{
+			UE_LOG(LogHotPoint, Warning, TEXT("Data/Mecaniques/Crochet.csv introuvable : réglages par défaut"));
+		}
+		for (const TMap<FString, FString>& L : Lignes)
+		{
+			Valeurs.Add(HotPointUI::Chaine(L, TEXT("Name")).TrimStartAndEnd(), HotPointUI::Nombre(L, TEXT("valeur")));
+		}
+	}
+	const float* V = Valeurs.Find(Nom);
+	return V ? *V : Defaut;
+}
+
+int32 AHotPointCellule::Ronde(double HeureS)
+{
+	const double Periode = FMath::Max(1.f, ReglageCrochet(TEXT("ronde_periode_s"), 24.f));
+	// elle occupe la fin de chaque période
+	const double Reste = Periode - FMath::Fmod(FMath::Max(0.0, HeureS), Periode);
+	const double Duree = ReglageCrochet(TEXT("ronde_duree_s"), 8.f);
+	return Reste <= Duree ? 2 : (Reste <= Duree + ReglageCrochet(TEXT("ronde_annonce_s"), 3.f) ? 1 : 0);
+}
+
+void AHotPointCellule::ServeurCrocheter(APawn* Pion, double HeureS)
+{
+	UHotPointArrestation* Arr = Pion ? Pion->FindComponentByClass<UHotPointArrestation>() : nullptr;
+	const int32 Rang = Detenus.IndexOfByPredicate([Pion](const FDetenu& D) { return D.Pion.Get() == Pion; });
+	const double Maintenant = HeureServeur();
+	const double Retour = FHotPointRegistreMunitions::ReglageGeste(TEXT("retour_s"), 0.15f);
+	// l'heure annoncée : ni dans le futur, ni vieille de plus que le retour permis (et 0,1 s de marge d'horloge)
+	if (!HasAuthority() || !Arr || !Arr->EstEnCellule() || Rang == INDEX_NONE || Maintenant < Arr->GetCrochetReprise()
+		|| !FMath::IsFinite(HeureS) || HeureS > Maintenant + 0.1 || HeureS < Maintenant - Retour - 0.1)
+	{
+		return;
+	}
+	const double Heure = FMath::Max(HeureS, Maintenant - Retour);
+	if (Ronde(Heure) == 2)
+	{
+		Arr->ServeurDefinirCrochet(0, 0.0, Maintenant + ReglageCrochet(TEXT("confisque_s"), 15.f));
+		UE_LOG(LogHotPoint, Display, TEXT("Cellule : %s surpris par la ronde"), *Pion->GetName());
+		return;
+	}
+	const double Clic = Arr->GetCrochetClic();
+	if (Clic <= 0.0 || Heure > Clic + ReglageCrochet(TEXT("perime_s"), 1.5f))
+	{
+		const double Dans = FMath::FRandRange(ReglageCrochet(TEXT("clic_min_s"), 1.2f), ReglageCrochet(TEXT("clic_max_s"), 2.5f));
+		Arr->ServeurDefinirCrochet(Arr->GetCrochetCrans(), Maintenant + Dans, 0.0);
+		return;
+	}
+	// un seul essai par clic : trop tôt compte comme raté (marteler la touche ne sert à rien)
+	const int32 Note = FHotPointRegistreMunitions::JugerGeste(Heure, Clic);
+	const int32 Voulus = FMath::Max(1, FMath::RoundToInt32(ReglageCrochet(TEXT("crans"), 5.f)));
+	const int32 Crans = FMath::Clamp(Arr->GetCrochetCrans() + (Note == 0 ? -1 : Note), 0, Voulus);
+	Arr->ServeurDefinirCrochet(Crans, 0.0, 0.0);
+	if (Crans < Voulus)
+	{
+		return;
+	}
+	// ouvert : il se glisse dehors et referme ; les autres restent dedans, personne n'entend rien
+	APlayerState* Joueur = Detenus[Rang].Joueur.Get();
+	Detenus.RemoveAt(Rang);
+	NbDetenus = static_cast<uint8>(FMath::Min(Detenus.Num(), 255));
+	ForceNetUpdate();
+	const float Demi = CastChecked<ACharacter>(Pion)->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FVector Dehors = GetActorTransform().TransformPosition(FVector(0.f, DemiCoteCm + 70.f, Demi + 3.f));
+	Pion->TeleportTo(Dehors, FRotator(0.f, GetActorRotation().Yaw + 90.f, 0.f), false, true);
+	Sortir(Pion, Joueur, true);
+	const double Periode = FMath::Max(1.f, ReglageCrochet(TEXT("ronde_periode_s"), 24.f));
+	DecouverteS = Maintenant + Periode - FMath::Fmod(Maintenant, Periode);
+}
+
 #if WITH_DEV_AUTOMATION_TESTS
 void AHotPointCellule::EssaiAvancer(double Secondes)
 {
@@ -437,6 +522,7 @@ void AHotPointCellule::EssaiAvancer(double Secondes)
 		D.FinS -= Secondes;
 	}
 	FermetureS -= Secondes;
+	DecouverteS -= DecouverteS > 0.0 ? Secondes : 0.0;
 	SurAvance();
 }
 #endif
@@ -498,7 +584,15 @@ void AHotPointCellule::SurAvance()
 	{
 		DefinirPorte(false);
 	}
-	if (!bPorteOuverte && Detenus.Num() == 0)
+	if (DecouverteS > 0.0 && Maintenant >= DecouverteS)
+	{
+		DecouverteS = 0.0;
+		if (UHotPointPartie* Partie = UHotPointPartie::Get(this))
+		{
+			Partie->ServeurAnnoncer(TEXT("EVASION_SILENCIEUSE"));
+		}
+	}
+	if (!bPorteOuverte && Detenus.Num() == 0 && DecouverteS <= 0.0)
 	{
 		GetWorldTimerManager().ClearTimer(Minuteur);
 	}

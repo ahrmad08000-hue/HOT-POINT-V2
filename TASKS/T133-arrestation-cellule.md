@@ -25,9 +25,20 @@ L'ordre du §16 : tir (T132, à noter), conduite (faite par Codex le 02/01), pui
 - Réglages : `Data/Arrestation.csv` (30 s, 180 s, 8 s), `Data/Menottes.csv` (30 s ; se rendre après 10 s).
 - Modèles : `Tools/bob/modeles/cellule_paroi|facade|porte.pipe` → `Content/Police/Cellule/`.
 
+## Lot 2 · Évasion au crochet (02/01, fait)
+
+Skills utilisés : ceux du lot 1 (`ue-networking`, `ue-networking-replication`, déjà lus) : le client n'envoie que l'heure de son appui, le serveur juge ; l'état du crochetage n'est répliqué qu'au détenu (`COND_OwnerOnly`).
+
+**Règles** (`Data/Mecaniques/Crochet.csv`) : 20 s d'attente ; E, le clic arrive 1,2 à 2,5 s plus tard, E de nouveau (fenêtres du Geste net : parfait 2 goupilles, bien 1, raté ou trop tôt −1) ; 5 goupilles. La ronde passe 8 s toutes les 24 s (annoncée 3 s avant) : un appui à ce moment fait tout retomber et reprend le crochet 15 s. Réussi : seul le crocheteur sort, la porte reste fermée, aucune alarme ; la police l'apprend à la ronde suivante (« cellule vide »). Pas fiché, protégé quelques secondes.
+
+**Raisons** : la porte ouverte libérerait tout le monde sans bruit, et forcer la grille ne servirait plus ; le policier qui a arrêté est prévenu avec retard, sans position (il perd le détenu, il le sait) ; marteler E coûte des goupilles. Limite : un programme tricheur qui lit l'heure du clic le réussirait à coup sûr (comme au rechargement).
+
+**Essais** : `HotPoint.T133.Cellule` (attente, heure truquée, parfait/bien/raté, ronde, sortie sans alarme, l'autre reste, annonce retardée) et `.CelluleReseau` (l'invité crochète depuis chez lui) verts ; écran regardé (`Saved/Claude/T133/evasion/ecran_*.png`). Avec T08a, T06s, L02 : 46 verts sur 47 ; `T08a.SoinsReseau` a eu une correction réseau de trop, vert relancé seul.
+
+**Pas fait** : le gardien n'est pas visible et ses pas ne s'entendent pas (écrit à l'écran seulement). Aucun vrai joueur ne l'a essayé.
+
 ## Lots suivants
 
-- Lot 2 : évasion au crochet pendant la ronde (avec le « Geste net », T114) ; ordre du GDD maître §16.
 - Lot 3 : convoi (prime × 1,5, attaquable).
 - Caution et « balancer un complice » : **retirés** par le créateur le 02/01/2027, ne pas les construire.
 

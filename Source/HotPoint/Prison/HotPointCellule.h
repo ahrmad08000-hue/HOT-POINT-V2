@@ -3,6 +3,8 @@
 // s'ouvre et tous les détenus sortent sur place ; sinon chacun sort à la fin de sa peine, à une planque, fiché (reconnu de plus
 // loin). Le serveur décide ; la porte est répliquée. Les grilles sont modélisées avec bob (Tools/bob/modeles/cellule_*.pipe), les
 // collisions sont des boîtes posées ici (les maillages n'en ont pas). Posée par UHotPointCommissariat (rôle CELLULE des points).
+// Évasion (lot 2, sans bruit) : E — attendre le clic — E (le Geste net, mêmes fenêtres), cinq goupilles, sans se faire voir de la
+// ronde (Data/Mecaniques/Crochet.csv). Seul le crocheteur sort, la porte reste fermée ; la police l'apprend à la ronde suivante.
 
 #pragma once
 
@@ -42,6 +44,13 @@ public:
 
 	/** La grille est forcée : tous les détenus sortent sur place, la porte reste ouverte un moment */
 	void ServeurEvasion(APawn* Liberateur);
+
+	/** Le détenu appuie pour crocheter, à l'heure serveur `HeureS` vue chez lui */
+	void ServeurCrocheter(APawn* Detenu, double HeureS);
+
+	/** La ronde à cette heure : 0 personne, 1 des pas approchent, 2 le gardien est devant la grille */
+	static int32 Ronde(double HeureS);
+	static float ReglageCrochet(const TCHAR* Nom, float Defaut);
 
 	/** Personne dedans (début ou fin de manche) */
 	void ServeurVider();
@@ -110,4 +119,6 @@ private:
 	FTimerHandle Minuteur;
 	FDelegateHandle HMoment;
 	double FermetureS = 0.0;
+	/** Heure où la ronde trouvera la place vide après un crochetage (0 : rien) */
+	double DecouverteS = 0.0;
 };

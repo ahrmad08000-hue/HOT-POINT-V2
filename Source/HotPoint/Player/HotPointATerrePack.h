@@ -351,6 +351,9 @@ private:
 	bool bReleveEnvoyee = false;
 	bool bAbandonEnvoye = false;
 	bool bSeRendreEnvoye = false;
+	/** T133 : E en cellule (un appui = un envoi) et le clic déjà sonné */
+	bool bCrochetE = false;
+	double ClicCrochetSonne = 0.0;
 	EHotPointGesteSurCorps TypeVise = EHotPointGesteSurCorps::Aucun;
 	/** T36 : un menotté est là, mais son grade n'ouvre pas la fouille */
 	bool bGradeManque = false;

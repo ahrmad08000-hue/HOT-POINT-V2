@@ -131,6 +131,9 @@ void UHotPointArrestation::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(UHotPointArrestation, FinProtectionS);
 	DOREPLIFETIME(UHotPointArrestation, FinSurPlaceS);
 	DOREPLIFETIME(UHotPointArrestation, FinCelluleS);
+	DOREPLIFETIME_CONDITION(UHotPointArrestation, CrochetCrans, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointArrestation, CrochetClicS, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(UHotPointArrestation, CrochetRepriseS, COND_OwnerOnly);
 	DOREPLIFETIME(UHotPointArrestation, DebutSurPlaceS);
 	DOREPLIFETIME(UHotPointArrestation, bMenotteDepuisSol);
 	DOREPLIFETIME(UHotPointArrestation, bLiberable);
@@ -759,6 +762,9 @@ double UHotPointArrestation::ServeurEnfermer(float DureeS)
 	Monde->GetTimerManager().ClearTimer(MinuteurSurPlace);
 	Etat = EHotPointEtatArrestation::Cellule;
 	FinCelluleS = HeureServeur() + FMath::Max(1.f, DureeS);
+	CrochetCrans = 0;
+	CrochetClicS = 0.0;
+	CrochetRepriseS = HeureServeur() + AHotPointCellule::ReglageCrochet(TEXT("attente_s"), 20.f);
 	FinPlaqueS = 0.0;
 	FinProtectionS = 0.0;
 	FinSurPlaceS = 0.0;
@@ -781,6 +787,26 @@ double UHotPointArrestation::ServeurEnfermer(float DureeS)
 	}
 	AppliquerPosture();
 	return FinCelluleS;
+}
+
+void UHotPointArrestation::ServeurDefinirCrochet(int32 Crans, double ClicS, double RepriseS)
+{
+	if (EstServeur())
+	{
+		CrochetCrans = static_cast<uint8>(FMath::Clamp(Crans, 0, 255));
+		CrochetClicS = ClicS;
+		CrochetRepriseS = RepriseS;
+		GetOwner()->ForceNetUpdate();
+	}
+}
+
+void UHotPointArrestation::ServerCrocheter_Implementation(double HeureS)
+{
+	const UHotPointPrison* Prison = UHotPointPrison::Get(this);
+	if (AHotPointCellule* Cellule = Prison ? Prison->GetCellule() : nullptr)
+	{
+		Cellule->ServeurCrocheter(Cast<APawn>(GetOwner()), HeureS);
+	}
 }
 
 void UHotPointArrestation::ServeurProteger(float S)

@@ -270,6 +270,63 @@ bool FHotPointT133Cellule::RunTest(const FString&)
 	Cellule->ServeurVider();
 	TestTrue(TEXT("manche finie : libre"), Voleur.Arr->GetEtat() == EHotPointEtatArrestation::Libre);
 	TestEqual(TEXT("cellule vide après la manche"), Cellule->GetNbDetenus(), 0);
+
+	// ---- 7. Évasion au crochet : attente, clic, ronde, sortie sans bruit du seul crocheteur ----
+	TestEqual(TEXT("pas de ronde à 0 s"), AHotPointCellule::Ronde(0.0), 0);
+	TestEqual(TEXT("des pas à 14 s"), AHotPointCellule::Ronde(14.0), 1);
+	TestEqual(TEXT("le gardien à 17 s"), AHotPointCellule::Ronde(17.0), 2);
+	// l'horloge du monde est posée à la main : `Dans` secondes après le début d'une période de ronde
+	auto Heure = [&W](double Dans) { W.Monde->TimeSeconds = (FMath::FloorToDouble(W.Monde->TimeSeconds / 24.0) + 1.0) * 24.0 + Dans; return W.Monde->TimeSeconds; };
+	for (FJoueur* J : { &Voleur, &Complice })
+	{
+		J->Arr->ServeurLiberer();
+		if (!Arreter(*this, W.Monde, *J, Flic))
+		{
+			return false;
+		}
+		J->Arr->ServeurConfirmerArrestation();
+	}
+	TestEqual(TEXT("deux détenus"), Cellule->GetNbDetenus(), 2);
+	double T = Heure(1.0);
+	Voleur.Arr->ServeurDefinirCrochet(0, 0.0, T + 20.0);
+	Cellule->ServeurCrocheter(Voleur.Pion, T);
+	TestTrue(TEXT("pas de crochet pendant l'attente"), Voleur.Arr->GetCrochetClic() == 0.0);
+	Voleur.Arr->ServeurDefinirCrochet(0, 0.0, 0.0);
+	Cellule->ServeurCrocheter(Voleur.Pion, T - 2.0);
+	TestTrue(TEXT("heure trop vieille refusée"), Voleur.Arr->GetCrochetClic() == 0.0);
+	Cellule->ServeurCrocheter(Voleur.Pion, T);
+	const double Dans = Voleur.Arr->GetCrochetClic() - T;
+	TestTrue(FString::Printf(TEXT("clic dans %.2f s"), Dans), Dans >= 1.19 && Dans <= 2.51);
+	auto Appui = [&](int32 Crans, double ClicIlYA)
+	{
+		Voleur.Arr->ServeurDefinirCrochet(Crans, T - ClicIlYA, 0.0);
+		Cellule->ServeurCrocheter(Voleur.Pion, T);
+		return Voleur.Arr->GetCrochetCrans();
+	};
+	TestEqual(TEXT("parfait : deux goupilles"), Appui(0, 0.25), 2);
+	TestEqual(TEXT("bien : une goupille"), Appui(2, 0.36), 3);
+	TestEqual(TEXT("raté : une goupille retombe"), Appui(3, 0.9), 2);
+	TestEqual(TEXT("avant le clic : raté aussi"), Appui(2, -1.0), 1);
+	T = Heure(17.0);
+	Cellule->ServeurCrocheter(Voleur.Pion, T);
+	TestEqual(TEXT("surpris par la ronde : tout retombe"), Voleur.Arr->GetCrochetCrans(), 0);
+	TestTrue(TEXT("crochet repris 15 s"), FMath::IsNearlyEqual(Voleur.Arr->GetCrochetReprise(), T + 15.0, 0.1));
+	const int32 AlarmesAvant = Alarmes, SortiesAvant = Sorties;
+	const int32 ForceesAvant = Recu(P, Flic.PS, TEXT("EVASION"));
+	T = Heure(1.0);
+	Appui(4, 0.25);
+	TestTrue(TEXT("cinquième goupille : libre"), Voleur.Arr->GetEtat() == EHotPointEtatArrestation::Libre);
+	const FVector Sorti = Cellule->GetActorTransform().InverseTransformPosition(Voleur.Pion->GetActorLocation());
+	TestTrue(FString::Printf(TEXT("devant la porte (%.0f, %.0f)"), Sorti.X, Sorti.Y), Sorti.Y > AHotPointCellule::DemiCoteCm + 30.f && FMath::Abs(Sorti.X) < 60.f);
+	TestFalse(TEXT("la porte reste fermée"), Cellule->EstPorteOuverte());
+	TestTrue(TEXT("l'autre reste dedans"), Complice.Arr->EstEnCellule() && Cellule->GetNbDetenus() == 1);
+	TestTrue(TEXT("une sortie par évasion"), Sorties == SortiesAvant + 1 && bDerniereSortieEvasion);
+	TestEqual(TEXT("sans alarme"), Alarmes, AlarmesAvant);
+	TestEqual(TEXT("pas d'annonce de grille forcée"), Recu(P, Flic.PS, TEXT("EVASION")), ForceesAvant);
+	TestEqual(TEXT("rien avant la ronde"), Recu(P, Flic.PS, TEXT("EVASION_SILENCIEUSE")), 0);
+	Cellule->EssaiAvancer(24.0);
+	TestEqual(TEXT("la ronde trouve la place vide"), Recu(P, Flic.PS, TEXT("EVASION_SILENCIEUSE")), 1);
+	Cellule->ServeurVider();
 	return true;
 }
 

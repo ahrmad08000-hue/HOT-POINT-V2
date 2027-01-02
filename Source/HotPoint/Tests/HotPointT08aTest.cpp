@@ -2357,10 +2357,50 @@ private:
 			{
 				return T > 3.0 && Echouer(TEXT("Chez l'invité, la grille reste fermée ou l'hôte détenu"));
 			}
-			Cage->Destroy();
-			PolicierPose->Destroy();
-			Phase = EPhase::Fin;
-			return true;
+			// lot 2 : l'invité est arrêté à son tour et crochète depuis chez lui (100 ms de retard) ; le serveur juge
+			if (AHotPointEtatJoueur* EtatCs = Cs->GetPlayerState<AHotPointEtatJoueur>())
+			{
+				EtatCs->ServeurDefinirRecherche(true);
+			}
+			PolicierPose->SetActorLocation(Cs->GetActorLocation() + FVector(0.f, 120.f, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+			Verifier(Cs->GetArrestation()->ServeurPlaquer(PolicierPose.Get(), MondeH->GetTimeSeconds()) && Cs->GetArrestation()->ServeurMenotter(PolicierPose.Get()), TEXT("L'invité est plaqué puis menotté"));
+			Cs->GetArrestation()->ServeurConfirmerArrestation();
+			Cs->GetArrestation()->ServeurDefinirCrochet(0, 0.0, 0.0); // l'attente de 20 s est jugée par l'essai sans réseau
+			Instant = Maintenant;
+			DernierAppui = Maintenant;
+			Appuis = 0;
+			SousEtape = 5;
+			return false;
+		case 5:
+		{
+			if (Cs->GetArrestation()->GetEtat() == EHotPointEtatArrestation::Libre)
+			{
+				Verifier(!Cage->EstPorteOuverte() && Cage->GetNbDetenus() == 0, FString::Printf(TEXT("L'invité a crocheté la grille depuis chez lui en %.1f s (%d appuis), porte restée fermée"), T, Appuis));
+				Cage->Destroy();
+				PolicierPose->Destroy();
+				Phase = EPhase::Fin;
+				return true;
+			}
+			if (T > 90.0)
+			{
+				return Echouer(FString::Printf(TEXT("Crochetage : encore enfermé après %.0f s, %d goupilles, %d appuis"), T, Cs->GetArrestation()->GetCrochetCrans(), Appuis));
+			}
+			const AGameStateBase* EtatInvite = MondeI->GetGameState();
+			const double HeureI = EtatInvite ? EtatInvite->GetServerWorldTimeSeconds() : 0.0;
+			const double Clic = Cc.IsValid() ? Cc->GetArrestation()->GetCrochetClic() : 0.0;
+			if (!Cc.IsValid() || !Cc->GetArrestation()->EstEnCellule() || AHotPointCellule::Ronde(HeureI) != 0 || Maintenant - DernierAppui < 0.4)
+			{
+				return false;
+			}
+			if (Clic <= 0.0 || (HeureI >= Clic + 0.25 && HeureI <= Clic + 0.3) || HeureI > Clic + 2.0)
+			{
+				Cc->DebutInteraction();
+				Cc->FinInteraction();
+				DernierAppui = Maintenant;
+				++Appuis;
+			}
+			return false;
+		}
 		default:
 			return Echouer(TEXT("Sous-étape inconnue"));
 		}
@@ -2406,6 +2446,8 @@ private:
 	TWeakObjectPtr<AActor> Ancien;
 	TWeakObjectPtr<AHotPointPersonnage> PolicierPose;
 	TWeakObjectPtr<AHotPointCellule> CelluleServeur;
+	double DernierAppui = 0.0;
+	int32 Appuis = 0;
 	float VitesseServeurMaxi = 0.f;
 	float VitesseInviteMaxi = 0.f;
 	bool bVuGesteChezInvite = false;

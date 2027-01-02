@@ -94,6 +94,15 @@ public:
 	/** Fin de la peine en cellule, en heure du serveur (0 hors de la cellule) */
 	double GetFinCellule() const { return FinCelluleS; }
 
+	/** T133 lot 2, l'évasion au crochet (connus du seul détenu) : goupilles levées, heure du clic attendu, heure où le crochet est utilisable */
+	int32 GetCrochetCrans() const { return CrochetCrans; }
+	double GetCrochetClic() const { return CrochetClicS; }
+	double GetCrochetReprise() const { return CrochetRepriseS; }
+	void ServeurDefinirCrochet(int32 Crans, double ClicS, double RepriseS);
+	/** Le détenu appuie (heure serveur vue chez lui) ; la cellule juge */
+	UFUNCTION(Server, Reliable)
+	void ServerCrocheter(double HeureS);
+
 	// ---- Lot 2 : les questions (le client pour l'affichage, le serveur pour décider) ----
 
 	/**
@@ -226,6 +235,15 @@ private:
 	/** T133 : fin de la peine en cellule */
 	UPROPERTY(Replicated)
 	double FinCelluleS = 0.0;
+
+	UPROPERTY(Replicated)
+	uint8 CrochetCrans = 0;
+
+	UPROPERTY(Replicated)
+	double CrochetClicS = 0.0;
+
+	UPROPERTY(Replicated)
+	double CrochetRepriseS = 0.0;
 
 	UPROPERTY(Replicated)
 	double DebutSurPlaceS = 0.0;

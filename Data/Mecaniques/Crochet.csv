@@ -1,0 +1,10 @@
+Name,valeur,description
+attente_s,20,"Apres l'arrivee en cellule : le temps avant de pouvoir crocheter [s]"
+crans,5,"Goupilles a lever pour ouvrir"
+clic_min_s,1.2,"Apres l'appui, le clic arrive au plus tot apres [s]"
+clic_max_s,2.5,"... et au plus tard apres [s] : on ne l'apprend pas par coeur"
+perime_s,1.5,"Un clic vieux de plus que cela est oublie : le prochain appui relance, sans punir [s]"
+ronde_periode_s,24,"Le gardien repasse toutes les [s] (heure du serveur)"
+ronde_duree_s,8,"Il est devant la grille pendant [s]"
+ronde_annonce_s,3,"On entend ses pas ce temps avant [s]"
+confisque_s,15,"Surpris : toutes les goupilles retombent et le crochet est repris pendant [s]"

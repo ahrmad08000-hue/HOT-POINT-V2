@@ -28,6 +28,9 @@
 #include "Prison/HotPointBlessure.h"
 #include "Prison/HotPointLigneArrestation.h"
 #include "Prison/HotPointTableArrestation.h"
+#include "Sound/SoundBase.h"
+#include "Kismet/GameplayStatics.h"
+#include "Prison/HotPointCellule.h"
 #include "UI/HotPointMenusPack.h"
 #include "UI/HotPointTextes.h"
 #include "Weapons/HotPointSante.h"
@@ -1409,8 +1412,50 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		Ecran.Titre = TEXT("EN CELLULE");
 		Ecran.Compteur = Minutes(Reste);
 		Ecran.Anneau = InviteAvancee;
-		Ecran.Aide = TEXT("Un complice peut forcer la grille");
-		Ecran.Aide2 = TEXT("Sinon, tu sors à la fin de ta peine, fiché");
+		// l'évasion au crochet : un appui, un envoi ; le serveur juge
+		const double Heure = HeureServeur();
+		const bool bAgir = (PC->IsInputKeyDown(HotPointTouches::Touche(TEXT("Agir"))) || CVarATerreToucheE.GetValueOnGameThread() != 0) && !UHotPointMenusPack::EstOuvert(GetWorld());
+		if (bAgir && !bCrochetE)
+		{
+			const_cast<UHotPointArrestation*>(MonArr)->ServerCrocheter(Heure);
+		}
+		bCrochetE = bAgir;
+		const double Clic = MonArr->GetCrochetClic();
+		const int32 Voulus = FMath::RoundToInt32(AHotPointCellule::ReglageCrochet(TEXT("crans"), 5.f));
+		const int32 Ronde = AHotPointCellule::Ronde(Heure);
+		if (Ronde == 2)
+		{
+			Ecran.Aide = TEXT("LA RONDE PASSE : ne touche à rien");
+		}
+		else if (Heure < MonArr->GetCrochetReprise())
+		{
+			Ecran.Aide = FString::Printf(TEXT("Crochet dans %d s"), FMath::CeilToInt32(MonArr->GetCrochetReprise() - Heure));
+		}
+		else if (Clic > 0.0 && Heure < Clic)
+		{
+			Ecran.Aide = TEXT("Écoute le clic…");
+		}
+		else if (Clic > 0.0 && Heure <= Clic + AHotPointCellule::ReglageCrochet(TEXT("perime_s"), 1.5f))
+		{
+			Ecran.Aide = TEXT("CLIC ! E");
+			if (ClicCrochetSonne != Clic)
+			{
+				ClicCrochetSonne = Clic;
+				if (USoundBase* Son = LoadObject<USoundBase>(nullptr, TEXT("/Game/HotPoint/Audio/HP_Clic.HP_Clic")))
+				{
+					UGameplayStatics::PlaySound2D(this, Son);
+				}
+			}
+		}
+		else
+		{
+			Ecran.Aide = TEXT("E : crocheter sans bruit");
+		}
+		if (Ronde == 1)
+		{
+			Ecran.Aide += TEXT("  (des pas approchent)");
+		}
+		Ecran.Aide2 = FString::Printf(TEXT("Goupilles %d/%d. Un complice peut aussi forcer la grille."), MonArr->GetCrochetCrans(), Voulus);
 		return;
 	}
 	// celui qui agit sur moi : un allié me relève, un policier me menotte, un allié me délivre (debout et libre : personne)
