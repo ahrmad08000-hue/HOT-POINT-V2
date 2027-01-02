@@ -13,7 +13,8 @@ enum class EHotPointEquipe : uint8
 {
 	Aucune,
 	Police,
-	Bandit
+	Bandit,
+	Civil
 };
 
 /** Ce qui rend un joueur « recherché » ou fait monter la chaleur (GAME_DESIGN §5 et §8) */

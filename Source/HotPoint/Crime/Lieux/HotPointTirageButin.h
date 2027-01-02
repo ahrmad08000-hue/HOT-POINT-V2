@@ -18,11 +18,15 @@ struct FHotPointObjetTire
 	bool bChaud = true;
 };
 
+class APawn;
+float BonusButinVille(float TempsEnVilleS);
+float ChanceButinVille(const FHotPointLigneButin& Ligne, float Bonus);
+
 /** Tire des lignes données (essais, et TirerButin) */
-TArray<FHotPointObjetTire> TirerLignes(const TArray<FHotPointLigneButin>& Lignes, bool bVisiteOuverte, FRandomStream& Hasard);
+TArray<FHotPointObjetTire> TirerLignes(const TArray<FHotPointLigneButin>& Lignes, bool bVisiteOuverte, FRandomStream& Hasard, float Bonus = 0.f);
 
 /** Tire le contenu d'un point : lignes de Butin.csv de ce type de lieu et de ce type de point */
-TArray<FHotPointObjetTire> TirerButin(FName TypeLieu, FName Objectif, bool bVisiteOuverte, FRandomStream& Hasard);
+TArray<FHotPointObjetTire> TirerButin(FName TypeLieu, FName Objectif, bool bVisiteOuverte, FRandomStream& Hasard, const APawn* Bandit = nullptr);
 
 /** Les pièces (l'argent) d'une liste */
 int32 ValeurPiecesFouille(const TArray<FHotPointObjetTire>& Objets);

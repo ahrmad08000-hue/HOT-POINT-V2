@@ -39,7 +39,7 @@ public class HotPoint : ModuleRules
 			// … et les traces au sol (maillage procédural, plugin du moteur)
 			"ProceduralMeshComponent",
 			// TM4 circulation (11/11) : lecture du plan des routes Data/VilleNeuve/Graphe_VilleNeuve.json (FJsonObject, TJsonReader)
-			"Json",
+			"Json", "HTTP",
 			// 02.2 bis (30/11) : notre pilote réseau (UHotPointPiloteReseau) hérite de celui du moteur (UIpNetDriver) pour fermer les portes « - Server » du pack
 			"OnlineSubsystemUtils",
 			// jeu à deux : l'adresse locale de l'hôte (HotPointLanceur)

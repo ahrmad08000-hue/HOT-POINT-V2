@@ -13,6 +13,37 @@
 #include "Core/HotPointTypes.h"
 #include "HotPointEtatJoueur.generated.h"
 
+UENUM()
+enum class EHotPointService : uint8 { Patrouille, Swat, Militaire };
+
+USTRUCT()
+struct FHotPointService
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	float FinS = -1.f;
+
+	UPROPERTY()
+	float DebutS = 0.f;
+
+	UPROPERTY()
+	float AcquisS = 0.f;
+
+	float TempsPaye(float Heure) const { return AcquisS + FMath::Max(0.f, FMath::Min(FinS, Heure) - DebutS); }
+
+	UPROPERTY()
+	int32 Credits = 0;
+
+	UPROPERTY()
+	EHotPointService Unite = EHotPointService::Patrouille;
+
+	bool Civil(float Heure) const { return FinS >= 0.f && Heure >= FinS; }
+	bool Prendre(float Heure, EHotPointService Choix, bool bInitial = false);
+	static int32 Cout(EHotPointService Choix);
+	static float Duree(EHotPointService Choix);
+};
+
 UCLASS()
 class AHotPointEtatJoueur : public APlayerState
 {
@@ -22,7 +53,17 @@ public:
 	/** L'état du joueur de cet acteur : un personnage ou une voiture conduite (par son contrôleur), ou le contrôleur lui-même ; nul sinon */
 	static AHotPointEtatJoueur* De(const AActor* Acteur);
 
-	EHotPointEquipe GetEquipe() const { return Equipe; }
+	EHotPointEquipe GetEquipe() const;
+	bool EstCivil() const;
+	const FHotPointService& GetService() const { return Service; }
+	void ServeurDebutService(float Heure);
+	void ServeurCrediterArrestation();
+	void ServeurRestaurerService(const FHotPointService& Etat);
+	UFUNCTION(Server, Reliable)
+	void ServerGuichet(FName Choix);
+	void NaviguerGuichet(APlayerController* PC);
+	FString TexteGuichet() const;
+	FString TexteService() const;
 
 	/** Serveur : le camp a été donné par le jeu (ServeurDefinirEquipe), pas le « voleur » par défaut de l'arrivée (GD §9 bis : le RENFORT se décide au vrai choix) */
 	bool EquipeChoisie() const { return bEquipeChoisie; }
@@ -60,6 +101,12 @@ public:
 	//~ End AActor interface
 
 private:
+	UPROPERTY(Replicated)
+	FHotPointService Service;
+	int32 LigneGuichet = 0;
+	double ProchainAchatS = 0.0;
+	FName Confirmation;
+	double ConfirmerAvantS = 0.0;
 	UPROPERTY(Replicated)
 	EHotPointEquipe Equipe = EHotPointEquipe::Bandit;
 

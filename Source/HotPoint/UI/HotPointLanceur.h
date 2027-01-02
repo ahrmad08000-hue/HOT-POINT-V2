@@ -15,6 +15,8 @@
 #include "CoreMinimal.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
+#include "Personnages/HotPointPersonnagesDonnees.h"
+#include "Salon/HotPointSalon.h"
 #include "HotPointLanceur.generated.h"
 
 class UTexture2D;
@@ -38,8 +40,6 @@ enum class EHotPointEtapeLanceur : uint8
 enum class EHotPointChoixLanceur : uint8
 {
 	Jouer,
-	Heberger,
-	Rejoindre,
 	Reglages,
 	Quitter
 };
@@ -48,7 +48,7 @@ enum class EHotPointChoixLanceur : uint8
 struct HOTPOINT_API FHotPointLanceurEtat
 {
 	static constexpr float DureeLogoS = 2.f;
-	static constexpr int32 NombreChoix = 5;
+	static constexpr int32 NombreChoix = 3;
 
 	EHotPointEtapeLanceur Etape = EHotPointEtapeLanceur::LogoMoteur;
 	/** Temps passé dans l'étape */
@@ -71,7 +71,7 @@ struct HOTPOINT_API FHotPointLanceurEtat
 	/** Flèche haut (-1) ou bas (+1) dans le menu, en boucle */
 	void Deplacer(int32 Sens);
 	void RetourTitre();
-	/** Entrée sur le choix tenu ; rend le choix (Jouer, Heberger : Fini ; Rejoindre : Adresse) */
+	/** Entrée sur le choix tenu ; rend le choix (Jouer ouvre le QG) */
 	EHotPointChoixLanceur Valider();
 
 private:
@@ -110,10 +110,8 @@ public:
 	void SurTaper(TCHAR C);
 	void SurEffacer();
 	void SurColler();
-	/** HEBERGER : la ville est rechargee ouverte aux autres joueurs, puis le QG s'affiche */
-	void Heberger();
-	/** REJOINDRE : se connecte a cette adresse */
-	void Rejoindre(const FString& Ou);
+	void RetourApresElimination();
+	void ChercherVille(bool bPolice, const FHotPointApparence& Apparence, const FHotPointChoixSalon& Equipement);
 	bool UtiliseManette() const { return bManette; }
 	void IndiquerManette(bool bActive) { bManette = bActive; }
 	void SurSurvol(int32 Choix);
@@ -130,6 +128,15 @@ private:
 	void SurEchec(UWorld* Monde, const FString& Detail);
 	void SurCarteChargee(UWorld* Monde);
 
+	FHotPointApparence ApparenceDepart;
+	FHotPointChoixSalon EquipementDepart;
+	bool bPoliceDepart = false;
+	FString VilleQuittee;
+	double ExclueJusqua = 0.0;
+	bool bCarteCible = false;
+	bool bRecherche = false;
+	int32 NumeroRecherche = 0;
+	double ConnexionDepuis = 0.0;
 	bool bManette = false;
 	FHotPointLanceurEtat Etat;
 	TSharedPtr<SWidget> Ecran;

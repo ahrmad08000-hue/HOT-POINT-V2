@@ -38,6 +38,12 @@ public:
 	virtual void Interagir(APawn* Pion) override;
 };
 
+UCLASS(NotPlaceable)
+class AHotPointBorneConcession : public AHotPointBorneParc
+{
+	GENERATED_BODY()
+};
+
 /** L'armoire de service : se réarmer (E4) */
 UCLASS(NotPlaceable)
 class AHotPointArmoirePolice : public AActor, public IHotPointInteractif
@@ -220,6 +226,7 @@ private:
 	AHotPointVoiture* Delivrer(FName Modele);
 	bool bParcPermanent = false;
 	TWeakObjectPtr<AHotPointBorneParc> Borne;
+	TWeakObjectPtr<AHotPointBorneConcession> Concession;
 
 	/** Une place de la cour et sa voiture */
 	struct FPlace

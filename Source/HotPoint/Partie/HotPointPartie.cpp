@@ -39,7 +39,7 @@ namespace
 	/** HotPoint.Partie.AllerA 19:50 : la partie saute à cette heure (essai du créateur ; remplace HotPoint.Forces.AllerA) */
 	FAutoConsoleCommandWithWorldAndArgs PartieCommandeAllerA(
 		TEXT("HotPoint.Partie.AllerA"),
-		TEXT("Met la partie à cette heure (mm:ss ou secondes), sur le serveur : 08:00 gros coups, 20:00 bonus, 27:00 dernière chance, 30:00 fin"),
+		TEXT("Met la partie à cette heure (mm:ss ou secondes), sur le serveur : 08:00 gros coups, 20:00 bonus, 56:00 dernière chance, 59:00 fin"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arguments, UWorld* Monde)
 		{
 			float Heure = 0.f;
@@ -262,6 +262,10 @@ AHotPointPartieEtat* UHotPointPartie::GetEtat() const
 
 bool UHotPointPartie::ServeurDemarrer()
 {
+	if (!GIsAutomationTesting && GetWorld() && GetWorld()->WorldType == EWorldType::Game && GetWorld()->GetNetMode() != NM_DedicatedServer)
+	{
+		return false; // Le monde local est réservé au QG.
+	}
 	if (!EstServeur() || (Moment != EHotPointMomentPartie::Attente && Moment != EHotPointMomentPartie::Fermee))
 	{
 		return false;
@@ -288,7 +292,7 @@ bool UHotPointPartie::ServeurAllerA(float HeurePartieS)
 	}
 	if (Moment == EHotPointMomentPartie::Attente || Moment == EHotPointMomentPartie::Fermee)
 	{
-		ServeurDemarrer();
+		if (!ServeurDemarrer()) { return false; }
 	}
 	const double Avant = HeureS;
 	const double Apres = FMath::Max<double>(HeurePartieS, HotPointPartieDonnees::Debut(EHotPointMomentPartie::MiseEnPlace));
@@ -359,7 +363,7 @@ void UHotPointPartie::ServeurAvancer(float DeltaS)
 
 void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 {
-	// fin plus tôt : on s'arrête à l'heure prévue, puis le bilan commence (le chrono saute à 30:00, l'heure réelle est gardée)
+	// fin plus tôt : on s'arrête à l'heure prévue, puis le bilan commence (le chrono saute à 59:00, l'heure réelle est gardée)
 	if (FinTotA >= 0.0 && Apres >= FinTotA && EstJouee())
 	{
 		const double Fin = FinTotA;
@@ -371,7 +375,7 @@ void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 		{
 			if (A.bALHeure && A.Instant() < Bilan)
 			{
-				AnnoncesFaites.Add(A.Cle); // ce qui reste avant 30:00 n'arrivera pas : ne pas l'annoncer
+				AnnoncesFaites.Add(A.Cle); // ce qui reste avant 59:00 n'arrivera pas : ne pas l'annoncer
 			}
 		}
 		// droit au bilan, sans passer par les moments qui restaient (pas de convoi ni de bouclage annoncés aux systèmes)
@@ -384,7 +388,7 @@ void UHotPointPartie::Traiter(double Avant, double Apres, bool bSaut)
 
 	HeureS = Apres;
 
-	// les moments franchis, dans l'ordre (un saut de 0:00 à 27:00 dit GROS_COUPS, SWAT, CONVOI puis ARMEE aux systèmes)
+	// les moments franchis, dans l'ordre (un saut de 0:00 à 56:00 dit GROS_COUPS, SWAT, CONVOI puis ARMEE aux systèmes)
 	const EHotPointMomentPartie Cible = HotPointPartieDonnees::MomentA(static_cast<float>(Apres));
 	while (Moment < Cible)
 	{
@@ -456,17 +460,13 @@ void UHotPointPartie::ServeurNouvellePartie()
 		return;
 	}
 	// jamais dans l'éditeur (PIE) ni dans les essais automatiques : un rechargement y casserait la session ; dans le jeu seulement
-	if (Monde->WorldType != EWorldType::Game)
+	if (Monde->WorldType != EWorldType::Game || Monde->GetNetMode() != NM_DedicatedServer)
 	{
 		UE_LOG(LogHotPoint, Display, TEXT("Partie : nouvelle partie non lancée (monde %d, pas un jeu)"), static_cast<int32>(Monde->WorldType));
 		return;
 	}
 	bNouvellePartieDemandee = true;
 	FString Url = Monde->GetOutermost()->GetName();
-	if (Monde->GetNetMode() == NM_ListenServer)
-	{
-		Url += TEXT("?listen");
-	}
 	UE_LOG(LogHotPoint, Display, TEXT("Partie : nouvelle partie : la carte %s est rechargée"), *Url);
 	Monde->ServerTravel(Url);
 }
@@ -731,6 +731,10 @@ void UHotPointPartie::ServeurDefinirCamp(APlayerState* Joueur, EHotPointEquipe C
 	{
 		J->Camp = Camp;
 		J->bCampFixe = true;
+		if (AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(Joueur); E && Camp == EHotPointEquipe::Police)
+		{
+			E->ServeurDebutService(EstJouee() ? GetHeurePartieS() : 0.f);
+		}
 		DeciderRenforts();
 		OnCampDefini.Broadcast(Joueur);
 	}

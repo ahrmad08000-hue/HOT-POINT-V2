@@ -4554,6 +4554,7 @@ void UHotPointTirPack::ServeurAnnoncerTir_Implementation(FVector_NetQuantize Dep
 
 bool UHotPointTirPack::ServeurTirer(const FVector& DepartAnnonce, const FVector& DirectionAnnoncee, bool bDuModele, bool bPlombSuivant, double AttenteFileS, FName ArmeValidee)
 {
+	if (const auto* Agent = AHotPointEtatJoueur::De(GetOwner()); Agent && Agent->EstCivil()) { return false; }
 	APawn* Tireur = Cast<APawn>(GetOwner());
 	UWorld* Monde = GetWorld();
 	if (!Tireur || !Monde || !Tireur->HasAuthority())

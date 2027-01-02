@@ -159,7 +159,7 @@ void UHotPointPolice::RechargerTables()
 	if (!HotPointTablesJeu::TrouverPolice(Ligne))
 	{
 		Ligne = FHotPointLignePolice();
-		Ligne.places_police = FMath::Max(0, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_forces"), 4.f)));
+		Ligne.places_police = FMath::Max(0, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_forces"), 5.f)));
 	}
 	bTablesChargees = true;
 }

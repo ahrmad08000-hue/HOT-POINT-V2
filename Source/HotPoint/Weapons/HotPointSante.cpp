@@ -3,6 +3,7 @@
 #include "Weapons/HotPointSante.h"
 #include "Competences/HotPointCompetences.h"
 #include "Core/HotPointEtatJoueur.h"
+#include "Partie/HotPointPartieDonnees.h"
 #include "Core/HotPointEvenements.h"
 #include "Data/HotPointTableJoueur.h"
 #include "Data/HotPointTablesJeu.h"
@@ -57,6 +58,7 @@ void UHotPointSante::EndPlay(const EEndPlayReason::Type Raison)
 	if (UWorld* Monde = GetWorld())
 	{
 		Monde->GetTimerManager().ClearTimer(DelaiATerre);
+		Monde->GetTimerManager().ClearTimer(RegenerationCivil);
 	}
 	Super::EndPlay(Raison);
 }
@@ -130,6 +132,12 @@ FHotPointInfoInteraction UHotPointSante::InfoReleve(const AActor* Autre) const
 // Serveur : dégâts, mise à terre, relevé, réapparition
 // ============================================================================================================
 
+void UHotPointSante::RestaurerCivil()
+{
+	const auto* E = AHotPointEtatJoueur::De(GetOwner());
+	if (E && E->EstCivil()) { ServeurSoigner(GetSanteMax(), nullptr); }
+}
+
 void UHotPointSante::RecevoirDegats(float Degats, AActor* Auteur, bool bSansGilet)
 {
 	// S5 : un menotté sur place est intouchable (GAME_DESIGN §8)
@@ -137,7 +145,22 @@ void UHotPointSante::RecevoirDegats(float Degats, AActor* Auteur, bool bSansGile
 	{
 		return;
 	}
+	const auto* Agent = AHotPointEtatJoueur::De(GetOwner());
+	if (const auto* Attaquant = AHotPointEtatJoueur::De(Auteur); Attaquant && Attaquant->EstCivil()) { return; }
 	OnTouche.Broadcast(this, Auteur);
+	if (Agent && Agent->EstCivil())
+	{
+		const float Seuil = FMath::Clamp(HotPointPartieDonnees::Reglage(TEXT("civil_sante_min_pct"), 10.f), 1.f, 100.f);
+		Sante = FMath::Max(GetSanteMax() * Seuil * 0.01f, Sante - Degats);
+		GetWorld()->GetTimerManager().SetTimer(RegenerationCivil, this, &UHotPointSante::RestaurerCivil,
+			HotPointPartieDonnees::Reglage(TEXT("civil_regeneration_s"), 4.f), false);
+		return;
+	}
+	if (Agent && Agent->GetEquipe() == EHotPointEquipe::Police && Agent->GetService().FinS >= 0.f)
+	{
+		const auto Unite = Agent->GetService().Unite;
+		Degats *= Unite == EHotPointService::Militaire ? 0.70f : Unite == EHotPointService::Swat ? 0.85f : 1.f;
+	}
 	// TJ1 e3 (15/11) : le gilet encaisse d'abord (GAME_DESIGN §6 « Armure » : « une barre à part qui absorbe les dégâts avant les 100
 	// points de santé »). Le composant du gilet (S14) attendait cet appel, qui n'avait jamais été posé : aucun gilet n'encaissait.
 	if (!bSansGilet)
@@ -162,7 +185,9 @@ void UHotPointSante::MettreATerre(AActor* Auteur)
 	AppliquerPosture();
 
 	// sans aide, personne ne se relève seul (GAME_DESIGN §6) : agonie puis mort ; seul un policier hors joueur de la base réapparaît
-	const float Delai = Agonise() ? GetDelaiAgonie() : FMath::Max(0.1f, Ligne.reapparition_police_s);
+	const auto* Agent = AHotPointEtatJoueur::De(GetOwner());
+	const float Delai = Agent && Agent->GetService().FinS >= 0.f
+		? HotPointPartieDonnees::Reglage(TEXT("reapparition_police_s"), 10.f) : Agonise() ? GetDelaiAgonie() : FMath::Max(0.1f, Ligne.reapparition_police_s);
 	GetWorld()->GetTimerManager().SetTimer(DelaiATerre, this, &UHotPointSante::SurDelaiATerre, Delai, false);
 	DebutATerreS = SanHeureServeur(GetWorld());
 	FinATerreS = DebutATerreS + Delai;
@@ -286,6 +311,7 @@ void UHotPointSante::ServeurGesteFini()
 
 bool UHotPointSante::ServeurAbandonner()
 {
+	if (const auto* Agent = AHotPointEtatJoueur::De(GetOwner()); Agent && Agent->GetService().FinS >= 0.f) { return false; }
 	if (!GetOwner() || !GetOwner()->HasAuthority() || !bATerre || bMort)
 	{
 		return false;
@@ -326,6 +352,12 @@ bool UHotPointSante::Agonise() const
 
 void UHotPointSante::Mourir()
 {
+	// Une mise hors de combat en service ne produit ni mort, ni sac, ni perte de place.
+	if (const auto* Agent = AHotPointEtatJoueur::De(GetOwner()); Agent && Agent->GetService().FinS >= 0.f)
+	{
+		Relever(nullptr, GetSanteMax());
+		return;
+	}
 	// 02.2 : le corps reste à terre (mort) ; la vie perdue et la réapparition sont décidées par qui écoute OnMort (le joueur de la base :
 	// UHotPointJoueurPackSysteme, qui passe par les règles de partie)
 	bMort = true;
@@ -354,6 +386,11 @@ void UHotPointSante::Mourir()
 
 void UHotPointSante::Reapparaitre()
 {
+	if (const auto* Agent = AHotPointEtatJoueur::De(GetOwner()); Agent && Agent->GetService().FinS >= 0.f)
+	{
+		Relever(nullptr, GetSanteMax());
+		return;
+	}
 	APawn* Pion = Cast<APawn>(GetOwner());
 	AController* Controleur = Pion ? Pion->GetController() : nullptr;
 	AGameModeBase* Mode = GetWorld()->GetAuthGameMode();

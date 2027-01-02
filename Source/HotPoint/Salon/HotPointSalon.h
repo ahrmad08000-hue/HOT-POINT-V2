@@ -143,7 +143,7 @@ public:
 	bool EstRetourADonner() const { return bRetourADonner; }
 	int32 GetNbRefusRetour() const { return NbRefusRetour; }
 	/** Une voiture : son prix, ses papiers, et la livraison immédiate si bExpress (T103) */
-	bool ServeurAcheter(FName Article, FString* Raison = nullptr, bool bExpress = false);
+	bool ServeurAcheter(FName Article, FString* Raison = nullptr, bool bExpress = false, bool bGuichet = false);
 	/** T103, T105 : revend un exemplaire de la réserve ou une voiture du garage, dans la monnaie de l'achat */
 	bool ServeurRevendre(FName Article, FString* Raison = nullptr);
 	/** T104 : assure cette voiture, ou arrête de l'assurer */

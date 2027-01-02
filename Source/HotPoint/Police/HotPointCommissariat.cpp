@@ -523,7 +523,12 @@ bool UHotPointCommissariat::ServeurPoserDepuisCarte()
 			PlacesCour.Add(*Place);
 		}
 	}
-	return ServeurPoser(*MurCour, PlacesCour);
+	if (!ServeurPoser(*MurCour, PlacesCour)) { return false; }
+	if (const auto* Point = Reperes.Find(TEXT("CONCESSION_GUICHET")))
+	{
+		Concession = Monde->SpawnActor<AHotPointBorneConcession>(AHotPointBorneConcession::StaticClass(), *Point);
+	}
+	return true;
 }
 
 bool UHotPointCommissariat::ServeurPoser(const FTransform& MurCour, const TArray<FTransform>& PlacesCour, bool bAvecVoitures)
@@ -627,6 +632,8 @@ void UHotPointCommissariat::ServeurRetirer()
 {
 	if (Borne.IsValid()) { Borne->Destroy(); }
 	Borne.Reset();
+	if (Concession.IsValid()) { Concession->Destroy(); }
+	Concession.Reset();
 	for (FPlace& Place : EtatPlaces)
 	{
 		if (AHotPointVoiture* Voiture = Place.Voiture.Get())
@@ -719,6 +726,11 @@ FHotPointInfoInteraction AHotPointBorneParc::DonnerInfoInteraction(const APawn* 
 	FHotPointInfoInteraction R;
 	if (!Pion || HotPointActeur::EnVoiture(Pion) || HotPointActeur::Neutralise(Pion)) return R;
 	const AHotPointEtatJoueur* Etat = AHotPointEtatJoueur::De(Pion);
+	if (IsA<AHotPointBorneConcession>() || (Etat && Etat->EstCivil()))
+	{
+		R.Message = FText::FromString(IsA<AHotPointBorneConcession>() ? TEXT("Concession du Port · approche pour consulter les voitures") : TEXT("Reprise de service · approche de la borne"));
+		return R;
+	}
 	R.bDisponible = Etat && Etat->GetEquipe() == EHotPointEquipe::Police;
 	R.DureeMaintienS = .45f;
 	R.Message = FText::FromString(R.bDisponible ? TEXT("E (maintenir) — Demander ma voiture de service") : TEXT("Parc réservé à la police"));

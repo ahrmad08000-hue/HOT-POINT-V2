@@ -3,11 +3,11 @@ DEPART,MISE_EN_PLACE,0,TOUS,3,radio,,C'EST PARTI,La partie commence
 SWAT_BIENTOT,SWAT,-60,TOUS,4,radio,,RENFORTS EN ALERTE,La pression monte dans une minute
 SWAT,SWAT,0,TOUS,6,radio,,VILLE EN FEU,Les extractions rapportent 25 % de plus
 ARMEE_BIENTOT,ARMEE,-60,TOUS,4,radio,,DERNIÈRE CHANCE DANS 1 MIN,Repérez la dernière navette
-ARMEE,ARMEE,0,TOUS,6,radio,,DERNIÈRE CHANCE,Les militaires arrivent. Dernière navette à 29:00
+ARMEE,ARMEE,0,TOUS,6,radio,,DERNIÈRE CHANCE,Les militaires arrivent. Dernière navette à 58:00
 GROS_COUPS,GROS_COUPS,0,TOUS,5,radio,,GROS COUPS,Surveillez la banque et la bijouterie
 CONVOI,CONVOI,0,VOLEURS,6,radio,,DERNIER APPEL,Il reste 30 secondes pour appeler le passeur
 BOUCLAGE_BIENTOT,BOUCLAGE,-60,TOUS,4,radio,,PLUS QUE DEUX MINUTES,La dernière navette approche
-BOUCLAGE,BOUCLAGE,0,TOUS,6,radio_militaire,,DERNIÈRE MINUTE,À 30:00 le butin encore en ville est perdu
+BOUCLAGE,BOUCLAGE,0,TOUS,6,radio_militaire,,DERNIÈRE MINUTE,À 59:00 le butin encore en ville est perdu
 FIN,BILAN,0,TOUS,0,radio,,FIN DE PARTIE,Fin de la partie
 EXTRACTION_VOLEURS,,,VOLEURS,5,radio,,EXTRACTION,"Extraction ouverte : 3 points, 2 minutes"
 EXTRACTION_POLICE,,,POLICE,5,radio,,EXTRACTION SIGNALÉE,Extraction signalée : quartiers {0}

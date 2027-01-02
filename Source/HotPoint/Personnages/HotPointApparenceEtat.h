@@ -92,6 +92,7 @@ private:
 	/** Le dernier personnage habillé et son apparence (rien à refaire s'ils n'ont pas changé : sortie de voiture…) */
 	TWeakObjectPtr<ACharacter> DernierPion;
 	FHotPointApparence DerniereApparence;
+	TOptional<FHotPointApparence> TenueService;
 	/** T36 : les barrettes déjà posées : sur quel haut, quel grade */
 	TWeakObjectPtr<USkeletalMeshComponent> HautGarni;
 	int32 GradeGarni = 0;

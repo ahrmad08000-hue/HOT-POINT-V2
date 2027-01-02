@@ -844,6 +844,16 @@ namespace
 					PPartie.Texte(FString::Printf(TEXT("%d $"), E.BalanceVoleurs), Xb, Yb + 5.f * S, 14.f * S, Orange, "BoldCondensed", 0, true);
 					PPartie.Texte(FString::Printf(TEXT("%d $"), E.BalancePolice), Xb + Lb, Yb + 5.f * S, 14.f * S, Bleu, "BoldCondensed", 2, true);
 				}
+				if (!E.Service.IsEmpty())
+				{
+					PPartie.Texte(E.Service, XM, Y0 + 92.f * S, 17.f * S, Blanc, "BoldCondensed", 1, true);
+				}
+				if (!E.Guichet.IsEmpty())
+				{
+					PPartie.Boite(XM - 410.f * S, Y0 + 126.f * S, 820.f * S, 78.f * S, FLinearColor(0.01f,0.026f,0.04f,0.94f), 8.f * S);
+					PPartie.Texte(E.Guichet, XM, Y0 + 136.f * S, 20.f * S, Blanc, "BoldCondensed", 1, true);
+					PPartie.Texte(TEXT("←  →   Parcourir     ·     Entrée   Confirmer deux fois     ·     Éloigne-toi pour fermer"), XM, Y0 + 170.f * S, 16.f * S, OrB, "BoldCondensed", 1, true);
+				}
 				// 01.3 : les vies, un cran par vie (fiche 01 B2) : allumé en or, perdu en creux ; la dernière pulse en rouge
 				if (E.Vies >= 0)
 				{
@@ -1672,6 +1682,8 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 	// 01.1 : le bandeau de la partie. L'heure vient du serveur (état de la partie répliqué + heure du serveur) : chaque écran la calcule,
 	// aucun n'en tient une à lui ; hors partie (Attente) rien n'est dessiné (aucune fausse donnée).
 	Etat.Chrono.Reset();
+	Etat.Guichet.Reset();
+	Etat.Service.Reset();
 	Etat.MomentTexte.Reset();
 	Etat.Prochain.Reset();
 	Etat.VoleursEnJeu = Etat.PoliceDebout = -1;
@@ -1744,11 +1756,16 @@ void UHotPointInterfaceJeu::MettreAJour(float DeltaTime)
 			// 01.3 : ses vies et « DERNIÈRE VIE » viennent du serveur (canal privé) ; l'écran ne compte rien lui-même
 			if (AHotPointPartieJoueur* Canal = Partie->GetCanal(PC->PlayerState))
 			{
-				// 02.30 (GD §9 bis) : les vies par camp ; le voleur n'a pas de vies (rien à l'écran), le policier en a 2
+				// 02.30 (GD §9 bis) : aucun compteur de vies, un voleur éliminé sort et le policier reste en service
 				const AHotPointEtatJoueur* MonEtatVies = Cast<AHotPointEtatJoueur>(PC->PlayerState);
 				const EHotPointEquipe MonCampVies = MonEtatVies ? MonEtatVies->GetEquipe() : EHotPointEquipe::Aucune;
-				Etat.Vies = MonCampVies == EHotPointEquipe::Bandit ? -1 : Canal->GetVies();
+				Etat.Vies = -1;
 				Etat.ViesMax = UHotPointViesPartie::ViesDeDepart(MonCampVies);
+				if (MonEtatVies)
+				{
+					Etat.Guichet = MonEtatVies->TexteGuichet();
+					Etat.Service = MonEtatVies->TexteService();
+				}
 				int32 Recues = 0;
 				for (const FHotPointAnnonce& A : Canal->GetRecues())
 				{

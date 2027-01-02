@@ -1,4 +1,5 @@
 #include "Progression/HotPointProgression.h"
+#include "Core/HotPointEtatJoueur.h"
 #include "Competences/HotPointCompetences.h"
 #include "Carriere/HotPointCarriere.h"
 
@@ -493,6 +494,10 @@ void UHotPointProgressionPartie::Faire(const FHotPointBilanPartie& Bilan)
 		}
 		// le temps vivant (rien si retiré pour inactivité, L11)
 		float Vivant = R.SecondesVivant + (R.EnJeuDepuis >= 0.f ? FMath::Max(0.f, Fin - R.EnJeuDepuis) : 0.f);
+		if (const auto* Agent = Cast<AHotPointEtatJoueur>(J); Agent && L.Camp == EHotPointEquipe::Police && Agent->GetService().FinS >= 0.f)
+		{
+			Vivant = FMath::Min(Vivant, Agent->GetService().TempsPaye(Fin));
+		}
 		if (!R.bInactif)
 		{
 			const float XpTemps = FMath::Min(XpTempsMax, FMath::FloorToFloat(Vivant / 60.f) * XpMin);

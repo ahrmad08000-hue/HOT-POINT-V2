@@ -345,7 +345,15 @@ void UHotPointApparenceEtat::ServeurAccorderAuCamp()
 		return;
 	}
 	EquipeConnue = Equipe;
-	const FHotPointApparence Accordee = HotPointPersonnages::AccorderAuCamp(Apparence, Equipe);
+	if (Equipe == EHotPointEquipe::Civil)
+	{
+		TenueService = Apparence;
+		ServeurDefinir(HotPointPersonnages::AccorderAuCamp(Apparence, EHotPointEquipe::Bandit));
+		return;
+	}
+	const FHotPointApparence Accordee = Equipe == EHotPointEquipe::Police && TenueService.IsSet()
+		? TenueService.GetValue() : HotPointPersonnages::AccorderAuCamp(Apparence, Equipe);
+	TenueService.Reset();
 	if (Accordee != Apparence)
 	{
 		ServeurDefinir(Accordee);

@@ -333,7 +333,7 @@ int32 FHotPointLobbyRegles::NbEnVille(EHotPointEquipe Camp) const
 	return N;
 }
 
-TArray<int32> FHotPointLobbyRegles::FairePartir(int32 PlacesParCamp)
+TArray<int32> FHotPointLobbyRegles::FairePartir(int32 PlacesVoleurs, int32 PlacesPolice)
 {
 	struct FEquipe
 	{
@@ -380,7 +380,8 @@ TArray<int32> FHotPointLobbyRegles::FairePartir(int32 PlacesParCamp)
 				}
 			}
 		}
-		int32 Places = PlacesParCamp - NbEnVille(Camp);
+		const int32 Capacite = Camp == EHotPointEquipe::Police && PlacesPolice >= 0 ? PlacesPolice : PlacesVoleurs;
+		int32 Places = Capacite - NbEnVille(Camp);
 		for (const FEquipe& E : Equipes)
 		{
 			if (E.Qui.Num() > Places)

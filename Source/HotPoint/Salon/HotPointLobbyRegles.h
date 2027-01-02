@@ -85,7 +85,7 @@ struct FHotPointLobbyRegles
 	int32 NbEnVille(EHotPointEquipe Camp) const;
 
 	/** Le départ : rend ceux qui partent (équipe attribuée, marqués en ville) ; les places par camp sont respectées, équipe entière */
-	TArray<int32> FairePartir(int32 PlacesParCamp);
+	TArray<int32> FairePartir(int32 PlacesVoleurs, int32 PlacesPolice = -1);
 	/** Il revient au lobby ; bPartieEnCours : il attend la suivante */
 	void Revenir(int32 Id, bool bPartieEnCours);
 

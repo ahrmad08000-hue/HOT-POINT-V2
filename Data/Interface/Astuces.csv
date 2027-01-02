@@ -1,14 +1,14 @@
 Name,camp,texte,erreurs
-AST_01,TOUS,Tu as 4 vies : une mort ou une arrestation en coûte une.,
+AST_01,TOUS,"La ville dure 59 minutes. Les nouvelles entrées cessent à 49:00.",
 AST_02,TOUS,En haut de l'écran : voleurs encore en jeu contre policiers debout.,
 AST_03,TOUS,Un flash info en haut de l'écran annonce chaque grand moment.,
-AST_04,TOUS,"Renforts en alerte à 20:00. À 27:00 les militaires entrent en ville. Fin à 30:00.",BOUCLAGE
-AST_05,TOUS,Rien ne s'achète en partie : tout se prépare au salon.,
+AST_04,TOUS,"Renforts en alerte à 20:00. À 56:00 les militaires entrent en ville. Fin à 59:00.",BOUCLAGE
+AST_05,TOUS,"Voitures au Port pour les voleurs. Armes et voitures de police au commissariat.",
 AST_06,VOLEUR,"À terre, tu as 2 min 30 : un allié te relève en 5 s.",
 AST_07,VOLEUR,"Menotté, tu as 90 s : un voleur peut te délivrer, et tu gardes tout.",
 AST_08,VOLEUR,"Mort ou arrêté, tu perds tout ce que tu portes, sauf la poche sûre.",VIE_PERDUE
 AST_09,VOLEUR,"Mort, tout ce que tu portais reste au sol 4 min : ton équipe peut le reprendre.",
-AST_10,VOLEUR,"Après une vie perdue, tu reprends dans ta réserve en 20 s ; le kit de base est gratuit.",
+AST_10,VOLEUR,"À ta mort tu rentres au QG. Un équipier peut te relever avant la fin de ton agonie.",
 AST_11,VOLEUR,Rien n'est à toi avant l'extraction.,
 AST_12,VOLEUR,"Extrais-toi pour garder ton butin : avant, tout peut se perdre.",PREMIERE
 AST_13,VOLEUR,"Dès 20:00, sortir le butin rapporte 25 % de plus.",
@@ -24,7 +24,7 @@ AST_22,POLICE,Un policier ne vole rien : ce que tu ramasses est saisi pour ton c
 AST_23,POLICE,"Tu fais la loi : jamais recherché, mais tes balles ne blessent ni civil ni non-recherché.",
 AST_24,POLICE,"Tu conduis les voitures de police, jamais une voiture garée.",
 AST_25,POLICE,"Une alarme donne le lieu exact, pas le voleur : suis la piste.",
-AST_26,POLICE,Un menotté est un appât : ses complices viendront.,
+AST_26,POLICE,"Après 30 min tu redeviens civil. Tes arrestations permettent de reprendre du service au poste.",
 AST_27,VOLEUR,Un tir s'entend de loin : ne tire que si tu es prêt à fuir.,COUP_DE_FEU;RAFALE
 AST_28,VOLEUR,Un témoin prévient la police : agis loin des regards.,TEMOIN
 AST_29,VOLEUR,Un sac volé peut cacher une balise : elle montre ta position à la police.,TRACEUR_SAC

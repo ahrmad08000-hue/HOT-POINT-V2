@@ -68,7 +68,7 @@ namespace HotPointEconomie
 	int32 MinutesPayees(int32 Minutes)
 	{
 		const float Fin = HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan);
-		const int32 Plafond = Fin > 0.f && Fin < 86400.f ? FMath::FloorToInt(Fin / 60.f) : 30;
+		const int32 Plafond = Fin > 0.f && Fin < 86400.f ? FMath::FloorToInt(Fin / 60.f) : 59;
 		return FMath::Clamp(Minutes, 0, Plafond);
 	}
 

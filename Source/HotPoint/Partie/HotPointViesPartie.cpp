@@ -285,13 +285,15 @@ bool UHotPointViesPartie::PerdreVie(APlayerState* Joueur, EHotPointCauseVie Caus
 		UE_LOG(LogHotPoint, Display, TEXT("Vies : %s (%s) refusée, il n'est pas en jeu"), *Joueur->GetPlayerName(), ViesNomCause(Cause));
 		return false;
 	}
-	--V->Vies;
+	// Les policiers gardent leur place et reviennent après le délai du commissariat.
+	const bool bServiceContinu = P->GetCamp(Joueur) == EHotPointEquipe::Police;
+	if (!bServiceContinu) { --V->Vies; }
 	++V->Perdues;
 	const int32 Restantes = V->Vies;
 	UE_LOG(LogHotPoint, Display, TEXT("Vies : %s perd une vie (%s), %d restantes"), *Joueur->GetPlayerName(), ViesNomCause(Cause), Restantes);
 	OnViePerdue.Broadcast(Joueur, Cause, Restantes, Auteurs);
 	const UHotPointReanimation* Reanimation = UHotPointReanimation::Get(this);
-	if (Restantes <= 0 && P->GetCamp(Joueur) == EHotPointEquipe::Bandit && Reanimation && Reanimation->EstPossible(Joueur))
+	if (Restantes <= 0 && HotPointPartie::EstArrestation(Cause) && P->GetCamp(Joueur) == EHotPointEquipe::Bandit && Reanimation && Reanimation->EstPossible(Joueur))
 	{
 		// §9 bis : le voleur n'a pas de vies ; il regarde ses alliés et attend qu'un voleur paie sa réanimation chez un médecin
 		UE_LOG(LogHotPoint, Display, TEXT("Vies : %s attend une réanimation"), *Joueur->GetPlayerName());
@@ -310,7 +312,7 @@ bool UHotPointViesPartie::PerdreVie(APlayerState* Joueur, EHotPointCauseVie Caus
 	else
 	{
 		ChangerEtat(*V, EHotPointEtatVie::AttenteRetour);
-		if (Restantes == FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("derniere_vie_restantes"), 1.f)))
+		if (!bServiceContinu && Restantes == FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("derniere_vie_restantes"), 1.f)))
 		{
 			P->ServeurAnnoncer(TEXT("DERNIERE_VIE"), Joueur);
 		}
@@ -360,7 +362,7 @@ int32 UHotPointViesPartie::ViesDeDepart(EHotPointEquipe Camp)
 	case EHotPointEquipe::Bandit:
 		return CVarViesVoleurEssai.GetValueOnAnyThread() > 0 ? CVarViesVoleurEssai.GetValueOnAnyThread()
 			: FMath::Max(1, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("vies_voleur"), 1.f)));
-	case EHotPointEquipe::Police: return FMath::Max(1, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("vies_police"), 2.f)));
+	case EHotPointEquipe::Police: return FMath::Max(1, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("vies_police"), 1.f)));
 	default: return FMath::Max(1, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("vies"), 4.f)));
 	}
 }

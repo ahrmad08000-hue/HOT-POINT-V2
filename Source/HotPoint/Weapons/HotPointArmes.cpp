@@ -1336,6 +1336,7 @@ void UHotPointArmes::ServeurDemandeTirer_Implementation(FVector_NetQuantize Oeil
 
 bool UHotPointArmes::ServeurTirer(const FVector& OeilDemande, const FVector& DirectionDemandee, double TempsVue, uint16 Numero)
 {
+	if (const auto* Agent = AHotPointEtatJoueur::De(GetOwner()); Agent && Agent->EstCivil()) { return false; }
 	const double DebutMesure = FPlatformTime::Seconds();
 	ON_SCOPE_EXIT { TempsServeurTirs += FPlatformTime::Seconds() - DebutMesure; };
 	AActor* Proprietaire = GetOwner();

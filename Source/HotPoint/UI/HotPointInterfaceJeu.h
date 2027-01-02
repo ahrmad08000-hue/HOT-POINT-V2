@@ -117,6 +117,8 @@ struct FHotPointEtatInterface
 	int32 PoliceDebout = -1;
 	int32 PolicePlaces = 7;
 	/** 01.3 : ses vies, envoyées par le serveur sur son canal privé ; négatif : pas encore connues */
+	FString Guichet;
+	FString Service;
 	int32 Vies = -1;
 	int32 ViesMax = 4;
 	/** 07.6 : la balance (dollars extraits par les voleurs contre compteur de la police), lue sur le compteur répliqué */

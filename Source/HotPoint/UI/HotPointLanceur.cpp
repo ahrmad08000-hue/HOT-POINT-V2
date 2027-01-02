@@ -1,5 +1,12 @@
 #include "UI/HotPointLanceur.h"
 #include "UI/HotPointOptionsTC4.h"
+#include "Reseau/HotPointVilles.h"
+#include "Partie/HotPointPartie.h"
+#include "Partie/HotPointPartieDonnees.h"
+#include "Salon/HotPointLobby.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -98,15 +105,7 @@ EHotPointChoixLanceur FHotPointLanceurEtat::Valider()
 	{
 		return Choix;
 	}
-	if (Choix == EHotPointChoixLanceur::Jouer || Choix == EHotPointChoixLanceur::Heberger)
-	{
-		Passer(EHotPointEtapeLanceur::Fini);
-	}
-	else if (Choix == EHotPointChoixLanceur::Rejoindre)
-	{
-		Message.Reset();
-		Passer(EHotPointEtapeLanceur::Adresse);
-	}
+	if (Choix == EHotPointChoixLanceur::Jouer) { Passer(EHotPointEtapeLanceur::Fini); }
 	return Choix;
 }
 
@@ -144,9 +143,9 @@ namespace HotPointLanceurEcran
 	const FLinearColor Accent = FLinearColor::FromSRGBColor(FColor(92, 238, 216));
 	const FLinearColor Blanc = FLinearColor::White;
 	const FLinearColor Doux(1.f, 1.f, 1.f, 0.72f);
-	const TCHAR* const Choix[] = { TEXT("JOUER"), TEXT("HÉBERGER"), TEXT("REJOINDRE"), TEXT("RÉGLAGES"), TEXT("QUITTER") };
+	const TCHAR* const Choix[] = { TEXT("ENTRER AU QG"), TEXT("RÉGLAGES"), TEXT("QUITTER") };
 	/** UI1 : ce que fait chaque choix, en quelques mots */
-	const TCHAR* const Suite[] = { TEXT("Entrer au QG, préparer le coup"), TEXT("Jouer à deux : l'autre vient chez vous"), TEXT("Jouer à deux : aller chez l'autre"),
+	const TCHAR* const Suite[] = { TEXT("Choisir son camp et préparer sa tenue"),
 		TEXT("Image, son, touches"), TEXT("Revenir au bureau") };
 
 	FSlateFontInfo Police(float HauteurPx, const FName Graisse)
@@ -411,13 +410,9 @@ namespace HotPointLanceurEcran
 				const bool bAttend = E.Etape == EHotPointEtapeLanceur::Connexion;
 				Boite(Sortie, Geo, Couche + 3, Cx - 470.f * S, Y - 40.f * S, 940.f * S, 330.f * S, FLinearColor(0.004f, 0.012f, 0.029f, 0.92f), 10.f * S);
 				Texte(Sortie, Geo, Couche + 4, TEXT("REJOINDRE UNE PARTIE"), 42.f * S, TEXT("BoldCondensed"), Blanc, Cx, Y - 14.f * S, true);
-				Texte(Sortie, Geo, Couche + 4, TEXT("Tapez l'adresse affichée chez l'autre joueur (il a choisi HÉBERGER)"), 22.f * S, TEXT("Regular"), Doux, Cx, Y + 48.f * S, true);
-				Boite(Sortie, Geo, Couche + 4, Cx - 330.f * S, Y + 96.f * S, 660.f * S, 74.f * S, FLinearColor(0.f, 0.f, 0.f, 0.85f), 6.f * S);
-				const bool bCurseur = !bAttend && FMath::Fmod(FPlatformTime::Seconds(), 1.0) < 0.6;
-				Texte(Sortie, Geo, Couche + 5, E.Adresse + (bCurseur ? TEXT("_") : TEXT(" ")), 40.f * S, TEXT("Bold"), Accent, Cx, Y + 108.f * S, true);
 				const FString Dit = bAttend ? FString::Printf(TEXT("Connexion…  %d s"), static_cast<int32>(E.DansEtapeS)) : E.Message;
 				Texte(Sortie, Geo, Couche + 5, Dit, 22.f * S, TEXT("Bold"), FLinearColor(1.f, 0.72f, 0.36f, 1.f), Cx, Y + 192.f * S, true);
-				Texte(Sortie, Geo, Couche + 5, bAttend ? TEXT("ÉCHAP   ANNULER") : TEXT("ENTRÉE   SE CONNECTER       CTRL+V   COLLER       ÉCHAP   RETOUR"), 20.f * S, TEXT("Bold"), Doux, Cx, Y + 244.f * S, true);
+				Texte(Sortie, Geo, Couche + 5, bAttend ? TEXT("ÉCHAP   ANNULER") : TEXT("ÉCHAP   RETOUR"), 20.f * S, TEXT("Bold"), Doux, Cx, Y + 244.f * S, true);
 			}
 			return Couche + 6;
 		}
@@ -546,17 +541,6 @@ namespace
 				L->SurTouche();
 			}
 		}));
-	FAutoConsoleCommandWithWorldAndArgs CmdHeberger(TEXT("HotPoint.Lanceur.Heberger"), TEXT("Comme HÉBERGER au titre"),
-		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
-		{
-			if (UHotPointLanceur* L = LanceurDe(Args, Monde)) { L->Heberger(); }
-		}));
-	FAutoConsoleCommandWithWorldAndArgs CmdRejoindre(TEXT("HotPoint.Lanceur.Rejoindre"), TEXT("Comme REJOINDRE au titre : HotPoint.Lanceur.Rejoindre <adresse>"),
-		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
-		{
-			UHotPointLanceur* L = LanceurDe(Args, Monde);
-			if (L && Args.Num() > 0) { L->Rejoindre(Args[0]); }
-		}));
 	FAutoConsoleCommandWithWorldAndArgs CmdEtat(TEXT("HotPoint.Lanceur.Etat"), TEXT("Écrit l'état du lanceur au journal"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* Monde)
 		{
@@ -649,8 +633,66 @@ FString UHotPointLanceur::AdresseLocale()
 	return FString();
 }
 
-void UHotPointLanceur::SurCarteChargee(UWorld*)
+void UHotPointLanceur::RetourApresElimination()
 {
+	UWorld* Monde = GetWorld();
+	if (!Monde || Monde->GetNetMode() != NM_Client) { return; }
+	const auto* P = UHotPointPartie::Get(Monde);
+	VilleQuittee = Etat.Adresse;
+	ExclueJusqua = FPlatformTime::Seconds() + FMath::Max(0.f, HotPointPartieDonnees::Debut(EHotPointMomentPartie::Bilan) - (P ? P->GetHeurePartieS() : 0.f));
+	bRejoint = false;
+	bVoulu = false;
+	UGameplayStatics::OpenLevel(Monde, TEXT("/Game/VilleNeuve/L_VilleNeuve"), true, TEXT("game=/Script/HotPoint.HotPointModeFPS"));
+}
+
+void UHotPointLanceur::ChercherVille(bool bPolice, const FHotPointApparence& Apparence, const FHotPointChoixSalon& Equipement)
+{
+	if (bRecherche || !GetLocalPlayer()) { return; }
+	const FString Url = HotPointVilles::Annuaire();
+	if (Url.IsEmpty()) { return; } // aucune requête, aucun hôte de secours
+	bRecherche = true;
+	bVoulu = true;
+	bPoliceDepart = bPolice;
+	ApparenceDepart = Apparence;
+	EquipementDepart = Equipement;
+	Etat.Etape = EHotPointEtapeLanceur::Connexion;
+	Etat.DansEtapeS = 0.f;
+	ConnexionDepuis = FPlatformTime::Seconds();
+	const int32 Numero = ++NumeroRecherche;
+	const FString Ancienne = GetWorld() && GetWorld()->GetNetMode() == NM_Client ? Etat.Adresse : (FPlatformTime::Seconds() < ExclueJusqua ? VilleQuittee : FString());
+	const auto Requete = FHttpModule::Get().CreateRequest();
+	Requete->SetURL(Url);
+	Requete->SetVerb(TEXT("GET"));
+	Requete->SetTimeout(8.f);
+	Requete->OnProcessRequestComplete().BindWeakLambda(this, [this, Numero, Ancienne](FHttpRequestPtr, FHttpResponsePtr R, bool bOk)
+	{
+		if (Numero != NumeroRecherche || !bRecherche) { return; }
+		bRecherche = false;
+		const FString Cible = bOk && R.IsValid() && R->GetResponseCode() == 200
+			? HotPointVilles::Choisir(R->GetContentAsString(), bPoliceDepart, Ancienne) : FString();
+		APlayerController* PC = GetLocalPlayer() ? GetLocalPlayer()->GetPlayerController(GetWorld()) : nullptr;
+		if (!PC || Cible.IsEmpty())
+		{
+			Etat.Etape = EHotPointEtapeLanceur::Adresse;
+			Etat.Message = TEXT("Aucune ville disponible pour ce camp. Réessaie dans un instant.");
+			return;
+		}
+		Etat.Adresse = Cible;
+		bCarteCible = false;
+		bRejoint = true;
+		PC->ClientTravel(Cible, TRAVEL_Absolute);
+	});
+	if (!Requete->ProcessRequest())
+	{
+		bRecherche = false;
+		Etat.Etape = EHotPointEtapeLanceur::Adresse;
+		Etat.Message = TEXT("Annuaire indisponible.");
+	}
+}
+
+void UHotPointLanceur::SurCarteChargee(UWorld* Monde)
+{
+	bCarteCible = Monde && Monde->GetNetMode() == NM_Client;
 	// un changement de carte retire tous les écrans de la fenêtre : le nôtre sera reposé à la prochaine image
 	Retirer();
 }
@@ -666,46 +708,7 @@ void UHotPointLanceur::SurEchec(UWorld*, const FString& Detail)
 	bVoulu = true;
 	Etat.Etape = EHotPointEtapeLanceur::Adresse;
 	Etat.DansEtapeS = 0.f;
-	Etat.Message = TEXT("Connexion impossible ou perdue. Vérifiez l'adresse et que l'autre a choisi HÉBERGER.");
-}
-
-void UHotPointLanceur::Heberger()
-{
-	const ULocalPlayer* Joueur = GetLocalPlayer();
-	UWorld* Monde = Joueur ? Joueur->GetWorld() : nullptr;
-	if (!Monde)
-	{
-		return;
-	}
-	UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : HEBERGER (adresse %s)"), *AdresseLocale());
-	Retirer();
-	bVoulu = false;
-	Etat.Etape = EHotPointEtapeLanceur::Fini;
-	UGameplayStatics::OpenLevel(Monde, FName(*Monde->GetOutermost()->GetName()), true, TEXT("listen?game=/Script/HotPoint.HotPointModeFPS"));
-}
-
-void UHotPointLanceur::Rejoindre(const FString& Ou)
-{
-	const ULocalPlayer* Joueur = GetLocalPlayer();
-	UWorld* Monde = Joueur ? Joueur->GetWorld() : nullptr;
-	APlayerController* Pc = Monde ? Joueur->GetPlayerController(Monde) : nullptr;
-	FHotPointLanceurEtat Lu;
-	for (const TCHAR C : Ou) { Lu.Taper(C); }
-	Etat.Adresse = Lu.Adresse;
-	if (!Pc || !Etat.AdresseValide())
-	{
-		Etat.Message = TEXT("Adresse incomplète.");
-		return;
-	}
-	UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : REJOINDRE %s"), *Etat.Adresse);
-	GConfig->SetString(SectionLanceur, TEXT("Adresse"), *Etat.Adresse, GGameUserSettingsIni);
-	GConfig->Flush(false, GGameUserSettingsIni);
-	bVoulu = true;
-	bRejoint = true;
-	Etat.Message.Reset();
-	Etat.Etape = EHotPointEtapeLanceur::Connexion;
-	Etat.DansEtapeS = 0.f;
-	Pc->ClientTravel(Etat.Adresse, TRAVEL_Absolute);
+	Etat.Message = TEXT("Connexion interrompue. Retourne au QG pour relancer la recherche.");
 }
 
 void UHotPointLanceur::SurTaper(TCHAR C)
@@ -765,9 +768,18 @@ bool UHotPointLanceur::Tic(float Dt)
 		}
 		return true;
 	}
-	if (Etat.Etape == EHotPointEtapeLanceur::Connexion && Monde->GetNetMode() == NM_Client)
+	if (Etat.Etape == EHotPointEtapeLanceur::Connexion && FPlatformTime::Seconds() - ConnexionDepuis > 35.0)
 	{
-		// connecté : le titre s'efface, le QG de l'hôte prend la suite
+		SurRetour();
+		return true;
+	}
+	if (Etat.Etape == EHotPointEtapeLanceur::Connexion && !bRecherche && Monde->GetNetMode() == NM_Client
+		&& bCarteCible
+		&& AHotPointLobbyJoueur::Local(Monde))
+	{
+		AHotPointLobbyJoueur* Canal = AHotPointLobbyJoueur::Local(Monde);
+		if (!Canal->EtatJoueur) { return true; }
+		if (Canal->bAuLobby) { Canal->ServerEntrer(bPoliceDepart, ApparenceDepart, EquipementDepart); }
 		UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : connecte a %s"), *Etat.Adresse);
 		Retirer();
 		bVoulu = false;
@@ -860,9 +872,11 @@ void UHotPointLanceur::SurRetour()
 		const ULocalPlayer* Joueur = GetLocalPlayer();
 		if (Etat.Etape == EHotPointEtapeLanceur::Connexion && GEngine && Joueur)
 		{
+			++NumeroRecherche;
+			bRecherche = false;
 			bRejoint = false;
 			GEngine->Exec(Joueur->GetWorld(), TEXT("CANCEL"));
-			Etat.Etape = EHotPointEtapeLanceur::Adresse;
+			Etat.Etape = EHotPointEtapeLanceur::Menu;
 		}
 		else
 		{
@@ -907,7 +921,7 @@ void UHotPointLanceur::SurValider()
 	if (Etat.Etape == EHotPointEtapeLanceur::Adresse)
 	{
 		SonLanceur(GetLocalPlayer(), EHotPointSon::Valider);
-		Rejoindre(Etat.Adresse);
+		SurRetour();
 		return;
 	}
 	if (Etat.Etape != EHotPointEtapeLanceur::Menu)
@@ -934,13 +948,6 @@ void UHotPointLanceur::Appliquer(EHotPointChoixLanceur Choix)
 			Pc->SetInputMode(FInputModeGameOnly());
 			Pc->SetShowMouseCursor(false);
 		}
-		break;
-	case EHotPointChoixLanceur::Heberger:
-		Heberger();
-		break;
-	case EHotPointChoixLanceur::Rejoindre:
-		// la dernière adresse tapée revient, prête à valider
-		GConfig->GetString(SectionLanceur, TEXT("Adresse"), Etat.Adresse, GGameUserSettingsIni);
 		break;
 	case EHotPointChoixLanceur::Reglages:
 		UE_LOG(LogHotPoint, Warning, TEXT("LANCEUR : REGLAGES"));

@@ -99,6 +99,7 @@ bool UHotPointDeconnexionPartie::ServeurGarderPlace(APlayerState* Joueur, EHotPo
 			return false; // plus de vie : sa partie est finie, rien à garder
 		}
 	}
+	if (const AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(Joueur)) { A.Service = E->GetService(); }
 	Absents.Add(A);
 	UE_LOG(LogHotPoint, Display, TEXT("Déconnexion : %s absent, place gardée %.0f s"), *A.Nom, HotPointPartieDonnees::Reglage(TEXT("reconnexion_s"), 120.f));
 	OnAbsent.Broadcast(Joueur, A);
@@ -127,6 +128,7 @@ void UHotPointDeconnexionPartie::ServeurConfirmerRetour(APlayerState* Joueur)
 	const FHotPointAbsence A = Absents[I];
 	Absents.RemoveAt(I);
 	UE_LOG(LogHotPoint, Display, TEXT("Déconnexion : %s revient après %.0f s"), *A.Nom, UHotPointPartie::Get(this) ? UHotPointPartie::Get(this)->GetHeurePartieS() - A.DepuisS : 0.f);
+	if (AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(Joueur)) { E->ServeurRestaurerService(A.Service); }
 	OnRevenu.Broadcast(Joueur, A);
 }
 

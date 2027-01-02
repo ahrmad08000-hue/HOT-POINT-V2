@@ -116,6 +116,8 @@ public:
 private:
 	void MettreATerre(AActor* Auteur);
 	void Relever(AActor* Sauveur, float NouvelleSante);
+	FTimerHandle RegenerationCivil;
+	void RestaurerCivil();
 
 	/** Le délai à terre est écoulé : mort à la fin de l'agonie ; un policier hors joueur de la base réapparaît */
 	void SurDelaiATerre();

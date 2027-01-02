@@ -21,6 +21,7 @@
 #include "Salon/HotPointSalon.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "Personnages/HotPointPersonnagesDonnees.h"
 #include "HotPointLobby.generated.h"
 
 class APlayerController;
@@ -163,6 +164,12 @@ public:
 	/** Une intention : le serveur vérifie tout et répond par Message */
 	UFUNCTION(Server, Reliable)
 	void ServerDemander(EHotPointDemandeLobby Quoi, FName Article, int32 Nombre, APlayerState* Joueur);
+
+	UFUNCTION(Server, Reliable)
+	void ServerEntrer(bool bPolice, const FHotPointApparence& Apparence, const FHotPointChoixSalon& Equipement);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRetourQG();
 	/** Serveur : au plus 20 demandes par seconde, chacune peut écrire le profil sur le disque */
 	double FenetreDemandesS = 0.0;
 	int32 DemandesDansFenetre = 0;
@@ -256,6 +263,7 @@ private:
 	void SurFeuilles(const TArray<FHotPointXpPartie>& Feuilles);
 	void SurParti(APlayerState* Voleur, int32 Point);
 
+	TSet<FString> Elimines;
 	FHotPointLobbyRegles Regles;
 	UPROPERTY(Transient)
 	TObjectPtr<AHotPointLobbyEtat> Etat;

@@ -283,7 +283,7 @@ void UHotPointSalon::RpcLancer_Implementation() { if (!RefuserDemande()) { Serve
 
 // ---- Serveur ----
 
-bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison, bool bExpress)
+bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison, bool bExpress, bool bGuichet)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
 	{
@@ -310,6 +310,11 @@ bool UHotPointSalon::ServeurAcheter(FName Article, FString* Raison, bool bExpres
 	{
 		const FString Grade = bPolice ? HotPointCarriereTables::NomGrade(HotPointCarriereTables::NumeroGrade(Requis)) : FString();
 		Repondre(false, Grade.IsEmpty() ? FString::Printf(TEXT("niveau %d requis"), Requis) : FString::Printf(TEXT("grade %s, niveau %d requis"), *Grade, Requis), Raison);
+		return false;
+	}
+	if (!bGuichet && (A->Categorie == EHotPointCategorieArticle::Voiture || (bPolice && A->Categorie == EHotPointCategorieArticle::Arme)))
+	{
+		Repondre(false, bPolice ? TEXT("Vente au commissariat uniquement") : TEXT("Vente à la concession du Port uniquement"), Raison);
 		return false;
 	}
 	if (A->Categorie == EHotPointCategorieArticle::Voiture && Possede(Article) > 0)
@@ -1482,7 +1487,7 @@ void UHotPointSalons::PreparerDepart(APlayerState* Etat, UHotPointSalon* Salon)
 		}
 		return;
 	}
-	if (P->GetHeurePartieS() > HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f)) return;
+	if (P->GetHeurePartieS() >= HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 2940.f)) return;
 	const UHotPointViesPartie* Vies = UHotPointViesPartie::Get(this);
 	if (Salon->EstRetourADonner() || (Vies && Vies->GetEtat(Etat) != EHotPointEtatVie::EnJeu)) return;
 

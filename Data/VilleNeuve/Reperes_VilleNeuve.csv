@@ -133,3 +133,4 @@ TM7_CLOCHER,CLOCHER,160.9,-552.0,63.00,121.5,Cloches de la cathédrale
 TM7_BAT_1014,BAR_MATCH,-577.22,-321.72,0.14,-155.0,Seuil du commerce
 TM7_BAT_1015,BAR_MATCH,-134.70,433.36,0.14,-149.0,Seuil du commerce
 TM7_BAT_1021,SNACK_PLAGE,-560.08,-455.26,0.14,28.0,Seuil du commerce
+CONCESSION_GUICHET,VENTE_VOITURES,-525.83,897.05,1.08,90.0,borne sur le parvis du Port à droite de la porte du BAT_0993

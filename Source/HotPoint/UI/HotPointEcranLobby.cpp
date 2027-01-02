@@ -39,6 +39,8 @@
 #include "Salon/HotPointSalon.h"
 #include "Styling/CoreStyle.h"
 #include "UI/HotPointLanceur.h"
+#include "Reseau/HotPointVilles.h"
+#include "Core/HotPointEtatJoueur.h"
 #include "UI/HotPointOptionsTC4.h"
 #include "Weapons/HotPointContact.h"
 #include "Ambiance/HotPointBandeSon.h"
@@ -72,7 +74,7 @@ namespace HotPointEcranLobby
 		EHotPointOngletLobby::Planque, EHotPointOngletLobby::Competences, EHotPointOngletLobby::Carriere, EHotPointOngletLobby::Personnage };
 	static_assert(UE_ARRAY_COUNT(OrdreOnglets) == static_cast<int32>(EHotPointOngletLobby::Nombre));
 	const TCHAR* NomOnglet(EHotPointOngletLobby O, bool bPolice) { return O == EHotPointOngletLobby::Planque && bPolice ? TEXT("COMMISSARIAT") : NomsOnglets[static_cast<int32>(O)]; }
-	const TCHAR* const NomsTailles[] = { TEXT("SOLO"), TEXT("DUO"), TEXT("TRIO"), TEXT("QUATUOR") };
+	const TCHAR* const NomsTailles[] = { TEXT("INDIVIDUEL"), TEXT("DUO"), TEXT("TRIO"), TEXT("QUATUOR") };
 
 	FString Milliers(int64 N)
 	{
@@ -801,6 +803,18 @@ namespace HotPointEcranLobby
 			TWeakObjectPtr<UHotPointEcranLobby> Lui = Maitre;
 			return [Can, Quoi, Article, Nombre, Autre, Lui]()
 			{
+				if (Quoi == EHotPointDemandeLobby::Pret && Nombre != 0 && Lui.IsValid() && Can.IsValid())
+				{
+					AHotPointLobbyJoueur* J = Can.Get();
+					if (J->GetWorld()->WorldType == EWorldType::Game)
+					{
+						const AHotPointEtatJoueur* PS = Cast<AHotPointEtatJoueur>(J->EtatJoueur);
+						const UHotPointSalon* S = UHotPointSalon::De(J->EtatJoueur);
+						UHotPointLanceur* L = UHotPointLanceur::De(J->GetWorld());
+						if (PS && S && L) { L->ChercherVille(PS->GetEquipe() == EHotPointEquipe::Police, Lui->ApparenceMontree(), S->GetChoix()); }
+						return;
+					}
+				}
 				if (Lui.IsValid()) { Lui->NoterDemande(Quoi, Article, Nombre); }
 				if (AHotPointLobbyJoueur* J = Can.Get()) { J->ServerDemander(Quoi, Article, Nombre, Autre.Get()); }
 			};
@@ -1126,9 +1140,13 @@ namespace HotPointEcranLobby
 			{
 				if (A.Groupe == Moi->Groupe && !A.bEnVille) { ++Nb; Prets += A.bPret ? 1 : 0; }
 			}
-			FString Gros = Nb > 1 ? TEXT("JE SUIS PRÊT") : TEXT("LANCER LA PARTIE");
+			FString Gros = Nb > 1 ? TEXT("JE SUIS PRÊT") : TEXT("TROUVER UNE VILLE");
 			bool bActif = true;
-			if (Moi->bAttendFin) { Gros = TEXT("PARTIE EN COURS"); bActif = false; }
+			const bool bEnLigne = Canal && Canal->GetWorld()->WorldType == EWorldType::Game;
+			const bool bIndisponible = bEnLigne && !HotPointVilles::Configure();
+			if (bIndisponible) { Gros = TEXT("SERVEURS HORS LIGNE"); bActif = false; }
+			else if (bEnLigne && !Moi->bPret) { Gros = TEXT("TROUVER UNE VILLE"); }
+			else if (Moi->bAttendFin) { Gros = TEXT("PARTIE EN COURS"); bActif = false; }
 			else if (!Etat->bEntreeOuverte && !Moi->bPret) { Gros = TEXT("REJOINDRE LA SUIVANTE"); }
 			else if (Moi->bPret && Reste == 0.0) { Gros = TEXT("DÉPART IMMINENT"); }
 			else if (Moi->bPret && Reste > 0.0) { Gros = FString::Printf(TEXT("DÉPART DANS %d s"), FMath::CeilToInt32(Reste)); }
@@ -1146,11 +1164,13 @@ namespace HotPointEcranLobby
 			}
 			Texte(Gros, 960.f, Y + H * 0.5f, 66.f, bActif ? Encre : Faible, Titre, 0.5f, L - 90.f);
 			Penchee(X + 38.f, Y + H + 6.f, L - 76.f, 42.f, FLinearColor(0.f, 0.f, 0.f, 0.88f));
-			const int32 Places = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 4.f));
-			const FString Sous = Moi->bAttendFin ? FString(TEXT("La suivante s'ouvre juste après celle-ci"))
+			const int32 Voleurs = FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_voleurs"), 10.f));
+			const int32 Police = FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_forces"), 5.f));
+			const FString Sous = bIndisponible ? FString(TEXT("Multijoueur uniquement  ·  Accès au QG et à la personnalisation"))
+				: !bEnLigne && Moi->bAttendFin ? FString(TEXT("La suivante s'ouvre juste après celle-ci"))
 				: (Moi->bPret ? FString(TEXT("Annuler ma participation"))
 				: FString::Printf(TEXT("%s   /   %s%s     ·     %d contre %d     ·     Ville-Neuve"), Moi->Camp == EHotPointEquipe::Police ? TEXT("Policier") : TEXT("Voleur"),
-					NomsTailles[FMath::Clamp<int32>(Moi->Taille, 1, 4) - 1], Moi->Taille > Nb && Moi->bCompleter ? TEXT(" à compléter") : TEXT(""), Places, Places));
+					NomsTailles[FMath::Clamp<int32>(Moi->Taille, 1, 4) - 1], Moi->Taille > Nb && Moi->bCompleter ? TEXT(" à compléter") : TEXT(""), Voleurs, Police));
 			Texte(Sous, 960.f, Y + H + 27.f, 24.f, Blanc, Normal, 0.5f, 600.f);
 			if (bActif)
 			{
@@ -1334,14 +1354,6 @@ namespace HotPointEcranLobby
 
 		void PageJouer(UHotPointEcranLobby& M) const
 		{
-			// jeu à deux : chez celui qui héberge, l'adresse à donner à l'autre
-			if (const UWorld* Ici = M.GetLocalPlayer()->GetWorld(); Ici && Ici->GetNetMode() == NM_ListenServer)
-			{
-				static const FString Adresse = UHotPointLanceur::AdresseLocale();
-				Boite(560.f, 118.f, 800.f, 54.f, Encre.CopyWithNewOpacity(.9f), 8.f);
-				Texte(Adresse.IsEmpty() ? FString(TEXT("À DEUX : aucun réseau trouvé sur ce PC"))
-					: FString::Printf(TEXT("À DEUX — votre adresse à donner : %s"), *Adresse), 960.f, 145.f, 30.f, Accent, Gras, 0.5f, 780.f);
-			}
 			const bool bPolice = Moi->Camp == EHotPointEquipe::Police;
 			const bool bChef = Moi->bChef;
 			Panneau(30.f, 114.f, 460.f, 890.f);
@@ -2103,7 +2115,11 @@ namespace HotPointEcranLobby
 			Rangee(bAssez ? TEXT("Il te restera") : TEXT("Il te manque"), Dollars(FMath::Abs(Bourse - Prix)), 744.f, bAssez ? Blanc : Rouge, 34.f);
 			if (!bAssez && bNiveau) { Texte(A.bSale ? TEXT("Braque et sors vivant pour en gagner") : (bPolice ? TEXT("Tes arrestations rapportent ta solde") : TEXT("Blanchis ton argent sale dans ta planque")), 1434.f, 796.f, 20.f, Doux, Normal, 0.f, 432.f); }
 
-			if (bOuvert)
+			if (bPolice && A.Categorie == EHotPointCategorieArticle::Arme)
+			{
+				Texte(TEXT("VENTE AU COMMISSARIAT"), Milieu, 906.f, 36.f, Accent, Titre, 0.5f);
+			}
+			else if (bOuvert)
 			{
 				Bouton(Cle(TEXT("acheter")), TEXT("ACHETER · ") + Dollars(Prix), Milieu - 250.f, 862.f, 500.f, 92.f, true, bAssez, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 50.f);
 			}
@@ -2315,8 +2331,7 @@ namespace HotPointEcranLobby
 					1454.f, 640.f, 20.f, Accent, Gras, 0.f, 410.f);
 			}
 			const bool bMienne = A.bKit || Salon->Possede(A.Nom) > 0;
-			const bool bNiveau = Salon->GetNiveau(bPolice) >= A.NiveauPour(bPolice);
-			if (!A.bKit) { CoutVoiture(A, bMienne); }
+						if (!A.bKit) { CoutVoiture(A, bMienne); }
 			if (const int32 Attente = Livraison(A.Nom); Attente > 0)
 			{
 				Bouton(Cle(TEXT("garage")), Attente > 1 ? FString::Printf(TEXT("LIVRÉE DANS %d PARTIES"), Attente) : FString(TEXT("LIVRÉE APRÈS TA PROCHAINE PARTIE")), 620.f, 866.f, 700.f, 92.f, true, false, []() {}, 40.f);
@@ -2336,11 +2351,9 @@ namespace HotPointEcranLobby
 			}
 			else
 			{
-				const int32 Bourse = Salon->GetArgentPropre(), Total = Salon->Facturer(A), Vite = Salon->Facturer(A, true);
-				const bool bOk = bNiveau && Bourse >= Total;
-				Bouton(Cle(TEXT("garage")), bNiveau ? TEXT("COMMANDER · ") + Dollars(Total) : HotPointUI::Majuscules(HotPointCarriereTables::LibelleNiveau(bPolice, A.NiveauPour(bPolice))), 670.f, 866.f, 600.f, 80.f, true, bOk, Demande(EHotPointDemandeLobby::Acheter, A.Nom), 46.f);
-				if (bNiveau && !bOk) { Texte(TEXT("Il te manque ") + Dollars(Total - Bourse), 970.f, 978.f, 24.f, Rouge, Gras, 0.5f); }
-				else if (bNiveau) { Bouton(Cle(TEXT("express")), TEXT("Livrée tout de suite · ") + Dollars(Vite), 760.f, 956.f, 420.f, 46.f, false, Bourse >= Vite, Demande(EHotPointDemandeLobby::AcheterExpress, A.Nom), 24.f); }
+				const FString Lieu = bPolice ? TEXT("AU COMMISSARIAT") : TEXT("CONCESSION DU PORT");
+				Texte(Lieu, 970.f, 894.f, 40.f, Accent, Titre, 0.5f);
+				Texte(Dollars(Salon->Facturer(A)) + TEXT("   ·   Achat en ville uniquement"), 970.f, 952.f, 26.f, Blanc, Gras, 0.5f);
 			}
 		}
 
@@ -2447,7 +2460,7 @@ namespace HotPointEcranLobby
 			Texte(bPolice ? TEXT("POLICE    /    COMMISSARIAT") : TEXT("VOLEURS    /    EXTRACTION"),X,795.f,24.f,Accent,Gras);
 			Texte(TEXT("VILLE-NEUVE"),X,864.f,88.f,Blanc,Titre);
 			Texte(bPolice ? TEXT("Repère les suspects recherchés et protège les sorties.") :
-				TEXT("Navettes toutes les 3 min dès 5:00. Dernier départ à 29:00, fin à 30:00."),
+				TEXT("Navettes toutes les 3 min dès 4:00. Dernier départ à 58:00, fin à 59:00."),
 				X,940.f,27.f,Doux,Normal,0.f,1190.f);
 			const float A = bSobre ? .5f : .5f-.5f*FMath::Cos(M.GetVueDepuisS()*3.2f);
 			const auto& File = M.Preparation;

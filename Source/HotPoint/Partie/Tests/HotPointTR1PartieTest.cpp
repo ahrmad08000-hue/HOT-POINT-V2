@@ -77,11 +77,11 @@ bool FHotPointTR1PartieTables::RunTest(const FString&)
 	TestTrue(TEXT("tables de la partie sans erreur"), bBon);
 	// les heures du créateur (15/11) et du socle A, L15
 	TestEqual(TEXT("SWAT à 20:00"), HotPointPartieDonnees::Debut(EM::Swat), 1200.f);
-	TestEqual(TEXT("armée à 27:00"), HotPointPartieDonnees::Debut(EM::Armee), 1620.f);
+	TestEqual(TEXT("armée à 56:00"), HotPointPartieDonnees::Debut(EM::Armee), 3360.f);
 	TestEqual(TEXT("gros coups à 08:00"), HotPointPartieDonnees::Debut(EM::GrosCoups), 480.f);
-	TestEqual(TEXT("dernier appel à 24:30"), HotPointPartieDonnees::Debut(EM::Convoi), 1470.f);
-	TestEqual(TEXT("bouclage à 29:00"), HotPointPartieDonnees::Debut(EM::Bouclage), 1740.f);
-	TestEqual(TEXT("fin à 30:00"), HotPointPartieDonnees::Debut(EM::Bilan), 1800.f);
+	TestEqual(TEXT("dernier appel à 52:30"), HotPointPartieDonnees::Debut(EM::Convoi), 3150.f);
+	TestEqual(TEXT("bouclage à 58:00"), HotPointPartieDonnees::Debut(EM::Bouclage), 3480.f);
+	TestEqual(TEXT("fin à 59:00"), HotPointPartieDonnees::Debut(EM::Bilan), 3540.f);
 	TestEqual(TEXT("mise en place 20 s avant 0:00"), HotPointPartieDonnees::Debut(EM::MiseEnPlace), -20.f);
 	const HotPointPartieDonnees::FLigneAnnonce* Pre = HotPointPartieDonnees::Annonce(TEXT("SWAT_BIENTOT"));
 	TestTrue(TEXT("SWAT_BIENTOT existe, à l'heure"), Pre && Pre->bALHeure);
@@ -122,7 +122,7 @@ bool FHotPointTR1PartieHorloge::RunTest(const FString&)
 	TestTrue(TEXT("heure -0:20"), FMath::IsNearlyEqual(P->GetHeurePartieS(), -20.f, 0.01f));
 
 	// toute la partie, par pas de 0,5 s
-	W.Passer(1900.f, 0.5f);
+	W.Passer(3640.f, 0.5f);
 	const EM Ordre[] = { EM::MiseEnPlace, EM::Police, EM::GrosCoups, EM::Swat, EM::Convoi, EM::Armee, EM::Bouclage, EM::Bilan, EM::Fermee };
 	TestEqual(TEXT("9 moments, chacun une fois"), E.Moments.Num(), 9);
 	for (int32 I = 0; I < E.Moments.Num() && I < UE_ARRAY_COUNT(Ordre); ++I)
@@ -151,7 +151,7 @@ bool FHotPointTR1PartieHorloge::RunTest(const FString&)
 		}
 	}
 	TestEqual(TEXT("fermée à la fin"), P->GetMoment(), EM::Fermee);
-	TestTrue(TEXT("heure de fin 30:00"), FMath::IsNearlyEqual(P->GetHeureFinS(), 1800.f, 0.01f));
+	TestTrue(TEXT("heure de fin 59:00"), FMath::IsNearlyEqual(P->GetHeureFinS(), 3540.f, 0.01f));
 	TestFalse(TEXT("l'horloge s'arrête à la fermeture"), P->GetEtat() && P->GetEtat()->HorlogeEnMarche());
 	const float Arret = P->GetHeurePartieS();
 	W.Passer(30.f);
@@ -176,9 +176,9 @@ bool FHotPointTR1PartieSaut::RunTest(const FString&)
 	TestEqual(TEXT("SWAT à 20:00"), P->GetMoment(), EM::Swat);
 	TestEqual(TEXT("annonce SWAT dite"), E.NbAnnonces(TEXT("SWAT")), 1);
 
-	// en avant de 20:01 à 27:02 : chaque moment franchi est dit aux systèmes, dans l'ordre ; seules les annonces des 5 dernières s
+	// en avant de 20:01 à 56:02 : chaque moment franchi est dit aux systèmes, dans l'ordre ; seules les annonces des 5 dernières s
 	E.Moments.Reset();
-	P->ServeurAllerA(1622.f);
+	P->ServeurAllerA(3362.f);
 	TestEqual(TEXT("2 moments franchis"), E.Moments.Num(), 2);
 	if (E.Moments.Num() == 2)
 	{
@@ -186,7 +186,7 @@ bool FHotPointTR1PartieSaut::RunTest(const FString&)
 		TestEqual(TEXT("puis militaires"), E.Moments[1].Nouveau, EM::Armee);
 	}
 	TestEqual(TEXT("CONVOI pas dit après le saut"), E.NbAnnonces(TEXT("CONVOI")), 0);
-	TestEqual(TEXT("ARMEE (27:00) dite : 2 s de retard"), E.NbAnnonces(TEXT("ARMEE")), 1);
+	TestEqual(TEXT("ARMEE (56:00) dite : 2 s de retard"), E.NbAnnonces(TEXT("ARMEE")), 1);
 
 	// en arrière : 10:00 ; le SWAT sera annoncé à nouveau
 	E.Moments.Reset();
@@ -231,7 +231,7 @@ bool FHotPointTR1PartieDestinataires::RunTest(const FString&)
 		return N;
 	};
 
-	P->ServeurAllerA(1469.f);
+	P->ServeurAllerA(3149.f);
 	W.Passer(2.f);
 	TestEqual(TEXT("CONVOI (voleurs) : voleur 1"), Recu(V1, TEXT("CONVOI")), 1);
 	TestEqual(TEXT("CONVOI (voleurs) : policier"), Recu(Flic, TEXT("CONVOI")), 0);
@@ -281,11 +281,11 @@ bool FHotPointTR1PartieFinTot::RunTest(const FString&)
 	TestEqual(TEXT("fermée 60 s après le bilan"), P->GetMoment(), EM::Fermee);
 	FMonde Autre(TEXT("TR1_ArrestationTardive"));
 	UHotPointPartie* Derniere = Autre.Partie();
-	Derniere->ServeurAllerA(1798.f);
-	TestFalse(TEXT("29:58 + 30 s ne décale pas le bilan"), Derniere->ServeurFinirTot(30.f));
+	Derniere->ServeurAllerA(3538.f);
+	TestFalse(TEXT("58:58 + 30 s ne décale pas le bilan"), Derniere->ServeurFinirTot(30.f));
 	Autre.Passer(3.f);
-	TestEqual(TEXT("Bilan à 30:00 après une arrestation tardive"), Derniere->GetMoment(), EM::Bilan);
-	TestEqual(TEXT("Durée réelle plafonnée"), Derniere->GetHeureFinS(), 1800.f);
+	TestEqual(TEXT("Bilan à 59:00 après une arrestation tardive"), Derniere->GetMoment(), EM::Bilan);
+	TestEqual(TEXT("Durée réelle plafonnée"), Derniere->GetHeureFinS(), 3540.f);
 	return true;
 }
 

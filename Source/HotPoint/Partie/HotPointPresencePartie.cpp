@@ -34,6 +34,7 @@ void UHotPointPresencePartie::Initialize(FSubsystemCollectionBase& Collection)
 		{
 			const UHotPointPartie* Pa = UHotPointPartie::Get(this);
 			FPresence& Pr = Presences.FindOrAdd(J);
+			if (!Pr.bArriveeVue && Pa) { Pr.EntreeS = FMath::Max(0.f, Pa->GetHeurePartieS()); }
 			if (Pa && !Pa->EstJouee())
 			{
 				Pr.bArriveeVue = true; // là avant le départ (ou pendant la mise en place) : toujours accepté
@@ -50,16 +51,22 @@ void UHotPointPresencePartie::Initialize(FSubsystemCollectionBase& Collection)
 	}
 	if (UHotPointDeconnexionPartie* D = Collection.InitializeDependency<UHotPointDeconnexionPartie>())
 	{
-		// absent (L10) : plus surveillé ; revenu à temps : son arrivée est déjà vue (accepté même après 15:00), et un policier
+		// absent (L10) : plus surveillé ; revenu à temps : son arrivée est déjà vue (accepté même après 49:00), et un policier
 		// dont l'IA tenait la place la reprend (lot 03 retire l'IA)
-		HAbsent = D->OnAbsent.AddLambda([this](APlayerState* J, const FHotPointAbsence&)
+		HAbsent = D->OnAbsent.AddLambda([this](APlayerState* J, const FHotPointAbsence& A)
 		{
+			TempsSuspendus.Add(A.Identite, TempsEnVilleS(J));
 			Presences.Remove(J);
 			AVerifier.Remove(TWeakObjectPtr<APlayerState>(J));
 		});
 		HRevenu = D->OnRevenu.AddLambda([this](APlayerState* J, const FHotPointAbsence& A)
 		{
-			Presences.FindOrAdd(J).bArriveeVue = true;
+			FPresence& Pr = Presences.FindOrAdd(J);
+			Pr.bArriveeVue = true;
+			float Acquis = 0.f;
+			TempsSuspendus.RemoveAndCopyValue(A.Identite, Acquis);
+			const UHotPointPartie* Pa = UHotPointPartie::Get(this);
+			Pr.EntreeS = Pa ? FMath::Max(0.f, Pa->GetHeurePartieS() - Acquis) : 0.f;
 			Rafraichir(J);
 			if (A.Camp == EHotPointEquipe::Police && A.bPlaceIA)
 			{
@@ -135,11 +142,11 @@ bool UHotPointPresencePartie::PeutArriver(EHotPointEquipe Camp, FString* Raison)
 	{
 		return false;
 	}
-	if (P->EstJouee() && P->GetHeurePartieS() > HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f))
+	if (P->EstJouee() && P->GetHeurePartieS() >= HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 2940.f))
 	{
 		if (Raison)
 		{
-			*Raison = TEXT("plus d'arrivée après 15:00");
+			*Raison = TEXT("entrées closes à 49:00");
 		}
 		return false;
 	}
@@ -151,7 +158,7 @@ bool UHotPointPresencePartie::PeutArriver(EHotPointEquipe Camp, FString* Raison)
 		}
 		return false;
 	}
-	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), 4.f));
+	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), Camp == EHotPointEquipe::Police ? 5.f : 10.f));
 	if (Camp != EHotPointEquipe::Aucune && Occupes(Camp, nullptr) >= Places)
 	{
 		if (Raison)
@@ -183,11 +190,11 @@ void UHotPointPresencePartie::Verifier(APlayerState* Joueur)
 		return; // avant 0:00 : tout le monde arrive (la mise en relation remplit les camps)
 	}
 	FString Raison;
-	const bool bHeure = P->GetHeurePartieS() <= HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f);
-	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), 4.f));
+	const bool bHeure = P->GetHeurePartieS() < HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 2940.f);
+	const int32 Places = FMath::RoundToInt(HotPointPartieDonnees::Reglage(Camp == EHotPointEquipe::Police ? TEXT("places_forces") : TEXT("places_voleurs"), Camp == EHotPointEquipe::Police ? 5.f : 10.f));
 	if (!bHeure)
 	{
-		Raison = TEXT("plus d'arrivée après 15:00");
+		Raison = TEXT("entrées closes à 49:00");
 	}
 	else if (Camp != EHotPointEquipe::Aucune && Occupes(Camp, Joueur) >= Places)
 	{
@@ -229,6 +236,13 @@ void UHotPointPresencePartie::Rafraichir(APlayerState* Joueur)
 	FPresence& Pr = Presences.FindOrAdd(Joueur);
 	Pr.DerniereIntentionS = P->GetHeurePartieS();
 	Pr.bAverti = false;
+}
+
+float UHotPointPresencePartie::TempsEnVilleS(const APlayerState* Joueur) const
+{
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	const FPresence* Pr = Joueur ? Presences.Find(Joueur) : nullptr;
+	return P && Pr && P->EstJouee() ? FMath::Max(0.f, P->GetHeurePartieS() - Pr->EntreeS) : 0.f;
 }
 
 float UHotPointPresencePartie::InactifDepuisS(const APlayerState* Joueur) const
@@ -293,10 +307,12 @@ void UHotPointPresencePartie::SurMoment(EHotPointMomentPartie Ancien, EHotPointM
 {
 	if (Nouveau == EHotPointMomentPartie::Police || Nouveau == EHotPointMomentPartie::MiseEnPlace)
 	{
+		TempsSuspendus.Reset();
 		// à 0:00, tout le monde repart de zéro (la mise en place ne compte pas comme une absence)
 		const UHotPointPartie* P = UHotPointPartie::Get(this);
 		for (TPair<TWeakObjectPtr<APlayerState>, FPresence>& E : Presences)
 		{
+			E.Value.EntreeS = 0.f;
 			E.Value.DerniereIntentionS = P ? P->GetHeurePartieS() : 0.f;
 			E.Value.bAverti = false;
 		}

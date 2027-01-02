@@ -405,7 +405,7 @@ void AHotPointLieu::SurFinFouille(AHotPointObjectif* Objectif, APawn* Bandit, bo
 	}
 	else if (Objectif->GetEtat() == EHotPointEtatObjectif::Plein)
 	{
-		Objets = TirerButin(Pose.Ligne.type, Objectif->GetTypeObjectif(), bVisiteOuverte, Hasard);
+		Objets = TirerButin(Pose.Ligne.type, Objectif->GetTypeObjectif(), bVisiteOuverte, Hasard, Bandit);
 	}
 
 	TArray<FHotPointObjetTire> Reste;

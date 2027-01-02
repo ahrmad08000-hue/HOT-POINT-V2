@@ -515,7 +515,7 @@ bool FHotPointT07aTablesTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("GDD maître V1 : quatre places de police, humains compris"), L.places_police, 4);
+	TestEqual(TEXT("Ville de 59 min : cinq places de police"), L.places_police, 5);
 	TestTrue(TEXT("Policiers IA par palier : croissants, de 1 au moins au palier 1, jamais plus que les places"),
 		L.ia_palier_1 >= 1 && L.ia_palier_1 <= L.ia_palier_2 && L.ia_palier_2 <= L.ia_palier_3 && L.ia_palier_3 <= L.ia_palier_4 && L.ia_palier_4 <= L.places_police);
 	TestTrue(TEXT("Aucun policier IA sans chaleur"), L.PoliciersPourPalier(0) == 0);

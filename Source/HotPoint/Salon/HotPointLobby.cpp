@@ -1,6 +1,8 @@
 // Le lobby : voir HotPointLobby.h
 
 #include "Salon/HotPointLobby.h"
+#include "Personnages/HotPointApparenceEtat.h"
+#include "Partie/HotPointPresencePartie.h"
 #include "Planque/HotPointPlanque.h"
 
 #include "Carriere/HotPointCarriere.h"
@@ -120,6 +122,38 @@ AHotPointLobbyJoueur* AHotPointLobbyJoueur::Local(const UWorld* Monde)
 	return nullptr;
 }
 
+void AHotPointLobbyJoueur::ClientRetourQG_Implementation()
+{
+	if (UHotPointLanceur* L = UHotPointLanceur::De(GetWorld())) { L->RetourApresElimination(); }
+}
+
+void AHotPointLobbyJoueur::ServerEntrer_Implementation(bool bPolice, const FHotPointApparence& Apparence, const FHotPointChoixSalon& Equipement)
+{
+	const double T = FPlatformTime::Seconds();
+	if (T - FenetreDemandesS > 1.0) { FenetreDemandesS = T; DemandesDansFenetre = 0; }
+	if (++DemandesDansFenetre > 20 || !bAuLobby || !EtatJoueur || GetNetMode() != NM_DedicatedServer) { return; }
+	UHotPointLobby* L = UHotPointLobby::Get(this);
+	UHotPointApparenceEtat* Corps = UHotPointApparenceEtat::De(EtatJoueur);
+	UHotPointSalon* S = UHotPointSalon::De(EtatJoueur);
+	const UHotPointPresencePartie* Presence = UHotPointPresencePartie::Get(this);
+	if (!L || !Corps || !S || !Presence) { return; }
+	FString Motif;
+	const EHotPointEquipe Camp = bPolice ? EHotPointEquipe::Police : EHotPointEquipe::Bandit;
+	if (Presence->PeutArriver(Camp, &Motif)
+		&& L->ServeurDemander(EtatJoueur, EHotPointDemandeLobby::Camp, NAME_None, bPolice ? 2 : 1, nullptr).IsEmpty()
+		&& Corps->ServeurAppliquer(Apparence, Motif) && S->ServeurChoisir(Equipement, &Motif))
+	{
+		L->ServeurDemander(EtatJoueur, EHotPointDemandeLobby::Pret, NAME_None, 1, nullptr);
+	}
+	else if (!Motif.IsEmpty())
+	{
+		Message = Motif;
+		bMessageBon = false;
+		++NumeroMessage;
+		ForceNetUpdate();
+	}
+}
+
 void AHotPointLobbyJoueur::ServerDemander_Implementation(EHotPointDemandeLobby Quoi, FName Article, int32 Nombre, APlayerState* Joueur)
 {
 	const double T = FPlatformTime::Seconds();
@@ -152,7 +186,7 @@ bool UHotPointLobby::Actif(const UWorld* Monde)
 		return HotPointLobbyPrive::Force.GetValue();
 	}
 	static const bool bVoulu = !FParse::Param(FCommandLine::Get(), TEXT("SansLobby")) && !GIsAutomationTesting
-		&& (FParse::Param(FCommandLine::Get(), TEXT("Lobby")) || UHotPointLanceur::TitreVoulu());
+		&& (FParse::Param(FCommandLine::Get(), TEXT("Lobby")) || IsRunningDedicatedServer() || UHotPointLanceur::TitreVoulu());
 	return bVoulu && HotPointPartieDonnees::ReglesActives() && HotPointLobbyPrive::CarteDeLaPartie(Monde);
 }
 
@@ -450,6 +484,13 @@ void UHotPointLobby::Suivre()
 				C->bPeutRevenir = bFini;
 				C->ForceNetUpdate();
 			}
+			if (Partie->EstJouee() && Vie == EHotPointEtatVie::Elimine && Partie->GetCamp(PS) == EHotPointEquipe::Bandit)
+			{
+				Elimines.Add(UHotPointDeconnexionPartie::Identite(PS));
+				Revenir(PS);
+				if (Monde->GetNetMode() == NM_DedicatedServer) { C->ClientRetourQG(); }
+				continue;
+			}
 			const double* Auto = RetourA.Find(Id);
 			if (Auto && Monde->GetTimeSeconds() >= *Auto)
 			{
@@ -471,7 +512,7 @@ void UHotPointLobby::Compter(float DeltaS)
 	const bool bAttente = Moment == EHotPointMomentPartie::Attente || (Moment == EHotPointMomentPartie::Fermee && GetWorld()->WorldType != EWorldType::Game);
 	const bool bEnCours = Moment == EHotPointMomentPartie::MiseEnPlace || Partie->EstJouee();
 	const int32 EnVille = Regles.NbEnVille(EHotPointEquipe::Bandit) + Regles.NbEnVille(EHotPointEquipe::Police);
-	const bool bOuverte = bAttente || (bEnCours && EnVille > 0 && Partie->GetHeurePartieS() <= HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f));
+	const bool bOuverte = bAttente || (bEnCours && EnVille > 0 && Partie->GetHeurePartieS() < HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 2940.f));
 	Etat->bEntreeOuverte = bOuverte;
 
 	// plus personne en ville, aucune place gardée : la partie finit, une autre s'ouvre (un joueur seul n'attend pas 30 min)
@@ -498,7 +539,7 @@ void UHotPointLobby::Compter(float DeltaS)
 		return;
 	}
 	const bool bTous = Prets >= Regles.NbAuLobby();
-	const float Limite = bEnCours ? HotPointBoutique::Reglage(TEXT("lobby_en_cours_s"), 3.f)
+	const float Limite = bEnCours ? 0.f
 		: (bTous ? HotPointBoutique::Reglage(TEXT("lobby_tous_prets_s"), 5.f) : HotPointBoutique::Reglage(TEXT("lobby_attente_s"), 60.f));
 	const bool bNouveau = CompteS < 0.f || CompteS - DeltaS > Limite;
 	CompteS = bNouveau ? Limite : CompteS - DeltaS;
@@ -524,7 +565,14 @@ void UHotPointLobby::Partir()
 	{
 		return;
 	}
-	const TArray<int32> Partis = Regles.FairePartir(FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 4.f)));
+	const UHotPointDeconnexionPartie* Absents = UHotPointDeconnexionPartie::Get(this);
+	const auto Capacite = [Absents](EHotPointEquipe Camp, const TCHAR* Cle, float Defaut)
+	{
+		const int32 Reservees = Absents ? Absents->NbAbsents(Camp) : 0;
+		return FMath::Max(0, FMath::RoundToInt(HotPointPartieDonnees::Reglage(Cle, Defaut)) - Reservees);
+	};
+	const TArray<int32> Partis = Regles.FairePartir(Capacite(EHotPointEquipe::Bandit, TEXT("places_voleurs"), 10.f),
+		Capacite(EHotPointEquipe::Police, TEXT("places_forces"), 5.f));
 	if (Partis.Num() == 0)
 	{
 		return;
@@ -636,6 +684,7 @@ void UHotPointLobby::SurMoment(EHotPointMomentPartie Ancien, EHotPointMomentPart
 {
 	if (Nouveau == EHotPointMomentPartie::MiseEnPlace)
 	{
+		Elimines.Reset();
 		XpRecue.Reset();
 		Sortis.Reset();
 	}
@@ -786,7 +835,15 @@ FString UHotPointLobby::ServeurDemander(APlayerState* Qui, EHotPointDemandeLobby
 	case EHotPointDemandeLobby::Repondre: Refus = Regles.Repondre(Id, Nombre != 0); break;
 	case EHotPointDemandeLobby::QuitterGroupe: Refus = Regles.QuitterGroupe(Id); break;
 	case EHotPointDemandeLobby::Pret:
-		if (M->bAttendFin && Nombre != 0)
+		if (!GIsAutomationTesting && Nombre != 0 && GetWorld()->GetNetMode() != NM_DedicatedServer && GetWorld()->WorldType == EWorldType::Game)
+		{
+			Refus = TEXT("Multijoueur uniquement. Aucun serveur en ligne.");
+		}
+		else if (Nombre != 0 && Elimines.Contains(UHotPointDeconnexionPartie::Identite(Qui)))
+		{
+			Refus = TEXT("Éliminé dans cette ville. Choisis une autre partie.");
+		}
+		else if (M->bAttendFin && Nombre != 0)
 		{
 			Refus = TEXT("ta partie se termine : la suivante s'ouvre juste après");
 		}

@@ -114,7 +114,7 @@ bool HotPointTablesJeu::TrouverPolice(FHotPointLignePolice& LigneOut)
 	if (!Police().TrouverLigne(TEXT("POLICE"), &LigneOut)) return false;
 	// La table de patrouille peut encore décrire les paliers à sept. La capacité
 	// de la partie prime, y compris dans une version avec DT_Police déjà cuite.
-	LigneOut.places_police = FMath::Max(0, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_forces"), 4.f)));
+	LigneOut.places_police = FMath::Max(0, FMath::RoundToInt(HotPointPartieDonnees::Reglage(TEXT("places_forces"), 5.f)));
 	LigneOut.ia_palier_1 = FMath::Min(LigneOut.ia_palier_1, LigneOut.places_police);
 	LigneOut.ia_palier_2 = FMath::Min(LigneOut.ia_palier_2, LigneOut.places_police);
 	LigneOut.ia_palier_3 = FMath::Min(LigneOut.ia_palier_3, LigneOut.places_police);

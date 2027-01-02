@@ -19,6 +19,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Partie/HotPointPartieTypes.h"
+#include "Core/HotPointEtatJoueur.h"
 #include "HotPointDeconnexionPartie.generated.h"
 
 class APlayerState;
@@ -28,6 +29,7 @@ struct FHotPointAbsence
 {
 	/** L'identifiant en ligne, sinon le nom du joueur */
 	FString Identite;
+	FHotPointService Service;
 	FString Nom;
 	EHotPointEquipe Camp = EHotPointEquipe::Aucune;
 	/** Heure de la partie à son départ [s] */

@@ -42,19 +42,19 @@ bool FHotPointTR1PresenceArrivee::RunTest(const FString&)
 	Pr->OnArriveeRefusee.AddLambda([&Refus](APlayerState*, const FString& R) { Refus.Add(R); });
 	int32 Reprises = 0;
 	Pr->OnPlaceReprise.AddLambda([&Reprises](APlayerState*) { ++Reprises; });
-	for (int32 I = 1; I <= 3; ++I)
+	for (int32 I = 1; I <= 9; ++I)
 	{
 		W.Joueur(EHotPointEquipe::Bandit, *FString::Printf(TEXT("Voleur%d"), I));
 	}
 	P->ServeurAllerA(600.f); // 10:00
 	TestTrue(TEXT("10:00 : un voleur peut encore arriver"), Pr->PeutArriver(EHotPointEquipe::Bandit));
-	APlayerState* Quatrieme = W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur4"));
+	APlayerState* Dixieme = W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur10"));
 	W.Passer(0.5f);
-	TestTrue(TEXT("le 4e voleur arrive (4 vies, en jeu)"), V->EstEnJeu(Quatrieme) && V->GetVies(Quatrieme) == 4);
-	TestFalse(TEXT("plus de place pour un 5e voleur"), Pr->PeutArriver(EHotPointEquipe::Bandit));
-	APlayerState* Cinquieme = W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur5"));
+	TestTrue(TEXT("le 10e voleur arrive (4 vies, en jeu)"), V->EstEnJeu(Dixieme) && V->GetVies(Dixieme) == 4);
+	TestFalse(TEXT("plus de place pour un 11e voleur"), Pr->PeutArriver(EHotPointEquipe::Bandit));
+	APlayerState* Onzieme = W.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur11"));
 	W.Passer(0.5f);
-	TestFalse(TEXT("le 5e voleur est refusé"), V->EstEnJeu(Cinquieme));
+	TestFalse(TEXT("le 11e voleur est refusé"), V->EstEnJeu(Onzieme));
 	TestEqual(TEXT("un refus annoncé (camp plein)"), Refus.Num(), 1);
 	// un policier prend une place prévue pour l'IA, aucun agent simulé ici
 	APlayerState* Flic = W.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
@@ -62,17 +62,17 @@ bool FHotPointTR1PresenceArrivee::RunTest(const FString&)
 	TestEqual(TEXT("le policier arrivé prend une place d'IA (lot 03 prévenu)"), Reprises, 1);
 	TestEqual(TEXT("seul le policier présent est compté"), (int32)P->GetCompteur().PoliceDebout, 1);
 	TestTrue(TEXT("le policier est en jeu"), V->EstEnJeu(Flic));
-	// après 15:00 : plus personne
-	P->ServeurAllerA(901.f);
-	TestFalse(TEXT("15:01 : plus d'arrivée"), Pr->PeutArriver(EHotPointEquipe::Police));
+	// après 49:00 : plus personne
+	P->ServeurAllerA(2941.f);
+	TestFalse(TEXT("49:01 : plus d'arrivée"), Pr->PeutArriver(EHotPointEquipe::Police));
 	APlayerState* Tard = W.Joueur(EHotPointEquipe::Police, TEXT("PolicierTard"));
 	W.Passer(0.5f);
-	TestFalse(TEXT("arrivé à 15:01 : refusé"), V->EstEnJeu(Tard));
+	TestFalse(TEXT("arrivé à 49:01 : refusé"), V->EstEnJeu(Tard));
 	TestEqual(TEXT("deux refus en tout"), Refus.Num(), 2);
 	// un camp redonné en cours de partie à un joueur déjà là ne le renvoie pas
 	P->ServeurDefinirCamp(Flic, EHotPointEquipe::Police);
 	W.Passer(0.5f);
-	TestTrue(TEXT("camp redonné à 15:02 : toujours en jeu"), V->EstEnJeu(Flic));
+	TestTrue(TEXT("camp redonné à 49:02 : toujours en jeu"), V->EstEnJeu(Flic));
 	return true;
 }
 
@@ -123,7 +123,7 @@ bool FHotPointTR1PresenceInactif::RunTest(const FString&)
 	Attendre(91.f);
 	TestTrue(TEXT("sa place de policier passe à l'IA 90 s plus tard"), Places.Num() == 1 && Places[0].Key == Absent);
 	// pas d'XP de temps pour le retiré
-	P->ServeurAllerA(1800.f);
+	P->ServeurAllerA(3540.f);
 	const FHotPointXpPartie* F = X ? X->GetFeuille(Absent) : nullptr;
 	TestTrue(TEXT("retiré : aucune XP de temps (L11)"), F && F->XpTotale == 0);
 	return true;

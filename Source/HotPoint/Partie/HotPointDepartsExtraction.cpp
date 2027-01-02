@@ -125,7 +125,7 @@ void UHotPointDepartsExtraction::SurAvance(float Avant, float Apres)
 	const float Continu = R(TEXT("gd1_continu_s"), 1200.f);
 	const float Rotation = FMath::Max(30.f, R(TEXT("gd1_rotation_s"), 180.f));
 	const float Preavis = R(TEXT("gd1_preavis_s"), 30.f);
-	const float Fermeture = R(TEXT("fermeture_s"), 1800.f);
+	const float Fermeture = R(TEXT("fermeture_s"), 3540.f);
 	auto Passe = [Avant, Apres](float T) { return Avant < T && T <= Apres; };
 
 	// 1. les départs de 10:00, 20:00, 30:00 (2 min)

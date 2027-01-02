@@ -87,11 +87,11 @@ int32 HotPointFilieres::CommissionPct(float HeureS)
 
 float HotPointFilieres::ProchaineNavette(int32 Quai, float HeureS)
 {
-	const float Premiere = Reglage(TEXT("navette_premiere_s"), 300.f) + Quai * Reglage(TEXT("navette_decalage_s"), 180.f);
+	const float Premiere = Reglage(TEXT("navette_premiere_s"), 240.f) + Quai * Reglage(TEXT("navette_decalage_s"), 180.f);
 	const float Periode = FMath::Max(60.f, Reglage(TEXT("navette_periode_s"), 540.f));
 	const float N = FMath::Max(0.f, FMath::CeilToFloat((HeureS - Premiere) / Periode - 0.0001f));
 	const float Heure = Premiere + N * Periode;
-	return Heure + Reglage(TEXT("navette_arret_s"), 30.f) <= Reglage(TEXT("fermeture_s"), 1800.f) ? Heure : -1.f;
+	return Heure + Reglage(TEXT("navette_arret_s"), 30.f) <= Reglage(TEXT("fermeture_s"), 3540.f) ? Heure : -1.f;
 }
 
 TArray<HotPointFilieres::FLieu> HotPointFilieres::LireLieux(const TCHAR* Fichier)
@@ -338,7 +338,7 @@ bool UHotPointFilieres::ServeurAppeler(APlayerState* Voleur, FString* Raison)
 	if (!EstServeur() || !EstActif() || !P || !V || !X || !Voleur) { return Refuser(TEXT("Le réseau ne répond pas")); }
 	const float Heure = P->GetHeurePartieS();
 	if (P->GetCamp(Voleur) != EHotPointEquipe::Bandit || V->GetEtat(Voleur) != EHotPointEtatVie::EnJeu || UHotPointExtractionPartie::EstNeutralise(Voleur)) { return Refuser(TEXT("Tu ne peux pas appeler")); }
-	if (!P->EstJouee() || Heure > HotPointFilieres::Reglage(TEXT("dernier_appel_s"), 1500.f)) { return Refuser(TEXT("Trop tard : le passeur ne vient plus")); }
+	if (!P->EstJouee() || Heure > HotPointFilieres::Reglage(TEXT("dernier_appel_s"), 3180.f)) { return Refuser(TEXT("Trop tard : le passeur ne vient plus")); }
 	const int32 Groupe = X->GroupeDe(Voleur);
 	const TOptional<FVector> Ici = X->PositionDe(Voleur);
 	if (!Ici.IsSet() || Aires.IsEmpty()) { return Refuser(TEXT("Aucun rendez-vous possible")); }
@@ -828,7 +828,7 @@ void UHotPointFilieres::AvancerFuite(FVehicule& F, float Dt)
 		}
 	}
 	// parti à temps, il passe : la fin de partie ne le reprend pas
-	const bool bFin = UHotPointPartie::Get(this)->GetHeurePartieS() >= HotPointFilieres::Reglage(TEXT("fermeture_s"), 1800.f) - 1.f;
+	const bool bFin = UHotPointPartie::Get(this)->GetHeurePartieS() >= HotPointFilieres::Reglage(TEXT("fermeture_s"), 3540.f) - 1.f;
 	if (F.FaitCm >= VoulueCm || bFin) { Reussir(F); }
 }
 

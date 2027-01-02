@@ -1,4 +1,5 @@
 #include "Partie/HotPointCompteurPartie.h"
+#include "Core/HotPointEtatJoueur.h"
 
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -250,6 +251,11 @@ void UHotPointCompteurPartie::SurViePerdue(APlayerState* Joueur, EHotPointCauseV
 		APlayerState* PS = CompteurEtatDe(A);
 		if (PS && !Vus.Contains(PS) && P && P->GetCamp(PS) == EHotPointEquipe::Police)
 		{
+			if (AHotPointEtatJoueur* Agent = Cast<AHotPointEtatJoueur>(PS))
+			{
+				if (Agent->EstCivil()) { continue; }
+				Agent->ServeurCrediterArrestation();
+			}
 			Vus.Add(PS);
 			++Compte(PS).Arrestations;
 		}
@@ -280,7 +286,7 @@ void UHotPointCompteurPartie::SurAvance(float Avant, float Apres)
 	{
 		Recompter();
 	}
-	const float Seuil = HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f);
+	const float Seuil = HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 2940.f);
 	if (Avant < Seuil && Apres >= Seuil)
 	{
 		VerifierFinTot();
@@ -342,8 +348,8 @@ void UHotPointCompteurPartie::Recompter()
 	{
 		return;
 	}
-	const int32 PlacesVoleurs = CompteurEntier(TEXT("places_voleurs"), 4.f);
-	const int32 PlacesForces = CompteurEntier(TEXT("places_forces"), 4.f);
+	const int32 PlacesVoleurs = CompteurEntier(TEXT("places_voleurs"), 10.f);
+	const int32 PlacesForces = CompteurEntier(TEXT("places_forces"), 5.f);
 	int32 JoueursDebout = 0;
 	int32 PlacesJoueurs = 0;
 	int32 Voleurs = 0;
@@ -363,7 +369,8 @@ void UHotPointCompteurPartie::Recompter()
 		{
 			++PlacesJoueurs;
 		}
-		if (E == EHotPointEtatVie::EnJeu && !ATerre.Contains(J))
+		const auto* Agent = Cast<AHotPointEtatJoueur>(J);
+		if (E == EHotPointEtatVie::EnJeu && !ATerre.Contains(J) && !(Agent && Agent->EstCivil()))
 		{
 			++JoueursDebout;
 		}
@@ -387,11 +394,11 @@ void UHotPointCompteurPartie::VerifierFinTot()
 {
 	UHotPointPartie* P = UHotPointPartie::Get(this);
 	const UHotPointViesPartie* V = UHotPointViesPartie::Get(this);
-	if (!EstServeur() || !P || !V || bFinTotDemandee || !P->EstJouee() || VoleursVus == 0)
+	if (HotPointPartieDonnees::Reglage(TEXT("fin_tot_s"), -1.f) < 0.f || !EstServeur() || !P || !V || bFinTotDemandee || !P->EstJouee() || VoleursVus == 0)
 	{
 		return;
 	}
-	if (P->GetHeurePartieS() + KINDA_SMALL_NUMBER < HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 900.f))
+	if (P->GetHeurePartieS() + KINDA_SMALL_NUMBER < HotPointPartieDonnees::Reglage(TEXT("arrivee_fin_s"), 2940.f))
 	{
 		return; // avant 15:00, d'autres voleurs peuvent encore arriver
 	}

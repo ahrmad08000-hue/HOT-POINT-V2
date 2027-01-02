@@ -1,6 +1,6 @@
 // Présence des joueurs (atelier B, lot 01 n° 13 et 15 ; règles : TASKS/PRODUCTION-AAA/01_partie-et-horloge.md B10, B13 ; L11, L12).
 //
-//   - ARRIVÉE EN COURS : permise jusqu'à `arrivee_fin_s` (15:00) si une place est libre dans le camp (`places_voleurs`,
+//   - ARRIVÉE EN COURS : permise jusqu'à `arrivee_fin_s` (49:00) si une place est libre dans le camp (`places_voleurs`,
 //     `places_forces`) ; sinon le joueur est retiré (OnArriveeRefusee : le mode de jeu ou la mise en relation le renvoie au salon).
 //     Un policier qui arrive prend la place d'une IA : le compteur des camps le compte déjà (places sans joueur = IA) ;
 //     OnPlaceReprise dit au lot 03 de retirer une IA hors de vue.
@@ -31,13 +31,14 @@ class UHotPointPresencePartie : public UWorldSubsystem
 public:
 	static UHotPointPresencePartie* Get(const UObject* Contexte);
 
-	/** Ce camp peut-il recevoir un joueur maintenant ? (avant 15:00, une place libre) ; Raison : pourquoi non */
+	/** Ce camp peut-il recevoir un joueur maintenant ? (avant 49:00, une place libre) ; Raison : pourquoi non */
 	bool PeutArriver(EHotPointEquipe Camp, FString* Raison = nullptr) const;
 
 	/** Serveur : ce joueur a montré une intention (mouvement, visée, tir, touche maintenue) */
 	void ServeurSignalerIntention(APlayerState* Joueur);
 
 	/** Depuis combien de temps (heure de partie) ce joueur n'a rien fait [s] */
+	float TempsEnVilleS(const APlayerState* Joueur) const;
 	float InactifDepuisS(const APlayerState* Joueur) const;
 
 	FHotPointSurArriveeRefusee OnArriveeRefusee;
@@ -56,6 +57,7 @@ public:
 private:
 	struct FPresence
 	{
+		float EntreeS = 0.f;
 		float DerniereIntentionS = 0.f;
 		bool bAverti = false;
 		/** Son arrivée a été vérifiée avec son camp (une seule fois : un camp redonné plus tard ne le renvoie pas), ou il était là au départ */
@@ -72,6 +74,7 @@ private:
 	void SurMoment(EHotPointMomentPartie Ancien, EHotPointMomentPartie Nouveau);
 
 	TMap<TWeakObjectPtr<APlayerState>, FPresence> Presences;
+	TMap<FString, float> TempsSuspendus;
 	/** Inscrits à vérifier au prochain pas (les vies doivent d'abord les avoir inscrits) */
 	TArray<TWeakObjectPtr<APlayerState>> AVerifier;
 	FDelegateHandle HCamp, HInscrit, HAvance, HMoment, HEtat, HAbsent, HRevenu;

@@ -1338,7 +1338,7 @@ void AHotPointCommerce::Remettre(APawn* Bandit, const TArray<FName>& TypesObject
 		}
 		const TArray<FHotPointObjetTire> Contenu = Objectif->GetEtat() == EHotPointEtatObjectif::Entame
 			? Objectif->GetReste()
-			: TirerButin(Lieu->GetPose().Ligne.type, Type, Lieu->EstEnVisite() ? Lieu->EstVisiteOuverte() : Lieu->EstOuvertFouille(), Hasard);
+			: TirerButin(Lieu->GetPose().Ligne.type, Type, Lieu->EstEnVisite() ? Lieu->EstVisiteOuverte() : Lieu->EstOuvertFouille(), Hasard, Bandit);
 		TArray<FHotPointObjetTire> Reste;
 		HotPointVille::Remettre(Bandit, Contenu, Reste);
 		Objectif->Vider(Reste);

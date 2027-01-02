@@ -345,7 +345,7 @@ void UHotPointExtractionPartie::SurAvance(float Avant, float Apres)
 		}
 	}
 	// 3. les lancements (plus aucun après la fermeture)
-	if (bJouee && Apres <= ExtrReglage(TEXT("fermeture_s"), 1800.f) + KINDA_SMALL_NUMBER)
+	if (bJouee && Apres <= ExtrReglage(TEXT("fermeture_s"), 3540.f) + KINDA_SMALL_NUMBER)
 	{
 		for (const TPair<TPair<int32, int32>, TArray<APlayerState*>>& D : Dans)
 		{

@@ -879,6 +879,7 @@ void AHotPointJoueurFPS::FinTirFPS()
 
 void AHotPointJoueurFPS::TirerFPS()
 {
+	if (const auto* Agent = AHotPointEtatJoueur::De(this); Agent && Agent->EstCivil()) { return; }
 	const APlayerController* Joueur = Cast<APlayerController>(GetController());
 	if ((!bTirTenuFPS && !bCoupDuFPS) || FranchitFPS() || !Joueur || Joueur->bShowMouseCursor || !IsLocallyControlled() || !PeutUtiliserFPS() || UHotPointMenusPack::EstOuvert(GetWorld()))
 	{
@@ -1663,6 +1664,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 #if !UE_BUILD_SHIPPING
 		TournerArmesFPS(GetWorld());
 #endif
+		if (const auto* Agent = AHotPointEtatJoueur::De(this); Agent && Agent->EstCivil()) { bMainsVidesFPS = true; }
 		SuivreArmePrincipaleFPS(bLibre);
 		SuivreVueMortFPS();
 		AppliquerPostureFPS(bCourseServeurFPS, bViseeServeurFPS);
@@ -1677,6 +1679,7 @@ void AHotPointJoueurFPS::Tick(float Dt)
 	if (PC && PC->IsLocalController())
 	{
 		const bool bActif = bLibre && !PC->bShowMouseCursor && !UHotPointMenusPack::EstOuvert(GetWorld());
+		if (auto* EtatLocal = AHotPointEtatJoueur::De(this); bActif && EtatLocal) { EtatLocal->NaviguerGuichet(PC); }
 		// Au retour du lobby ou du véhicule, un contexte peut manquer un événement.
 		// Garder les actions du pack prioritaires et ne jamais compter la souris deux fois.
 		if (bActif && ImageRegardFPS != GFrameCounter && !PC->IsLookInputIgnored())

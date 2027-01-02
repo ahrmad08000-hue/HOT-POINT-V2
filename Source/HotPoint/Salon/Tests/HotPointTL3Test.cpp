@@ -86,8 +86,7 @@ bool FHotPointTL3Equipes::RunTest(const FString&)
 		Equipe(5, { 6, 7, 8 });
 		TestFalse(TEXT("pas de 5e dans l'équipe"), R.Inviter(1, 9).IsEmpty());
 		for (int32 I = 1; I <= 9; ++I) { R.DefinirPret(I, true); }
-		const int32 Places = FMath::RoundToInt(HotPointBoutique::Reglage(TEXT("lobby_places_par_camp"), 4.f));
-		TestEqual(TEXT("Ville-Neuve commence à quatre contre quatre"), Places, 4);
+		const int32 Places = 4; // test volontaire de saturation, indépendant de la capacité réelle
 		auto Ville = R;
 		TestEqual(TEXT("un seul quatuor part"), Ville.FairePartir(Places).Num(), 4);
 		TestTrue(TEXT("ni équipe coupée ni cinquième joueur"), !Ville.Membre(9)->bEnVille
