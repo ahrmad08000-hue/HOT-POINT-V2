@@ -37,6 +37,8 @@ def verifier(dossier):
                    "Plugins/DriftVehicleKit/DVK_CarPresets.csv",
                    "Data/Partie/Partie.csv", "Data/Partie/PartieMoments.csv",
                    "Data/Partie/Extraction.csv", "Data/Interface/Annonces.csv",
+                   "Data/VilleNeuve/Reperes_VilleNeuve.csv", "Data/PoliceCommissariat.csv",
+                   "Data/Butin.csv", "Data/Boutique.csv",
                    "Data/Interface/Astuces.csv", "Data/Salon.csv", "Data/Plans.csv",
                    "Data/Reanimation.csv", "Data/Economie/Regles.csv"]
     config = (projet / "Config/DefaultEditor.ini").read_text(encoding="utf-8-sig")
