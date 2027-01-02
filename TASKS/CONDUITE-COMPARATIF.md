@@ -79,3 +79,24 @@ Les 66 tests automatisés ciblés ont réussi en deux passages sur le même bina
 Les essais réseau ont utilisé uniquement la boucle locale du PC, sur 127.0.0.1. Sur le slalom avec prédiction, le minimum de la jauge de turbo est de 49 % pour le serveur et le conducteur. L’écart moyen de position mesuré au même pas avant correction est de 0,44 cm, le maximum de 17,7 cm et 1,53°. Aucune extrapolation à une liaison Internet ni à une ville de quinze joueurs.
 
 Les journaux de démarrage de l’éditeur contiennent aussi, comme avant cette intervention, des erreurs d’initialisation des outils Python de NarrativeArsenal et des messages « Condition failed » antérieurs au démarrage des tests. Ils restent à examiner séparément.
+
+## Jeu installé et suite
+
+Le 02/01/2027 à 16 h 25, le script de fabrication a actualisé l’installation unique `Jeu` à partir de `d5a729732`. Les deux vérifications du manifeste sont conformes. 24 898 paquets traités, 0 erreur et 515 avertissements pendant la cuisson, notamment des conversions de propriétés du pack de menus. Journal dans `Saved/Claude/Jeu_fabrication/empaquetage.log`.
+
+L’exécutable installé a chargé le titre puis le QG hors écran avec un profil d’essai, sans joueur inscrit. Le personnage est apparu après 1,9 s avec un retard signalé pour les textures. Les commandes du menu ont confirmé les index des réglages puis leur retour aux valeurs par défaut. Extrait de `Saved/ControleVille/demarrage20.log` dans l’ordre du test.
+
+```text
+Partie : Attente à 0:00 (vitesse 1.0), 0 joueurs inscrits
+TJ1 MENUS : réglage CentreVolant = 1.000
+TJ1 MENUS : réglage SeuilPedales = 1.000
+TJ1 MENUS : réglage CentreVolant = 2.000
+TJ1 MENUS : réglage SeuilPedales = 0.000
+TJ1 MENUS : réglage ActionsConduite = -1.000
+TJ1 MENUS : réglage CentreVolant = 1.000
+TJ1 MENUS : réglage SeuilPedales = 1.000
+SCENE LOBBY : personnage montre apres 1.9 s (textures en retard, matieres en preparation 0, incompletes 0)
+LogExit: Exiting.
+```
+
+Le contrôle a utilisé les commandes de réglage dans l’exécutable. La navigation avec une manette physique, la lisibilité de l’indicateur de dérive en pleine poursuite et le passage de la caméra dans une ruelle restent à évaluer en situation. Aucun service de jeu n’a été mis en ligne.

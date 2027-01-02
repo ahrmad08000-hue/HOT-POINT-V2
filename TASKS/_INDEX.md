@@ -1,5 +1,7 @@
 # Index des fiches (29/11)
 
+**02/01 · [Comparatif de conduite](CONDUITE-COMPARATIF.md)** · 75 voitures, direction progressive, frein prioritaire, dérive et caméra. 66 contrôles ciblés réussis. Jeu unique actualisé à 16 h 25 et démarrage du QG vérifié. Essai humain en poursuite à prévoir.
+
 **02/01 · [Conduite et reconnexion](URGENCES-POINT-CHAUD-0101.md)** · 58 contrôles ciblés réussis. Caméra libre, turbo progressif, drift au gaz et correction du plantage au retour du suspect. Essais temporaires sur un seul PC. Le trajet en ville à plusieurs reste à noter.
 
 **02/01 · [Ville de 59 minutes](VILLE59.md)** · 10 voleurs, 5 policiers, entrées avant 49:00. Le [GDD maître](../Docs/GDD-COMPLET/24-GDD-MAITRE.md) fait foi. [PC30](PC30-partie.md) rapporte les contrôles historiques du 1er janvier.

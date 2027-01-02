@@ -14,6 +14,10 @@
 | 5 · Partie à deux PC | Deux profils isolés, deux camps, IA comptée, 59 min sans avance d’horloge. Bilan unique, nouvelle manche, note des deux joueurs. |
 | 6 et 7 · Suite | Confiance des quartiers, otages et Journal du soir, puis vagues 2 et 3. |
 
+## 2 janvier · Précision de conduite
+
+Le [comparatif et ses mesures](CONDUITE-COMPARATIF.md) actualisent le bilan de conduite ci-dessous. À 120 km/h, un quart de commande donne désormais 20,1 % de la rotation disponible. Aucun des 450 freinages combinés ne conserve de poussée moteur. Les 66 contrôles ciblés passent et le jeu installé a démarré au QG. Prochain contrôle utile en ville avec une manette physique et le clavier, pour juger de la précision dans le trafic et du recul de caméra après les obstacles.
+
 ## 2 janvier · Conduite et reconnexion
 
 Les six contrôles du rapport du 1er janvier ont été rejoués. Au premier passage, `T02q.Effets`, `T02q.SansAssets` et `T08a.Tables` passaient déjà. Les trois parcours `T02p.Plat` échouaient encore. Leurs seuils ont été conservés.
