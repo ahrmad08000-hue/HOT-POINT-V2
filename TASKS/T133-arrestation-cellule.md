@@ -52,6 +52,7 @@ L'ordre du §16 : tir (T132, à noter), conduite (faite par Codex le 02/01), pui
 - Verts le 02/01 : les 2 essais de la cellule, les 26 `T08a`, `L02.Menottes`, `T08c.*`, `T07s.Postes`, `TR1.Deconnexion.*`.
 - Trois essais `T08a` dépassés (pas par la cellule) remis à la règle actuelle : plaquage annoncé de T119 (hôte et invité ; le voleur s'arrête dans l'essai réseau) ; mesure de marche des blessés avant qu'il bute sur son sauveteur (accélération à pied ralentie par `05712e822`).
 - Vu en jeu (`Saved/Claude/T133/`) : face, détenu vu de l'intérieur, porte ouverte. Classeur voisin reculé de 60 cm, porte à 90°.
+- Jeu refabriqué (02/01, 19:25) puis chargé sans fenêtre : commissariat posé, cellule présente, aucune erreur.
 
 ## Pas fait / à savoir
 
