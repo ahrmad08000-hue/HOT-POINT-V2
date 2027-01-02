@@ -286,6 +286,12 @@
     regle: 'Chaque chose des lots (TASKS/PRODUCTION-AAA) vaut ses heures estimées ; une chose en cours compte la part déjà faite.',
     unite: 'h', tache: 'chose', colonneTaille: 'Heures',
   };
+  const MOTS_ACTUEL = {
+    tout: 'Jeu', du: 'du plan actuel', siennes: 'les choses du plan', parJalon: 'Par partie du plan (TASKS/AVANCEMENT.md)',
+    dates: ' (colonne « Le »)', pointilles: 'où il faut arriver pour finir les deux prochaines parties',
+    regle: 'Chaque ligne de TASKS/AVANCEMENT.md vaut 1 ; « à valider » (construit, pas encore essayé par toi) compte comme fait.',
+    unite: 'choses', tache: 'chose', colonneTaille: 'Taille',
+  };
   let mots = MOTS_PROTOTYPE;
 
   function legende() {
@@ -603,7 +609,7 @@
     // Les barres, l'anneau et leurs chiffres partent de ce qui a été vu page visible (graphiques.js) ; terminer() les
     // lance une fois dans la page, et pose leurs valeurs finales même si le dessin a échoué en route.
     animateur.commencer(!document.hidden);
-    mots = m.planSource === 'production' ? MOTS_PRODUCTION : m.planSource === 'procedure' ? MOTS_PROCEDURE : MOTS_PROTOTYPE;
+    mots = m.planSource === 'actuel' ? MOTS_ACTUEL : m.planSource === 'production' ? MOTS_PRODUCTION : m.planSource === 'procedure' ? MOTS_PROCEDURE : MOTS_PROTOTYPE;
     try {
       dessinerEntete(m);
       dessinerAlertes(m, n);

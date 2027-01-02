@@ -72,7 +72,7 @@
 
   // Un numéro de tâche : T02u, TM3e, TB1, T02e-r… Les numéros tout en lettres (TBE, TSA) ne sont reconnus dans un texte
   // que s'ils sont « connus » (une fiche les porte) : sinon « TOI » ou « TON » d'un titre en capitales en seraient.
-  const MOTIF_ID = /\bT[A-Z]?\d{1,2}(?:[a-z]\d?)?(?:-(?:r|fin))?\b/g;
+  const MOTIF_ID = /\bT[A-Z]?\d{1,3}(?:[a-z]\d?)?(?:-(?:r|fin))?\b/g;
 
   function extraireIds(texte, connus) {
     const brut = String(texte == null ? '' : texte);
@@ -600,9 +600,53 @@
     };
   }
 
+  // Depuis le 02/01/2027 : TASKS/AVANCEMENT.md, une ligne par chose du plan actuel (GDD maître, GDD complet,
+  // mécaniques, graphismes). Des sections « ## J1 · Titre » et un tableau N° | Chose | État | Le | Preuve ou reste.
+  // Chaque chose vaut 1 point ; son état est celui écrit, sans rien deviner ailleurs.
+  const AVANCEMENT = 'TASKS/AVANCEMENT.md';
+  const ETATS_ECRITS = { 'fait': 'fait', 'a essayer': 'a_valider', 'en cours': 'en_cours', 'a faire': 'a_faire', 'abandonne': 'abandonnee' };
+
+  function lirePlanActuel(md, collecte) {
+    const jalons = [];
+    const vus = new Set();
+    for (const s of lireSections(md, 2)) {
+      const m = s.titre.match(/^(J\d+)\s*[·—–-]\s*(.+)$/);
+      if (!m) continue;
+      const taches = lireTableau(s.corps).map((r) => {
+        const cle = nettoyer(colonne(r, 'n'));
+        const ecrit = nettoyer(colonne(r, 'etat'));
+        const etat = ETATS_ECRITS[normaliser(ecrit)];
+        if (!etat) throw new Error(AVANCEMENT + ' : état « ' + ecrit + ' » inconnu à la ligne ' + cle);
+        if (vus.has(cle)) throw new Error(AVANCEMENT + ' : « ' + cle + ' » écrit deux fois');
+        vus.add(cle);
+        const titre = nettoyer(colonne(r, 'chose'));
+        return {
+          cle, ids: [cle], titre, description: titre, qui: 'Ahrmad', personnes: ['Ahrmad'], dependDe: '',
+          taille: '1', points: 1, morceaux: [], jalon: m[1], marque: null, chemin: AVANCEMENT, production: true,
+          etatEcrit: etat, jourEcrit: lireDateJour(colonne(r, 'le'), collecte), phrase: nettoyer(colonne(r, 'preuve')),
+        };
+      });
+      if (taches.length) {
+        jalons.push({ code: m[1], numero: jalons.length, titre: m[2], periode: '', arrets: [], vrai: '', preuve: '', ordre: [], taches });
+      }
+    }
+    if (!jalons.length) throw new Error(AVANCEMENT + ' : aucune section « ## J1 · … » avec un tableau');
+    return {
+      source: 'production', actuel: true, collecte, jalons, dejaFaits: [],
+      etapes: jalons.map((j) => ({ etape: j.code, contenu: j.titre, quand: '', ici: false })),
+      ouEnEst: [],
+    };
+  }
+
   // L'état d'une chose : le journal d'abord, puis la colonne « État » de son lot. Une chose dite faite dans son lot mais
   // avec des heures restantes (« 3 → 1 ») est en cours, pour la part déjà faite.
   function etatProduction(tache, collecte) {
+    if (tache.etatEcrit) {
+      return {
+        etat: tache.etatEcrit, signe: { source: 'TASKS/AVANCEMENT.md', phrase: tache.phrase },
+        parts: [{ id: tache.cle, etat: tache.etatEcrit, points: tache.points }], jour: tache.jourEcrit,
+      };
+    }
     const s = tache.signeJournal;
     const h = tache.heures;
     const parts = (etat, faites) => {
@@ -1547,12 +1591,13 @@
     const postes = procedure ? POSTES_PROCEDURE : POSTES;
     const connus = [...new Set(fiches.map((f) => f.id).filter((id) => id && /^T[A-Z]+$/.test(id)))];
     const plan = essayer('plan', () => {
+      if (docs[AVANCEMENT]) return lirePlanActuel(texte(AVANCEMENT), collecte);
       if (production) return lirePlanProduction(docs, texte('TASKS/_JOURNAL.md'), collecte);
       if (procedure) return lirePlanProcedure(texte('PROCEDURE.md'), texte('TASKS/_INDEX.md'), fiches);
       if (!docs['PROTOTYPE.md']) throw new Error('PROCEDURE.md et TASKS/_INDEX.md introuvables (et pas de PROTOTYPE.md)');
       return lirePlan(texte('PROTOTYPE.md'));
     }, null);
-    const choses = plan && plan.source === 'production' ? plan.jalons.flatMap((j) => j.taches.map((t) => t.cle)) : null;
+    const choses = plan && plan.source === 'production' && !plan.actuel ? plan.jalons.flatMap((j) => j.taches.map((t) => t.cle)) : null;
     if (plan && plan.source === 'production') {   // « Où on en est » : les puces de « État au … » du journal
       const etat = lireSections(texte('TASKS/_JOURNAL.md'), 2).find((s) => normaliser(s.titre).startsWith('etat au'));
       plan.ouEnEst = etat ? points(etat.corps).map(nettoyer) : [];
@@ -1607,7 +1652,7 @@
     const vision = essayer('vision', () => lireVision(texte('GAME_DESIGN.md'), plan), null);
     return {
       fraicheur: calculerFraicheur(d, instant),
-      planSource: plan ? plan.source || 'prototype' : null,
+      planSource: plan ? (plan.actuel ? 'actuel' : plan.source || 'prototype') : null,
       avancement, courbe, taches, prochaine, maintenant: cartes, tachesEnCours: tachesDeChacun,
       branches, attentes, modifications, derniers, vision, erreurs,
     };
@@ -1620,7 +1665,7 @@
     decoderBase64, normaliser, nettoyer, extraireIds,
     lireSections, lireTableau, classerTexte, aDesReserves,
     lirePlan, lireEtapesProcedure, lirePlanProcedure, lireJournal, lireFiche, lireCriteres,
-    lirePlanProduction, chosesDuTexte, signesDuJournal, lireHeures,
+    lirePlanProduction, lirePlanActuel, chosesDuTexte, signesDuJournal, lireHeures,
     choisirDocuments, idDeBranche, personneDeAuteur, personneDeBranche,
     etatsDesTaches, lireDependances, prochaineEtape, calculerAvancement, lireDateJour, courbeAvancement, tachesEnCours,
     analyser, instantane, nouveautes, cleDeQuestion,

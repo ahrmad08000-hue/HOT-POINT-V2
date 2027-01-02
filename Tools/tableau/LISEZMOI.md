@@ -2,6 +2,8 @@
 
 Une page qui montre l'avancement de POINT CHAUD, mise à jour toute seule chaque minute depuis GitHub. Fiche : `TASKS/T00d-tableau-de-bord.md` (conception et plan).
 
+> **Depuis le 02/01/2027**, la page compte `TASKS/AVANCEMENT.md` : le plan actuel, des sections « ## J1 · Titre » et un tableau `N° | Chose | État | Le | Preuve ou reste` (état : fait, à essayer, en cours, à faire, abandonné ; chaque ligne vaut 1). Les formats ci-dessous ne servent plus que pour relire le passé.
+>
 > **Depuis le 29/11**, l'index ne range plus les fiches en groupes A à E : la page lit le dossier de production `TASKS/PRODUCTION-AAA/` (les jalons J1 à J5 de `90_ORDRE-DE-CONSTRUCTION.md`, les choses des lots `01_…` à `08_…`) et le journal d'une page (voir « Ce que la page lit »). Avec un état d'avant (un `--figer`), elle lit encore les anciens formats ci-dessous.
 >
 > **Depuis le 12/11**, `PROTOTYPE.md` n'existe plus : la page lit les étapes 0 à 9 de `PROCEDURE.md` §3 et l'état de chaque fiche dans `TASKS/_INDEX.md` (voir « Ce que la page lit »). Avec un ancien état du projet (un `--figer` d'avant le 12/11), elle lit encore `PROTOTYPE.md`.

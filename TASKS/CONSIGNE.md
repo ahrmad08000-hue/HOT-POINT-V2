@@ -43,6 +43,10 @@
 
 - « Fait » = essai automatique vert ET capture du vrai lanceur `Tools\Jouer.bat`, regardée par soi-même. Dire ce qui n'est pas vérifié.
 
+## Tableau de bord
+
+- Quand une chose du plan commence ou finit, changer sa ligne dans `TASKS/AVANCEMENT.md` et l'envoyer avec le travail (02/01 : le tableau de bord ne lit que lui).
+
 ## Les assets du créateur
 
 - On les intègre, c'est tout (règle complète : `CLAUDE.md`). À la copie : dossier dans `.gitignore`, `.url` retirés, contrôle du mot interdit (`Tools/nettoyage`).
