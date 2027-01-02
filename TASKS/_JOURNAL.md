@@ -4,6 +4,8 @@
 
 ## Reprendre
 
+**02/01 · [Conduite et reconnexion](URGENCES-POINT-CHAUD-0101.md)** · 58 contrôles ciblés réussis. Caméra libre, turbo progressif, drift au gaz et correction du plantage au retour du suspect. Essais temporaires sur un seul PC. Le trajet en ville à plusieurs reste à noter.
+
 **02/01 · [Ville de 59 minutes](VILLE59.md)** · Le [GDD maître](../Docs/GDD-COMPLET/24-GDD-MAITRE.md) intègre les nouvelles consignes du créateur. Jeu unique dans `Jeu/`. Aucun hébergement. Seuls le titre et le QG sont accessibles sans serveur. Reprendre par les essais hors ligne des comptoirs et du service. Les dix duels de [T132](T132-tir.md) attendent l’ouverture des essais multijoueurs.
 
 **Priorité du créateur** · [Les 20 mécaniques](GDD-COMPLET-VAGUES.md), T119 en premier. La suite de REPRISE-2612 attend.

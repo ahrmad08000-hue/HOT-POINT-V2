@@ -14,15 +14,75 @@
 | 5 · Partie à deux PC | Deux profils isolés, deux camps, IA comptée, 59 min sans avance d’horloge. Bilan unique, nouvelle manche, note des deux joueurs. |
 | 6 et 7 · Suite | Confiance des quartiers, otages et Journal du soir, puis vagues 2 et 3. |
 
+## 2 janvier · Conduite et reconnexion
+
+Les six contrôles du rapport du 1er janvier ont été rejoués. Au premier passage, `T02q.Effets`, `T02q.SansAssets` et `T08a.Tables` passaient déjà. Les trois parcours `T02p.Plat` échouaient encore. Leurs seuils ont été conservés.
+
+### Pourquoi le mouvement paraissait exagéré
+
+- **Virage.** La direction réclamait toute l’adhérence latérale alors que le moteur continuait à pousser. La Kestrane Verdict, l’un des quatre profils avec transfert de charge par essieu, se retrouvait sur deux roues dans le virage à 120 km/h. La rotation tient maintenant compte de la courbe réelle et la poussée baisse en appui rapide. La direction reste volontairement arcade pour les rues étroites. Un virage à plus de 2 g demeure très sportif.
+- **Drift.** Le retour au centre annulait l’angle demandé. Une propulsion ou une intégrale peut désormais tenir la dérive au gaz et la refermer en contre-braquant. La traction reprend plus vite sa ligne. Les commandes de demi-tour, de freinage et de relance restent distinctes.
+- **Turbo.** La poussée arrivait en 90 ms. La pression monte désormais en 250 ms, avec un bonus moteur plafonné à 85 % au lieu de 120 %, puis dégressif entre 95 et 155 km/h. Le test part de 40 km/h avec une jauge pleine. Il vérifie l’absence de coupure précoce pendant trois secondes. Il ne garantit pas une poussée jusqu’à 299 km/h une fois la jauge vide.
+- **Caméra.** La rotation du véhicule et le rappel après 3,5 s contrariaient le regard du conducteur. La souris ou le stick droit maintiennent un cap indépendant. Clic molette ou pression du stick droit pour reprendre le suivi. Le recul derrière la caisse varie de 1,80 à 9 m, avec une sonde anti-obstacle. Les secousses d’impact et le flou ont été réduits.
+- **À pied.** L’ancienne table livrée indiquait 350 et 600 cm/s, le CSV indiquait 325 et 660 cm/s. Le saut de 595 cm/s du CSV aurait donné 1,81 m sur terrain plat. Le jeu et l’éditeur partagent désormais les vitesses du CSV et l’impulsion de 420 cm/s déjà utilisée par le jeu installé. La table a été réimportée sous verrou LFS. Le contrôle `T08a.Tables` compare toute la ligne au CSV.
+- **Commandes réseau.** La dernière pédale pouvait rester active après l’arrêt des paquets et le passage des commandes datées aux commandes directes pouvait conserver une ancienne entrée. Le serveur relâche les touches après 0,5 s de silence et remet à zéro la commande au changement de conducteur.
+
+### Reconnexion
+
+Un voyage réseau complet a reproduit un plantage lors de la réplication. Le suivi du suspect changeait de joueur mais ses deux points de recherche conservaient une référence vers l’ancien état détruit. Le départ retire ces références et le retour rattache les deux points au nouvel état. La police conserve le lieu précis, le voleur reçoit sa propre information filtrée. Le temps de présence est conservé dans la réservation et disparaît avec elle en cas d’expiration.
+
+Le premier lancement réseau a été interrompu. PowerShell avait scindé le paramètre d’adresse et le port écoutait sur toutes les interfaces. Seule une connexion locale apparaît dans ce journal. Les relances ont utilisé `'-MULTIHOME=127.0.0.1'`, vérifié dans Windows et les journaux. Aucun serveur permanent.
+
+### Mesures à 60 images/s
+
+Parcours plat, Kestrane Verdict. Les mesures de glisse sont des angles entre la caisse et sa direction de déplacement. Le parcours ne mesure pas les performances graphiques.
+
+| Situation | Avant | Après |
+|---|---:|---:|
+| Glisse maximale en virage à 60 km/h | 12,0° | 4,4° |
+| Vitesse conservée dans ce virage | 84 % | 100 % |
+| Accélération latérale dans ce virage | 2,99 g | 2,57 g |
+| Glisse maximale à 120 km/h, gaz et volant à fond | 21,67° | 1,99° |
+| Minimum de roues au sol à 120 km/h | 2 | 4 |
+| Drift, volant centré et gaz maintenu, moyenne de la dernière seconde | 0°, drift perdu | 23,9°, drift tenu |
+| Retour durable sous 10° en contre-braquant | Encore instable à 1,50 s | 0,43 s |
+| Turbo depuis 40 km/h, vitesse après 3 s | 197,3 km/h, coupure à 176 | 187,1 km/h, poussée continue |
+| 0 à 100 km/h avec turbo | 1,60 s | 1,72 s |
+
+La pointe mesurée sans turbo est de 314,2 km/h pour une fiche à 315 km/h. Lors du virage à 120 km/h, la glisse maximale est de 1,99° aux trois fréquences, avec quatre roues au sol. En conduite réelle, ce réglage reste à évaluer en rue étroite et sur bordure. Le sprint de 20 m enchaîné après la marche prend 3,07 s, la marche de 20 m depuis l’arrêt prend 6,23 s. Saut vertical mesuré à 90 cm.
+
+### Livraison Windows
+
+Le 2 janvier à 15 h 45, mise à jour sur place de `Jeu` par `Tools/fabriquer_jeu.ps1`. Les vérifications du manifeste avant et après installation ont réussi. Les tables DT_Joueur et DT_ConduitePoursuite et les CSV des profils sont présents. La préparation des ressources a donné 0 erreur et 518 avertissements, notamment sur des maillages, Blueprints et animations. Le démarrage hors écran en profil isolé a atteint le QG. Le journal signale un retard de textures lors de l’apparition du personnage après 1,9 s. Sortie normale, partie en attente et aucun serveur de jeu laissé actif. Journaux locaux dans `Saved/Claude/Jeu_fabrication/empaquetage.log` et `Saved/ControleVille/demarrage12.log`.
+
+### Contrôles et limites
+
+**58 contrôles réussis sur 58**, passage final du 2 janvier sur le code `05712e822`. Le lot comprend les six contrôles d’origine, les calculs de conduite, la montée et la descente, le saut hors véhicule, la caméra, le retour en partie, les mouvements à pied, les sacs et les dégâts répliqués. Les 1 350 relances du banc de calcul sont revenues sous 5° en une demi-seconde, à 30, 60 et 120 Hz. Ce sont des simulations de manœuvres, pas 1 350 parties.
+
+- **Réseau de conduite.** Un joueur hôte et un invité dans l’éditeur, sur la boucle locale avec 50 ms de retard par sens et 1 % de pertes. En slalom, réponse au changement de direction en 150 ms avec prédiction, 267 ms sans. Sur 924 états du serveur, 918 ont trouvé leur équivalent dans l’historique. Écart de position au même pas de simulation de 0,38 cm en moyenne et de 20,4 cm au maximum. Le décalage entre les positions courantes de l’invité et du serveur atteint 4,73 m en roulant. Cette dernière mesure inclut le retard du réseau. Elle justifie un contrôle des collisions entre deux joueurs à grande vitesse.
+- **Réseau de partie.** Serveur dédié temporaire et deux clients locaux. Trois passages réussis après correction de la piste. Dernier retour en 0,61 s avec 50 ms d’écart d’horloge. Le scénario réseau historique force quatre vies au voleur pour éprouver sa réapparition et la conservation des vies. Le scénario séparé `TR1.Deconnexion.Ville59` utilise une seule vie, deux déconnexions, un retour après 49:00 et aucune réservation après la mort.
+- **Simulation et rendu.** L’éditeur utilise le rendu désactivé pour ce lot. Les angles, les commandes et les effets logiques ont été contrôlés. Le confort souris et manette, la lisibilité dans une rue encombrée et le rendu des collisions restent à noter en image.
+- **Contrôle suivant.** Rejouer banque → boulevard → virage → extraction avec une traction, une propulsion et une intégrale. Vérifier la synchro au contact, le cas d’un porteur de sac déconnecté pendant une arrestation, les soldes de deux profils jusqu’au bilan et une manche complète à 15 joueurs. Aucun test de charge Internet ni hébergement permanent.
+
+Extrait du journal local `Saved/ControleVille/testsRoute11.log`. Les mesures initiales sont dans `testsRoute1.log`, la reproduction du plantage dans `testsRoute8.log`. Le contrôle du renouvellement de la connexion dans `HotPoint.TR1.Partie.Reseau` s’active avec `'-MULTIHOME=127.0.0.1'` et `-HotPointTestRetourLocal` sur l’éditeur.
+
+```text
+T02c 20 m en marche : 6.233 s
+T02c 20 m en course : 3.067 s
+T02c saut : 90.0 cm (attendu 90.0 d'après 420 cm/s)
+Reconnexion locale et compteurs synchronisés en 0.61 s, écart horloge 0.050 s
+**** TEST COMPLETE. EXIT CODE: 0 ****
+```
+
 ## 1 · À faire en premier
 
 | Ordre | Travail concret | Preuve à garder avant de passer à la suite |
 |---|---|---|
-| P0.1 · Partie locale | Partir du titre avec deux profils d’essai, un voleur et un policier déjà débloqué. Reprendre le parcours du lanceur dans Ville-Neuve. Faire le braquage décrit ci-dessous puis une manche de 30 minutes sans saut d’horloge. | Vidéo des deux vues, heure et cause de chaque blocage, gains avant et après. Arriver au bilan, revenir dans la partie suivante, pouvoir de nouveau agir. |
+| P0.1 · Partie locale | Partir du titre avec deux profils d’essai, un voleur et un policier déjà débloqué. Reprendre le parcours du lanceur dans Ville-Neuve. Faire le braquage décrit ci-dessous puis une manche de 59 minutes sans saut d’horloge. | Vidéo des deux vues, heure et cause de chaque blocage, gains avant et après. Arriver au bilan, revenir dans la partie suivante, pouvoir de nouveau agir. |
 | P0.2 · Serveur | Refaire les points sensibles sur serveur dédié local. Tester la déconnexion du porteur, la perte du policier pendant l’arrestation et le retour d’un joueur après le bilan. Rejouer avec 100 ms aller-retour et 1 % de pertes. | Une seule attribution du sac, des dégâts et des gains. Même état des vitres, alarmes, menottes, cellules, sorties et résultats sur le serveur et les clients. Aucune perte de profil. |
 | P0.3 · Poursuite | Refaire exactement le même trajet banque → boulevard → virage serré → point de sortie, à 30, 60 et 144 images/s. Vérifier la vitesse à pied, la montée et la descente du véhicule, le turbo et la reprise d’adhérence. | Captures et mesures comparables. La voiture répond de façon prévisible au freinage, le joueur reprend le contrôle après le dérapage. Les essais automatiques reflètent la conduite retenue. |
 | P0.4 · Version Windows | Version autonome construite et démarrée localement. Les deux tables de gestes et les quatorze séquences figurent au manifeste. Comparer les gestes, le son et les impacts à distance. | Même version sur deux PC du réseau local. Héberger, rejoindre, jouer, quitter, revenir et relancer sans outil développeur. Conserver la version et les journaux. |
-| P0.5 · Charge | Monter par paliers de 2, 4 puis 8 places. Distinguer les vrais clients des places occupées par l’IA. Tester banque sous alarme, foule, trafic et pluie, puis extraction simultanée. | Compter les déconnexions, mesurer le serveur et les temps d’image des clients, en particulier le 1 % le plus lent. Vérifier l’objectif de 60 images/s sur la machine de référence et expliquer les arrêts au-delà de 100 ms. |
+| P0.5 · Charge | Monter par paliers de 2, 4, 8 puis 15 places. Distinguer les vrais clients des places occupées par l’IA. Tester banque sous alarme, foule, trafic et pluie, puis extraction simultanée. | Compter les déconnexions, mesurer le serveur et les temps d’image des clients, en particulier le 1 % le plus lent. Vérifier l’objectif de 60 images/s sur la machine de référence et expliquer les arrêts au-delà de 100 ms. |
 
 **Règle d’arrêt proposée** — dès qu’une action bloque la partie, que le serveur contredit le joueur ou qu’un gain est dupliqué, garder le journal et l’état initial, corriger la cause et rejouer le même cas. Le premier parcours contrôlé est consigné dans PC30. Reporter la location d’un serveur et les comparaisons AMD/NVIDIA comme demandé.
 
