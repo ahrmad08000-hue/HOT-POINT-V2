@@ -1,0 +1,25 @@
+{
+  "BAT_1026": {
+    "famille": "MARCHE", "x_m": -183.80, "y_m": 71.50, "etat": "Testé",
+    "collisions": "Porches franchis, autres accès à vérifier", "tests": "Entrée et sortie filmées, 2 lampes relevées, photos Bas et Épique",
+    "perimetre": "DA4, éclairage des deux étals de primeurs",
+    "source": "Tools/ville_neuve/blender/da4.py + Source/HotPoint/VilleNeuve/HotPointFournil.cpp",
+    "asset_verifie": "/Game/VilleNeuve/Maillages/SM_VN_DA4_Porches",
+    "modele": "Existant DA4", "matieres": "Existantes", "lumiere": "Deux lampes locales ajustées",
+    "captures": "DA12/avant et final, *_82_marche_dedans et *_96_halles_marche_pignon",
+    "defauts": "Fruits anguleux, réévaluer les reflets et la pluie sous la nef",
+    "suite": "Vérifier le trajet continu du carrefour au véhicule et les feux en poursuite"
+  },
+  "BAT_2041": {
+    "famille": "MODERNE", "x_m": -161.46, "y_m": 9.73, "etat": "Testé",
+    "collisions": "Trajets libres, murs et comptoir bloquants, seuil franchi aux 4 niveaux", "tests": "DA7, contrôle éditeur, film DA12_film, photos Bas et Épique",
+    "lieu": "HALLES_B042", "perimetre": "Fournil uniquement, hors étages",
+    "source": "Tools/ville_neuve/fournil.py + Source/HotPoint/VilleNeuve/HotPointFournil.cpp",
+    "asset_verifie": "/Game/VilleNeuve/Maillages/SM_VN_Fournil_Blocs + /Game/VilleNeuve/Objets/Fournil",
+    "modele": "Réemploi des pièces DA5 et du kit de façades", "matieres": "Chêne DA5 et finitions d'origine",
+    "lumiere": "Vitrine gauche et pan coupé pilotés par HP_Nuit",
+    "captures": "DA12/avant et final, *_service, *_salle et *_rue_10m",
+    "defauts": "Répétition des cagettes, fond de salle, contraste latéral et perspective vers le marché",
+    "suite": "Revoir les étals et comparer à A avec le créateur. Pas de généralisation avant 16/20"
+  }
+}

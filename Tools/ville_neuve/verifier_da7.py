@@ -11,8 +11,8 @@ import json
 BASE = Path(__file__).resolve().parents[2] / "Saved/Claude/DA7"
 
 
-def controle(lot):
-    dossier = BASE / lot
+def controle(lot, base=BASE, serie="DA7"):
+    dossier = base / lot
     trajet = json.loads((dossier / "parcours.json").read_text())
     journal = (dossier / "visite.log").read_text(encoding="utf-8", errors="replace")
     assert 'DA7 Budget vidéo dépassé' not in journal, "Dépassement du budget vidéo dans " + lot
@@ -53,7 +53,7 @@ def controle(lot):
         assert '187 poses, 17 séries sans collision' in journal
         for code in ('12','14','11','17'):
             assert re.search(fr'DA7 aperçu local essai_q3_{code} \S+ SKM_Civil_{code} ',journal), code
-    debuts = list(re.finditer(r"DA7 (\w+) camera=.*?x: (.*?), y: (.*?), z: (.*?)}.*?pitch: (.*?), yaw: (.*?), roll: .*?fov=(\S+)", journal))
+    debuts = list(re.finditer(re.escape(serie) + r" (\w+) camera=.*?x: (.*?), y: (.*?), z: (.*?)}.*?pitch: (.*?), yaw: (.*?), roll: .*?fov=(\S+)", journal))
     assert len(trajet) == len(debuts), (lot, len(debuts), len(trajet))
     rapport = {}
     for i, (nom, x, y, z, tangage, lacet, _) in enumerate(trajet):
@@ -73,7 +73,7 @@ def controle(lot):
                             'r.Lumen.DiffuseIndirect.Allow':int(niveau>=1),'r.Lumen.Reflections.Allow':int(niveau>=2),
                             'r.Shadow.Virtual.Enable':0,'r.Lumen.TraceMeshSDFs':0,'r.AntiAliasingMethod':4}.items():
             assert float(valeurs[cle]) == valeur, (nom, cle, valeurs[cle], valeur)
-        if q or lot == 'etalon':
+        if q or lot == 'etalon' or serie == 'DA12':
             assert float(valeurs['r.ScreenPercentage']) == 100
             assert float(valeurs['sg.TextureQuality']) == niveau
             assert float(valeurs['sg.ShadowQuality']) == niveau

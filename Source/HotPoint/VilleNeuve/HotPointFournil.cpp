@@ -253,6 +253,47 @@ namespace HotPointFournil
 			++Nombre;
 		}
 
+		// Mur de droite de fournil_blocs.py, de la crédence aux équerres à 216 cm.
+		void Rayons()
+		{
+			const FFacade Mur(DansSalle(-470, 195), DansSalle(-440.18, 420), 1);
+			for (double Z : {139., 185.})
+			{
+				Moulure(Mur.Point(1, -16, Z-4), Mur.Point(Mur.Largeur-1, -16, Z-4), 32, 8);
+			}
+			for (int32 I = 0; I < 5; ++I)
+			{
+				constexpr double Longueurs[] = {27, 24, 28, 25, 27};
+				constexpr double Angles[] = {11, -7, -15, 3, 10};
+				Objet(Mur, TEXT("Batard"), 23 + I*32, -16, 139,
+					FVector(Longueurs[I], 14, 10 + I%3), Angles[I], 0, true);
+			}
+			for (int32 I = 0; I < 4; ++I)
+			{
+				Objet(Mur, I%2 ? TEXT("Confiture") : TEXT("Miel"), 171 + I*14, -16, 139,
+					FVector(11, 11, I%2 ? 15 : 17), 0, 0, true);
+				const double Diametre = 20 + (I*3)%5;
+				Objet(Mur, TEXT("Miche"), 116 + I*30, -16, 185,
+					FVector(Diametre, Diametre, Diametre*.67), I*37, 0, true);
+			}
+			for (int32 I = 0; I < 3; ++I)
+			{
+				Objet(Mur, I == 2 ? TEXT("Cafe") : TEXT("Farine"), 18 + I*23, -16, 185,
+					FVector(17, 15, 23 - I*2), I*9, 0, true);
+			}
+			Objet(Mur, TEXT("Plante"), 87, -16, 185, FVector(22, 21, 28), 0, 0, true);
+			// Tablette haute. Laisser de la place aux paniers à 344 et 450 cm.
+			const FFacade Tablette(DansSalle(-255, 210), DansSalle(-220, 460), 1);
+			constexpr double Centres[] = {290., 325., 362., 398., 431.5};
+			for (int32 I = 0; I < UE_ARRAY_COUNT(Centres); ++I)
+			{
+				Objet(Tablette, I%2 ? TEXT("PainChocolat") : TEXT("Croissant"),
+					(Centres[I] - 210) * Tablette.Largeur / 250, 7, 128.5, FVector(10, 9, 6), I%2 ? 6 : -6, 0, true);
+			}
+			Moulure(DansSalle(-242.76, 254.17, 124), DansSalle(-214.18, 458.32, 124), 3, 4);
+			Moulure(DansSalle(-162.78, 572.54, 124), DansSalle(-133.53, 637.54, 124), 3, 4);
+		}
+
 		void Salle()
 		{
 			// Le plafond à caissons et les meubles sont dans les maillages DA5 ; ici, les moulures fines en plus.
@@ -272,26 +313,26 @@ namespace HotPointFournil
 			}
 		}
 
-		// Un seul faisceau sur les lettres du pan coupé. Le ciel commande son fondu au crépuscule.
-		void EclairerEnseigne(const FFacade& Pan)
+		// Le ciel commande le fondu au crépuscule. La vitrine éclaire le second gradin depuis le store.
+		void Eclairer(const FVector& Position, const FVector& Direction, bool bVitrine)
 		{
 			auto* Source = NewObject<USpotLightComponent>(&Support);
 			Source->SetupAttachment(Support.GetRootComponent());
 			Source->SetMobility(EComponentMobility::Movable);
 			// Le haut du faisceau doit finir au balcon, le bas touche le nez des étals.
-			Source->SetRelativeLocation(Pan.Point(Pan.Largeur, 390, 255));
-			Source->SetRelativeRotation((-Pan.Rue * 341 - FVector(0, 0, 58)).Rotation());
+			Source->SetRelativeLocation(Position);
+			Source->SetRelativeRotation(Direction.Rotation());
 			Source->ComponentTags.Add(TEXT("HP_Nuit"));
 			Source->SetCastShadows(false);
 			Source->SetIntensityUnits(ELightUnits::Candelas);
-			Source->SetIntensity(32.f);
+			Source->SetIntensity(bVitrine ? 16.f : 24.f);
 			Source->SetLightColor(FLinearColor(1.f, .73f, .43f));
-			Source->SetInnerConeAngle(44.f);
-			Source->SetOuterConeAngle(50.f);
-			Source->SetAttenuationRadius(560.f);
-			Source->SetSourceRadius(16.f);
+			Source->SetInnerConeAngle(bVitrine ? 28.f : 44.f);
+			Source->SetOuterConeAngle(bVitrine ? 42.f : 50.f);
+			Source->SetAttenuationRadius(bVitrine ? 340.f : 560.f);
+			Source->SetSourceRadius(bVitrine ? 24.f : 16.f);
 			Source->SetVolumetricScatteringIntensity(0.f);
-			Source->MaxDrawDistance = 4800.f;
+			Source->MaxDrawDistance = bVitrine ? 3500.f : 4800.f;
 			Source->MaxDistanceFadeRange = 1800.f;
 			Source->RegisterComponent();
 		}
@@ -309,7 +350,11 @@ namespace HotPointFournil
 			{
 				Moulure(Monde(X - 29, -109) - FVector(0, 0, 7), Monde(X + 29, -109) - FVector(0, 0, 7), 36, 14);
 			}
-			if (!FParse::Param(FCommandLine::Get(), TEXT("SansAmbianceFournil"))) EclairerEnseigne(Angle);
+			if (!FParse::Param(FCommandLine::Get(), TEXT("SansAmbianceFournil")))
+			{
+				Eclairer(Angle.Point(Angle.Largeur, 390, 255), -Angle.Rue * 341 - FVector(0, 0, 58), false);
+				Eclairer(Rue.Point(Rue.Largeur * 4.5, 94, 268), -Rue.Rue * 127 - FVector(0, 0, 162), true);
+			}
 			Etages(Rue, 5, 0);
 			Etages(Angle, 2, 1);
 			Etages(Marche, 4, 2);
@@ -326,6 +371,8 @@ namespace HotPointFournil
 			Poser(Angle, TEXT("Feuilles_Mortes"), 436, 127, -1.1, FVector(.66, .53, .86), EFinition::Kit, 5);
 			Poser(Marche, TEXT("Feuilles_Mortes"), 660, 45, -1.0, FVector(.78, .69, .85), EFinition::Kit, -2);
 			Poser(Marche, TEXT("Feuilles_Mortes"), 950, 52, -1.1, FVector(.52, .48, .82), EFinition::Kit, 8);
+			// Après la façade, afin de conserver les tirages de ses rideaux.
+			if (!FParse::Param(FCommandLine::Get(), TEXT("SansSalleFournil"))) Rayons();
 		}
 	};
 
@@ -411,11 +458,21 @@ namespace HotPointFournil
 			{DansSalle(-290, 330, 290), 18, 22},
 			{DansSalle(-250, 630, 290), 18, 22}
 		};
-		int32 Lampes = 0;
+		int32 Lampes = 0, Primeurs = 0;
 		for (TActorIterator<ALight> It(&World); It; ++It)
 		{
 			auto* L = Cast<UPointLightComponent>(It->GetLightComponent());
 			if (!L || L->Mobility != EComponentMobility::Movable) continue;
+			// DA4, lampes Primeurs de part et d'autre de la nef. Conserver les porches.
+			const FVector Position = L->GetComponentLocation();
+			if (FMath::IsNearlyEqual(L->AttenuationRadius, 540.f, 1.f)
+				&& (Position.Equals(FVector(-17933.51, 4852.99, 340), 2.)
+					|| Position.Equals(FVector(-18826.49, 9447.01, 340), 2.)))
+			{
+				L->SetIntensity(8.f);
+				++Primeurs;
+				continue;
+			}
 			for (const auto& R : Reglages)
 			{
 				if (!L->GetComponentLocation().Equals(R.Position, 2.)) continue;
@@ -429,6 +486,7 @@ namespace HotPointFournil
 			}
 		}
 		UE_LOG(LogHotPoint, Display, TEXT("Fournil DA7 : %d lampes ajustées"), Lampes);
+		UE_LOG(LogHotPoint, Display, TEXT("Halles DA12 : %d lampes de primeurs ajustées"), Primeurs);
 	}
 }
 
@@ -493,10 +551,13 @@ bool FHotPointDA7Fournil::RunTest(const FString& Parameters)
 		TInlineComponentArray<UTextRenderComponent*> Textes(Site);
 		TestEqual(TEXT("Enseignes des trois faces"), Textes.Num(), 3);
 		TInlineComponentArray<USpotLightComponent*> Accents(Site);
-		if (TestEqual(TEXT("Un seul projecteur pour la façade"), Accents.Num(), 1))
+		TestEqual(TEXT("Enseigne et vitrine"), Accents.Num(), 2);
+		for (const auto* Accent : Accents)
 		{
-			TestTrue(TEXT("Piloté par le ciel, sans ombre"), Accents[0]->ComponentHasTag(TEXT("HP_Nuit")) && !Accents[0]->CastShadows);
+			TestTrue(TEXT("Piloté par le ciel, sans ombre"), Accent->ComponentHasTag(TEXT("HP_Nuit")) && !Accent->CastShadows);
+			TestTrue(TEXT("Portée locale"), Accent->AttenuationRadius <= 560.f && Accent->MaxDrawDistance <= 4800.f);
 		}
+		int32 Produits = 0;
 		for (const auto& Paire : Atelier.Series)
 		{
 			const auto* C = Paire.Value;
@@ -505,6 +566,15 @@ bool FHotPointDA7Fournil::RunTest(const FString& Parameters)
 			{
 				FTransform T;
 				if (!TestTrue(TEXT("Pose valide"), C->GetInstanceTransform(I, T) && T.IsValid())) { break; }
+				if (C->GetStaticMesh()->GetName().StartsWith(TEXT("SM_F_")))
+				{
+					const FBox Volume = C->GetStaticMesh()->GetBoundingBox().TransformBy(T);
+					const double Bas = Volume.Min.Z - 14.;
+					TestTrue(TEXT("Objet sur le marbre ou une tablette"),
+						FMath::IsNearlyEqual(Bas, 128.5, .1) || FMath::IsNearlyEqual(Bas, 139., .1)
+						|| FMath::IsNearlyEqual(Bas, 185., .1));
+					++Produits;
+				}
 				// À hauteur de joueur, les deux étals, pots et chevalet doivent rester
 				// à plus d'un mètre de l'axe des trois accès et du passage.
 				if (!Paire.Key.StartsWith(TEXT("Table_")) && !Paire.Key.StartsWith(TEXT("Ardoise_"))
@@ -517,6 +587,7 @@ bool FHotPointDA7Fournil::RunTest(const FString& Parameters)
 				}
 			}
 		}
+		TestEqual(TEXT("Garniture en hauteur et sur le comptoir"), Produits, 22);
 	}
 	Essai->DestroyWorld(false);
 	return true;

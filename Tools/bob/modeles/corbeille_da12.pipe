@@ -1,0 +1,16 @@
+# Mobilier urbain, v2. Essai derive de essai_corbeille.pipe.
+# Metres. Rayon 0.21..0.30, haut 0.7..1.0, lames 18..26.
+rayon = 0.24
+haut = 0.82
+nombre = 24
+graine = 42
+bord = 0.003
+teinte = "#356156" if rand(1,seed=graine)<0.5 else "#4B5D60"
+socle = cyl(rayon+0.03,0.05,z0=0,segs=20) | bevel(top_rim,0.006,segs=1) | unwrap() | mat("steel",color="#303337",roughness=0.56)
+cuve = pipe(rayon-0.026,rayon-0.034,haut-0.09,z0=0.05,segs=20) | unwrap() | mat("steel",color="#292C30",roughness=0.68)
+def latte(z,h) = box(0.012,0.043,h,z0=z,at=(rayon+0.012,0,0)) | radial(nombre)
+lattes = join([latte(0.05,haut-0.28),latte(haut-0.16,0.12)]) | unwrap() | mat("paint",color=teinte,roughness=0.53)
+bague = pipe(rayon+0.021,rayon-0.026,0.07,z0=haut-0.23,segs=20) | unwrap() | mat("brass",color="#B79365",roughness=0.48)
+levre = pipe(rayon+0.022,rayon-0.034,0.04,z0=haut-0.04,segs=20) | bevel(rim,bord*2,segs=1) | unwrap() | mat("steel",color="#35393D",roughness=0.41)
+group("DA12_corbeille",["socle","cuve","lattes","bague","levre"],pivot=(0,0,0))
+camera((1.35,-1.65,1.35), (0,0,haut/2), fov=33)
