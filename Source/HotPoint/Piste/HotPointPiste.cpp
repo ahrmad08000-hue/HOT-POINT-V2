@@ -300,7 +300,13 @@ void UHotPointPiste::Initialize(FSubsystemCollectionBase& Collection)
 			const int32 I = Suivis.IndexOfByPredicate([J](const FSuivi& S) { return S.Voleur.Get() == J; });
 			if (I != INDEX_NONE)
 			{
-				SuivisAbsents.Add(A.Identite, Suivis[I]);
+				// Le serveur garde les deux versions de la piste, sans retenir
+				// de pointeur vers l'état joueur détruit lors de la déconnexion.
+				FSuivi& Reserve = SuivisAbsents.Add(A.Identite, Suivis[I]);
+				Reserve.Voleur.Reset();
+				Reserve.Police.Suspect = nullptr;
+				Reserve.VuParLui.Suspect = nullptr;
+				Reserve.VuParPolicierDepuis.Reset();
 				Suivis.RemoveAt(I);
 			}
 			EnAttente.RemoveAll([J](const FAttente& X) { return X.S.Suspect == J; });
@@ -317,6 +323,8 @@ void UHotPointPiste::Initialize(FSubsystemCollectionBase& Collection)
 			if (SuivisAbsents.RemoveAndCopyValue(A.Identite, S))
 			{
 				S.Voleur = J;
+				if (S.bPolice) { S.Police.Suspect = J; }
+				if (S.bVuParLui) { S.VuParLui.Suspect = J; }
 				Suivis.Add(S);
 				Publier();
 			}

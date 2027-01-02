@@ -254,6 +254,30 @@ bool FHotPointT02tPredictionTest::RunTest(const FString& Parameters)
 	P.AjouterEntree(130, B);
 	TestTrue(TEXT("même pas : la plus récente remplace"), P.EntreePourPas(130, Sortie) && Sortie == B);
 
+	// Envoi répété tant que la touche est maintenue, puis coupure, changement
+	// d'horloge et remplacement du conducteur. Aucun gaz hérité du siège précédent.
+	FHotPointPredictionVoiture Flux;
+	A.bNitro = true;
+	Flux.Recevoir(A, 100);
+	Flux.LireCommandes(100, .01f, Sortie);
+	Flux.Recevoir(A, 100);
+	Flux.LireCommandes(125, .42f, Sortie);
+	TestTrue(TEXT("brève perte, accélération maintenue"), Sortie == A);
+	Flux.LireCommandes(131, .1f, Sortie);
+	TestTrue(TEXT("coupure prolongée, plus de turbo ni de gaz"), Sortie == FHotPointEntreesVoiture());
+	Flux.Recevoir(A, 100);
+	Flux.LireCommandes(132, .01f, Sortie);
+	TestTrue(TEXT("reprise sur confirmation de pédale maintenue"), Sortie == A);
+	Flux.Recevoir(C);
+	Flux.LireCommandes(133, .01f, Sortie);
+	TestTrue(TEXT("sans horloge, le frein remplace les anciennes touches datées"), Sortie == C);
+	Flux.Reinitialiser();
+	Flux.Recevoir(B, 150);
+	Flux.LireCommandes(149, .01f, Sortie);
+	TestTrue(TEXT("conducteur suivant, commandes neutres avant le premier pas"), Sortie == FHotPointEntreesVoiture());
+	Flux.LireCommandes(150, .01f, Sortie);
+	TestTrue(TEXT("la nouvelle direction arrive au bon pas"), Sortie == B);
+
 	// ---- le recalage ----
 	FHotPointPredictionVoiture R;
 	for (int32 Pas = 0; Pas < 10; ++Pas)

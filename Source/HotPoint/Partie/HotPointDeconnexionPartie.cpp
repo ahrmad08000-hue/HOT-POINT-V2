@@ -6,6 +6,7 @@
 #include "Partie/HotPointPartie.h"
 #include "Partie/HotPointPartieDonnees.h"
 #include "Partie/HotPointViesPartie.h"
+#include "Partie/HotPointPresencePartie.h"
 
 UHotPointDeconnexionPartie* UHotPointDeconnexionPartie::Get(const UObject* Contexte)
 {
@@ -100,6 +101,10 @@ bool UHotPointDeconnexionPartie::ServeurGarderPlace(APlayerState* Joueur, EHotPo
 		}
 	}
 	if (const AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(Joueur)) { A.Service = E->GetService(); }
+	if (const auto* Presence = UHotPointPresencePartie::Get(this))
+	{
+		A.TempsEnVilleS = Presence->TempsEnVilleS(Joueur);
+	}
 	Absents.Add(A);
 	UE_LOG(LogHotPoint, Display, TEXT("Déconnexion : %s absent, place gardée %.0f s"), *A.Nom, HotPointPartieDonnees::Reglage(TEXT("reconnexion_s"), 120.f));
 	OnAbsent.Broadcast(Joueur, A);
@@ -128,7 +133,12 @@ void UHotPointDeconnexionPartie::ServeurConfirmerRetour(APlayerState* Joueur)
 	const FHotPointAbsence A = Absents[I];
 	Absents.RemoveAt(I);
 	UE_LOG(LogHotPoint, Display, TEXT("Déconnexion : %s revient après %.0f s"), *A.Nom, UHotPointPartie::Get(this) ? UHotPointPartie::Get(this)->GetHeurePartieS() - A.DepuisS : 0.f);
-	if (AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(Joueur)) { E->ServeurRestaurerService(A.Service); }
+	if (AHotPointEtatJoueur* E = Cast<AHotPointEtatJoueur>(Joueur))
+	{
+		// Les autres services doivent déjà voir le bon camp lors de OnRevenu.
+		E->ServeurDefinirEquipe(A.Camp);
+		E->ServeurRestaurerService(A.Service);
+	}
 	OnRevenu.Broadcast(Joueur, A);
 }
 
@@ -185,6 +195,7 @@ void UHotPointDeconnexionPartie::SurAvance(float Avant, float Apres)
 	}
 	const float SurPlace = HotPointPartieDonnees::Reglage(TEXT("deconnexion_sur_place_s"), 30.f);
 	const float Garde = HotPointPartieDonnees::Reglage(TEXT("reconnexion_s"), 120.f);
+	TArray<FHotPointAbsence> Disparus;
 	TArray<FString> Finies;
 	for (FHotPointAbsence& A : Absents)
 	{
@@ -192,12 +203,18 @@ void UHotPointDeconnexionPartie::SurAvance(float Avant, float Apres)
 		{
 			A.bDisparu = true;
 			UE_LOG(LogHotPoint, Display, TEXT("Déconnexion : le personnage de %s disparaît"), *A.Nom);
-			OnDisparu.Broadcast(A);
+			Disparus.Add(A);
 		}
 		if (Apres + KINDA_SMALL_NUMBER >= A.DepuisS + Garde)
 		{
 			Finies.Add(A.Identite);
 		}
+	}
+	// Un rappel peut retirer une place ou ajouter une absence. Ne pas diffuser
+	// directement depuis le tableau en cours de parcours.
+	for (const FHotPointAbsence& A : Disparus)
+	{
+		OnDisparu.Broadcast(A);
 	}
 	for (const FString& Id : Finies)
 	{

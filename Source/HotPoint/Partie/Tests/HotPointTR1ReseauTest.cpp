@@ -15,6 +15,8 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "EngineUtils.h"
+#include "Engine/NetDriver.h"
+#include "IPAddress.h"
 #include "FileHelpers.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/WorldSettings.h"
@@ -29,6 +31,7 @@
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Partie/HotPointCompteurPartie.h"
+#include "Partie/HotPointDeconnexionPartie.h"
 #include "Partie/HotPointReapparitionPartie.h"
 #include "Piste/HotPointPiste.h"
 #include "Pieges/HotPointPiege.h"
@@ -75,6 +78,7 @@ namespace HotPointTR1Reseau
 		TWeakObjectPtr<APlayerState> EtatVoleurServeur;
 		TWeakObjectPtr<APlayerState> EtatPoliceServeur;
 		double Depuis = 0.0;
+		FString IdentiteRetour;
 
 		UHotPointPartie* PS() const { return UHotPointPartie::Get(Serveur.Get()); }
 		UHotPointPartie* PV() const { return UHotPointPartie::Get(ClientVoleur.Get()); }
@@ -238,6 +242,7 @@ namespace HotPointTR1Reseau
 			const float HS = E.PS()->GetHeurePartieS();
 			const float HV = E.PV()->GetHeurePartieS();
 			const float HP = E.PP()->GetHeurePartieS();
+			E.Test->AddInfo(FString::Printf(TEXT("Décalage horloge : voleur %.3f s, police %.3f s"), FMath::Abs(HV - HS), FMath::Abs(HP - HS)));
 			E.Test->TestTrue(FString::Printf(TEXT("chrono du voleur à %.3f s du serveur (≤ %.1f)"), FMath::Abs(HV - HS), Ecart), FMath::Abs(HV - HS) <= Ecart);
 			E.Test->TestTrue(FString::Printf(TEXT("chrono du policier à %.3f s du serveur (≤ %.1f)"), FMath::Abs(HP - HS), Ecart), FMath::Abs(HP - HS) <= Ecart);
 			E.Test->TestEqual(TEXT("voleur : SWAT reçu une fois"), FEssai::Recues(E.PV(), TEXT("SWAT")), 1);
@@ -308,13 +313,13 @@ namespace HotPointTR1Reseau
 			}
 			E.Test->TestEqual(TEXT("voleur : en attente de réapparition"), CV->GetEtatVie(), EHotPointEtatVie::AttenteRetour);
 			E.Test->TestEqual(TEXT("voleur : liste de son camp = lui seul"), CV->GetEquipe().Num(), 1);
-			E.Test->TestEqual(TEXT("policier : 2 vies (GD §9 bis)"), (int32)CP->GetVies(), 2);
+			E.Test->TestEqual(TEXT("policier : une vie renouvelable"), (int32)CP->GetVies(), 1);
 			E.Test->TestEqual(TEXT("policier : liste de son camp = lui seul"), CP->GetEquipe().Num(), 1);
 			// le compteur des camps, envoyé à tous : 1 voleur en jeu (en attente de réapparition), 1 joueur debout, sans patrouille
 			const FHotPointCompteurCamps KV = E.PV()->GetCompteur();
 			const FHotPointCompteurCamps KP = E.PP()->GetCompteur();
 			E.Test->TestTrue(FString::Printf(TEXT("voleur : compteur Voleurs %d/%d · Police %d/%d"), KV.VoleursEnJeu, KV.VoleursPlaces, KV.PoliceDebout, KV.PolicePlaces),
-				KV.VoleursEnJeu == 1 && KV.VoleursPlaces == 4 && KV.PoliceDebout == 1 && KV.PolicePlaces == 4);
+				KV.VoleursEnJeu == 1 && KV.VoleursPlaces == 10 && KV.PoliceDebout == 1 && KV.PolicePlaces == 5);
 			E.Test->TestTrue(TEXT("policier : même compteur"), KP == KV);
 			return true;
 		}, 10.0 });
@@ -543,6 +548,76 @@ namespace HotPointTR1Reseau
 			E.Test->TestTrue(TEXT("même état chez les deux"), PV->GetEtat() == PP->GetEtat());
 			return true;
 		}, 10.0 });
+		// Séparer la perte du canal de partie de celle du transport : les deux
+		// clients restent observables pendant le départ puis la réinscription.
+		R.Add({ TEXT("canal de partie perdu, réservation et compteur distant"), [](FEssai& E)
+		{
+			E.PS()->ServeurDepart(Cast<APlayerController>(E.EtatVoleurServeur->GetOwner()));
+		}, [](FEssai& E)
+		{
+			return E.PV()->GetCanal(nullptr) == nullptr && E.PP()->GetCompteur().VoleursEnJeu == 0 &&
+				UHotPointDeconnexionPartie::Get(E.Serveur.Get())->NbAbsents(EHotPointEquipe::Bandit) == 1;
+		}, 10.0 });
+		R.Add({ TEXT("canal recréé, vies et compteurs resynchronisés"), [](FEssai& E)
+		{
+			E.PS()->ServeurInscrire(Cast<APlayerController>(E.EtatVoleurServeur->GetOwner()));
+		}, [](FEssai& E)
+		{
+			const auto* Canal = E.PV()->GetCanal(nullptr);
+			if (!Canal || Canal->GetVies() != 3 || E.PP()->GetCompteur().VoleursEnJeu != 1 ||
+				!(E.PV()->GetCompteur() == E.PP()->GetCompteur())) { return false; }
+			E.Test->TestEqual(TEXT("aucune place en double"), UHotPointDeconnexionPartie::Get(E.Serveur.Get())->NbAbsents(EHotPointEquipe::Bandit), 0);
+			E.Test->TestEqual(TEXT("retour dans le camp initial"), E.PS()->GetCamp(E.EtatVoleurServeur.Get()), EHotPointEquipe::Bandit);
+			return true;
+		}, 10.0 });
+		// Le voyage absolu renouvelle aussi le transport, le contrôleur et le monde client.
+		// Sur demande, uniquement vers le port de ce serveur PIE sur la boucle locale.
+		if (FParse::Param(FCommandLine::Get(), TEXT("HotPointTestRetourLocal")))
+		{
+			R.Add({ TEXT("nouvelle connexion locale du voleur"), [](FEssai& E)
+			{
+				auto* Pilote = E.Serveur->GetNetDriver();
+				const auto Adresse = Pilote ? Pilote->GetLocalAddr() : nullptr;
+				if (!E.Test->TestTrue(TEXT("serveur PIE local uniquement"), Adresse.IsValid() &&
+					Adresse->ToString(false) == TEXT("127.0.0.1") && Adresse->GetPort() > 0)) { return; }
+				E.IdentiteRetour = UHotPointDeconnexionPartie::Identite(E.EtatVoleurServeur.Get());
+				const FString URL = FString::Printf(TEXT("127.0.0.1:%d?PktLagMin=50?PktLagMax=50?PktLoss=1?PktIncomingLagMin=50?PktIncomingLagMax=50?PktIncomingLoss=1"), Adresse->GetPort());
+				E.ClientVoleur->GetFirstPlayerController()->ClientTravel(URL, TRAVEL_Absolute);
+			}, [](FEssai& E)
+			{
+				if (E.IdentiteRetour.IsEmpty()) { return true; }
+				APlayerState* Retour = nullptr;
+				for (APlayerState* J : E.PS()->GetJoueurs())
+				{
+					if (J != E.EtatVoleurServeur.Get() && UHotPointDeconnexionPartie::Identite(J) == E.IdentiteRetour) { Retour = J; }
+				}
+				if (!Retour || !E.PP() || E.PS()->GetJoueurs().Num() != 2) { return false; }
+				for (const FWorldContext& C : GEngine->GetWorldContexts())
+				{
+					UWorld* Monde = C.World();
+					if (C.WorldType != EWorldType::PIE || !Monde || Monde == E.ClientPolice.Get() || Monde->GetNetMode() != NM_Client) { continue; }
+					auto* PC = Monde->GetFirstPlayerController();
+					const auto* P = UHotPointPartie::Get(Monde);
+					const auto* Canal = P ? P->GetCanal(nullptr) : nullptr;
+					if (!PC || !PC->PlayerState || PC->PlayerState->GetPlayerId() != Retour->GetPlayerId() ||
+						!Canal || Canal->GetVies() != 3 || P->GetCompteur().VoleursEnJeu != 1 ||
+						!(P->GetCompteur() == E.PP()->GetCompteur())) { continue; }
+					const auto* MesPoints = UHotPointPiste::Get(Monde)->GetPointsRecus();
+					const auto* PointsPolice = UHotPointPiste::Get(E.ClientPolice.Get())->GetPointsRecus();
+					if (!MesPoints || MesPoints->Num() != 1 || (*MesPoints)[0].Suspect != PC->PlayerState ||
+						!PointsPolice || PointsPolice->Num() != 1 || !(*PointsPolice)[0].Suspect ||
+						(*PointsPolice)[0].Suspect->GetPlayerId() != Retour->GetPlayerId()) { continue; }
+					E.Test->TestTrue(TEXT("le lieu précis reste réservé à la police après retour"), (*MesPoints)[0].Lieu.IsNone() && !(*PointsPolice)[0].Lieu.IsNone());
+					const float Ecart = FMath::Abs(P->GetHeurePartieS() - E.PS()->GetHeurePartieS());
+					if (Ecart > HotPointPartieDonnees::Reglage(TEXT("ecart_chrono_max_s"), .2f)) { continue; }
+					E.Test->TestEqual(TEXT("camp du voleur conservé sur la nouvelle connexion"), E.PS()->GetCamp(Retour), EHotPointEquipe::Bandit);
+					E.Test->TestEqual(TEXT("réservation consommée"), UHotPointDeconnexionPartie::Get(E.Serveur.Get())->NbAbsents(EHotPointEquipe::Bandit), 0);
+					E.Test->AddInfo(FString::Printf(TEXT("Reconnexion locale et compteurs synchronisés en %.2f s, écart horloge %.3f s"), E.Depuis, Ecart));
+					return true;
+				}
+				return false;
+			}, 25.0 });
+		}
 		return R;
 	}
 }

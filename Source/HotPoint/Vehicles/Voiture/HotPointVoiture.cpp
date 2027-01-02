@@ -1247,7 +1247,6 @@ void AHotPointVoiture::PossessedBy(AController* NouveauControleur)
 	// T02t : ses touches datées repartent de zéro
 	FScopeLock Verrou(&VerrouPas);
 	Prediction.Reinitialiser();
-	bEntreesDatees = false;
 }
 
 void AHotPointVoiture::UnPossessed()
@@ -1265,7 +1264,6 @@ void AHotPointVoiture::UnPossessed()
 	Prediction.Reinitialiser();
 	AccesGazTC4 = 1.f;
 	bCouperTC4 = true;
-	bEntreesDatees = false;
 }
 
 #if !UE_BUILD_SHIPPING
@@ -1420,7 +1418,9 @@ void AHotPointVoiture::ServeurEntrees_Implementation(FHotPointEntreesVoiture Nou
 	BornerEntrees(NouvellesEntrees);
 	if (GetController())
 	{
+		FScopeLock Verrou(&VerrouPas);
 		Entrees = NouvellesEntrees;
+		Prediction.Recevoir(NouvellesEntrees);
 	}
 }
 
@@ -1541,8 +1541,7 @@ void AHotPointVoiture::ServeurEntreesDatees_Implementation(FHotPointEntreesVoitu
 	// le fil du jeu lit Entrees (tableau de bord, télémétrie) : la dernière reçue ; le pas de la physique prend celle de son pas
 	Entrees = NouvellesEntrees;
 	FScopeLock Verrou(&VerrouPas);
-	Prediction.AjouterEntree(PasServeur, NouvellesEntrees);
-	bEntreesDatees = true;
+	Prediction.Recevoir(NouvellesEntrees, PasServeur);
 }
 
 void AHotPointVoiture::EntreeDescendre()
@@ -2189,10 +2188,9 @@ void AHotPointVoiture::SimulerPas(FBodyInstanceAsyncPhysicsTickHandle& Poignee, 
 		const int32 PasCourant = HotPointVoitureReseau::PasPhysique(GetWorld());
 		FScopeLock Verrou(&VerrouPas);
 		const bool bPredite = !bServeur && bPreditPas && PasCourant != INDEX_NONE;
-		if (bServeur && bEntreesDatees)
+		if (bServeur)
 		{
-			Prediction.EntreePourPas(PasCourant, EntreesPas);
-			TouchesPas = EntreesPas;
+			Prediction.LireCommandes(PasCourant, Dt, TouchesPas);
 		}
 		if (bPredite)
 		{

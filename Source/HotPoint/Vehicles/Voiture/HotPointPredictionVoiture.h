@@ -101,10 +101,18 @@ public:
 	/** Tout oublier (changement de conducteur, téléportation) */
 	void Reinitialiser();
 
+	/** Flux du conducteur distant. Un paquet répété confirme une touche maintenue,
+	 * même si le pas du changement n'a pas bougé. Sans confirmation, relâcher les commandes. */
+	void Recevoir(const FHotPointEntreesVoiture& Entree, int32 Pas = INDEX_NONE);
+	void LireCommandes(int32 Pas, float Dt, FHotPointEntreesVoiture& Sortie);
+
 	int32 NombreEntrees() const { return Entrees.Num(); }
 	int32 NombreEtats() const { return Historique.Num(); }
 
 private:
+	bool bDistant = false;
+	float SilenceS = 0.f;
+	FHotPointEntreesVoiture Commande;
 	/** Triées par pas croissant */
 	TArray<TPair<int32, FHotPointEntreesVoiture>> Entrees;
 	/** Triés par pas croissant */

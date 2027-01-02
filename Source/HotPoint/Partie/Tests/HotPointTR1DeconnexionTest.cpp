@@ -248,8 +248,45 @@ bool FHotPointTR1DeconnexionFinTot::RunTest(const FString&)
 	Deconnecter(W, Seul);
 	W.Passer(100.f);
 	TestTrue(TEXT("le dernier voleur absent garde sa place : la partie ne finit pas plus tôt"), P->EstJouee());
-	W.Passer(21.f + HotPointPartieDonnees::Reglage(TEXT("fin_tot_s"), 30.f) + 1.f);
-	TestFalse(TEXT("pas revenu à 120 s : fin plus tôt, la partie n'est plus jouée"), P->EstJouee());
+	W.Passer(21.f);
+	TestEqual(TEXT("à 121 s la place est rendue"), UHotPointDeconnexionPartie::Get(W.Monde)->NbAbsents(EHotPointEquipe::Bandit), 0);
+	P->ServeurAllerA(3539.f);
+	TestTrue(TEXT("la police reste en ville sans voleur jusqu'à 58:59"), P->EstJouee());
+	P->ServeurAllerA(3540.f);
+	TestEqual(TEXT("bilan à 59:00"), P->GetMoment(), EHotPointMomentPartie::Bilan);
+	return true;
+}
+
+IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(FHotPointTR1RetourVille, FHotPointTR1Test, "HotPoint.TR1.Deconnexion.Ville59", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FHotPointTR1RetourVille::RunTest(const FString&)
+{
+	HotPointPartieDonnees::Recharger();
+	HotPointTR1::FMonde W(TEXT("RetourVille"), 0);
+	auto* P = W.Partie();
+	auto* D = UHotPointDeconnexionPartie::Get(W.Monde);
+	auto* Pr = UHotPointPresencePartie::Get(W.Monde);
+	auto* V = UHotPointViesPartie::Get(W.Monde);
+	if (!TestTrue(TEXT("services"), P && D && Pr && V)) { return false; }
+	W.Joueur(EHotPointEquipe::Police, TEXT("Police"));
+	P->ServeurAllerA(2870.f);
+	auto* J = W.Joueur(EHotPointEquipe::Bandit, TEXT("Retour"));
+	P->ServeurAllerA(2939.f);
+	Deconnecter(W, J);
+	W.Passer(119.f);
+	TestFalse(TEXT("nouvelle arrivée fermée"), Pr->PeutArriver(EHotPointEquipe::Bandit));
+	J = Revenir(W, TEXT("Retour"));
+	TestEqual(TEXT("retour réservé après 49:00"), P->GetCamp(J), EHotPointEquipe::Bandit);
+	TestEqual(TEXT("une seule vie"), V->GetVies(J), 1);
+	TestEqual(TEXT("place utilisée une fois"), D->NbAbsents(EHotPointEquipe::Bandit), 0);
+	TestTrue(TEXT("119 s hors ligne exclues du butin"), FMath::IsNearlyEqual(Pr->TempsEnVilleS(J), 69.f, .1f));
+	W.Passer(10.f);
+	Deconnecter(W, J);
+	W.Passer(20.f);
+	J = Revenir(W, TEXT("Retour"));
+	TestTrue(TEXT("temps cumulé après deux coupures"), FMath::IsNearlyEqual(Pr->TempsEnVilleS(J), 79.f, .1f));
+	V->ServeurSignalerMort(J, EHotPointCauseVie::Agonie);
+	Deconnecter(W, J);
+	TestEqual(TEXT("mort définitive, aucune réservation"), D->NbAbsents(EHotPointEquipe::Bandit), 0);
 	return true;
 }
 

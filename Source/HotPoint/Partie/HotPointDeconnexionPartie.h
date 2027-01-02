@@ -34,6 +34,8 @@ struct FHotPointAbsence
 	EHotPointEquipe Camp = EHotPointEquipe::Aucune;
 	/** Heure de la partie à son départ [s] */
 	float DepuisS = 0.f;
+	/** Temps de présence acquis au départ, hors absences précédentes. */
+	float TempsEnVilleS = 0.f;
 	/** Ses 30 s sur place sont passées (corps disparu, sac tombé) */
 	bool bDisparu = false;
 	/** Policier : l'IA a pris sa place pendant l'absence (elle la lui rend s'il revient) */

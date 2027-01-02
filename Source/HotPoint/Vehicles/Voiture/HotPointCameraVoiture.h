@@ -1,13 +1,5 @@
-// La caméra de la voiture : la caméra notée 20/20 par le créateur (23/10), reprise telle quelle pour la base blanche (fiche T02z ;
-// GAME_DESIGN.md §6 : « on n'y touche pas »). Un modificateur de caméra posé par le contrôleur du joueur ; il ne fait rien tant que
-// le joueur n'est pas au volant d'une AHotPointVoiture.
-//
-// Ce qui a fait le 20/20, et rien d'autre : une seule place, 5,25 m derrière l'arrière de la voiture et 2,05 m au-dessus du sol
-// sous elle, regard 4° vers le bas ; cap = nez + 30 % de la trajectoire (dès 20 à 30 km/h, rien en marche arrière) + souris, avec
-// un retard de 0,12 s (0,3 s quand l'arrière glisse) ; souris libre tout autour et de haut en bas (FHotPointCameraLibre :
-// 1,52° par unité à la sensibilité par défaut, retour après 3,5 s même à l’arrêt) ; horizon toujours droit ; la caméra ne traverse pas les murs ; champ de
-// vision 72° à l'arrêt, 80° à 150 km/h, 86° au plus, lissé à 3 par seconde. Ces chiffres sont fixes (ce ne sont pas des réglages).
-// Réseau : rien, la caméra ne vit que sur l'écran du joueur qui conduit.
+// Vue de poursuite initiale, puis orbite libre en repère monde jusqu'au recentrage explicite.
+// Caméra locale au conducteur, indépendante du volant et de la réplication.
 
 #pragma once
 
@@ -54,6 +46,32 @@ namespace HotPointCameraVoitureCalcul
 	}
 }
 
+struct FHotPointOrbiteVoiture
+{
+	FHotPointCameraLibre Regard;
+	float Base = 0.f;
+	float ReculCm = 525.f;
+	float ReculViseCm = 525.f;
+	bool bLibre = false;
+
+	float Actualiser(float Dt, float CapSuivi, float X, float Y, float Zoom, bool bRecentrer, FHotPointReglagesCameraLibre R)
+	{
+		if (bRecentrer)
+		{
+			bLibre = false;
+			ReculViseCm = HotPointCameraVoitureCalcul::ReculArriereM * 100.f;
+			X = Y = Zoom = 0.f;
+		}
+		if (!bLibre) { Base = CapSuivi; }
+		if (X != 0.f || Y != 0.f) { bLibre = true; }
+		R.AttenteS = 0.f;
+		Regard.MettreAJour(Dt, X, Y, !bLibre, R);
+		ReculViseCm = FMath::Clamp(ReculViseCm - Zoom * 60.f, 180.f, 900.f);
+		ReculCm = FMath::Lerp(ReculCm, ReculViseCm, 1.f - FMath::Exp(-10.f * Dt));
+		return FRotator::NormalizeAxis(Base + Regard.GetLacetDeg());
+	}
+};
+
 UCLASS()
 class UHotPointCameraVoiture : public UCameraModifier
 {
@@ -72,7 +90,7 @@ private:
 	/** Remet la caméra derrière la voiture (nouvelle voiture) */
 	void Reinitialiser();
 
-	FHotPointCameraLibre Souris;
+	FHotPointOrbiteVoiture Orbite;
 	TWeakObjectPtr<AHotPointVoiture> VoitureSuivie;
 	float LacetAffiche = 0.f;
 	float ChampAffiche = 0.f;

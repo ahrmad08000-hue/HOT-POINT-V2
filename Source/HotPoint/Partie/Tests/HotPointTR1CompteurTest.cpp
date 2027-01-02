@@ -67,43 +67,43 @@ bool FHotPointTR1CompteurCamps::RunTest(const FString&)
 	APlayerState* F1 = B.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
 	APlayerState* F2 = B.Joueur(EHotPointEquipe::Police, TEXT("Policier2"));
 	B.P->ServeurAllerA(60.f);
-	TestEqual(TEXT("sans agents présents, aucune place vide ne compte comme debout"), B.Texte(), FString(TEXT("Voleurs 3/4 · Police 2/4")));
+	TestEqual(TEXT("sans agents présents, aucune place vide ne compte comme debout"), B.Texte(), FString(TEXT("Voleurs 3/10 · Police 2/5")));
 	B.K->ServeurDefinirForcesIA(4, 4);
-	TestEqual(TEXT("départ : 4 places tenues dès 0:00 (2 IA + 2 joueurs)"), B.Texte(), FString(TEXT("Voleurs 3/4 · Police 4/4")));
+	TestEqual(TEXT("départ : 5 places tenues dès 0:00 (3 IA + 2 joueurs)"), B.Texte(), FString(TEXT("Voleurs 3/10 · Police 5/5")));
 
 	// voleurs : une vie perdue ne retire personne ; éliminé ou parti, si
 	B.V->ServeurSignalerMort(V1, EC::Agonie);
-	TestEqual(TEXT("voleur en attente de réapparition : toujours compté"), B.Texte(), FString(TEXT("Voleurs 3/4 · Police 4/4")));
+	TestEqual(TEXT("voleur en attente de réapparition : toujours compté"), B.Texte(), FString(TEXT("Voleurs 3/10 · Police 5/5")));
 	B.V->ServeurRetourEnJeu(V1);
 	B.Eliminer(V1);
-	TestEqual(TEXT("voleur éliminé"), B.Texte(), FString(TEXT("Voleurs 2/4 · Police 4/4")));
+	TestEqual(TEXT("voleur éliminé"), B.Texte(), FString(TEXT("Voleurs 2/10 · Police 5/5")));
 	B.V->ServeurSignalerParti(V2);
-	TestEqual(TEXT("voleur parti avec le convoi"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 4/4")));
+	TestEqual(TEXT("voleur parti avec le convoi"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 5/5")));
 
 	// police : à terre (événement Core), relevé, en attente de réapparition
 	UHotPointEvenements* E = UHotPointEvenements::Get(B.Monde);
 	APawn* PionF1 = B.Pion(F1);
 	E->DiffuserMisATerre(PionF1, nullptr);
-	TestEqual(TEXT("policier à terre : pas debout"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 3/4")));
+	TestEqual(TEXT("policier à terre : pas debout"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 4/5")));
 	E->DiffuserReleve(PionF1, nullptr);
-	TestEqual(TEXT("policier relevé"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 4/4")));
+	TestEqual(TEXT("policier relevé"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 5/5")));
 	B.V->ServeurSignalerMort(F1, EC::Agonie);
-	TestEqual(TEXT("policier en attente de réapparition : pas debout"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 3/4")));
+	TestEqual(TEXT("policier en attente de réapparition : pas debout"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 4/5")));
 	B.V->ServeurRetourEnJeu(F1);
 
-	// policier éliminé : sa place est vide 90 s, puis l'IA la reprend
+	// le policier reste en service après plusieurs retours
 	B.Eliminer(F2);
-	TestEqual(TEXT("policier éliminé : place vide"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 3/4")));
+	TestEqual(TEXT("policier revenu en service"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 5/5")));
 	B.Passer(91.f);
-	TestEqual(TEXT("90 s après : l'IA a repris la place"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 4/4")));
+	TestEqual(TEXT("90 s après : aucun doublon"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 5/5")));
 
 	// le lot 03 dit combien d'IA sont debout (une à terre, une évacuée)
 	B.K->ServeurDefinirForcesIA(3, 1);
-	TestEqual(TEXT("IA fournie par le lot 03 : 1 joueur + 1 IA debout"), B.Texte(), FString(TEXT("Voleurs 1/4 · Police 2/4")));
+	TestEqual(TEXT("IA fournie par le lot 03 : 2 joueurs + 1 IA debout"), B.Texte(), FString(TEXT("Voleurs 1/10 · Police 3/5")));
 
 	// arrêté au bouclage : hors jeu
 	B.V->ServeurSignalerHorsPartie(V3);
-	TestEqual(TEXT("dernier voleur arrêté au bouclage"), B.Texte(), FString(TEXT("Voleurs 0/4 · Police 2/4")));
+	TestEqual(TEXT("dernier voleur arrêté au bouclage"), B.Texte(), FString(TEXT("Voleurs 0/10 · Police 3/5")));
 	return true;
 }
 
@@ -145,13 +145,13 @@ bool FHotPointTR1CompteurVictoire::RunTest(const FString&)
 	B.Monde->GetSubsystem<UHotPointPrison>()->SignalerArrestationConfirmee(PionV1, { B.Pion(F2) }, 250);
 	TestEqual(TEXT("prison : 250 $ saisis + 500 $"), B.P->GetCompteur().DollarsPolice, 2450);
 
-	// restes de 30:00 : juste avant le bilan, sans les 500 $
+	// restes de 59:00 : juste avant le bilan, sans les 500 $
 	B.K->OnAvantBilan.AddLambda([&B]() { B.K->ServeurSignalerSaisie(EHotPointSaisie::FinDePartie, 1000); });
-	B.P->ServeurAllerA(1800.f);
+	B.P->ServeurAllerA(3540.f);
 	TestTrue(TEXT("bilan fait"), B.K->ABilan());
 	const FHotPointBilanPartie& Bi = B.K->GetBilan();
 	TestEqual(TEXT("bilan : voleurs 3 200 $"), Bi.DollarsVoleurs, 3200);
-	TestEqual(TEXT("bilan : police 3 450 $ (restes de 30:00 compris)"), Bi.DollarsPolice, 3450);
+	TestEqual(TEXT("bilan : police 3 450 $ (restes de 59:00 compris)"), Bi.DollarsPolice, 3450);
 	TestEqual(TEXT("3 arrestations"), Bi.ArrestationsConfirmees, 3);
 	TestEqual(TEXT("la police gagne"), Bi.Gagnant, EHotPointEquipe::Police);
 	TestEqual(TEXT("4 lignes"), Bi.Lignes.Num(), 4);
@@ -196,7 +196,7 @@ bool FHotPointTR1CompteurEgalite::RunTest(const FString&)
 		FBanc B;
 		APlayerState* V1 = B.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur1"));
 		B.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
-		B.P->ServeurAllerA(1800.f);
+		B.P->ServeurAllerA(3540.f);
 		TestEqual(TEXT("0 contre 0 : la police gagne"), B.K->GetBilan().Gagnant, EHotPointEquipe::Police);
 		for (const FHotPointLigneBilan& L : B.K->GetBilan().Lignes)
 		{
@@ -209,7 +209,7 @@ bool FHotPointTR1CompteurEgalite::RunTest(const FString&)
 		APlayerState* V1 = B.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur1"));
 		B.P->ServeurAllerA(1000.f);
 		B.K->ServeurAjouterExtraction(V1, 900);
-		B.P->ServeurAllerA(1800.f);
+		B.P->ServeurAllerA(3540.f);
 		TestEqual(TEXT("900 contre 0 : les voleurs gagnent"), B.K->GetBilan().Gagnant, EHotPointEquipe::Bandit);
 		TestTrue(TEXT("le voleur a le bonus"), B.K->GetBilan().Lignes.Num() == 1 && B.K->GetBilan().Lignes[0].bGagnant);
 	}
@@ -221,36 +221,24 @@ IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(FHotPointTR1CompteurFinTot, FHotPointTR1
 bool FHotPointTR1CompteurFinTot::RunTest(const FString&)
 {
 	{
-		// le seul voleur éliminé à 10:00 : la partie continue jusqu'à 15:00 (d'autres peuvent arriver), puis fin 30 s plus tard
-		FBanc B;
-		APlayerState* V1 = B.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur1"));
-		B.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
-		B.P->ServeurAllerA(600.f);
-		B.Eliminer(V1);
-		B.Passer(10.f);
-		TestEqual(TEXT("avant 15:00 : la partie continue"), B.P->GetMoment(), EHotPointMomentPartie::GrosCoups);
-		B.P->ServeurAllerA(899.f);
-		B.Passer(2.f);
-		TestEqual(TEXT("15:01 : toujours jouée (fin dans 30 s)"), B.P->GetMoment(), EHotPointMomentPartie::GrosCoups);
-		B.Passer(30.f);
-		TestEqual(TEXT("bilan 30 s après 15:00"), B.P->GetMoment(), EHotPointMomentPartie::Bilan);
-		TestTrue(TEXT("bilan fait"), B.K->ABilan());
-		TestTrue(TEXT("heure de fin 15:30"), FMath::IsNearlyEqual(B.K->GetBilan().HeureFinS, 930.f, 0.5f));
-	}
-	{
-		// à 21:00, le dernier voleur part avec le convoi : fin 30 s plus tard
+		// Fin anticipée désactivée. Même le départ du dernier voleur après la
+		// fermeture des arrivées ne doit pas écourter la partie des autres.
 		FBanc B;
 		APlayerState* V1 = B.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur1"));
 		APlayerState* V2 = B.Joueur(EHotPointEquipe::Bandit, TEXT("Voleur2"));
-		B.P->ServeurAllerA(1260.f);
-		B.V->ServeurSignalerParti(V1);
-		B.Passer(40.f);
-		TestEqual(TEXT("un voleur encore en jeu : on continue"), B.P->GetMoment(), EHotPointMomentPartie::Swat);
+		B.Joueur(EHotPointEquipe::Police, TEXT("Policier1"));
+		B.P->ServeurAllerA(600.f);
+		B.Eliminer(V1);
+		B.P->ServeurAllerA(2941.f);
+		TestTrue(TEXT("un voleur encore en jeu à 49:01"), B.P->EstJouee());
 		B.V->ServeurSignalerParti(V2);
-		B.Passer(29.f);
-		TestEqual(TEXT("29 s après le dernier départ : encore jouée"), B.P->GetMoment(), EHotPointMomentPartie::Swat);
-		B.Passer(2.f);
-		TestEqual(TEXT("30 s après : bilan"), B.P->GetMoment(), EHotPointMomentPartie::Bilan);
+		B.Passer(31.f);
+		TestTrue(TEXT("31 s après le dernier départ : la police reste"), B.P->EstJouee());
+		B.P->ServeurAllerA(3539.f);
+		TestFalse(TEXT("aucun bilan à 58:59"), B.K->ABilan());
+		B.Passer(1.f);
+		TestEqual(TEXT("bilan à 59:00"), B.P->GetMoment(), EHotPointMomentPartie::Bilan);
+		TestTrue(TEXT("heure du bilan"), B.K->ABilan() && FMath::IsNearlyEqual(B.K->GetBilan().HeureFinS, 3540.f, 0.5f));
 	}
 	{
 		// police seule (essai du créateur en policier) : pas de fin plus tôt

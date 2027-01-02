@@ -25,8 +25,8 @@ FHotPointReglagesCameraLibre HotPointCameraVoitureCalcul::ReglagesSouris()
 	Reglages.SensibiliteDeg = 1.52f;
 	Reglages.AttenteS = 3.5f;
 	Reglages.RetourS = 0.55f;
-	Reglages.TangageHautDeg = 40.f;
-	Reglages.TangageBasDeg = 8.f;
+	Reglages.TangageHautDeg = 82.f;
+	Reglages.TangageBasDeg = 24.f;
 	return Reglages;
 }
 
@@ -46,7 +46,7 @@ UHotPointCameraVoiture* UHotPointCameraVoiture::Assurer(APlayerController* Joueu
 
 void UHotPointCameraVoiture::Reinitialiser()
 {
-	Souris.Reinitialiser();
+	Orbite = {};
 	bInitialise = false;
 	VoitureSuivie.Reset();
 }
@@ -81,14 +81,26 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	const float CapTrajectoire = KmhHorizontal > 1.f ? FMath::RadiansToDegrees(static_cast<float>(FMath::Atan2(Vitesse.Y, Vitesse.X))) : CapVoiture;
 	const float EcartTrajectoire = FMath::FindDeltaAngleDegrees(CapVoiture, CapTrajectoire);
 
-	// Même délai à l'arrêt, en marche arrière et en roulant. Les menus suspendent le délai.
+	// Le regard reste libre à l’arrêt et en marche arrière. Les menus gardent la priorité.
+	float X = 0.f, Y = 0.f, Zoom = 0.f;
+	bool bRecentrer = false;
+	FHotPointReglagesCameraLibre Reglages = ReglagesSouris();
+	Reglages.SensibiliteDeg *= HotPointReglages::Sensibilite();
 	if (!Joueur->bShowMouseCursor && !Joueur->IsLookInputIgnored() && !UHotPointMenusPack::EstOuvert(Joueur->GetWorld()))
 	{
-		float X = 0.f, Y = 0.f;
 		Joueur->GetInputMouseDelta(X, Y);
-		FHotPointReglagesCameraLibre Reglages = ReglagesSouris();
-		Reglages.SensibiliteDeg *= HotPointReglages::Sensibilite();
-		Souris.MettreAJour(DeltaTime, X, HotPointReglages::InverserVertical() ? -Y : Y, true, Reglages);
+		const auto Axe = [Joueur, DeltaTime](const FKey& Cle)
+		{
+			const float Brut = Joueur->GetInputAnalogKeyState(Cle);
+			const float Course = FMath::Clamp((FMath::Abs(Brut) - 0.18f) / 0.82f, 0.f, 1.f);
+			return FMath::Sign(Brut) * Course * Course * 125.f * DeltaTime;
+		};
+		X += Axe(EKeys::Gamepad_RightX);
+		Y += Axe(EKeys::Gamepad_RightY);
+		if (HotPointReglages::InverserVertical()) { Y = -Y; }
+		Zoom = Joueur->GetInputAnalogKeyState(EKeys::MouseWheelAxis);
+		bRecentrer = Joueur->WasInputKeyJustPressed(EKeys::MiddleMouseButton) ||
+			Joueur->WasInputKeyJustPressed(EKeys::Gamepad_RightThumbstick);
 	}
 
 	// le cap visé : le nez, une part de la trajectoire, la souris ; puis un seul retard (plus long quand l'arrière glisse)
@@ -110,7 +122,10 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	else
 	{
 		const float PartPas = 1.f - FMath::Exp(-DeltaTime / Retard);
-		LacetAffiche = FRotator::NormalizeAxis(LacetAffiche + FMath::FindDeltaAngleDegrees(LacetAffiche, LacetVise) * PartPas);
+		if (!Orbite.bLibre || bRecentrer)
+		{
+			LacetAffiche = FRotator::NormalizeAxis(LacetAffiche + FMath::FindDeltaAngleDegrees(LacetAffiche, LacetVise) * PartPas);
+		}
 		ChampAffiche = FMath::FInterpTo(ChampAffiche, ChampVise, DeltaTime, LissageChamp);
 	}
 
@@ -119,9 +134,9 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	const FVector Centre = Voiture->GetActorTransform().TransformPositionNoScale(Voiture->GetSolSousCentreLocal());
 	const FVector Pivot = Centre + FVector(0.f, 0.f, HauteurSolCm);
 	// Le retard ne concerne que le véhicule. La main commande directement le tour de caisse.
-	const float LacetCamera = FRotator::NormalizeAxis(LacetAffiche + Souris.GetLacetDeg());
-	const FRotator Bras(-Souris.GetTangageDeg(), LacetCamera, 0.f);
-	FVector Place = Pivot - Bras.Vector() * (Voiture->GetDemiLongueurCm() + ReculArriereM * 100.f);
+	const float LacetCamera = Orbite.Actualiser(DeltaTime, LacetAffiche, X, Y, Zoom, bRecentrer, Reglages);
+	const FRotator Bras(-Orbite.Regard.GetTangageDeg(), LacetCamera, 0.f);
+	FVector Place = Pivot - Bras.Vector() * (Voiture->GetDemiLongueurCm() + Orbite.ReculCm);
 
 	// pas à travers les murs : la caméra s'arrête devant l'obstacle (la voiture et ce qui y est attaché sont ignorés)
 	if (UWorld* Monde = Voiture->GetWorld())
@@ -143,14 +158,14 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	InOutPOV.FOV = ChampAffiche;
 	InOutPOV.PostProcessBlendWeight = 1.f;
 	InOutPOV.PostProcessSettings.bOverride_MotionBlurAmount = true;
-	InOutPOV.PostProcessSettings.MotionBlurAmount = 0.27f * FMath::SmoothStep(42.f, 240.f, KmhHorizontal);
+	InOutPOV.PostProcessSettings.MotionBlurAmount = 0.15f * FMath::SmoothStep(42.f, 240.f, KmhHorizontal);
 	float Sens = 0.f;
 	const float Impact = Voiture->ImpactTC4(Sens) * HotPointOptionsTC4::Secousses();
 	if (Impact > 0.f)
 	{
 		const double Phase = Voiture->GetWorld()->GetTimeSeconds() * 63.;
-		InOutPOV.Rotation.Pitch += FMath::Sin(Phase) * Impact * 1.5;
-		InOutPOV.Rotation.Yaw += FMath::Cos(Phase * 0.79) * Impact * Sens * 2.;
+		InOutPOV.Rotation.Pitch += FMath::Sin(Phase) * Impact * 0.75;
+		InOutPOV.Rotation.Yaw += FMath::Cos(Phase * 0.79) * Impact * Sens * 1.;
 	}
 	bEnService = true;
 	return false;

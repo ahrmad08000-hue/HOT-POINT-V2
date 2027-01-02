@@ -22,6 +22,20 @@ bool FHotPointRetourSouris::RunTest(const FString& Parametres)
 	for (const int32 Hz : { 30, 60, 144 })
 	{
 		const float Dt = 1.f / Hz;
+		FHotPointOrbiteVoiture Orbite;
+		Orbite.Actualiser(Dt, 30.f, 450.f / R.SensibiliteDeg, -100.f, 50.f, false, R);
+		float Cap = 0.f;
+		for (int32 I = 0; I < 10 * Hz; ++I)
+		{
+			Cap = Orbite.Actualiser(Dt, -90.f, 0, 0, 0, false, R);
+		}
+		TestTrue(TEXT("tour complet et cap libre malgré dix secondes et un virage"), FMath::IsNearlyEqual(Cap, 120.f, .01f));
+		TestTrue(TEXT("vue plongeante et zoom limité"), Orbite.Regard.GetTangageDeg() == 82.f && Orbite.ReculViseCm == 180.f);
+		for (int32 I = 0; I < 2 * Hz; ++I)
+		{
+			Cap = Orbite.Actualiser(Dt, -90.f, 0, 0, 0, I == 0, R);
+		}
+		TestTrue(TEXT("recentrage explicite"), FMath::IsNearlyEqual(Cap, -90.f, .01f) && FMath::IsNearlyEqual(Orbite.ReculCm, 525.f, .01f));
 		FHotPointCameraLibre Camera;
 		Camera.MettreAJour(Dt, 90.f / R.SensibiliteDeg, -18.f, true, R);
 		const float Haut = Camera.GetTangageDeg();

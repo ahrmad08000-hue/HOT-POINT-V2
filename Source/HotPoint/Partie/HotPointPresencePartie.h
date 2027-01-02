@@ -74,7 +74,6 @@ private:
 	void SurMoment(EHotPointMomentPartie Ancien, EHotPointMomentPartie Nouveau);
 
 	TMap<TWeakObjectPtr<APlayerState>, FPresence> Presences;
-	TMap<FString, float> TempsSuspendus;
 	/** Inscrits à vérifier au prochain pas (les vies doivent d'abord les avoir inscrits) */
 	TArray<TWeakObjectPtr<APlayerState>> AVerifier;
 	FDelegateHandle HCamp, HInscrit, HAvance, HMoment, HEtat, HAbsent, HRevenu;

@@ -55,7 +55,6 @@ void UHotPointPresencePartie::Initialize(FSubsystemCollectionBase& Collection)
 		// dont l'IA tenait la place la reprend (lot 03 retire l'IA)
 		HAbsent = D->OnAbsent.AddLambda([this](APlayerState* J, const FHotPointAbsence& A)
 		{
-			TempsSuspendus.Add(A.Identite, TempsEnVilleS(J));
 			Presences.Remove(J);
 			AVerifier.Remove(TWeakObjectPtr<APlayerState>(J));
 		});
@@ -63,10 +62,8 @@ void UHotPointPresencePartie::Initialize(FSubsystemCollectionBase& Collection)
 		{
 			FPresence& Pr = Presences.FindOrAdd(J);
 			Pr.bArriveeVue = true;
-			float Acquis = 0.f;
-			TempsSuspendus.RemoveAndCopyValue(A.Identite, Acquis);
 			const UHotPointPartie* Pa = UHotPointPartie::Get(this);
-			Pr.EntreeS = Pa ? FMath::Max(0.f, Pa->GetHeurePartieS() - Acquis) : 0.f;
+			Pr.EntreeS = Pa ? FMath::Max(0.f, Pa->GetHeurePartieS() - A.TempsEnVilleS) : 0.f;
 			Rafraichir(J);
 			if (A.Camp == EHotPointEquipe::Police && A.bPlaceIA)
 			{
@@ -307,7 +304,6 @@ void UHotPointPresencePartie::SurMoment(EHotPointMomentPartie Ancien, EHotPointM
 {
 	if (Nouveau == EHotPointMomentPartie::Police || Nouveau == EHotPointMomentPartie::MiseEnPlace)
 	{
-		TempsSuspendus.Reset();
 		// à 0:00, tout le monde repart de zéro (la mise en place ne compte pas comme une absence)
 		const UHotPointPartie* P = UHotPointPartie::Get(this);
 		for (TPair<TWeakObjectPtr<APlayerState>, FPresence>& E : Presences)

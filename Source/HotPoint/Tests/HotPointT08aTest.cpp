@@ -269,11 +269,15 @@ bool FHotPointT08aTablesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("MOYEN : 1,5 m, 5 s au sol, 5 s de protection, 4 s de menottes (GAME_DESIGN §8)"), FMath::IsNearlyEqual(M.plaquage_portee_m, 1.5f) && FMath::IsNearlyEqual(M.plaquage_au_sol_s, 5.f) && FMath::IsNearlyEqual(M.protection_plaquage_s, 5.f) && FMath::IsNearlyEqual(M.menottes_s, 4.f));
 	TestTrue(TEXT("DUR : 2 m, 6 s au sol, 5 s de protection, 3,5 s de menottes"), FMath::IsNearlyEqual(D.plaquage_portee_m, 2.f) && FMath::IsNearlyEqual(D.plaquage_au_sol_s, 6.f) && FMath::IsNearlyEqual(D.protection_plaquage_s, 5.f) && FMath::IsNearlyEqual(D.menottes_s, 3.5f));
 
-	// la marche et la course restent celles de Joueur.csv (3,5 et 6 m/s)
+	// Vérifier aussi les valeurs chargées dans la livraison Win64.
 	FHotPointLigneJoueur Joueur;
 	if (TestTrue(TEXT("Joueur.csv : ligne JOUEUR"), HotPointTableJoueur::Trouver(Joueur)))
 	{
 		TestTrue(TEXT("Joueur.csv : marche 3,25 m/s, course 6,60 m/s hors modificateurs (TC3)"), FMath::IsNearlyEqual(Joueur.vitesse_marche_cm_s, 325.f) && FMath::IsNearlyEqual(Joueur.vitesse_course_cm_s, 660.f));
+		const UDataTable* Table = LoadObject<UDataTable>(nullptr, HotPointTableJoueur::CheminTable());
+		const auto* Livree = Table ? Table->FindRow<FHotPointLigneJoueur>(HotPointTableJoueur::NomLigne(), TEXT("T08a")) : nullptr;
+		TestTrue(TEXT("DT_Joueur du jeu installé identique au CSV de l'éditeur"),
+			Livree && FHotPointLigneJoueur::StaticStruct()->CompareScriptStruct(&Joueur, Livree, 0));
 		const FHotPointLigneJoueur Defaut;
 		TestTrue(TEXT("Joueur.csv : capsule égale aux valeurs par défaut de la ligne (A20 : Unreal reprend celle du personnage par défaut en se relevant)"), FMath::IsNearlyEqual(Joueur.rayon_capsule_cm, Defaut.rayon_capsule_cm) && FMath::IsNearlyEqual(Joueur.demi_hauteur_capsule_cm, Defaut.demi_hauteur_capsule_cm));
 	}

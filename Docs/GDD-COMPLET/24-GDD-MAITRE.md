@@ -132,13 +132,23 @@ Contres : plaquer un bouclier par derrière le fait tomber ; l'armée est lente,
 | « Bélier » pompe | 8×14 (8×7) | 1 tir de près |
 | « Faucon » précision | 80 (55) | tête 1 tir, corps 2 |
 
+**Déplacement à pied** (02/01/2027) — Marche à 3,25 m/s et course à 6,60 m/s hors charge, fatigue ou blessure. Accélération au sol de 20 m/s². Saut d’environ 90 cm sur terrain plat, avec une impulsion de 420 cm/s. Les obstacles hauts relèvent du franchissement. Les valeurs de [Joueur.csv](../../Data/Joueur.csv) et de la table embarquée doivent rester identiques.
+
 **Ressenti obligatoire** : visée en 0,2 s, course puis tir en 0,15 s, glissade, franchissement, recul propre à chaque arme, marque et son de touche, son d'arme différent dedans et dehors, caméra de la mort (3 s), atelier d'accessoires (déjà construit).
 **Contre le « tout tirer »** : la police ne tire que sur un « armé » ; un mort vaut moins qu'une arrestation ; chaque tir ajoute au Dossier.
 **Test** : 10 duels notés sur 20 par Ahrmad, réseau à 100 ms.
 
 ## 10. La conduite (Forza et Need for Speed)
 
-La base actuelle (notée 20/20) **ne change pas**. On ajoute des couches :
+**Décision du 02/01/2027.** Poursuite arcade avec des virages progressifs, une glisse volontaire et une caméra libre. Les références guident la sensation de vitesse et la lisibilité des poursuites.
+
+- **Virage** — En conduite normale, conserver de l’adhérence pour accélérer sans faire pivoter le châssis plus vite que sa trajectoire. Les voitures gardent leurs différences de poids, de puissance et de transmission.
+- **Drift** — Braquer et tirer le frein à main (Espace). En propulsion et intégrale, maintenir les gaz pour garder la dérive. Contre-braquer ou lever le pied pour la refermer. Une traction revient en ligne plus tôt. Le frein principal et la relance au turbo permettent de sortir de la dérive.
+- **Turbo** — Maj gauche avec l’accélérateur. La pression monte en 0,25 s et la poussée supplémentaire diminue à grande vitesse. La pointe de la fiche reste la limite. Une jauge pleine donne cinq secondes de poussée si les conditions restent réunies. Recharge de base en dix secondes.
+- **Vue conducteur** — Suivi arrière au départ. Souris ou stick droit pour tourner librement à 360°, y compris à l’arrêt. La vue garde son orientation quand la voiture tourne. Molette pour régler la distance. Clic molette ou pression du stick droit pour retrouver le suivi et le recul initial. La caméra respecte les obstacles et garde l’horizon horizontal.
+- **Coupure réseau** — Après 0,5 s sans commande distante reçue, le serveur relâche les commandes de conduite. La place reste réservée 120 s pendant la partie, même si les nouvelles entrées sont fermées. Le bonus de présence reste suspendu pendant l’absence. Le temps de service de la police continue de s’écouler.
+
+Autres objectifs de conduite et de poursuite à valider séparément :
 - **Vitesse ressentie** : champ de vision qui s'ouvre, caméra qui vibre, vent, fumée des pneus.
 - **Turbo gagné au risque** : frôler, contresens, drift, saut.
 - **Poursuite** : police qui pousse l'arrière pour faire tourner, herse, barrage ; le voleur a fumée et huile.

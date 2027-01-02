@@ -729,10 +729,6 @@ private:
 
 	/** Touches datées (serveur : reçues du joueur ; joueur : les siennes) et historique des états (joueur) */
 	FHotPointPredictionVoiture Prediction;
-	/** Serveur : des touches datées sont arrivées (sinon : Entrees, comme avant) */
-	bool bEntreesDatees = false;
-	/** Fil de la physique : les touches du dernier pas (datées : gardées jusqu'à la suivante) */
-	FHotPointEntreesVoiture EntreesPas;
 	/** Joueur : il prédit cette voiture (fil du jeu : conduite locale, invité, interrupteur hp.Voiture.Prediction, horloge prête) */
 	bool bPreditPas = false;
 	/** Joueur : l'écart entre son pas et celui du serveur (pas du serveur = pas du joueur + Decalage) */

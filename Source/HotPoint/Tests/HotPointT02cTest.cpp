@@ -331,7 +331,7 @@ static void HotPointT02cConstruireAPied(FHotPointT02cEssai& Essai, TArray<FHotPo
 	using namespace HotPointT02c;
 
 	Etapes.Add({ TEXT("à l'arrêt"),
-		[](FHotPointT02cEssai& E) { E.PlacerJoueur(-4000.f, 0.f, 0.f); },
+		[](FHotPointT02cEssai& E) { E.PlacerJoueur(-5200.f, 0.f, 0.f); },
 		[](FHotPointT02cEssai& E)
 		{
 			if (E.Depuis < 1.0)
@@ -347,6 +347,7 @@ static void HotPointT02cConstruireAPied(FHotPointT02cEssai& Essai, TArray<FHotPo
 			E.Verifier(E.P()->GetCamera()->bUsePawnControlRotation, TEXT("La caméra suit la souris (première personne)"));
 			E.Verifier(!E.P()->GetCharacterMovement()->IsFalling(), TEXT("Le joueur est au sol"));
 			E.Verifier(E.P()->GetSante() == L.sante_max, FString::Printf(TEXT("Santé de départ : %.0f"), E.P()->GetSante()));
+			E.Mesures.Add(TEXT("x20"), E.P()->GetActorLocation().X);
 			E.P()->DefinirEntreesTest(1.f, 0.f, false);
 			return true;
 		} });
@@ -355,14 +356,15 @@ static void HotPointT02cConstruireAPied(FHotPointT02cEssai& Essai, TArray<FHotPo
 		nullptr,
 		[](FHotPointT02cEssai& E)
 		{
-			if (E.Depuis < 2.0)
-			{
-				return false;
-			}
+			if (E.P()->GetActorLocation().X - E.Mesures[TEXT("x20")] < 2000.0) { return false; }
+			const double Ideal = 2000.0 / E.Ligne.vitesse_marche_cm_s;
+			E.Ecrire(FString::Printf(TEXT("20 m en marche : %.3f s"), E.Depuis));
+			E.Verifier(E.Depuis >= Ideal - .05 && E.Depuis <= Ideal + .5, TEXT("Temps sur 20 m en marche, accélération comprise"));
 			const double Vitesse = FVector(E.P()->GetVelocity().X, E.P()->GetVelocity().Y, 0.0).Size();
 			E.Ecrire(FString::Printf(TEXT("marche : %.0f cm/s (cible %.0f)"), Vitesse, E.Ligne.vitesse_marche_cm_s));
 			E.Verifier(FMath::Abs(Vitesse - E.Ligne.vitesse_marche_cm_s) <= E.Ligne.vitesse_marche_cm_s * Tolerance,
 				FString::Printf(TEXT("Vitesse de marche : %.0f cm/s, cible %.0f ± %.0f %%"), Vitesse, E.Ligne.vitesse_marche_cm_s, Tolerance * 100.f));
+			E.Mesures.Add(TEXT("x20"), E.P()->GetActorLocation().X);
 			E.P()->DefinirEntreesTest(1.f, 0.f, true);
 			return true;
 		} });
@@ -371,10 +373,10 @@ static void HotPointT02cConstruireAPied(FHotPointT02cEssai& Essai, TArray<FHotPo
 		nullptr,
 		[](FHotPointT02cEssai& E)
 		{
-			if (E.Depuis < 2.0)
-			{
-				return false;
-			}
+			if (E.P()->GetActorLocation().X - E.Mesures[TEXT("x20")] < 2000.0) { return false; }
+			const double Ideal = 2000.0 / E.Ligne.vitesse_course_cm_s;
+			E.Ecrire(FString::Printf(TEXT("20 m en course : %.3f s"), E.Depuis));
+			E.Verifier(E.Depuis >= Ideal - .05 && E.Depuis <= Ideal + .5, TEXT("Temps sur 20 m en course, accélération comprise"));
 			const double Vitesse = FVector(E.P()->GetVelocity().X, E.P()->GetVelocity().Y, 0.0).Size();
 			E.Ecrire(FString::Printf(TEXT("course : %.0f cm/s (cible %.0f)"), Vitesse, E.Ligne.vitesse_course_cm_s));
 			E.Verifier(FMath::Abs(Vitesse - E.Ligne.vitesse_course_cm_s) <= E.Ligne.vitesse_course_cm_s * Tolerance,

@@ -74,6 +74,9 @@ void FHotPointProfilPoursuite::Appliquer(FHotPointLigneConduitePoursuite& R) con
 	// Laisser une réserve de poussée avant la coupure progressive, même sur les petits moteurs.
 	R.trainee_n_m2_s2 = FMath::Min(R.trainee_n_m2_s2, 650.f * R.puissance_kw / FMath::Pow(Kmh / 3.6f, 3.f));
 	R.coupure_pointe_part = 0.009f;
+	// Poussée progressive, sans augmenter la vitesse de pointe.
+	R.turbo_bonus_pct = FMath::Min(85.f, R.turbo_bonus_pct);
+	R.turbo_adherence_long_g = FMath::Min(1.86f, R.turbo_adherence_long_g);
 	R.rapports = FMath::Clamp(FMath::CeilToInt(Kmh / 39.f), 5, 9);
 
 	const bool Avant = Transmission == ETransmission::Traction;
@@ -112,7 +115,7 @@ void FHotPointProfilPoursuite::Appliquer(FHotPointLigneConduitePoursuite& R) con
 		// Bras de levier effectif au roulis, limité pour conserver les appuis à grande vitesse.
 		R.HauteurEffortM = bHautTC4 ? 0.44f : FMath::Lerp(0.39f, 0.33f, Sport);
 		R.anti_roulis_n_m *= bHautTC4 ? 0.58f : 1.f + 0.18f * Sport;
-		R.frein_main_entree_s = 0.20f;
+		R.frein_main_entree_s = 0.38f;
 		R.drift_maintien = 1.f;
 		R.drift_debut_deg = Avant ? 8.f : R.drift_debut_deg;
 		R.drift_retour_s = FMath::Min(0.19f, R.drift_retour_s);

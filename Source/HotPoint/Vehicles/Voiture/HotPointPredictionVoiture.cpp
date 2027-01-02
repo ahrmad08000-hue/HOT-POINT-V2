@@ -117,8 +117,43 @@ FHotPointRecalage FHotPointPredictionVoiture::Recaler(const FHotPointEtatCorps& 
 	return Recalage;
 }
 
+void FHotPointPredictionVoiture::Recevoir(const FHotPointEntreesVoiture& Entree, int32 Pas)
+{
+	bDistant = true;
+	SilenceS = 0.f;
+	if (Pas == INDEX_NONE)
+	{
+		// L'horloge réseau est en cours de resynchronisation.
+		Entrees.Reset();
+		Commande = Entree;
+	}
+	else
+	{
+		AjouterEntree(Pas, Entree);
+	}
+}
+
+void FHotPointPredictionVoiture::LireCommandes(int32 Pas, float Dt, FHotPointEntreesVoiture& Sortie)
+{
+	if (!bDistant) { return; }
+	SilenceS += FMath::Max(Dt, 0.f);
+	if (SilenceS >= 0.5f)
+	{
+		Entrees.Reset();
+		Commande = {};
+	}
+	else
+	{
+		EntreePourPas(Pas, Commande);
+	}
+	Sortie = Commande;
+}
+
 void FHotPointPredictionVoiture::Reinitialiser()
 {
+	bDistant = false;
+	SilenceS = 0.f;
+	Commande = {};
 	Entrees.Reset();
 	Historique.Reset();
 }
