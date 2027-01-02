@@ -129,6 +129,9 @@ struct FHotPointTableauVoiture
 	/** Réception validée par la simulation de conduite du serveur. */
 	UPROPERTY()
 	uint8 GainSautPct = 0;
+	/** Part du turbo gagnée par la dérive courante, validée par le serveur. */
+	UPROPERTY()
+	uint8 GainDerivePct = 0;
 	/** Score de dérive du plugin : la dérive en cours, son multiplicateur (×10), le total encaissé */
 	UPROPERTY()
 	int32 Derive = 0;

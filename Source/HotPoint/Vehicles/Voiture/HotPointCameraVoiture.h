@@ -54,6 +54,22 @@ struct FHotPointOrbiteVoiture
 	float ReculViseCm = 525.f;
 	bool bLibre = false;
 
+	// Rentrer immédiatement devant un obstacle. Lisser seulement le retour
+	// vers la distance demandée pour ne pas ajouter de retard au zoom libre.
+	float LimiteCm = -1.f;
+	float ReculDisponible(float Dt, float ViseCm, float LibreCm)
+	{
+		const float MaxCm = FMath::Clamp(LibreCm, 0.f, ViseCm);
+		if (LimiteCm < 0.f || MaxCm <= LimiteCm) LimiteCm = MaxCm;
+		else LimiteCm = FMath::Lerp(LimiteCm, MaxCm, 1.f - FMath::Exp(-10.f * FMath::Max(0.f, Dt)));
+		if (ViseCm - LimiteCm < .5f && MaxCm >= ViseCm)
+		{
+			LimiteCm = -1.f;
+			return ViseCm;
+		}
+		return LimiteCm;
+	}
+
 	float Actualiser(float Dt, float CapSuivi, float X, float Y, float Zoom, bool bRecentrer, FHotPointReglagesCameraLibre R)
 	{
 		if (bRecentrer)

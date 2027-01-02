@@ -77,6 +77,8 @@ struct FHotPointMesuresPoursuite
 	float GlisseDeg = 0.f;
 	/** Angle des roues avant [degrés] (positif à droite) */
 	float BraquageDeg = 0.f;
+	/** Vrai si ce pas a calculé la direction, sur le serveur ou chez le conducteur qui prédit. */
+	bool bBraquageSimule = false;
 	/** Vitesse de rotation autour du haut de la voiture [degrés/s] (positif : tourne à droite) */
 	float LacetDegS = 0.f;
 	/** Force de l'accroche latérale appliquée, rapportée au poids [g] */
@@ -91,6 +93,8 @@ struct FHotPointMesuresPoursuite
 	float Turbo01 = 1.f;
 	/** Gain réel arrondi, pendant le bref retour de réception. */
 	uint8 GainSautPct = 0;
+	/** Bonus effectivement versé pendant la dérive en cours, hors recharge normale. */
+	uint8 GainDerivePct = 0;
 	int32 RouesAuSol = 0;
 	/** Rapport virtuel (-1 marche arrière) */
 	int32 Rapport = 1;
@@ -179,6 +183,7 @@ private:
 	bool bTurboActif = false;
 	bool bTurboEpuise = false;
 	float PressionTurbo = 0.f;
+	float GainDerive = 0.f;
 	struct FSaut
 	{
 		float AppuiS = 0.f;
@@ -224,11 +229,11 @@ namespace HotPointPoursuiteCalcul
 
 	/**
 	 * Vitesse de rotation visée [rad/s] (positive : vers la droite) : celle des roues braquées (braquage_lent_deg à
-	 * braquage_rapide_deg selon la vitesse), plafonnée par l'adhérence latérale à cette vitesse ; de signe inversé en marche arrière.
+	 * braquage_rapide_deg selon la vitesse), course répartie sur l’angle utile à cette vitesse ; de signe inversé en marche arrière.
 	 * Frein à main : celle des roues braquées, sans le plafond de l'adhérence, jusqu'à frein_main_lacet_deg_s. FreinMain01 : la part du
 	 * frein à main (T02u : 0 à 1 pendant l'entrée progressive ; true / false comme avant T02u), le plafond passe de l'un à l'autre.
 	 */
-	float RotationViseeRadS(float Volant, float VitesseAvantMS, float FreinMain01, const FHotPointLigneConduitePoursuite& R);
+	float RotationViseeRadS(float Volant, float VitesseAvantMS, float FreinMain01, const FHotPointLigneConduitePoursuite& R, float* AngleRouesDeg = nullptr);
 
 	/**
 	 * Poussée du moteur [N] : acceleration_depart_g au départ, puis la puissance (puissance_kw / vitesse), coupée en douceur jusqu'à 0 à

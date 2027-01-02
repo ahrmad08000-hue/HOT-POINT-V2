@@ -23,6 +23,9 @@ namespace HotPointOptionsTC4
 	bool Relance();
 	bool FreinDerive();
 	bool DoubleGaz();
+	/** Entrées brutes de la manette uniquement, avant mélange avec le clavier. */
+	float DirectionManette(float Brut);
+	float PedaleManette(float Brut);
 
 	void SuivreMenu(UGameViewportClient& Fenetre, float DeltaTime);
 	void SuivreOuverture(bool bOuvert);

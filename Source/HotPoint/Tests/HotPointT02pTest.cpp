@@ -749,6 +749,7 @@ bool FHotPointT02pLogiqueDriftTest::RunTest(const FString& Parameters)
 	Avancer(EnGlisse, 1.f, 1.f, true, false, 0.3f);
 	TestTrue(TEXT("En glisse, Espace et gaz : le drift est pris"), Conduite.Mesures().bDrift);
 	// Espace lâché, gaz tenu : tenu, et la réserve remonte plus vite
+	const int32 PrimeAvant = Conduite.Mesures().GainDerivePct;
 	const float Avant = Conduite.Mesures().Turbo01;
 	Avancer(EnGlisse, 1.f, 0.f, false, false, 1.f);
 	const float RechargeDrift = Conduite.Mesures().Turbo01 - Avant;
@@ -756,6 +757,8 @@ bool FHotPointT02pLogiqueDriftTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Drift tenu, volant au milieu : l'angle visé est le neutre"), FMath::IsNearlyEqual(Conduite.Mesures().DriftAngleViseDeg, L.drift_angle_neutre_deg, 0.5f));
 	Ecrire(*this, FString::Printf(TEXT("Logique : drift : recharge du turbo en 1 s : %.3f tout droit, %.3f en drift (CSV : + %.2f par s)"), RechargeNormale, RechargeDrift, L.turbo_recharge_drift_par_s));
 	TestTrue(TEXT("Le drift recharge le turbo de turbo_recharge_drift_par_s en plus"), FMath::IsNearlyEqual(RechargeDrift - RechargeNormale, L.turbo_recharge_drift_par_s, 0.01f));
+	TestTrue(TEXT("Le compteur exclut la recharge de base"), PrimeAvant > 0 &&
+		FMath::Abs((Conduite.Mesures().GainDerivePct - PrimeAvant) - 100.f * (RechargeDrift - RechargeNormale)) < 1.f);
 	// 29/11 (drift 15/20 : « il sort trop vite ») : gaz lâché 0,3 s, le drift tient et son angle visé baisse de drift_leve_deg_s ; gaz
 	// repris, il revient (drift_reprise_deg_s). Avec drift_leve_deg_s = 0 (la ligne d'avant), le gaz lâché finit le drift
 	Avancer(EnGlisse, 0.f, 0.f, false, false, 0.3f);
@@ -776,6 +779,34 @@ bool FHotPointT02pLogiqueDriftTest::RunTest(const FString& Parameters)
 	Avancer(EnGlisse, 1.f, 1.f, true, false, 0.3f);
 	Avancer(EnGlisse * (0.8 * L.drift_vitesse_min_kmh / 80.0), 1.f, 0.f, false, false, 0.2f);
 	TestFalse(TEXT("Sous drift_vitesse_min_kmh : le drift est fini"), Conduite.Mesures().bDrift);
+	TestEqual(TEXT("Fin de dérive, fin du bonus affiché"), int32(Conduite.Mesures().GainDerivePct), 0);
+	Conduite.Reinitialiser();
+	Avancer(EnGlisse, 1.f, 1.f, true, false, .5f);
+	TestTrue(TEXT("Jauge pleine, aucune prime fictive"), Conduite.Mesures().bDrift && Conduite.Mesures().GainDerivePct == 0);
+	Avancer(ToutDroit, 1.f, 0.f, false, true, .5f * L.turbo_vidage_s);
+	FHotPointEntreesVoiture FreinLeger;
+	FreinLeger.Gaz = 1.f;
+	FreinLeger.Frein = .05f;
+	FreinLeger.bNitro = true;
+	TestTrue(TEXT("Relance active avant de toucher le frein"), Conduite.Mesures().bTurbo);
+	Conduite.Pas(Corps, FreinLeger, Sols, Dt, false);
+	TestTrue(TEXT("Même un léger frein interrompt la poussée et le turbo au premier pas"),
+		!Conduite.Mesures().bTurbo && Conduite.Mesures().PousseeN == 0.f && Conduite.Mesures().FreinN > 0.f);
+	const float AvantRebond = Conduite.Mesures().Turbo01;
+	for (int32 I = 1; I < 4; ++I) Sols[I].bTouche = false;
+	Avancer(EnGlisse, 1.f, 1.f, true, false, 1.f);
+	TestTrue(TEXT("Une seule roue ne rapporte aucun bonus"), Conduite.Mesures().GainDerivePct == 0 &&
+		FMath::IsNearlyEqual(Conduite.Mesures().Turbo01 - AvantRebond, RechargeNormale, .001f));
+	Sols[1].bTouche = true;
+	Sols[1].DistanceCm = L.longueur_ressort_cm;
+	const float AvantContact = Conduite.Mesures().Turbo01;
+	Avancer(EnGlisse, 1.f, 1.f, true, false, .5f);
+	TestTrue(TEXT("Un second contact sans appui ne rapporte aucun bonus"),
+		Conduite.Mesures().RouesAuSol == 2 && Conduite.Mesures().ChargeRoueN[1] == 0.f &&
+		Conduite.Mesures().GainDerivePct == 0 && FMath::IsNearlyEqual(Conduite.Mesures().Turbo01 - AvantContact, .5f * RechargeNormale, .001f));
+	TestTrue(TEXT("Le conducteur simule ses roues avant"), Conduite.Mesures().bBraquageSimule);
+	Conduite.Pas(Corps, FreinLeger, Sols, Dt, true);
+	TestFalse(TEXT("Une copie sans commande estime le braquage"), Conduite.Mesures().bBraquageSimule);
 	return true;
 }
 

@@ -34,7 +34,7 @@ namespace Detail
 	enum EChoix
 	{
 		Volumes, Matieres, Reflets, Air, Profondeur, Confort, Vitesse, Angle, Mouvement,
-		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, Musique, Rendu, Halo, Bords, Grain, Lentille, Chargement, Luminosite, Nombre
+		Vibrations, Impact, Lecture, Reprise, Frein, Gaz, CentreVolant, SeuilPedales, Musique, Rendu, Halo, Bords, Grain, Lentille, Chargement, Luminosite, Nombre
 	};
 	struct FLigne
 	{
@@ -70,6 +70,10 @@ namespace Detail
 			{ TEXT("Relance"), TEXT("Indication de relance"), TEXT("Signale le retour en ligne après une dérive maîtrisée."), 1, OuiNon },
 			{ TEXT("FreinDerive"), TEXT("Dérapage au coup de frein"), TEXT("Ajoute ce geste au frein à main."), 0, OuiNon },
 			{ TEXT("DoubleGaz"), TEXT("Dérapage au double appui"), TEXT("Deux pressions sur l’accélérateur pour amorcer la glisse."), 0, OuiNon },
+			{ TEXT("CentreVolant"), TEXT("Zone morte du volant"), TEXT("Augmenter si la voiture tourne seule quand le stick gauche est centré."), 1,
+			  { TEXT("5 %"), TEXT("12 %"), TEXT("20 %") } },
+			{ TEXT("SeuilPedales"), TEXT("Zone morte des gâchettes"), TEXT("Ignore une pression résiduelle sur le frein et l’accélérateur."), 1,
+			  { TEXT("0 %"), TEXT("3 %"), TEXT("10 %") } },
 			{ TEXT("Musique"), TEXT("Volume de la musique"), TEXT("Salon, conduite et poursuite. Les sirènes restent audibles."), 4, Intensites },
 			{ TEXT("Etalonnage"), TEXT("Palette de la ville"), TEXT("Aperçu de la lumière et du contraste en jeu. Le compteur garde ses couleurs."), 0,
 			  { TEXT("Actuelle"), TEXT("Naturelle"), TEXT("Cinéma") } },
@@ -110,6 +114,17 @@ namespace Detail
 			for (int32 I = 0; I < Nombre; ++I)
 				GConfig->SetInt(Section, Lignes()[I].Cle, V[I], GGameUserSettingsIni);
 			GConfig->Flush(false, GGameUserSettingsIni);
+		}
+		float Course(float Brut, EChoix Axe) const
+		{
+			if (!FMath::IsFinite(Brut)) return 0.f;
+			constexpr float Stick[] = { .05f, .12f, .20f };
+			constexpr float Pedales[] = { 0.f, .03f, .10f };
+			const bool bStick = Axe == CentreVolant;
+			const float Seuil = bStick ? Stick[V[CentreVolant]] : Pedales[V[SeuilPedales]];
+			const float Amplitude = bStick ? FMath::Abs(Brut) : Brut;
+			const float CourseUtile = FMath::Clamp((Amplitude - Seuil) / (1.f - Seuil), 0.f, 1.f);
+			return bStick && Brut < 0.f ? -CourseUtile : CourseUtile;
 		}
 		float Intensite(EChoix I) const
 		{
@@ -322,6 +337,9 @@ bool Relance() { return Detail::Actifs().V[Detail::Reprise] != 0; }
 bool FreinDerive() { return Detail::Actifs().V[Detail::Frein] != 0; }
 bool DoubleGaz() { return Detail::Actifs().V[Detail::Gaz] != 0; }
 
+float DirectionManette(float Brut) { return Detail::Actifs().Course(Brut, Detail::CentreVolant); }
+float PedaleManette(float Brut) { return Detail::Actifs().Course(Brut, Detail::SeuilPedales); }
+
 int32 NombreBarres() { return Detail::Nombre + 3; }
 const TCHAR* CleBarre(int32 I) { return Detail::Lignes()[I].Cle; }
 int32 ValeurBarre(int32 I) { return I < Detail::Nombre ? Detail::Actifs().V[I] : -1; }
@@ -499,7 +517,7 @@ bool CompleterPanneau(UUserWidget* Panneau)
 		Ajouter(Confort, TEXT("Caméra et confort"));
 		for (int32 I : { Confort, Vitesse, Angle, Mouvement, Vibrations, Impact }) Ajouter(I);
 		Ajouter(Frein, TEXT("Conduite et compteur"));
-		for (int32 I : { Frein, Gaz, Lecture, Reprise }) Ajouter(I);
+		for (int32 I : { CentreVolant, SeuilPedales, Frein, Gaz, Lecture, Reprise }) Ajouter(I);
 		Ajouter(Nombre + Jeu);
 		Ajouter(Nombre, TEXT("Interface"));
 		for (bool bTaille : { true, false })
@@ -709,6 +727,21 @@ bool FHotPointTC4Options::RunTest(const FString& Parameters)
 		double Lu = 0.;
 		TestTrue(FString(Ligne.Cle), UHotPointMenusPack::Lire(nullptr, Ligne.Cle, Lu));
 		if (Ligne.bQualite) TestEqual(TEXT("Tous les niveaux, y compris Cinéma"), Ligne.Niveaux.Num(), 5);
+	}
+	TestTrue(TEXT("Les deux zones mortes appartiennent à la conduite"), Page(CentreVolant) == Jeu && Page(SeuilPedales) == Jeu);
+	TestEqual(TEXT("Le stick au repos ne tourne pas"), Choix.Course(-.12f, CentreVolant), 0.f);
+	TestEqual(TEXT("Pas de pression résiduelle"), Choix.Course(.03f, SeuilPedales), 0.f);
+	TestTrue(TEXT("Demi-course après le seuil"), FMath::IsNearlyEqual(Choix.Course(.56f, CentreVolant), .5f));
+	for (int32 Niveau = 0; Niveau < 3; ++Niveau)
+	{
+		Choix.V[CentreVolant] = Choix.V[SeuilPedales] = Niveau;
+		TestEqual(TEXT("Butée gauche"), Choix.Course(-1.f, CentreVolant), -1.f);
+		TestEqual(TEXT("Butée droite"), Choix.Course(1.f, CentreVolant), 1.f);
+		TestEqual(TEXT("Pédale entière"), Choix.Course(1.f, SeuilPedales), 1.f);
+		TestEqual(TEXT("Pédale bornée"), Choix.Course(-.2f, SeuilPedales), 0.f);
+		TestEqual(TEXT("Stick symétrique"), Choix.Course(-.4f, CentreVolant), -Choix.Course(.4f, CentreVolant));
+		TestTrue(TEXT("Seuil du stick réglable"), (Choix.Course(.1f, CentreVolant) > 0.f) == (Niveau == 0));
+		TestTrue(TEXT("Seuil des gâchettes réglable"), (Choix.Course(.05f, SeuilPedales) > 0.f) == (Niveau < 2));
 	}
 	TestEqual(TEXT("Luminosité neutre"), Choix.V[Luminosite], 2);
 	TestEqual(TEXT("Arrêt à pied sans flou"), HotPointOptionsTC4::PartFlouMarche(0.f, 300.f), 0.f);

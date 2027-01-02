@@ -11,11 +11,13 @@ namespace HotPointTC4Banc
 	// Banc plan, trois degrés de liberté : vitesse XY et lacet évoluent d'après
 	// les forces/couples du vrai pas. Les sondes imposent une charge statique.
 	// Ne simule ni Chaos, ni roulis, ni transferts dynamiques, ni réseau.
-	enum class EGeste { Pivot, Frein, Glisse, Relance, ContreOrdre, Saut, Choc };
+	enum class EGeste { Pivot, Frein, Glisse, Relance, ContreOrdre, Saut, Choc, Dosage };
 	struct FResultat
 	{
 		float Cap = 0.f;
 		float Sortie = 0.f;
+		float Vitesse500 = 0.f;
+		float Cap500 = 0.f;
 		float PointeGlisse = 0.f;
 		float GlisseFinale = 0.f;
 		float GlisseDemiSeconde = 0.f;
@@ -59,7 +61,7 @@ namespace HotPointTC4Banc
 			T.Volant = bDebut ? Sens * Volant : 0.f;
 			T.Frein = bFreiner ? 1.f : 0.f;
 			T.Gaz = bFreiner ? 0.6f : bGlisser ? 0.8f : bDebut ? 0.f : 1.f;
-			T.bFreinMain = bDebut && !bFreiner;
+			T.bFreinMain = bDebut && !bFreiner && Geste != EGeste::Dosage;
 			T.bNitro = !bDebut && ((I < Hz && Geste == EGeste::Pivot) || Geste == EGeste::Relance);
 			if (Geste == EGeste::ContreOrdre && !bDebut) T.Volant = -Sens;
 			if (Geste == EGeste::Choc && I == Relache) Corps.VitesseCmS *= 0.1;
@@ -74,6 +76,11 @@ namespace HotPointTC4Banc
 			if (I == Relache + Hz / 2) { B.GlisseDemiSeconde = B.GlisseFinale; }
 			B.bRelance |= !bDebut && M.bTurbo;
 			B.Sortie = M.VitesseAvantKmh;
+			if (I == Hz / 2)
+			{
+				B.Vitesse500 = M.VitesseSolKmh;
+				B.Cap500 = B.Cap * Sens;
+			}
 			B.LacetFinal = M.LacetDegS;
 			Corps.VitesseCmS += Action.Force * (Dt / R.masse_kg);
 			Corps.VitesseCmS.Z = 0.0;
@@ -83,6 +90,119 @@ namespace HotPointTC4Banc
 		B.Cap *= Sens;
 		return B;
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTC4AppuiVirage, "HotPoint.TC4.AppuiVirage",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointTC4AppuiVirage::RunTest(const FString&)
+{
+	FHotPointLigneConduitePoursuite R;
+	if (!TestTrue(TEXT("Réglages de conduite"), HotPointTableConduitePoursuite::Trouver(R))) return false;
+	R.bTC4 = true;
+	// Même poids total, répartition avant/arrière de 30/70 à 70/30.
+	// Une demande à 75 % reste réalisable même si un essieu est délesté.
+	const float Poids = R.masse_kg * 9.81f;
+	const float Adherence = HotPointPoursuiteCalcul::AdherenceLateraleG(120.f, R);
+	for (float PartAvant : { .3f, .5f, .7f })
+	{
+		FHotPointConduitePoursuite C;
+		C.Configurer(R);
+		C.Reinitialiser();
+		FHotPointCorpsPoursuite Corps;
+		Corps.MasseKg = R.masse_kg;
+		// La pente rapide est définie par une saturation à trois degrés.
+		const float Vy = .75f * (120.f / .036f) * FMath::Sin(FMath::DegreesToRadians(3.f));
+		Corps.VitesseCmS = FVector(FMath::Sqrt(FMath::Square(120.f / .036f) - Vy * Vy), Vy, 0.f);
+		FHotPointSolRoue Sols[4];
+		for (int32 I = 0; I < 4; ++I)
+		{
+			const float Part = I < 2 ? PartAvant : 1.f - PartAvant;
+			Sols[I].bTouche = true;
+			Sols[I].DistanceCm = R.longueur_ressort_cm - 100.f * Part * Poids / (2.f * R.raideur_n_m);
+			Sols[I].PointMonde = C.AttacheLocale(I) - FVector::UpVector * (Sols[I].DistanceCm + C.RayonSondeCm());
+		}
+		C.Pas(Corps, FHotPointEntreesVoiture{}, Sols, 1.f / 120.f, false);
+		const float Fraction = -C.Mesures().AccelLateraleG / Adherence;
+		AddInfo(FString::Printf(TEXT("Charge avant %.0f %%, effort lateral %.2f %%"), 100.f * PartAvant, 100.f * Fraction));
+		TestTrue(TEXT("Toute la demande est transmise dans la limite de chaque essieu"), FMath::IsNearlyEqual(Fraction, .75f, .001f));
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTC4Precision, "HotPoint.TC4.Precision",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointTC4Precision::RunTest(const FString&)
+{
+	using namespace HotPointTC4Banc;
+	using namespace HotPointPoursuiteCalcul;
+	FHotPointLigneConduitePoursuite Base;
+	if (!TestTrue(TEXT("Réglages de conduite"), HotPointTableConduitePoursuite::Trouver(Base))) return false;
+	const auto& Catalogue = FHotPointProfilPoursuite::Catalogue();
+	const int32 N = Catalogue.Num();
+	if (!TestTrue(TEXT("Catalogue présent"), N > 0)) return false;
+	for (float Kmh : { 80.f, 120.f, 200.f })
+	{
+		float Somme[4] = {};
+		int32 Progressives = 0;
+		for (const auto& Paire : Catalogue)
+		{
+			auto R = Base;
+			Paire.Value.Appliquer(R);
+			const float Max = RotationViseeRadS(1.f, Kmh / 3.6f, 0.f, R);
+			if (!TestTrue(TEXT("Braquage disponible"), Max > 0.f)) return false;
+			float Precedent = 0.f;
+			bool bProgressive = true;
+			for (int32 I = 0; I < 4; ++I)
+			{
+				const float U = (I + 1) * .25f;
+				const float Direction = U * (1.f - PrecisionVolant(Kmh) * (1.f - U));
+				const float Ratio = RotationViseeRadS(Direction, Kmh / 3.6f, 0.f, R) / Max;
+				Somme[I] += Ratio;
+				bProgressive &= Ratio > Precedent + .1f && (I != 0 || Ratio < .30f);
+				Precedent = Ratio;
+			}
+			Progressives += bProgressive ? 1 : 0;
+		}
+		AddInfo(FString::Printf(TEXT("Course %.0f km/h : consigne en %% %.1f / %.1f / %.1f / %.1f, progressives %d/%d"),
+			Kmh, 100.f * Somme[0] / N, 100.f * Somme[1] / N, 100.f * Somme[2] / N, 100.f * Somme[3] / N, Progressives, N));
+		TestEqual(TEXT("Quatre amplitudes distinctes"), Progressives, N);
+	}
+	for (int32 Hz : { 30, 60, 120 })
+	{
+		int32 Parasites = 0, Dirigeables = 0;
+		int32 Gradues = 0;
+		double Cumul = 0., Angle = 0.;
+		for (const auto& Paire : Catalogue)
+		{
+			auto R = Base;
+			Paire.Value.Appliquer(R);
+			for (float Sens : { -1.f, 1.f })
+			{
+				// Commande réellement filtrée, tenue 400 ms puis relâchée.
+				// Comparer le changement de cap à 500 ms, pas seulement la consigne.
+				const float Quart = Essai(R, EGeste::Dosage, Hz, Sens, 120.f, .25f).Cap500;
+				const float Demi = Essai(R, EGeste::Dosage, Hz, Sens, 120.f, .50f).Cap500;
+				const float TroisQuarts = Essai(R, EGeste::Dosage, Hz, Sens, 120.f, .75f).Cap500;
+				const float Plein = Essai(R, EGeste::Dosage, Hz, Sens, 120.f, 1.f).Cap500;
+				Gradues += Quart > 0.f && Quart < Demi && Demi < TroisQuarts && TroisQuarts < Plein &&
+					Quart < .30f * Plein ? 1 : 0;
+				const auto B = Essai(R, EGeste::Frein, Hz, Sens, 100.f, .6f);
+				Parasites += B.bPousseeEnFreinage ? 1 : 0;
+				Dirigeables += B.Cap500 > 1.f && B.Vitesse500 < 90.f ? 1 : 0;
+				Cumul += B.Vitesse500;
+				Angle += B.Cap500;
+			}
+		}
+		AddInfo(FString::Printf(TEXT("Frein combine %d Hz : parasites %d/%d, dirigeables %d, a 500 ms %.2f km/h et %.2f deg"),
+			Hz, Parasites, 2 * N, Dirigeables, Cumul / (2 * N), Angle / (2 * N)));
+		AddInfo(FString::Printf(TEXT("Cap apres 500 ms a 120 km/h, %d Hz : quatre reponses ordonnees %d/%d"), Hz, Gradues, 2 * N));
+		TestEqual(TEXT("Dosage conservé après filtrage et application des forces"), Gradues, 2 * N);
+		TestEqual(TEXT("Les gaz ne poussent jamais contre le frein"), Parasites, 0);
+		TestEqual(TEXT("Chaque modèle freine tout en tournant"), Dirigeables, 2 * N);
+	}
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointTC4Relance, "HotPoint.TC4.Relance",

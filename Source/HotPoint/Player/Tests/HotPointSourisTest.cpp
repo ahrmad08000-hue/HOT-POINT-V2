@@ -19,10 +19,23 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointRetourSouris, "HotPoint.TJ8.Camera", E
 bool FHotPointRetourSouris::RunTest(const FString& Parametres)
 {
 	const auto R = HotPointCameraVoitureCalcul::ReglagesSouris();
-	for (const int32 Hz : { 30, 60, 144 })
+	for (const int32 Hz : { 30, 60, 120, 144 })
 	{
 		const float Dt = 1.f / Hz;
 		FHotPointOrbiteVoiture Orbite;
+		TestEqual(TEXT("Distance initiale libre"), Orbite.ReculDisponible(Dt, 700.f, 700.f), 700.f);
+		TestEqual(TEXT("Le zoom libre ne subit aucun second retard"), Orbite.ReculDisponible(Dt, 780.f, 780.f), 780.f);
+		TestEqual(TEXT("Mur proche, rentrée immédiate"), Orbite.ReculDisponible(Dt, 700.f, 150.f), 150.f);
+		float Recul = 150.f;
+		for (int32 I = 0; I < Hz / 2; ++I)
+		{
+			const float Suivant = Orbite.ReculDisponible(Dt, 700.f, 700.f);
+			TestTrue(TEXT("Après le mur, retour progressif sans dépassement"), Suivant > Recul && Suivant < 700.f);
+			Recul = Suivant;
+		}
+		TestTrue(TEXT("Même distance après 500 ms"), FMath::IsNearlyEqual(Recul, 700.f - 550.f * FMath::Exp(-5.f), .01f));
+		TestEqual(TEXT("Nouvel obstacle prioritaire"), Orbite.ReculDisponible(Dt, 700.f, 90.f), 90.f);
+		TestEqual(TEXT("Sonde déjà dans un obstacle"), Orbite.ReculDisponible(Dt, 700.f, 0.f), 0.f);
 		Orbite.Actualiser(Dt, 30.f, 450.f / R.SensibiliteDeg, -100.f, 50.f, false, R);
 		float Cap = 0.f;
 		for (int32 I = 0; I < 10 * Hz; ++I)

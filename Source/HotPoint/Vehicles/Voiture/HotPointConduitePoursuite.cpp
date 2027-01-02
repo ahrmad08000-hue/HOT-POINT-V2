@@ -194,26 +194,32 @@ float HotPointPoursuiteCalcul::AdherenceLateraleG(float VitesseKmh, const FHotPo
 	return FMath::Lerp(R.adherence_lat_g_50, R.adherence_lat_g_200, HotPointPoursuiteInterne::PartVitesse(VitesseKmh));
 }
 
-float HotPointPoursuiteCalcul::RotationViseeRadS(float Volant, float VitesseAvantMS, float FreinMain01, const FHotPointLigneConduitePoursuite& R)
+float HotPointPoursuiteCalcul::RotationViseeRadS(float Volant, float VitesseAvantMS, float FreinMain01, const FHotPointLigneConduitePoursuite& R, float* AngleRouesDeg)
 {
 	using namespace HotPointPoursuiteInterne;
 	const float Empattement = 2.f * R.demi_empattement_cm / CmParM;
 	const float Vitesse = FMath::Abs(VitesseAvantMS);
+	const float VitesseKmh = Vitesse * KmhParMS;
+	const float Commande = FMath::Clamp(Volant, -1.f, 1.f);
+	const float ButeeDeg = BraquageMaxDeg(VitesseKmh, R);
 	if (Empattement <= UE_KINDA_SMALL_NUMBER || Vitesse <= UE_KINDA_SMALL_NUMBER)
 	{
+		if (AngleRouesDeg) *AngleRouesDeg = Commande * ButeeDeg;
 		return 0.f;
 	}
-	const float VitesseKmh = Vitesse * KmhParMS;
-	// les roues braquées : rotation = vitesse × tan(braquage) / empattement ; en marche arrière, la vitesse négative inverse le signe
-	const float Braquage = FMath::DegreesToRadians(FMath::Clamp(Volant, -1.f, 1.f) * BraquageMaxDeg(VitesseKmh, R));
-	const float Roues = VitesseAvantMS * FMath::Tan(Braquage) / Empattement;
-	// plafond : ce que l'adhérence latérale permet à cette vitesse (rotation × vitesse = accélération latérale) ; frein à main : la
-	// rotation permise frein à main tiré, sans le plafond de l'adhérence (c'est la glissade voulue) ; T02u : de l'un à l'autre selon la
-	// part du frein à main (entrée progressive)
-	const float Part = FMath::Clamp(FreinMain01, 0.f, 1.f);
-	// En virage normal, garder une marge pour le transfert de charge et la motricité.
+	// En appui, tan(angle) = empattement × accélération latérale / vitesse².
+	// Réduire la butée avant d'appliquer le stick évite un plateau dès le premier
+	// quart de course. La pleine butée et le signe en marche arrière sont conservés.
 	const float Marge = FMath::Lerp(0.71f, 0.79f, PartVitesse(VitesseKmh));
-	const float Plafond = FMath::Lerp(AdherenceLateraleG(VitesseKmh, R) * Marge * G / Vitesse, FMath::DegreesToRadians(R.frein_main_lacet_deg_s), Part);
+	const float RotationSol = AdherenceLateraleG(VitesseKmh, R) * Marge * G / Vitesse;
+	const float Butee = FMath::DegreesToRadians(ButeeDeg);
+	const float AngleSol = FMath::Min(Butee, FMath::Atan(RotationSol * Empattement / Vitesse));
+	// Le frein à main rend progressivement le débattement mécanique pour la dérive.
+	const float Part = FMath::Clamp(FreinMain01, 0.f, 1.f);
+	const float Braquage = Commande * FMath::Lerp(AngleSol, Butee, Part);
+	if (AngleRouesDeg) *AngleRouesDeg = FMath::RadiansToDegrees(Braquage);
+	const float Roues = VitesseAvantMS * FMath::Tan(Braquage) / Empattement;
+	const float Plafond = FMath::Lerp(RotationSol, FMath::DegreesToRadians(R.frein_main_lacet_deg_s), Part);
 	return FMath::Clamp(Roues, -Plafond, Plafond);
 }
 
@@ -277,6 +283,8 @@ void FHotPointConduitePoursuite::Configurer(const FHotPointLigneConduitePoursuit
 	Pivot = FEtatPivot{};
 	R = Reglages;
 	Saut = {};
+	GainDerive = 0.f;
+	MesuresPas.GainDerivePct = 0;
 	MesuresPas.GainSautPct = 0;
 }
 
@@ -300,6 +308,7 @@ void FHotPointConduitePoursuite::Reinitialiser()
 	Saut = {};
 	Volant = 0.f;
 	GazLisse = 0.f;
+	GainDerive = 0.f;
 	Turbo = 1.f;
 	bTurboActif = false;
 	bTurboEpuise = false;
@@ -467,6 +476,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		Ecrase[Roue] = bPorte[Roue] ? FMath::Clamp((R.longueur_ressort_cm - Sols[Roue].DistanceCm) / CmParM, 0.f, Debattement) : 0.f;
 	}
 	int32 RouesAuSol = 0;
+	int32 RouesEnAppui = 0;
 	float ChargeN = 0.f;
 	for (int32 Roue = 0; Roue < 4; ++Roue)
 	{
@@ -497,13 +507,17 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		Couple += FVector::CrossProduct((Contact - Corps.CentreMasseMonde) / CmParM, ForceRoue);
 		MesuresPas.ChargeRoueN[Roue] = Ressort;
 		ChargeN += Ressort;
+		if (Ressort > Poids * .01f) ++RouesEnAppui;
 		++RouesAuSol;
 	}
 	MesuresPas.RouesAuSol = RouesAuSol;
+	MesuresPas.bBraquageSimule = !bSuspensionSeule;
 
 	if (bSuspensionSeule)
 	{
 		Saut = {};
+		GainDerive = 0.f;
+		MesuresPas.GainDerivePct = 0;
 		MesuresPas.GainSautPct = 0;
 		Commande.Force = Force * ForceVersUnreal;
 		Commande.Couple = Couple * CoupleVersUnreal;
@@ -527,7 +541,18 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	MesuresPas.RotationPivotDeg = Pivot.AngleDeg;
 
 	// ---- 3. volant, marche arrière, gaz lissé ----
-	Volant = VolantSuivant(Volant, Touches.Volant, VitesseKmh, Dt, R);
+	// À grande vitesse, la butée utile est réduite. Sur un grand coup de volant,
+	// atteindre cette butée plus tôt sans accélérer le retour ni le contre-braquage.
+	// La caisse reste limitée par l'adhérence et le couple de lacet.
+	float PasVolant = Dt;
+	if (!Touches.bFreinMain && !bDrift && EffetFreinMain == 0.f && EffetDrift == 0.f &&
+		Touches.Volant * Volant >= 0.f && FMath::Abs(Touches.Volant) > FMath::Abs(Volant))
+	{
+		const float Urgence = FMath::SmoothStep(.70f, 1.f, FMath::Abs(Touches.Volant)) *
+			FMath::SmoothStep(30.f, 65.f, VitesseKmh);
+		PasVolant /= FMath::Lerp(1.f, .25f, Urgence);
+	}
+	Volant = VolantSuivant(Volant, Touches.Volant, VitesseKmh, PasVolant, R);
 	// Direction plus fine autour du centre à haute vitesse. Garder la pleine course
 	// pour les épingles et le contre-braquage en dérive.
 	const float Precision = HotPointPoursuiteCalcul::PrecisionVolant(VitesseKmh) * (1.f - EffetDrift);
@@ -535,14 +560,16 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	const bool bFreinMain = Touches.bFreinMain;
 	if (!Touches.bNitro) bTurboEpuise = false;
 	const bool bGazTenu = Touches.Gaz > SeuilTouche;
-	const bool bFreinTenu = Touches.Frein > SeuilTouche;
+	// La zone morte des gâchettes est déjà retirée. Le seuil fort ne sert
+	// qu’à éviter une marche arrière involontaire lors d'un freinage léger.
+	const bool bFreinTenu = Touches.Frein > 0.f;
 	if (bMarcheArriere)
 	{
 		// le gaz quitte la marche arrière
 		bMarcheArriere = !bGazTenu;
 		TempsFreinArret = 0.f;
 	}
-	else if (bFreinTenu && !bGazTenu && VitessePlan < MarcheArriereVitesseMS)
+	else if (Touches.Frein > SeuilTouche && !bGazTenu && VitessePlan < MarcheArriereVitesseMS)
 	{
 		// En travers, la vitesse avant peut être nulle alors que la voiture glisse encore.
 		// frein tenu presque à l'arrêt pendant marche_arriere_delai_s : marche arrière
@@ -558,7 +585,9 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		TempsFreinArret = 0.f;
 	}
 	// la pédale qui fait avancer : le gaz, ou le frein en marche arrière ; rien si le moteur est cassé
-	const bool bPrioriteFrein = bTC4 && bFreinTenu && !bMarcheArriere && !bDrift && !Pivot.bEngage;
+	// Le frein principal annule la poussée et la compensation de vitesse dès le premier pas,
+	// même lors d'une sortie de dérive. Le frein à main reste une commande distincte.
+	const bool bPrioriteFrein = bFreinTenu && !bMarcheArriere;
 	const float Pedale = bMoteurCasse || bPrioriteFrein ? 0.f : FMath::Clamp(bMarcheArriere ? Touches.Frein : Touches.Gaz, 0.f, 1.f);
 	GazLisse = Suivre(GazLisse, Pedale, GazMonteeParS * Dt, GazDescenteParS * Dt);
 	// le frein qui freine (en marche arrière, il fait reculer)
@@ -576,7 +605,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 
 	// S17, le drift : lancé par Espace gaz tenu (pris à drift_debut_deg de glisse), tenu ensuite par le gaz seul ; fini quand le gaz est
 	// lâché, sous drift_fin_deg (contre-braquage), sous drift_vitesse_min_kmh ou en l'air. Jamais avec l'entrée d'avant (F6)
-	const bool bGazDrift = GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse;
+	const bool bGazDrift = !bPrioriteFrein && GazLisse > SeuilTouche && !bMarcheArriere && !bMoteurCasse;
 	// 29/11 : un drift pris survit au gaz lâché (drift_leve_deg_s > 0) : son angle baisse, il finit sous drift_fin_deg
 	const bool bGazOuDriftLeve = bGazDrift || (bDrift && R.drift_leve_deg_s > 0.f && !bMarcheArriere && !bMoteurCasse);
 	// turbo : Maj, assez de réserve (une fois allumé, il tient jusqu'à vide), du gaz, en avant, moteur vivant
@@ -610,7 +639,10 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	else if (!bGazDrift || (!bFreinMain && GazLisse < 0.98f && FMath::Abs(Volant) < 0.1f))
 	{
 		// Au centre, moduler la pédale réduit la dérive. Un bref lever reste récupérable.
-		DriftLeveDeg += FMath::Max(R.drift_leve_deg_s, 0.f) * Dt * (bGazDrift || !bTC4 ? 1.f : 0.83f) *
+		// Au filet de gaz, refermer la dérive avant la reprise de grip.
+		// Le lever complet reste tolérant aux brèves coupures du clavier.
+		const float Fermeture = !bTC4 ? 1.f : FMath::Lerp(.83f, 1.20f, FMath::SmoothStep(.1f, .65f, GazLisse));
+		DriftLeveDeg += FMath::Max(R.drift_leve_deg_s, 0.f) * Dt * Fermeture *
 			(1.f - FMath::SmoothStep(0.82f, 0.98f, GazLisse));
 	}
 	else
@@ -629,7 +661,14 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 
 		// ACCROCHE LATÉRALE, au centre de masse : ramène la trajectoire vers le nez, plafonnée par l'adhérence
 		float LateraleMax = AccelLaterale * Masse * Prise * PartAccroche;
-		float Laterale = -Vl * Masse * FMath::Min(1.f, R.reponse_laterale_par_s * Dt) / Dt;
+		// En appui rapide, la demande du pneu dépend de l'angle de dérive.
+		// À réponse fixe par m/s, doubler la vitesse doublait l'effort au même angle.
+		// Une saturation à 3° stabilise la réponse, sans modifier la dérive volontaire.
+		const float SeuilLateral = VitessePlan * FMath::Sin(FMath::DegreesToRadians(3.f));
+		const float RaideurAngle = AccelLaterale / FMath::Max(SeuilLateral, UE_KINDA_SMALL_NUMBER);
+		const float Reponse = FMath::Lerp(FMath::Min(R.reponse_laterale_par_s, RaideurAngle),
+			R.reponse_laterale_par_s, FMath::Max(FreinMain01, EffetDrift));
+		float Laterale = -Vl * Masse * FMath::Min(1.f, Reponse * Dt) / Dt;
 
 		// LONGITUDINAL
 		float Longitudinale = 0.f;
@@ -700,8 +739,14 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 			const float GripAvantN = BaseN * PartAvant * (1.f - 0.45f * Glisse);
 			const float GripArriereN = BaseN * PartArriere * FMath::Max(0.06f, 1.f - 1.55f * Glisse);
 			LateraleMax = GripAvantN + GripArriereN;
-			const float EffortAvant = FMath::Clamp(Laterale * 0.5f, -GripAvantN, GripAvantN);
-			const float EffortArriere = FMath::Clamp(Laterale * 0.5f, -GripArriereN, GripArriereN);
+			// À grande vitesse, répartir la demande selon la charge des essieux.
+			// Sinon le premier essieu délesté sature malgré la réserve de l'autre.
+			// Garder le décrochage de l'arrière au frein à main et pendant le drift.
+			const float Equilibre = FMath::SmoothStep(85.f, 115.f, VitesseKmh) *
+				(1.f - FMath::Max(FreinMain01, EffetDrift));
+			const float Repartition = FMath::Lerp(.5f, PartAvant, Equilibre);
+			const float EffortAvant = FMath::Clamp(Laterale * Repartition, -GripAvantN, GripAvantN);
+			const float EffortArriere = FMath::Clamp(Laterale * (1.f - Repartition), -GripArriereN, GripArriereN);
 			Laterale = EffortAvant + EffortArriere;
 			// Le contrôleur de lacet compense l'essentiel du moment pour garder la précision au clavier.
 			CoupleEssieux = (EffortAvant - EffortArriere) * R.demi_empattement_cm / CmParM;
@@ -776,7 +821,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 
 		// ROTATION : la rotation visée ; frein à main au-delà de la glisse permise, la rotation qui l'augmente encore s'éteint (T02u : à
 		// proportion de la part du frein à main)
-		float Visee = RotationViseeRadS(Direction, Vf, FreinMain01, R);
+		float Visee = RotationViseeRadS(Direction, Vf, FreinMain01, R, &MesuresPas.BraquageDeg);
 		// Au-delà du grip disponible, suivre la courbe réelle plutôt que tourner
 		// la caisse seule. Garder la liberté de contre-braquer et de drifter.
 		if (!bEntreeAncienne && !bDrift && !bFreinMain && Vf > 5.f && Visee * GlisseDeg < 0.f)
@@ -897,7 +942,7 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 		Couple += CoupleDepuisAcceleration(Acceleration, Rotation, Inertie);
 		const float InertieLacet = static_cast<float>(Inertie.Z);
 		const float CoupleLacetMax = R.lacet_couple_max_rad_s2 * InertieLacet * R.air_lacet_part;
-		const float Visee = RotationViseeRadS(Volant, Vf, false, R);
+		const float Visee = RotationViseeRadS(Volant, Vf, false, R, &MesuresPas.BraquageDeg);
 		Couple += Haut * FMath::Clamp(InertieLacet * (Visee - Lacet) * FMath::Min(1.f, R.lacet_reactivite_par_s * Dt) / Dt, -CoupleLacetMax, CoupleLacetMax);
 	}
 
@@ -918,17 +963,24 @@ FHotPointCommandePoursuite FHotPointConduitePoursuite::Pas(const FHotPointCorpsP
 	Turbo = TurboSuivant(Turbo, bTurboActif, Dt, R);
 	// Après épuisement, attendre un nouvel appui au lieu de brûler chaque recharge.
 	if (bTurboActif && Turbo <= UE_KINDA_SMALL_NUMBER) bTurboEpuise = true;
-	// S17 : le drift recharge le turbo (jamais pendant qu'il brûle)
-	if (bDrift && !bTurboActif && FMath::Abs(GlisseDeg) >= R.drift_recharge_angle_deg)
+	// Seule la prime au-delà de la recharge normale compte au compteur.
+	// Exiger au moins deux roues en appui et une charge réelle sur les ressorts.
+	if (!bDrift || bTurboActif)
 	{
-		Turbo = FMath::Clamp(Turbo + FMath::Max(R.turbo_recharge_drift_par_s, 0.f) * Dt, 0.f, 1.f);
+		GainDerive = 0.f;
 	}
+	else if (RouesEnAppui >= 2 && ChargeN > Poids * .25f && FMath::Abs(GlisseDeg) >= R.drift_recharge_angle_deg)
+	{
+		const float AvantPrime = Turbo;
+		Turbo = FMath::Clamp(Turbo + FMath::Max(R.turbo_recharge_drift_par_s, 0.f) * Dt, 0.f, 1.f);
+		GainDerive += Turbo - AvantPrime;
+	}
+	MesuresPas.GainDerivePct = static_cast<uint8>(FMath::Clamp(FMath::FloorToInt(100.f * GainDerive + .001f), 0, 100));
 	Reception(Dt, RouesAuSol, MesuresPas.VitesseAvantKmh, static_cast<float>(Vitesse.Z), static_cast<float>(Haut.Z),
 		!bEntreeAncienne && !bMoteurCasse && !bMarcheArriere && !bTurboActif && !Touches.bNitro);
 	MesuresPas.bDrift = bDrift;
 	MesuresPas.DriftAngleViseDeg = DriftAngleVise;
 	MesuresPas.GlisseDeg = GlisseDeg;
-	MesuresPas.BraquageDeg = Direction * BraquageMaxDeg(VitesseKmh, R);
 	MesuresPas.AccelLateraleG = ForceLaterale / Poids;
 	RegimeEtRapport(Vf, GazLisse, bMarcheArriere, R, MesuresPas.Regime, MesuresPas.Rapport);
 	MesuresPas.Charge01 = GazLisse;

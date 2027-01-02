@@ -8,6 +8,7 @@
 #include "UI/HotPointOptionsTC4.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 
 namespace HotPointCameraVoiturePrive
 {
@@ -91,7 +92,7 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		Joueur->GetInputMouseDelta(X, Y);
 		const auto Axe = [Joueur, DeltaTime](const FKey& Cle)
 		{
-			const float Brut = Joueur->GetInputAnalogKeyState(Cle);
+			const float Brut = Joueur->PlayerInput ? Joueur->PlayerInput->GetRawKeyValue(Cle) : 0.f;
 			const float Course = FMath::Clamp((FMath::Abs(Brut) - 0.18f) / 0.82f, 0.f, 1.f);
 			return FMath::Sign(Brut) * Course * Course * 125.f * DeltaTime;
 		};
@@ -126,7 +127,7 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		{
 			LacetAffiche = FRotator::NormalizeAxis(LacetAffiche + FMath::FindDeltaAngleDegrees(LacetAffiche, LacetVise) * PartPas);
 		}
-		ChampAffiche = FMath::FInterpTo(ChampAffiche, ChampVise, DeltaTime, LissageChamp);
+		ChampAffiche = FMath::Lerp(ChampAffiche, ChampVise, 1.f - FMath::Exp(-LissageChamp * DeltaTime));
 	}
 
 	// la place : un pivot au-dessus du sol sous le centre de la voiture (HauteurSolCm), la caméra à la demi-longueur de la voiture
@@ -136,7 +137,9 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 	// Le retard ne concerne que le véhicule. La main commande directement le tour de caisse.
 	const float LacetCamera = Orbite.Actualiser(DeltaTime, LacetAffiche, X, Y, Zoom, bRecentrer, Reglages);
 	const FRotator Bras(-Orbite.Regard.GetTangageDeg(), LacetCamera, 0.f);
-	FVector Place = Pivot - Bras.Vector() * (Voiture->GetDemiLongueurCm() + Orbite.ReculCm);
+	const float Distance = Voiture->GetDemiLongueurCm() + Orbite.ReculCm;
+	const FVector AxeBras = Bras.Vector();
+	float Libre = Distance;
 
 	// pas à travers les murs : la caméra s'arrête devant l'obstacle (la voiture et ce qui y est attaché sont ignorés)
 	if (UWorld* Monde = Voiture->GetWorld())
@@ -146,14 +149,13 @@ bool UHotPointCameraVoiture::ModifyCamera(float DeltaTime, FMinimalViewInfo& InO
 		Voiture->GetAttachedActors(Attaches, true, true);
 		Parametres.AddIgnoredActors(Attaches);
 		FHitResult Obstacle;
-		if (Monde->SweepSingleByChannel(Obstacle, Pivot, Place, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(RayonSonde), Parametres)
-			&& !Obstacle.bStartPenetrating)
+		if (Monde->SweepSingleByChannel(Obstacle, Pivot, Pivot - AxeBras * Distance, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(RayonSonde), Parametres))
 		{
-			Place = Obstacle.Location;
+			Libre = Obstacle.bStartPenetrating ? 0.f : Distance * Obstacle.Time;
 		}
 	}
 
-	InOutPOV.Location = Place;
+	InOutPOV.Location = Pivot - AxeBras * Orbite.ReculDisponible(DeltaTime, Distance, Libre);
 	InOutPOV.Rotation = FRotator(Bras.Pitch - PlongeeDeg, LacetCamera, 0.f);
 	InOutPOV.FOV = ChampAffiche;
 	InOutPOV.PostProcessBlendWeight = 1.f;

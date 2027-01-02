@@ -49,6 +49,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 #include "HAL/PlatformTime.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
@@ -1361,11 +1362,15 @@ void AHotPointVoiture::LireClavier()
 	// nitro : Maj ou Ctrl de gauche (Ctrl : la touche du jeu d'origine, TOUCHES.md du pack)
 	Lues.bNitro = Bas(EKeys::LeftShift, EKeys::LeftControl);
 	// La manette et le clavier émettent le même format borné vers le serveur.
-	const float Axe = Joueur->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
-	if (FMath::Abs(Axe) > 0.12f && Lues.Volant == 0.f)
-		Lues.Volant = FMath::Sign(Axe) * FMath::Clamp((FMath::Abs(Axe) - 0.12f) / 0.88f, 0.f, 1.f);
-	Lues.Gaz = FMath::Max(Lues.Gaz, Joueur->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis));
-	Lues.Frein = FMath::Max(Lues.Frein, Joueur->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis));
+	// Les axes traités ont déjà la zone morte commune du jeu. Lire les valeurs
+	// brutes applique les préférences de conduite une fois, seulement en voiture.
+	if (const UPlayerInput* Manette = Joueur->PlayerInput)
+	{
+		if (Lues.Volant == 0.f)
+			Lues.Volant = HotPointOptionsTC4::DirectionManette(Manette->GetRawKeyValue(EKeys::Gamepad_LeftX));
+		Lues.Gaz = FMath::Max(Lues.Gaz, HotPointOptionsTC4::PedaleManette(Manette->GetRawKeyValue(EKeys::Gamepad_RightTriggerAxis)));
+		Lues.Frein = FMath::Max(Lues.Frein, HotPointOptionsTC4::PedaleManette(Manette->GetRawKeyValue(EKeys::Gamepad_LeftTriggerAxis)));
+	}
 	Lues.bFreinMain |= Joueur->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom);
 	Lues.bNitro |= Joueur->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
 	const double T = GetWorld()->GetTimeSeconds();
@@ -2584,7 +2589,9 @@ void AHotPointVoiture::MettreAJourTableau()
 		Tableau.Crissement = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(M.Crissement01, 0.f, 1.f) * 255.f));
 		// 08.6 : turbo coupé (sous 10 % de vie) ou moteur cassé : le tableau montre un turbo vide (vu à l'image le 03/12 : « 100 % »)
 		Tableau.Nitro = EstTurboCoupe() ? 0 : static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(M.Turbo01, 0.f, 1.f) * 100.f));
-		Tableau.GainSautPct = bMoteur && !EstTurboCoupe() ? M.GainSautPct : 0;
+		const bool bPrimes = bMoteur && !EstTurboCoupe();
+		Tableau.GainSautPct = bPrimes ? M.GainSautPct : 0;
+		Tableau.GainDerivePct = bPrimes ? M.GainDerivePct : 0;
 		Tableau.Derive = StyleTC4.Points;
 		Tableau.Multiplicateur = uint8(10 * FMath::Max(1, StyleTC4.Palier));
 		Tableau.DeriveTotale = StyleTC4.Total;
@@ -2621,6 +2628,7 @@ void AHotPointVoiture::MettreAJourTableau()
 	}
 	Tableau.Crissement = static_cast<uint8>(FMath::RoundToInt(Crisse * 255.f));
 	Tableau.GainSautPct = 0;
+	Tableau.GainDerivePct = 0;
 	Tableau.Nitro = EstTurboCoupe() ? 0 : static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(T.NitroRemaining, 0.f, 1.f) * 100.f));
 	Tableau.Derive = FMath::RoundToInt(Derive->GetChainScore());
 	Tableau.Multiplicateur = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(Derive->GetMultiplier() * 10.f), 0, 255));
@@ -2738,6 +2746,8 @@ namespace HotPointInstruments
 			Inscrire(TEXT("KM/H"), 262, 78, 17, Blanc, 0.5f);
 			if (B.GainSautPct)
 				Inscrire(FString::Printf(TEXT("SAUT  +%d %%"), int32(B.GainSautPct)), 36, 118, 17, Or);
+			else if (B.GainDerivePct)
+				Inscrire(FString::Printf(TEXT("DÉRIVE  +%d %%"), int32(B.GainDerivePct)), 36, 118, 17, Or);
 			else
 				Inscrire(B.bTurbo ? TEXT("NITRO  +") : TEXT("NITRO"), 36, 118, 17, Glace);
 			Inscrire(FString::Printf(TEXT("%d %%"), int32(B.Nitro)), 290, 118, 17, Blanc, 1.f);
@@ -2961,11 +2971,11 @@ void AHotPointVoiture::MettreAJourVisuel(float Delta)
 
 	if (ModeConduite == EHotPointModeConduite::Poursuite)
 	{
-		// ---- La conduite neuve : l'angle de ses roues avant sur le serveur (sur les copies, celui du virage que fait la voiture) ; chaque
+		// ---- Sur le serveur et chez le conducteur qui prédit, conserver le contre-braquage réel. Sur les copies, estimer l'angle. Chaque
 		// roue au bout de sa sonde (la sphère de sonde est rayon_sonde_cm au-dessus du sol, le centre de la roue rayon_roue_cm) ----
 		const FHotPointLigneConduitePoursuite& R = ReglagesPoursuite;
 		const FHotPointMesuresPoursuite& M = PoursuiteJeu.Mesures();
-		if (HasAuthority())
+		if (M.bBraquageSimule)
 		{
 			BraquageAffiche = M.BraquageDeg;
 		}
