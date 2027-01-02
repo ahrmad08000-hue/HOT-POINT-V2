@@ -256,3 +256,7 @@ __pycache__/
 *.pyc
 # Copie locale du joueur FPS fourni, préparée hors projet.
 /Content/MultiplayerFPSKIT/
+# Le jeu fabriqué (Tools/fabriquer_jeu.ps1), un seul, hors Git.
+/Jeu/
+# bob (modèles 3D) : posé par Tools/bob/installer.ps1, hors Git.
+/Tools/bob/bob.exe

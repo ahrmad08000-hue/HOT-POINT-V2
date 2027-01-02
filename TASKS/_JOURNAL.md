@@ -26,6 +26,7 @@
 
 ## Lignes
 
+- **02/01 · Jeu unique** · La version Windows de Codex et le projet réunis en un seul jeu (`Jeu\`, raccourci « POINT CHAUD » du Bureau, `Tools\Jouer.bat`), à refaire par `Tools\fabriquer_jeu.ps1` après tout changement. Avec Codex : un seul dossier, sa version passe avant (`AGENTS.md` §6). Modèles 3D par bob 2.0 (`Tools/bob/`).
 - **02/01 · [DA11](DA11-qualite-aaa.md)** · Plan « qualité AAA » : lumière d'abord, puis vie de la rue. Réglages d'aujourd'hui photographiés et mesurés ; essai ombres fines et lancer de rayons à finir (rien changé dans le jeu).
 - **02/01 · [DA10](DA10-refonte-blender.md)** · Routes : trois versions notées, la C posée (bordures rouges, bandes à picots, lignes d'arrêt, grilles, plaques). MCP Blender par le dépôt `ahujasid/mcp-for-blender` (l'officiel est conseillé : choix du créateur attendu). Suite : herbe.
 - **01/01 · [DA10](DA10-refonte-blender.md)** · Refonte visuelle dans Blender demandée. Jeu noté 13/40 (même image pour la version de Codex). Carte M et mini-carte refaites en relief ; note du créateur attendue. Suite : routes et trottoirs.

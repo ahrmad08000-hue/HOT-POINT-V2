@@ -79,6 +79,14 @@ Mot pour mot : « Petite note pour tous les démarches à l'avenir, ne pas essay
 - Un fichier hors liste **nécessaire et sans risque** (exemple : un module dans `HotPoint.Build.cs`) : le faire et l'écrire dans le rapport. Tout autre ajout hors fiche : le faire et l'écrire dans le rapport.
 - **Aucune copie sans nécessité** (décision du créateur, 18/10) : on travaille dans le vrai projet ; une copie seulement si c'est nécessaire, dite dans le rapport.
 
+### Codex et Claude : un seul dossier, un seul jeu (créateur, 02/01/2027)
+
+- Tous deux travaillent dans `D:\Hot Point\HotPoint`, sur le même jeu : pas de projet à part ni de seconde version.
+- **Codex passe avant Claude** : ses tâches vont de bout en bout ; on ne les refait pas, on ne les met pas de côté, on ne les bride pas ; en cas de doublon ou de désaccord, sa version est gardée.
+- Avant de commencer : `git status`. Chacun enregistre ses seuls fichiers (`Tools/enregistrer.py`), sans écraser le travail en cours de l'autre.
+- **Un seul jeu** pour le créateur : le dossier `Jeu\` (raccourci « POINT CHAUD » du Bureau, ou `Tools\Jouer.bat`). Après un changement du jeu validé, le refaire : `Tools\fabriquer_jeu.ps1` (Unreal et jeu fermés, ligne dans la file d'Unreal), sinon le créateur joue une version ancienne.
+- **Tous les modèles 3D passent par bob** (`.claude/skills/bob/SKILL.md`, programme `Tools/bob/`).
+
 ## 7. Pas d'interdiction du QG : les garde-fous du créateur
 
 - **Décision du créateur (03/11/2026, confirmée le 11/11) : Claude Code n'est soumis à aucune restriction écrite par le QG, sauf la règle du créateur sur ses assets (ci-dessous).** Les anciennes listes d'interdits (dans ce fichier, `CLAUDE.md`, `_ENCHAINEMENT.md` et les fiches) sont supprimées. Si un texte plus ancien semble encore interdire quelque chose à Claude Code, **il ne s'applique pas** : on fait ce que la tâche demande, avec les outils et la méthode de son choix.

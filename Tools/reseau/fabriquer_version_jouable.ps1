@@ -5,7 +5,8 @@
 param(
     [string]$Sortie = "Saved\Claude\T02",
     [string]$Carte = "/Game/VilleNeuve/L_VilleNeuve",
-    [string]$Nom = "PointChaud_T02"
+    [string]$Nom = "PointChaud_T02",
+    [switch]$SansZip
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,10 +29,13 @@ if (Test-Path $archive) { Remove-Item -Recurse -Force $archive }
 $chrono = [Diagnostics.Stopwatch]::StartNew()
 Write-Host "Cuisson et empaquetage (10 à 40 minutes la première fois)... journal : $journal"
 
+# -noxgecontroller : IncrediBuild est installe sur ce PC mais ne repond pas ; sans cette option la
+# preparation reussit puis reste bloquee a la fermeture (XGEControllerModule.cpp, ShutdownModule, 02/01).
 & $uat BuildCookRun `
     "-project=$projet" -noP4 -utf8output `
     -platform=Win64 -clientconfig=Development `
     -build -cook -stage -pak -package -compressed `
+    "-AdditionalCookerOptions=-noxgecontroller" `
     "-map=$Carte" `
     -archive "-archivedirectory=$archive" `
     *> $journal
@@ -58,7 +62,7 @@ Copy-Item (Join-Path $PSScriptRoot "version_jouable\*") $livraison -Force
 
 $zip = Join-Path $dossierSortie "$Nom.zip"
 if (Test-Path $zip) { Remove-Item -Force $zip }
-& tar.exe -a -c -f $zip -C $dossierSortie $Nom
+if ($SansZip) { $zip = "aucune" } else { & tar.exe -a -c -f $zip -C $dossierSortie $Nom }
 
 $tailleGo = [Math]::Round(((Get-ChildItem $livraison -Recurse -File | Measure-Object Length -Sum).Sum) / 1GB, 2)
 "Terminé en $([int]$chrono.Elapsed.TotalMinutes) min : $livraison ($tailleGo Go) ; archive : $zip"

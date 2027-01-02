@@ -24,7 +24,7 @@ Références à lire **par section seulement** : `GAME_DESIGN.md` (les règles d
 | `Content/` | le contenu Unreal fait pour le jeu (cartes, voitures, matériaux, tables, interface), en Git LFS |
 | `Data/` | les chiffres de réglage (CSV), lus par le jeu |
 | `Config/`, `Plugins/` | réglages du projet ; extensions (dont `DriftVehicleKit`, base de la conduite) |
-| `Tools/` | outils : lanceur du créateur `Tools\Jouer.bat`, essais (`lancer_tests.ps1`, `joueur/essai_serveur_dedie.ps1`), enregistrement (`enregistrer.py`), ville, voitures, sons, nettoyage |
+| `Tools/` | outils : jeu du créateur `Tools\Jouer.bat` (dossier `Jeu\`, refait par `Tools\fabriquer_jeu.ps1`), modèles 3D `Tools\bob`, essais (`lancer_tests.ps1`, `joueur/essai_serveur_dedie.ps1`), enregistrement (`enregistrer.py`), ville, voitures, sons, nettoyage |
 | `TASKS/` | journal, consigne, fiches de travail, plan de production |
 | `Docs/` | études, sons validés, style, licences, migration 5.9 (`Docs/Migration-5.9/`), passation |
 | `Docs/Passation/memoire-claude/` | la mémoire des sessions Claude Code au 13/12 : préférences, verdicts et décisions du créateur, pièges de l'outillage (copie, à lire au besoin) |

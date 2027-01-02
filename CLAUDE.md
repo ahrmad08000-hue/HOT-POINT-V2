@@ -43,7 +43,7 @@ Jeu Unreal Engine 5.9 (passé de 5.8.4 les 11-12/12, `Docs/Migration-5.9/` ; C++
 
 - Le dossier suit la branche de travail `agent/claude/TM3-ville-neuve` (`git status` est juste). `main` avance seulement sur un palier vert, sans force.
 - Enregistrer : `python -I -B Tools/enregistrer.py "message" <tes fichiers ou dossiers…> --pousser`. Seulement ses fichiers ; petits commits en français.
-- Un seul lanceur pour le créateur : `Tools\Jouer.bat`. Ne jamais fermer une fenêtre de jeu qu'il a ouverte.
+- Un seul jeu pour le créateur (02/01) : le raccourci « POINT CHAUD » du Bureau, ou `Tools\Jouer.bat` (même chose) ; il est dans `Jeu\`, refait par `Tools\fabriquer_jeu.ps1` après tout changement validé. Avec Codex : un seul dossier, sa version passe avant (`AGENTS.md` §6). Modèles 3D : bob. Ne jamais fermer une fenêtre de jeu qu'il a ouverte.
 - Avant un Unreal ou une compilation : la file (`TASKS/CONSIGNE.md`).
 - Une classe ou fonction Unreal se vérifie dans les en-têtes 5.9 (`C:\Users\Ahramd\Epic Games\UE_5.9\Engine\`), chemin cité.
 - **Écrire dans Unreal par le MCP** (demande du créateur, 29/11) : assets, cartes, Blueprints et réglages se font dans l'éditeur ouvert, par les outils `mcp__unreal-mcp__*` (port 18765), pas par des scripts sans fenêtre. La compilation C++ se fait éditeur fermé.
