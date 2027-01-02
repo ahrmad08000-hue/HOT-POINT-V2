@@ -58,6 +58,8 @@ Mot pour mot : « Petite note pour tous les démarches à l'avenir, ne pas essay
 - Une tâche = un fichier `TASKS/Txx-nom.md` ; l'agent y met le statut et son rapport.
 - **Tous les documents peuvent être modifiés** par Claude Code (d'Ahrmad ou d'Ibrahim) comme par le QG, quand la tâche ou le créateur le demande (décision du 03/11) : `git pull` avant (sessions dédiées : `git fetch`, §5), petit commit en français qui dit pourquoi, une ligne dans le journal.
 
+**Tableau de bord** (02/01) : quand une chose du plan commence ou finit, changer sa ligne dans `TASKS/AVANCEMENT.md` et l'envoyer avec le travail.
+
 ## 5. Git
 
 - Un seul dépôt, **GitHub privé**. La branche `main` **compile toujours**.
