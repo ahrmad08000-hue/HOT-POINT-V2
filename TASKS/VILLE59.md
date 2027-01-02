@@ -39,3 +39,9 @@ Avant toute ouverture publique, prévoir une identité authentifiée et un ident
 ## Journaux locaux
 
 Les 23 contrôles ciblés du deuxième passage ont réussi dans Saved/ControleVille/tests2.log. Le premier passage a révélé une attente obsolète de quatre places dans T07a.Tables. Le contrôle a été corrigé pour la capacité de cinq. La sélection exclut les essais réseau et ne vaut pas validation de la suite historique complète.
+
+## Contrôle de l’installation
+
+Le 2 janvier à 14 h 53, le script de fabrication a mis à jour Jeu/ en place depuis la révision 3879e29c5. Les quatre contrôles ajoutés au manifeste couvrent le catalogue, les règles de butin, le commissariat et les repères de Ville-Neuve. Les vérifications avant et après installation ont réussi. L’atelier de fabrication contient zéro fichier de jeu après le transfert. Le raccourci du Bureau pointe sur Jeu/HotPoint.exe et les sauvegardes restent sous Jeu/HotPoint/Saved/.
+
+Unreal a traité 24 898 paquets, sans erreur, avec 518 avertissements à examiner dans Saved/Claude/Jeu_fabrication/empaquetage.log, dont des maillages, des Blueprints et des animations. Le démarrage DirectX 12 hors écran avec profil isolé et sans son est consigné dans Saved/ControleVille/demarrage1.log. Le client a franchi le titre, ouvert le QG et affiché le personnage après 1,9 seconde de préparation de la scène, avec un retard de textures signalé. La partie est restée en attente et le processus s’est fermé avec le code 0. Aucun serveur de jeu lancé. Cette mesure ne constitue pas un essai à quinze ni une validation visuelle en ville.
