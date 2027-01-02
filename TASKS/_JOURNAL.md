@@ -17,16 +17,15 @@
 
 - **Le tir** (T132) : 10 duels et une note sur 20.
 - **Économie** : une dizaine de vraies parties avec son profil neuf (remis à zéro à sa demande le 27/12), puis `python -I -B Tools/economie/simuler.py --mesure` pour régler les gains.
-- **DA3** : dire s'il veut vraiment effacer l'atelier `HorsProjet/AtelierVille` (masqué, gardé par défaut).
 - **DA2** : dire si les nouveaux immeubles des Halles lui plaisent (tours de 9 à 15 étages : il peut revenir à 6 étages au plus), le nouveau marché et les enseignes.
 - **Poursuite et vol de voiture** (27/12) : deux notes sur 20 après essai.
 - **Notes sur 20** : boulevard, banque, herbe, lumière, menus, Porte 1.
 - **Modèles 3D** : batte, matraque, machette, hache, poing américain, taser, spray, bâton électrique ; bruit du taser.
-- Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311`), sinon rien n'est effacé.
+- Plus anciens : Mixamo oui ou non pour 3 à 5 gestes d'arrestation ; lustre de la bijouterie 1, 2 ou 3 ; numéros des ambiances où l'on comprend des mots (`Saved/Claude/Sons_Sonniss_1611/ECOUTE_12_ambiances.mp3`) ; « GO effacement » des quarantaines (`D:\Hot Point\HorsProjet\quarantaine_2911\LISTE.md`, `quarantaine_1311` ; le 02/01 il a choisi de les garder), sinon rien n'est effacé.
 
 ## Lignes
 
-- **02/01 · Jeu unique** · La version Windows de Codex et le projet réunis en un seul jeu (`Jeu\`, raccourci « POINT CHAUD » du Bureau, `Tools\Jouer.bat`), à refaire par `Tools\fabriquer_jeu.ps1` après tout changement. Avec Codex : un seul dossier, sa version passe avant (`AGENTS.md` §6). Modèles 3D par bob 2.0 (`Tools/bob/`).
+- **02/01 · Jeu unique** · La version Windows de Codex et le projet réunis en un seul jeu (`Jeu\`, raccourci « POINT CHAUD » du Bureau, `Tools\Jouer.bat`), à refaire par `Tools\fabriquer_jeu.ps1` après tout changement. Avec Codex : un seul dossier, sa version passe avant (`AGENTS.md` §6). Modèles 3D par bob 2.0 (`Tools/bob/`). Jeu essayé (partie lancée, 0 erreur). Ménage validé par lui : 64 Go effacés (anciens jeux, anciennes copies) ; fichiers uniques gardés dans `HorsProjet\gardes_des_anciennes_copies_0201` (dont l'historique de l'atelier ville en `.bundle`) ; quarantaines et exemple d'Epic `Essai_corps_B` gardés.
 - **02/01 · [DA11](DA11-qualite-aaa.md)** · Plan « qualité AAA » : lumière d'abord, puis vie de la rue. Réglages d'aujourd'hui photographiés et mesurés ; essai ombres fines et lancer de rayons à finir (rien changé dans le jeu).
 - **02/01 · [DA10](DA10-refonte-blender.md)** · Routes : trois versions notées, la C posée (bordures rouges, bandes à picots, lignes d'arrêt, grilles, plaques). MCP Blender par le dépôt `ahujasid/mcp-for-blender` (l'officiel est conseillé : choix du créateur attendu). Suite : herbe.
 - **01/01 · [DA10](DA10-refonte-blender.md)** · Refonte visuelle dans Blender demandée. Jeu noté 13/40 (même image pour la version de Codex). Carte M et mini-carte refaites en relief ; note du créateur attendue. Suite : routes et trottoirs.
