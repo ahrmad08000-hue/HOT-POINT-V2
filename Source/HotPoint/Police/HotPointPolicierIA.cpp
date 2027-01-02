@@ -358,9 +358,9 @@ bool AHotPointPolicierIA::EstUneCible(const APawn* Pion) const
 	{
 		return false;
 	}
-	// menotté : l'affaire est faite (lot A)
+	// menotté ou en cellule : l'affaire est faite (lot A ; T133)
 	const UHotPointArrestation* Arrestation = Pion->FindComponentByClass<UHotPointArrestation>();
-	return !Arrestation || !Arrestation->EstMenotte();
+	return !Arrestation || (!Arrestation->EstMenotte() && !Arrestation->EstEnCellule());
 }
 
 bool AHotPointPolicierIA::PeutVoir(const APawn* Pion, float& DistanceCmOut) const

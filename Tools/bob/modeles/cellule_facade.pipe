@@ -1,0 +1,25 @@
+# Cellule du commissariat (T133) : facade a barreaux avec l'ouverture de la porte (1,04 x 2,22 m), 2,70 x 2,88 m.
+# Metres. Base z=0, centree en x, symetrique en y. La porte (cellule_porte.pipe) a ses gonds en x=-0,50.
+L = 2.70
+H = 2.88
+O = 1.04
+acier = "#55595E"
+sombre = "#3A3E44"
+police = "#2456C4"
+bord = (L/2 + O/2)/2
+large = L/2 - O/2 - 0.02
+
+xg = linspace(-L/2+0.19, -O/2-0.16, 6)
+barres = cyl(0.022, H-0.14, z0=0.05, segs=10, at=[(x,0,0) for x in xg] + [(-x,0,0) for x in xg])
+ | add(cyl(0.022, H-2.30-0.09, z0=2.30, segs=10, at=[(x,0,0) for x in linspace(-0.40,0.40,7)]))
+ | mat("steel",color=acier,roughness=0.42,metallic=0.8)
+traverses = box(large, 0.05, 0.06, z0=1.02, at=[(-bord,0,0),(bord,0,0)]) | bevel(all,0.01,segs=2)
+ | add(box(large, 0.05, 0.06, z0=2.12, at=[(-bord,0,0),(bord,0,0)]) | bevel(all,0.01,segs=2))
+ | mat("steel",color=acier,roughness=0.42,metallic=0.8)
+montants = box(0.09, 0.09, H, z0=0, at=[(-L/2+0.045,0,0),(L/2-0.045,0,0)]) | bevel(vertical,0.018,segs=3) | mat("steel",color=sombre,roughness=0.5,metallic=0.6)
+plinthe = box(large, 0.085, 0.10, z0=0, at=[(-bord,0,0),(bord,0,0)]) | bevel(all,0.012,segs=2) | mat("steel",color=sombre,roughness=0.5,metallic=0.6)
+chambranle = box(0.09, 0.10, 2.22, z0=0, at=[(-O/2-0.045,0,0),(O/2+0.045,0,0)]) | bevel(vertical,0.018,segs=3)
+ | add(box(O+0.18, 0.10, 0.10, z0=2.22) | bevel(all,0.018,segs=2))
+ | mat("paint",color=police,roughness=0.38)
+linteau = box(L-0.02, 0.095, 0.12, z0=H-0.12) | bevel(all,0.018,segs=2) | mat("paint",color=police,roughness=0.38)
+camera((2.6,-4.2,2.0), (0,0,1.35), fov=38)

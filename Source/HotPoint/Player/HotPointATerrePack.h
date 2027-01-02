@@ -77,11 +77,11 @@ struct FHotPointLigneMenottes
 	/** Le policier qui s'éloigne de plus de cette distance de l'endroit où il a commencé coupe ses menottes [cm] */
 	float BougerMaxCm = 100.f;
 	/** Menotté : délai avant l'arrestation confirmée [s] */
-	float MenotteDelaiS = 90.f;
+	float MenotteDelaiS = 30.f;
 	float DelivranceS = 5.f;
 	float DelivrancePorteeCm = 200.f;
 	float DelivranceMargeCm = 30.f;
-	float SeRendreApresS = 30.f;
+	float SeRendreApresS = 10.f;
 	float SeRendreS = 3.f;
 	/** 02.11 (04/12) : le plaquage du joueur du pack (E court d'un policier sur un voleur recherché debout) */
 	float PlaquagePorteeCm = 150.f;

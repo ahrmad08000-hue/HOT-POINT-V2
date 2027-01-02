@@ -1078,7 +1078,7 @@ void UHotPointATerrePack::ServeurAvancer(float Dt)
 				bDernierRendu = true;
 				if (Arr)
 				{
-					Arr->ServeurSuccomber();
+					Arr->ServeurConfirmerArrestation();
 				}
 			}
 		}
@@ -1395,6 +1395,22 @@ void UHotPointATerrePack::TickLocal(float DeltaTime)
 		Ecran.Etat = EHotPointEtatCorpsEcran::Fini;
 		Ecran.Titre = bSuccombe ? TEXT("ARRÊTÉ") : TEXT("HORS DE COMBAT");
 		Ecran.Aide = bSuccombe ? TEXT("La police t'emmène") : FString();
+		return;
+	}
+	// T133 : en cellule : le temps qui reste, et les deux sorties
+	if (MonArr && MonArr->EstEnCellule())
+	{
+		const double Reste = MonArr->GetFinCellule() - HeureServeur();
+		FHotPointLigneArrestation LigneCellule;
+		const double Peine = HotPointTableArrestation::Trouver(MonArr->GetVersion(), LigneCellule) ? LigneCellule.cellule_s : 180.0;
+		Invite = FString::Printf(TEXT("EN CELLULE  %s"), *Minutes(Reste));
+		InviteAvancee = FMath::Clamp(static_cast<float>(Reste / FMath::Max(1.0, Peine)), 0.f, 1.f);
+		Ecran.Etat = EHotPointEtatCorpsEcran::Cellule;
+		Ecran.Titre = TEXT("EN CELLULE");
+		Ecran.Compteur = Minutes(Reste);
+		Ecran.Anneau = InviteAvancee;
+		Ecran.Aide = TEXT("Un complice peut forcer la grille");
+		Ecran.Aide2 = TEXT("Sinon, tu sors à la fin de ta peine, fiché");
 		return;
 	}
 	// celui qui agit sur moi : un allié me relève, un policier me menotte, un allié me délivre (debout et libre : personne)

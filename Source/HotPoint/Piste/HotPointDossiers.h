@@ -32,6 +32,8 @@ public:
 	void ServeurPreuve(APlayerState* Suspect, FName Cle, const FString& Texte, const FVector& Lieu);
 	/** Arrêté, mort, parti : son dossier est refermé */
 	void ServeurFermer(const APlayerState* Suspect);
+	/** T133 : sorti de cellule à la fin de sa peine : la police le reconnaît de plus loin, jusqu'à son arrestation ou sa mort */
+	void ServeurFicher(APlayerState* Suspect);
 
 	bool EstIdentifie(const APlayerState* Suspect) const;
 	int32 NbPreuves(const APlayerState* Suspect) const;

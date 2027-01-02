@@ -41,6 +41,8 @@
 //   HotPoint.T08a.BlessesReseau       : invité touché de face : sur le dos des deux côtés, ramper prédit et refait par le serveur, relevé par
 //                                       l'hôte (tenu : il ne rampe plus ; mains occupées vues chez l'invité), se relever, marcher ; corrections
 //   HotPoint.T08a.BlessesServeurDedie : la même chose sur un serveur dédié (aucun geste joué sur le serveur, ramper sur le ventre)
+//   HotPoint.T133.CelluleReseau       : l'hôte menotté part en cellule ; l'invité (complice) voit la cage et le détenu, force la grille (8 s
+//                                       comptées par le serveur ; demande de loin refusée) ; chez lui, grille ouverte et hôte libre (T133)
 //   HotPoint.T08a.LiberationReseau    : l'invité libère l'hôte menotté (5 s comptées par le serveur) ; une libération demandée à 5 m : refusée
 //   HotPoint.T08a.Rattrapage          : l'invité loin (hors de portée du réseau) quand l'hôte est menotté ; il revient : même compte à rebours,
 //                                       à genoux
@@ -90,6 +92,7 @@
 #include "Player/HotPointPersonnage.h"
 #include "Weapons/HotPointSante.h"
 #include "Prison/HotPointArrestation.h"
+#include "Prison/HotPointCellule.h"
 #include "Prison/HotPointBlessure.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequenceBase.h"
@@ -253,7 +256,9 @@ bool FHotPointT08aTablesTest::RunTest(const FString& Parameters)
 			&& L->blesse_dos_cm_s < L->rampe_vitesse_cm_s);
 	}
 	// GAME_DESIGN §8 et §9 : 2 min 30 menotté sur place (MOYEN) ; plus de temps pour les sauveteurs en FACILE, moins en DUR ; libérer en 5 s
-	TestTrue(TEXT("Menotté sur place : 90 s dans les 3 versions (GAME_DESIGN §8)"), FMath::IsNearlyEqual(F.arrete_sur_place_s, 90.f) && FMath::IsNearlyEqual(M.arrete_sur_place_s, 90.f) && FMath::IsNearlyEqual(D.arrete_sur_place_s, 90.f));
+	TestTrue(TEXT("Menotté sur place : 30 s dans les 3 versions (GDD maître §5)"), FMath::IsNearlyEqual(F.arrete_sur_place_s, 30.f) && FMath::IsNearlyEqual(M.arrete_sur_place_s, 30.f) && FMath::IsNearlyEqual(D.arrete_sur_place_s, 30.f));
+	TestTrue(TEXT("Cellule : 180 s, grille forcée en 8 s dans les 3 versions (T133)"), FMath::IsNearlyEqual(F.cellule_s, 180.f) && FMath::IsNearlyEqual(M.cellule_s, 180.f) && FMath::IsNearlyEqual(D.cellule_s, 180.f)
+		&& FMath::IsNearlyEqual(F.forcer_cellule_s, 8.f) && FMath::IsNearlyEqual(M.forcer_cellule_s, 8.f) && FMath::IsNearlyEqual(D.forcer_cellule_s, 8.f));
 	TestTrue(TEXT("Arrestation confirmée : 100 % saisi dans les 3 versions (créateur, 15/11)"), FMath::IsNearlyEqual(F.saisie_arrestation_pct, 100.f) && FMath::IsNearlyEqual(M.saisie_arrestation_pct, 100.f) && FMath::IsNearlyEqual(D.saisie_arrestation_pct, 100.f));
 	TestTrue(TEXT("Libérer : FACILE 4 s, MOYEN 5 s (GAME_DESIGN §9), DUR 6 s"), FMath::IsNearlyEqual(F.liberation_s, 4.f) && FMath::IsNearlyEqual(M.liberation_s, 5.f) && FMath::IsNearlyEqual(D.liberation_s, 6.f));
 
@@ -1012,7 +1017,7 @@ bool FHotPointT08aEnduranceTest::RunTest(const FString& Parameters)
 class FHotPointT08aReseau : public IAutomationLatentCommand
 {
 public:
-	enum class EMode : uint8 { Course, Tricheur, Arrestation, Deplacements, Blesses, Liberation, BlessesDedie, Rattrapage, Soins };
+	enum class EMode : uint8 { Course, Tricheur, Arrestation, Deplacements, Blesses, Liberation, BlessesDedie, Rattrapage, Soins, Cellule };
 
 	/** Le serveur est-il dédié (PIE_Client, un seul invité) ? */
 	bool EstDedie() const { return Mode == EMode::BlessesDedie; }
@@ -1042,13 +1047,14 @@ public:
 		case EPhase::Liberation: return Liberer(Maintenant);
 		case EPhase::Rattrapage: return Rattraper(Maintenant);
 		case EPhase::Soins: return Soigner(Maintenant);
+		case EPhase::Cellule: return Enfermer(Maintenant);
 		case EPhase::Fin:
 		default: return true;
 		}
 	}
 
 private:
-	enum class EPhase : uint8 { Attente, Placement, Course, Tricheur, Poursuite, Deplacements, Blesses, Liberation, Rattrapage, Soins, Fin };
+	enum class EPhase : uint8 { Attente, Placement, Course, Tricheur, Poursuite, Deplacements, Blesses, Liberation, Rattrapage, Soins, Cellule, Fin };
 
 	bool Echouer(const FString& Message)
 	{
@@ -1213,7 +1219,7 @@ private:
 			if (PCC.IsValid()) PCC->SetControlRotation(FRotator::ZeroRotator);
 			return false;
 		}
-		if (SousEtape == 0 && (Mode == EMode::Blesses || Mode == EMode::Liberation || Mode == EMode::Rattrapage))
+		if (SousEtape == 0 && (Mode == EMode::Blesses || Mode == EMode::Liberation || Mode == EMode::Rattrapage || Mode == EMode::Cellule))
 		{
 			// S5 : deux voleurs ; Blessés : l'hôte 2 m devant l'invité, tourné vers lui (l'invité, touché de face, tombe sur le dos) ;
 			// Libération : l'hôte recherché 2 m devant, un policier posé par le serveur 1 m derrière l'hôte
@@ -1225,7 +1231,7 @@ private:
 				return Echouer(TEXT("États des joueurs introuvables sur le serveur"));
 			}
 			EtatHote->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
-			EtatHote->ServeurDefinirRecherche(Mode == EMode::Liberation || Mode == EMode::Rattrapage);
+			EtatHote->ServeurDefinirRecherche(Mode == EMode::Liberation || Mode == EMode::Rattrapage || Mode == EMode::Cellule);
 			EtatInvite->ServeurDefinirEquipe(EHotPointEquipe::Bandit);
 			EtatInvite->ServeurDefinirRecherche(false);
 			Hs->SetActorLocationAndRotation(PlaceInvite + FVector(200.f, 0.f, 0.f), FRotator(0.f, 180.f, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
@@ -1235,7 +1241,7 @@ private:
 			Cs->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 			if (PCCs.IsValid()) PCCs->SetControlRotation(FRotator::ZeroRotator);
 			if (PCC.IsValid()) PCC->SetControlRotation(FRotator::ZeroRotator);
-			if (Mode == EMode::Liberation || Mode == EMode::Rattrapage)
+			if (Mode == EMode::Liberation || Mode == EMode::Rattrapage || Mode == EMode::Cellule)
 			{
 				FActorSpawnParameters Param;
 				Param.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1281,7 +1287,7 @@ private:
 		EcartsAuDebut = MCs()->GetEcartsEnduranceServeur();
 		Passer(Mode == EMode::Soins ? EPhase::Soins : Mode == EMode::Course ? EPhase::Course : (Mode == EMode::Tricheur ? EPhase::Tricheur : (Mode == EMode::Deplacements ? EPhase::Deplacements
 			: ((Mode == EMode::Blesses || Mode == EMode::BlessesDedie) ? EPhase::Blesses : (Mode == EMode::Liberation ? EPhase::Liberation
-			: (Mode == EMode::Rattrapage ? EPhase::Rattrapage : EPhase::Poursuite))))), Maintenant);
+			: (Mode == EMode::Rattrapage ? EPhase::Rattrapage : Mode == EMode::Cellule ? EPhase::Cellule : EPhase::Poursuite))))), Maintenant);
 		return false;
 	}
 
@@ -1432,7 +1438,13 @@ private:
 					VuHote && VuHote->EstRecherche(), VuInvite && VuInvite->GetEquipe() == EHotPointEquipe::Police));
 			}
 			DistanceServeur = static_cast<float>(FVector::Dist(Hs->GetActorLocation(), Cs->GetActorLocation()));
-			// E appuyé puis relâché (le plaquage est instantané : le relâchement ne change rien)
+			// T119 : le plaquage annoncé est jugé à la frappe, sans position rejouée : le voleur s'arrête, l'invité finit d'approcher
+			Hs->CesserEntreesTest();
+			if (DistanceServeur > Arr.plaquage_portee_m * 100.f * 0.8f)
+			{
+				return T > 6.0 && Echouer(FString::Printf(TEXT("L'invité n'arrive pas à portée (%.0f cm sur le serveur)"), DistanceServeur));
+			}
+			// E appuyé puis relâché (le plaquage part à l'appui : le relâchement ne change rien)
 			Cc->DebutInteraction();
 			Cc->FinInteraction();
 			Cc->CesserEntreesTest();
@@ -1446,7 +1458,7 @@ private:
 			}
 			Hs->CesserEntreesTest();
 			HotPointT08a::Ecrire(FString::Printf(TEXT("réseau : plaquage accepté %.0f ms après l'appui ; distance sur le serveur à l'appui %.0f cm (portée %.0f)"), (Maintenant - Instant) * 1000.0, DistanceServeur, Arr.plaquage_portee_m * 100.f));
-			Verifier(Prison->GetNbRefus() == RefusAuDebut, TEXT("Aucun refus : le plaquage vu au contact est accepté (position rejouée)"));
+			Verifier(Prison->GetNbRefus() == RefusAuDebut, TEXT("Aucun refus : le plaquage annoncé au contact est accepté"));
 			Instant = Maintenant;
 			SousEtape = 3;
 			return false;
@@ -1510,7 +1522,7 @@ private:
 			{
 				SousEtape2 = 1;
 				const double Reste = Hs->GetArrestation()->GetFinSurPlace() - MondeH->GetGameState()->GetServerWorldTimeSeconds();
-				Verifier(FMath::Abs(Reste - Arr.arrete_sur_place_s) <= 0.6, FString::Printf(TEXT("Menotté sur place pour %.0f s (GAME_DESIGN §8 : 90 s)"), Reste));
+				Verifier(FMath::Abs(Reste - Arr.arrete_sur_place_s) <= 0.6, FString::Printf(TEXT("Menotté sur place pour %.0f s (Arrestation.csv)"), Reste));
 				Hs->GetArrestation()->ServeurDefinirResteSurPlace(2.5f);
 			}
 			if (Hc.IsValid() && Hc->GetArrestation()->EstMenotte())
@@ -2250,6 +2262,110 @@ private:
 		}
 	}
 
+	/**
+	 * T133 : l'hôte (recherché) est menotté puis envoyé en cellule ; chez l'invité (un complice) la cage, le détenu, sa peine et la grille
+	 * fermée arrivent ; il va à la porte, voit « Forcer la grille », tient E : le serveur compte 8 s, ouvre, libère ; chez lui aussi.
+	 */
+	bool Enfermer(double Maintenant)
+	{
+		if (!Tous() || !PolicierPose.IsValid())
+		{
+			return Echouer(TEXT("Un personnage a disparu pendant la mise en cellule"));
+		}
+		const double T = Maintenant - Instant;
+		AHotPointCellule* Cage = CelluleServeur.Get();
+		AHotPointCellule* CageInvite = nullptr;
+		if (MondeI.IsValid())
+		{
+			for (TActorIterator<AHotPointCellule> It(MondeI.Get()); It; ++It)
+			{
+				CageInvite = *It;
+			}
+		}
+		if (SousEtape > 0 && !Cage)
+		{
+			return Echouer(TEXT("La cellule a disparu du serveur"));
+		}
+		switch (SousEtape)
+		{
+		case 0:
+		{
+			FActorSpawnParameters Param;
+			Param.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			Cage = MondeH->SpawnActor<AHotPointCellule>(FVector(HotPointT08a::XReseau + 700.f, HotPointT08a::YReseau, 0.f), FRotator::ZeroRotator, Param);
+			if (!Cage)
+			{
+				return Echouer(TEXT("Cellule impossible"));
+			}
+			CelluleServeur = Cage;
+			Verifier(Hs->GetArrestation()->ServeurPlaquer(PolicierPose.Get(), MondeH->GetTimeSeconds()) && Hs->GetArrestation()->ServeurMenotter(PolicierPose.Get()), TEXT("L'hôte est plaqué puis menotté par le policier posé"));
+			Hs->GetArrestation()->ServeurConfirmerArrestation();
+			Verifier(Hs->GetArrestation()->EstEnCellule() && Cage->GetNbDetenus() == 1, TEXT("Pas libéré : il est en cellule (serveur)"));
+			Cage->Interagir(Cs.Get());
+			Verifier(!Cage->EstPorteOuverte(), TEXT("Une demande de loin ne force pas la grille"));
+			Instant = Maintenant;
+			SousEtape = 1;
+			return false;
+		}
+		case 1:
+		{
+			const bool bRecu = CageInvite && CageInvite->GetNbDetenus() == 1 && Hc.IsValid() && Hc->GetArrestation()->EstEnCellule()
+				&& FVector::Dist2D(Hc->GetActorLocation(), Cage->GetActorLocation()) <= 150.f;
+			if (!bRecu)
+			{
+				return T > 5.0 && Echouer(FString::Printf(TEXT("Chez l'invité : %d détenu(s) dans la cage, hôte %s, à %.0f cm d'elle"), CageInvite ? static_cast<int32>(CageInvite->GetNbDetenus()) : -1,
+					Hc.IsValid() && Hc->GetArrestation()->EstEnCellule() ? TEXT("en cellule") : TEXT("pas en cellule"), Hc.IsValid() ? FVector::Dist2D(Hc->GetActorLocation(), Cage->GetActorLocation()) : -1.0));
+			}
+			const AGameStateBase* EtatInvite = MondeI->GetGameState();
+			const double Peine = Hc->GetArrestation()->GetFinCellule() - (EtatInvite ? EtatInvite->GetServerWorldTimeSeconds() : 0.0);
+			Verifier(!CageInvite->EstPorteOuverte() && Peine > 170.0 && Peine <= 181.0, FString::Printf(TEXT("Chez l'invité : grille fermée, %.0f s de peine"), Peine));
+			const FVector Porte = Cage->GetActorLocation() + FVector(0.f, AHotPointCellule::DemiCoteCm + 70.f, Ligne.demi_hauteur_capsule_cm + 3.f);
+			Cs->SetActorLocationAndRotation(Porte, FRotator(0.f, -90.f, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+			Cs->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+			if (PCCs.IsValid()) PCCs->SetControlRotation(FRotator(-10.f, -90.f, 0.f));
+			if (PCC.IsValid()) PCC->SetControlRotation(FRotator(-10.f, -90.f, 0.f));
+			Instant = Maintenant;
+			SousEtape = 2;
+			return false;
+		}
+		case 2:
+			if (T < 1.0)
+			{
+				return false;
+			}
+			if (!Cc->GetInfoCible().Message.ToString().Contains(TEXT("Forcer")))
+			{
+				return T > 4.0 && Echouer(FString::Printf(TEXT("L'invité ne voit pas « Forcer la grille » (il voit « %s »)"), *Cc->GetInfoCible().Message.ToString()));
+			}
+			Cc->DebutInteraction();
+			Instant = Maintenant;
+			SousEtape = 3;
+			return false;
+		case 3:
+			if (!Cage->EstPorteOuverte())
+			{
+				return T > Arr.forcer_cellule_s + 3.0 && Echouer(TEXT("La grille ne s'ouvre pas"));
+			}
+			Verifier(T >= Arr.forcer_cellule_s - 0.1 && T <= Arr.forcer_cellule_s + 0.7, FString::Printf(TEXT("Grille forcée %.2f s après la demande (Arrestation.csv : %.0f s, aller simple compris)"), T, Arr.forcer_cellule_s));
+			Verifier(Hs->GetArrestation()->GetEtat() == EHotPointEtatArrestation::Libre && Cage->GetNbDetenus() == 0, TEXT("L'hôte est libre (serveur)"));
+			Cc->FinInteraction();
+			Instant = Maintenant;
+			SousEtape = 4;
+			return false;
+		case 4:
+			if (!CageInvite || !CageInvite->EstPorteOuverte() || CageInvite->GetNbDetenus() != 0 || !Hc.IsValid() || Hc->GetArrestation()->EstEnCellule())
+			{
+				return T > 3.0 && Echouer(TEXT("Chez l'invité, la grille reste fermée ou l'hôte détenu"));
+			}
+			Cage->Destroy();
+			PolicierPose->Destroy();
+			Phase = EPhase::Fin;
+			return true;
+		default:
+			return Echouer(TEXT("Sous-étape inconnue"));
+		}
+	}
+
 	FAutomationTestBase* Test;
 	EMode Mode;
 	EPhase Phase = EPhase::Attente;
@@ -2289,6 +2405,7 @@ private:
 	int32 SousEtape2 = 0;
 	TWeakObjectPtr<AActor> Ancien;
 	TWeakObjectPtr<AHotPointPersonnage> PolicierPose;
+	TWeakObjectPtr<AHotPointCellule> CelluleServeur;
 	float VitesseServeurMaxi = 0.f;
 	float VitesseInviteMaxi = 0.f;
 	bool bVuGesteChezInvite = false;
@@ -2401,6 +2518,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT08aRattrapageTest, "HotPoint.T08a.Rat
 bool FHotPointT08aRattrapageTest::RunTest(const FString& Parameters)
 {
 	return HotPointT08aLancerReseau(this, FHotPointT08aReseau::EMode::Rattrapage);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT133CelluleReseauTest, "HotPoint.T133.CelluleReseau", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHotPointT133CelluleReseauTest::RunTest(const FString& Parameters)
+{
+	return HotPointT08aLancerReseau(this, FHotPointT08aReseau::EMode::Cellule);
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHotPointT08aArrestationReseauTest, "HotPoint.T08a.ArrestationReseau", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -2737,12 +2861,12 @@ static void HotPointT08aConstruireArrestation(FHotPointT08aEssai& Essai, TArray<
 			{
 				++E.Compteur;
 				E.P()->FinInteraction();
-				E.Verifier(E.AB()->EstPlaque(), TEXT("Plaqué par E"));
 				return false;
 			}
-			if (E.Compteur == 2 && E.Depuis >= 0.6)
+			if (E.Compteur == 2 && E.Depuis >= 1.3) // T119 : le plaquage annoncé touche 0,7 s après l'appui
 			{
 				++E.Compteur;
+				E.Verifier(E.AB()->EstPlaque(), TEXT("Plaqué par E"));
 				E.P()->DebutInteraction(); // « E — Menotter » : maintenu
 				E.TempsMesure = E.Depuis;
 				return false;
@@ -2764,7 +2888,7 @@ static void HotPointT08aConstruireArrestation(FHotPointT08aEssai& Essai, TArray<
 				// S5 (GAME_DESIGN §8 et §9) : menotté sur place 2 min 30, à genoux, intouchable ; on avance le minuteur pour l'essai
 				++E.Compteur;
 				const double Reste = E.AB()->GetFinSurPlace() - E.Monde->GetGameState()->GetServerWorldTimeSeconds();
-				E.Verifier(FMath::Abs(Reste - E.Arr.arrete_sur_place_s) <= 0.5, FString::Printf(TEXT("Menotté sur place pour %.0f s (Arrestation.csv : %.0f, GAME_DESIGN §8 : 90 s)"), Reste, E.Arr.arrete_sur_place_s));
+				E.Verifier(FMath::Abs(Reste - E.Arr.arrete_sur_place_s) <= 0.5, FString::Printf(TEXT("Menotté sur place pour %.0f s (Arrestation.csv : %.0f)"), Reste, E.Arr.arrete_sur_place_s));
 				const float SanteAvant = E.B()->GetSante();
 				E.B()->GetComposantSante()->RecevoirDegats(30.f, E.P());
 				E.Verifier(FMath::IsNearlyEqual(E.B()->GetSante(), SanteAvant) && !E.B()->EstATerre(), TEXT("Menotté : il ne peut plus être frappé (intouchable)"));
@@ -3419,7 +3543,7 @@ static void HotPointT08aConstruireBlesses(FHotPointT08aEssai& Essai, TArray<FHot
 			{
 				E.VitesseMax = FMath::Max(E.VitesseMax, E.Vitesse());
 			}
-			if (E.Depuis < E.Arr.blesse_relever_s + 1.2)
+			if (E.Depuis < E.Arr.blesse_relever_s + 0.6) // mesuré avant qu'il bute sur son sauveteur (à 4 m devant lui)
 			{
 				return false;
 			}

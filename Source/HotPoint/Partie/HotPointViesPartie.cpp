@@ -12,6 +12,7 @@
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointReanimation.h"
 #include "Police/HotPointForces.h"
+#include "Prison/HotPointArrestation.h"
 #include "Prison/HotPointPrison.h"
 
 namespace
@@ -284,6 +285,16 @@ bool UHotPointViesPartie::PerdreVie(APlayerState* Joueur, EHotPointCauseVie Caus
 		// une seule vie par incident : déjà en attente de réapparition, éliminé, parti ou hors partie
 		UE_LOG(LogHotPoint, Display, TEXT("Vies : %s (%s) refusée, il n'est pas en jeu"), *Joueur->GetPlayerName(), ViesNomCause(Cause));
 		return false;
+	}
+	// T133 : en cellule, l'arrestation compte (prime, piste, dossier, expérience) mais ne coûte pas la vie : la cellule le rend au jeu
+	const APawn* Pion = Joueur->GetPawn();
+	const UHotPointArrestation* Arr = Pion ? Pion->FindComponentByClass<UHotPointArrestation>() : nullptr;
+	if (HotPointPartie::EstArrestation(Cause) && Arr && Arr->EstEnCellule())
+	{
+		UE_LOG(LogHotPoint, Display, TEXT("Vies : %s en cellule (%s), %d vie(s) gardée(s)"), *Joueur->GetPlayerName(), ViesNomCause(Cause), V->Vies);
+		OnViePerdue.Broadcast(Joueur, Cause, V->Vies, Auteurs);
+		Publier();
+		return true;
 	}
 	// Les policiers gardent leur place et reviennent après le délai du commissariat.
 	const bool bServiceContinu = P->GetCamp(Joueur) == EHotPointEquipe::Police;

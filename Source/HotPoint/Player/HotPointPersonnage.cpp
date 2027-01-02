@@ -1121,7 +1121,7 @@ void AHotPointPersonnage::FinMaintien(APawn* Pion, bool bTermine)
 void AHotPointPersonnage::FaceRotation(FRotator NewControlRotation, float DeltaTime)
 {
 	// S5 : à genoux devant la trousse ouverte, le corps ne tourne pas non plus (la vue, si)
-	if ((ComposantBlessure && ComposantBlessure->EstFige()) || (ComposantArrestation && ComposantArrestation->EstImmobilise())
+	if ((ComposantBlessure && ComposantBlessure->EstFige()) || (ComposantArrestation && ComposantArrestation->EstBloqueSurPlace())
 		|| (ComposantSoins && ComposantSoins->EstAGenoux()))
 	{
 		return;
@@ -1188,6 +1188,12 @@ bool AHotPointPersonnage::MessageEtat(FHotPointInfoInteraction& Info) const
 	{
 		Info.bDisponible = true;
 		Info.Message = FText::FromString(FString::Printf(TEXT("Menotté — %s — un voleur peut te libérer"), *Minutes(ComposantArrestation->GetFinSurPlace() - Maintenant)));
+		return true;
+	}
+	if (ComposantArrestation && ComposantArrestation->EstEnCellule())
+	{
+		Info.bDisponible = true;
+		Info.Message = FText::FromString(FString::Printf(TEXT("En cellule — %s — un complice peut forcer la grille"), *Minutes(ComposantArrestation->GetFinCellule() - Maintenant)));
 		return true;
 	}
 	if (EstATerre() && ComposantSante)

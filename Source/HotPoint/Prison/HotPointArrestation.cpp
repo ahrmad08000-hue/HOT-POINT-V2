@@ -12,6 +12,7 @@
 #define HOTPOINT_AVEC_INDICES 0
 #endif
 #include "Prison/HotPointPrison.h"
+#include "Prison/HotPointCellule.h"
 #include "Prison/HotPointMouvement.h"
 #include "Prison/HotPointTableArrestation.h"
 #include "Core/HotPointEtatJoueur.h"
@@ -35,6 +36,7 @@ namespace
 {
 	/** La raison d'être intouchable posée par les menottes (la santé en garde plusieurs : protection du commissariat, militaires) */
 	const FName ArrRaisonMenotte(TEXT("MENOTTE"));
+	const FName ArrRaisonCellule(TEXT("CELLULE"));
 	/** Un facteur de vitesse reste entre 10 % et 100 % : rien n'arrête un personnage, rien ne le fait aller plus vite que sa course */
 	float ArrBornerFacteur(float Facteur)
 	{
@@ -128,6 +130,7 @@ void UHotPointArrestation::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(UHotPointArrestation, FinPlaqueS);
 	DOREPLIFETIME(UHotPointArrestation, FinProtectionS);
 	DOREPLIFETIME(UHotPointArrestation, FinSurPlaceS);
+	DOREPLIFETIME(UHotPointArrestation, FinCelluleS);
 	DOREPLIFETIME(UHotPointArrestation, DebutSurPlaceS);
 	DOREPLIFETIME(UHotPointArrestation, bMenotteDepuisSol);
 	DOREPLIFETIME(UHotPointArrestation, bLiberable);
@@ -550,7 +553,7 @@ void UHotPointArrestation::ServeurMenotterParMilitaires(AActor* Militaire)
 {
 	UWorld* Monde = GetWorld();
 	AActor* Cible = GetOwner();
-	if (!EstServeur() || !Monde || !Cible || Etat == EHotPointEtatArrestation::Succombe || bParMilitaires)
+	if (!EstServeur() || !Monde || !Cible || Etat == EHotPointEtatArrestation::Succombe || Etat == EHotPointEtatArrestation::Cellule || bParMilitaires)
 	{
 		return;
 	}
@@ -708,8 +711,76 @@ void UHotPointArrestation::SurFinSurPlace()
 	{
 		return;
 	}
-	// pas libéré à temps : il succombe à ses blessures (GAME_DESIGN §9) ; le joueur choisit ensuite (personnage : regarder ou QG)
-	ServeurSuccomber();
+	// pas libéré à temps : il part en cellule (T133, GDD maître §5) ; sur une carte sans cellule, il succombe comme avant
+	ServeurConfirmerArrestation();
+}
+
+void UHotPointArrestation::ServeurConfirmerArrestation()
+{
+	AActor* Arrete = GetOwner();
+	if (!EstServeur() || !Arrete || Etat != EHotPointEtatArrestation::Menotte || bParMilitaires)
+	{
+		return;
+	}
+	UHotPointPrison* Prison = UHotPointPrison::Get(this);
+	AHotPointCellule* Cellule = Prison ? Prison->GetCellule() : nullptr;
+	APawn* Pion = Cast<APawn>(Arrete);
+	if (!Cellule || !Pion)
+	{
+		ServeurSuccomber();
+		return;
+	}
+	if (UWorld* Monde = GetWorld())
+	{
+		Monde->GetTimerManager().ClearTimer(MinuteurSurPlace);
+	}
+	// les gardiens et la saisie se prennent là où il est arrêté, avant le transfert
+	const TArray<AActor*> Policiers = Gardiens();
+	const int32 ValeurSaisie = Prison->SaisirALaConfirmation(Arrete);
+	if (!Cellule->ServeurEnfermer(Pion))
+	{
+		ServeurSuccomber();
+		return;
+	}
+	UE_LOG(LogHotPoint, Display, TEXT("Arrestation : %s en cellule ; arrestation confirmée (%d policier(s))"), *Arrete->GetName(), Policiers.Num());
+	// l'arrestation compte à l'entrée en cellule, une fois, même s'il s'évade ensuite (GDD maître §8)
+	Prison->SignalerArrestationConfirmee(Arrete, Policiers, ValeurSaisie);
+}
+
+double UHotPointArrestation::ServeurEnfermer(float DureeS)
+{
+	UWorld* Monde = GetWorld();
+	AActor* Cible = GetOwner();
+	if (!EstServeur() || !Monde || !Cible)
+	{
+		return 0.0;
+	}
+	Monde->GetTimerManager().ClearTimer(MinuteurPlaque);
+	Monde->GetTimerManager().ClearTimer(MinuteurSurPlace);
+	Etat = EHotPointEtatArrestation::Cellule;
+	FinCelluleS = HeureServeur() + FMath::Max(1.f, DureeS);
+	FinPlaqueS = 0.0;
+	FinProtectionS = 0.0;
+	FinSurPlaceS = 0.0;
+	DebutSurPlaceS = 0.0;
+	bLiberable = true;
+	Plaqueur.Reset();
+	Menotteur.Reset();
+	if (UHotPointSante* Sante = ArrSante(Cible))
+	{
+		if (Sante->EstATerre())
+		{
+			Sante->ServeurRemettreDebout(FMath::Max(1.f, Sante->GetSante()), nullptr, false);
+		}
+		Sante->ServeurDefinirIntouchable(true, ArrRaisonCellule);
+		Sante->ServeurDefinirIntouchable(false, ArrRaisonMenotte);
+	}
+	if (UHotPointBlessure* Blessure = ArrBlessure(Cible))
+	{
+		Blessure->ServeurDefinirTenu(false);
+	}
+	AppliquerPosture();
+	return FinCelluleS;
 }
 
 void UHotPointArrestation::ServeurProteger(float S)
@@ -735,6 +806,7 @@ void UHotPointArrestation::ServeurLiberer()
 	FinPlaqueS = 0.0;
 	FinProtectionS = 0.0;
 	FinSurPlaceS = 0.0;
+	FinCelluleS = 0.0;
 	DebutSurPlaceS = 0.0;
 	bLiberable = true;
 	bParMilitaires = false;
@@ -743,6 +815,7 @@ void UHotPointArrestation::ServeurLiberer()
 	if (UHotPointSante* Sante = ArrSante(GetOwner()))
 	{
 		Sante->ServeurDefinirIntouchable(false, ArrRaisonMenotte);
+		Sante->ServeurDefinirIntouchable(false, ArrRaisonCellule);
 	}
 	AppliquerPosture();
 }
@@ -764,7 +837,7 @@ void UHotPointArrestation::AppliquerPosture()
 		return;
 	}
 	UCharacterMovementComponent* Mouvement = Perso->GetCharacterMovement();
-	if (EstImmobilise())
+	if (EstBloqueSurPlace())
 	{
 		// plaqué, menotté, succombé : plus de déplacement (en l'air : on laisse retomber ; le personnage rappelle cette fonction à chaque
 		// image tant qu'il bouge encore). Le corps joue ses gestes par le composant des blessés (S5 : plus de mannequin pivoté de 90°)

@@ -1,0 +1,17 @@
+# Cellule du commissariat (T133) : la porte a barreaux, 1,00 x 2,18 m. Origine aux gonds (x=0), la porte va vers +x.
+# Metres, symetrique en y. La serrure est un boitier qui depasse des deux cotes.
+acier = "#55595E"
+police = "#2456C4"
+laiton = "#8A7A55"
+
+cadre = box(0.06, 0.055, 2.18, z0=0.02, at=[(0.035,0,0),(0.965,0,0)]) | bevel(vertical,0.012,segs=2)
+ | add(box(0.94, 0.05, 0.07, z0=0.02, at=(0.5,0,0)) | bevel(all,0.01,segs=2))
+ | add(box(0.94, 0.05, 0.07, z0=2.13, at=(0.5,0,0)) | bevel(all,0.01,segs=2))
+ | add(box(0.94, 0.045, 0.06, z0=1.02, at=(0.5,0,0)) | bevel(all,0.01,segs=2))
+ | mat("paint",color=police,roughness=0.38)
+barres = cyl(0.018, 2.10, z0=0.06, segs=10, at=[(x,0,0) for x in linspace(0.15, 0.85, 6)]) | mat("steel",color=acier,roughness=0.42,metallic=0.8)
+serrure = box(0.15, 0.09, 0.24, z0=0.93, at=(0.885,0,0)) | bevel(all,0.014,segs=2)
+ | add(cyl(0.028, 0.105, axis=y, at=(0.885,0,1.09)))
+ | mat("steel",color=laiton,roughness=0.35,metallic=0.85)
+gonds = cyl(0.028, 0.14, at=[(0.0,0,0.40),(0.0,0,1.80)], segs=12) | mat("steel",color=acier,roughness=0.45,metallic=0.8)
+camera((1.8,-3.0,1.7), (0.5,0,1.1), fov=36)

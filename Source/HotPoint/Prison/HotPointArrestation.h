@@ -39,10 +39,12 @@ enum class EHotPointEtatArrestation : uint8
 	Libre,
 	/** Plaqué : au sol, immobile, peut être menotté */
 	Plaque,
-	/** Arrêté : menotté sur place, à genoux, 2 min 30 ; un voleur peut le libérer */
+	/** Arrêté : menotté sur place, à genoux (arrete_sur_place_s) ; un voleur peut le libérer */
 	Menotte,
-	/** Pas libéré à temps : il a succombé (corps au sol) ; il regarde ses alliés ou retourne au QG */
-	Succombe
+	/** Pas libéré à temps, sur une carte sans cellule : il a succombé (corps au sol) ; il regarde ses alliés ou retourne au QG */
+	Succombe,
+	/** T133 : en cellule au commissariat : il marche dans la cage, sans arme ni coups reçus, jusqu'à la fin de sa peine ou l'évasion */
+	Cellule
 };
 
 UCLASS(ClassGroup = (HotPoint))
@@ -70,13 +72,16 @@ public:
 	bool EstPlaque() const { return Etat == EHotPointEtatArrestation::Plaque; }
 	bool EstMenotte() const { return Etat == EHotPointEtatArrestation::Menotte; }
 	bool EstSuccombe() const { return Etat == EHotPointEtatArrestation::Succombe; }
+	bool EstEnCellule() const { return Etat == EHotPointEtatArrestation::Cellule; }
+	/** Plaqué, menotté ou succombé : le déplacement est coupé et le corps ne tourne plus (en cellule, il marche) */
+	bool EstBloqueSurPlace() const { return EstPlaque() || EstMenotte() || EstSuccombe(); }
 
 	/** Menotté : le début (heure du serveur), s'il était au sol à ce moment (il se redresse à genoux), s'il peut être libéré */
 	double GetDebutSurPlace() const { return DebutSurPlaceS; }
 	bool EstMenotteDepuisLeSol() const { return bMenotteDepuisSol; }
 	bool EstLiberable() const { return bLiberable; }
 
-	/** Plaqué ou menotté : ni déplacement, ni action (la santé dit, elle, s'il est à terre) */
+	/** Plaqué, menotté ou en cellule : ni arme, ni action (la santé dit, elle, s'il est à terre) */
 	bool EstImmobilise() const { return Etat != EHotPointEtatArrestation::Libre; }
 
 	/** Protégé contre un plaquage (après un plaquage sans arrestation) */
@@ -86,6 +91,8 @@ public:
 	double GetFinPlaque() const { return FinPlaqueS; }
 	double GetFinProtection() const { return FinProtectionS; }
 	double GetFinSurPlace() const { return FinSurPlaceS; }
+	/** Fin de la peine en cellule, en heure du serveur (0 hors de la cellule) */
+	double GetFinCellule() const { return FinCelluleS; }
 
 	// ---- Lot 2 : les questions (le client pour l'affichage, le serveur pour décider) ----
 
@@ -123,8 +130,14 @@ public:
 	/** Fin du maintien d'un voleur : l'arrêté est libéré (GAME_DESIGN §9) ; faux si ce n'est pas permis (écrit au journal) */
 	bool ServeurLibererPar(AActor* Voleur);
 
-	/** Fin des 2 min 30 (ou départ du joueur) : il succombe, l'arrestation est confirmée */
+	/** Sur une carte sans cellule : il succombe, l'arrestation est confirmée */
 	void ServeurSuccomber();
+
+	/** T133 : fin du délai menotté, reddition ou départ : il part en cellule (arrestation confirmée) ; sans cellule, il succombe */
+	void ServeurConfirmerArrestation();
+
+	/** T133 : la cellule l'enferme pour `DureeS` secondes ; renvoie la fin de la peine (heure du serveur) */
+	double ServeurEnfermer(float DureeS);
 
 	/** Essais et réglage du créateur : il reste `S` secondes menotté sur place (le minuteur est recalé) */
 	void ServeurDefinirResteSurPlace(float S);
@@ -209,6 +222,10 @@ private:
 
 	UPROPERTY(Replicated)
 	double FinSurPlaceS = 0.0;
+
+	/** T133 : fin de la peine en cellule */
+	UPROPERTY(Replicated)
+	double FinCelluleS = 0.0;
 
 	UPROPERTY(Replicated)
 	double DebutSurPlaceS = 0.0;

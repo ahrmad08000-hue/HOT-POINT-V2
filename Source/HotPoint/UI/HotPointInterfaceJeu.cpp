@@ -628,7 +628,7 @@ namespace
 					PV.Texte(FString::FromInt(FMath::CeilToInt(FMath::Max(Valeur, 0.f))), XB + Long + 14.f * S, YM - 14.f * S, 24.f * S, bBouclier ? Blanc : C == Vert ? Blanc : C, "BoldCondensed", 0, true);
 				};
 				// menotté ou plaqué : le serveur garde la vie à 1 et intouchable ; un « 1 » rouge mentirait : l'état à la place (07.9)
-				if (EC.Etat == EHotPointEtatCorpsEcran::Menotte || EC.Etat == EHotPointEtatCorpsEcran::Plaque)
+				if (EC.Etat == EHotPointEtatCorpsEcran::Menotte || EC.Etat == EHotPointEtatCorpsEcran::Plaque || EC.Etat == EHotPointEtatCorpsEcran::Cellule)
 				{
 					P.Boite(46.f * S, YB(846.f) - 16.f * S, 180.f * S, 32.f * S, FLinearColor(0.02f, 0.02f, 0.025f, 0.80f), 8.f * S, Voile(FLinearColor(1.f, 0.78f, 0.1f, 1.f), 0.6f), 1.5f * S);
 					P.Texte(EC.Titre, 46.f * S + 90.f * S, YB(846.f) - 13.f * S, 22.f * S, Blanc, "BoldCondensed", 1);

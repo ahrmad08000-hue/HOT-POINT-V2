@@ -2,9 +2,9 @@
 // TASKS/PRODUCTION-AAA/02_combat-arrestation.md) : HotPoint.L02.Menottes. Monde fabriqué par le code (sans carte, sans réseau).
 //   (1) les règles pures : VerifierMenottes, VerifierDelivrance, VerifierSeRendre, la table Data/Menottes.csv ;
 //   (2) le monde : un voleur, un allié voleur, un policier : menottes refusées (pas recherché, par un voleur), coupées (le policier bouge,
-//       il est touché), relève refusée pendant les menottes, réussies à 8 s (menotté 90 s, neutralisé) ; se rendre refusé trop tôt ;
-//       délivrance refusée au policier et de trop loin, coupée par un coup, réussie à 5 s (50) ; se rendre après 30 s → confirmée ;
-//       90 s menotté → confirmée.
+//       il est touché), relève refusée pendant les menottes, réussies à 8 s (menotté 30 s, neutralisé) ; se rendre refusé trop tôt ;
+//       délivrance refusée au policier et de trop loin, coupée par un coup, réussie à 5 s (50) ; se rendre après 10 s → confirmée ;
+//       30 s menotté → confirmée (sans cellule sur ce monde : il succombe ; T133 : HotPoint.T133.Cellule).
 // Le réseau (serveur dédié + 2 clients, 100 ms, 1 %, tricheur) est le déroulé `menottes` de Tools/joueur.
 
 #include "Misc/AutomationTest.h"
@@ -123,9 +123,9 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	using namespace HotPointL02Menottes;
 	const FHotPointLigneMenottes& L = UHotPointATerrePack::LigneMenottes();
 	TestEqual(TEXT("Menottes.csv : 8 s"), L.MenottesS, 8.f);
-	TestEqual(TEXT("Menottes.csv : 90 s menotté"), L.MenotteDelaiS, 90.f);
+	TestEqual(TEXT("Menottes.csv : 30 s menotté (GDD maître §5)"), L.MenotteDelaiS, 30.f);
 	TestEqual(TEXT("Menottes.csv : délivrance 5 s"), L.DelivranceS, 5.f);
-	TestEqual(TEXT("Menottes.csv : se rendre après 30 s"), L.SeRendreApresS, 30.f);
+	TestEqual(TEXT("Menottes.csv : se rendre après 10 s"), L.SeRendreApresS, 10.f);
 
 	// (1) les règles
 	const float M = L.MargeReseauCm;
@@ -143,9 +143,9 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	{ FHotPointCasCorps C = DelivrancePermise(); C.bCibleMenottee = false; TestTrue(TEXT("pas menotté : refusée"), !UHotPointATerrePack::VerifierDelivrance(C, L, MD).IsEmpty()); }
 	{ FHotPointCasCorps C = DelivrancePermise(); C.bCibleLiberable = false; TestTrue(TEXT("militaires : refusée"), UHotPointATerrePack::VerifierDelivrance(C, L, MD).Contains(TEXT("militaires"))); }
 	{ FHotPointCasCorps C = DelivrancePermise(); C.DistanceCm = 231.f; TestTrue(TEXT("231 cm : trop loin"), UHotPointATerrePack::VerifierDelivrance(C, L, MD).Contains(TEXT("trop loin"))); }
-	{ FHotPointCasSeRendre C; C.bMenotte = true; C.bLiberable = true; C.DepuisS = 29.f; TestTrue(TEXT("se rendre à 29 s : trop tôt"), UHotPointATerrePack::VerifierSeRendre(C, L).Contains(TEXT("trop tot"))); }
-	{ FHotPointCasSeRendre C; C.bMenotte = true; C.bLiberable = true; C.DepuisS = 31.f; TestTrue(TEXT("se rendre à 31 s : permis"), UHotPointATerrePack::VerifierSeRendre(C, L).IsEmpty()); }
-	{ FHotPointCasSeRendre C; C.bMenotte = true; C.bLiberable = true; C.DepuisS = 31.f; C.bTenu = true; TestTrue(TEXT("se rendre pendant une délivrance : refusé"), !UHotPointATerrePack::VerifierSeRendre(C, L).IsEmpty()); }
+	{ FHotPointCasSeRendre C; C.bMenotte = true; C.bLiberable = true; C.DepuisS = 9.f; TestTrue(TEXT("se rendre à 9 s : trop tôt"), UHotPointATerrePack::VerifierSeRendre(C, L).Contains(TEXT("trop tot"))); }
+	{ FHotPointCasSeRendre C; C.bMenotte = true; C.bLiberable = true; C.DepuisS = 11.f; TestTrue(TEXT("se rendre à 11 s : permis"), UHotPointATerrePack::VerifierSeRendre(C, L).IsEmpty()); }
+	{ FHotPointCasSeRendre C; C.bMenotte = true; C.bLiberable = true; C.DepuisS = 11.f; C.bTenu = true; TestTrue(TEXT("se rendre pendant une délivrance : refusé"), !UHotPointATerrePack::VerifierSeRendre(C, L).IsEmpty()); }
 	{ FHotPointCasSeRendre C; TestTrue(TEXT("se rendre sans être menotté : refusé"), !UHotPointATerrePack::VerifierSeRendre(C, L).IsEmpty()); }
 
 	// (2) le monde
@@ -189,7 +189,7 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("8 s : menotté"), V.Arr->EstMenotte());
 	TestTrue(TEXT("menotté : plus à terre (à genoux)"), !V.Sante->EstATerre());
 	TestTrue(TEXT("menotté : neutralisé (ni tir, ni soin, ni voiture)"), UHotPointATerrePack::EstNeutralise(V.Corps));
-	TestEqual(TEXT("menotté pour 90 s"), static_cast<float>(V.Arr->GetFinSurPlace() - V.Arr->GetDebutSurPlace()), 90.f, 0.5f);
+	TestEqual(TEXT("menotté pour 30 s"), static_cast<float>(V.Arr->GetFinSurPlace() - V.Arr->GetDebutSurPlace()), 30.f, 0.5f);
 	TestTrue(TEXT("se rendre tout de suite : refusé"), !V.ATerre->ServeurDemarrerSeRendre());
 
 	// la délivrance
@@ -227,7 +227,7 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	A.ATerre->ServeurAvancer(0.3f);
 	TestTrue(TEXT("2 s : délivré, la clé reste"), !V.Arr->EstMenotte() && SacA->ACle(TEXT("CLE_MENOTTES")));
 
-	// se rendre après 30 s
+	// se rendre après 10 s
 	V.Sante->RecevoirDegats(500.f, nullptr);
 	TestTrue(TEXT("de nouveau à terre"), V.Sante->EstATerre());
 	TestTrue(TEXT("menottes (2)"), P.ATerre->ServeurDemarrerGeste(V.Corps, EHotPointGesteSurCorps::Menotter));
@@ -236,10 +236,10 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 		P.ATerre->ServeurAvancer(0.25f);
 	}
 	TestTrue(TEXT("menotté (2)"), V.Arr->EstMenotte());
-	Banc.Avancer(20.f);
-	TestTrue(TEXT("se rendre à 20 s : refusé"), !V.ATerre->ServeurDemarrerSeRendre());
-	Banc.Avancer(11.f);
-	TestTrue(TEXT("se rendre à 31 s : commencé"), V.ATerre->ServeurDemarrerSeRendre());
+	Banc.Avancer(5.f);
+	TestTrue(TEXT("se rendre à 5 s : refusé"), !V.ATerre->ServeurDemarrerSeRendre());
+	Banc.Avancer(6.f);
+	TestTrue(TEXT("se rendre à 11 s : commencé"), V.ATerre->ServeurDemarrerSeRendre());
 	V.ATerre->ServeurAvancer(2.f);
 	TestTrue(TEXT("2 s : pas encore"), V.Arr->EstMenotte());
 	V.ATerre->ServeurAvancer(1.1f);
@@ -247,7 +247,7 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("cause : se rendre"), V.ATerre->bDernierRendu);
 	TestEqual(TEXT("un rendu"), V.ATerre->NbRendusReussis, 1);
 
-	// 90 s menotté : confirmée
+	// 30 s menotté : confirmée
 	FPerso W = Banc.Perso(EHotPointEquipe::Bandit, FVector(0.f, -150.f, 100.f));
 	W.Etat->ServeurDefinirRecherche(true);
 	W.Sante->RecevoirDegats(500.f, nullptr);
@@ -258,11 +258,11 @@ bool FHotPointL02MenottesTest::RunTest(const FString& Parameters)
 		P.ATerre->ServeurAvancer(0.25f);
 	}
 	TestTrue(TEXT("menotté (3)"), W.Arr->EstMenotte());
-	Banc.Avancer(89.f);
-	TestTrue(TEXT("89 s : toujours menotté"), W.Arr->EstMenotte());
+	Banc.Avancer(29.f);
+	TestTrue(TEXT("29 s : toujours menotté"), W.Arr->EstMenotte());
 	Banc.Avancer(1.5f);
-	TestTrue(TEXT("90 s : arrestation confirmée"), W.Arr->EstSuccombe());
-	TestTrue(TEXT("cause : 90 s, pas « se rendre »"), !W.ATerre->bDernierRendu);
+	TestTrue(TEXT("30 s : arrestation confirmée"), W.Arr->EstSuccombe());
+	TestTrue(TEXT("cause : 30 s, pas « se rendre »"), !W.ATerre->bDernierRendu);
 	TestEqual(TEXT("menottes réussies"), P.ATerre->NbMenottesReussies, 4);
 	return true;
 }

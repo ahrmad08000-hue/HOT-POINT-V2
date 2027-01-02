@@ -18,6 +18,7 @@
 #include "Police/HotPointProcedure.h"
 #include "Salon/HotPointSalon.h"
 #include "Police/HotPointForces.h"
+#include "Prison/HotPointCellule.h"
 #include "Prison/HotPointArrestation.h"
 #include "Vehicles/Voiture/HotPointVoiture.h"
 #include "Weapons/HotPointArmes.h"
@@ -553,6 +554,14 @@ bool UHotPointCommissariat::ServeurPoser(const FTransform& MurCour, const TArray
 		if (Point.role == TEXT("REAPPARITION"))
 		{
 			PointsReapparition.Add(Monde_);
+		}
+		else if (Point.role == TEXT("CELLULE"))
+		{
+			// T133 : la cage où vont les voleurs arrêtés
+			if (AHotPointCellule* Cellule = Monde->SpawnActor<AHotPointCellule>(AHotPointCellule::StaticClass(), Monde_))
+			{
+				Decor.Add(Cellule);
+			}
 		}
 		else if (Point.role == TEXT("ARMOIRE"))
 		{

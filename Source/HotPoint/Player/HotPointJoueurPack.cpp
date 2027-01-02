@@ -4089,6 +4089,12 @@ void UHotPointJoueurPackSysteme::PerdreUneVie(APawn* Pion, EHotPointCauseVie Cau
 		UE_LOG(LogHotPoint, Log, TEXT("TJ1 VIE : %s PERD CE QU'IL PORTE : %d balles, gilet %s, sac %s"), *Pion->GetName(), Balles, *Gilet.ToString(),
 			*UHotPointPackJoueur::SacVuDe(Pion));
 	}
+	// T133 : arrêté et enfermé : la cellule le garde, les règles de vies sont prévenues par la prison (elles ne retirent pas de vie)
+	if (const UHotPointArrestation* Arr = Pion->FindComponentByClass<UHotPointArrestation>(); Arr && Arr->EstEnCellule())
+	{
+		UE_LOG(LogHotPoint, Log, TEXT("TJ1 VIE : %s EN CELLULE (arrêté)"), *Pion->GetName());
+		return;
+	}
 	const TCHAR* NomCause = Cause == EHotPointCauseVie::Abandon ? TEXT("abandon") : (Cause == EHotPointCauseVie::Agonie ? TEXT("agonie")
 		: (Cause == EHotPointCauseVie::SeRendre ? TEXT("se rendre") : TEXT("arrestation")));
 	APlayerState* PS = Pion->GetPlayerState();
@@ -4122,6 +4128,15 @@ void UHotPointJoueurPackSysteme::PerdreUneVie(APawn* Pion, EHotPointCauseVie Cau
 	const float Delai = UHotPointATerrePack::Ligne().RetourHorsPartieS;
 	UE_LOG(LogHotPoint, Log, TEXT("TJ1 VIE : %s MORT (%s) : hors partie, reapparition au depart dans %.1f s"), *Pion->GetName(), NomCause, Delai);
 	RetoursHorsPartie.Add(Pion, FMath::Max(0.f, Delai));
+}
+
+void UHotPointJoueurPackSysteme::SurSortieDeCellule(APawn* Detenu, bool bEvasion)
+{
+	if (Detenu && Detenu->HasAuthority() && UHotPointPackJoueur::EstPionDeLaBase(Detenu))
+	{
+		UE_LOG(LogHotPoint, Log, TEXT("TJ1 VIE : %s SORT DE CELLULE (%s)"), *Detenu->GetName(), bEvasion ? TEXT("évasion") : TEXT("peine finie"));
+		RemettreSurPied(Detenu, false);
+	}
 }
 
 void UHotPointJoueurPackSysteme::AvancerRetours(float DeltaTime)
@@ -5284,6 +5299,7 @@ void UHotPointJoueurPackSysteme::Tick(float DeltaTime)
 				if (UHotPointPrison* Prison = UHotPointPrison::Get(this); Prison && !HConfirmation.IsValid())
 				{
 					HConfirmation = Prison->OnArrestationConfirmee.AddUObject(this, &UHotPointJoueurPackSysteme::SurArrestationConfirmee);
+					HSortieDeCellule = Prison->OnSortieDeCellule.AddUObject(this, &UHotPointJoueurPackSysteme::SurSortieDeCellule);
 				}
 				if (!Cast<AHotPointJoueurFPS>(Pion) && !CouperRegenerationDeLaBase(ComposantDeLaBase(Pion)))
 				{

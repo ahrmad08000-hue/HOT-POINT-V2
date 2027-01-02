@@ -23,6 +23,8 @@
 //     SAISIT tout ce qu'il porte (saisie_arrestation_pct) : seule la poche sûre revient, rien ne tombe au sol (créateur, 15/11,
 //     GAME_DESIGN §1, §8, §9). Ensuite il choisit de regarder ses alliés ou de retourner au QG (ReapparaitreApresArrestation :
 //     le corps reste corps_s ; sa poche sûre passe au nouveau personnage).
+// T133 (02/01/2027, GDD maître §5) : l'arrêté non délivré ne succombe plus : il part en cellule (HotPointCellule) ; il ne perd pas de
+// vie. OnArrestationConfirmee part à l'entrée en cellule ; OnSortieDeCellule à la sortie (peine finie ou grille forcée).
 // Les doses de relevage (GAME_DESIGN §6) sont dans le sac (session sacs) : elle branche CompterDoses et ConsommerDose ; sans elles, la
 // commande `HotPoint.Blesses.DosesEssai 1` donne une dose sans fin à chaque voleur (essai du créateur).
 
@@ -34,6 +36,7 @@
 
 class AController;
 class AGameModeBase;
+class AHotPointCellule;
 class APawn;
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FHotPointPrisonSurGeste, AActor* /*Bandit*/, AActor* /*Policier*/);
@@ -42,6 +45,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FHotPointPrisonSurReapparition, AActor* /*P
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FHotPointPrisonSurRefus, AActor* /*Demandeur*/, AActor* /*Cible*/, const FString& /*Raison*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FHotPointPrisonSurLiberation, AActor* /*Arrete*/, AActor* /*Voleur*/);
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FHotPointPrisonSurConfirmation, AActor* /*Bandit*/, const TArray<AActor*>& /*Policiers*/, int32 /*ValeurSaisie*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FHotPointPrisonSurSortieDeCellule, APawn* /*Detenu*/, bool /*bEvasion*/);
 
 /** Une planque où un bandit arrêté peut réapparaître */
 struct FHotPointPlanque
@@ -86,6 +90,14 @@ public:
 	FHotPointPrisonSurLiberation OnLiberationArrete;
 	/** S5 : l'arrêté a succombé : l'arrestation est confirmée pour ces policiers */
 	FHotPointPrisonSurConfirmation OnArrestationConfirmee;
+
+	// ---- T133 : la cellule du commissariat (serveur) ----
+
+	/** La cellule posée sur la carte (nul : pas de cellule, l'arrêté succombe comme avant) */
+	AHotPointCellule* GetCellule() const;
+	void DefinirCellule(AHotPointCellule* Nouvelle);
+	/** Un détenu sort (peine finie ou grille forcée) : le joueur du pack lui rend son kit de base */
+	FHotPointPrisonSurSortieDeCellule OnSortieDeCellule;
 
 	void SignalerLiberation(AActor* Arrete, AActor* Voleur);
 	void SignalerArrestationConfirmee(AActor* Bandit, const TArray<AActor*>& Policiers, int32 ValeurSaisie);
@@ -177,6 +189,7 @@ private:
 	/** Un joueur quitte la partie (avant le nettoyage de son contrôleur : son personnage est encore là) */
 	void SurDepart(AGameModeBase* Mode, AController* Partant);
 
+	TWeakObjectPtr<AHotPointCellule> Cellule;
 	FName Version;
 	TArray<FHotPointPlanque> Planques;
 	FDelegateHandle HDepart;

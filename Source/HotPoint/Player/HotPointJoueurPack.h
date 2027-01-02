@@ -1000,6 +1000,8 @@ public:
 	void SurMortDuJoueur(class UHotPointSante* Sante, AActor* Auteur);
 	/** 02.14 : l'arrestation confirmée d'un joueur de la base (Prison::OnArrestationConfirmee) : une vie perdue, le retour */
 	void SurArrestationConfirmee(AActor* Bandit, const TArray<AActor*>& Policiers, int32 ValeurSaisie);
+	/** T133 (Prison::OnSortieDeCellule) : peine finie ou évasion : debout, santé pleine, kit de base (il a tout perdu à l'arrestation) */
+	void SurSortieDeCellule(APawn* Detenu, bool bEvasion);
 	/** La vie perdue et le retour, après une mort ou une arrestation confirmée */
 	void PerdreUneVie(APawn* Pion, EHotPointCauseVie Cause, AActor* Auteur, const TArray<AActor*>& Forces = TArray<AActor*>());
 	/** 02.2 (serveur) : les règles de partie ont posé le joueur (UHotPointReapparitionPartie::OnReapparition) : il est remis debout */
@@ -1022,6 +1024,7 @@ public:
 	/** 02.2 : l'abonnement à OnReapparition des règles de partie (pris une fois, au premier joueur posé) */
 	FDelegateHandle HReapparition;
 	FDelegateHandle HConfirmation;
+	FDelegateHandle HSortieDeCellule;
 
 private:
 	/**

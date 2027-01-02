@@ -3,6 +3,7 @@
 #include "Prison/HotPointPrison.h"
 #include "Police/HotPointForces.h"
 #include "Prison/HotPointArrestation.h"
+#include "Prison/HotPointCellule.h"
 #include "Prison/HotPointTableArrestation.h"
 #include "Core/HotPointEtatJoueur.h"
 #include "Core/HotPointEvenements.h"
@@ -375,6 +376,16 @@ void UHotPointPrison::SurDepart(AGameModeBase* Mode, AController* Partant)
 	TraiterDepart(Partant->GetPawn());
 }
 
+AHotPointCellule* UHotPointPrison::GetCellule() const
+{
+	return Cellule.Get();
+}
+
+void UHotPointPrison::DefinirCellule(AHotPointCellule* Nouvelle)
+{
+	Cellule = Nouvelle;
+}
+
 bool UHotPointPrison::TraiterDepart(APawn* Pion)
 {
 	if (!EstServeur() || !IsValid(Pion))
@@ -389,8 +400,8 @@ bool UHotPointPrison::TraiterDepart(APawn* Pion)
 	}
 	if (Arrestation->EstMenotte())
 	{
-		// menotté sur place qui part : l'arrestation (déjà comptée) est confirmée tout de suite, comme s'il avait succombé (A15, S5)
-		Arrestation->ServeurSuccomber();
+		// menotté sur place qui part : l'arrestation est confirmée tout de suite (en cellule s'il y en a une : il y reviendra, T133)
+		Arrestation->ServeurConfirmerArrestation();
 		return false;
 	}
 	FHotPointLigneArrestation Ligne;

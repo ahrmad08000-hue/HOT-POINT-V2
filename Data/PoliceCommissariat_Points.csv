@@ -24,7 +24,7 @@ TELEPHONE,DECOR,-14.60,1.60,1.12,-90,/Game/QAPoliceStation/Meshes/Props/SM_Phone
 BANNETTE,DECOR,-20.00,1.60,1.12,-90,/Game/QAPoliceStation/Meshes/Props/SM_PaperTrayA.SM_PaperTrayA
 CLASSEUR_1,DECOR,-29.34,-4.80,0.02,0,/Game/QAPoliceStation/Meshes/Props/SM_FileCabinetA.SM_FileCabinetA
 CLASSEUR_2,DECOR,-29.34,-6.00,0.02,0,/Game/QAPoliceStation/Meshes/Props/SM_FileCabinetA.SM_FileCabinetA
-CLASSEUR_3,DECOR,-29.34,-7.20,0.02,0,/Game/QAPoliceStation/Meshes/Props/SM_FileCabinetA.SM_FileCabinetA
+CLASSEUR_3,DECOR,-29.34,-6.60,0.02,0,/Game/QAPoliceStation/Meshes/Props/SM_FileCabinetA.SM_FileCabinetA
 BUREAU_1,DECOR,-10.00,-3.80,0.02,0,/Game/QAPoliceStation/Meshes/Props/SM_Desk.SM_Desk
 BUREAU_2,DECOR,-10.00,-7.80,0.02,0,/Game/QAPoliceStation/Meshes/Props/SM_Desk.SM_Desk
 FAUTEUIL_1,DECOR,-11.60,-3.80,0.01,0,/Game/QAPoliceStation/Meshes/Props/SM_ChairOffice.SM_ChairOffice
@@ -77,3 +77,4 @@ PLAFONNIER_12,DECOR,-5.00,-3.90,3.00,-90,/Game/QAPoliceStation/Meshes/Props/SM_C
 PLAFONNIER_13,DECOR,-5.00,-7.90,3.00,-90,/Game/QAPoliceStation/Meshes/Props/SM_CeilingLampA.SM_CeilingLampA
 PLAFONNIER_14,DECOR,-25.00,-12.20,3.00,-90,/Game/QAPoliceStation/Meshes/Props/SM_CeilingLampA.SM_CeilingLampA
 PLAFONNIER_15,DECOR,-9.00,-12.20,3.00,-90,/Game/QAPoliceStation/Meshes/Props/SM_CeilingLampA.SM_CeilingLampA
+CELLULE,CELLULE,-28.33,-8.93,0.02,0,

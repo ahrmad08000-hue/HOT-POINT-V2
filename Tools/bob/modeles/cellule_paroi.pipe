@@ -1,0 +1,15 @@
+# Cellule du commissariat (GDD maitre paragraphe 5, T133) : paroi pleine a barreaux, 2,70 x 2,88 m.
+# Metres. Base z=0, centree en x, symetrique en y (le sens de y change a l'import GLB : sans effet).
+# Charte DA3 : anthracite, aretes arrondies, bleu police reserve au poste. Export : bob eval -q --merge --out paroi.glb
+L = 2.70
+H = 2.88
+acier = "#55595E"
+sombre = "#3A3E44"
+police = "#2456C4"
+
+barres = cyl(0.022, H-0.14, z0=0.05, segs=10, at=[(x,0,0) for x in linspace(-L/2+0.19, L/2-0.19, 20)]) | mat("steel",color=acier,roughness=0.42,metallic=0.8)
+traverses = box(L-0.10, 0.05, 0.06, at=[(0,0,1.05),(0,0,2.15)]) | bevel(all,0.01,segs=2) | mat("steel",color=acier,roughness=0.42,metallic=0.8)
+montants = box(0.09, 0.09, H, z0=0, at=[(-L/2+0.045,0,0),(L/2-0.045,0,0)]) | bevel(vertical,0.018,segs=3) | mat("steel",color=sombre,roughness=0.5,metallic=0.6)
+plinthe = box(L-0.02, 0.085, 0.10, z0=0) | bevel(all,0.012,segs=2) | mat("steel",color=sombre,roughness=0.5,metallic=0.6)
+linteau = box(L-0.02, 0.095, 0.12, z0=H-0.12) | bevel(all,0.018,segs=2) | mat("paint",color=police,roughness=0.38)
+camera((2.6,-4.2,2.0), (0,0,1.35), fov=38)

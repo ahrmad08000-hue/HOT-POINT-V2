@@ -14,6 +14,7 @@
 #include "Partie/HotPointPartieEtat.h"
 #include "Partie/HotPointViesPartie.h"
 #include "Police/HotPointMilitaireIA.h"
+#include "Prison/HotPointArrestation.h"
 #include "Police/HotPointPolicierIA.h"
 
 namespace
@@ -152,6 +153,13 @@ void UHotPointReapparitionPartie::SurViePerdue(APlayerState* Joueur, EHotPointCa
 {
 	const UHotPointPartie* P = UHotPointPartie::Get(this);
 	if (!EstServeur() || !P || !Joueur)
+	{
+		return;
+	}
+	// T133 : en cellule, ni écran de retour ni point de réapparition : la cellule le rendra au jeu
+	const APawn* Detenu = Joueur->GetPawn();
+	const UHotPointArrestation* Arr = Detenu ? Detenu->FindComponentByClass<UHotPointArrestation>() : nullptr;
+	if (HotPointPartie::EstArrestation(Cause) && Arr && Arr->EstEnCellule())
 	{
 		return;
 	}

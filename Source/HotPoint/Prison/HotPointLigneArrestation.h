@@ -74,9 +74,19 @@ struct FHotPointLigneArrestation : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arrestation")
 	float menottes_s = 4.f;
 
-	/** Le bandit arrêté reste menotté sur place, à genoux, avant de succomber s'il n'est pas libéré [s] (GAME_DESIGN §8 et §9 : 90 s) */
+	/** Le bandit arrêté reste menotté sur place, à genoux, avant de partir en cellule s'il n'est pas délivré [s] (GDD maître §5 : 30 s) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arrestation")
-	float arrete_sur_place_s = 90.f;
+	float arrete_sur_place_s = 30.f;
+
+	// ---- La cellule du commissariat (T133 ; GDD maître §5) ----
+
+	/** Peine en cellule, si la grille n'est pas forcée [s] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arrestation")
+	float cellule_s = 180.f;
+
+	/** Forcer la grille : E maintenu par un voleur libre [s] */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arrestation")
+	float forcer_cellule_s = 8.f;
 
 	// ---- Mise à l'abri, réapparition (A11, A12) ----
 

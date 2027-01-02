@@ -11,6 +11,8 @@ enum class EHotPointEtatCorpsEcran : uint8
 	ATerre,
 	Plaque,
 	Menotte,
+	/** T133 : en cellule au commissariat (la peine, ou un complice qui force la grille) */
+	Cellule,
 	/** Un autre agit sur moi : relève, menottage, délivrance */
 	Geste,
 	/** Mort ou arrêté : la carte de fin de vie prend le relais (lot 07 n° 20) */

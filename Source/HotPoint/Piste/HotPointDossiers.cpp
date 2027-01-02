@@ -109,6 +109,16 @@ void UHotPointDossiers::ServeurFermer(const APlayerState* Suspect)
 	Fiches.RemoveAll([Suspect](const FFiche& F) { return F.Suspect.Get() == Suspect; });
 }
 
+void UHotPointDossiers::ServeurFicher(APlayerState* Suspect)
+{
+	FFiche* F = Fiche(Suspect);
+	if (!F) { return; }
+	F->bIdentifie = true;
+	F->Preuves.Add(TEXT("PRISON"), TEXT("Sorti de cellule"));
+	const UHotPointPartie* P = UHotPointPartie::Get(this);
+	F->HeureS = P ? P->GetHeurePartieS() : 0.f;
+}
+
 bool UHotPointDossiers::EstIdentifie(const APlayerState* Suspect) const { const FFiche* F = Trouver(Suspect); return F && F->bIdentifie; }
 int32 UHotPointDossiers::NbPreuves(const APlayerState* Suspect) const { const FFiche* F = Trouver(Suspect); return F ? F->Preuves.Num() : 0; }
 

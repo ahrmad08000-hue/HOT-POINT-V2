@@ -30,3 +30,6 @@ PASSEUR_PERDU,,,JOUEUR,4,,,PAS DE FOURGON,Le fourgon ne viendra pas : rappelle
 FOURGON_PERDU,,,JOUEUR,4,,,FOURGON ARRÊTÉ,Le fourgon est arrêté : cours !
 FOURGON_ARRETE,,,POLICE,4,radio,,FOURGON ARRÊTÉ,Le fourgon du passeur est arrêté : {0}
 FOURGON_PASSE,,,POLICE,4,radio,,FOURGON PASSÉ,Le fourgon du passeur nous a échappé
+EN_CELLULE,,,JOUEUR,5,,,EN CELLULE,Un complice peut forcer la grille
+EVASION,,,POLICE,6,radio,,ÉVASION,La grille du commissariat a été forcée
+FICHE,,,JOUEUR,5,,,FICHÉ,La police te reconnaît de plus loin
