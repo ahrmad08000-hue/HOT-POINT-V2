@@ -15,24 +15,57 @@ $arguments = '"/Game/VilleNeuve/L_VilleNeuve?game=/Script/HotPoint.HotPointModeF
 if (-not $RaccourciSeulement) {
     if (Get-Process HotPoint -ErrorAction SilentlyContinue) { throw "Le jeu est ouvert : le fermer puis relancer." }
 
+    if (Get-Process UnrealEditor,UnrealEditor-Cmd -ErrorAction SilentlyContinue) { throw "Fermer Unreal avant la compilation." }
     $debut = Get-Date
-    & (Join-Path $PSScriptRoot "reseau\fabriquer_version_jouable.ps1") -Sortie $atelier -Nom "Windows" -SansZip
-    $exe = Join-Path $neuf "HotPoint.exe"
-    $paquet = Get-ChildItem (Join-Path $neuf "HotPoint\Content\Paks") -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.LastWriteTime -ge $debut }
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe) -or -not $paquet) { throw "Fabrication ratee : l'ancien jeu est garde." }
+    $travail = Join-Path $racine $atelier
+    New-Item -ItemType Directory -Force -Path $travail | Out-Null
+    $journal = Join-Path $travail "empaquetage.log"
+    $uat = Join-Path $HOME "Epic Games\UE_5.9\Engine\Build\BatchFiles\RunUAT.bat"
+    # Un seul espace temporaire de cuisson Unreal, sans archive UAT, sans zip et sans seconde installation.
+    $options = @('BuildCookRun', "-project=$racine\HotPoint.uproject", '-noP4','-utf8output','-platform=Win64',
+        '-clientconfig=Development','-build','-cook','-stage','-pak','-package','-compressed',
+        '-AdditionalCookerOptions=-noxgecontroller','-map=/Game/VilleNeuve/L_VilleNeuve',"-stagingdirectory=$travail")
+    & $uat @options *> $journal
+    if ($LASTEXITCODE -ne 0) { throw "Preparation interrompue, voir $journal. Jeu conserve." }
+    & python -I -B "$PSScriptRoot\reseau\verifier_version_pc30.py" $neuf
+    if ($LASTEXITCODE -ne 0) { throw "Manifeste incomplet. Jeu conserve." }
+    $paquet = Get-Item -LiteralPath (Join-Path $neuf "HotPoint\Content\Paks\HotPoint-Windows.utoc")
+    if ($paquet.LastWriteTime -lt $debut) { throw "Paquet ancien. Jeu conserve." }
+    if (Get-Process HotPoint -ErrorAction SilentlyContinue) { throw "Jeu rouvert pendant la fabrication. Fermer le jeu." }
 
-    # Les donnees du joueur passent dans le jeu neuf AVANT que l'ancien soit retire.
-    $sauve = Join-Path $jeu "HotPoint\Saved"
-    if (Test-Path $sauve) {
-        $cible = Join-Path $neuf "HotPoint\Saved"
-        if (Test-Path $cible) { Remove-Item -Recurse -Force $cible }
-        Move-Item $sauve $cible
+    # Aucun retrait du dossier Jeu ni des sauvegardes. Deplacer uniquement les fichiers du lot valide.
+    $source = [IO.Path]::GetFullPath($neuf) + '\'
+    $destination = [IO.Path]::GetFullPath($jeu) + '\'
+    $controle = [StringComparison]::OrdinalIgnoreCase
+    if ($source -ne ([IO.Path]::GetFullPath($racine) + '\Saved\Claude\Jeu_fabrication\Windows\') -or
+        $destination -ne ([IO.Path]::GetFullPath($racine) + '\Jeu\')) { throw "Chemin de livraison inattendu." }
+    $fichiers = @(Get-ChildItem -LiteralPath $neuf -Recurse -File -Force)
+    $dossiers = @{}
+    foreach ($item in $fichiers) {
+        if (-not $item.FullName.StartsWith($source, $controle)) { throw "Source hors atelier." }
+        $relatif = $item.FullName.Substring($source.Length)
+        $cible = [IO.Path]::GetFullPath((Join-Path $jeu $relatif))
+        if (-not $cible.StartsWith($destination, $controle) -or $relatif.StartsWith('HotPoint\Saved\', $controle)) {
+            throw "Destination interdite : $relatif"
+        }
+        $parent = Split-Path -Parent $cible
+        if (-not $dossiers.ContainsKey($parent)) {
+            for ($dir = $parent; $dir.Length -ge $jeu.Length; $dir = Split-Path -Parent $dir) {
+                if ((Test-Path -LiteralPath $dir) -and ((Get-Item -LiteralPath $dir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                    throw "Jonction dans le dossier du jeu : $dir"
+                }
+            }
+            New-Item -Path $parent -ItemType Directory -Force | Out-Null
+            $dossiers[$parent] = $true
+        }
     }
-    if (Test-Path $jeu) { Remove-Item -Recurse -Force $jeu }
-    Move-Item $neuf $jeu
-    # les copies de travail de la fabrication (8 Go) ne servent plus
-    Remove-Item -Recurse -Force (Join-Path $racine "$atelier\archive_uat") -ErrorAction SilentlyContinue
+    foreach ($item in $fichiers) {
+        $cible = Join-Path $jeu $item.FullName.Substring($source.Length)
+        Move-Item -LiteralPath $item.FullName -Destination $cible -Force
+    }
+    Copy-Item (Join-Path $PSScriptRoot "reseau\version_jouable\*") $jeu -Force
+    & python -I -B "$PSScriptRoot\reseau\verifier_version_pc30.py" $jeu
+    if ($LASTEXITCODE -ne 0) { throw "Controle de Jeu a reprendre." }
 
     $commit = & git -C $racine rev-parse --short HEAD
     $reste = & git -C $racine status --porcelain
