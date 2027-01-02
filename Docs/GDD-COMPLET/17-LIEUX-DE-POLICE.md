@@ -141,7 +141,7 @@ On se moque **par des actes**, jamais par des insultes.
 - **Courant** : **une armoire électrique** par lieu, 2 choix. *Caméras* (6 s, 180 s, sans alerte) ou *Tout* (6 s, 90 s, police prévenue). Un policier peut **réarmer** (E 4 s).
 - **Supérettes** : **4**.
 - **Grandes surfaces** : retirées de la carte depuis le 13/11.
-- **Gelé jusqu'à la porte 1** (rien n'est supprimé) : trappe, cabines, fabrication, mods, mutateurs, balancer, yacht, porte-conteneurs, banque centrale.
+- **Gelé jusqu'à la porte 1** (rien n'est supprimé) : trappe, cabines, fabrication, mods, mutateurs, yacht, porte-conteneurs, banque centrale.
 - **Écarté pour l'instant** : le pot-de-vin de Rob Run (un ami peut s'en servir pour donner de l'argent).
 
 ## 7. Risques

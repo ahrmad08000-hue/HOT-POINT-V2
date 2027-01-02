@@ -146,7 +146,7 @@
 | T90 | Appareils en main | `15` §3.3 | T61, T62 |
 | T91 | Révélation par le niveau (tableau décidé, à brancher) | `16` §3 | T86 |
 | T92 | Mutateurs de partie (couche 3) | `16` §5 | T68 |
-| T93 | Balancer (couche 3) | `16` §5 | T49, T25 |
+| ~~T93~~ | Balancer : retiré par le créateur le 02/01/2027 | — | — |
 
 ### Vague E — Essai
 
@@ -163,7 +163,7 @@ Les vagues rangent les tâches par sujet ; **l'ordre de construction suit les co
 - **Porte 1** : partie de 45 min jouée et **notée sur 20** par Ahrmad. ~~Rien de la couche 2 avant.~~ **(changé le 25/12 : cette note ne bloque plus rien ; graphismes d'abord, `TASKS/TG1-graphismes-ville.md`, puis couche 2)**
 - **Couche 2 (relief)** : T79 à T81, T83, T85, T13, T15 à T21, T24, T25, T61 à T64, T66, T87 à T89, T32 à T35, T38 à T45, T50 à T56.
 - **Porte 2** : partie de 45 min + essais réseau verts ; moins d'un voleur sur quatre sorti avant 20:00.
-- **Couche 3 (éclat)** : T82, T84, T67 à T76, T90, T77, T92, T93 ; essais globaux T46, T57, T70.
+- **Couche 3 (éclat)** : T82, T84, T67 à T76, T90, T77, T92 ; essais globaux T46, T57, T70.
 
 Détail : `Docs/GDD-COMPLET/00-LISEZMOI.md` §8. **T65** (données de la Signature) passe avant **T61** et **T62**.
 

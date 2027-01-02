@@ -526,7 +526,7 @@ Le créateur donne des **propositions**, pas des ordres : ce qui suit en est le 
 - **Entre groupes** : aucune règle, seulement la **voix de proximité** (section 11) : se parler, marcher ensemble, se mettre d'accord. Un accord se brise d'un coup de feu.
 - **Se tuer entre voleurs** est permis, mais coûte : tirer sur un autre bandit rend **recherché** (section 8), fait du bruit (violence, chaleur de la zone, section 5) et attire la police. Le gain : le sac de la victime (elle le lâche entier, section 4).
 - **Un voleur à terre** (section 6) : les autres voleurs **choisissent** de le relever (E, 5 s), de l'ignorer ou de lui prendre son sac. Même choix devant un voleur **menotté** : le libérer (E, 5 s) ou le dépouiller (section 9).
-- Négocier avec la police et balancer viennent après les premiers essais (une trahison plaît quand elle est courte et visible ; sinon elle devient du harcèlement).
+- Négocier avec la police vient après les premiers essais. **Balancer un complice : retiré** (créateur, 02/01/2027).
 - Toute trahison est **inscrite dans le profil**. Aucune autre marque.
 - **Protection du débutant** (décision du créateur, 07/11 ; constat vu dans *ROB RUN*, où des débutants sont piégés aux points de revente) : le **sac d'un bandit de niveau 3 ou moins ne peut pas être pris à terre par un autre bandit**. La police l'arrête normalement. Le créateur ajoute (07/11, mot pour mot) : « faut etre niveau 16 pour quun jouer de haut range puisse le volé » ; lecture proposée par argent-sac, **à confirmer** : un joueur de niveau 16 ou plus ne prend que le sac d'un joueur de niveau 16 ou plus. À tester (risque : un « mulet » de niveau 3 qui porte pour un ami ; la police garde la parade).
 
@@ -575,7 +575,6 @@ La préparation dure 0,6 s, la frappe 0,1 s et le repos 0,8 s, à régler dans `
 - **Arrestation confirmée** · La police saisit le butin et l’équipement prévus. La poche sûre reste au voleur. La cellule et le convoi sont détaillés dans le GDD maître §5.
 - **Appel de détresse** (idée du QG) : pendant l'attente, l'arrêté envoie sa position à ses alliés et leur parle par la voix de proximité.
 - **Garder ou fuir** : la police peut rester près de l'arrêté (c'est un appât : les sauveteurs arrivent), ou le laisser et poursuivre les autres ; elle ne touche ses points et la prime qu'à la confirmation.
-- **Balancer** un allié contre sa libération : après les premiers essais (section 7).
 - **Arrêté par les militaires** (56:00 à 59:00) : aucune libération possible.
 
 ## 9 bis. Élimination et service (02/01/2027)

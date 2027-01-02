@@ -26,7 +26,7 @@
 | **Fabrication, armes, plaisir** | Combinaisons de terrain, 8 recettes, mods vissables, Récit du coup, événements, Vigilance, commandes, spectateur retardé | `13` | T71 à T78 |
 | **Sortir à tout moment** | Fourgon du passeur, Navette, Trappe, cabines ; l'appel est une émission | `14` | T79 à T85 |
 | **Écran propre** | Règle de couverture d'écran, poignet, téléphone, carte papier, appareils en main ; révélation par le niveau | `15`, `16` | T86 à T91 |
-| **Mutateurs, balancer** | Parties spéciales au choix ; balancer un voleur (conséquence inscrite au profil) | `16` §5 | T92, T93 |
+| **Mutateurs** | Parties spéciales au choix (balancer : retiré par le créateur le 02/01/2027) | `16` §5 | T92 |
 | **Essai** | Banc réseau pour chaque nouvelle règle serveur ; essai global | — | T46, T57, T70, T85 |
 
 ## 2. Ce qui est déjà fait et qu'on **réutilise** (ne pas refaire)
@@ -154,7 +154,7 @@
 | **T77** | **Spectateur retardé** (10 s, sans son des alliés) | `13` §4 n° 16 | `ue-networking-replication` | — | le spectateur n'a **aucune** donnée en direct | — |
 | **T78** | **(remplacée par T86)** Lisibilité : règle de couverture d'écran | `15` §5 | `ue-ui-umg-slate` | T66 | captures 16:9 et 21:9 regardées | — |
 
-### Vague H — Sortir à tout moment, écran propre, mutateurs, balancer (T79 à T93, `14` `15` `16`)
+### Vague H — Sortir à tout moment, écran propre, mutateurs (T79 à T92, `14` `15` `16`)
 
 > Ajoutée le 20/12 à la demande d'Ahrmad (« point 9 oui, par où et comment ? » et « écran pas chargé »). **Dépend** de la vague G (Signature `T65`). **Aucune tâche n'ajoute un mur.** Chiffres = **hypothèses** (`Data/Extraction.csv`). **Couche 2** de l'ordre de construction (`16`) : **pas avant la porte 1**.
 
@@ -174,7 +174,7 @@
 | **T90** | **Appareils en main** (modèles, petits écrans peints) | `15` §3.3, `11` §3-4 | `ue-ui-umg-slate`, `ue-materials-rendering` | T61, T62 | aucun appareil ne colle un rectangle à l'écran ; captures regardées | 🎨 6 appareils |
 | **T91** | **Révélation par le niveau** : brancher le tableau **décidé** de `16` §3 (données `Revelation.csv` ; astuce liée au Récit) | `16` §3 | `ue-ui-umg-slate`, `ue-data-assets-tables` | T86 | un joueur de niveau 1 ne voit que ce que dit `16` §3 ; captures regardées | — |
 | **T92** | **Mutateurs de partie** : partie spéciale **au choix** dans la file ; ne change que les **masques** (`12` §6) | `16` §5 | `ue-gameplay-framework` | T68 | aucune règle changée ; partie normale toujours proposée | — |
-| **T93** | **Balancer** : menotté, 5 s, signalement `BALANCE` (50 m, une fois), un objet gardé ; « balance » au profil si c'est son groupe ; confiance des contacts en baisse | `16` §5 | `ue-networking-replication` | T49, T25 | décidé par le serveur ; réseau 100 ms / 1 % | — |
+| ~~T93~~ | Balancer : **retiré par le créateur le 02/01/2027** | — | — | — | — | — |
 
 ### Vague E — Essai
 
@@ -262,12 +262,12 @@ Règle de départage (`08` §0) : (1) la décision datée d'Ahrmad la plus réce
 | 18 | **Arme sortie = menace locale** : les civils **qui la voient** lèvent les mains ou fuient (`10` §4 B) ; **sa position n'est pas dévoilée tant qu'il n'a pas tiré** (`11` §2) ? | ✅ **Oui, modifié par Ahrmad** : la menace est **locale**, aucune chaleur ni signalement avant le 1er tir |
 | 19 | **Établi du policier** (atelier du parc, `05` §8 P7) ? | Oui |
 
-**B bis. Nouvelles questions (19/12 soir, `13` §9)** : ✅ **décidées le 20/12** (`16` §5) : Q20 oui (couche 3, T92), Q21 oui comme conséquence (couche 3, T93), Q22 oui (T63).
+**B bis. Nouvelles questions (19/12 soir, `13` §9)** : ✅ **décidées le 20/12** (`16` §5) : Q20 oui (couche 3, T92), Q21 balancer : **retiré par le créateur le 02/01/2027**, Q22 oui (T63).
 
 | # | Question | Ma recommandation |
 |---|---|---|
 | 20 | **Mutateurs de partie** (nuit noire, brouillard permanent, heure de pointe) ? | Oui, **plus tard**, après la Signature |
-| 21 | **Balancer** : un voleur arrêté livre un allié contre une remise de peine ? | **Non pour l'instant** ; « négocier » (`02` §4.6) suffit |
+| 21 | **Balancer** : un voleur arrêté livre un allié contre une remise de peine ? | **Non** (retiré par le créateur le 02/01/2027) |
 | 22 | **Écrire le radar du voleur dans `GAME_DESIGN.md`** (ton idée du 15/11) ? | **Oui** (T63, T64) |
 
 **C. Les interdits déjà décidés par toi** (liste à relire ; je n'en ai levé **aucun**) : police ne vole pas de voiture · 2 armes au plus · pas de tir en voiture · pas de bus ni de camion en circulation · voitures civiles non volables · scooters décor · aucune musique ni voix humaine · aucun sang · niveau minimum pour les gros braquages (banque 20) · sac d'un débutant (niveau 3 et moins) non prenable · pas de dépôt direct du butin · rien ne s'achète en partie · militaires invincibles qui ne tirent pas · tous les véhicules ont les mêmes PV · conduite gelée. **Si tu veux en lever, dis lesquels.**

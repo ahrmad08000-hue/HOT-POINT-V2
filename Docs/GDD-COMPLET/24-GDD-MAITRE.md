@@ -20,7 +20,7 @@ Dans Ville-Neuve, dix voleurs affrontent cinq policiers. Une ville reste ouverte
 |---|---|
 | Voleur mort = spectateur, parfois 40 min | retour au QG dès la mort confirmée (§5) |
 | Tir mou face à la police | dégâts relevés (§9) |
-| Arrestation = écran d'attente | prison jouable, évasion, trahison (§5) |
+| Arrestation = écran d'attente | prison jouable, évasion (§5) |
 | La police attend les alarmes | le Dossier : elle enquête (§6) |
 | SWAT et armée = la police gagne de plus en plus | les voleurs montent aussi (§8) |
 | 20 mécaniques + 212 objets d'un coup | ordre en 3 vagues (§15) |
@@ -64,8 +64,6 @@ Les horaires intermédiaires sont des réglages d’essai. La ville continue si 
 3. En cellule, le voleur **joue** (3 minutes) :
    - **S'évader** : crocheter, sans bruit, au bon moment de la ronde.
    - **Attendre ses complices** : casser le commissariat est un coup à part entière.
-   - **Payer la caution** : en argent sale ; la police en garde une part.
-   - **Balancer** : donner le quartier d'un complice et sortir tout de suite. Le complice apprend **qui** l'a balancé.
 4. Personne ne vient : il perd son sac et revient au bout de 3 minutes, « fiché » (plus vite reconnu).
 
 ### Mort et neutralisation
@@ -168,7 +166,7 @@ Autres objectifs de conduite et de poursuite à valider séparément :
 
 ## 12. Toxiques et joueurs plaisir
 
-**Dans le jeu, on peut être méchant** : trahir, voler le sac d'un allié, balancer, mettre une **prime** sur un rival, laisser une **carte de visite** sur le lieu (la police la ramasse), klaxonner, provoquer.
+**Dans le jeu, on peut être méchant** : trahir, voler le sac d'un allié, mettre une **prime** sur un rival, laisser une **carte de visite** sur le lieu (la police la ramasse), klaxonner, provoquer.
 **La police aussi** : photo d'identité de l'arrêté affichée au commissariat jusqu'à sa prochaine sortie réussie.
 **Rivalité** : qui t'a arrêté devient ton rival ; le battre rapporte un bonus. Simple compteur entre vrais joueurs (le système « Némésis » de Warner est breveté : ne pas l'imiter, à faire vérifier).
 **Le Journal du soir** : au bilan, un faux journal avec 3 photos de la partie et des titres drôles. À partager.
@@ -225,7 +223,6 @@ Une étape n'est finie que jouée et notée.
 | SWAT débloqué | 1 partie sur 2 |
 | Armée débloquée | moins de 1 sur 6 |
 | Évasion réussie | 1 partie sur 3 |
-| Cellule « balance » | 10 à 25 % des arrêtés (sinon régler) |
 
 ## 18. Historique du 1er janvier, remplacé par les décisions du 2 janvier
 
@@ -238,14 +235,14 @@ Une étape n'est finie que jouée et notée.
 | dégâts bas | dégâts relevés | niveau Call of Duty |
 | armée à 5 arrestations | 5 d'équipe + SWAT | 5 à soi : presque impossible |
 | annonces « SWAT » à heure fixe | « renforts en alerte » | le SWAT peut venir tôt |
+| cellule : payer une caution ou balancer un complice | retirés : évasion, complices, ou attendre la fin | demande du créateur |
 
 ## 19. Risques
 
 1. **Trop gros pour 2 personnes** : finir V1 avant le reste.
 2. **Tir rapide** : les arrestations peuvent disparaître. Mesurer.
-3. **Balance** : peut casser une équipe d'amis. Option pour les groupes : le complice balancé reçoit une revanche.
-4. **Cellule et convoi** : beaucoup de réseau à tester.
-5. **Rien n'a été joué à 2 PC.**
+3. **Cellule et convoi** : beaucoup de réseau à tester.
+4. **Rien n'a été joué à 2 PC.**
 
 ## 20. Jeux regardés
 

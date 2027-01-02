@@ -27,9 +27,9 @@ L'ordre du §16 : tir (T132, à noter), conduite (faite par Codex le 02/01), pui
 
 ## Lots suivants
 
-- Lot 2 : caution (argent sale, part pour la police), balancer un complice.
+- Lot 2 : évasion au crochet pendant la ronde (avec le « Geste net », T114) ; ordre du GDD maître §16.
 - Lot 3 : convoi (prime × 1,5, attaquable).
-- Lot 4 : évasion au crochet pendant la ronde (avec le « Geste net », T114).
+- Caution et « balancer un complice » : **retirés** par le créateur le 02/01/2027, ne pas les construire.
 
 ## Décisions et raisons
 

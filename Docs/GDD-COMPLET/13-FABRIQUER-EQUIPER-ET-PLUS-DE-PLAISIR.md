@@ -130,7 +130,7 @@ Chaque rôle d'équipe (`04` §1.4) reçoit **trois idées de kit**, **jamais ob
 | 12 | Peut-on changer de mod en partie ? | **Oui, vissable seulement**, 4 s, 1 place de sac | un **pari** | §1.2 |
 | 13 | Fabriquer sur le terrain ? | **Oui, de fortune**, toujours plus faible | pas de **mur**, pas de **remplacement** | §2.2 |
 | 14 | Acheter en partie ? | **Non** (règle du créateur, `10` §2.2) | le salon prépare, la ville est le terrain | `00` §2 |
-| 15 | Balancer un allié arrêté contre une remise de peine ? | **Non pour l'instant** | trahison **toxique** entre équipiers (`04` §3.3 : la confiance se gagne) ; **Négocier** existe (`02` §4.6) | §9 Q21 |
+| 15 | Balancer un allié arrêté contre une remise de peine ? | **Non** (retiré le 02/01/2027) | trahison **toxique** entre équipiers (`04` §3.3 : la confiance se gagne) ; **Négocier** existe (`02` §4.6) | §9 Q21 |
 | 16 | Le voleur spectateur (`GAME_DESIGN.md` §9 bis ✅) voit-il le jeu **en direct** ? | **Non : image retardée de 10 s, sans le son des alliés** | éviter le *ghosting* (souffler la position de la police), garder l'**attente** utile | `T77` |
 | 17 | Le lieu pillé s'en souvient-il ? | **Oui : Vigilance du quartier** : 3 braquages en 10 min → les témoins appellent **×2 plus vite** (délai 15 s → 8 s) | « un quartier pillé se méfie » ; **temporaire** | `T76` |
 | 18 | Y a-t-il des **commandes** de butin ? | **Oui** : le Receleur **demande** 2 objets précis par partie (**×1,3**), visibles **au salon** | objectif clair (*GTA Online* : voitures sur commande, **de mémoire**) | §5 |
@@ -197,7 +197,7 @@ Au **salon** (`05` P8), le **Receleur** affiche **2 commandes** pour la prochain
 | # | Question | Pourquoi je te la pose | Ma recommandation |
 |---|---|---|---|
 | **Q20** | **Mutateurs de partie** (nuit noire, brouillard permanent, heure de pointe) : oui ou non ? | Ils changent la **promesse** du jeu (« une partie = une ville vivante ») : c'est ton **identité** | **Oui, plus tard** : après que la Signature marche |
-| **Q21** | **Balancer** (un voleur arrêté livre un allié contre une remise de peine) : oui ou non ? | **Trahison** entre joueurs : c'est ton **identité** (et un risque de toxicité) | **Non pour l'instant** ; le **négocier** de `02` §4.6 suffit |
+| **Q21** | **Balancer** (un voleur arrêté livre un allié contre une remise de peine) : oui ou non ? | **Trahison** entre joueurs : c'est ton **identité** (et un risque de toxicité) | **Non** : retiré par le créateur le 02/01/2027 |
 | **Q22** | **Écrire le radar du voleur dans `GAME_DESIGN.md`** (c'est ton idée du 15/11, chiffrée par le plan) | La règle est **écrite ailleurs** que dans la source de vérité | **Oui** (`T63`) |
 
 ## 10. Données et tâches pour Claude Code

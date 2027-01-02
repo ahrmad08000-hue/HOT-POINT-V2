@@ -55,7 +55,7 @@ Je me suis mis à la place de 6 joueurs : **le débutant**, **le voleur solo**, 
 | **Porte 1** | partie de 45 min, 7 contre 7 (IA pour les places vides), sortie actuelle (départs ✅ de `T01`) ; note d'Ahrmad **(changé le 25/12 : cette note ne bloque plus rien ; graphismes d'abord, `TASKS/TG1-graphismes-ville.md`, puis couche 2)** | — |
 | **2 — Le relief** | **sortir à tout moment** (Navette, Fourgon) ; panneaux du salon ; détection ; reste du métier et du terrain | T79 à T81, T83, T85, T13, T15 à T21, T24, T25, T61 à T64, T66, T87 à T89, T32 à T35, T38 à T45, T50 à T56 |
 | **Porte 2** | partie de 45 min + essais réseau verts ; mesure : **moins d'un voleur sur quatre** sorti avant 20:00 | — |
-| **3 — L'éclat** | cabines, trappe ; Signature complète ; fabrication, mods, Récit, événements ; appareils en main ; spectateur retardé ; mutateurs ; balancer | T82, T84, T67 à T76, T90, T77, T92, T93 |
+| **3 — L'éclat** | cabines, trappe ; Signature complète ; fabrication, mods, Récit, événements ; appareils en main ; spectateur retardé ; mutateurs | T82, T84, T67 à T76, T90, T77, T92 |
 
 **Fusion dans `GAME_DESIGN.md`** (T58, T59, T63) : **au fil des couches**, section par section, quand une tâche est construite. D'ici là, **une règle validée du GDD complet l'emporte** sur l'ancienne règle de `GAME_DESIGN.md` qu'elle remplace (`CLAUDE.md`).
 
@@ -64,10 +64,10 @@ Je me suis mis à la place de 6 joueurs : **le débutant**, **le voleur solo**, 
 | # | Décision | En se mettant à la place de… |
 |---|---|---|
 | **Q20 Mutateurs** | **Oui, en couche 3** : **une partie spéciale** au choix dans la file (nuit noire, brouillard, heure de pointe), **jamais imposée** ; elle ne change que les **masques** de la Signature (`12` §6), aucune règle | du **vétéran** qui veut de la variété ; du **débutant** qui garde la partie normale |
-| **Q21 Balancer** | **Oui, en couche 3**, comme une **conséquence** : un voleur **menotté** peut, en 5 s, **donner** un autre voleur ; la police reçoit un signalement `BALANCE` (**50 m, une fois**) ; lui **garde un objet de plus** en plus de sa poche sûre. **Balancer quelqu'un de son groupe** est **possible** mais **inscrit au profil** (« balance », visible à vie ✅ comme toute trahison) et fait **baisser la confiance de tous ses contacts** (`04` §3) | du **vrai criminel** (« tout est permis entre voleurs » ✅) ; de l'**équipe** (le prix d'une trahison est **lourd et public**) ; du **policier** (une piste gagnée par le **métier**) |
+| **Q21 Balancer** | **Non : retiré par le créateur le 02/01/2027** (rien à construire) | — |
 | **Q22 Radar** | **Oui** : le radar du voleur (idée d'Ahrmad du 15/11) est **écrit dans `GAME_DESIGN.md`** par `T63` | — |
 
-**Tâches ajoutées** : **T92** mutateurs de partie (`16` §5) · **T93** balancer (`16` §5, signalement `BALANCE`).
+**Tâches ajoutées** : **T92** mutateurs de partie (`16` §5). T93 (balancer) : retiré par le créateur le 02/01/2027.
 
 ## 6. Ce qui reste à Ahrmad (ses choix à lui, je n'y touche pas)
 

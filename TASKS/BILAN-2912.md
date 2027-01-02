@@ -38,7 +38,7 @@ Ville Neuve (seule carte), joueur à pied à la première personne, tir décidé
 | Détection (T61 à T64) | détecteurs de la police, radar du voleur |
 | Police (T32 à T35) | chien pisteur, négociation, contrôle routier, recoupement, ordres de mission |
 | Salon | champ d'essai, contacts et confiance (T24, T25) |
-| Éclat (T67 à T78, T92, T93) | masques, événements de ville, vigilance du quartier, mutateurs, balancer |
+| Éclat (T67 à T78, T92) | masques, événements de ville, vigilance du quartier, mutateurs |
 | Économie | marché d'occasion (T106), tirage des objets (T109, T110) |
 
 « Aucune trace » veut dire : ni fiche, ni code sous ce nom. Une partie peut exister sous une forme plus simple.
