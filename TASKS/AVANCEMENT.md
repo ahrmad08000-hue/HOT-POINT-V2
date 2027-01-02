@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- |
 | E1 | Tir : dégâts, ressenti, 10 duels notés | à essayer | 01/01 | T132 ; les 10 duels restent |
 | E2 | Conduite : couches, poursuite de police | à essayer | 02/01 | CONDUITE-COMPARATIF ; essai en poursuite à faire |
-| E3 | Arrestation : cellule, évasion, convoi, retour au QG | en cours | | T133 : cellule et évasion au crochet faites ; convoi et retour au QG pas construits |
+| E3 | Arrestation : cellule, évasion, convoi, retour au QG | en cours | | T133 : cellule et évasion au crochet faites ; caution et retour au QG pas construits (convoi suspendu) |
 | E4 | Dossier, puis escalade miroir | à faire | | |
 | E5 | Partie complète à deux PC, puis 15 joueurs | à faire | | attend son accord pour héberger |
 | E6 | Ville qui se souvient, otages, Journal du soir | à faire | | |

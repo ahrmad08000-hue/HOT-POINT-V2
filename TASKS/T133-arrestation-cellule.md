@@ -39,8 +39,9 @@ Skills utilisés : ceux du lot 1 (`ue-networking`, `ue-networking-replication`, 
 
 ## Lots suivants
 
-- Lot 3 : convoi (prime × 1,5, attaquable).
-- Caution et « balancer un complice » : **retirés** par le créateur le 02/01/2027, ne pas les construire.
+- Lot 3 : caution (grosse somme, GDD maître §5), pas encore codée.
+- Convoi : suspendu (transfert automatique demandé le 02/01), à confirmer.
+- « Balancer un complice » : **retiré** par le créateur le 02/01/2027. La caution, retirée puis **redemandée** le même jour, est de retour.
 
 ## Décisions et raisons
 

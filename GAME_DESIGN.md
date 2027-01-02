@@ -572,7 +572,7 @@ La préparation dure 0,6 s, la frappe 0,1 s et le repos 0,8 s, à régler dans `
 - **Pas de prison ni de fourgon** (décision du créateur, 08/11) : l'arrêté reste menotté **sur place** (section 8), sous un **compte à rebours de 90 s**.
 - **Libération par un voleur** : n'importe quel voleur (allié ou inconnu) peut défaire les menottes avant la fin : **E maintenu 5 s** à moins de 2 m (hypothèse), interrompu s'il est touché. Devant l'arrêté, il **choisit** : le libérer ou lui prendre son sac.
 - **Libéré à temps** : l'arrestation est **annulée**. Il est relevé avec **50** de santé, garde ce qui est encore sur lui, reste recherché (sa chaleur ne change pas) et ne peut pas être plaqué pendant **10 s**. Le sauveteur gagne en **Loyauté** (profil, section 7).
-- **Arrestation confirmée** · La police saisit le butin et l’équipement prévus. La poche sûre reste au voleur. La cellule et le convoi sont détaillés dans le GDD maître §5.
+- **Arrestation confirmée** · La police saisit le butin et l’équipement prévus. La poche sûre reste au voleur. Le voleur est alors **téléporté automatiquement en cellule** ; il en sort en **payant une grosse somme** ou **grâce à un joueur** (GDD maître §5, qui détaille aussi le crochetage et la peine).
 - **Appel de détresse** (idée du QG) : pendant l'attente, l'arrêté envoie sa position à ses alliés et leur parle par la voix de proximité.
 - **Garder ou fuir** : la police peut rester près de l'arrêté (c'est un appât : les sauveteurs arrivent), ou le laisser et poursuivre les autres ; elle ne touche ses points et la prime qu'à la confirmation.
 - **Arrêté par les militaires** (56:00 à 59:00) : aucune libération possible.

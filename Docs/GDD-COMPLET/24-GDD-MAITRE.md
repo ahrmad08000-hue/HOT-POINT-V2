@@ -58,13 +58,15 @@ Les horaires intermédiaires sont des réglages d’essai. La ville continue si 
 
 ### Arrestation
 1. Plaquer, menotter : 30 s sur place. Un complice peut libérer.
-2. Puis le policier choisit :
-   - **Envoi direct** : le voleur arrive en cellule. Prime normale.
-   - **Convoi** : il le conduit lui-même. Prime ×1,5, mais le convoi peut être attaqué.
-3. En cellule, le voleur **joue** (3 minutes) :
-   - **S'évader** : crocheter, sans bruit, au bon moment de la ronde.
-   - **Attendre ses complices** : casser le commissariat est un coup à part entière.
-4. Personne ne vient : il perd son sac et revient au bout de 3 minutes, « fiché » (plus vite reconnu).
+2. Au bout de ce temps, le voleur est **téléporté automatiquement en cellule**. Prime normale.
+   - **Convoi** (le policier le conduit lui-même, prime ×1,5, attaquable) : **suspendu** depuis la règle ci-dessus (02/01), à confirmer par le créateur ; ne pas le construire.
+3. En cellule (3 minutes), il sort :
+   - **en payant une grosse somme** (caution, voir ci-dessous) ;
+   - **grâce à un joueur** qui force la grille (casser le commissariat est un coup à part entière) ;
+   - **en crochetant** la serrure sans bruit, entre deux rondes.
+4. Personne ne vient et il ne paie pas : il perd son sac et sort au bout de 3 minutes, « fiché » (plus vite reconnu).
+
+**Caution** (réglages d'essai, décidés le 02/01) : **750 $ d'argent sale** déjà en banque (environ deux parties d'un voleur moyen, T102), **doublée** à chaque nouvelle caution dans la même ville (1 500, 3 000) ; possible après 30 s en cellule. Il sort à une planque, sans être fiché. Le policier qui l'a arrêté touche 25 %, le reste disparaît. Pourquoi : un joueur riche ne doit pas rendre l'arrestation sans effet ; le policier garde sa prime et gagne un supplément ; le butin de la partie en cours ne paie pas la sortie.
 
 ### Mort et neutralisation
 
@@ -235,7 +237,8 @@ Une étape n'est finie que jouée et notée.
 | dégâts bas | dégâts relevés | niveau Call of Duty |
 | armée à 5 arrestations | 5 d'équipe + SWAT | 5 à soi : presque impossible |
 | annonces « SWAT » à heure fixe | « renforts en alerte » | le SWAT peut venir tôt |
-| cellule : payer une caution ou balancer un complice | retirés : évasion, complices, ou attendre la fin | demande du créateur |
+| cellule : balancer un complice | retiré | demande du créateur |
+| arrêté : le policier choisit envoi direct ou convoi | téléporté automatiquement en cellule ; sortie en payant une grosse somme ou grâce à un joueur | demande du créateur |
 
 ## 19. Risques
 
